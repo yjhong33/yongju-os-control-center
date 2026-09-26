@@ -2,10 +2,10 @@
 
 ## 상태
 
-- 상태: Ready
+- 상태: Completed
 - 담당: Codex Cloud
 - 목표 완료일: GitHub/Codex 연결 직후
-- 관련 이슈/실행 ID: 연결 후 기록
+- 관련 이슈/실행 ID: `task_e_6ab7d85c974883328e32d1a47060bce6`, PR #1
 
 ## 1. 목표
 
@@ -66,10 +66,10 @@ Mission Control의 메인 프로젝트 영역에 개발 시스템 상태를 보�
 
 ## 12. 완료조건
 
-- [ ] 사용자에게 상태 카드가 보인다.
-- [ ] 실제 연결 전 상태가 정확하다.
-- [ ] 필수 검증과 빌드가 통과한다.
-- [ ] `CODEX_RESULT_TEMPLATE.md` 형식의 결과가 있다.
+- [x] 사용자에게 상태 카드가 보인다.
+- [x] 실제 연결 및 첫 왕복 상태가 정확하다.
+- [x] 필수 검증과 빌드가 통과한다.
+- [x] `CODEX_RESULT_TEMPLATE.md` 형식의 결과가 있다.
 
 ## 13. 범위 밖 항목
 
@@ -91,3 +91,12 @@ Mission Control의 메인 프로젝트 영역에 개발 시스템 상태를 보�
 - 근거: 작고 가역적인 사용자 가시 변경이며 외부 연결 없이 테스트 가능하다.
 - 잔여 위험: 실제 Codex 실행 여부는 run ID와 PR로 별도 증명해야 한다.
 
+## 실행 결과 — 2026-09-26
+
+- Codex task/run ID: `task_e_6ab7d85c974883328e32d1a47060bce6`
+- 브랜치: `codex/-task` (Codex 작업 보고: `codex/ready-001-phase-status-card`)
+- 변경: `app/page.tsx` +7/-0
+- 검증: `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` Pass
+- PR: `https://github.com/yjhong33/yongju-os-control-center/pull/1`
+- squash merge: `a7db845d6968018009f18f209d9a8e44428489b6`
+- owner-only 배포: `appgdep_6ab7dc1dcefc8191b9a697823dfa951f` — Succeeded
