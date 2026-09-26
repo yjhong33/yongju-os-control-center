@@ -27,3 +27,7 @@ TASK 하나당 독립 브랜치와 PR을 기본으로 하고 필수 검증과 �
 ## D-007 연결 상태의 증거
 
 GitHub, Codex Cloud, Notion 연결은 실제 run ID, 권한 확인 또는 실데이터 결과가 있을 때만 완료로 기록한다. 준비된 adapter와 문서는 연결 증거가 아니다.
+
+## D-008 첫 Codex 왕복 증거 기준
+
+READY-001은 실제 task ID, 독립 브랜치, 변경 diff, 필수 검증 로그, PR, squash merge 커밋과 owner-only 배포 ID를 모두 확보한 뒤 완료로 판정한다. GitHub 자기 승인이 불가능한 단독 소유 저장소에서는 체크리스트 기반 독립 검토 결과와 테스트 증거를 PR 본문에 기록한다.
