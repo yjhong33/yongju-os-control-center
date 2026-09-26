@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../vendor/shadcn-tailwind-4.13.0.css";
+
+:root {
+  --background:#07101f; --foreground:#e8eef8; --card:#0b1729; --card-foreground:#e8eef8;
+  --popover:#0b1729; --popover-foreground:#e8eef8; --primary:#22d3ee; --primary-foreground:#07101f;
+  --secondary:#162238; --secondary-foreground:#e8eef8; --muted:#162238; --muted-foreground:#8190a7;
+  --accent:#182942; --accent-foreground:#ecfeff; --destructive:#fb7185; --border:#ffffff14;
+  --input:#ffffff14; --ring:#22d3ee; --radius:.8rem;
+}
+@theme inline {
+  --color-background:var(--background); --color-foreground:var(--foreground); --color-card:var(--card);
+  --color-card-foreground:var(--card-foreground); --color-popover:var(--popover); --color-popover-foreground:var(--popover-foreground);
+  --color-primary:var(--primary); --color-primary-foreground:var(--primary-foreground); --color-secondary:var(--secondary);
+  --color-secondary-foreground:var(--secondary-foreground); --color-muted:var(--muted); --color-muted-foreground:var(--muted-foreground);
+  --color-accent:var(--accent); --color-accent-foreground:var(--accent-foreground); --color-destructive:var(--destructive);
+  --color-border:var(--border); --color-input:var(--input); --color-ring:var(--ring);
+  --radius-sm:calc(var(--radius) - 4px); --radius-md:calc(var(--radius) - 2px); --radius-lg:var(--radius); --radius-xl:calc(var(--radius) + 4px);
+  --font-sans:"Pretendard","Noto Sans KR",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box} html{background:var(--background)} body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans);text-rendering:optimizeLegibility}
+button,textarea{font:inherit}.status-pill{border-radius:999px;padding:.3rem .65rem;font-size:.75rem;font-weight:600}
+.status-pill.blue{background:rgb(34 211 238 / 10%);color:#67e8f9}.status-pill.amber{background:rgb(251 191 36 / 10%);color:#fcd34d}.status-pill.rose{background:rgb(251 113 133 / 10%);color:#fda4af}
+::selection{background:rgb(34 211 238 / 28%);color:white}
