@@ -65,6 +65,13 @@ export default async function Home() {
                     <div className="flex items-center gap-2 text-sm text-cyan-300"><CircleDashed className="h-4 w-4" />메인 프로젝트 · Phase 1</div>
                     <h2 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">YONGJU OS Control Center</h2>
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">명령, 검색, 결과, 승인을 한 화면에서 통제하는 개인용 실행 운영체제를 구축하고 있습니다.</p>
+                    <div className="mt-4 inline-flex max-w-full items-center gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[.06] px-3.5 py-3" role="status">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-300"><CircleDashed className="h-4 w-4" /></span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-slate-200">개발 시스템 · 연결 완료</p>
+                        <p className="mt-0.5 text-xs text-slate-500">첫 Codex 왕복 실행 확인</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="hidden h-14 w-14 shrink-0 place-items-center rounded-2xl border border-cyan-300/15 bg-cyan-300/8 sm:grid"><Wrench className="h-6 w-6 text-cyan-300" /></div>
                 </div>
