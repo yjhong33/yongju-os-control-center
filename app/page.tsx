@@ -69,7 +69,7 @@ export default async function Home() {
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-300"><CircleDashed className="h-4 w-4" /></span>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-slate-200">개발 시스템 · 연결 완료</p>
-                        <p className="mt-0.5 text-xs text-slate-500">첫 Codex 왕복 구현 완료 · PR 검토 대기</p>
+                        <p className="mt-0.5 text-xs text-slate-500">첫 Codex 왕복 실행 확인</p>
                       </div>
                     </div>
                   </div>
