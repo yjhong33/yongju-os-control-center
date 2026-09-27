@@ -43,3 +43,7 @@ ChatGPT Notion OAuth는 Sites 런타임 재사용 경로가 공식 문서에 확
 ## D-011 Notion snapshot 영속 경로
 
 Sites가 공식 지원하는 D1을 YQ-20·YQ-14·YQ-8의 정규화된 마지막 성공 snapshot과 최근 읽기 상태에만 사용한다. live 실패는 성공 snapshot을 덮어쓰지 않으며, 표시 가능 기간은 24시간, 보존 기간은 7일로 제한한다. 배포 시점 snapshot은 비상 fallback일 뿐 영속 마지막 성공 원장이 아니며, 외부 중계 저장소는 별도 승인 전 사용하지 않는다.
+
+## D-012 Persistence 관측 경계
+
+Mission Control은 Notion live 상태와 D1 persistence 상태를 별도 모델과 UI로 표시한다. 관측은 기존 schema의 version·성공/시도 시각·정규화 failure만 읽고 Quest 내용이나 원본 오류를 포함하지 않는다. persistence 장애는 live 성공을 변경하지 않으며, 요청 내 자동 재시도나 오류 원문 logging 없이 `unavailable`로 축약한다.
