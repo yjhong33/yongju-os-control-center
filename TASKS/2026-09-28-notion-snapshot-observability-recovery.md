@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: In review
+- 상태: Completed
 - 담당: Codex
 - 목표 완료일: 2026-09-28
 - 관련 이슈/실행 ID: YONGJU OS 다음 작업 08
@@ -108,13 +108,13 @@ owner-only Mission Control에서 Notion live 상태와 D1 persistence 상태를 
 
 ## 13. 완료조건
 
-- [ ] live와 persistence 상태가 UI·코드에서 분리된다.
-- [ ] 최소 지표만으로 D1 상태와 migration/version 불일치를 진단할 수 있다.
-- [ ] 빈 DB migration, snapshot 복구, 손상/schema 불일치, 저장 장애, rollback drill이 통과한다.
-- [ ] production 데이터 삭제나 schema 변경 없이 검증된다.
-- [ ] 필수 명령과 client bundle 검사가 통과한다.
-- [ ] 독립 PR 검토·squash merge가 완료된다.
-- [ ] owner-only·외부 방문자 0명과 migration/recovery provenance가 기록된다.
+- [x] live와 persistence 상태가 UI·코드에서 분리된다.
+- [x] 최소 지표만으로 D1 상태와 migration/version 불일치를 진단할 수 있다.
+- [x] 빈 DB migration, snapshot 복구, 손상/schema 불일치, 저장 장애, rollback drill이 통과한다.
+- [x] production 데이터 삭제나 schema 변경 없이 검증된다.
+- [x] 필수 명령과 client bundle 검사가 통과한다.
+- [x] 독립 PR 검토·squash merge가 완료된다.
+- [x] owner-only·외부 방문자 0명과 migration/recovery provenance가 기록된다.
 
 ## 14. 범위 밖 항목
 
@@ -143,3 +143,22 @@ owner-only Mission Control에서 Notion live 상태와 D1 persistence 상태를 
 - 잔여 위험: table 미적용과 일시적 D1 장애는 안전상 모두 `unavailable`로 축약되므로 정확한 원인 구분은 Sites database overview와 migration provenance를 함께 확인해야 한다.
 - 독립 재검토: 사용자 요구·Task 07 증거·Design Review Checklist·Sites persistence/SQLite 지침을 구현 계획과 분리해 재대조함.
 - 검토자와 날짜: Codex, 2026-09-28
+
+## 완료 증거
+
+- 구현 source commit: `42f5c004a2a22a579d491f7ae3b9560fafa62572`
+- GitHub PR: `yjhong33/yongju-os-control-center#14`
+- 검토: Design Review Checklist Pass, GitHub review comment `5331001662`
+- GitHub squash merge: `fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf`
+- 검증: `pnpm test:notion` 14/14, `pnpm test:persistence` 12/12, `pnpm test:recovery` 8/8
+- 검증: `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` 통과
+- 보안: client bundle에서 hosted env key, Authorization, Notion API URL, drill 오류 표식이 검출되지 않음
+- Sites v13 source: `42f5c004a2a22a579d491f7ae3b9560fafa62572`
+- Sites v13 archive: `sha256:71f5a5688a38722c9d7838cb92a3964987bda97c7ac1780eb730891f639944ef`
+- Sites v13 deployment: `appgdep_6ab93cc362a881919dd895f4eaf53651`
+- Sites version: `appgprj_6ab690a738508191acc4057e5a2daf51~appgver_3566957dae1c81919f2e0c5a2e6eccc6`
+- 배포 확인: 성공, env revision 9 유지, 최근 Worker error 0건
+- 접근 확인: `custom`, owner 1명, workspace group 0개, external visitor 0명
+- migration 확인: D1 `DB`의 기존 `notion_snapshot`, `notion_read_state`만 유지; 새 migration·production 삭제 없음
+- recovery 확인: 빈 DB migration, 새 store 재조회, unsupported schema·손상 JSON 격리, 저장 장애 중 live 유지, v12 rollback 호환성을 credential-free 로컬 SQLite에서 검증
+- UI smoke: Notion 연결 `live`와 영속 snapshot `정상`, schema `v1`, 최근 실패 `없음`을 별도 영역으로 확인
