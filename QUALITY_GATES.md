@@ -33,6 +33,8 @@ TASK에 별도 테스트가 있으면 두 명령 사이에 실행한다. 경고�
 
 Notion 데이터는 `notion_live`, `notion_cache`, `prepared_snapshot`, `error`, `empty` 상태를 구분하고 실제 런타임 권한이 없는 캐시를 live로 표시하지 않는다.
 
+Notion live adapter 변경은 `pnpm test:notion`에서 정상·empty·permission·schema·timeout·stale 시나리오를 통과해야 한다.
+
 ## Gate 3 — 검토·병합
 
 통과 조건:
