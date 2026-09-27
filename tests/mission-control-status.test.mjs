@@ -1,1 +1,28 @@
-aW1wb3J0IHRlc3QgZnJvbSAibm9kZTp0ZXN0IjsKaW1wb3J0IGFzc2VydCBmcm9tICJub2RlOmFzc2VydC9zdHJpY3QiOwppbXBvcnQgeyBub3JtYWxpemVDYXBhYmlsaXR5LCB2ZXJpZmllZENvbXBsZXRpb25IaXN0b3J5IH0gZnJvbSAiLi4vbGliL21pc3Npb24tY29udHJvbC1zdGF0dXMubWpzIjsKCnRlc3QoImtlZXBzIG9ubHkgdGhlIGZvdXIgbm9ybWFsaXplZCBjYXBhYmlsaXR5IHN0YXRlcyIsICgpID0+IHsKICBjb25zdCBzdGF0ZXMgPSBbImF2YWlsYWJsZSIsICJsaW1pdGVkIiwgInBsYW5uZWQiLCAiZGlzYWJsZWQiLCAidW5rbm93biJdLm1hcCgoc3RhdHVzKSA9PgogICAgbm9ybWFsaXplQ2FwYWJpbGl0eSh7IHN0YXR1cyB9LCBuZXcgRGF0ZSgiMjAyNi0wOS0yOFQwMDowMDowMFoiKSkuc3RhdHVzLAogICk7CiAgYXNzZXJ0LmRlZXBFcXVhbChzdGF0ZXMsIFsibGltaXRlZCIsICJsaW1pdGVkIiwgInBsYW5uZWQiLCAiZGlzYWJsZWQiLCAicGxhbm5lZCJdKTsKfSk7Cgp0ZXN0KCJyZXF1aXJlcyBmcmVzaCB2ZXJpZmljYXRpb24gZXZpZGVuY2UgYmVmb3JlIG1hcmtpbmcgYSBjYXBhYmlsaXR5IGF2YWlsYWJsZSIsICgpID0+IHsKICBjb25zdCBub3cgPSBuZXcgRGF0ZSgiMjAyNi0wOS0yOFQwMDowMDowMFoiKTsKICBhc3NlcnQuZXF1YWwobm9ybWFsaXplQ2FwYWJpbGl0eSh7IHN0YXR1czogImF2YWlsYWJsZSIsIHZlcmlmaWVkQXQ6ICIyMDI2LTA5LTI3VDIzOjAwOjAwWiIsIGV2aWRlbmNlOiB0cnVlIH0sIG5vdykuc3RhdHVzLCAiYXZhaWxhYmxlIik7CiAgYXNzZXJ0LmVxdWFsKG5vcm1hbGl6ZUNhcGFiaWxpdHkoeyBzdGF0dXM6ICJhdmFpbGFibGUiLCB2ZXJpZmllZEF0OiAiMjAyNi0wOS0yN1QyMzowMDowMFoiIH0sIG5vdykuc3RhdHVzLCAibGltaXRlZCIpOwogIGFzc2VydC5lcXVhbChub3JtYWxpemVDYXBhYmlsaXR5KHsgc3RhdHVzOiAiYXZhaWxhYmxlIiwgdmVyaWZpZWRBdDogIjIwMjYtMDktMjZUMjM6MDA6MDBaIiwgZXZpZGVuY2U6IHRydWUgfSwgbm93KS5zdGF0dXMsICJsaW1pdGVkIik7Cn0pOwoKdGVzdCgic29ydHMgdmVyaWZpZWQgY29tcGxldGlvbnMgbmV3ZXN0IGZpcnN0IGFuZCByZWplY3RzIGZhbHNlIGNvbXBsZXRpb24iLCAoKSA9PiB7CiAgY29uc3QgcmVzdWx0ID0gdmVyaWZpZWRDb21wbGV0aW9uSGlzdG9yeShbCiAgICB7IHRhc2s6ICJvbGQiLCBjb21wbGV0ZWRBdDogIjIwMjYtMDktMjZUMDA6MDA6MDBaIiwgc3VtbWFyeTogIm9sZCIsIHZlcmlmaWVkOiB0cnVlIH0sCiAgICB7IHRhc2s6ICJmYWxzZSIsIGNvbXBsZXRlZEF0OiAiMjAyNi0wOS0yOVQwMDowMDowMFoiLCBzdW1tYXJ5OiAibWlzc2luZyBldmlkZW5jZSIsIHZlcmlmaWVkOiBmYWxzZSB9LAogICAgeyB0YXNrOiAibmV3IiwgY29tcGxldGVkQXQ6ICIyMDI2LTA5LTI4VDAwOjAwOjAwWiIsIHN1bW1hcnk6ICJuZXciLCB2ZXJpZmllZDogdHJ1ZSB9LAogICAgeyB0YXNrOiAiZW1wdHkiLCB2ZXJpZmllZDogdHJ1ZSB9LAogIF0pOwogIGFzc2VydC5kZWVwRXF1YWwocmVzdWx0Lm1hcCgoaXRlbSkgPT4gaXRlbS50YXNrKSwgWyJuZXciLCAib2xkIl0pOwp9KTsKCg==
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeCapability, verifiedCompletionHistory } from "../lib/mission-control-status.mjs";
+
+test("keeps only the four normalized capability states", () => {
+  const states = ["available", "limited", "planned", "disabled", "unknown"].map((status) =>
+    normalizeCapability({ status }, new Date("2026-09-28T00:00:00Z")).status,
+  );
+  assert.deepEqual(states, ["limited", "limited", "planned", "disabled", "planned"]);
+});
+
+test("requires fresh verification evidence before marking a capability available", () => {
+  const now = new Date("2026-09-28T00:00:00Z");
+  assert.equal(normalizeCapability({ status: "available", verifiedAt: "2026-09-27T23:00:00Z", evidence: true }, now).status, "available");
+  assert.equal(normalizeCapability({ status: "available", verifiedAt: "2026-09-27T23:00:00Z" }, now).status, "limited");
+  assert.equal(normalizeCapability({ status: "available", verifiedAt: "2026-09-26T23:00:00Z", evidence: true }, now).status, "limited");
+});
+
+test("sorts verified completions newest first and rejects false completion", () => {
+  const result = verifiedCompletionHistory([
+    { task: "old", completedAt: "2026-09-26T00:00:00Z", summary: "old", verified: true },
+    { task: "false", completedAt: "2026-09-29T00:00:00Z", summary: "missing evidence", verified: false },
+    { task: "new", completedAt: "2026-09-28T00:00:00Z", summary: "new", verified: true },
+    { task: "empty", verified: true },
+  ]);
+  assert.deepEqual(result.map((item) => item.task), ["new", "old"]);
+});
+
