@@ -39,6 +39,8 @@ Notion 영속 snapshot 변경은 `pnpm test:persistence`에서 재시작 복구�
 
 Notion persistence 관측·복구 변경은 `pnpm test:recovery`에서 empty migration·복원·손상/schema 불일치·저장 장애 격리·rollback drill을 통과해야 한다.
 
+Notion recovery 조치 추천 변경은 `pnpm test:recovery-check`에서 정상·empty·stale·expired·schema mismatch·migration missing·D1 unavailable 판정, live 경로 격리와 자동 실행 금지를 통과해야 한다.
+
 ## Gate 3 — 검토·병합
 
 통과 조건:

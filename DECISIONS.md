@@ -47,3 +47,7 @@ Sites가 공식 지원하는 D1을 YQ-20·YQ-14·YQ-8의 정규화된 마지막 
 ## D-012 Persistence 관측 경계
 
 Mission Control은 Notion live 상태와 D1 persistence 상태를 별도 모델과 UI로 표시한다. 관측은 기존 schema의 version·성공/시도 시각·정규화 failure만 읽고 Quest 내용이나 원본 오류를 포함하지 않는다. persistence 장애는 live 성공을 변경하지 않으며, 요청 내 자동 재시도나 오류 원문 logging 없이 `unavailable`로 축약한다.
+
+## D-013 Recovery Check 실행 경계
+
+Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치로 번역하는 inspection-only 파생 모델이다. 추가 Notion/D1 요청, 이력 row, mutation endpoint나 자동 rollback을 만들지 않는다. `schema_mismatch`와 `migration_missing`은 검토 필요 상태이며 production migration·Worker rollback·삭제는 정확한 영향과 복구 가능성을 제시한 뒤 명시적 승인을 받아야 한다.

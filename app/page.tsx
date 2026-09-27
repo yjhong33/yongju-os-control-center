@@ -54,6 +54,7 @@ const persistenceLabels = {
   stale: "stale",
   expired: "만료",
   schema_mismatch: "migration 확인 필요",
+  migration_missing: "migration 미적용",
   unavailable: "사용 불가",
 } as const;
 
@@ -63,7 +64,22 @@ const persistenceTones = {
   stale: "text-amber-300",
   expired: "text-slate-400",
   schema_mismatch: "text-rose-300",
+  migration_missing: "text-rose-300",
   unavailable: "text-rose-300",
+} as const;
+
+const recoveryLabels = {
+  healthy: "정상",
+  waiting: "대기",
+  attention: "확인 필요",
+  blocked: "승인 경계",
+} as const;
+
+const recoveryTones = {
+  healthy: "text-emerald-300",
+  waiting: "text-sky-300",
+  attention: "text-amber-300",
+  blocked: "text-rose-300",
 } as const;
 
 function formatKst(value?: string) {
@@ -91,6 +107,14 @@ export default async function Home() {
     lastStoredAt: null,
     lastAttemptAt: null,
     lastFailure: null,
+  };
+  const recoveryCheck = snapshot.recoveryCheck ?? {
+    mode: "inspection_only" as const,
+    verdict: "attention" as const,
+    recommendedAction: "D1 상태 확인",
+    approvalRequired: true,
+    livePathAvailable: connectionStatus === "connected" || connectionStatus === "empty",
+    automaticAction: false as const,
   };
   const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
   return (
@@ -170,6 +194,9 @@ export default async function Home() {
                   <div className="my-3 border-t border-white/7" />
                   <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-sky-300">영속 snapshot</p><span className={`text-xs ${persistenceTones[persistence.status]}`}>{persistenceLabels[persistence.status]}</span></div>
                   <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>마지막 저장</dt><dd>{formatKst(persistence.lastStoredAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>최근 시도</dt><dd>{formatKst(persistence.lastAttemptAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>schema</dt><dd>{persistence.schemaVersion == null ? "확인 불가" : `v${persistence.schemaVersion}`}</dd></div><div className="flex justify-between gap-3"><dt>최근 실패</dt><dd>{persistence.lastFailure ?? "없음"}</dd></div></dl>
+                  <div className="my-3 border-t border-white/7" />
+                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-violet-300">복구 점검 · 읽기 전용</p><span className={`text-xs ${recoveryTones[recoveryCheck.verdict]}`}>{recoveryLabels[recoveryCheck.verdict]}</span></div>
+                  <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>권장 조치</dt><dd className="text-right text-slate-300">{recoveryCheck.recommendedAction}</dd></div><div className="flex justify-between gap-3"><dt>live 경로</dt><dd>{recoveryCheck.livePathAvailable ? "유지" : "실패 상태"}</dd></div><div className="flex justify-between gap-3"><dt>자동 실행</dt><dd>없음</dd></div><div className="flex justify-between gap-3"><dt>승인</dt><dd>{recoveryCheck.approvalRequired ? "production 변경 전 필요" : "불필요"}</dd></div></dl>
                 </div>
               </div>
             </section>
