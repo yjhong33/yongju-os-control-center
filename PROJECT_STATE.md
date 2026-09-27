@@ -34,6 +34,10 @@
 - Sites source commit: `d695a4d007b84d401ae405f2444aa9be87cf1271`
 - Sites version: `appgprj_6ab690a738508191acc4057e5a2daf51~appgver_1845d95c21c08191b8f36b945d96c9f0`
 - Sites deployment: `appgdep_6ab7dc1dcefc8191b9a697823dfa951f` — Succeeded
+- Phase 2 GitHub merge: `d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f` (PR #3)
+- Phase 2 Sites source: `aa7d499c21c96985ad52225be496db36dc8c8f08`
+- Phase 2 archive: `sha256:54e60d1eb1c741e14b5d3cd2857429fc964d8a9002b8ea198fd7f8a157d95e61`
+- Phase 2 deployment: `appgdep_6ab87d9078a48191b07f2ce9384b1823` — Succeeded, external visitors 0
 - Owner-only URL: `https://yongju-os-control-center.yongju5138.chatgpt.site`
 - 최종 검증: `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` Pass
 
@@ -43,7 +47,7 @@ Notion live 읽기를 지원할 안전한 런타임 credential 경로를 마련�
 
 ## 다음 행동
 
-Phase 2 변경을 GitHub PR로 검토·병합하고 owner-only Sites에 배포한 뒤 provenance를 기록한다.
+안전한 Notion 런타임 읽기 credential 경로를 설계하고 현재 캐시 adapter를 live adapter로 교체한다.
 
 ## 막힘
 
