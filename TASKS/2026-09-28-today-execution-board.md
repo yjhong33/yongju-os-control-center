@@ -31,3 +31,11 @@ Mission Control 첫 화면에서 오늘의 다음 행동, 진행, 검증된 완�
 - 빈 상태, 미검증 완료, 승인 근거, 최신순 정렬 테스트가 통과한다.
 - 기존 전체 테스트·build·lint·문서 검증·diff 검사가 통과한다.
 
+## 완료 증거
+
+- GitHub PR: `#20`
+- GitHub merge: `a72af281f8f1d34344513ee12bb73ff2117d122d`
+- Sites source: `502fde0ffd6b5c366ea4a84c7369bcc9aabef17b`
+- Archive SHA-256: `0c57ccf4b6036bb34f769ad5537dd98e027abc09cebb52dba41ae8a34af2f132`
+- Deployment: `appgdep_6ab9850bd33c8191b872f0112e2df004`
+- 검증: 50 tests, project validation, build, lint, diff check 통과
