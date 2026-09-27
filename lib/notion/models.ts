@@ -2,6 +2,7 @@ export type ConnectionStatus =
   | "connected"
   | "cached"
   | "stale"
+  | "expired"
   | "setup_required"
   | "empty"
   | "permission_error"
