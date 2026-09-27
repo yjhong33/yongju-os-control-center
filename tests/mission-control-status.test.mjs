@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { featureStatus, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+import { featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
 
 test("maps every required feature to a normalized status", () => {
   const normalized = normalizeFeatureStatus();
@@ -29,5 +29,25 @@ test("sorts verified completion records newest first", () => {
 test("empty states remain empty", () => {
   assert.deepEqual(normalizeFeatureStatus([]), []);
   assert.deepEqual(verifiedRecentRuns([]), []);
+  assert.deepEqual(normalizeExecutionBoard([]), []);
 });
 
+test("removes unverified completed work", () => {
+  assert.deepEqual(normalizeExecutionBoard([{ id: "x", title: "미검증", status: "completed", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" }]), []);
+});
+
+test("requires a live source before showing approval required", () => {
+  const [placeholder] = normalizeExecutionBoard([{ id: "x", title: "승인", status: "approval_required", approvalSource: "placeholder", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" }]);
+  const [live] = normalizeExecutionBoard([{ id: "y", title: "승인", status: "approval_required", approvalSource: "live", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" }]);
+  assert.equal(placeholder.status, "next");
+  assert.equal(live.status, "approval_required");
+});
+
+test("prioritizes active work and sorts equal states newest first", () => {
+  const board = normalizeExecutionBoard([
+    { id: "old", title: "이전", status: "next", verified: false, updatedAt: "2026-09-28T05:00:00+09:00" },
+    { id: "active", title: "진행", status: "in_progress", verified: false, updatedAt: "2026-09-28T04:00:00+09:00" },
+    { id: "new", title: "다음", status: "next", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" },
+  ]);
+  assert.deepEqual(board.map((item) => item.id), ["active", "new", "old"]);
+});
