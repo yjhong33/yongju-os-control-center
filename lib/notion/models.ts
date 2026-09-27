@@ -1,8 +1,12 @@
 export type ConnectionStatus =
   | "connected"
   | "cached"
+  | "stale"
   | "setup_required"
   | "empty"
+  | "permission_error"
+  | "schema_error"
+  | "timeout"
   | "error";
 
 export type SnapshotSource =
@@ -35,6 +39,7 @@ export interface MissionControlSnapshot {
     status: ConnectionStatus;
     checkedAt: string;
     message: string;
+    failure?: "permission_error" | "schema_error" | "timeout" | "error";
   };
   projects: ProjectHealth[];
   approvals: ApprovalSummary[];

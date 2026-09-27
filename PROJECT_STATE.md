@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — Notion 실제 데이터 읽기 경계 검증
+- Phase: 2 진행 — Notion live adapter 구현·credential 대기
 - 사이트: Mission Control v0.2 owner-only 비공개 배포 완료
 - 데이터: 실제 Quest Database 조회본을 서버 전용 캐시로 정규화; 런타임 live 연결은 미제공
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -20,6 +20,7 @@
 - 비공개 GitHub 저장소 `yjhong33/yongju-os-control-center` 생성·private 확인
 - READY-001 Codex Cloud 실행, PR 검토, squash merge, owner-only Sites 배포
 - YQ-20·YQ-14·YQ-8 실제 Notion 속성 조회와 캐시 상태 UI 검증
+- Notion live read adapter와 6개 오류·fallback 테스트 구현
 
 ## 증거
 
@@ -43,11 +44,11 @@
 
 ## 다음 이정표
 
-Notion live 읽기를 지원할 안전한 런타임 credential 경로를 마련하고 동일 adapter 계약으로 캐시를 교체한다.
+읽기 전용 Notion internal connection을 Quest Database에 연결하고 Sites hosted secret을 설정해 live smoke test를 수행한다.
 
 ## 다음 행동
 
-안전한 Notion 런타임 읽기 credential 경로를 설계하고 현재 캐시 adapter를 live adapter로 교체한다.
+사용자 승인 후 Notion Read content 전용 integration과 Sites secret 2개를 설정하고 재배포한다.
 
 ## 막힘
 
