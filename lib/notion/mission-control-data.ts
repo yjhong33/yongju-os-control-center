@@ -1,17 +1,52 @@
 import "server-only";
-import type { MissionControlSnapshot } from "./models";
+import type { MissionControlSnapshot, ProjectHealth } from "./models";
 
-const preparedSnapshot: MissionControlSnapshot = {
-  source:"prepared_snapshot",
-  connection:{ status:"setup_required", checkedAt:"2026-09-26T00:37:00+09:00", message:"Notion 읽기 권한 연결 전 · 준비된 최신 상태" },
-  projects:[
-    { id:"YQ-20", name:"YONGJU OS Control Center", meta:"Phase 0 · 설계 체계", progress:20, state:"진행 중", nextAction:"Notion 읽기 권한 연결", updatedAt:"2026-09-26T00:37:00+09:00" },
-    { id:"LAM-30D", name:"Lam Research 적응", meta:"Day 1 · 장비 전체 지도", progress:5, state:"준비됨", nextAction:"첫 학습 로그 생성", updatedAt:"2026-09-26T00:37:00+09:00" },
-    { id:"PACKAGING-30D", name:"자동 말림 포장재", meta:"시제품·외부 검증", progress:18, state:"승인 대기", nextAction:"문의 패키지 최종 검토", updatedAt:"2026-09-26T00:37:00+09:00" }
-  ],
-  approvals:[{ id:"KITECH-MAIL", title:"KITECH 기술상담 메일", risk:"외부 발송", state:"waiting", requestedAt:"2026-09-25T00:00:00+09:00" }]
+const checkedAt = "2026-09-27T10:50:09+09:00";
+
+const notionRows: ProjectHealth[] = [
+  {
+    id: "YQ-20",
+    name: "YONGJU OS Control Center 구축",
+    status: "In progress",
+    priority: "긴급",
+    owner: "AI 비서실장",
+    nextAction: "Phase 2 Notion 서버 읽기 연결 TASK 설계·검토·실행",
+    evidence: "등록됨",
+    updatedAt: "2026-09-27T10:50:09+09:00",
+  },
+  {
+    id: "YQ-14",
+    name: "자동 말림 포장재 사업화 에이전트팀 구축",
+    status: "In progress",
+    priority: "높음",
+    owner: "용주",
+    nextAction: "외부 발송 없이 재료·적층 후보 비교표와 민간 파일럿 R2R 실제 위탁 후보 검증",
+    evidence: "등록됨",
+    updatedAt: "2026-09-25T19:53:29+09:00",
+  },
+  {
+    id: "YQ-8",
+    name: "반도체 학습 에이전트 구축",
+    status: "In progress",
+    priority: "높음",
+    owner: "전문 에이전트",
+    nextAction: "4주 시험 운영 후 학습 효과 검토",
+    evidence: "등록됨",
+    updatedAt: "2026-09-25T19:33:11+09:00",
+  },
+];
+
+const cachedNotionSnapshot: MissionControlSnapshot = {
+  source: "notion_cache",
+  connection: {
+    status: "cached",
+    checkedAt,
+    message: "실제 Notion Quest Database 조회본 · 배포 시점 캐시",
+  },
+  projects: notionRows,
+  approvals: [],
 };
 
 export async function getMissionControlSnapshot(): Promise<MissionControlSnapshot> {
-  return preparedSnapshot;
+  return cachedNotionSnapshot;
 }

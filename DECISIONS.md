@@ -31,3 +31,7 @@ GitHub, Codex Cloud, Notion 연결은 실제 run ID, 권한 확인 또는 실데
 ## D-008 첫 Codex 왕복 증거 기준
 
 READY-001은 실제 task ID, 독립 브랜치, 변경 diff, 필수 검증 로그, PR, squash merge 커밋과 owner-only 배포 ID를 모두 확보한 뒤 완료로 판정한다. GitHub 자기 승인이 불가능한 단독 소유 저장소에서는 체크리스트 기반 독립 검토 결과와 테스트 증거를 PR 본문에 기록한다.
+
+## D-009 Notion 캐시의 정직한 표시
+
+ChatGPT Notion 연결로 실제 조회한 데이터라도 배포 런타임이 같은 OAuth를 재사용하지 못하면 `notion_cache/cached`로 표시한다. 조회 시각을 함께 노출하고 `connected` 또는 실시간으로 표현하지 않는다.

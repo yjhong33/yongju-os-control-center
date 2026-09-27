@@ -1,9 +1,41 @@
-export type ConnectionStatus = "connected" | "setup_required" | "error";
-export interface ProjectHealth { id:string; name:string; meta:string; progress:number; state:string; nextAction:string; updatedAt:string; }
-export interface ApprovalSummary { id:string; title:string; risk:string; state:"waiting"; requestedAt:string; }
+export type ConnectionStatus =
+  | "connected"
+  | "cached"
+  | "setup_required"
+  | "empty"
+  | "error";
+
+export type SnapshotSource =
+  | "notion_live"
+  | "notion_cache"
+  | "prepared_snapshot";
+
+export interface ProjectHealth {
+  id: string;
+  name: string;
+  status: string;
+  priority: string;
+  owner: string;
+  nextAction: string;
+  evidence: string | null;
+  updatedAt: string;
+}
+
+export interface ApprovalSummary {
+  id: string;
+  title: string;
+  risk: string;
+  state: "waiting";
+  requestedAt: string;
+}
+
 export interface MissionControlSnapshot {
-  source:"notion"|"prepared_snapshot";
-  connection:{ status:ConnectionStatus; checkedAt:string; message:string };
-  projects:ProjectHealth[];
-  approvals:ApprovalSummary[];
+  source: SnapshotSource;
+  connection: {
+    status: ConnectionStatus;
+    checkedAt: string;
+    message: string;
+  };
+  projects: ProjectHealth[];
+  approvals: ApprovalSummary[];
 }
