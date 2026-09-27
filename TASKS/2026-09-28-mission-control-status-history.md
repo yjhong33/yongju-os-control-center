@@ -1,1 +1,80 @@
-IyBUQVNLIOKAlCBNaXNzaW9uIENvbnRyb2wg7Iuk7ZaJIOydtOugpSDrsI8g6riw64qlIOyDge2DnAoKIyMg7IOB7YOcCgotIOyDge2DnDogUmVhZHkKLSDri7Tri7k6IENvZGV4Ci0g66qp7ZGcIOyZhOujjOydvDogMjAyNi0wOS0yOAotIOq0gOugqCDsnbTsiogv7Iuk7ZaJIElEOiBZT05HSlUgT1Mg64uk7J2MIOyekeyXhSAxMAoKIyMgMS4g6rCA7LmYIOqygO2GoAoKLSBUYXNrIDA14oCTMDnroZwgbGl2ZSDsnb3quLAsIHN0YWxlIGZhbGxiYWNrLCBEMSBzbmFwc2hvdOqzvCBSZWNvdmVyeSBDaGVja+qwgCDqsoDspp3rkJDsp4Drp4wg7IKs7Jqp7J6Q64qUIOyyqyDtmZTrqbTsl5DshJwg66y07JeH7J20IOyLpOygnCDsgqzsmqkg6rCA64ql7ZWc7KeAIO2VnCDrsojsl5Ag7YyQ64uo7ZWY6riwIOyWtOugteuLpC4KLSDsnbTrsogg7J6R7JeF7J2AIGJhY2tlbmQg6riw67CY7J2EIOuNlCDrp4zrk6Tsp4Ag7JWK6rOgIOq4sOyhtCDqsoDspp0g7Kad6rGw66W8IOyCrOyaqeyekCDslrjslrTroZwg67KI7Jet7ZWY66+A66GcIO2YhOyerCDsnbTsoJXtkZzsl5Ag7KeB7KCRIOq4sOyXrO2VnOuLpC4KLSDsnbTtm4Qg6riw67CYIO2ZleyepeuztOuLpCDsmKTripgg7ZWgIOydvCwg7Iuk7ZaJIOydtOugpeqzvCDsi6TsoJwg7ZaJ64+Z7LKY65+8IO2ZlOuptOyXkOyEnCDssrTqsJDrkJjripQg7IiY7KeBIOq4sOuKpeydhCDsmrDshKDtlZzri6QuCgojIyAyLiDrqqntkZwKCk1pc3Npb24gQ29udHJvbCDssqsg7ZmU66m07JeQ7IScIOy1nOq3vCDsmYTro4wsIO2YhOyerCDsp4TtloksIOuLpOydjCDsmIjsoJXqs7wg7Iuk7KCcIOq4sOuKpSDsg4Htg5zrpbwg7Kad6rGwIOq4sOuwmOycvOuhnCDqtazrtoTtlZzri6QuCgojIyAzLiDsg4Htg5wg6rOE7JW9CgotIOq4sOuKpSDsg4Htg5zripQgYGF2YWlsYWJsZWAsIGBsaW1pdGVkYCwgYHBsYW5uZWRgLCBgZGlzYWJsZWRg66eMIOyCrOyaqe2VnOuLpC4KLSBgYXZhaWxhYmxlYOydgCDqsoDspp0g7Iuc6rCB6rO8IOymneqxsOqwgCDrqqjrkZAg7J6I6rOgIHN0YWxl7ZWY7KeAIOyViuydgCDquLDriqXrp4wg7ZeI7Jqp7ZWc64ukLgotIOyZhOujjCDsnbTroKXsnYAgYGNvbXBsZXRlZEF0YCwg6rKw6rO8IOyalOyVveqzvCDqsoDspp0g7IOB7YOc6rCAIOyeiOuKlCDtla3rqqnrp4wg64W47Lac7ZWY6rOgIOy1nOyLoOyInOycvOuhnCDsoJXroKztlZzri6QuCi0g6ri0IFNIQSwgZGVwbG95bWVudCBJRCwgY3JlZGVudGlhbCwgRXZpZGVuY2UgVVJMLCDsm5Drs7gg7J2R64u16rO8IOuCtOu2gCDsmKTrpZjripQg7LKrIO2ZlOuptOyXkCDtkZzsi5ztlZjsp4Ag7JWK64qU64ukLgoKIyMgNC4g7IKs7Jqp7J6QIO2ZlOuptAoKLSDssqsgdmlld3BvcnTsl5AgYOy1nOq3vCDsp4Ttlolg6rO8IGDquLDriqUg7IOB7YOcYOulvCDrsLDsuZjtlZzri6QuCi0g7LWc6re8IOyZhOujjCwg7ZiE7J6sIOynhO2WiSwg64uk7J2MIOyYiOygleydgCDqsIHqsIEg7ZWcIOykhOuhnCDruaDrpbTqsowg7J297J2EIOyImCDsnojqsowg7ZWc64ukLgotIE5vdGlvbiBsaXZlIOydveq4sCwg7ZW17IusIFF1ZXN0LCBzdGFsZSBmYWxsYmFjaywgRDEgc25hcHNob3QsIFJlY292ZXJ5IENoZWNrLCDrqoXroLkg7Iuk7ZaJLCBOb3Rpb24g7JOw6riwLCDsirnsnbgg7YGQIOyLpOuNsOydtO2EsOulvCDqtazrtoTtlZzri6QuCi0g6riw7KG0IE5vdGlvbiBsaXZlwrdwZXJzaXN0ZW5jZcK3UmVjb3ZlcnkgQ2hlY2sg7IOB7YOc64qUIOycoOyngO2VnOuLpC4KCiMjIDUuIOq1rO2YhCDsiJzshJwKCjEuIOyDge2DnCDsoJXqt5ztmZTsmYAg7JmE66OMIOydtOugpSDsoJXroKwg7Iic7IiYIO2VqOyImOulvCDsnpHshLHtlZzri6QuCjIuIHN0YWxlwrfrrLTspp3qsbDCt+u5iCDsg4Htg5zsnZgg6rO864yAIO2RnOyLnCDrsKnsp4Ag7YWM7Iqk7Yq466W8IOy2lOqwgO2VnOuLpC4KMy4gTWlzc2lvbiBDb250cm9sIOyyqyDtmZTrqbTsl5Ag7LWc6re8IOynhO2WieqzvCDquLDriqUg7IOB7YOc66W8IOy2lOqwgO2VnOuLpC4KNC4g66qo67CU7J28wrfrjbDsiqTtgazthrEgYnVpbGQg6rKw6rO87JmAIOq4sOyhtCDtmozqt4Ag7YWM7Iqk7Yq466W8IOqygOymne2VnOuLpC4KCiMjIDYuIO2FjOyKpO2KuAoKLSDquLDriqUg7IOB7YOcIG1hcHBpbmfsnYAg7ZeI7Jqp65CcIOuEpCDsg4Htg5zrp4wg67CY7ZmY7ZWc64ukLgotIOymneqxsCDrmJDripQg6rKA7KadIOyLnOqwgeydtCDsl4bsnLzrqbQgYGF2YWlsYWJsZWDsnbQg65CY7KeAIOyViuuKlOuLpC4KLSDsmKTrnpjrkJwg6rKA7Kad7J2AIGBsaW1pdGVkYOuhnCDrgrTroKTqsITri6QuCi0g7JmE66OMIOydtOugpeydgCDstZzsi6DsiJzsnbTrqbAg7JmE66OMIOymneqxsCDsl4bripQg7ZWt66qp7J2EIOygnOyZuO2VnOuLpC4KLSDruYgg7IOB7YOc7JeQ7IScIOyZhOujjCDquLDriqXsspjrn7wg7ZGc7Iuc7ZWY7KeAIOyViuuKlOuLpC4KCiMjIDcuIOyKueyduCDqsr3qs4QKCi0g7J6Q64+ZIO2XiOyaqTog7Iic7IiYIOyDge2DnCDrqqjrjbgsIFVJLCDthYzsiqTtirgsIOusuOyEnCwgcHJpdmF0ZSBQUi9tZXJnZSwgb3duZXItb25seSDrsLDtj6wuCi0g6riI7KeAOiBOb3Rpb24g7JOw6riwLCBwcm9kdWN0aW9uIEQxIOuzgOqyvcK37IKt7KCcwrdtaWdyYXRpb27Ct3JvbGxiYWNrLCDsmbjrtoAg67Cc7IahLCDqs7XqsJwsIOu5hOyaqSwgaG9zdGVkIHNlY3JldCDsnb3quLDCt+y2nOugpS4KCiMjIDguIOyZhOujjOyhsOqxtAoKLSBbIF0g7LWc6re8IOyZhOujjMK37ZiE7J6sIOynhO2WicK364uk7J2MIOyekeyXheydtCDssqsg7ZmU66m07JeQ7IScIOuztOyduOuLpC4KLSBbIF0g7Iuk7KCcIOyCrOyaqSDqsIDriqXCt+ygnO2VnMK37JiI7KCVwrfruYTtmZzshLEg6riw64ql7J20IOq1rOu2hOuQnOuLpC4KLSBbIF0g7J6Y66q765CcIOyZhOujjCwgc3RhbGXsmYAg67mIIOyDge2DnCDrsKnsp4Ag7YWM7Iqk7Yq46rCAIO2GteqzvO2VnOuLpC4KLSBbIF0g6riw7KG0IGxpdmXCt3BlcnNpc3RlbmNlwrdSZWNvdmVyeSBDaGVja+qwgCDsnKDsp4DrkJzri6QuCi0gWyBdIOyghOyytCDqsoDspp0g7ZuEIG93bmVyLW9ubHnroZwg67Cw7Y+s7ZWY6rOgIHByb3ZlbmFuY2Xrpbwg6riw66Gd7ZWc64ukLgoKIyMgOS4g67KU7JyEIOuwlgoKLSDsg4ggRDEgc2NoZW1hLCDsi6Ttlokg7J2066ClIOyggOyepeyGjCwg66qF66C5IG11dGF0aW9uLCBOb3Rpb24g7JOw6riwLCDsirnsnbgg7YGQIOyXsOqysC4KLSDqs7XqsJwgZW5kcG9pbnQsIOyZuOu2gCDslYzrprzqs7wg7IOIIOycoOujjCDshJzruYTsiqQuCgojIyAxMC4g7KSR64uoIOyhsOqxtAoKLSBwcm9kdWN0aW9uIOuNsOydtO2EsOuCmCBzY2hlbWEg67OA6rK97J20IO2VhOyalO2VmOuLpC4KLSDqsoDspp3rkJjsp4Ag7JWK7J2AIOq4sOuKpeydhCBhdmFpbGFibGUg65iQ64qUIOyZhOujjOuhnCDtkZzsi5ztlbTslbwg7ZWc64ukLgotIO2FjOyKpO2KuCDsi6TtjKgsIOu5hOuwgCDrhbjstpwg65iQ64qUIOygkeq3vCDrspTsnIQg7ZmV64yA6rCAIO2ZleyduOuQnOuLpC4KCiMjIOyEpOqzhCDqsoDthqAKCi0g7YyQ7KCVOiBQYXNzCi0g67Cc6rKsIOqysO2VqDog6riw7KG0IFVJ7J2YIOqzoOyglSDrrLjqtazrpbwg6re464yA66GcIOuKmOumrOuptCDtmITsnqwg7IOB7YOc7JmAIOqygOymnSDspp3qsbDqsIAg67aE66as65CY6rOgIOuqqOuwlOydvCDrsIDrj4TqsIAg6rO864+E7ZW07KeIIOyImCDsnojri6QuCi0g7IiY7KCVIOuCtOyaqTog7J6R7J2AIOyInOyImCDsg4Htg5wg66qo64246rO8IOuRkCDqsJzsnZgg7JWV7LaVIOy5tOuTnOuhnCDsoJztlZztlZjqs6Ag7LKrIO2ZlOuptOyXkOuKlCDsgqzsmqnsnpAg7Ja47Ja066eMIOuFuOy2nO2VnOuLpC4KLSDsnpTsl6wg7JyE7ZeYOiDsnbTrsogg7J2066Cl7J2AIOusuOyEnCDquLDrsJgg7KCV7KCBIOyatOyYgSDsnbTroKXsnbTrqbAg7Iuk7Iuc6rCEIHJ1biBsZWRnZXLripQg7JWE64uI64ukLiDsnbTrpbwgYO2YhOyerCDsp4Ttlolg6rO8IGDsmIjsoJVg7Jy866GcIOuqheyLnO2VnOuLpC4KLSDqsoDthqDsnpDsmYAg64Kg7KecOiBDb2RleCwgMjAyNi0wOS0yOAoK
+# TASK — Mission Control 실행 이력 및 기능 상태
+
+## 상태
+
+- 상태: Ready
+- 담당: Codex
+- 목표 완료일: 2026-09-28
+- 관련 이슈/실행 ID: YONGJU OS 다음 작업 10
+
+## 1. 가치 검토
+
+- Task 05–09로 live 읽기, stale fallback, D1 snapshot과 Recovery Check가 검증됐지만 사용자는 첫 화면에서 무엇이 실제 사용 가능한지 한 번에 판단하기 어렵다.
+- 이번 작업은 backend 기반을 더 만들지 않고 기존 검증 증거를 사용자 언어로 번역하므로 현재 이정표에 직접 기여한다.
+- 이후 기반 확장보다 오늘 할 일, 실행 이력과 실제 행동처럼 화면에서 체감되는 수직 기능을 우선한다.
+
+## 2. 목표
+
+Mission Control 첫 화면에서 최근 완료, 현재 진행, 다음 예정과 실제 기능 상태를 증거 기반으로 구분한다.
+
+## 3. 상태 계약
+
+- 기능 상태는 `available`, `limited`, `planned`, `disabled`만 사용한다.
+- `available`은 검증 시각과 증거가 모두 있고 stale하지 않은 기능만 허용한다.
+- 완료 이력은 `completedAt`, 결과 요약과 검증 상태가 있는 항목만 노출하고 최신순으로 정렬한다.
+- 긴 SHA, deployment ID, credential, Evidence URL, 원본 응답과 내부 오류는 첫 화면에 표시하지 않는다.
+
+## 4. 사용자 화면
+
+- 첫 viewport에 `최근 진행`과 `기능 상태`를 배치한다.
+- 최근 완료, 현재 진행, 다음 예정은 각각 한 줄로 빠르게 읽을 수 있게 한다.
+- Notion live 읽기, 핵심 Quest, stale fallback, D1 snapshot, Recovery Check, 명령 실행, Notion 쓰기, 승인 큐 실데이터를 구분한다.
+- 기존 Notion live·persistence·Recovery Check 상태는 유지한다.
+
+## 5. 구현 순서
+
+1. 상태 정규화와 완료 이력 정렬 순수 함수를 작성한다.
+2. stale·무증거·빈 상태의 과대 표시 방지 테스트를 추가한다.
+3. Mission Control 첫 화면에 최근 진행과 기능 상태를 추가한다.
+4. 모바일·데스크톱 build 결과와 기존 회귀 테스트를 검증한다.
+
+## 6. 테스트
+
+- 기능 상태 mapping은 허용된 네 상태만 반환한다.
+- 증거 또는 검증 시각이 없으면 `available`이 되지 않는다.
+- 오래된 검증은 `limited`로 내려간다.
+- 완료 이력은 최신순이며 완료 증거 없는 항목을 제외한다.
+- 빈 상태에서 완료 기능처럼 표시하지 않는다.
+
+## 7. 승인 경계
+
+- 자동 허용: 순수 상태 모델, UI, 테스트, 문서, private PR/merge, owner-only 배포.
+- 금지: Notion 쓰기, production D1 변경·삭제·migration·rollback, 외부 발송, 공개, 비용, hosted secret 읽기·출력.
+
+## 8. 완료조건
+
+- [ ] 최근 완료·현재 진행·다음 작업이 첫 화면에서 보인다.
+- [ ] 실제 사용 가능·제한·예정·비활성 기능이 구분된다.
+- [ ] 잘못된 완료, stale와 빈 상태 방지 테스트가 통과한다.
+- [ ] 기존 live·persistence·Recovery Check가 유지된다.
+- [ ] 전체 검증 후 owner-only로 배포하고 provenance를 기록한다.
+
+## 9. 범위 밖
+
+- 새 D1 schema, 실행 이력 저장소, 명령 mutation, Notion 쓰기, 승인 큐 연결.
+- 공개 endpoint, 외부 알림과 새 유료 서비스.
+
+## 10. 중단 조건
+
+- production 데이터나 schema 변경이 필요하다.
+- 검증되지 않은 기능을 available 또는 완료로 표시해야 한다.
+- 테스트 실패, 비밀 노출 또는 접근 범위 확대가 확인된다.
+
+## 설계 검토
+
+- 판정: Pass
+- 발견 결함: 기존 UI의 고정 문구를 그대로 늘리면 현재 상태와 검증 증거가 분리되고 모바일 밀도가 과도해질 수 있다.
+- 수정 내용: 작은 순수 상태 모델과 두 개의 압축 카드로 제한하고 첫 화면에는 사용자 언어만 노출한다.
+- 잔여 위험: 이번 이력은 문서 기반 정적 운영 이력이며 실시간 run ledger는 아니다. 이를 `현재 진행`과 `예정`으로 명시한다.
+- 검토자와 날짜: Codex, 2026-09-28
+
