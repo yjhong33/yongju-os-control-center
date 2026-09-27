@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — Mission Control 실행 이력·기능 상태 구현 중
+- Phase: 2 진행 — Mission Control 실행 이력·기능 상태 배포 완료
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -31,6 +31,7 @@
 - Notion live 상태와 D1 persistence 상태를 독립 모델·UI로 분리
 - metadata-only 관측, migration/version 불일치 감지와 비파괴 recovery drill 검증
 - Task 09 비파괴 Recovery Check와 상태별 권장 조치 UI 검증
+- Task 10 최근 완료·현재 진행·다음 예정과 8개 기능 상태 첫 화면 표시
 
 ## 증거
 
@@ -70,11 +71,11 @@
 
 ## 다음 이정표
 
-Mission Control 첫 화면에서 최근 완료·현재 진행·다음 예정과 실제 기능 상태를 확인한다.
+오늘의 실행·완료·승인 대기를 한 흐름으로 확인하는 실행 보드를 설계한다.
 
 ## 다음 행동
 
-Task 10 실행 이력·기능 상태를 검증하고 owner-only로 배포한다.
+Task 11에서 backend 확장 없이 오늘의 실행 보드 최소 수직 기능을 검토한다.
 
 ## 막힘
 
