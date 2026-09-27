@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — Notion 영속 snapshot·읽기 상태 증거 완료
+- Phase: 2 진행 — Notion snapshot 운영 관측·복구 drill 완료
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -28,6 +28,8 @@
 - live/cached/stale/empty/permission/schema/timeout과 조회 시도·마지막 성공 시각 UI 구분
 - Sites D1에 핵심 Quest 최소 snapshot과 최근 읽기 상태 단일 행을 영속 저장
 - live 실패 불변성, 24시간 stale·expired, 7일 보존, 저장 장애 격리와 동시성 계약 검증
+- Notion live 상태와 D1 persistence 상태를 독립 모델·UI로 분리
+- metadata-only 관측, migration/version 불일치 감지와 비파괴 recovery drill 검증
 
 ## 증거
 
@@ -57,14 +59,21 @@
 - Sites v12 archive: `sha256:5d691584b8c8cbc09141d6d825af1de0c007b446990e3c8cd17b52a334b0244c`
 - Sites v12 deployment: `appgdep_6ab93650135c81918ad20c4963a1496b`
 - Migration: D1 `DB`에 `notion_snapshot`, `notion_read_state` 생성 및 schema v1 행 확인
+- Task 08 실행 증거: `TASKS/2026-09-28-notion-snapshot-observability-recovery.md`
+- GitHub Task 08 PR: `yjhong33/yongju-os-control-center#14`
+- GitHub Task 08 merge: `fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf`
+- Sites v13 source: `42f5c004a2a22a579d491f7ae3b9560fafa62572`
+- Sites v13 archive: `sha256:71f5a5688a38722c9d7838cb92a3964987bda97c7ac1780eb730891f639944ef`
+- Sites v13 deployment: `appgdep_6ab93cc362a881919dd895f4eaf53651`
+- Recovery: credential-free SQLite에서 빈 DB migration, 재시작 복구, schema 불일치, 저장 장애, v12 rollback 계약 8/8 통과
 
 ## 다음 이정표
 
-Phase 2의 다음 범위로 영속 snapshot의 운영 관측, 복구 drill과 감사 증거 노출 범위를 설계한다.
+Phase 2의 다음 범위로 영속 snapshot의 비파괴 복구 점검과 운영 이력 계약을 설계한다.
 
 ## 다음 행동
 
-Task 08에서 D1 영속 상태의 상태 점검·복구 절차와 owner-only 운영 화면 범위를 검토한다.
+Task 09에서 owner-only recovery check, 조치 추천 matrix와 destructive action 승인 경계를 검토한다.
 
 ## 막힘
 
