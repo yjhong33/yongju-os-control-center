@@ -48,6 +48,24 @@ const connectionTones = {
   error: "border-rose-400/20 bg-rose-400/10 text-rose-300",
 } as const;
 
+const persistenceLabels = {
+  available: "정상",
+  empty: "저장본 없음",
+  stale: "stale",
+  expired: "만료",
+  schema_mismatch: "migration 확인 필요",
+  unavailable: "사용 불가",
+} as const;
+
+const persistenceTones = {
+  available: "text-emerald-300",
+  empty: "text-slate-400",
+  stale: "text-amber-300",
+  expired: "text-slate-400",
+  schema_mismatch: "text-rose-300",
+  unavailable: "text-rose-300",
+} as const;
+
 function formatKst(value?: string) {
   if (!value) return "없음";
   return new Intl.DateTimeFormat("ko-KR", {
@@ -66,6 +84,14 @@ export default async function Home() {
   const primary = snapshot.projects.find((project) => project.id === "YQ-20");
   const connectionStatus = snapshot.connection.status;
   const hasProjects = snapshot.projects.length > 0;
+  const persistence = snapshot.persistence ?? {
+    available: false,
+    status: "unavailable" as const,
+    schemaVersion: null,
+    lastStoredAt: null,
+    lastAttemptAt: null,
+    lastFailure: null,
+  };
   const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
   return (
     <main className="min-h-screen bg-[#07101f] text-slate-100">
@@ -137,7 +163,14 @@ export default async function Home() {
                     <div key={n} className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs text-slate-500">{n}</span><span className="min-w-0 flex-1 text-sm text-slate-300">{title}</span><span className="text-xs text-slate-500">{state}</span></div>
                   ))}
                 </div>
-                <div className="mt-6 rounded-2xl border border-amber-400/10 bg-amber-400/[.05] p-4"><p className="text-xs font-medium text-amber-300">데이터 연결 상태</p><p className="mt-1.5 text-sm text-slate-300">{snapshot.connection.message}</p><dl className="mt-3 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>조회 시도</dt><dd>{formatKst(snapshot.connection.checkedAt)}</dd></div><div className="flex justify-between gap-3"><dt>마지막 성공</dt><dd>{formatKst(snapshot.connection.lastSuccessAt)}</dd></div></dl></div>
+                <div className="mt-6 rounded-2xl border border-amber-400/10 bg-amber-400/[.05] p-4">
+                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-amber-300">Notion 연결</p><span className="text-xs text-slate-500">{connectionLabels[connectionStatus]}</span></div>
+                  <p className="mt-1.5 text-sm text-slate-300">{snapshot.connection.message}</p>
+                  <dl className="mt-3 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>조회 시도</dt><dd>{formatKst(snapshot.connection.checkedAt)}</dd></div><div className="flex justify-between gap-3"><dt>마지막 성공</dt><dd>{formatKst(snapshot.connection.lastSuccessAt)}</dd></div></dl>
+                  <div className="my-3 border-t border-white/7" />
+                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-sky-300">영속 snapshot</p><span className={`text-xs ${persistenceTones[persistence.status]}`}>{persistenceLabels[persistence.status]}</span></div>
+                  <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>마지막 저장</dt><dd>{formatKst(persistence.lastStoredAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>최근 시도</dt><dd>{formatKst(persistence.lastAttemptAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>schema</dt><dd>{persistence.schemaVersion == null ? "확인 불가" : `v${persistence.schemaVersion}`}</dd></div><div className="flex justify-between gap-3"><dt>최근 실패</dt><dd>{persistence.lastFailure ?? "없음"}</dd></div></dl>
+                </div>
               </div>
             </section>
 
