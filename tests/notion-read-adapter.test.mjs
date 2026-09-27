@@ -1,14 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readNotionSnapshot } from "../lib/notion/notion-read-adapter.mjs";
+import { readNotionSnapshot, resetNotionReadStateForTests } from "../lib/notion/notion-read-adapter.mjs";
 
 const now = () => "2026-09-27T04:00:00.000Z";
 const fallback = {
   source: "notion_cache",
-  connection: { status: "cached", checkedAt: now(), message: "cache" },
+  connection: { status: "cached", checkedAt: now(), lastSuccessAt: now(), message: "cache" },
   projects: [{ id: "YQ-20", name: "cached" }],
   approvals: [],
 };
+
+test.afterEach(() => resetNotionReadStateForTests());
 
 function page(overrides = {}) {
   return {
@@ -48,11 +50,39 @@ test("normalizes a successful live response without exposing evidence URLs", asy
   });
   assert.equal(snapshot.source, "notion_live");
   assert.equal(snapshot.connection.status, "connected");
+  assert.equal(snapshot.connection.lastSuccessAt, now());
   assert.equal(snapshot.projects[0].id, "YQ-20");
   assert.equal(snapshot.projects[0].evidence, "등록됨");
   assert.equal(request.options.method, "POST");
   assert.equal(request.options.cache, "no-store");
+  assert.deepEqual(JSON.parse(request.options.body), {
+    filter: {
+      or: [20, 14, 8].map((number) => ({
+        property: "Quest ID",
+        unique_id: { equals: number },
+      })),
+    },
+    sorts: [{ property: "Updated", direction: "descending" }],
+    page_size: 3,
+  });
   assert.doesNotMatch(JSON.stringify(snapshot), /secret-value|example\.invalid/);
+});
+
+test("keeps only core quests and places YQ-20 first", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(200, {
+      results: [
+        page({ "Quest ID": { unique_id: { prefix: "YQ", number: 14 } }, Updated: { last_edited_time: "2026-09-27T03:30:00.000Z" } }),
+        page({ "Quest ID": { unique_id: { prefix: "YQ", number: 99 } } }),
+        page(),
+        page({ "Quest ID": { unique_id: { prefix: "YQ", number: 8 } } }),
+      ],
+    }),
+  });
+  assert.deepEqual(snapshot.projects.map(({ id }) => id), ["YQ-20", "YQ-14", "YQ-8"]);
 });
 
 test("returns empty for a valid response without rows", async () => {
@@ -102,13 +132,42 @@ test("classifies Notion validation responses as schema errors", async () => {
 });
 
 test("classifies rate limits as timeouts", async () => {
+  let requests = 0;
+  let sleeps = 0;
   const snapshot = await readNotionSnapshot({
     token: "secret",
     dataSourceId: "source",
     now,
-    fetchImpl: async () => response(429, { code: "rate_limited" }),
+    fetchImpl: async () => {
+      requests += 1;
+      return response(429, { code: "rate_limited" });
+    },
+    sleepImpl: async (delayMs) => {
+      sleeps += 1;
+      assert.equal(delayMs, 250);
+    },
   });
   assert.equal(snapshot.connection.status, "timeout");
+  assert.equal(requests, 2);
+  assert.equal(sleeps, 1);
+});
+
+test("retries one server failure and then succeeds", async () => {
+  let requests = 0;
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    sleepImpl: async () => {},
+    fetchImpl: async () => {
+      requests += 1;
+      return requests === 1
+        ? response(503, { code: "service_unavailable" })
+        : response(200, { results: [page()] });
+    },
+  });
+  assert.equal(snapshot.connection.status, "connected");
+  assert.equal(requests, 2);
 });
 
 test("classifies schema changes", async () => {
@@ -152,5 +211,52 @@ test("returns stale cache with the failure reason", async () => {
   assert.equal(snapshot.source, "notion_cache");
   assert.equal(snapshot.connection.status, "stale");
   assert.equal(snapshot.connection.failure, "permission_error");
+  assert.equal(snapshot.connection.checkedAt, now());
+  assert.equal(snapshot.connection.lastSuccessAt, fallback.connection.lastSuccessAt);
   assert.equal(snapshot.projects[0].name, "cached");
+});
+
+test("does not display fallback data after the 24 hour retention window", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    fallback,
+    now: () => "2026-09-28T04:00:00.001Z",
+    fetchImpl: async () => response(401, {}),
+  });
+  assert.equal(snapshot.source, "notion_live");
+  assert.equal(snapshot.connection.status, "permission_error");
+  assert.deepEqual(snapshot.projects, []);
+});
+
+test("reuses a successful snapshot for repeated calls within 30 seconds", async () => {
+  let requests = 0;
+  const options = {
+    token: "secret",
+    dataSourceId: "source",
+    fetchImpl: async () => {
+      requests += 1;
+      return response(200, { results: [page()] });
+    },
+  };
+  const first = await readNotionSnapshot({ ...options, now: () => "2026-09-27T04:00:00.000Z" });
+  const second = await readNotionSnapshot({ ...options, now: () => "2026-09-27T04:00:29.999Z" });
+  assert.equal(first, second);
+  assert.equal(requests, 1);
+});
+
+test("coalesces concurrent reads into one Notion request", async () => {
+  let requests = 0;
+  let resolveFetch;
+  const fetchImpl = async () => {
+    requests += 1;
+    return new Promise((resolve) => { resolveFetch = resolve; });
+  };
+  const first = readNotionSnapshot({ token: "secret", dataSourceId: "source", now, fetchImpl });
+  const second = readNotionSnapshot({ token: "secret", dataSourceId: "source", now, fetchImpl });
+  await new Promise((resolve) => setImmediate(resolve));
+  resolveFetch(response(200, { results: [page()] }));
+  const [firstSnapshot, secondSnapshot] = await Promise.all([first, second]);
+  assert.equal(requests, 1);
+  assert.equal(firstSnapshot, secondSnapshot);
 });

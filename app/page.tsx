@@ -22,11 +22,49 @@ const projectVisuals = {
   "YQ-8": { tone: "amber", icon: BookOpenCheck },
 } as const;
 
+const connectionLabels = {
+  connected: "live",
+  cached: "cached",
+  stale: "stale",
+  empty: "empty",
+  permission_error: "권한 오류",
+  schema_error: "스키마 오류",
+  timeout: "시간 초과",
+  setup_required: "설정 필요",
+  error: "연결 오류",
+} as const;
+
+const connectionTones = {
+  connected: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+  cached: "border-sky-400/20 bg-sky-400/10 text-sky-300",
+  stale: "border-amber-400/20 bg-amber-400/10 text-amber-300",
+  empty: "border-slate-400/20 bg-slate-400/10 text-slate-300",
+  permission_error: "border-rose-400/20 bg-rose-400/10 text-rose-300",
+  schema_error: "border-rose-400/20 bg-rose-400/10 text-rose-300",
+  timeout: "border-amber-400/20 bg-amber-400/10 text-amber-300",
+  setup_required: "border-slate-400/20 bg-slate-400/10 text-slate-300",
+  error: "border-rose-400/20 bg-rose-400/10 text-rose-300",
+} as const;
+
+function formatKst(value?: string) {
+  if (!value) return "없음";
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
+}
+
 export default async function Home() {
   const snapshot = await getMissionControlSnapshot();
   const approval = snapshot.approvals[0];
   const primary = snapshot.projects.find((project) => project.id === "YQ-20");
-  const isCached = snapshot.connection.status === "cached";
+  const connectionStatus = snapshot.connection.status;
+  const hasProjects = snapshot.projects.length > 0;
+  const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
   return (
     <main className="min-h-screen bg-[#07101f] text-slate-100">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
@@ -53,10 +91,10 @@ export default async function Home() {
           <header className="flex h-16 items-center justify-between border-b border-white/8 px-4 sm:px-7">
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="icon" className="text-slate-400 lg:hidden" aria-label="메뉴 열기"><PanelLeft className="h-5 w-5" /></Button>
-              <div><h1 className="text-base font-semibold sm:text-lg">Mission Control</h1><p className="hidden text-xs text-slate-500 sm:block">Notion 확인 · 2026년 9월 27일</p></div>
+              <div><h1 className="text-base font-semibold sm:text-lg">Mission Control</h1><p className="hidden text-xs text-slate-500 sm:block">조회 시도 · {formatKst(snapshot.connection.checkedAt)}</p></div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className="border-amber-400/20 bg-amber-400/10 text-amber-300 hover:bg-amber-400/10"><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-amber-400" />{isCached ? "Notion 캐시" : snapshot.connection.status}</Badge>
+              <Badge className={`${connectionTones[connectionStatus]} hover:bg-transparent`}><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />{connectionLabels[connectionStatus]}</Badge>
               <Button variant="ghost" size="icon" className="text-slate-400" aria-label="검색"><Search className="h-5 w-5" /></Button>
             </div>
           </header>
@@ -66,8 +104,8 @@ export default async function Home() {
               <div className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.13),transparent_42%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 shadow-2xl shadow-black/20 sm:p-7">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-2 text-sm text-cyan-300"><CircleDashed className="h-4 w-4" />{primary?.id ?? "YQ-20"} · Phase 2</div>
-                    <h2 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{primary?.name ?? "YONGJU OS Control Center"}</h2>
+                    <div className="flex items-center gap-2 text-sm text-cyan-300"><CircleDashed className="h-4 w-4" />{primary?.id ?? "핵심 퀘스트"} · Phase 2</div>
+                    <h2 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{primary?.name ?? "표시할 핵심 퀘스트 없음"}</h2>
                     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">명령, 검색, 결과, 승인을 한 화면에서 통제하는 개인용 실행 운영체제를 구축하고 있습니다.</p>
                     <div className="mt-4 inline-flex max-w-full items-center gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[.06] px-3.5 py-3" role="status">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-300"><CircleDashed className="h-4 w-4" /></span>
@@ -79,9 +117,9 @@ export default async function Home() {
                   </div>
                   <div className="hidden h-14 w-14 shrink-0 place-items-center rounded-2xl border border-cyan-300/15 bg-cyan-300/8 sm:grid"><Wrench className="h-6 w-6 text-cyan-300" /></div>
                 </div>
-                <div className="mt-7 flex flex-wrap items-end gap-3"><strong className="text-2xl font-semibold">{primary?.status ?? "상태 확인 필요"}</strong><span className="pb-0.5 text-sm text-slate-500">{primary?.priority ?? "-"} · {primary?.owner ?? "-"}</span></div>
+                <div className="mt-7 flex flex-wrap items-end gap-3"><strong className="text-2xl font-semibold">{primary?.status ?? connectionLabels[connectionStatus]}</strong><span className="pb-0.5 text-sm text-slate-500">{primary ? `${primary.priority} · ${primary.owner}` : "live 결과 없음"}</span></div>
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  {[[CheckCircle2,"완료","GitHub·Codex 왕복"],[Activity,"현재","Notion 실제 데이터"],[ChevronRight,"다음",primary?.nextAction ?? "다음 행동 확인"]].map(([Icon,label,detail]) => (
+                  {[[CheckCircle2,"완료","GitHub·Codex 왕복"],[Activity,"현재",dataLabel],[ChevronRight,"다음",primary?.nextAction ?? "연결 상태 확인"]].map(([Icon,label,detail]) => (
                     <div key={String(label)} className="rounded-2xl border border-white/8 bg-black/10 p-3.5">
                       <div className="flex items-center gap-2 text-xs text-slate-500"><Icon className="h-3.5 w-3.5 text-cyan-300" />{label}</div>
                       <p className="mt-1.5 text-sm font-medium text-slate-200">{detail}</p>
@@ -93,11 +131,11 @@ export default async function Home() {
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between"><div><p className="text-sm text-slate-500">오늘의 초점</p><h2 className="mt-1 font-semibold">첫 작동 화면 완성</h2></div><span className="rounded-xl bg-amber-400/10 p-2.5 text-amber-300"><Clock3 className="h-5 w-5" /></span></div>
                 <div className="mt-6 space-y-4">
-                  {[["01","Mission Control UI","완료"],["02","Private 개발 왕복","완료"],["03","Notion 읽기 연결","캐시 확인"]].map(([n,title,state]) => (
+                  {[["01","Mission Control UI","완료"],["02","Private 개발 왕복","완료"],["03","Notion 핵심 읽기",connectionLabels[connectionStatus]]].map(([n,title,state]) => (
                     <div key={n} className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs text-slate-500">{n}</span><span className="min-w-0 flex-1 text-sm text-slate-300">{title}</span><span className="text-xs text-slate-500">{state}</span></div>
                   ))}
                 </div>
-                <div className="mt-6 rounded-2xl border border-amber-400/10 bg-amber-400/[.05] p-4"><p className="text-xs font-medium text-amber-300">데이터 연결 상태</p><p className="mt-1.5 text-sm text-slate-300">{snapshot.connection.message}</p></div>
+                <div className="mt-6 rounded-2xl border border-amber-400/10 bg-amber-400/[.05] p-4"><p className="text-xs font-medium text-amber-300">데이터 연결 상태</p><p className="mt-1.5 text-sm text-slate-300">{snapshot.connection.message}</p><dl className="mt-3 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>조회 시도</dt><dd>{formatKst(snapshot.connection.checkedAt)}</dd></div><div className="flex justify-between gap-3"><dt>마지막 성공</dt><dd>{formatKst(snapshot.connection.lastSuccessAt)}</dd></div></dl></div>
               </div>
             </section>
 
@@ -111,6 +149,7 @@ export default async function Home() {
                     <div className="mt-5 border-t border-white/6 pt-4"><p className="text-xs text-slate-600">다음 행동</p><p className="mt-1 text-sm text-slate-300">{project.nextAction}</p><p className="mt-3 text-xs text-slate-600">Notion 업데이트 · {new Date(project.updatedAt).toLocaleDateString("ko-KR")}</p></div>
                   </article>
                 );})}
+                {!hasProjects && <div className="rounded-2xl border border-dashed border-white/10 bg-[#0b1729] p-6 md:col-span-3"><p className="font-medium text-slate-300">표시할 핵심 퀘스트가 없습니다.</p><p className="mt-2 text-sm text-slate-500">{snapshot.connection.message}</p></div>}
               </div>
             </section>
 

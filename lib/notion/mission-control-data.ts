@@ -42,6 +42,7 @@ const cachedNotionSnapshot: MissionControlSnapshot = {
   connection: {
     status: "cached",
     checkedAt,
+    lastSuccessAt: checkedAt,
     message: "실제 Notion Quest Database 조회본 · 배포 시점 캐시",
   },
   projects: notionRows,

@@ -38,6 +38,7 @@ export interface MissionControlSnapshot {
   connection: {
     status: ConnectionStatus;
     checkedAt: string;
+    lastSuccessAt?: string;
     message: string;
     failure?: "permission_error" | "schema_error" | "timeout" | "error";
   };
