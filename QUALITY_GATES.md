@@ -37,6 +37,8 @@ Notion live adapter 변경은 `pnpm test:notion`에서 정상·empty·permission
 
 Notion 영속 snapshot 변경은 `pnpm test:persistence`에서 재시작 복구·만료·저장 장애·동시성·중복 방지·migration/rollback 시나리오를 통과해야 한다.
 
+Notion persistence 관측·복구 변경은 `pnpm test:recovery`에서 empty migration·복원·손상/schema 불일치·저장 장애 격리·rollback drill을 통과해야 한다.
+
 ## Gate 3 — 검토·병합
 
 통과 조건:
