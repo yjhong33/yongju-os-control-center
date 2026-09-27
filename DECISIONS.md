@@ -35,3 +35,7 @@ READY-001은 실제 task ID, 독립 브랜치, 변경 diff, 필수 검증 로그
 ## D-009 Notion 캐시의 정직한 표시
 
 ChatGPT Notion 연결로 실제 조회한 데이터라도 배포 런타임이 같은 OAuth를 재사용하지 못하면 `notion_cache/cached`로 표시한다. 조회 시각을 함께 노출하고 `connected` 또는 실시간으로 표현하지 않는다.
+
+## D-010 Notion live 인증 경로
+
+ChatGPT Notion OAuth는 Sites 런타임 재사용 경로가 공식 문서에 확인되지 않았으므로 사용하지 않는다. live 읽기는 Read content만 부여한 Notion internal connection과 Sites의 hosted secret `NOTION_API_TOKEN`, environment value `NOTION_DATA_SOURCE_ID` 조합으로 구성한다.
