@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready to deploy
+- 상태: Completed (credential 연결 대기)
 - Phase: 2
 - 담당: ChatGPT Work PMO
 - 승인 필요: 실제 Notion credential 생성·Sites secret 등록
@@ -64,13 +64,13 @@
 
 ## 8. 완료조건
 
-- [ ] 공식 런타임 경로와 최소 권한이 문서화된다.
-- [ ] live/cached/stale/empty/error 상태가 코드에서 구분된다.
-- [ ] 오류 테스트가 통과한다.
-- [ ] 비밀값 없이 build가 통과한다.
-- [ ] 실제 credential 입력 전에는 live 연결 완료로 표시하지 않는다.
-- [ ] 검토된 변경만 GitHub PR에 병합된다.
-- [ ] owner-only 배포와 provenance가 기록된다.
+- [x] 공식 런타임 경로와 최소 권한이 문서화된다.
+- [x] live/cached/stale/empty/error 상태가 코드에서 구분된다.
+- [x] 오류 테스트가 통과한다.
+- [x] 비밀값 없이 build가 통과한다.
+- [x] 실제 credential 입력 전에는 live 연결 완료로 표시하지 않는다.
+- [x] 검토된 변경만 GitHub PR에 병합된다.
+- [x] owner-only 배포와 provenance가 기록된다.
 
 ## 9. 중단 조건
 
@@ -93,6 +93,10 @@
 - live 성공·empty·permission_error·schema_error·timeout·stale 테스트 6건 통과
 - 토큰·Authorization header·원문 URL·증거 URL이 결과에 포함되지 않음을 테스트
 - `pnpm test:notion`, `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` 통과
+- GitHub PR #5 squash merge: `3024efa7baabfda6d64cd8214546a2800d5e9ae2`
+- Sites v8 source: `99b267042ffbc6205f4aa6bdd97f117dfe67bbf8`
+- Archive: `sha256:955985b7299f59f99c7cffe71047f57f118c9a120e6fe7a6aad0d6b32cf3af82`
+- Deployment: `appgdep_6ab89ad77c74819194927cf8ad897c3e` — Succeeded, owner-only, external visitors 0
 - 공식 참고:
   - https://learn.chatgpt.com/docs/sites
   - https://developers.notion.com/reference/capabilities
