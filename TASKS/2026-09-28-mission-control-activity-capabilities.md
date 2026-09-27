@@ -30,3 +30,12 @@ Mission Control 첫 화면에서 최근 완료, 현재 진행, 다음 작업과 
 - 기능 mapping, 최신순, 빈 상태, 잘못된 완료 방지 테스트가 통과한다.
 - 전체 기존 테스트·build·lint·문서 검증·diff 검사가 통과한다.
 
+## 완료 증거
+
+- GitHub PR: `#18`
+- GitHub merge: `35f04c0ed3b32eff2583bb676d296aacb208d09b`
+- Sites source: `4157deaed882c09a23279a6583168044a4456b60`
+- Archive SHA-256: `5eb4f09f65a1851ccebabd07412d94e75a402d65ae69c96e008d3fb616f47b62`
+- Deployment: `appgdep_6ab9769155348191a11fb0ac540364bd`
+- 검증: 47 tests, project validation, build, lint, diff check 통과
+- 접근: owner 1명, 외부 방문자 0명, Worker 오류 0건
