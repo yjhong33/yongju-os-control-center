@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readNotionSnapshot } from "../lib/notion/notion-read-adapter.mjs";
+
+const now = () => "2026-09-27T04:00:00.000Z";
+const fallback = {
+  source: "notion_cache",
+  connection: { status: "cached", checkedAt: now(), message: "cache" },
+  projects: [{ id: "YQ-20", name: "cached" }],
+  approvals: [],
+};
+
+function page(overrides = {}) {
+  return {
+    last_edited_time: "2026-09-27T03:00:00.000Z",
+    properties: {
+      "Quest ID": { unique_id: { prefix: "YQ", number: 20 } },
+      Quest: { title: [{ plain_text: "YONGJU OS Control Center 구축" }] },
+      Status: { status: { name: "In progress" } },
+      Priority: { select: { name: "긴급" } },
+      Owner: { select: { name: "AI 비서실장" } },
+      "Next Quest": { rich_text: [{ plain_text: "live adapter 검증" }] },
+      Evidence: { url: "https://example.invalid/private" },
+      Updated: { last_edited_time: "2026-09-27T03:00:00.000Z" },
+      ...overrides,
+    },
+  };
+}
+
+function response(status, payload) {
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    json: async () => payload,
+  };
+}
+
+test("normalizes a successful live response without exposing evidence URLs", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret-value",
+    dataSourceId: "source-id",
+    now,
+    fetchImpl: async () => response(200, { results: [page()] }),
+  });
+  assert.equal(snapshot.source, "notion_live");
+  assert.equal(snapshot.connection.status, "connected");
+  assert.equal(snapshot.projects[0].id, "YQ-20");
+  assert.equal(snapshot.projects[0].evidence, "등록됨");
+  assert.doesNotMatch(JSON.stringify(snapshot), /secret-value|example\.invalid/);
+});
+
+test("returns empty for a valid response without rows", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(200, { results: [] }),
+  });
+  assert.equal(snapshot.connection.status, "empty");
+});
+
+test("classifies permission errors", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(403, {}),
+  });
+  assert.equal(snapshot.connection.status, "permission_error");
+});
+
+test("classifies schema changes", async () => {
+  const broken = page();
+  delete broken.properties.Owner;
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(200, { results: [broken] }),
+  });
+  assert.equal(snapshot.connection.status, "schema_error");
+});
+
+test("classifies timeouts", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    timeoutMs: 1,
+    fetchImpl: async (_url, { signal }) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => {
+          const error = new Error("aborted");
+          error.name = "AbortError";
+          reject(error);
+        });
+      }),
+  });
+  assert.equal(snapshot.connection.status, "timeout");
+});
+
+test("returns stale cache with the failure reason", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    fallback,
+    now,
+    fetchImpl: async () => response(401, {}),
+  });
+  assert.equal(snapshot.source, "notion_cache");
+  assert.equal(snapshot.connection.status, "stale");
+  assert.equal(snapshot.connection.failure, "permission_error");
+  assert.equal(snapshot.projects[0].name, "cached");
+});
