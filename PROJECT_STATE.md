@@ -41,6 +41,10 @@
 - Phase 2 deployment: `appgdep_6ab87d9078a48191b07f2ce9384b1823` — Succeeded, external visitors 0
 - Owner-only URL: `https://yongju-os-control-center.yongju5138.chatgpt.site`
 - 최종 검증: `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` Pass
+- Notion live adapter merge: `3024efa7baabfda6d64cd8214546a2800d5e9ae2` (PR #5)
+- Sites v8 source: `99b267042ffbc6205f4aa6bdd97f117dfe67bbf8`
+- Sites v8 archive: `sha256:955985b7299f59f99c7cffe71047f57f118c9a120e6fe7a6aad0d6b32cf3af82`
+- Sites v8 deployment: `appgdep_6ab89ad77c74819194927cf8ad897c3e` — Succeeded, external visitors 0
 
 ## 다음 이정표
 
