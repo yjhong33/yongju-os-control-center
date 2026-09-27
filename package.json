@@ -11,6 +11,7 @@
     "build": "node scripts/run-framework.mjs build",
     "validate:project": "node scripts/validate-project-docs.mjs",
     "test:notion": "node --test tests/notion-read-adapter.test.mjs",
+    "test:persistence": "node --test tests/notion-persistence.test.mjs tests/notion-migration.test.mjs",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"

@@ -1,6 +1,8 @@
 import "server-only";
+import { env } from "cloudflare:workers";
 import type { MissionControlSnapshot, ProjectHealth } from "./models";
 import { readNotionSnapshot } from "./notion-read-adapter.mjs";
+import { createD1NotionSnapshotStore } from "./notion-snapshot-store.mjs";
 
 const checkedAt = "2026-09-27T10:50:09+09:00";
 
@@ -53,10 +55,12 @@ export async function getMissionControlSnapshot(): Promise<MissionControlSnapsho
   const token = process.env.NOTION_API_TOKEN;
   const dataSourceId = process.env.NOTION_DATA_SOURCE_ID;
   if (token && dataSourceId) {
+    const persistence = env.DB ? createD1NotionSnapshotStore(env.DB) : undefined;
     return readNotionSnapshot({
       token,
       dataSourceId,
       fallback: cachedNotionSnapshot,
+      persistence,
     });
   }
   return cachedNotionSnapshot;

@@ -28,9 +28,9 @@ TASK 하나당 독립 브랜치와 PR을 기본으로 하고 필수 검증과 �
 
 GitHub, Codex Cloud, Notion 연결은 실제 run ID, 권한 확인 또는 실데이터 결과가 있을 때만 완료로 기록한다. 준비된 adapter와 문서는 연결 증거가 아니다.
 
-## D-008 첫 Codex 왕복 증거 기준
+## D-008 교차 저장소 배포 출처
 
-READY-001은 실제 task ID, 독립 브랜치, 변경 diff, 필수 검증 로그, PR, squash merge 커밋과 owner-only 배포 ID를 모두 확보한 뒤 완료로 판정한다. GitHub 자기 승인이 불가능한 단독 소유 저장소에서는 체크리스트 기반 독립 검토 결과와 테스트 증거를 PR 본문에 기록한다.
+GitHub와 Sites의 내부 소스 저장소는 독립된 Git 이력을 사용하므로 커밋 SHA의 문자열 동일성을 배포 완료조건으로 삼지 않는다. 대신 GitHub merge SHA, Sites source SHA, 빌드 archive SHA-256, deployment ID와 검증 결과를 한 묶음으로 기록해 동일 변경의 전달 경로를 재현한다.
 
 ## D-009 Notion 캐시의 정직한 표시
 
@@ -39,3 +39,7 @@ ChatGPT Notion 연결로 실제 조회한 데이터라도 배포 런타임이 �
 ## D-010 Notion live 인증 경로
 
 ChatGPT Notion OAuth는 Sites 런타임 재사용 경로가 공식 문서에 확인되지 않았으므로 사용하지 않는다. live 읽기는 Read content만 부여한 Notion internal connection과 Sites의 hosted secret `NOTION_API_TOKEN`, environment value `NOTION_DATA_SOURCE_ID` 조합으로 구성한다.
+
+## D-011 Notion snapshot 영속 경로
+
+Sites가 공식 지원하는 D1을 YQ-20·YQ-14·YQ-8의 정규화된 마지막 성공 snapshot과 최근 읽기 상태에만 사용한다. live 실패는 성공 snapshot을 덮어쓰지 않으며, 표시 가능 기간은 24시간, 보존 기간은 7일로 제한한다. 배포 시점 snapshot은 비상 fallback일 뿐 영속 마지막 성공 원장이 아니며, 외부 중계 저장소는 별도 승인 전 사용하지 않는다.

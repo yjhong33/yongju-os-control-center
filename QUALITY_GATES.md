@@ -35,6 +35,8 @@ Notion 데이터는 `notion_live`, `notion_cache`, `prepared_snapshot`, `error`,
 
 Notion live adapter 변경은 `pnpm test:notion`에서 정상·empty·permission·schema·timeout·stale 시나리오를 통과해야 한다.
 
+Notion 영속 snapshot 변경은 `pnpm test:persistence`에서 재시작 복구·만료·저장 장애·동시성·중복 방지·migration/rollback 시나리오를 통과해야 한다.
+
 ## Gate 3 — 검토·병합
 
 통과 조건:
@@ -50,6 +52,7 @@ Notion live adapter 변경은 `pnpm test:notion`에서 정상·empty·permission
 통과 조건:
 
 - 정확한 커밋과 빌드 아카이브가 식별된다.
+- GitHub와 Sites가 다른 저장소라면 GitHub merge SHA, Sites source SHA, archive SHA-256, deployment ID의 매핑이 기록된다.
 - 사이트가 owner-only/private로 유지된다.
 - 비밀값이 아카이브와 브라우저 번들에 없다.
 - 이전 성공 버전으로 돌아가는 방법이 있다.
@@ -61,6 +64,6 @@ Notion live adapter 변경은 `pnpm test:notion`에서 정상·empty·permission
 - 배포 상태가 성공이고 실제 URL이 열린다.
 - 핵심 화면 smoke test와 모바일/데스크톱 확인이 끝난다.
 - 상태·증거·다음 행동이 갱신된다.
+- 교차 저장소 배포는 커밋 SHA 동일성이 아니라 기록된 provenance 묶음으로 재현 가능해야 한다.
 
 실패 시: 이전 성공 버전을 유지하고 Deployed로 보고하지 않는다.
-
