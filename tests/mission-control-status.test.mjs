@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+import { buildInterventionSummary, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
 
 test("maps every required feature to a normalized status", () => {
   const normalized = normalizeFeatureStatus();
@@ -50,4 +50,25 @@ test("prioritizes active work and sorts equal states newest first", () => {
     { id: "new", title: "다음", status: "next", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" },
   ]);
   assert.deepEqual(board.map((item) => item.id), ["active", "new", "old"]);
+});
+
+test("limits user actions to two by priority", () => {
+  const summary = buildInterventionSummary([
+    { id: "low", kind: "user_check", title: "낮음", priority: 1 },
+    { id: "high", kind: "user_check", title: "높음", priority: 3 },
+    { id: "mid", kind: "user_check", title: "중간", priority: 2 },
+  ]);
+  assert.deepEqual(summary.userActions.map((item) => item.id), ["high", "mid"]);
+});
+
+test("does not count placeholder approvals", () => {
+  const summary = buildInterventionSummary([
+    { id: "placeholder", kind: "approval_required", approvalSource: "placeholder", title: "가짜 승인", priority: 10 },
+    { id: "live", kind: "approval_required", approvalSource: "live", title: "실제 승인", priority: 9 },
+  ]);
+  assert.deepEqual(summary.approvals.map((item) => item.id), ["live"]);
+});
+
+test("returns safe empty intervention groups", () => {
+  assert.deepEqual(buildInterventionSummary([]), { aiContinue: [], userActions: [], approvals: [], blocked: [] });
 });
