@@ -15,6 +15,23 @@ export type SnapshotSource =
   | "notion_cache"
   | "prepared_snapshot";
 
+export type PersistenceStatus =
+  | "available"
+  | "empty"
+  | "stale"
+  | "expired"
+  | "schema_mismatch"
+  | "unavailable";
+
+export interface PersistenceHealth {
+  available: boolean;
+  status: PersistenceStatus;
+  schemaVersion: number | null;
+  lastStoredAt: string | null;
+  lastAttemptAt: string | null;
+  lastFailure: "permission_error" | "schema_error" | "timeout" | "error" | null;
+}
+
 export interface ProjectHealth {
   id: string;
   name: string;
@@ -45,4 +62,5 @@ export interface MissionControlSnapshot {
   };
   projects: ProjectHealth[];
   approvals: ApprovalSummary[];
+  persistence?: PersistenceHealth;
 }
