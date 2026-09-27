@@ -31,6 +31,8 @@ pnpm build
 
 TASK에 별도 테스트가 있으면 두 명령 사이에 실행한다. 경고를 숨기거나 실패를 성공으로 바꾸지 않는다.
 
+Notion 데이터는 `notion_live`, `notion_cache`, `prepared_snapshot`, `error`, `empty` 상태를 구분하고 실제 런타임 권한이 없는 캐시를 live로 표시하지 않는다.
+
 ## Gate 3 — 검토·병합
 
 통과 조건:
