@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Notion live 읽기 연결 완료
+- Phase: 2 진행 — Notion live 최소 표시·운영 안정화 완료
 - 사이트: Mission Control v0.1 owner-only 배포 완료
-- 데이터: Quest Database를 서버 전용 Notion adapter가 런타임에 읽으며 `notion_live/connected`로 표시
+- 데이터: 서버 전용 adapter가 YQ-20·YQ-14·YQ-8만 최대 3건 읽고 `notion_live/connected`로 표시
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -24,6 +24,8 @@
 - Notion runtime 동적 렌더링 PR #7 merge: `eb352c5a05f01a2f235bc5a94411624316ff0014`
 - Notion 오류 정규화 PR #8 merge: `080933566308c7d6177079e37bb46222fb94e8e8`
 - `YONGJU OS Reader`를 Read content와 Quest Database 한 개로 제한해 live smoke test 완료
+- Notion live allowlist·page size 제한, 30초 중복 억제, 24시간 stale 보존, bounded retry 적용
+- live/cached/stale/empty/permission/schema/timeout과 조회 시도·마지막 성공 시각 UI 구분
 
 ## 증거
 
@@ -41,15 +43,20 @@
 - Sites v10 source: `d8c7998253dc12f27c476f20d647165d425c71e0`
 - Sites v10 archive: `sha256:28907777abf974c2d0a73946bd0dde01dc8002bcc3ee864161cf3f26e39a85cf`
 - Sites v10 deployment: `appgdep_6ab920482ec881918caad71926b6e4ee`
+- Task 06 실행 증거: `TASKS/2026-09-27-notion-live-display-hardening.md`
+- GitHub Task 06 merge: `c44b20a8fc856e13e29779706f6eae03d95fa626`
+- Sites v11 source: `b60ee32ed42c0eca4da3c061c4f80a09fae90c69`
+- Sites v11 archive: `sha256:f1fc28c27ff1fde379b0ec03531fb2e48f8f3b2ac27eed0a7bbbb87ce04454c5`
+- Sites v11 deployment: `appgdep_6ab92f1d66288191bdfbcb3a5be4ba31`
 
 ## 다음 이정표
 
-Phase 2의 다음 범위를 설계하고, live 데이터가 사용자에게 과도하게 노출되지 않도록 표시 범위와 갱신 정책을 확정한다.
+Phase 2의 다음 범위로 영속적인 마지막 성공 snapshot과 읽기 상태 감사 기록의 필요성을 검토한다.
 
 ## 다음 행동
 
-Task 06 실행 설계를 작성하고 YQ-20 중심 표시·갱신 범위를 검토한다.
+Task 07에서 민감 데이터 최소화와 owner-only 경계를 유지하는 영속 snapshot·관측 설계를 검토한다.
 
 ## 막힘
 
-현재 blocker 없음. Notion 쓰기, 명령 실행과 승인 큐 실데이터 연결은 계속 비활성화되어 있다.
+현재 blocker 없음. warm isolate 메모리 캐시는 재시작 시 사라지며, Notion 쓰기·명령 실행·승인 큐 실데이터 연결은 계속 비활성화되어 있다.
