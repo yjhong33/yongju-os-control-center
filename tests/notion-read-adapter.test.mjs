@@ -216,7 +216,7 @@ test("returns stale cache with the failure reason", async () => {
   assert.equal(snapshot.projects[0].name, "cached");
 });
 
-test("does not display fallback data after the 24 hour retention window", async () => {
+test("marks fallback expired and hides data after the 24 hour display window", async () => {
   const snapshot = await readNotionSnapshot({
     token: "secret",
     dataSourceId: "source",
@@ -224,8 +224,9 @@ test("does not display fallback data after the 24 hour retention window", async 
     now: () => "2026-09-28T04:00:00.001Z",
     fetchImpl: async () => response(401, {}),
   });
-  assert.equal(snapshot.source, "notion_live");
-  assert.equal(snapshot.connection.status, "permission_error");
+  assert.equal(snapshot.source, "notion_cache");
+  assert.equal(snapshot.connection.status, "expired");
+  assert.equal(snapshot.connection.failure, "permission_error");
   assert.deepEqual(snapshot.projects, []);
 });
 
