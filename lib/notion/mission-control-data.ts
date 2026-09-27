@@ -1,5 +1,6 @@
 import "server-only";
 import type { MissionControlSnapshot, ProjectHealth } from "./models";
+import { readNotionSnapshot } from "./notion-read-adapter.mjs";
 
 const checkedAt = "2026-09-27T10:50:09+09:00";
 
@@ -48,5 +49,14 @@ const cachedNotionSnapshot: MissionControlSnapshot = {
 };
 
 export async function getMissionControlSnapshot(): Promise<MissionControlSnapshot> {
+  const token = process.env.NOTION_API_TOKEN;
+  const dataSourceId = process.env.NOTION_DATA_SOURCE_ID;
+  if (token && dataSourceId) {
+    return readNotionSnapshot({
+      token,
+      dataSourceId,
+      fallback: cachedNotionSnapshot,
+    });
+  }
   return cachedNotionSnapshot;
 }
