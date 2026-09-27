@@ -19,7 +19,6 @@ export interface ProjectHealth {
   nextAction: string;
   evidence: string | null;
   updatedAt: string;
-  sourceUrl: string;
 }
 
 export interface ApprovalSummary {
