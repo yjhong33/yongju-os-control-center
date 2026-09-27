@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
-import { normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
+import { normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -90,6 +90,8 @@ const featureTones = {
   planned: "border-sky-400/15 bg-sky-400/[.06] text-sky-300",
   disabled: "border-slate-400/10 bg-slate-400/[.04] text-slate-400",
 } as const;
+const executionLabels = { next: "다음", in_progress: "진행 중", completed: "완료", approval_required: "승인 필요", blocked: "막힘" } as const;
+const executionTones = { next: "text-sky-300", in_progress: "text-cyan-300", completed: "text-emerald-300", approval_required: "text-amber-300", blocked: "text-rose-300" } as const;
 
 function formatKst(value?: string) {
   if (!value) return "없음";
@@ -128,6 +130,7 @@ export default async function Home() {
   const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
   const features = normalizeFeatureStatus();
   const runs = verifiedRecentRuns();
+  const executionBoard = normalizeExecutionBoard();
   return (
     <main className="min-h-screen bg-[#07101f] text-slate-100">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
@@ -165,13 +168,13 @@ export default async function Home() {
           <div className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-7">
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]" aria-label="운영 현황">
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Now</p><h2 className="mt-1 text-lg font-semibold">작업 진행 현황</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">Task 10 진행 중</Badge></div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-emerald-400/10 bg-emerald-400/[.04] p-4"><p className="text-xs text-emerald-300">최근 완료</p><p className="mt-2 font-medium">{runs[0]?.task ?? "없음"}</p><p className="mt-1 text-xs leading-5 text-slate-500">{runs[0]?.summary ?? "검증된 완료 기록이 없습니다."}</p></div>
-                  <div className="rounded-2xl border border-cyan-400/10 bg-cyan-400/[.04] p-4"><p className="text-xs text-cyan-300">현재 진행</p><p className="mt-2 font-medium">실행 이력·기능 상태</p><p className="mt-1 text-xs leading-5 text-slate-500">첫 화면에서 운영 결과를 확인 가능하게 정리</p></div>
-                  <div className="rounded-2xl border border-violet-400/10 bg-violet-400/[.04] p-4"><p className="text-xs text-violet-300">다음 예정</p><p className="mt-2 font-medium">오늘의 실행 보드</p><p className="mt-1 text-xs leading-5 text-slate-500">할 일·완료·승인 대기를 한 흐름으로 표시</p></div>
+                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">Task 11 진행 중</Badge></div>
+                <div className="mt-5 space-y-2">
+                  {executionBoard.map((item) => <div key={item.id} className="grid gap-2 rounded-2xl border border-white/7 bg-black/10 p-4 sm:grid-cols-[90px_minmax(0,1fr)_auto] sm:items-center"><span className={`text-xs font-medium ${executionTones[item.status as keyof typeof executionTones]}`}>{executionLabels[item.status as keyof typeof executionLabels]}</span><div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.nextAction}</p></div><span className="text-xs text-slate-600">{item.owner}</span></div>)}
+                  {executionBoard.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-slate-500">오늘 표시할 검증된 실행 항목이 없습니다.</p>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증 완료</span>)}</div>
+                <p className="mt-3 text-xs text-slate-600">실행 보드는 검증된 코드 원장입니다. 실제 승인 대기 항목은 아직 0건이며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
               </div>
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능</span></div>
