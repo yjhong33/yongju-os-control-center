@@ -21,6 +21,7 @@ export type PersistenceStatus =
   | "stale"
   | "expired"
   | "schema_mismatch"
+  | "migration_missing"
   | "unavailable";
 
 export interface PersistenceHealth {
@@ -30,6 +31,15 @@ export interface PersistenceHealth {
   lastStoredAt: string | null;
   lastAttemptAt: string | null;
   lastFailure: "permission_error" | "schema_error" | "timeout" | "error" | null;
+}
+
+export interface RecoveryCheck {
+  mode: "inspection_only";
+  verdict: "healthy" | "waiting" | "attention" | "blocked";
+  recommendedAction: string;
+  approvalRequired: boolean;
+  livePathAvailable: boolean;
+  automaticAction: false;
 }
 
 export interface ProjectHealth {
@@ -63,4 +73,5 @@ export interface MissionControlSnapshot {
   projects: ProjectHealth[];
   approvals: ApprovalSummary[];
   persistence?: PersistenceHealth;
+  recoveryCheck?: RecoveryCheck;
 }
