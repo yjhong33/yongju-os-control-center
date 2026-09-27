@@ -36,16 +36,22 @@ function response(status, payload) {
 }
 
 test("normalizes a successful live response without exposing evidence URLs", async () => {
+  let request;
   const snapshot = await readNotionSnapshot({
     token: "secret-value",
     dataSourceId: "source-id",
     now,
-    fetchImpl: async () => response(200, { results: [page()] }),
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return response(200, { results: [page()] });
+    },
   });
   assert.equal(snapshot.source, "notion_live");
   assert.equal(snapshot.connection.status, "connected");
   assert.equal(snapshot.projects[0].id, "YQ-20");
   assert.equal(snapshot.projects[0].evidence, "등록됨");
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.options.cache, "no-store");
   assert.doesNotMatch(JSON.stringify(snapshot), /secret-value|example\.invalid/);
 });
 
