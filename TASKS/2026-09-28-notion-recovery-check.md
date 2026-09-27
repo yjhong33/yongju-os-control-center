@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: In review
+- 상태: Completed
 - 담당: Codex
 - 목표 완료일: 2026-09-28
 - 관련 이슈/실행 ID: YONGJU OS 다음 작업 09
@@ -85,13 +85,13 @@ owner-only Mission Control에서 Notion live와 D1 persistence metadata를 이�
 
 ## 11. 완료조건
 
-- [ ] persistence 상태별 복구 필요성과 권장 조치가 코드·UI에서 분리된다.
-- [ ] migration missing과 D1 unavailable을 민감정보 없이 구분한다.
-- [ ] 점검과 실제 실행, 자동 허용과 명시적 승인이 구분된다.
-- [ ] 모든 recovery-check 상태·회귀·보안 테스트가 통과한다.
-- [ ] production 데이터·schema 변경 없이 검증된다.
-- [ ] 검토된 PR만 병합되고 owner-only·외부 방문자 0명이 유지된다.
-- [ ] cross-repository provenance가 기록된다.
+- [x] persistence 상태별 복구 필요성과 권장 조치가 코드·UI에서 분리된다.
+- [x] migration missing과 D1 unavailable을 민감정보 없이 구분한다.
+- [x] 점검과 실제 실행, 자동 허용과 명시적 승인이 구분된다.
+- [x] 모든 recovery-check 상태·회귀·보안 테스트가 통과한다.
+- [x] production 데이터·schema 변경 없이 검증된다.
+- [x] 검토된 PR만 병합되고 owner-only·외부 방문자 0명이 유지된다.
+- [x] cross-repository provenance가 기록된다.
 
 ## 12. 범위 밖
 
@@ -115,3 +115,19 @@ owner-only Mission Control에서 Notion live와 D1 persistence metadata를 이�
 - 잔여 위험: `migration_missing`은 알려진 SQLite table/column 부재만 식별하며 기타 D1 장애는 보수적으로 `unavailable`로 표시한다.
 - 독립 재검토: Task 08 구현·증거, Design Review Checklist, Sites persistence/SQLite 지침과 사용자 체감 가치 기준을 구현안과 분리해 재대조했다.
 - 검토자와 날짜: Codex, 2026-09-28
+
+## 완료 증거
+
+- GitHub PR: `yjhong33/yongju-os-control-center#16`
+- GitHub review: `5331082977`, 판정 Pass
+- GitHub squash merge: `a5078b2780695fabcf07a8a09ca002d39bb37ba4`
+- Sites v14 source: `d80fe2295d88055e7b7d5401fa95c48ed2931b77`
+- Sites v14 archive: `sha256:20f517f59aeeba6a480fd5282a5ea5a01964ba8e3f1800b84a424abb2b960617`
+- Sites v14 deployment: `appgdep_6ab940bee230819196e800af3db80fef`
+- Sites version: `appgprj_6ab690a738508191acc4057e5a2daf51~appgver_340993277e4c8191ae0805ed19d59765`
+- 검증: Notion 14/14, persistence 12/12, recovery 8/8, recovery-check 9/9
+- 검증: `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check`, client bundle 민감 marker scan 통과
+- UI smoke: `live`, persistence `정상`, recovery `정상`, 권장 조치 `정상 유지`, live 경로 `유지`, 자동 실행 `없음`, 승인 `불필요`
+- 배포 확인: 성공, env revision 9 유지, 최근 Worker error 0건
+- 접근 확인: `custom`, owner 1명, group 0개, external visitor 0명
+- D1 확인: 기존 `notion_snapshot`, `notion_read_state`만 유지; 새 migration·production 삭제·rollback 없음
