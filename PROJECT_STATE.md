@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Notion live 최소 표시·운영 안정화 완료
+- Phase: 2 진행 — Notion 영속 snapshot·읽기 상태 증거 완료
 - 사이트: Mission Control v0.1 owner-only 배포 완료
-- 데이터: 서버 전용 adapter가 YQ-20·YQ-14·YQ-8만 최대 3건 읽고 `notion_live/connected`로 표시
+- 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -26,6 +26,8 @@
 - `YONGJU OS Reader`를 Read content와 Quest Database 한 개로 제한해 live smoke test 완료
 - Notion live allowlist·page size 제한, 30초 중복 억제, 24시간 stale 보존, bounded retry 적용
 - live/cached/stale/empty/permission/schema/timeout과 조회 시도·마지막 성공 시각 UI 구분
+- Sites D1에 핵심 Quest 최소 snapshot과 최근 읽기 상태 단일 행을 영속 저장
+- live 실패 불변성, 24시간 stale·expired, 7일 보존, 저장 장애 격리와 동시성 계약 검증
 
 ## 증거
 
@@ -48,15 +50,22 @@
 - Sites v11 source: `b60ee32ed42c0eca4da3c061c4f80a09fae90c69`
 - Sites v11 archive: `sha256:f1fc28c27ff1fde379b0ec03531fb2e48f8f3b2ac27eed0a7bbbb87ce04454c5`
 - Sites v11 deployment: `appgdep_6ab92f1d66288191bdfbcb3a5be4ba31`
+- Task 07 실행 증거: `TASKS/2026-09-27-notion-persistent-snapshot.md`
+- GitHub Task 07 PR: `yjhong33/yongju-os-control-center#12`
+- GitHub Task 07 merge: `33eacd89861e0ff53df2b0eecc092d27b2a3c758`
+- Sites v12 source: `662c5bffcd7f7d7d4f2a16c3842c86906ddf8417`
+- Sites v12 archive: `sha256:5d691584b8c8cbc09141d6d825af1de0c007b446990e3c8cd17b52a334b0244c`
+- Sites v12 deployment: `appgdep_6ab93650135c81918ad20c4963a1496b`
+- Migration: D1 `DB`에 `notion_snapshot`, `notion_read_state` 생성 및 schema v1 행 확인
 
 ## 다음 이정표
 
-Phase 2의 다음 범위로 영속적인 마지막 성공 snapshot과 읽기 상태 감사 기록의 필요성을 검토한다.
+Phase 2의 다음 범위로 영속 snapshot의 운영 관측, 복구 drill과 감사 증거 노출 범위를 설계한다.
 
 ## 다음 행동
 
-Task 07에서 민감 데이터 최소화와 owner-only 경계를 유지하는 영속 snapshot·관측 설계를 검토한다.
+Task 08에서 D1 영속 상태의 상태 점검·복구 절차와 owner-only 운영 화면 범위를 검토한다.
 
 ## 막힘
 
-현재 blocker 없음. warm isolate 메모리 캐시는 재시작 시 사라지며, Notion 쓰기·명령 실행·승인 큐 실데이터 연결은 계속 비활성화되어 있다.
+현재 blocker 없음. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. Notion 쓰기·명령 실행·승인 큐 실데이터 연결은 계속 비활성화되어 있다.
