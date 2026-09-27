@@ -31,3 +31,11 @@ Mission Control 첫 화면에서 AI가 계속 진행할 일과 용주 확인·�
 - 빈 상태, 가짜 승인 방지, 사용자 행동 상한과 우선순위 테스트가 통과한다.
 - 기존 전체 테스트·build·lint·문서 검증·diff 검사가 통과한다.
 
+## 완료 증거
+
+- GitHub PR: `#22`
+- GitHub merge: `43611e61e224c9f7d8ca6d2caddf25badcee6ac3`
+- Sites source: `85a01a46eb8d0e8c0bbab32378d2d2be553204a6`
+- Archive SHA-256: `653a92d103c62de94140b3f1aa88b84b01edef7c8843c0aff721af39bb39e519`
+- Deployment: `appgdep_6ab993856be881919dd0bbb7ccf0fd93`
+- 검증: 53 tests, project validation, build, lint, diff check 통과
