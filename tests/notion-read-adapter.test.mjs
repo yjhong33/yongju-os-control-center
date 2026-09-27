@@ -75,6 +75,42 @@ test("classifies permission errors", async () => {
   assert.equal(snapshot.connection.status, "permission_error");
 });
 
+test("classifies inaccessible data sources without surfacing the response", async () => {
+  const fallbackSnapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    fallback,
+    now,
+    fetchImpl: async () => response(404, {
+      code: "object_not_found",
+      message: "contains private workspace details",
+    }),
+  });
+  assert.equal(fallbackSnapshot.connection.status, "stale");
+  assert.equal(fallbackSnapshot.connection.failure, "permission_error");
+  assert.doesNotMatch(JSON.stringify(fallbackSnapshot), /private workspace details/);
+});
+
+test("classifies Notion validation responses as schema errors", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(400, { code: "validation_error" }),
+  });
+  assert.equal(snapshot.connection.status, "schema_error");
+});
+
+test("classifies rate limits as timeouts", async () => {
+  const snapshot = await readNotionSnapshot({
+    token: "secret",
+    dataSourceId: "source",
+    now,
+    fetchImpl: async () => response(429, { code: "rate_limited" }),
+  });
+  assert.equal(snapshot.connection.status, "timeout");
+});
+
 test("classifies schema changes", async () => {
   const broken = page();
   delete broken.properties.Owner;
