@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
-import { normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
+import { buildInterventionSummary, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -131,6 +131,7 @@ export default async function Home() {
   const features = normalizeFeatureStatus();
   const runs = verifiedRecentRuns();
   const executionBoard = normalizeExecutionBoard();
+  const intervention = buildInterventionSummary();
   return (
     <main className="min-h-screen bg-[#07101f] text-slate-100">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
@@ -175,6 +176,13 @@ export default async function Home() {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증 완료</span>)}</div>
                 <p className="mt-3 text-xs text-slate-600">실행 보드는 검증된 코드 원장입니다. 실제 승인 대기 항목은 아직 0건이며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
+                <div className="mt-4 grid gap-2 border-t border-white/7 pt-4 sm:grid-cols-4" aria-label="사용자 개입 경계">
+                  <div className="rounded-xl bg-cyan-400/[.05] p-3"><p className="text-xs text-cyan-300">AI 계속 진행</p><p className="mt-1 text-sm font-medium">{intervention.aiContinue.length}건</p></div>
+                  <div className="rounded-xl bg-sky-400/[.05] p-3"><p className="text-xs text-sky-300">용주 확인</p><p className="mt-1 text-sm font-medium">{intervention.userActions.length}건</p></div>
+                  <div className="rounded-xl bg-amber-400/[.05] p-3"><p className="text-xs text-amber-300">승인 필요</p><p className="mt-1 text-sm font-medium">{intervention.approvals.length}건</p></div>
+                  <div className="rounded-xl bg-rose-400/[.05] p-3"><p className="text-xs text-rose-300">현재 막힘</p><p className="mt-1 text-sm font-medium">{intervention.blocked.length}건</p></div>
+                </div>
+                {intervention.userActions.length > 0 && <div className="mt-3 grid gap-2 sm:grid-cols-2">{intervention.userActions.map((item) => <div key={item.id} className="rounded-xl border border-sky-400/10 bg-sky-400/[.03] p-3"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">이유 · {item.reason}</p><p className="mt-1 text-xs text-sky-300">다음 · {item.nextAction}</p></div>)}</div>}
               </div>
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능</span></div>
