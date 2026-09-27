@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: In review
+- 상태: Completed
 - 담당: Codex
 - 목표 완료일: 2026-09-27
 - 관련 이슈/실행 ID: YONGJU OS 다음 작업 07
@@ -114,14 +114,14 @@ Worker isolate가 재시작되어도 YQ-20·YQ-14·YQ-8의 마지막 성공 snap
 
 ## 13. 완료조건
 
-- [ ] D1 선택 근거와 대안 비교가 기록된다.
-- [ ] 저장 데이터가 핵심 3개 Quest의 최소 정규화 필드로 제한된다.
-- [ ] adapter 재생성으로 isolate 재시작을 모사해도 snapshot과 성공 시각이 유지된다.
-- [ ] 만료·저장 실패·동시 요청·중복 저장·migration/rollback 테스트가 통과한다.
-- [ ] live 실패가 마지막 성공 snapshot을 덮어쓰지 않는다.
-- [ ] 모든 품질 명령과 보안 검사가 통과한다.
-- [ ] 독립 PR이 검토·squash merge된다.
-- [ ] owner-only·외부 방문자 0명과 migration/provenance가 기록된다.
+- [x] D1 선택 근거와 대안 비교가 기록된다.
+- [x] 저장 데이터가 핵심 3개 Quest의 최소 정규화 필드로 제한된다.
+- [x] adapter 재생성으로 isolate 재시작을 모사해도 snapshot과 성공 시각이 유지된다.
+- [x] 만료·저장 실패·동시 요청·중복 저장·migration/rollback 테스트가 통과한다.
+- [x] live 실패가 마지막 성공 snapshot을 덮어쓰지 않는다.
+- [x] 모든 품질 명령과 보안 검사가 통과한다.
+- [x] 독립 PR이 검토·squash merge된다.
+- [x] owner-only·외부 방문자 0명과 migration/provenance가 기록된다.
 
 ## 14. 범위 밖 항목
 
@@ -150,3 +150,24 @@ Worker isolate가 재시작되어도 YQ-20·YQ-14·YQ-8의 마지막 성공 snap
 - 잔여 위험: D1 production migration은 Worker upload보다 먼저 일부 적용될 수 있다. 따라서 migration은 additive·독립적으로 안전하게 유지하고, 실패 시 적용 경계가 불명확하면 재시도하지 않는다.
 - 독립 재검토: 요구사항·`DESIGN_REVIEW_CHECKLIST.md`·Sites D1/SQLite 지침을 구현 계획과 분리해 다시 대조함.
 - 검토자와 날짜: Codex, 2026-09-27
+
+## 구현·검증 결과
+
+- 저장 계약: `notion_snapshot`과 `notion_read_state`의 단일 `core-quests` scope만 사용한다.
+- 저장 필드: Quest 최소 8개 정규화 필드, 성공·만료·보존 시각, 최근 시도와 정규화 failure만 허용한다.
+- production migration: D1 `DB`에 두 테이블이 생성됐고 schema version 1 snapshot 한 행과 `connected` read-state 한 행을 확인했다.
+- production snapshot JSON key는 `id`, `name`, `status`, `priority`, `owner`, `nextAction`, `evidence`, `updatedAt`으로 제한됐다.
+- 재시작 모사: 메모리 상태를 초기화하고 새 store instance가 동일 D1에서 마지막 성공 시각과 snapshot을 복구하는 테스트가 통과했다.
+- `pnpm test:notion`: 14/14 통과.
+- `pnpm test:persistence`: 12/12 통과.
+- `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check`: 통과.
+- client bundle server-only marker 검사: 통과.
+- GitHub PR #12 체크리스트 검토 후 squash merge.
+- GitHub merge SHA: `33eacd89861e0ff53df2b0eecc092d27b2a3c758`
+- Sites source SHA: `662c5bffcd7f7d7d4f2a16c3842c86906ddf8417`
+- Sites archive SHA-256: `5d691584b8c8cbc09141d6d825af1de0c007b446990e3c8cd17b52a334b0244c`
+- Sites version: v12
+- Deployment ID: `appgdep_6ab93650135c81918ad20c4963a1496b`
+- 배포 결과: succeeded, live 핵심 Quest 3건, 최근 Worker 오류 0건.
+- 접근 정책: owner-only, 허용 사용자 1명, 외부 방문자 0명, 허용 그룹 0개.
+- rollback: Worker는 직전 성공 v11로 복귀 가능하다. destructive table drop SQL은 로컬 SQLite에서 검증했으며 production에는 적용하지 않았다.
