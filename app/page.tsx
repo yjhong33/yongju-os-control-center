@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const nav = [
   [Gauge, "Mission Control", true],
   [Command, "Command Center", false],
