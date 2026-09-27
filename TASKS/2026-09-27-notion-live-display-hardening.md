@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready
+- 상태: Completed
 - 담당: Codex
 - 목표 완료일: 2026-09-27
 - 관련 이슈/실행 ID: YONGJU OS 다음 작업 06
@@ -104,14 +104,14 @@ Mission Control이 Notion에서 YQ-20·YQ-14·YQ-8만 읽고 표시하며, live 
 
 ## 12. 완료조건
 
-- [ ] YQ-20·YQ-14·YQ-8만 live로 표시된다.
-- [ ] Notion 요청이 filter·sort·`page_size: 3`으로 제한된다.
-- [ ] checkedAt과 lastSuccessAt이 UI에서 구분된다.
-- [ ] 30초 dedupe와 24시간 fallback retention이 테스트된다.
-- [ ] 오류·timeout·rate limit·schema·빈 상태 테스트가 통과한다.
-- [ ] 필수 명령과 browser bundle 검사에 통과한다.
-- [ ] 독립 PR 검토·squash merge가 완료된다.
-- [ ] owner-only 배포·외부 방문자 0명과 provenance가 기록된다.
+- [x] YQ-20·YQ-14·YQ-8만 live로 표시된다.
+- [x] Notion 요청이 filter·sort·`page_size: 3`으로 제한된다.
+- [x] checkedAt과 lastSuccessAt이 UI에서 구분된다.
+- [x] 30초 dedupe와 24시간 fallback retention이 테스트된다.
+- [x] 오류·timeout·rate limit·schema·빈 상태 테스트가 통과한다.
+- [x] 필수 명령과 browser bundle 검사에 통과한다.
+- [x] 독립 PR 검토·squash merge가 완료된다.
+- [x] owner-only 배포·외부 방문자 0명과 provenance가 기록된다.
 
 ## 13. 범위 밖 항목
 
@@ -145,3 +145,19 @@ Mission Control이 Notion에서 YQ-20·YQ-14·YQ-8만 읽고 표시하며, live 
 
 - Notion query는 filter, sorts와 page_size를 지원한다.
 - unique_id 속성은 equals 조건으로 필터링할 수 있다.
+
+## 구현·검증 결과
+
+- 실제 live smoke test에서 상태 `live`, YQ-20·YQ-14·YQ-8 세 건, 조회 시도·마지막 성공 시각을 확인했다.
+- `pnpm test:notion`: 14/14 통과.
+- `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check`: 통과.
+- client bundle에서 hosted environment 변수명과 Authorization 표식을 발견하지 못했다.
+- GitHub PR #10 독립 diff 검토 후 squash merge.
+- GitHub merge SHA: `c44b20a8fc856e13e29779706f6eae03d95fa626`
+- Sites source SHA: `b60ee32ed42c0eca4da3c061c4f80a09fae90c69`
+- Sites archive SHA-256: `f1fc28c27ff1fde379b0ec03531fb2e48f8f3b2ac27eed0a7bbbb87ce04454c5`
+- Sites version: v11
+- Deployment ID: `appgdep_6ab92f1d66288191bdfbcb3a5be4ba31`
+- 배포 결과: succeeded
+- 접근 정책: owner-only, 외부 방문자 0명, 허용 그룹 0개.
+- rollback: 직전 성공 Sites v10을 유지한다.
