@@ -95,6 +95,10 @@ const executionTones = { next: "text-sky-300", in_progress: "text-cyan-300", com
 const freshnessLabels = { fresh: "최신", attention: "주의", stale: "오래됨" } as const;
 const freshnessTones = { fresh: "text-emerald-300", attention: "text-amber-300", stale: "text-slate-500" } as const;
 
+function freshnessProofLabel(freshness: { status: keyof typeof freshnessLabels; verified: boolean }) {
+  return `${freshness.verified ? "검증됨" : "검증 필요"} · ${freshnessLabels[freshness.status]}`;
+}
+
 function formatKst(value?: string) {
   if (!value) return "없음";
   return new Intl.DateTimeFormat("ko-KR", {
@@ -171,9 +175,9 @@ export default async function Home() {
           <div className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-7">
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]" aria-label="운영 현황">
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">Task 13 진행 중</Badge></div>
+                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">최신성 계약 적용</Badge></div>
                 <div className="mt-5 space-y-2">
-                  {executionBoard.map((item) => <div key={item.id} className="grid gap-2 rounded-2xl border border-white/7 bg-black/10 p-4 sm:grid-cols-[90px_minmax(0,1fr)_auto] sm:items-center"><span className={`text-xs font-medium ${executionTones[item.status as keyof typeof executionTones]}`}>{executionLabels[item.status as keyof typeof executionLabels]}</span><div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.nextAction}</p></div><span className={`text-xs ${freshnessTones[item.freshness.status as keyof typeof freshnessTones]}`}>검증됨 · {freshnessLabels[item.freshness.status as keyof typeof freshnessLabels]}</span></div>)}
+                  {executionBoard.map((item) => <div key={item.id} className="grid gap-2 rounded-2xl border border-white/7 bg-black/10 p-4 sm:grid-cols-[90px_minmax(0,1fr)_auto] sm:items-center"><span className={`text-xs font-medium ${executionTones[item.status as keyof typeof executionTones]}`}>{executionLabels[item.status as keyof typeof executionLabels]}</span><div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.nextAction}</p></div><span className={`text-xs ${freshnessTones[item.freshness.status as keyof typeof freshnessTones]}`}>{freshnessProofLabel(item.freshness)}</span></div>)}
                   {executionBoard.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-slate-500">오늘 표시할 검증된 실행 항목이 없습니다.</p>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증됨 · {freshnessLabels[run.freshness.status as keyof typeof freshnessLabels]}</span>)}</div>
@@ -189,7 +193,7 @@ export default async function Home() {
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능</span></div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                  {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>검증됨 · {freshnessLabels[feature.freshness.status as keyof typeof freshnessLabels]}</p></div>)}
+                  {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>{freshnessProofLabel(feature.freshness)}</p></div>)}
                 </div>
               </div>
             </section>
