@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, NotebookPen, PackageCheck, PanelLeft, Search, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, NotebookPen, PackageCheck, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +13,7 @@ const nav = [
   [Gauge, "Mission Control", true, "/"],
   [NotebookPen, "Lam 학습일지", false, "/lam-journal"],
   [Command, "Command Center", false, null],
-  [Layers3, "Projects", false, null],
+  [Layers3, "나의 삶", false, "/life"],
   [ShieldCheck, "Approval Queue", false, null],
   [FileSearch, "Mail & Files", false, null],
   [Activity, "Runs", false, null],
@@ -168,7 +168,7 @@ export default async function Home() {
             {nav.map(([Icon, label, active, href]) => {
               const className = `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active ? "bg-cyan-400/12 text-cyan-300" : "text-slate-400 hover:bg-white/5 hover:text-slate-100"}`;
               const content = <><Icon className="h-[18px] w-[18px]" /><span>{label}</span>{label === "Approval Queue" && <span className="ml-auto rounded-full bg-amber-400/15 px-2 py-0.5 text-xs text-amber-300">{snapshot.approvals.length}</span>}</>;
-              return href ? <Link key={label} href={href} className={className}>{content}</Link> : <button key={label} type="button" className={className}>{content}</button>;
+              return href ? <Link key={label} href={href} className={className}>{content}</Link> : <div key={label} aria-disabled="true" title={`${label}은 다음 개발 단계에서 연결됩니다.`} className={`${className} cursor-not-allowed opacity-45`}>{content}<span className="ml-auto text-[11px] text-slate-600">준비 중</span></div>;
             })}
           </nav>
           <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
@@ -180,13 +180,13 @@ export default async function Home() {
         <section className="min-w-0">
           <header className="flex h-16 items-center justify-between border-b border-white/8 px-4 sm:px-7">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="text-slate-400 lg:hidden" aria-label="메뉴 열기"><PanelLeft className="h-5 w-5" /></Button>
+              <Button asChild variant="ghost" size="icon" className="text-slate-400 lg:hidden" aria-label="나의 삶 작업공간"><Link href="/life"><Layers3 className="h-5 w-5" /></Link></Button>
               <div><h1 className="text-base font-semibold sm:text-lg">Mission Control</h1><p className="hidden text-xs text-slate-500 sm:block">조회 시도 · {formatKst(snapshot.connection.checkedAt)}</p></div>
             </div>
             <div className="flex items-center gap-2">
               <Badge className={`${connectionTones[connectionStatus]} hover:bg-transparent`}><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />{connectionLabels[connectionStatus]}</Badge>
               <Button asChild variant="ghost" className="px-2 text-slate-400 hover:text-cyan-300 sm:px-3"><Link href="/lam-journal"><NotebookPen className="h-4 w-4" /><span className="hidden sm:inline">학습일지</span></Link></Button>
-              <Button variant="ghost" size="icon" className="text-slate-400" aria-label="검색"><Search className="h-5 w-5" /></Button>
+              <Button asChild variant="ghost" size="icon" className="text-slate-400" aria-label="나의 삶 작업공간"><Link href="/life"><Layers3 className="h-5 w-5" /></Link></Button>
             </div>
           </header>
 
@@ -276,7 +276,7 @@ export default async function Home() {
             </section>
 
             <section>
-              <div className="mb-3 flex items-end justify-between"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-slate-600">Live tracks</p><h2 className="mt-1 text-lg font-semibold">프로젝트 건강도</h2></div><Button variant="ghost" size="sm" className="text-slate-400">전체 보기 <ChevronRight className="ml-1 h-4 w-4" /></Button></div>
+              <div className="mb-3 flex items-end justify-between"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-slate-600">Live tracks</p><h2 className="mt-1 text-lg font-semibold">프로젝트 건강도</h2></div><Button asChild variant="ghost" size="sm" className="text-slate-400"><Link href="/life#projects">나의 프로젝트 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
               <div className="grid gap-4 md:grid-cols-3">
                 {snapshot.projects.map((project) => { const visual=projectVisuals[project.id as keyof typeof projectVisuals] ?? projectVisuals["YQ-20"]; const Icon=visual.icon; return (
                   <article key={project.name} className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 transition hover:-translate-y-0.5 hover:border-white/15">
@@ -293,7 +293,7 @@ export default async function Home() {
               <div className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">명령하기</h2><Badge variant="outline" className="ml-auto border-white/10 text-slate-500">읽기 전용</Badge></div>
                 <Textarea disabled aria-label="명령 입력" placeholder="예: 오늘 프로젝트 상태를 확인하고 가장 중요한 내부 작업을 진행해줘" className="mt-4 min-h-24 resize-none border-white/8 bg-[#07101f] text-base placeholder:text-slate-600" />
-                <div className="mt-3 flex items-center justify-between gap-3"><p className="text-xs text-slate-600">Notion 쓰기와 명령 실행은 아직 비활성화되어 있습니다.</p><Button disabled className="bg-cyan-400 text-[#07101f]">실행</Button></div>
+                <div className="mt-3 flex items-center justify-between gap-3"><p className="text-xs text-slate-600">AI 명령 실행은 요청함·검토 기록을 연결하는 다음 단계에서 제공됩니다.</p><Button disabled title="AI 실행 기능은 아직 연결되지 않았습니다." className="bg-cyan-400 text-[#07101f]">AI 실행 · 준비 중</Button></div>
               </div>
               <div className="rounded-2xl border border-amber-400/10 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Inbox className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">승인 큐</h2></div><span className="rounded-full bg-amber-400/10 px-2.5 py-1 text-xs text-amber-300">{snapshot.approvals.length}건</span></div>

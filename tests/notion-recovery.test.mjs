@@ -180,11 +180,12 @@ test("keeps destructive rollback isolated to an explicit local drill database", 
   assert.match(rollback, /Destructive rollback/);
 });
 
-test("keeps the Task 07 migration first and appends later migrations", () => {
+test("keeps existing migrations first and appends Task 21 without rewriting history", () => {
   const journal = JSON.parse(readFileSync(new URL("../drizzle/meta/_journal.json", import.meta.url), "utf8"));
   assert.deepEqual(journal.entries.map(({ tag }) => tag), [
     "0000_steep_millenium_guard",
     "0001_material_mysterio",
+    "0002_robust_colossus",
   ]);
-  assert.equal(journal.entries[0].idx, 0);
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2]);
 });

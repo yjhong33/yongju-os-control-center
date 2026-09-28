@@ -44,3 +44,63 @@ export const lamJournalEntries = sqliteTable(
     ),
   ],
 );
+
+export const lifeDomains = sqliteTable(
+  "life_domains",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    name: text("name").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+    archivedAt: text("archived_at"),
+  },
+  (table) => [index("life_domains_user_archived_idx").on(table.userId, table.archivedAt)],
+);
+
+export const lifeGoals = sqliteTable(
+  "life_goals",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    domainId: text("domain_id"),
+    title: text("title").notNull(),
+    description: text("description"),
+    targetDate: text("target_date"),
+    status: text("status").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("life_goals_user_status_idx").on(table.userId, table.status)],
+);
+
+export const lifeProjects = sqliteTable(
+  "life_projects",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    goalId: text("goal_id"),
+    title: text("title").notNull(),
+    description: text("description"),
+    status: text("status").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("life_projects_user_status_idx").on(table.userId, table.status)],
+);
+
+export const lifeJournalEntries = sqliteTable(
+  "life_journal_entries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    occurredAt: text("occurred_at").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    goalId: text("goal_id"),
+    projectId: text("project_id"),
+    sourceType: text("source_type").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt)],
+);
