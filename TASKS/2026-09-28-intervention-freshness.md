@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Completed
 
 ## 목적
 
@@ -30,3 +30,13 @@ Ready
 - 오래됨·검증 시각 없음·가짜 승인 제외 테스트가 통과한다.
 - 전체 62개 테스트·문서 검증·build·lint·diff 검사가 통과한다.
 - owner-only와 외부 방문자 0명을 유지한다.
+
+## 완료 증거
+
+- GitHub PR: `#29`
+- GitHub merge: `b68a0be7734c65e1a1531fd16ea786dc327c9d68`
+- Sites v21 source: `59c4ebff062d348b9fe6e6fd4f66619b4e544420`
+- Sites v21 archive: `sha256:2ab793d0e972a6f6de3dd3973eae3a41974a4929674399d70887f4947b678e50`
+- Sites v21 deployment: `appgdep_6aba05b77d788191bf091a1791c69b6c`
+- 검증: 관련 테스트 62/62, 문서 검증, build, lint, diff check 통과
+- 운영 확인: Worker 오류 0건, owner 1명, 외부 방문자 0명, D1 table 2개 유지
