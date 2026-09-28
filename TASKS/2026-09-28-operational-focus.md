@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Completed
 
 ## 목적
 
@@ -29,3 +29,13 @@ Mission Control 첫 화면에서 시스템 상태와 사용자 개입 경계를 
 - 오래된 실행 상태를 현재로 표시하지 않는다.
 - 전체 테스트·문서 검증·build·lint·diff 검사가 통과한다.
 - owner-only와 외부 방문자 0명을 유지한다.
+
+## 완료 증거
+
+- GitHub PR: `#28`
+- GitHub merge: `3795e72bca617b40e98c7c6047cbfcba2d0e152e`
+- Sites v20 source: `174dbce4d5a7883555ae64ad14f3785c1272bc41`
+- Sites v20 archive: `sha256:90b05df40d7f94336cd234df9048c2df595198b6a62076d45b9ede73e321c381`
+- Sites v20 deployment: `appgdep_6aba042cb5dc8191813b2a6d9f1d2b36`
+- 검증: 관련 테스트 61/61, 문서 검증, build, lint, diff check 통과
+- 운영 확인: Worker 오류 0건, owner 1명, 외부 방문자 0명, D1 table 2개 유지
