@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계 완료, Task 21 Life Data Core 구현 중
-- 사이트: Mission Control v0.1 owner-only 배포 완료
-- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태와 사용자별 Lam 학습일지를 Sites D1에 보존; Task 21에서 기존 원장을 보존하는 additive Life Data Core 구현 중
+- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계 및 Task 21 Life Data Core 완료
+- 사이트: Mission Control v26 owner-only 배포 완료
+- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태, 사용자별 Lam 학습일지와 신규 Life Data Core를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -119,6 +119,11 @@
 - Task 21 구현: Life Data Core D1 schema, 인증 API, 목표·프로젝트·발자취 화면 및 Migration 0002 추가
 - Task 21 테스트: 신규 5/5, Lam 5/5, Mission Control 22/22, Notion 14/14, persistence 12/12, Recovery Check 9/9; build 및 project validation 통과
 - Task 21 브라우저 확인: preview에 ChatGPT 인증 중계가 없어 `/life` 브라우저 시각 확인은 제한됨; owner-only live Site는 확인된 상태 유지
+- Task 21 GitHub PR #35 merge: `1d9546db145e631108ac00ff3a3786af25a8adfa`
+- Sites v26 source: `4e03dc720029e0255016c880e6c6121d9d861c3d`
+- Sites v26 archive: `sha256:a2e57630a5d724de853a32b14ba83a70746aa842d1d6ae95d42a02afa9b78741`
+- Sites v26 deployment: `appgdep_6abaa4dd8f4081919a12b033977e1350` (`succeeded`)
+- Task 21 운영 확인: owner 1명, 외부 방문자 0명, D1 기존 3개·신규 4개 테이블; 사용자 기록 변경 없음
 
 ## 다음 이정표
 
@@ -126,7 +131,7 @@
 
 ## 다음 행동
 
-Task 21을 검증하고 owner-only Sites에 배포한다. 다음으로 AI Workroom 요청·검토 원장을 만들되 모델 실행은 별도 정책·비용 기준이 준비된 뒤 진행한다. Task 18 명령 초안은 제품 구조와 범위 중복을 확인한 뒤 재정렬한다.
+Task 22에서 AI Workroom 요청·검토 원장을 추가하되 모델 실행은 별도 정책·비용 기준이 준비된 뒤 진행한다. Task 18 명령 초안은 제품 구조와 범위 중복을 확인한 뒤 재정렬한다.
 
 ## 막힘
 
