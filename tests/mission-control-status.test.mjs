@@ -9,6 +9,7 @@ test("normalizes fresh, attention, stale and invalid verification times", () => 
   assert.equal(evaluateFreshness("2026-09-28T00:30:00+09:00", NOW).status, "attention");
   assert.equal(evaluateFreshness("2026-09-27T09:30:00+09:00", NOW).status, "stale");
   assert.equal(evaluateFreshness("invalid", NOW).status, "stale");
+  assert.equal(evaluateFreshness("invalid", NOW).verified, false);
 });
 
 test("maps every required feature to a normalized status", () => {
