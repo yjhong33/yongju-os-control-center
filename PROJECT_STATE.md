@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 17 단일 상태 원장 Ready
+- Phase: 2 진행 — Task 17 단일 상태 원장 완료, Task 18 명령 초안 수신 Ready
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -38,6 +38,7 @@
 - Task 14 기능별 `live 확인`·`저장 상태 확인`·`상태 점검`·`배포 검증` 근거 출처 분리
 - Task 15 runtime 상태와 사용자 개입 경계를 `지금 판단`·`최우선 행동` 한 건으로 요약
 - Task 16 사용자 확인·AI 진행 항목에 24시간 최신성 계약 적용
+- Task 17 최근 완료·오늘 실행·사용자 개입을 단일 검증 원장에서 파생
 
 ## 증거
 
@@ -98,14 +99,20 @@
 - Sites v21 archive: `sha256:2ab793d0e972a6f6de3dd3973eae3a41974a4929674399d70887f4947b678e50`
 - Sites v21 deployment: `appgdep_6aba05b77d788191bf091a1791c69b6c`
 - Task 16 운영 확인: 관련 테스트 62/62, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
+- Task 17 GitHub PR: `yjhong33/yongju-os-control-center#31`
+- Task 17 GitHub merge: `b603c14283f6ca2a0f428a5868a6ee5914b8fcce`
+- Sites v23 source: `fd8f915f0daf959024ebaa46c490e40dcbeece37`
+- Sites v23 archive: `sha256:08f316c6249390d893b43ca06d3beaf53d6e498c3b003da1b1f61030bc131824`
+- Sites v23 deployment: `appgdep_6aba7354b4548191953ba761ebf72e20`
+- Task 17 운영 확인: 전체 테스트 65/65, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
 
 ## 다음 이정표
 
-최근 완료·오늘 실행·사용자 개입을 단일 검증 원장에서 파생한다.
+owner-only Command Center에서 명령을 실행하지 않고 안전한 초안으로 먼저 수신한다.
 
 ## 다음 행동
 
-Task 17에서 같은 작업이 진행 중과 완료로 동시에 표시되지 않게 원장을 통합한다.
+Task 18에서 명령 입력을 검증해 D1 초안으로 저장하되 실행·외부 행동은 분리한다.
 
 ## 막힘
 
