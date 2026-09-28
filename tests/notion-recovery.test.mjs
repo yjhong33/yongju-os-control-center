@@ -180,8 +180,11 @@ test("keeps destructive rollback isolated to an explicit local drill database", 
   assert.match(rollback, /Destructive rollback/);
 });
 
-test("keeps the Task 07 migration ledger immutable for v12 Worker rollback", () => {
+test("keeps the Task 07 migration first and appends later migrations", () => {
   const journal = JSON.parse(readFileSync(new URL("../drizzle/meta/_journal.json", import.meta.url), "utf8"));
-  assert.deepEqual(journal.entries.map(({ tag }) => tag), ["0000_steep_millenium_guard"]);
-  assert.equal(journal.entries.length, 1);
+  assert.deepEqual(journal.entries.map(({ tag }) => tag), [
+    "0000_steep_millenium_guard",
+    "0001_material_mysterio",
+  ]);
+  assert.equal(journal.entries[0].idx, 0);
 });

@@ -1,4 +1,5 @@
-import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, PackageCheck, PanelLeft, Search, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import Link from "next/link";
+import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, NotebookPen, PackageCheck, PanelLeft, Search, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,12 +10,13 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const nav = [
-  [Gauge, "Mission Control", true],
-  [Command, "Command Center", false],
-  [Layers3, "Projects", false],
-  [ShieldCheck, "Approval Queue", false],
-  [FileSearch, "Mail & Files", false],
-  [Activity, "Runs", false],
+  [Gauge, "Mission Control", true, "/"],
+  [NotebookPen, "Lam 학습일지", false, "/lam-journal"],
+  [Command, "Command Center", false, null],
+  [Layers3, "Projects", false, null],
+  [ShieldCheck, "Approval Queue", false, null],
+  [FileSearch, "Mail & Files", false, null],
+  [Activity, "Runs", false, null],
 ] as const;
 
 const projectVisuals = {
@@ -163,12 +165,11 @@ export default async function Home() {
             <div><p className="font-semibold tracking-tight">YONGJU OS</p><p className="text-xs text-slate-500">CONTROL CENTER</p></div>
           </div>
           <nav className="mt-9 space-y-1" aria-label="주요 메뉴">
-            {nav.map(([Icon, label, active]) => (
-              <button key={label} type="button" className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active ? "bg-cyan-400/12 text-cyan-300" : "text-slate-400 hover:bg-white/5 hover:text-slate-100"}`}>
-                <Icon className="h-[18px] w-[18px]" /><span>{label}</span>
-                {label === "Approval Queue" && <span className="ml-auto rounded-full bg-amber-400/15 px-2 py-0.5 text-xs text-amber-300">{snapshot.approvals.length}</span>}
-              </button>
-            ))}
+            {nav.map(([Icon, label, active, href]) => {
+              const className = `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active ? "bg-cyan-400/12 text-cyan-300" : "text-slate-400 hover:bg-white/5 hover:text-slate-100"}`;
+              const content = <><Icon className="h-[18px] w-[18px]" /><span>{label}</span>{label === "Approval Queue" && <span className="ml-auto rounded-full bg-amber-400/15 px-2 py-0.5 text-xs text-amber-300">{snapshot.approvals.length}</span>}</>;
+              return href ? <Link key={label} href={href} className={className}>{content}</Link> : <button key={label} type="button" className={className}>{content}</button>;
+            })}
           </nav>
           <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
             <div className="flex items-center gap-2 text-sm text-slate-300"><LockKeyhole className="h-4 w-4 text-emerald-400" />Owner-only</div>
@@ -184,6 +185,7 @@ export default async function Home() {
             </div>
             <div className="flex items-center gap-2">
               <Badge className={`${connectionTones[connectionStatus]} hover:bg-transparent`}><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />{connectionLabels[connectionStatus]}</Badge>
+              <Button asChild variant="ghost" className="px-2 text-slate-400 hover:text-cyan-300 sm:px-3"><Link href="/lam-journal"><NotebookPen className="h-4 w-4" /><span className="hidden sm:inline">학습일지</span></Link></Button>
               <Button variant="ghost" size="icon" className="text-slate-400" aria-label="검색"><Search className="h-5 w-5" /></Button>
             </div>
           </header>
