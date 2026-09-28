@@ -16,6 +16,7 @@
     "test:recovery-check": "node --test tests/notion-recovery-check.test.mjs",
     "test:mission-control": "node --test tests/mission-control-status.test.mjs",
     "test:lam": "node --test tests/lam-journal.test.mjs",
+    "test:life": "node --test tests/life-data.test.mjs",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"

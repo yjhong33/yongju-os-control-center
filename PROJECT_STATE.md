@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 19 Lam 학습일지 완료, Task 18 명령 초안 수신 Ready
+- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계 완료, Task 21 Life Data Core 구현 중
 - 사이트: Mission Control v0.1 owner-only 배포 완료
-- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태와 사용자별 Lam 학습일지를 Sites D1에 보존
+- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태와 사용자별 Lam 학습일지를 Sites D1에 보존; Task 21에서 기존 원장을 보존하는 additive Life Data Core 구현 중
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -112,14 +112,21 @@
 - Sites v25 archive: `sha256:11000e24741ec58f6a71adb6a166558e026f4c6b990d22c0b309b5d0efd3dc42`
 - Sites v25 deployment: `appgdep_6aba8b9394ac819184d544cbcaa914fe`
 - Task 19 운영 확인: 전체 테스트 70/70, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 3개 확인
+- Task 20 설계: `TASKS/2026-09-29-yongju-os-life-operating-system.md`
+- Task 20 감사: Notion snapshot/read-state 각 1행, Lam 일지 0행; 개인 일지 본문은 열람하지 않음
+- Task 20 연결 점검: Site runtime에는 Notion 설정만 있음; Gmail·Drive·Calendar는 ChatGPT 작업 환경에서 profile 확인 가능하나 Site runtime에는 미연결
+- Task 20 경계: 설계 문서만 작성, 사용자 데이터·운영 코드·배포 변경 없음
+- Task 21 구현: Life Data Core D1 schema, 인증 API, 목표·프로젝트·발자취 화면 및 Migration 0002 추가
+- Task 21 테스트: 신규 5/5, Lam 5/5, Mission Control 22/22, Notion 14/14, persistence 12/12, Recovery Check 9/9; build 및 project validation 통과
+- Task 21 브라우저 확인: preview에 ChatGPT 인증 중계가 없어 `/life` 브라우저 시각 확인은 제한됨; owner-only live Site는 확인된 상태 유지
 
 ## 다음 이정표
 
-owner-only Command Center에서 명령을 실행하지 않고 안전한 초안으로 먼저 수신한다.
+실제 저장 데이터로 삶의 영역·목표·프로젝트·기록을 연결하는 Life Data Core를 구축한다.
 
 ## 다음 행동
 
-Task 18에서 명령 입력을 검증해 D1 초안으로 저장하되 실행·외부 행동은 분리한다.
+Task 21을 검증하고 owner-only Sites에 배포한다. 다음으로 AI Workroom 요청·검토 원장을 만들되 모델 실행은 별도 정책·비용 기준이 준비된 뒤 진행한다. Task 18 명령 초안은 제품 구조와 범위 중복을 확인한 뒤 재정렬한다.
 
 ## 막힘
 
