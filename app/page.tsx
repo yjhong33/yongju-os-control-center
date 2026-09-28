@@ -210,7 +210,7 @@ export default async function Home() {
                   {executionBoard.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-slate-500">오늘 표시할 검증된 실행 항목이 없습니다.</p>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증됨 · {freshnessLabels[run.freshness.status as keyof typeof freshnessLabels]}</span>)}</div>
-                <p className="mt-3 text-xs text-slate-600">실행 보드는 검증된 코드 원장입니다. 실제 승인 대기 항목은 아직 0건이며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
+                <p className="mt-3 text-xs text-slate-600">실행 보드는 검증된 코드 원장입니다. 사용자 행동은 24시간 이내 검증 항목만 표시하며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
                 <div className="mt-4 grid gap-2 border-t border-white/7 pt-4 sm:grid-cols-4" aria-label="사용자 개입 경계">
                   <div className="rounded-xl bg-cyan-400/[.05] p-3"><p className="text-xs text-cyan-300">AI 계속 진행</p><p className="mt-1 text-sm font-medium">{intervention.aiContinue.length}건</p></div>
                   <div className="rounded-xl bg-sky-400/[.05] p-3"><p className="text-xs text-sky-300">용주 확인</p><p className="mt-1 text-sm font-medium">{intervention.userActions.length}건</p></div>
