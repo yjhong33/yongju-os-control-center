@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildInterventionSummary, buildOperationalFocus, evaluateFreshness, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+import { buildInterventionSummary, buildMissionControlModels, buildOperationalFocus, evaluateFreshness, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, statusLedger, validateStatusLedger, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
 
 const NOW = new Date("2026-09-28T10:30:00+09:00");
 
@@ -52,6 +52,36 @@ test("empty states remain empty", () => {
   assert.deepEqual(normalizeFeatureStatus([]), []);
   assert.deepEqual(verifiedRecentRuns([]), []);
   assert.deepEqual(normalizeExecutionBoard([]), []);
+});
+
+test("derives recent runs, execution and intervention from one ledger", () => {
+  const models = buildMissionControlModels(statusLedger, new Date("2026-09-28T23:00:00+09:00"));
+  assert.deepEqual(models.ledgerErrors, []);
+  assert.equal(models.recentRuns[0].task, "Task 17");
+  assert.equal(models.executionBoard[0].id, "task-17");
+  assert.deepEqual(models.intervention.userActions.map((item) => item.id), ["samsung-hr", "lam-session"]);
+  assert.deepEqual(models.intervention.aiContinue, []);
+});
+
+test("rejects duplicate ids and conflicting work statuses", () => {
+  const conflicting = [
+    { id: "same", workId: "Task X", title: "진행", status: "in_progress", nextAction: "계속", verified: true, lastVerifiedAt: "2026-09-28T09:00:00+09:00", showInExecution: true },
+    { id: "same", workId: "Task X", title: "완료", status: "completed", nextAction: "유지", verified: true, lastVerifiedAt: "2026-09-28T09:10:00+09:00", showInExecution: true },
+  ];
+  const errors = validateStatusLedger(conflicting);
+  assert.ok(errors.some((error) => error.includes("중복 id")));
+  assert.ok(errors.some((error) => error.includes("중복 작업")));
+  assert.deepEqual(buildMissionControlModels(conflicting, NOW).executionBoard.map((item) => item.status), ["completed"]);
+});
+
+test("moves a work item between current and completed views without contradiction", () => {
+  const base = { id: "task-x", workId: "Task X", title: "원장 전이", owner: "AI", nextAction: "검증", updatedAt: "2026-09-28T09:00:00+09:00", lastVerifiedAt: "2026-09-28T09:00:00+09:00", showInExecution: true };
+  const active = buildMissionControlModels([{ ...base, status: "in_progress", verified: true, interventionKind: "ai_continue", priority: 10 }], NOW);
+  assert.equal(active.recentRuns.length, 0);
+  assert.deepEqual(active.intervention.aiContinue.map((item) => item.id), ["task-x"]);
+  const completed = buildMissionControlModels([{ ...base, status: "completed", verified: true, interventionKind: undefined }], NOW);
+  assert.deepEqual(completed.recentRuns.map((item) => item.task), ["Task X"]);
+  assert.deepEqual(completed.intervention.aiContinue, []);
 });
 
 test("removes unverified completed work", () => {
