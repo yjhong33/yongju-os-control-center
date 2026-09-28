@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — 기능 최신성 근거 출처 분리 구현 중
+- Phase: 2 진행 — 지금 판단·최우선 행동 구현 중
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -35,6 +35,7 @@
 - Task 11 오늘의 진행·다음·검증 완료와 승인 placeholder 분리 표시
 - Task 12 AI 계속 진행·용주 확인·명시적 승인·막힘 분리와 사용자 행동 최대 2개 표시
 - Task 13 실행·기능 상태의 검증 시각과 최신·주의·오래됨 분류, stale 현재 상태 제외
+- Task 14 기능별 `live 확인`·`저장 상태 확인`·`상태 점검`·`배포 검증` 근거 출처 분리
 
 ## 증거
 
@@ -77,14 +78,20 @@
 - Sites v18 archive: `sha256:bd792c08dfd1be93ffe6a1f2fa8ee29b1f822b86e314c90ab0ba5b9be8705351`
 - Sites v18 deployment: `appgdep_6ab9ca0dbaf8819197de7e0a52fbb4ce`
 - Task 13 운영 확인: 관련 테스트 55/55, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 schema 무변경
+- Task 14 GitHub PR: `yjhong33/yongju-os-control-center#27`
+- Task 14 GitHub merge: `507e1a3672d939a47c3fb6aca5eea89e923e83cf`
+- Sites v19 source: `56540b93de337ad9c70f189ef545afb3fc2ac833`
+- Sites v19 archive: `sha256:28d4c43acfc65a3d24f14e870b817f2118a5ec0eeec651747e91d19a75a2a2fe`
+- Sites v19 deployment: `appgdep_6ab9cc0204c4819184f9b9f3c3636c6b`
+- Task 14 운영 확인: 관련 테스트 56/56, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
 
 ## 다음 이정표
 
-정적 기능 원장과 실제 live·persistence 관측 시각을 구분해 검증 근거의 출처를 명확히 한다.
+runtime 상태와 사용자 개입 경계를 한 개의 지금 판단·최우선 행동으로 요약한다.
 
 ## 다음 행동
 
-Task 14에서 코드 배포 검증과 runtime 데이터 확인을 같은 `최신`으로 오인하지 않도록 근거 출처를 분리한다.
+Task 15에서 production 승인 경계와 실제 장애를 우선하고, 정상 상태에서는 불필요한 경고를 만들지 않는 판단 요약을 추가한다.
 
 ## 막힘
 
