@@ -85,23 +85,33 @@ test("prioritizes active work and sorts equal states newest first", () => {
 
 test("limits user actions to two by priority", () => {
   const summary = buildInterventionSummary([
-    { id: "low", kind: "user_check", title: "낮음", priority: 1 },
-    { id: "high", kind: "user_check", title: "높음", priority: 3 },
-    { id: "mid", kind: "user_check", title: "중간", priority: 2 },
-  ]);
+    { id: "low", kind: "user_check", title: "낮음", priority: 1, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+    { id: "high", kind: "user_check", title: "높음", priority: 3, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+    { id: "mid", kind: "user_check", title: "중간", priority: 2, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+  ], NOW);
   assert.deepEqual(summary.userActions.map((item) => item.id), ["high", "mid"]);
 });
 
 test("does not count placeholder approvals", () => {
   const summary = buildInterventionSummary([
-    { id: "placeholder", kind: "approval_required", approvalSource: "placeholder", title: "가짜 승인", priority: 10 },
-    { id: "live", kind: "approval_required", approvalSource: "live", title: "실제 승인", priority: 9 },
-  ]);
+    { id: "placeholder", kind: "approval_required", approvalSource: "placeholder", title: "가짜 승인", priority: 10, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+    { id: "live", kind: "approval_required", approvalSource: "live", title: "실제 승인", priority: 9, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+  ], NOW);
   assert.deepEqual(summary.approvals.map((item) => item.id), ["live"]);
 });
 
 test("returns safe empty intervention groups", () => {
   assert.deepEqual(buildInterventionSummary([]), { aiContinue: [], userActions: [], approvals: [], blocked: [] });
+});
+
+test("excludes stale and missing verification times from current intervention counts", () => {
+  const summary = buildInterventionSummary([
+    { id: "fresh", kind: "user_check", title: "최신 확인", priority: 3, lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+    { id: "stale", kind: "user_check", title: "오래된 확인", priority: 2, lastVerifiedAt: "2026-09-27T09:00:00+09:00" },
+    { id: "missing", kind: "ai_continue", title: "근거 없음", priority: 1 },
+  ], NOW);
+  assert.deepEqual(summary.userActions.map((item) => item.id), ["fresh"]);
+  assert.deepEqual(summary.aiContinue, []);
 });
 
 test("prioritizes a production approval boundary over other actions", () => {
