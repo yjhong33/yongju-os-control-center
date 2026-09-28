@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — 상태 최신성·검증 증거 요약 구현 중
+- Phase: 2 진행 — 상태 최신성·검증 증거 요약 배포 완료
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -34,6 +34,7 @@
 - Task 10 최근 완료·현재 진행·다음 예정과 8개 기능 상태 첫 화면 표시
 - Task 11 오늘의 진행·다음·검증 완료와 승인 placeholder 분리 표시
 - Task 12 AI 계속 진행·용주 확인·명시적 승인·막힘 분리와 사용자 행동 최대 2개 표시
+- Task 13 실행·기능 상태의 검증 시각과 최신·주의·오래됨 분류, stale 현재 상태 제외
 
 ## 증거
 
@@ -70,14 +71,20 @@
 - Sites v13 archive: `sha256:71f5a5688a38722c9d7838cb92a3964987bda97c7ac1780eb730891f639944ef`
 - Sites v13 deployment: `appgdep_6ab93cc362a881919dd895f4eaf53651`
 - Recovery: credential-free SQLite에서 빈 DB migration, 재시작 복구, schema 불일치, 저장 장애, v12 rollback 계약 8/8 통과
+- Task 13 GitHub PR: `yjhong33/yongju-os-control-center#25`
+- Task 13 GitHub merge: `f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a`
+- Sites v18 source: `5632efe2a39b1dcaf953d3e3151fe4c706a35125`
+- Sites v18 archive: `sha256:bd792c08dfd1be93ffe6a1f2fa8ee29b1f822b86e314c90ab0ba5b9be8705351`
+- Sites v18 deployment: `appgdep_6ab9ca0dbaf8819197de7e0a52fbb4ce`
+- Task 13 운영 확인: 관련 테스트 55/55, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 schema 무변경
 
 ## 다음 이정표
 
-실행·기능 원장의 마지막 검증 시각과 최신성을 첫 화면에서 검증한다.
+정적 기능 원장과 실제 live·persistence 관측 시각을 구분해 검증 근거의 출처를 명확히 한다.
 
 ## 다음 행동
 
-Task 13에서 오래된 상태를 현재 진행·완료로 표시하지 않는 최신성 계약을 검증한다.
+Task 14에서 코드 배포 검증과 runtime 데이터 확인을 같은 `최신`으로 오인하지 않도록 근거 출처를 분리한다.
 
 ## 막힘
 
