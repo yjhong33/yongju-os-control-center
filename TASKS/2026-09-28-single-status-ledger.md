@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Completed
 
 ## 목적
 
@@ -28,3 +28,14 @@ Ready
 - 하나의 원장에서 세 화면 모델이 파생된다.
 - 중복 작업, 모순 상태, 오래된 현재 표시 방지 테스트가 통과한다.
 - 전체 검증과 owner-only 운영 조건을 유지한다.
+
+## 결과
+
+- 최근 완료·오늘의 실행·사용자 개입을 `statusLedger` 한 곳에서 파생한다.
+- 중복 id·중복 작업·미검증 완료·잘못된 검증 시각을 검증하고, 화면에는 작업별 최신 한 상태만 사용한다.
+- GitHub PR #31 squash merge: `b603c14283f6ca2a0f428a5868a6ee5914b8fcce`
+- Sites v23 source: `fd8f915f0daf959024ebaa46c490e40dcbeece37`
+- Sites v23 archive: `sha256:08f316c6249390d893b43ca06d3beaf53d6e498c3b003da1b1f61030bc131824`
+- Sites v23 deployment: `appgdep_6aba7354b4548191953ba761ebf72e20`
+- 검증: 전체 테스트 65/65, Task 17 테스트 22/22, 문서 검증·빌드·lint·diff check 통과
+- 운영: Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
