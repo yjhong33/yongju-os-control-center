@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — 상태 최신성·검증 증거 요약 배포 완료
+- Phase: 2 진행 — 기능 최신성 근거 출처 분리 구현 중
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료

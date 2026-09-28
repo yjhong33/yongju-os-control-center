@@ -134,7 +134,11 @@ export default async function Home() {
     automaticAction: false as const,
   };
   const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
-  const features = normalizeFeatureStatus();
+  const features = normalizeFeatureStatus(undefined, new Date(), {
+    notionLastSuccessAt: snapshot.connection.lastSuccessAt,
+    persistenceLastStoredAt: persistence.lastStoredAt,
+    recoveryCheckedAt: snapshot.connection.checkedAt,
+  });
   const runs = verifiedRecentRuns();
   const executionBoard = normalizeExecutionBoard();
   const intervention = buildInterventionSummary();
@@ -193,7 +197,7 @@ export default async function Home() {
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능</span></div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                  {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>{freshnessProofLabel(feature.freshness)}</p></div>)}
+                  {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>{feature.evidenceSource} · {freshnessProofLabel(feature.freshness)}</p></div>)}
                 </div>
               </div>
             </section>

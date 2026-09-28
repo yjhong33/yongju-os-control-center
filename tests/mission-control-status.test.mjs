@@ -20,6 +20,18 @@ test("maps every required feature to a normalized status", () => {
   assert.equal(featureStatus.find((item) => item.id === "notion-write").status, "disabled");
 });
 
+test("separates runtime evidence from deployment verification", () => {
+  const normalized = normalizeFeatureStatus(featureStatus, NOW, {
+    notionLastSuccessAt: "2026-09-28T10:20:00+09:00",
+    persistenceLastStoredAt: "2026-09-28T10:10:00+09:00",
+    recoveryCheckedAt: "2026-09-28T10:25:00+09:00",
+  });
+  assert.equal(normalized.find((item) => item.id === "notion-live").evidenceSource, "live 확인");
+  assert.equal(normalized.find((item) => item.id === "d1-snapshot").evidenceSource, "저장 상태 확인");
+  assert.equal(normalized.find((item) => item.id === "recovery-check").evidenceSource, "상태 점검");
+  assert.equal(normalized.find((item) => item.id === "stale-fallback").evidenceSource, "배포 검증");
+});
+
 test("does not present invalid or unverified records as completed", () => {
   const runs = verifiedRecentRuns([
     { task: "Task 10", completedAt: "2026-09-28T02:00:00+09:00", verified: false },
