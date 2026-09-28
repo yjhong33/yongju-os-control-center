@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — 지금 판단·최우선 행동 구현 중
+- Phase: 2 진행 — 사용자 행동 최신성 구현 중
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -36,6 +36,7 @@
 - Task 12 AI 계속 진행·용주 확인·명시적 승인·막힘 분리와 사용자 행동 최대 2개 표시
 - Task 13 실행·기능 상태의 검증 시각과 최신·주의·오래됨 분류, stale 현재 상태 제외
 - Task 14 기능별 `live 확인`·`저장 상태 확인`·`상태 점검`·`배포 검증` 근거 출처 분리
+- Task 15 runtime 상태와 사용자 개입 경계를 `지금 판단`·`최우선 행동` 한 건으로 요약
 
 ## 증거
 
@@ -84,14 +85,20 @@
 - Sites v19 archive: `sha256:28d4c43acfc65a3d24f14e870b817f2118a5ec0eeec651747e91d19a75a2a2fe`
 - Sites v19 deployment: `appgdep_6ab9cc0204c4819184f9b9f3c3636c6b`
 - Task 14 운영 확인: 관련 테스트 56/56, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
+- Task 15 GitHub PR: `yjhong33/yongju-os-control-center#28`
+- Task 15 GitHub merge: `3795e72bca617b40e98c7c6047cbfcba2d0e152e`
+- Sites v20 source: `174dbce4d5a7883555ae64ad14f3785c1272bc41`
+- Sites v20 archive: `sha256:90b05df40d7f94336cd234df9048c2df595198b6a62076d45b9ede73e321c381`
+- Sites v20 deployment: `appgdep_6aba042cb5dc8191813b2a6d9f1d2b36`
+- Task 15 운영 확인: 관련 테스트 61/61, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
 
 ## 다음 이정표
 
-runtime 상태와 사용자 개입 경계를 한 개의 지금 판단·최우선 행동으로 요약한다.
+사용자 확인과 AI 진행 항목에도 최신성 계약을 적용한다.
 
 ## 다음 행동
 
-Task 15에서 production 승인 경계와 실제 장애를 우선하고, 정상 상태에서는 불필요한 경고를 만들지 않는 판단 요약을 추가한다.
+Task 16에서 24시간을 넘었거나 검증 시각이 없는 intervention 항목을 현재 건수와 지금 판단에서 제외한다.
 
 ## 막힘
 
