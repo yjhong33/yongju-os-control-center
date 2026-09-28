@@ -2,7 +2,7 @@
 
 ## 현재
 
-- Phase: 2 진행 — 사용자 행동 최신성 구현 중
+- Phase: 2 진행 — Task 17 단일 상태 원장 Ready
 - 사이트: Mission Control v0.1 owner-only 배포 완료
 - 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
@@ -37,6 +37,7 @@
 - Task 13 실행·기능 상태의 검증 시각과 최신·주의·오래됨 분류, stale 현재 상태 제외
 - Task 14 기능별 `live 확인`·`저장 상태 확인`·`상태 점검`·`배포 검증` 근거 출처 분리
 - Task 15 runtime 상태와 사용자 개입 경계를 `지금 판단`·`최우선 행동` 한 건으로 요약
+- Task 16 사용자 확인·AI 진행 항목에 24시간 최신성 계약 적용
 
 ## 증거
 
@@ -91,14 +92,20 @@
 - Sites v20 archive: `sha256:90b05df40d7f94336cd234df9048c2df595198b6a62076d45b9ede73e321c381`
 - Sites v20 deployment: `appgdep_6aba042cb5dc8191813b2a6d9f1d2b36`
 - Task 15 운영 확인: 관련 테스트 61/61, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
+- Task 16 GitHub PR: `yjhong33/yongju-os-control-center#29`
+- Task 16 GitHub merge: `b68a0be7734c65e1a1531fd16ea786dc327c9d68`
+- Sites v21 source: `59c4ebff062d348b9fe6e6fd4f66619b4e544420`
+- Sites v21 archive: `sha256:2ab793d0e972a6f6de3dd3973eae3a41974a4929674399d70887f4947b678e50`
+- Sites v21 deployment: `appgdep_6aba05b77d788191bf091a1791c69b6c`
+- Task 16 운영 확인: 관련 테스트 62/62, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
 
 ## 다음 이정표
 
-사용자 확인과 AI 진행 항목에도 최신성 계약을 적용한다.
+최근 완료·오늘 실행·사용자 개입을 단일 검증 원장에서 파생한다.
 
 ## 다음 행동
 
-Task 16에서 24시간을 넘었거나 검증 시각이 없는 intervention 항목을 현재 건수와 지금 판단에서 제외한다.
+Task 17에서 같은 작업이 진행 중과 완료로 동시에 표시되지 않게 원장을 통합한다.
 
 ## 막힘
 
