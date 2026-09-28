@@ -54,6 +54,10 @@ class BoundStatement {
     return this.execute();
   }
 
+  async all() {
+    return { results: this.sqlite.prepare(this.sql).all(...this.values), success: true };
+  }
+
   execute() {
     return this.sqlite.prepare(this.sql).run(...this.values);
   }
