@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
-import { buildInterventionSummary, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
+import { buildInterventionSummary, buildOperationalFocus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -94,6 +94,14 @@ const executionLabels = { next: "다음", in_progress: "진행 중", completed: 
 const executionTones = { next: "text-sky-300", in_progress: "text-cyan-300", completed: "text-emerald-300", approval_required: "text-amber-300", blocked: "text-rose-300" } as const;
 const freshnessLabels = { fresh: "최신", attention: "주의", stale: "오래됨" } as const;
 const freshnessTones = { fresh: "text-emerald-300", attention: "text-amber-300", stale: "text-slate-500" } as const;
+const focusTones = {
+  healthy: "border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300",
+  continuing: "border-cyan-400/15 bg-cyan-400/[.06] text-cyan-300",
+  user_action: "border-sky-400/15 bg-sky-400/[.06] text-sky-300",
+  attention: "border-amber-400/15 bg-amber-400/[.06] text-amber-300",
+  approval: "border-orange-400/15 bg-orange-400/[.06] text-orange-300",
+  blocked: "border-rose-400/15 bg-rose-400/[.06] text-rose-300",
+} as const;
 
 function freshnessProofLabel(freshness: { status: keyof typeof freshnessLabels; verified: boolean }) {
   return `${freshness.verified ? "검증됨" : "검증 필요"} · ${freshnessLabels[freshness.status]}`;
@@ -142,6 +150,12 @@ export default async function Home() {
   const runs = verifiedRecentRuns();
   const executionBoard = normalizeExecutionBoard();
   const intervention = buildInterventionSummary();
+  const operationalFocus = buildOperationalFocus({
+    connectionStatus,
+    persistenceStatus: persistence.status,
+    recoveryCheck,
+    intervention,
+  });
   return (
     <main className="min-h-screen bg-[#07101f] text-slate-100">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
@@ -177,6 +191,17 @@ export default async function Home() {
           </header>
 
           <div className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-7">
+            <section className="grid gap-4 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,.45fr)] lg:items-center" aria-label="지금 판단">
+              <div>
+                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${focusTones[operationalFocus.status as keyof typeof focusTones]}`}>{operationalFocus.label}</span>
+                <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-100">{operationalFocus.title}</h2>
+                <p className="mt-1.5 text-sm leading-6 text-slate-400">{operationalFocus.detail}</p>
+              </div>
+              <div className="rounded-2xl border border-white/7 bg-black/10 p-4">
+                <p className="text-xs font-medium uppercase tracking-[.14em] text-slate-600">최우선 행동</p>
+                <p className="mt-2 text-sm font-medium leading-6 text-slate-200">{operationalFocus.nextAction}</p>
+              </div>
+            </section>
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]" aria-label="운영 현황">
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">최신성 계약 적용</Badge></div>
