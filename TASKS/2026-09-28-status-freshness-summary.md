@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Done
 
 ## 목적
 
@@ -43,3 +43,13 @@ Mission Control의 실행·기능 상태가 언제 마지막으로 검증됐고 
 - 외부 발송·공개·비용·삭제·Notion 쓰기·production 변경은 실행하지 않는다.
 - 테스트 실패 변경은 병합하거나 배포하지 않는다.
 - owner-only와 외부 방문자 0명을 유지한다.
+
+## 완료 증거
+
+- GitHub PR: `yjhong33/yongju-os-control-center#25`
+- GitHub squash merge: `f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a`
+- Sites v18 source: `5632efe2a39b1dcaf953d3e3151fe4c706a35125`
+- Sites v18 archive: `sha256:bd792c08dfd1be93ffe6a1f2fa8ee29b1f822b86e314c90ab0ba5b9be8705351`
+- Sites v18 deployment: `appgdep_6ab9ca0dbaf8819197de7e0a52fbb4ce`
+- 검증: 관련 테스트 55/55, build, lint, 문서 검증, diff 검사 통과
+- 운영 확인: Worker 오류 0건, owner 1명, 외부 방문자 0명, D1 기존 2개 테이블 유지
