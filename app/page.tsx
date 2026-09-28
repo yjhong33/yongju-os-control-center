@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
-import { buildInterventionSummary, buildOperationalFocus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "@/lib/mission-control-status.mjs";
+import { buildMissionControlModels, buildOperationalFocus, normalizeFeatureStatus } from "@/lib/mission-control-status.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -147,9 +147,7 @@ export default async function Home() {
     persistenceLastStoredAt: persistence.lastStoredAt,
     recoveryCheckedAt: snapshot.connection.checkedAt,
   });
-  const runs = verifiedRecentRuns();
-  const executionBoard = normalizeExecutionBoard();
-  const intervention = buildInterventionSummary();
+  const { recentRuns: runs, executionBoard, intervention } = buildMissionControlModels();
   const operationalFocus = buildOperationalFocus({
     connectionStatus,
     persistenceStatus: persistence.status,
@@ -204,13 +202,13 @@ export default async function Home() {
             </section>
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]" aria-label="운영 현황">
               <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">최신성 계약 적용</Badge></div>
+                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">단일 원장 적용</Badge></div>
                 <div className="mt-5 space-y-2">
                   {executionBoard.map((item) => <div key={item.id} className="grid gap-2 rounded-2xl border border-white/7 bg-black/10 p-4 sm:grid-cols-[90px_minmax(0,1fr)_auto] sm:items-center"><span className={`text-xs font-medium ${executionTones[item.status as keyof typeof executionTones]}`}>{executionLabels[item.status as keyof typeof executionLabels]}</span><div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.nextAction}</p></div><span className={`text-xs ${freshnessTones[item.freshness.status as keyof typeof freshnessTones]}`}>{freshnessProofLabel(item.freshness)}</span></div>)}
                   {executionBoard.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-slate-500">오늘 표시할 검증된 실행 항목이 없습니다.</p>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증됨 · {freshnessLabels[run.freshness.status as keyof typeof freshnessLabels]}</span>)}</div>
-                <p className="mt-3 text-xs text-slate-600">실행 보드는 검증된 코드 원장입니다. 사용자 행동은 24시간 이내 검증 항목만 표시하며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
+                <p className="mt-3 text-xs text-slate-600">최근 완료·오늘 실행·사용자 개입은 하나의 검증 원장에서 파생됩니다. 사용자 행동은 24시간 이내 항목만 표시하며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
                 <div className="mt-4 grid gap-2 border-t border-white/7 pt-4 sm:grid-cols-4" aria-label="사용자 개입 경계">
                   <div className="rounded-xl bg-cyan-400/[.05] p-3"><p className="text-xs text-cyan-300">AI 계속 진행</p><p className="mt-1 text-sm font-medium">{intervention.aiContinue.length}건</p></div>
                   <div className="rounded-xl bg-sky-400/[.05] p-3"><p className="text-xs text-sky-300">용주 확인</p><p className="mt-1 text-sm font-medium">{intervention.userActions.length}건</p></div>
