@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Completed
 
 ## 목적
 
@@ -29,3 +29,13 @@ Ready
 - runtime·배포 근거 mapping 테스트가 통과한다.
 - 기존 전체 검증이 통과한다.
 - owner-only와 기존 D1 schema를 유지한다.
+
+## 완료 증거
+
+- GitHub PR: `#27`
+- GitHub merge: `507e1a3672d939a47c3fb6aca5eea89e923e83cf`
+- Sites v19 source: `56540b93de337ad9c70f189ef545afb3fc2ac833`
+- Sites v19 archive: `sha256:28d4c43acfc65a3d24f14e870b817f2118a5ec0eeec651747e91d19a75a2a2fe`
+- Sites v19 deployment: `appgdep_6ab9cc0204c4819184f9b9f3c3636c6b`
+- 검증: 관련 테스트 56/56, 문서 검증, build, lint, diff check 통과
+- 운영 확인: Worker 오류 0건, owner 1명, 외부 방문자 0명, D1 table 2개 유지

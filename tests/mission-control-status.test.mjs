@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildInterventionSummary, evaluateFreshness, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+import { buildInterventionSummary, buildOperationalFocus, evaluateFreshness, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
 
 const NOW = new Date("2026-09-28T10:30:00+09:00");
 
@@ -102,4 +102,59 @@ test("does not count placeholder approvals", () => {
 
 test("returns safe empty intervention groups", () => {
   assert.deepEqual(buildInterventionSummary([]), { aiContinue: [], userActions: [], approvals: [], blocked: [] });
+});
+
+test("prioritizes a production approval boundary over other actions", () => {
+  const focus = buildOperationalFocus({
+    connectionStatus: "connected",
+    persistenceStatus: "available",
+    recoveryCheck: { verdict: "blocked", approvalRequired: true, recommendedAction: "명시적 승인 요청" },
+    intervention: { userActions: [{ title: "일반 확인" }] },
+  });
+  assert.equal(focus.status, "approval");
+  assert.equal(focus.nextAction, "명시적 승인 요청");
+});
+
+test("surfaces a hard live connection failure before user checks", () => {
+  const focus = buildOperationalFocus({
+    connectionStatus: "permission_error",
+    persistenceStatus: "available",
+    recoveryCheck: { verdict: "healthy", approvalRequired: false },
+    intervention: { userActions: [{ title: "일반 확인" }] },
+  });
+  assert.equal(focus.status, "attention");
+  assert.match(focus.title, /Notion live/);
+});
+
+test("surfaces persistence failure without claiming live failure", () => {
+  const focus = buildOperationalFocus({
+    connectionStatus: "connected",
+    persistenceStatus: "migration_missing",
+    recoveryCheck: { verdict: "attention", approvalRequired: false, recommendedAction: "migration 확인" },
+  });
+  assert.equal(focus.status, "attention");
+  assert.match(focus.title, /snapshot/);
+  assert.equal(focus.nextAction, "migration 확인");
+});
+
+test("shows the highest priority user check when runtime is healthy", () => {
+  const focus = buildOperationalFocus({
+    connectionStatus: "connected",
+    persistenceStatus: "available",
+    recoveryCheck: { verdict: "healthy", approvalRequired: false },
+    intervention: { userActions: [{ title: "외부 회신 확인", reason: "다음 입력의 병목", nextAction: "확정일 반영" }], aiContinue: [{ title: "내부 작업" }] },
+  });
+  assert.equal(focus.status, "user_action");
+  assert.equal(focus.title, "외부 회신 확인");
+});
+
+test("returns a calm zero-action state without inventing work", () => {
+  const focus = buildOperationalFocus({
+    connectionStatus: "connected",
+    persistenceStatus: "available",
+    recoveryCheck: { verdict: "healthy", approvalRequired: false },
+    intervention: {},
+  });
+  assert.equal(focus.status, "healthy");
+  assert.equal(focus.nextAction, "정상 상태 유지");
 });
