@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 17 단일 상태 원장 완료, Task 18 명령 초안 수신 Ready
+- Phase: 2 진행 — Task 19 Lam 학습일지 완료, Task 18 명령 초안 수신 Ready
 - 사이트: Mission Control v0.1 owner-only 배포 완료
-- 데이터: 서버 전용 adapter가 핵심 3개 Quest만 읽고, 마지막 성공 최소 snapshot과 최근 읽기 상태를 Sites D1에 보존
+- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태와 사용자별 Lam 학습일지를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -39,6 +39,7 @@
 - Task 15 runtime 상태와 사용자 개입 경계를 `지금 판단`·`최우선 행동` 한 건으로 요약
 - Task 16 사용자 확인·AI 진행 항목에 24시간 최신성 계약 적용
 - Task 17 최근 완료·오늘 실행·사용자 개입을 단일 검증 원장에서 파생
+- Task 19 Lam 답변·오답·복습 단서를 사용자별 D1 원장과 일기형 히스토리로 보존
 
 ## 증거
 
@@ -105,6 +106,12 @@
 - Sites v23 archive: `sha256:08f316c6249390d893b43ca06d3beaf53d6e498c3b003da1b1f61030bc131824`
 - Sites v23 deployment: `appgdep_6aba7354b4548191953ba761ebf72e20`
 - Task 17 운영 확인: 전체 테스트 65/65, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 2개 유지
+- Task 19 GitHub PR: `yjhong33/yongju-os-control-center#33`
+- Task 19 GitHub merge: `add4c3c1cc93e673a131573dae1c69abcfd86eee`
+- Sites v25 source: `4679ea2db205e24fab8a52682a22f5a9fe030d93`
+- Sites v25 archive: `sha256:11000e24741ec58f6a71adb6a166558e026f4c6b990d22c0b309b5d0efd3dc42`
+- Sites v25 deployment: `appgdep_6aba8b9394ac819184d544cbcaa914fe`
+- Task 19 운영 확인: 전체 테스트 70/70, Worker 오류 0, owner 1명, 외부 방문자 0명, D1 table 3개 확인
 
 ## 다음 이정표
 

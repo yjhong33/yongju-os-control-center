@@ -2,7 +2,7 @@
 
 ## 상태
 
-Ready
+Completed
 
 ## 목적
 
@@ -31,3 +31,15 @@ owner-only Lam 섹션에서 학습 질문에 대한 답과 복습 단서를 직�
 - 필수값·길이·점수·이해도·시간 범위와 저장 실패 테스트가 통과한다.
 - D1 migration·rollback과 기존 Notion snapshot 회귀 검증이 통과한다.
 - 외부 행동이나 Notion 쓰기가 발생하지 않는다.
+
+## 결과
+
+- Mission Control에 `Lam 학습일지` 탭과 모바일 진입 버튼을 추가했다.
+- 날짜·주제·자유 답변·퀴즈 점수·핵심 오답·이해도·학습 시간·어려웠던 점·복습일·다음 깊이를 사용자별 D1 원장에 저장한다.
+- 최신순 최대 100건의 일기형 히스토리와 복습 예정 상태를 표시한다.
+- GitHub PR #33 squash merge: `add4c3c1cc93e673a131573dae1c69abcfd86eee`
+- Sites v25 source: `4679ea2db205e24fab8a52682a22f5a9fe030d93`
+- Sites v25 archive: `sha256:11000e24741ec58f6a71adb6a166558e026f4c6b990d22c0b309b5d0efd3dc42`
+- Sites v25 deployment: `appgdep_6aba8b9394ac819184d544cbcaa914fe`
+- 검증: 전체 테스트 70/70, Lam 일지 테스트 5/5, build·lint·문서 검증·diff check 통과
+- 운영: Worker 오류 0, owner 1명, 외부 방문자 0명, D1에 `lam_journal_entries` 포함 3개 테이블 확인
