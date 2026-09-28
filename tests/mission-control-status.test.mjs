@@ -1,9 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildInterventionSummary, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+import { buildInterventionSummary, evaluateFreshness, featureStatus, normalizeExecutionBoard, normalizeFeatureStatus, verifiedRecentRuns } from "../lib/mission-control-status.mjs";
+
+const NOW = new Date("2026-09-28T10:30:00+09:00");
+
+test("normalizes fresh, attention, stale and invalid verification times", () => {
+  assert.equal(evaluateFreshness("2026-09-28T09:30:00+09:00", NOW).status, "fresh");
+  assert.equal(evaluateFreshness("2026-09-28T00:30:00+09:00", NOW).status, "attention");
+  assert.equal(evaluateFreshness("2026-09-27T09:30:00+09:00", NOW).status, "stale");
+  assert.equal(evaluateFreshness("invalid", NOW).status, "stale");
+  assert.equal(evaluateFreshness("invalid", NOW).verified, false);
+});
 
 test("maps every required feature to a normalized status", () => {
-  const normalized = normalizeFeatureStatus();
+  const normalized = normalizeFeatureStatus(featureStatus, NOW);
   assert.equal(normalized.length, 8);
   assert.deepEqual(new Set(normalized.map((item) => item.status)), new Set(["available", "planned", "disabled"]));
   assert.equal(featureStatus.find((item) => item.id === "command-run").status, "planned");
@@ -22,7 +32,7 @@ test("sorts verified completion records newest first", () => {
   const runs = verifiedRecentRuns([
     { task: "Task 08", completedAt: "2026-09-28T01:00:00+09:00", verified: true },
     { task: "Task 09", completedAt: "2026-09-28T02:00:00+09:00", verified: true },
-  ]);
+  ], new Date("2026-09-28T03:00:00+09:00"));
   assert.deepEqual(runs.map((run) => run.task), ["Task 09", "Task 08"]);
 });
 
@@ -34,6 +44,15 @@ test("empty states remain empty", () => {
 
 test("removes unverified completed work", () => {
   assert.deepEqual(normalizeExecutionBoard([{ id: "x", title: "미검증", status: "completed", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" }]), []);
+});
+
+test("does not show stale completed or in-progress work as current", () => {
+  const board = normalizeExecutionBoard([
+    { id: "old-active", title: "오래된 진행", status: "in_progress", verified: true, updatedAt: "2026-09-27T09:00:00+09:00", lastVerifiedAt: "2026-09-27T09:00:00+09:00" },
+    { id: "old-done", title: "오래된 완료", status: "completed", verified: true, updatedAt: "2026-09-27T09:00:00+09:00", lastVerifiedAt: "2026-09-27T09:00:00+09:00" },
+    { id: "fresh", title: "최신 진행", status: "in_progress", verified: true, updatedAt: "2026-09-28T09:00:00+09:00", lastVerifiedAt: "2026-09-28T09:00:00+09:00" },
+  ], NOW);
+  assert.deepEqual(board.map((item) => item.id), ["fresh"]);
 });
 
 test("requires a live source before showing approval required", () => {
