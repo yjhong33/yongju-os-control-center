@@ -104,3 +104,48 @@ export const lifeJournalEntries = sqliteTable(
   },
   (table) => [index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt)],
 );
+
+export const aiRequests = sqliteTable(
+  "ai_requests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    requestText: text("request_text").notNull(),
+    desiredOutput: text("desired_output"),
+    requestedRole: text("requested_role").notNull(),
+    goalId: text("goal_id"),
+    projectId: text("project_id"),
+    status: text("status").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("ai_requests_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+export const aiRuns = sqliteTable(
+  "ai_runs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    requestId: text("request_id").notNull(),
+    executionMode: text("execution_mode").notNull(),
+    status: text("status").notNull(),
+    outputText: text("output_text").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("ai_runs_user_request_created_idx").on(table.userId, table.requestId, table.createdAt)],
+);
+
+export const aiReviews = sqliteTable(
+  "ai_reviews",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    runId: text("run_id").notNull(),
+    decision: text("decision").notNull(),
+    note: text("note"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("ai_reviews_user_run_created_idx").on(table.userId, table.runId, table.createdAt)],
+);

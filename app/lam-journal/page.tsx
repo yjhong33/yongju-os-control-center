@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
 import { LamJournalForm } from "./lam-journal-form";
+import MobileNav from "@/app/components/mobile-nav";
+import MobilePageHeader from "@/app/components/mobile-page-header";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -47,7 +49,7 @@ export default async function LamJournalPage() {
   const reviewCount = entries.filter((entry) => entry.reviewDate && entry.reviewDate <= today).length;
 
   return (
-    <main className="min-h-screen bg-[#07101f] text-slate-100">
+    <main className="min-h-screen bg-[#07101f] pb-24 text-slate-100 lg:pb-0">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
         <aside className="hidden border-r border-white/8 bg-[#091426] px-5 py-6 lg:flex lg:flex-col">
           <Link href="/" className="flex items-center gap-3 px-2">
@@ -73,8 +75,10 @@ export default async function LamJournalPage() {
             <Badge className={storageAvailable ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300" : "border-rose-400/20 bg-rose-400/10 text-rose-300"}>{storageAvailable ? "저장소 연결" : "저장소 확인 필요"}</Badge>
           </header>
 
+          <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow="현재 위치 · Lam 학습일지" title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>
+
           <div className="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-7">
-            <section className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:p-7">
+            <section className="hidden overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:block sm:p-7">
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[.18em] text-cyan-300/70">Lam Learning Log</p>
@@ -116,6 +120,7 @@ export default async function LamJournalPage() {
           </div>
         </section>
       </div>
+      <MobileNav active="lam" />
     </main>
   );
 }

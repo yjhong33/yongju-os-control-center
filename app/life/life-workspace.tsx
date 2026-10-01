@@ -81,7 +81,7 @@ function CreateForm({ type, label, button, children }: { type: string; label: st
     } catch { setMessage("연결이 잠시 끊겼습니다. 입력 내용은 남아 있으니 다시 시도해 주세요."); }
     finally { setPending(false); }
   }
-  return <form onSubmit={submit} className="rounded-2xl border border-white/7 bg-[#081426]/60 p-4"><h3 className="mb-3 text-sm font-semibold text-slate-200">{label}</h3><div className="space-y-3">{children}</div><div className="mt-4 flex flex-wrap items-center gap-3"><Button disabled={pending} className="bg-cyan-300 text-[#07101f] hover:bg-cyan-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{button}</Button>{message && <p role="status" className="text-sm text-slate-300">{message}</p>}</div></form>;
+  return <form onSubmit={submit} className="rounded-2xl border border-white/7 bg-[#081426]/60 p-4"><h3 className="mb-3 text-sm font-semibold text-slate-200">{label}</h3><div className="space-y-3">{children}</div><div className="mt-4 flex flex-wrap items-center gap-3"><Button type="submit" disabled={pending} className="min-h-11 bg-cyan-300 text-[#07101f] hover:bg-cyan-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{button}</Button>{message && <p role="status" aria-live="polite" className="text-sm text-slate-300">{message}</p>}</div></form>;
 }
 
 function Field({ name, label, placeholder, type = "text", required, defaultValue }: { name: string; label: string; placeholder?: string; type?: string; required?: boolean; defaultValue?: string }) {
