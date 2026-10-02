@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import Link from "next/link";
-import { BookOpenCheck, CalendarCheck2, ChevronLeft, Clock3, Gauge, History, LockKeyhole, NotebookPen, Sparkles, Target } from "lucide-react";
+import { BookOpenCheck, CalendarCheck2, ChevronLeft, Clock3, History, LockKeyhole, NotebookPen, Sparkles, Target } from "lucide-react";
 import { requireChatGPTUser } from "@/app/chatgpt-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
 import { LamJournalForm } from "./lam-journal-form";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import SearchLink from "@/app/components/search-link";
+import SidebarNav from "@/app/components/sidebar-nav";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -56,10 +58,7 @@ export default async function LamJournalPage() {
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f] shadow-[0_0_30px_rgba(34,211,238,.24)]"><Sparkles className="h-5 w-5" /></span>
             <span><span className="block font-semibold tracking-tight">YONGJU OS</span><span className="block text-xs text-slate-500">CONTROL CENTER</span></span>
           </Link>
-          <nav className="mt-9 space-y-1" aria-label="주요 메뉴">
-            <Link href="/" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 transition hover:bg-white/5 hover:text-slate-100"><Gauge className="h-[18px] w-[18px]" />Mission Control</Link>
-            <Link href="/lam-journal" aria-current="page" className="flex w-full items-center gap-3 rounded-xl bg-cyan-400/12 px-3 py-3 text-sm text-cyan-300"><NotebookPen className="h-[18px] w-[18px]" />Lam 학습일지</Link>
-          </nav>
+          <SidebarNav active="lam" />
           <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
             <div className="flex items-center gap-2 text-sm text-slate-300"><LockKeyhole className="h-4 w-4 text-emerald-400" />Owner-only</div>
             <p className="mt-2 text-xs leading-5 text-slate-500">학습 기록은 개인 D1 원장에만 보존됩니다.</p>
@@ -72,7 +71,7 @@ export default async function LamJournalPage() {
               <Button asChild variant="ghost" size="icon" className="shrink-0 text-slate-400 lg:hidden"><Link href="/" aria-label="Mission Control로 돌아가기"><ChevronLeft /></Link></Button>
               <div className="min-w-0"><h1 className="truncate text-base font-semibold sm:text-lg">Lam 학습일지</h1><p className="hidden text-xs text-slate-500 sm:block">답하고 · 틀리고 · 다시 이해한 기록</p></div>
             </div>
-            <Badge className={storageAvailable ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300" : "border-rose-400/20 bg-rose-400/10 text-rose-300"}>{storageAvailable ? "저장소 연결" : "저장소 확인 필요"}</Badge>
+            <div className="flex items-center gap-2"><SearchLink /><Badge className={storageAvailable ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300" : "border-rose-400/20 bg-rose-400/10 text-rose-300"}>{storageAvailable ? "저장소 연결" : "저장소 확인 필요"}</Badge></div>
           </header>
 
           <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow="현재 위치 · Lam 학습일지" title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>

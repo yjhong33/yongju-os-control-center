@@ -1,24 +1,16 @@
 import Link from "next/link";
-import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, NotebookPen, PackageCheck, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, Gauge, Layers3, LockKeyhole, PackageCheck, Sparkles, Wrench, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
 import { buildMissionControlModels, buildOperationalFocus, normalizeFeatureStatus } from "@/lib/mission-control-status.mjs";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import SearchLink from "@/app/components/search-link";
+import SidebarNav from "@/app/components/sidebar-nav";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-const nav = [
-  [Gauge, "Mission Control", true, "/"],
-  [NotebookPen, "Lam 학습일지", false, "/lam-journal"],
-  [Command, "AI 작업실", false, "/workroom"],
-  [Layers3, "나의 삶", false, "/life"],
-  [ShieldCheck, "Approval Queue", false, null],
-  [FileSearch, "Mail & Files", false, null],
-  [Activity, "Runs", false, null],
-] as const;
 
 const projectVisuals = {
   "YQ-20": { tone: "blue", icon: Boxes },
@@ -124,7 +116,6 @@ function formatKst(value?: string) {
 
 export default async function Home() {
   const snapshot = await getMissionControlSnapshot();
-  const approval = snapshot.approvals[0];
   const primary = snapshot.projects.find((project) => project.id === "YQ-20");
   const connectionStatus = snapshot.connection.status;
   const hasProjects = snapshot.projects.length > 0;
@@ -165,13 +156,7 @@ export default async function Home() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f] shadow-[0_0_30px_rgba(34,211,238,.24)]"><Sparkles className="h-5 w-5" /></div>
             <div><p className="font-semibold tracking-tight">YONGJU OS</p><p className="text-xs text-slate-500">CONTROL CENTER</p></div>
           </div>
-          <nav className="mt-9 space-y-1" aria-label="주요 메뉴">
-            {nav.map(([Icon, label, active, href]) => {
-              const className = `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active ? "bg-cyan-400/12 text-cyan-300" : "text-slate-400 hover:bg-white/5 hover:text-slate-100"}`;
-              const content = <><Icon className="h-[18px] w-[18px]" /><span>{label}</span>{label === "Approval Queue" && <span className="ml-auto rounded-full bg-amber-400/15 px-2 py-0.5 text-xs text-amber-300">{snapshot.approvals.length}</span>}</>;
-              return href ? <Link key={label} href={href} className={className}>{content}</Link> : <div key={label} aria-disabled="true" title={`${label}은 다음 개발 단계에서 연결됩니다.`} className={`${className} cursor-not-allowed opacity-45`}>{content}<span className="ml-auto text-[11px] text-slate-600">준비 중</span></div>;
-            })}
-          </nav>
+          <SidebarNav active="home" />
           <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
             <div className="flex items-center gap-2 text-sm text-slate-300"><LockKeyhole className="h-4 w-4 text-emerald-400" />Owner-only</div>
             <p className="mt-2 text-xs leading-5 text-slate-500">외부 발송과 공개는 승인 후에만 실행됩니다.</p>
@@ -186,8 +171,7 @@ export default async function Home() {
             </div>
             <div className="flex items-center gap-2">
               <Badge className={`${connectionTones[connectionStatus]} hover:bg-transparent`}><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />{connectionLabels[connectionStatus]}</Badge>
-              <Button asChild variant="ghost" className="px-2 text-slate-400 hover:text-cyan-300 sm:px-3"><Link href="/lam-journal"><NotebookPen className="h-4 w-4" /><span className="hidden sm:inline">학습일지</span></Link></Button>
-              <Button asChild variant="ghost" size="icon" className="text-slate-400" aria-label="나의 삶 작업공간"><Link href="/life"><Layers3 className="h-5 w-5" /></Link></Button>
+              <SearchLink />
             </div>
           </header>
 
@@ -222,12 +206,14 @@ export default async function Home() {
                 </div>
                 {intervention.userActions.length > 0 && <div className="mt-3 grid gap-2 sm:grid-cols-2">{intervention.userActions.map((item) => <div key={item.id} className="rounded-xl border border-sky-400/10 bg-sky-400/[.03] p-3"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">이유 · {item.reason}</p><p className="mt-1 text-xs text-sky-300">다음 · {item.nextAction}</p></div>)}</div>}
               </div>
-              <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능</span></div>
+              <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                  <Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능 · 자세히</span><ChevronRight className="h-4 w-4 text-slate-500 transition group-open:rotate-90" />
+                </summary>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                   {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>{feature.evidenceSource} · {freshnessProofLabel(feature.freshness)}</p></div>)}
                 </div>
-              </div>
+              </details>
             </section>
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(330px,.55fr)]">
               <div className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.13),transparent_42%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 shadow-2xl shadow-black/20 sm:p-7">
@@ -257,8 +243,11 @@ export default async function Home() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between"><div><p className="text-sm text-slate-500">오늘의 초점</p><h2 className="mt-1 font-semibold">첫 작동 화면 완성</h2></div><span className="rounded-xl bg-amber-400/10 p-2.5 text-amber-300"><Clock3 className="h-5 w-5" /></span></div>
+              <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                  <div><p className="text-sm text-slate-500">연결 상태와 이정표</p><h2 className="mt-1 font-semibold">자세히 보기</h2></div>
+                  <span className="flex items-center gap-2"><span className="rounded-xl bg-amber-400/10 p-2.5 text-amber-300"><Clock3 className="h-5 w-5" /></span><ChevronRight className="h-4 w-4 text-slate-500 transition group-open:rotate-90" /></span>
+                </summary>
                 <div className="mt-6 space-y-4">
                   {[["01","Mission Control UI","완료"],["02","Private 개발 왕복","완료"],["03","Notion 핵심 읽기",connectionLabels[connectionStatus]]].map(([n,title,state]) => (
                     <div key={n} className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs text-slate-500">{n}</span><span className="min-w-0 flex-1 text-sm text-slate-300">{title}</span><span className="text-xs text-slate-500">{state}</span></div>
@@ -275,7 +264,7 @@ export default async function Home() {
                   <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-violet-300">복구 점검 · 읽기 전용</p><span className={`text-xs ${recoveryTones[recoveryCheck.verdict]}`}>{recoveryLabels[recoveryCheck.verdict]}</span></div>
                   <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>권장 조치</dt><dd className="text-right text-slate-300">{recoveryCheck.recommendedAction}</dd></div><div className="flex justify-between gap-3"><dt>live 경로</dt><dd>{recoveryCheck.livePathAvailable ? "유지" : "실패 상태"}</dd></div><div className="flex justify-between gap-3"><dt>자동 실행</dt><dd>없음</dd></div><div className="flex justify-between gap-3"><dt>승인</dt><dd>{recoveryCheck.approvalRequired ? "production 변경 전 필요" : "불필요"}</dd></div></dl>
                 </div>
-              </div>
+              </details>
             </section>
 
             <section>
@@ -292,17 +281,10 @@ export default async function Home() {
               </div>
             </section>
 
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,.65fr)]">
-              <div className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2><Badge variant="outline" className="ml-auto border-cyan-300/15 text-cyan-200">내부 실행 가능</Badge></div>
-                <p className="mt-4 text-sm leading-6 text-slate-400">요청을 저장하고 내부 실행 계획을 만든 뒤 결과를 검토 완료하거나 수정 요청할 수 있습니다.</p>
-                <div className="mt-4 flex items-center justify-between gap-3"><p className="text-sm text-slate-500">현재는 AI 모델과 외부 서비스 없이 내부에서만 실행됩니다.</p><Button asChild className="bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
-              </div>
-              <div className="rounded-2xl border border-amber-400/10 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Inbox className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">승인 큐</h2></div><span className="rounded-full bg-amber-400/10 px-2.5 py-1 text-xs text-amber-300">{snapshot.approvals.length}건</span></div>
-                <div className="mt-5 rounded-xl border border-white/7 bg-black/10 p-4"><div className="flex items-start gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /><div><p className="text-sm font-medium">{approval?.title ?? "승인 대기 없음"}</p><p className="mt-1 text-xs leading-5 text-slate-500">{approval ? "발송하지 않고 대기 중 · 비기밀 자료 검토" : "현재 승인할 작업이 없습니다."}</p></div></div></div>
-                <p className="mt-4 flex items-center gap-2 text-xs text-slate-600"><ShieldCheck className="h-3.5 w-3.5" />승인 큐는 아직 Notion 실데이터에 연결되지 않았습니다.</p>
-              </div>
+            <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2><Badge variant="outline" className="ml-auto border-cyan-300/15 text-cyan-200">내부 실행 가능</Badge></div>
+              <p className="mt-4 text-sm leading-6 text-slate-400">요청을 저장하고 내부 실행 계획을 만든 뒤 결과를 검토 완료하거나 수정 요청할 수 있습니다.</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-500">현재는 AI 모델과 외부 서비스 없이 내부에서만 실행됩니다.</p><Button asChild className="bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
             </section>
           </div>
         </section>

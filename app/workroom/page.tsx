@@ -8,6 +8,7 @@ import { createLifeDataStore } from "@/lib/life/life-data-store.mjs";
 import WorkroomWorkspace from "./workroom-workspace";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import SearchLink from "@/app/components/search-link";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -43,7 +44,7 @@ export default async function WorkroomPage() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-300 text-[#07101f]"><Bot className="h-5 w-5" /></div>
             <div><p className="text-xs font-medium tracking-[.18em] text-cyan-300">YONGJU OS · WORKROOM</p><h1 className="text-xl font-semibold">AI 작업실</h1></div>
           </div>
-          <Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/life">목표와 프로젝트</Link></Button>
+          <div className="flex items-center gap-2"><SearchLink /><Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/life">목표와 프로젝트</Link></Button></div>
         </header>
 
         <div className="my-5 sm:my-6"><MobilePageHeader icon={<Bot className="h-5 w-5" />} eyebrow="현재 위치 · AI 작업실" title="요청부터 검토까지 관리하는 곳" description="요청을 저장하고 AI 초안을 생성한 뒤 결과를 직접 검토합니다." action={{ href: "#new-request-title", label: "새 요청 작성하기" }} /></div>
