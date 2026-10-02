@@ -22,6 +22,7 @@ test("server request has bounded output, no tools, no key in the URL, and extrac
     assert.ok(!url.includes("test-only"));
     const body = JSON.parse(options.body);
     assert.equal(body.generationConfig.maxOutputTokens, 2000);
+    assert.equal(body.generationConfig.thinkingConfig.thinkingBudget, 0);
     assert.equal(body.tools, undefined);
     assert.match(body.contents[0].parts[0].text, /짧게/);
     return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "초안" }] } }] });

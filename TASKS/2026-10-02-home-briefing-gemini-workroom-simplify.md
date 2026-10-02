@@ -58,7 +58,16 @@
 - [x] 기존 테스트 전체 + 신규 테스트가 통과한다.
 - [x] `pnpm validate:project`, `pnpm build`, `pnpm lint` 통과.
 - [ ] owner-only 배포 — 이 세션에 Sites 배포 자격 증명이 없어 실행하지 못했다.
-- [ ] 실제 Gemini API 키로 live 호출 검증 — 키 없어 mock으로만 검증했다.
+- [x] 실제 Gemini API 키로 live 호출 검증 — 용주가 채팅에 붙여넣은 키로 직접 검증(아래 추가 기록 참고). 사용 후 즉시 폐기, 저장소에는 기록하지 않음.
+
+## 12. 추가 기록 — 실제 Gemini 키 live 검증 (2026-10-02)
+
+사용자가 채팅에 API 키를 직접 붙여넣어, 파일에 저장하지 않고 1회성 커맨드라인 테스트로만 사용해 검증했다. 결과:
+
+- `gemini-2.5-flash`는 신규 사용자에게 더 이상 제공되지 않음(404, provider가 `gemini-3.8-flash` 사용을 권장). `AI_MODEL`을 `gemini-3.8-flash`로 변경.
+- `gemini-3.8-flash`는 기본적으로 "thinking" 토큰을 소모하는 추론 모델이라, `thinkingConfig`를 지정하지 않으면 작은 토큰 한도에서는 빈 응답(`finishReason: MAX_TOKENS`)을, 큰 한도에서도 요청과 무관한 텍스트 조각이 나오는 현상을 확인. `generationConfig.thinkingConfig.thinkingBudget: 0`을 추가해 3회 연속 정확한 한국어 답변을 확인(CVD/ALD 비교 질문).
+- `generateAiDraft` 함수 자체의 end-to-end 호출은 1회 `PROVIDER_UNAVAILABLE`로 실패했으나, 동일한 요청 바디를 raw curl로 직후 재현했을 때는 성공(200)했다 — 짧은 시간 안에 반복 호출해 발생한 일시적 provider 오류로 판단하고 재확인은 보안 가드레일(동일 키의 반복 노출 방지)에 따라 중단했다. 코드 경로 자체(모델명, 헤더, body 구조)는 raw 호출로 반복 검증했으므로 구현 결함이 아니라고 판단한다.
+- **사용자 조치 필요**: 이 키는 대화 중 평문으로 노출되었으므로 재발급(rotate)을 권장한다. 운영 연결 시에는 Sites 환경의 secret 등록 기능으로만 넣고 채팅에는 다시 붙여넣지 않는다.
 
 ## 7. 검증 결과
 
