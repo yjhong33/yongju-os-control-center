@@ -61,6 +61,26 @@ test("domain rename and archive affect only the authenticated owner's row", asyn
   assert.equal((await store.listByUser("owner-b")).domains[0].name, "다른 사람");
 });
 
+test("journal entries can be edited and deleted only by their owner", async () => {
+  const { binding } = createLifeDb();
+  const store = createLifeDataStore(binding);
+  const journalInput = validateLifeInput({ type: "journal", title: "첫 기록", body: "초안", occurredAt: "2026-09-29" });
+  assert.equal(journalInput.ok, true);
+  await store.createJournal({ id: "entry-a", userId: "owner-a", input: journalInput.value, now: "2026-09-29T00:00:00Z" });
+
+  assert.equal(await store.updateJournal({ id: "entry-a", userId: "owner-b", input: validateLifeInput({ type: "journal", title: "탈취 시도", body: "x", occurredAt: "2026-09-29" }).value }), false);
+  const updatedInput = validateLifeInput({ type: "journal", title: "수정된 제목", body: "수정된 본문", occurredAt: "2026-09-30" });
+  assert.equal(updatedInput.ok, true);
+  assert.equal(await store.updateJournal({ id: "entry-a", userId: "owner-a", input: updatedInput.value }), true);
+  const afterUpdate = (await store.listByUser("owner-a")).journal[0];
+  assert.equal(afterUpdate.title, "수정된 제목");
+  assert.equal(afterUpdate.occurredAt, "2026-09-30");
+
+  assert.equal(await store.deleteJournal({ id: "entry-a", userId: "owner-b" }), false);
+  assert.equal(await store.deleteJournal({ id: "entry-a", userId: "owner-a" }), true);
+  assert.deepEqual((await store.listByUser("owner-a")).journal, []);
+});
+
 test("rollback drill removes only Life Data Core tables and preserves prior records", () => {
   const { sqlite } = createLifeDb();
   sqlite.prepare("INSERT INTO notion_snapshot (scope, schema_version, snapshot_json, content_hash, success_at, expires_at, retained_until) VALUES (?, ?, ?, ?, ?, ?, ?)").run("owner", 1, "{}", "hash", "now", "later", "later");

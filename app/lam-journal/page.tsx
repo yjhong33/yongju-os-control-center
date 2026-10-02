@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import Link from "next/link";
-import { BookOpenCheck, CalendarCheck2, ChevronLeft, Clock3, History, LockKeyhole, NotebookPen, Sparkles, Target } from "lucide-react";
+import { BookOpenCheck, CalendarCheck2, ChevronLeft, ChevronRight, Clock3, History, LockKeyhole, NotebookPen, Sparkles, Target } from "lucide-react";
 import { requireChatGPTUser } from "@/app/chatgpt-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -77,12 +77,12 @@ export default async function LamJournalPage() {
           <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow="현재 위치 · Lam 학습일지" title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>
 
           <div className="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-7">
-            <section className="hidden overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:block sm:p-7">
+            <section className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:p-7">
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[.18em] text-cyan-300/70">Lam Learning Log</p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">오늘 이해한 것을 내 말로 남기기</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">정답만 모으지 않습니다. 답변, 핵심 오답, 막힌 지점과 다음 복습까지 함께 남겨 학습 흐름을 이어갑니다.</p>
+                  <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">지금까지의 학습 현황</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">정해진 커리큘럼 총량이 없어 진행률(%)은 계산하지 않습니다. 실제 기록된 횟수와 시간만 보여줍니다.</p>
                 </div>
                 <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   <Metric icon={BookOpenCheck} label="기록" value={`${entries.length}회`} />
@@ -92,13 +92,16 @@ export default async function LamJournalPage() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="new-entry-title">
-              <div className="mb-6 flex items-start gap-3">
+            <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden" id="new-entry-title">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300"><NotebookPen className="h-5 w-5" /></span>
-                <div><h2 id="new-entry-title" className="font-semibold">오늘의 답변 기록</h2><p className="mt-1 text-sm text-slate-500">필수 항목은 날짜, 주제, 내 답변입니다.</p></div>
+                <div className="flex-1"><h2 className="font-semibold">오늘의 답변 직접 기록하기</h2><p className="mt-1 text-sm text-slate-500">자동 수집 전까지는 직접 남겨야 history에 쌓입니다. 필수 항목은 날짜, 주제, 내 답변.</p></div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 transition group-open:rotate-90" />
+              </summary>
+              <div className="mt-5">
+                {storageAvailable ? <LamJournalForm defaultDate={today} /> : <p className="rounded-2xl border border-rose-400/15 bg-rose-400/[.05] p-4 text-sm text-rose-200">저장소 연결을 확인한 뒤 기록할 수 있습니다. 기존 입력 화면은 데이터 유실을 막기 위해 잠시 비활성화했습니다.</p>}
               </div>
-              {storageAvailable ? <LamJournalForm defaultDate={today} /> : <p className="rounded-2xl border border-rose-400/15 bg-rose-400/[.05] p-4 text-sm text-rose-200">저장소 연결을 확인한 뒤 기록할 수 있습니다. 기존 입력 화면은 데이터 유실을 막기 위해 잠시 비활성화했습니다.</p>}
-            </section>
+            </details>
 
             <section aria-labelledby="history-title">
               <div className="mb-4 flex items-end justify-between gap-3">

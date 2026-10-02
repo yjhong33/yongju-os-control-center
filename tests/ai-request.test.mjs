@@ -12,14 +12,18 @@ function createAiDb() {
   return migrated;
 }
 
-test("validates role allowlist, required request, and maximum lengths", () => {
-  assert.equal(validateAiRequestInput({ requestText: "조사해줘", requestedRole: "researcher" }).ok, true);
-  assert.deepEqual(validateAiRequestInput({ requestText: " ", requestedRole: "invented", desiredOutput: "x".repeat(2001) }).errors, {
+test("defaults the role to a single internal assistant since the UI has no role picker", () => {
+  assert.equal(validateAiRequestInput({ requestText: "조사해줘" }).value.requestedRole, "general_assistant");
+  assert.equal(validateAiRequestInput({ requestText: "조사해줘", requestedRole: "invented" }).value.requestedRole, "general_assistant");
+  assert.equal(validateAiRequestInput({ requestText: "조사해줘", requestedRole: "researcher" }).value.requestedRole, "researcher");
+});
+
+test("requires request text and bounds its length and the desired-output length", () => {
+  assert.deepEqual(validateAiRequestInput({ requestText: " ", desiredOutput: "x".repeat(2001) }).errors, {
     requestText: "필수 항목입니다.",
     desiredOutput: "2,000자 이하로 작성해 주세요.",
-    requestedRole: "담당 역할을 목록에서 선택해 주세요.",
   });
-  assert.equal(validateAiRequestInput({ requestText: "x".repeat(12001), requestedRole: "document_writer" }).ok, false);
+  assert.equal(validateAiRequestInput({ requestText: "x".repeat(12001) }).ok, false);
 });
 
 test("validates review decisions and requires a revision note", () => {
@@ -91,6 +95,23 @@ test("persists internal runs, review decisions, revisions, and owner boundaries"
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM ai_runs").get().count, 2);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM ai_reviews").get().count, 2);
   await assert.rejects(store.startInternalRun({ id: "run-after-complete", userId: "owner-a", requestId: "request-flow", now: "later" }), /ALREADY_COMPLETED/);
+});
+
+test("deletes a request and its runs/reviews only for the owner", async () => {
+  const { sqlite, binding } = createAiDb();
+  const store = createAiRequestStore(binding);
+  const request = validateAiRequestInput({ requestText: "CVD와 ALD 차이를 다섯 문장으로", requestedRole: "learning_coach" });
+  assert.equal(request.ok, true);
+  await store.create({ id: "request-del", userId: "owner-a", input: request.value, now: "2026-10-02T00:00:00.000Z" });
+  await store.startInternalRun({ id: "run-del", userId: "owner-a", requestId: "request-del", now: "2026-10-02T00:01:00.000Z" });
+  await store.reviewRun({ id: "review-del", userId: "owner-a", requestId: "request-del", input: { decision: "approve", note: null }, now: "2026-10-02T00:02:00.000Z" });
+
+  assert.equal(await store.deleteRequest({ id: "request-del", userId: "owner-b" }), false);
+  assert.equal(await store.deleteRequest({ id: "request-del", userId: "owner-a" }), true);
+  assert.deepEqual(await store.listByUser("owner-a"), []);
+  assert.equal(sqlite.prepare("SELECT count(*) AS count FROM ai_runs").get().count, 0);
+  assert.equal(sqlite.prepare("SELECT count(*) AS count FROM ai_reviews").get().count, 0);
+  assert.equal(await store.deleteRequest({ id: "missing", userId: "owner-a" }), false);
 });
 
 test("rollback removes AI workflow tables and leaves Life and legacy records", async () => {

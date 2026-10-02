@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, Gauge, Layers3, LockKeyhole, PackageCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import { env } from "cloudflare:workers";
+import { BookOpenCheck, ChevronRight, FolderKanban, Gauge, Layers3, LockKeyhole, Map, NotebookPen, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { requireChatGPTUser } from "@/app/chatgpt-auth";
+import { createLifeDataStore } from "@/lib/life/life-data-store.mjs";
+import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
-import { buildMissionControlModels, buildOperationalFocus, normalizeFeatureStatus } from "@/lib/mission-control-status.mjs";
+import { buildDailyBriefing } from "@/lib/home/daily-briefing.mjs";
+import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
+import HomeBriefing from "./home-briefing";
+import NotesPanel from "@/app/components/notes-panel";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
 import SearchLink from "@/app/components/search-link";
@@ -11,12 +18,6 @@ import SidebarNav from "@/app/components/sidebar-nav";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-const projectVisuals = {
-  "YQ-20": { tone: "blue", icon: Boxes },
-  "YQ-14": { tone: "rose", icon: PackageCheck },
-  "YQ-8": { tone: "amber", icon: BookOpenCheck },
-} as const;
 
 const connectionLabels = {
   connected: "live",
@@ -54,107 +55,64 @@ const persistenceLabels = {
   unavailable: "사용 불가",
 } as const;
 
-const persistenceTones = {
-  available: "text-emerald-300",
-  empty: "text-slate-400",
-  stale: "text-amber-300",
-  expired: "text-slate-400",
-  schema_mismatch: "text-rose-300",
-  migration_missing: "text-rose-300",
-  unavailable: "text-rose-300",
+const roadmapStatusLabels = { in_progress: "진행 중", planned: "예정", done: "완료" } as const;
+const roadmapStatusTones = {
+  in_progress: "border-cyan-400/20 bg-cyan-400/10 text-cyan-300",
+  planned: "border-slate-400/15 bg-slate-400/[.06] text-slate-400",
+  done: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
 } as const;
 
-const recoveryLabels = {
-  healthy: "정상",
-  waiting: "대기",
-  attention: "확인 필요",
-  blocked: "승인 경계",
-} as const;
-
-const recoveryTones = {
-  healthy: "text-emerald-300",
-  waiting: "text-sky-300",
-  attention: "text-amber-300",
-  blocked: "text-rose-300",
-} as const;
-
-const featureLabels = { available: "사용 가능", limited: "제한적", planned: "예정", disabled: "비활성" } as const;
-const featureTones = {
-  available: "border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300",
-  limited: "border-amber-400/15 bg-amber-400/[.06] text-amber-300",
-  planned: "border-sky-400/15 bg-sky-400/[.06] text-sky-300",
-  disabled: "border-slate-400/10 bg-slate-400/[.04] text-slate-400",
-} as const;
-const executionLabels = { next: "다음", in_progress: "진행 중", completed: "완료", approval_required: "승인 필요", blocked: "막힘" } as const;
-const executionTones = { next: "text-sky-300", in_progress: "text-cyan-300", completed: "text-emerald-300", approval_required: "text-amber-300", blocked: "text-rose-300" } as const;
-const freshnessLabels = { fresh: "최신", attention: "주의", stale: "오래됨" } as const;
-const freshnessTones = { fresh: "text-emerald-300", attention: "text-amber-300", stale: "text-slate-500" } as const;
-const focusTones = {
-  healthy: "border-emerald-400/15 bg-emerald-400/[.06] text-emerald-300",
-  continuing: "border-cyan-400/15 bg-cyan-400/[.06] text-cyan-300",
-  user_action: "border-sky-400/15 bg-sky-400/[.06] text-sky-300",
-  attention: "border-amber-400/15 bg-amber-400/[.06] text-amber-300",
-  approval: "border-orange-400/15 bg-orange-400/[.06] text-orange-300",
-  blocked: "border-rose-400/15 bg-rose-400/[.06] text-rose-300",
-} as const;
-
-function freshnessProofLabel(freshness: { status: keyof typeof freshnessLabels; verified: boolean }) {
-  return `${freshness.verified ? "검증됨" : "검증 필요"} · ${freshnessLabels[freshness.status]}`;
+function kstDateString(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
-function formatKst(value?: string) {
+function formatKoreanDate(isoDate: string) {
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "long" }).format(new Date(`${isoDate}T12:00:00+09:00`));
+}
+
+function formatKst(value?: string | null) {
   if (!value) return "없음";
-  return new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
 }
 
 export default async function Home() {
+  const user = await requireChatGPTUser("/");
+  const today = kstDateString(new Date());
+
+  let life = { domains: [] as Array<{ id: string; name: string; archivedAt: string | null }>, goals: [] as Array<{ id: string; title: string; targetDate: string | null; status: string }>, projects: [] as Array<{ id: string; title: string; goalId: string | null; status: string }>, journal: [] as Array<{ id: string; occurredAt: string; title: string; body: string }> };
+  let lamEntries: Array<{ id: string; topic: string; studyDate: string; dayNumber: number | null; reviewDate: string | null; createdAt: string }> = [];
+  let storageAvailable = Boolean(env.DB);
+  if (env.DB) {
+    try {
+      const [lifeData, lamData] = await Promise.all([
+        createLifeDataStore(env.DB).listByUser(user.userId),
+        createLamJournalStore(env.DB).listByUser(user.userId, 200),
+      ]);
+      life = lifeData;
+      lamEntries = lamData as typeof lamEntries;
+    } catch (error) {
+      storageAvailable = false;
+      console.error("Home data load failed", error);
+    }
+  }
+
+  const briefing = buildDailyBriefing({ goals: life.goals, journal: life.journal, lamEntries, todayIso: today });
+  const roadmapGroups = groupRoadmapByPeriod(ROADMAP_ITEMS);
+  const lamReviewDue = lamEntries.filter((entry) => entry.reviewDate && entry.reviewDate <= today).length;
+  const lamLastEntry = lamEntries[0];
+  const isFirstRun = storageAvailable && life.domains.length === 0 && life.goals.length === 0 && life.journal.length === 0 && lamEntries.length === 0;
+
   const snapshot = await getMissionControlSnapshot();
-  const primary = snapshot.projects.find((project) => project.id === "YQ-20");
   const connectionStatus = snapshot.connection.status;
-  const hasProjects = snapshot.projects.length > 0;
-  const persistence = snapshot.persistence ?? {
-    available: false,
-    status: "unavailable" as const,
-    schemaVersion: null,
-    lastStoredAt: null,
-    lastAttemptAt: null,
-    lastFailure: null,
-  };
-  const recoveryCheck = snapshot.recoveryCheck ?? {
-    mode: "inspection_only" as const,
-    verdict: "attention" as const,
-    recommendedAction: "D1 상태 확인",
-    approvalRequired: true,
-    livePathAvailable: connectionStatus === "connected" || connectionStatus === "empty",
-    automaticAction: false as const,
-  };
-  const dataLabel = snapshot.source === "notion_live" ? "Notion live 데이터" : "Notion fallback 데이터";
-  const features = normalizeFeatureStatus(undefined, new Date(), {
-    notionLastSuccessAt: snapshot.connection.lastSuccessAt,
-    persistenceLastStoredAt: persistence.lastStoredAt,
-    recoveryCheckedAt: snapshot.connection.checkedAt,
-  });
-  const { recentRuns: runs, executionBoard, intervention } = buildMissionControlModels();
-  const operationalFocus = buildOperationalFocus({
-    connectionStatus,
-    persistenceStatus: persistence.status,
-    recoveryCheck,
-    intervention,
-  });
+  const persistence = snapshot.persistence ?? { available: false, status: "unavailable" as const, lastStoredAt: null };
+
   return (
     <main className="min-h-screen bg-[#07101f] pb-24 text-slate-100 lg:pb-0">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
         <aside className="hidden border-r border-white/8 bg-[#091426] px-5 py-6 lg:flex lg:flex-col">
           <div className="flex items-center gap-3 px-2">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f] shadow-[0_0_30px_rgba(34,211,238,.24)]"><Sparkles className="h-5 w-5" /></div>
-            <div><p className="font-semibold tracking-tight">YONGJU OS</p><p className="text-xs text-slate-500">CONTROL CENTER</p></div>
+            <div><p className="font-semibold tracking-tight">YONGJU OS</p><p className="text-xs text-slate-500">개인 실행 운영체제</p></div>
           </div>
           <SidebarNav active="home" />
           <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
@@ -167,125 +125,96 @@ export default async function Home() {
           <header className="flex h-16 items-center justify-between border-b border-white/8 px-4 sm:px-7">
             <div className="flex items-center gap-3">
               <Button asChild variant="ghost" size="icon" className="text-slate-400 lg:hidden" aria-label="나의 삶 작업공간"><Link href="/life"><Layers3 className="h-5 w-5" /></Link></Button>
-              <div><h1 className="text-base font-semibold sm:text-lg">Mission Control</h1><p className="hidden text-xs text-slate-500 sm:block">조회 시도 · {formatKst(snapshot.connection.checkedAt)}</p></div>
+              <h1 className="text-base font-semibold sm:text-lg">홈</h1>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className={`${connectionTones[connectionStatus]} hover:bg-transparent`}><span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />{connectionLabels[connectionStatus]}</Badge>
               <SearchLink />
             </div>
           </header>
 
-          <div className="mx-auto max-w-[1480px] px-4 pt-5 sm:px-7 lg:hidden"><MobilePageHeader icon={<Gauge className="h-5 w-5" />} eyebrow="현재 위치 · Mission Control" title="오늘 무엇을 먼저 할지 보는 곳" description="진행 상태와 다음 행동을 확인하고, 필요한 작업을 AI 작업실에 맡깁니다." action={{ href: "/workroom", label: "AI에게 작업 맡기기" }} /></div>
+          <div className="mx-auto max-w-[1280px] px-4 pt-5 sm:px-7 lg:hidden"><MobilePageHeader icon={<Gauge className="h-5 w-5" />} eyebrow="현재 위치 · 홈" title="오늘 무엇을 먼저 할지 보는 곳" description="오늘 할 일과 메모를 확인하고, 필요한 작업을 AI 작업실에 맡깁니다." action={{ href: "/workroom", label: "AI에게 작업 맡기기" }} /></div>
 
-          <div className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-7">
-            <section className="grid gap-4 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,.45fr)] lg:items-center" aria-label="지금 판단">
-              <div>
-                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${focusTones[operationalFocus.status as keyof typeof focusTones]}`}>{operationalFocus.label}</span>
-                <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-100">{operationalFocus.title}</h2>
-                <p className="mt-1.5 text-sm leading-6 text-slate-400">{operationalFocus.detail}</p>
-              </div>
-              <div className="rounded-2xl border border-white/7 bg-black/10 p-4">
-                <p className="text-xs font-medium uppercase tracking-[.14em] text-slate-600">최우선 행동</p>
-                <p className="mt-2 text-sm font-medium leading-6 text-slate-200">{operationalFocus.nextAction}</p>
-              </div>
+          <div className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-7">
+            <HomeBriefing todayLabel={formatKoreanDate(today)} today={briefing.today} tomorrow={briefing.tomorrow} days={briefing.days} />
+
+            {isFirstRun && (
+              <section className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5 sm:p-6">
+                <h2 className="font-semibold text-cyan-100">처음이시군요 — 이렇게 시작해 보세요</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-300">아직 저장된 기록이 없습니다. 먼저 삶의 영역과 목표를 하나 만들거나, 바로 아래에서 오늘 한 일을 메모로 남겨 보세요. 입력한 내용만 여기 쌓이고, 확인 전까지는 아무것도 지어내지 않습니다.</p>
+                <Button asChild className="mt-4 bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/life#goals">첫 목표 만들기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
+              </section>
+            )}
+
+            <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <div className="flex items-center gap-2"><NotebookPen className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">자유롭게 기록 남기기</h2></div>
+              <p className="mt-1.5 text-sm leading-6 text-slate-400">한 일, 느낀 점, 다음에 할 일을 날짜와 함께 남깁니다. 수정·삭제도 바로 할 수 있습니다.</p>
+              {storageAvailable ? <div className="mt-4"><NotesPanel notes={life.journal.slice(0, 8)} today={today} /></div> : <p className="mt-4 rounded-xl border border-rose-300/15 bg-rose-300/[.05] p-4 text-sm text-rose-200">기록 저장소를 불러오지 못했습니다. 새로고침해 다시 시도해 주세요.</p>}
+              {life.journal.length > 8 && <Link href="/life#footsteps" className="mt-3 inline-flex items-center gap-1 text-sm text-cyan-300 hover:underline">전체 발자취 보기 <ChevronRight className="h-3.5 w-3.5" /></Link>}
             </section>
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,.85fr)]" aria-label="운영 현황">
-              <div className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-cyan-400/70">Today</p><h2 className="mt-1 text-lg font-semibold">오늘의 실행 보드</h2></div><Badge className="border-cyan-400/15 bg-cyan-400/[.07] text-cyan-300">단일 원장 적용</Badge></div>
-                <div className="mt-5 space-y-2">
-                  {executionBoard.map((item) => <div key={item.id} className="grid gap-2 rounded-2xl border border-white/7 bg-black/10 p-4 sm:grid-cols-[90px_minmax(0,1fr)_auto] sm:items-center"><span className={`text-xs font-medium ${executionTones[item.status as keyof typeof executionTones]}`}>{executionLabels[item.status as keyof typeof executionLabels]}</span><div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.nextAction}</p></div><span className={`text-xs ${freshnessTones[item.freshness.status as keyof typeof freshnessTones]}`}>{freshnessProofLabel(item.freshness)}</span></div>)}
-                  {executionBoard.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-5 text-sm text-slate-500">오늘 표시할 검증된 실행 항목이 없습니다.</p>}
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><BookOpenCheck className="h-5 w-5 text-indigo-300" /><h2 className="font-semibold">학습 현황 · Lam</h2></div><Link href="/lam-journal" className="text-sm text-cyan-300 hover:underline">전체 보기</Link></div>
+                {lamEntries.length === 0 ? (
+                  <p className="mt-4 text-sm text-slate-500">아직 쌓인 학습 기록이 없습니다.</p>
+                ) : (
+                  <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
+                    <div><dt className="text-xs text-slate-500">누적 학습</dt><dd className="mt-1 text-lg font-semibold text-slate-100">{lamEntries.length}회</dd></div>
+                    <div><dt className="text-xs text-slate-500">최근 학습</dt><dd className="mt-1 text-sm font-medium text-slate-200">{lamLastEntry ? formatKst(lamLastEntry.createdAt) : "없음"}</dd></div>
+                    <div><dt className="text-xs text-slate-500">복습 대기</dt><dd className="mt-1 text-lg font-semibold text-amber-300">{lamReviewDue}건</dd></div>
+                  </dl>
+                )}
+                <p className="mt-3 text-xs text-slate-600">정해진 커리큘럼 총량이 없어 진행률(%)은 계산하지 않습니다 — 실제 기록된 횟수만 보여줍니다.</p>
+              </section>
+
+              <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><FolderKanban className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">진행 중 프로젝트</h2></div><Link href="/life#projects" className="text-sm text-cyan-300 hover:underline">전체 보기</Link></div>
+                <div className="mt-4 space-y-2">
+                  {life.projects.length === 0 && <p className="text-sm text-slate-500">아직 만든 프로젝트가 없습니다.</p>}
+                  {life.projects.slice(0, 4).map((project) => (
+                    <div key={project.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[.025] px-3 py-2.5">
+                      <div className="min-w-0"><p className="truncate text-sm text-slate-200">{project.title}</p><p className="text-xs text-slate-500">{life.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"}</p></div>
+                      <Badge variant="outline" className="shrink-0 border-white/10 text-slate-300">{project.status}</Badge>
+                    </div>
+                  ))}
                 </div>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">{runs.map((run) => <span key={run.task} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />{run.task} · 검증됨 · {freshnessLabels[run.freshness.status as keyof typeof freshnessLabels]}</span>)}</div>
-                <p className="mt-3 text-xs text-slate-600">최근 완료·오늘 실행·사용자 개입은 하나의 검증 원장에서 파생됩니다. 사용자 행동은 24시간 이내 항목만 표시하며 placeholder를 승인 요청으로 계산하지 않습니다.</p>
-                <div className="mt-4 grid gap-2 border-t border-white/7 pt-4 sm:grid-cols-4" aria-label="사용자 개입 경계">
-                  <div className="rounded-xl bg-cyan-400/[.05] p-3"><p className="text-xs text-cyan-300">AI 계속 진행</p><p className="mt-1 text-sm font-medium">{intervention.aiContinue.length}건</p></div>
-                  <div className="rounded-xl bg-sky-400/[.05] p-3"><p className="text-xs text-sky-300">용주 확인</p><p className="mt-1 text-sm font-medium">{intervention.userActions.length}건</p></div>
-                  <div className="rounded-xl bg-amber-400/[.05] p-3"><p className="text-xs text-amber-300">승인 필요</p><p className="mt-1 text-sm font-medium">{intervention.approvals.length}건</p></div>
-                  <div className="rounded-xl bg-rose-400/[.05] p-3"><p className="text-xs text-rose-300">현재 막힘</p><p className="mt-1 text-sm font-medium">{intervention.blocked.length}건</p></div>
-                </div>
-                {intervention.userActions.length > 0 && <div className="mt-3 grid gap-2 sm:grid-cols-2">{intervention.userActions.map((item) => <div key={item.id} className="rounded-xl border border-sky-400/10 bg-sky-400/[.03] p-3"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">이유 · {item.reason}</p><p className="mt-1 text-xs text-sky-300">다음 · {item.nextAction}</p></div>)}</div>}
-              </div>
-              <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-                  <Zap className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">실제 사용 가능한 기능</h2><span className="ml-auto text-xs text-slate-500">{features.filter((feature) => feature.status === "available").length}개 사용 가능 · 자세히</span><ChevronRight className="h-4 w-4 text-slate-500 transition group-open:rotate-90" />
-                </summary>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                  {features.map((feature) => <div key={feature.id} className="rounded-xl border border-white/7 bg-black/10 p-3"><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-slate-200">{feature.name}</p><span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${featureTones[feature.status as keyof typeof featureTones]}`}>{featureLabels[feature.status as keyof typeof featureLabels]}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{feature.detail}</p><p className={`mt-2 text-xs ${freshnessTones[feature.freshness.status as keyof typeof freshnessTones]}`}>{feature.evidenceSource} · {freshnessProofLabel(feature.freshness)}</p></div>)}
-                </div>
-              </details>
-            </section>
-            <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(330px,.55fr)]">
-              <div className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.13),transparent_42%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 shadow-2xl shadow-black/20 sm:p-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-cyan-300"><CircleDashed className="h-4 w-4" />{primary?.id ?? "핵심 퀘스트"} · Phase 2</div>
-                    <h2 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{primary?.name ?? "표시할 핵심 퀘스트 없음"}</h2>
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">명령, 검색, 결과, 승인을 한 화면에서 통제하는 개인용 실행 운영체제를 구축하고 있습니다.</p>
-                    <div className="mt-4 inline-flex max-w-full items-center gap-3 rounded-2xl border border-cyan-300/15 bg-cyan-300/[.06] px-3.5 py-3" role="status">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-300"><CircleDashed className="h-4 w-4" /></span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-200">개발 시스템 · 연결 완료</p>
-                        <p className="mt-0.5 text-xs text-slate-500">첫 Codex 왕복 실행 확인</p>
-                      </div>
+              </section>
+            </div>
+
+            <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <div className="flex items-center gap-2"><Map className="h-5 w-5 text-emerald-300" /><h2 className="font-semibold">YONGJU OS 다음 개선 로드맵</h2></div>
+              <p className="mt-1.5 text-sm leading-6 text-slate-400">이 사이트 자체를 어떻게 발전시킬지에 대한 계획입니다. 실제로 시작/완료된 항목만 상태를 바꿉니다.</p>
+              <div className="mt-4 space-y-4">
+                {roadmapGroups.map((group) => (
+                  <div key={group.period}>
+                    <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">{group.period}</p>
+                    <div className="mt-2 space-y-2">
+                      {group.items.map((item) => (
+                        <div key={item.id} className="flex items-start justify-between gap-3 rounded-xl bg-white/[.025] p-3">
+                          <div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-0.5 text-xs text-slate-500">{item.detail}</p></div>
+                          <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${roadmapStatusTones[item.status as keyof typeof roadmapStatusTones]}`}>{roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  <div className="hidden h-14 w-14 shrink-0 place-items-center rounded-2xl border border-cyan-300/15 bg-cyan-300/8 sm:grid"><Wrench className="h-6 w-6 text-cyan-300" /></div>
-                </div>
-                <div className="mt-7 flex flex-wrap items-end gap-3"><strong className="text-2xl font-semibold">{primary?.status ?? connectionLabels[connectionStatus]}</strong><span className="pb-0.5 text-sm text-slate-500">{primary ? `${primary.priority} · ${primary.owner}` : "live 결과 없음"}</span></div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  {[[CheckCircle2,"완료","GitHub·Codex 왕복"],[Activity,"현재",dataLabel],[ChevronRight,"다음",primary?.nextAction ?? "연결 상태 확인"]].map(([Icon,label,detail]) => (
-                    <div key={String(label)} className="rounded-2xl border border-white/8 bg-black/10 p-3.5">
-                      <div className="flex items-center gap-2 text-xs text-slate-500"><Icon className="h-3.5 w-3.5 text-cyan-300" />{label}</div>
-                      <p className="mt-1.5 text-sm font-medium text-slate-200">{detail}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                  <div><p className="text-sm text-slate-500">연결 상태와 이정표</p><h2 className="mt-1 font-semibold">자세히 보기</h2></div>
-                  <span className="flex items-center gap-2"><span className="rounded-xl bg-amber-400/10 p-2.5 text-amber-300"><Clock3 className="h-5 w-5" /></span><ChevronRight className="h-4 w-4 text-slate-500 transition group-open:rotate-90" /></span>
-                </summary>
-                <div className="mt-6 space-y-4">
-                  {[["01","Mission Control UI","완료"],["02","Private 개발 왕복","완료"],["03","Notion 핵심 읽기",connectionLabels[connectionStatus]]].map(([n,title,state]) => (
-                    <div key={n} className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs text-slate-500">{n}</span><span className="min-w-0 flex-1 text-sm text-slate-300">{title}</span><span className="text-xs text-slate-500">{state}</span></div>
-                  ))}
-                </div>
-                <div className="mt-6 rounded-2xl border border-amber-400/10 bg-amber-400/[.05] p-4">
-                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-amber-300">Notion 연결</p><span className="text-xs text-slate-500">{connectionLabels[connectionStatus]}</span></div>
-                  <p className="mt-1.5 text-sm text-slate-300">{snapshot.connection.message}</p>
-                  <dl className="mt-3 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>조회 시도</dt><dd>{formatKst(snapshot.connection.checkedAt)}</dd></div><div className="flex justify-between gap-3"><dt>마지막 성공</dt><dd>{formatKst(snapshot.connection.lastSuccessAt)}</dd></div></dl>
-                  <div className="my-3 border-t border-white/7" />
-                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-sky-300">영속 snapshot</p><span className={`text-xs ${persistenceTones[persistence.status]}`}>{persistenceLabels[persistence.status]}</span></div>
-                  <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>마지막 저장</dt><dd>{formatKst(persistence.lastStoredAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>최근 시도</dt><dd>{formatKst(persistence.lastAttemptAt ?? undefined)}</dd></div><div className="flex justify-between gap-3"><dt>schema</dt><dd>{persistence.schemaVersion == null ? "확인 불가" : `v${persistence.schemaVersion}`}</dd></div><div className="flex justify-between gap-3"><dt>최근 실패</dt><dd>{persistence.lastFailure ?? "없음"}</dd></div></dl>
-                  <div className="my-3 border-t border-white/7" />
-                  <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-violet-300">복구 점검 · 읽기 전용</p><span className={`text-xs ${recoveryTones[recoveryCheck.verdict]}`}>{recoveryLabels[recoveryCheck.verdict]}</span></div>
-                  <dl className="mt-2 grid gap-1 text-xs text-slate-500"><div className="flex justify-between gap-3"><dt>권장 조치</dt><dd className="text-right text-slate-300">{recoveryCheck.recommendedAction}</dd></div><div className="flex justify-between gap-3"><dt>live 경로</dt><dd>{recoveryCheck.livePathAvailable ? "유지" : "실패 상태"}</dd></div><div className="flex justify-between gap-3"><dt>자동 실행</dt><dd>없음</dd></div><div className="flex justify-between gap-3"><dt>승인</dt><dd>{recoveryCheck.approvalRequired ? "production 변경 전 필요" : "불필요"}</dd></div></dl>
-                </div>
-              </details>
-            </section>
-
-            <section>
-              <div className="mb-3 flex items-end justify-between"><div><p className="text-xs font-medium uppercase tracking-[.16em] text-slate-600">Live tracks</p><h2 className="mt-1 text-lg font-semibold">프로젝트 건강도</h2></div><Button asChild variant="ghost" size="sm" className="text-slate-400"><Link href="/life#projects">나의 프로젝트 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
-              <div className="grid gap-4 md:grid-cols-3">
-                {snapshot.projects.map((project) => { const visual=projectVisuals[project.id as keyof typeof projectVisuals] ?? projectVisuals["YQ-20"]; const Icon=visual.icon; return (
-                  <article key={project.name} className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 transition hover:-translate-y-0.5 hover:border-white/15">
-                    <div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-white/5 p-2.5"><Icon className="h-5 w-5 text-slate-300" /></span><span className={`status-pill ${visual.tone}`}>{project.status}</span></div>
-                    <h3 className="mt-5 font-semibold">{project.name}</h3><p className="mt-1 text-sm text-slate-500">{project.id} · {project.priority} · {project.owner}</p>
-                    <div className="mt-5 border-t border-white/6 pt-4"><p className="text-xs text-slate-600">다음 행동</p><p className="mt-1 text-sm text-slate-300">{project.nextAction}</p><p className="mt-3 text-xs text-slate-600">Notion 업데이트 · {new Date(project.updatedAt).toLocaleDateString("ko-KR")}</p></div>
-                  </article>
-                );})}
-                {!hasProjects && <div className="rounded-2xl border border-dashed border-white/10 bg-[#0b1729] p-6 md:col-span-3"><p className="font-medium text-slate-300">표시할 핵심 퀘스트가 없습니다.</p><p className="mt-2 text-sm text-slate-500">{snapshot.connection.message}</p></div>}
+                ))}
               </div>
             </section>
 
             <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-              <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2><Badge variant="outline" className="ml-auto border-cyan-300/15 text-cyan-200">내부 실행 가능</Badge></div>
-              <p className="mt-4 text-sm leading-6 text-slate-400">요청을 저장하고 내부 실행 계획을 만든 뒤 결과를 검토 완료하거나 수정 요청할 수 있습니다.</p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-500">현재는 AI 모델과 외부 서비스 없이 내부에서만 실행됩니다.</p><Button asChild className="bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
+              <div className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2></div>
+              <p className="mt-2 text-sm leading-6 text-slate-400">조사, 문서 초안, 요약처럼 AI가 글을 만들어야 하는 요청만 여기로. 일정 챙기기는 위 메모를 이용해 주세요.</p>
+              <Button asChild className="mt-4 bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
             </section>
+
+            <details className="rounded-2xl border border-white/6 bg-white/[.015] p-4">
+              <summary className="cursor-pointer list-none text-xs text-slate-500 [&::-webkit-details-marker]:hidden">시스템 연결 상태 (개발용) · 자세히</summary>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                <span>Notion <Badge className={`${connectionTones[connectionStatus]} ml-1 hover:bg-transparent`}>{connectionLabels[connectionStatus]}</Badge></span>
+                <span>저장 상태 · {persistenceLabels[persistence.status]}</span>
+                <span>조회 시도 · {formatKst(snapshot.connection.checkedAt)}</span>
+              </div>
+            </details>
           </div>
         </section>
       </div>
