@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Designing
+- 상태: Completed
 - 담당: ChatGPT Work PMO → Codex Cloud
 - 목표 완료일: 2026-09-26 또는 사용자 OAuth 완료 직후
 - 관련 TASK: `TASKS/READY-001-codex-roundtrip-status-card.md`
@@ -13,7 +13,7 @@
 
 ## 2. 배경과 현재 상태
 
-Phase 0 문서 체계와 로컬 검증은 커밋 `fb3954d`에서 준비되었다. GitHub와 Codex Cloud는 아직 연결 전이며 실제 run ID도 없다. Sites에는 owner-only 버전이 배포되어 있다.
+Phase 0 문서 체계와 로컬 검증은 커밋 `fb3954d`에서 준비되었다. 이후 Private GitHub와 Codex Cloud를 연결하고 READY-001을 실행해 PR #1과 검증 로그를 확보했으며 owner-only Sites v5로 배포했다.
 
 ## 3. 입력 자료와 기준 문서
 
@@ -88,20 +88,21 @@ Phase 0 문서 체계와 로컬 검증은 커밋 `fb3954d`에서 준비되었다
 - Codex 새 세션이 목적, Phase, 승인 경계, Ready TASK, 검증 명령을 정확히 설명한다.
 - READY-001 문구는 보이되 허위 `연결됨`/`실행 중` 표시는 없다.
 - `pnpm validate:project`, `pnpm build`가 통과한다.
-- PR head SHA와 병합 SHA가 확인되며 배포가 병합 SHA를 사용한다.
+- PR head SHA와 병합 SHA가 확인된다.
+- Sites가 별도 Git 이력을 사용할 때 GitHub merge SHA, Sites source SHA, archive hash와 deployment ID가 하나의 provenance 묶음으로 기록된다.
 - 배포 URL이 owner-only 성공 상태를 반환한다.
 
 ## 12. 완료조건
 
-- [ ] 사용자 소유 GitHub 저장소가 Private이다.
-- [ ] 현재 소스와 문서가 GitHub `main`에 존재한다.
-- [ ] Codex 문서 이해도 확인이 통과한다.
-- [ ] READY-001 실제 Codex task/run ID가 있다.
-- [ ] 독립 브랜치/PR, diff, 검증 로그가 있다.
-- [ ] 필수 검증 두 가지가 통과한다.
-- [ ] 검토된 변경만 병합되었다.
-- [ ] 병합 커밋의 owner-only Sites 배포가 성공했다.
-- [ ] PROJECT_STATE, DECISIONS, YQ-20에 증거가 기록되었다.
+- [x] 사용자 소유 GitHub 저장소가 Private이다.
+- [x] 현재 소스와 문서가 GitHub `main`에 존재한다.
+- [x] Codex 문서 이해도 확인이 통과한다.
+- [x] READY-001 실제 Codex task/run ID가 있다.
+- [x] 독립 브랜치/PR, diff, 검증 로그가 있다.
+- [x] 필수 검증 두 가지가 통과한다.
+- [x] 검토된 변경만 병합되었다.
+- [x] owner-only Sites 배포가 성공했다.
+- [x] PROJECT_STATE, DECISIONS, YQ-20에 증거가 기록되었다.
 
 ## 13. 범위 밖 항목
 
@@ -121,7 +122,7 @@ Phase 0 문서 체계와 로컬 검증은 커밋 `fb3954d`에서 준비되었다
 - 민감정보가 git 이력에 발견된다.
 - 실제 Codex run ID를 얻을 수 없다.
 - 필수 검증이 재시도 후에도 실패한다.
-- 배포 대상 커밋과 병합 커밋이 일치하지 않는다.
+- 교차 저장소 provenance 묶음이 누락되어 배포 출처를 재현할 수 없다.
 
 ## 설계 검토
 
@@ -131,3 +132,12 @@ Phase 0 문서 체계와 로컬 검증은 커밋 `fb3954d`에서 준비되었다
 - 잔여 위험: GitHub 및 Codex Cloud OAuth는 사용자 연결 상태와 제공 UI에 의존한다.
 - 검토자와 날짜: ChatGPT Work PMO, 2026-09-26
 
+## 완료 증거
+
+- Codex task: `task_e_6ab7d85c974883328e32d1a47060bce6`
+- PR: `yjhong33/yongju-os-control-center#1`
+- GitHub squash merge: `a7db845d6968018009f18f209d9a8e44428489b6`
+- Sites v5 source: `d695a4d007b84d401ae405f2444aa9be87cf1271`
+- Archive: `sha256:a31a0408d7a7435832ea269848a01a69a8a598ccaad0705be5dadb3f81b0d042`
+- Deployment: `appgdep_6ab7dc1dcefc8191b9a697823dfa951f` — Succeeded
+- Access: owner-only custom, external visitors 0

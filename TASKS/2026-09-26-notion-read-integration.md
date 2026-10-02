@@ -6,7 +6,7 @@
 
 ## 상태
 
-- 상태: Completed
+- 상태: Ready to deploy
 - Phase: 2
 - 재검토일: 2026-09-27
 - 데이터 소스: 연결된 Notion Quest Database
@@ -82,10 +82,6 @@ Notion 읽기 권한 또는 대상 데이터 식별자가 없으면 adapter와 m
 - UI에서 `Notion 캐시`와 조회 시각을 표시하고 live 연결로 표현하지 않음
 - 승인 큐와 Notion 쓰기는 미연결·비활성 상태 유지
 - `pnpm validate:project`, `pnpm build`, `pnpm lint`, `git diff --check` 통과
-- GitHub PR #3 squash merge: `d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f`
-- Sites v7 source: `aa7d499c21c96985ad52225be496db36dc8c8f08`
-- Archive: `sha256:54e60d1eb1c741e14b5d3cd2857429fc964d8a9002b8ea198fd7f8a157d95e61`
-- Deployment: `appgdep_6ab87d9078a48191b07f2ce9384b1823` — Succeeded, owner-only, external visitors 0
 
 ## 설계 검토 결과
 

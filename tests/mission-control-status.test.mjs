@@ -109,7 +109,7 @@ test("prioritizes active work and sorts equal states newest first", () => {
     { id: "old", title: "이전", status: "next", verified: false, updatedAt: "2026-09-28T05:00:00+09:00" },
     { id: "active", title: "진행", status: "in_progress", verified: false, updatedAt: "2026-09-28T04:00:00+09:00" },
     { id: "new", title: "다음", status: "next", verified: false, updatedAt: "2026-09-28T06:00:00+09:00" },
-  ]);
+  ], NOW);
   assert.deepEqual(board.map((item) => item.id), ["active", "new", "old"]);
 });
 

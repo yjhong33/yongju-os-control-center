@@ -2,9 +2,9 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계 및 Task 21 Life Data Core 완료
-- 사이트: Mission Control v26 owner-only 배포 완료
-- 데이터: 서버 전용 adapter가 핵심 3개 Quest snapshot·읽기 상태, 사용자별 Lam 학습일지와 신규 Life Data Core를 Sites D1에 보존
+- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료
+- 사이트: Mission Control v33 owner-only 배포 완료, AI 작업실 내부 실행·결과·검토 흐름 반영
+- 데이터: 서버 전용 adapter가 핵심 Quest snapshot·읽기 상태, 사용자별 Lam 학습일지·Life Data Core·AI 요청·Run·Review를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
@@ -42,6 +42,11 @@
 - Task 19 Lam 답변·오답·복습 단서를 사용자별 D1 원장과 일기형 히스토리로 보존
 
 ## 증거
+
+- Task 26: 서버 전용 Responses API, 사용자별 10회/UTC일, 2,000 출력토큰, 45초 timeout, 자동 재시도 없음, 도구 없음, store=false, 원자적 실행 선점 및 실패 원장 구현.
+- Task 26 검증: 전체 테스트 86/86, build, project validation 통과. provider는 mock 검증이며 live OpenAI 호출은 0회.
+- Task 26 추가 typecheck: 기존 Life/Lam/Mission Control 타입 오류가 남음. 이번 Workroom 변경의 타입 오류는 수정.
+- 감사 보정: Sites 최신 기준은 Task 25/v34이나 GitHub main은 Task 21 closeout에 머물러 있음. 기존 Task 22–25 소스를 보존하며 동기화 PR에 포함.
 
 - Phase 0 실행 설계: `TASKS/2026-09-25-phase-0-completion.md`
 - 첫 왕복 TASK: `TASKS/READY-001-codex-roundtrip-status-card.md`
@@ -124,15 +129,22 @@
 - Sites v26 archive: `sha256:a2e57630a5d724de853a32b14ba83a70746aa842d1d6ae95d42a02afa9b78741`
 - Sites v26 deployment: `appgdep_6abaa4dd8f4081919a12b033977e1350` (`succeeded`)
 - Task 21 운영 확인: owner 1명, 외부 방문자 0명, D1 기존 3개·신규 4개 테이블; 사용자 기록 변경 없음
+- Task 21 closeout GitHub PR #36 merge: `ba49e466ddbc787677d0dcd4b00325ee70ea327b`
+- Task 22 구현: 요청 입력·희망 역할·목표/프로젝트 연결을 내부 저장하는 AI Workroom Shell; 실제 모델 호출 없음
+- Task 22 검증: AI 4/4, Life 5/5, Lam 5/5, Mission Control 22/22, Notion 14/14, persistence 12/12, recovery 8/8, recovery-check 9/9, build/project validation 통과
+- Task 22 배포: Sites v27 source `51c1909583e3838f023076159ba49f6fa6f884e8`, archive `sha256:cb4a6ad86a25bc287391bddd18caf1d7846496509ee4d00e34b4184b14b4cf49`, deployment `appgdep_6abb1d16f8448191a5e20f3a96b8eb59` succeeded; owner 1명·외부 방문자 0명
+- Task 23 구현·배포: 모바일 공통 하단 탐색, 명시적 form submit, 저장 상태 접근성, 모바일 본문 하단 여백을 반영; Sites v29 source `9bdfc68275f7b4d821335d0bbee488f2eccafde1`, archive `sha256:ba112e1a2412f6ab29de880c7616b16573eb320d9f7e5efc77fa6e7b79250c12`, deployment `appgdep_6abb391972c48191ac170aa39be64884` succeeded; owner 1명·외부 방문자 0명
+- Task 24 구현·배포: 모바일 공통 페이지 헤더, 현재 위치·페이지 목적·대표 액션 표시, 중복 히어로 축소; Sites v31 source `319c6f3ba41bf3564f920fcd815ecb45df0f0133`, archive `sha256:8772e850b62bef3dd474eb6303309decca5eeb230b04a7106384063f0452561b`, deployment `appgdep_6abb40579fd08191ba21182ec6f5cc0f` succeeded; owner 1명·외부 방문자 0명
+- Task 25 구현·배포: AI 요청의 내부 Run 생성, 실행 계획 결과, 검토 완료·수정 요청·재실행 상태 전이와 사용자별 D1 원장을 구현; Sites v33 source `93eeccd150e5c40b15cc9559d384184cdf54b8dd`, archive `sha256:cd4d4c1a027a2019e22daed08bb6ef3a7ab7f2f27072003386aed266d0810d9f`, deployment `appgdep_6abe7e677598819181d581f52aa77963` succeeded; D1 10개 테이블, owner 1명·외부 방문자 0명
 
 ## 다음 이정표
 
-실제 저장 데이터로 삶의 영역·목표·프로젝트·기록을 연결하는 Life Data Core를 구축한다.
+내부 실행 계획을 실제 AI 산출물 생성과 연결하되 모델 비용·도구 권한·외부 쓰기 승인 경계를 먼저 확정한다.
 
 ## 다음 행동
 
-Task 22에서 AI Workroom 요청·검토 원장을 추가하되 모델 실행은 별도 정책·비용 기준이 준비된 뒤 진행한다. Task 18 명령 초안은 제품 구조와 범위 중복을 확인한 뒤 재정렬한다.
+Task 26 모델 실행 경로와 키 부재 UI 구현 완료. trusted 키 생성 스킬을 사용할 수 있는 세션에서 OPENAI_API_KEY를 Site secret으로 연결한 뒤 실제 실행·D1 저장을 검증한다.
 
 ## 막힘
 
-현재 blocker 없음. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. Notion 쓰기·명령 실행·승인 큐 실데이터 연결은 계속 비활성화되어 있다.
+Task 26 실제 모델 실행 blocker: 운영 OPENAI_API_KEY 없음. OpenAI Developers 설치는 확인됐으나 이 실행 환경에 필수 trusted 키 생성 스킬이 제공되지 않아 키 발급 불가. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. 실제 AI 모델 실행, Notion 쓰기, 외부 발송, 승인 큐 실데이터 연결은 계속 비활성화되어 있다.

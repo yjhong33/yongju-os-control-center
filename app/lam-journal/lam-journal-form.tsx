@@ -114,7 +114,7 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
         <p className={`min-h-5 text-sm ${state.tone === "success" ? "text-emerald-300" : state.tone === "error" ? "text-rose-300" : "text-slate-500"}`} role="status" aria-live="polite">
           {state.message || "기록은 owner-only D1에 저장되며 외부로 발송되지 않습니다."}
         </p>
-        <Button type="submit" disabled={saving} className="h-10 bg-cyan-400 px-5 text-[#07101f] hover:bg-cyan-300">
+        <Button type="submit" disabled={saving} className="min-h-11 bg-cyan-400 px-5 text-[#07101f] hover:bg-cyan-300">
           {saving ? <LoaderCircle className="animate-spin" /> : <Save />}
           {saving ? "저장 중" : "오늘 기록 저장"}
         </Button>

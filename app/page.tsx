@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Activity, BookOpenCheck, Boxes, CheckCircle2, ChevronRight, CircleDashed, Clock3, Command, FileSearch, Gauge, Inbox, Layers3, LockKeyhole, Mail, NotebookPen, PackageCheck, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
 import { buildMissionControlModels, buildOperationalFocus, normalizeFeatureStatus } from "@/lib/mission-control-status.mjs";
+import MobileNav from "@/app/components/mobile-nav";
+import MobilePageHeader from "@/app/components/mobile-page-header";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,7 +13,7 @@ export const revalidate = 0;
 const nav = [
   [Gauge, "Mission Control", true, "/"],
   [NotebookPen, "Lam 학습일지", false, "/lam-journal"],
-  [Command, "Command Center", false, null],
+  [Command, "AI 작업실", false, "/workroom"],
   [Layers3, "나의 삶", false, "/life"],
   [ShieldCheck, "Approval Queue", false, null],
   [FileSearch, "Mail & Files", false, null],
@@ -157,7 +158,7 @@ export default async function Home() {
     intervention,
   });
   return (
-    <main className="min-h-screen bg-[#07101f] text-slate-100">
+    <main className="min-h-screen bg-[#07101f] pb-24 text-slate-100 lg:pb-0">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
         <aside className="hidden border-r border-white/8 bg-[#091426] px-5 py-6 lg:flex lg:flex-col">
           <div className="flex items-center gap-3 px-2">
@@ -189,6 +190,8 @@ export default async function Home() {
               <Button asChild variant="ghost" size="icon" className="text-slate-400" aria-label="나의 삶 작업공간"><Link href="/life"><Layers3 className="h-5 w-5" /></Link></Button>
             </div>
           </header>
+
+          <div className="mx-auto max-w-[1480px] px-4 pt-5 sm:px-7 lg:hidden"><MobilePageHeader icon={<Gauge className="h-5 w-5" />} eyebrow="현재 위치 · Mission Control" title="오늘 무엇을 먼저 할지 보는 곳" description="진행 상태와 다음 행동을 확인하고, 필요한 작업을 AI 작업실에 맡깁니다." action={{ href: "/workroom", label: "AI에게 작업 맡기기" }} /></div>
 
           <div className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-7">
             <section className="grid gap-4 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,.45fr)] lg:items-center" aria-label="지금 판단">
@@ -291,9 +294,9 @@ export default async function Home() {
 
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,.65fr)]">
               <div className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-                <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">명령하기</h2><Badge variant="outline" className="ml-auto border-white/10 text-slate-500">읽기 전용</Badge></div>
-                <Textarea disabled aria-label="명령 입력" placeholder="예: 오늘 프로젝트 상태를 확인하고 가장 중요한 내부 작업을 진행해줘" className="mt-4 min-h-24 resize-none border-white/8 bg-[#07101f] text-base placeholder:text-slate-600" />
-                <div className="mt-3 flex items-center justify-between gap-3"><p className="text-xs text-slate-600">AI 명령 실행은 요청함·검토 기록을 연결하는 다음 단계에서 제공됩니다.</p><Button disabled title="AI 실행 기능은 아직 연결되지 않았습니다." className="bg-cyan-400 text-[#07101f]">AI 실행 · 준비 중</Button></div>
+                <div className="flex items-center gap-2"><Command className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2><Badge variant="outline" className="ml-auto border-cyan-300/15 text-cyan-200">내부 실행 가능</Badge></div>
+                <p className="mt-4 text-sm leading-6 text-slate-400">요청을 저장하고 내부 실행 계획을 만든 뒤 결과를 검토 완료하거나 수정 요청할 수 있습니다.</p>
+                <div className="mt-4 flex items-center justify-between gap-3"><p className="text-sm text-slate-500">현재는 AI 모델과 외부 서비스 없이 내부에서만 실행됩니다.</p><Button asChild className="bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button></div>
               </div>
               <div className="rounded-2xl border border-amber-400/10 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Inbox className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">승인 큐</h2></div><span className="rounded-full bg-amber-400/10 px-2.5 py-1 text-xs text-amber-300">{snapshot.approvals.length}건</span></div>
@@ -304,6 +307,7 @@ export default async function Home() {
           </div>
         </section>
       </div>
+      <MobileNav active="home" />
     </main>
   );
 }
