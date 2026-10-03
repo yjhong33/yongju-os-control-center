@@ -51,3 +51,11 @@ Mission Control은 Notion live 상태와 D1 persistence 상태를 별도 모델�
 ## D-013 Recovery Check 실행 경계
 
 Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치로 번역하는 inspection-only 파생 모델이다. 추가 Notion/D1 요청, 이력 row, mutation endpoint나 자동 rollback을 만들지 않는다. `schema_mismatch`와 `migration_missing`은 검토 필요 상태이며 production migration·Worker rollback·삭제는 정확한 영향과 복구 가능성을 제시한 뒤 명시적 승인을 받아야 한다.
+
+## D-014 AI 모델 제공자: Gemini
+
+사용자 확인에 따라 AI 작업실의 모델 제공자를 OpenAI Responses API에서 Gemini(`generateContent`, `GEMINI_API_KEY`)로 전환한다(Task 28). 요청 과정에는 역할·목표·프로젝트 선택을 두지 않고 단일 내부 처리로 단순화한다. 비용·요청 크기/빈도 제한, 도구 없음, store 없음 등 기존 안전 경계는 제공자와 무관하게 유지한다.
+
+## D-015 홈은 날짜 중심 개인 브리핑
+
+홈은 Notion 기반 운영 상태판이 아니라 사용자가 직접 남긴 목표 날짜·메모·학습 기록만으로 계산하는 "오늘/내일" 브리핑이다(Task 28, 사용자 확인: Google Calendar는 구조만 먼저 준비). 내부 운영 전용 상태(실행 보드, Phase 표시, 기능 카탈로그)는 홈 1차 화면에 노출하지 않으며, Notion 연결·persistence 진실성 표시(D-009, D-012)는 유지하되 최소 노출로 접어 둔다. 실제 Calendar/Gmail 연동 전까지 자동 동기화로 오인되지 않게 UI에 명시한다.

@@ -59,7 +59,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
             {footprint.length === 0 ? <Empty title="아직 쌓인 발자취가 없습니다" detail="첫 기록을 남기면 이곳에서 다시 볼 수 있습니다." /> : footprint.map((entry) => <article key={`${entry.sourceType}-${entry.id}`} className="rounded-2xl border border-white/7 bg-[#081426]/75 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><time className="inline-flex items-center gap-1.5 text-sm text-cyan-200"><CalendarDays className="h-3.5 w-3.5" />{entry.occurredAt}</time><span className={`rounded-full px-2.5 py-1 text-xs ${entry.sourceType === "lam_journal" ? "bg-indigo-300/10 text-indigo-200" : "bg-cyan-300/10 text-cyan-200"}`}>{entry.sourceType === "lam_journal" ? "Lam 학습일지 · 원본" : "내 기록"}</span></div><h4 className="mt-3 font-semibold text-slate-100">{entry.title}</h4><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-400">{entry.body}</p></article>)}
           </div>
         </section>
-        <div className="rounded-2xl border border-white/7 bg-white/[.025] p-4 text-sm leading-6 text-slate-400"><span className="font-medium text-slate-200">AI 작업실</span>은 다음 단계에서 요청·초안·검토 흐름과 함께 연결됩니다. 지금은 이 기록과 프로젝트를 먼저 쌓을 수 있습니다.</div>
+        <div className="rounded-2xl border border-white/7 bg-white/[.025] p-4 text-sm leading-6 text-slate-400"><span className="font-medium text-slate-200">AI 작업실</span>에서 조사·문서 초안 같은 요청을 맡기고 검토할 수 있습니다. 일정 챙기기는 여기 발자취에 메모로 남겨 주세요.</div>
       </div>
     </div>
   );

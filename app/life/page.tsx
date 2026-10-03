@@ -8,6 +8,7 @@ import { createLifeDataStore } from "@/lib/life/life-data-store.mjs";
 import LifeWorkspace from "./life-workspace";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import SearchLink from "@/app/components/search-link";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -56,7 +57,7 @@ export default async function LifePage() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f]"><Sparkles className="h-5 w-5" /></div>
             <div><p className="text-xs font-medium tracking-[.18em] text-cyan-300">YONGJU OS · LIFE</p><h1 className="text-xl font-semibold">나의 삶 작업공간</h1></div>
           </div>
-          <div className="flex items-center gap-2"><Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/lam-journal"><BookOpenCheck className="mr-2 h-4 w-4" />Lam 학습일지</Link></Button></div>
+          <div className="flex items-center gap-2"><SearchLink /><Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/lam-journal"><BookOpenCheck className="mr-2 h-4 w-4" />Lam 학습일지</Link></Button></div>
         </header>
 
         <div className="my-5 sm:my-6"><MobilePageHeader icon={<Sparkles className="h-5 w-5" />} eyebrow="현재 위치 · 나의 삶" title="목표와 기록을 연결하는 곳" description="삶의 영역, 목표, 프로젝트를 만들고 실제로 한 일과 배운 점을 발자취로 남깁니다." action={{ href: "#goals", label: "첫 목표 만들기" }} /></div>

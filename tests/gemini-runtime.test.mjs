@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateAiDraft } from "../lib/ai/openai-runtime.mjs";
+import { generateAiDraft, AI_MODEL } from "../lib/ai/gemini-runtime.mjs";
 import { createAiRequestStore, validateAiRequestInput } from "../lib/ai/ai-request-store.mjs";
 import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 
@@ -11,19 +11,21 @@ async function setup() {
     applySqlFile(sqlite, new URL(`../drizzle/${name}.sql`, import.meta.url));
   }
   const store = createAiRequestStore(binding);
-  await store.create({ id: "q", userId: "u", now, input: validateAiRequestInput({ requestText: "CVD 학습 요약", requestedRole: "learning_coach" }).value });
+  await store.create({ id: "q", userId: "u", now, input: validateAiRequestInput({ requestText: "CVD 학습 요약" }).value });
   return { sqlite, store };
 }
 
-test("server request has bounded output, no tools, no response storage, and extracts text", async () => {
+test("server request has bounded output, no tools, no key in the URL, and extracts text", async () => {
   const result = await generateAiDraft({ apiKey: "test-only", request: { requestText: "요약" }, revisionNote: "짧게", fetchImpl: async (url, options) => {
-    assert.equal(url, "https://api.openai.com/v1/responses");
+    assert.equal(url, `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`);
+    assert.equal(options.headers["x-goog-api-key"], "test-only");
+    assert.ok(!url.includes("test-only"));
     const body = JSON.parse(options.body);
-    assert.equal(body.store, false);
-    assert.equal(body.max_output_tokens, 2000);
+    assert.equal(body.generationConfig.maxOutputTokens, 2000);
+    assert.equal(body.generationConfig.thinkingConfig.thinkingBudget, 0);
     assert.equal(body.tools, undefined);
-    assert.match(body.input, /짧게/);
-    return Response.json({ status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: "초안" }] }] });
+    assert.match(body.contents[0].parts[0].text, /짧게/);
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "초안" }] } }] });
   } });
   assert.equal(result.outputText, "초안");
 });
@@ -32,14 +34,15 @@ test("missing config, provider auth, timeout, and incomplete output fail without
   await assert.rejects(generateAiDraft({ request: {} }), /RUNTIME_NOT_CONFIGURED/);
   await assert.rejects(generateAiDraft({ apiKey: "test", request: {}, fetchImpl: async () => new Response("private details", { status: 401 }) }), /^Error: PROVIDER_AUTH$/);
   await assert.rejects(generateAiDraft({ apiKey: "test", request: {}, fetchImpl: async () => { throw new Error("private details"); } }), /^Error: PROVIDER_UNAVAILABLE$/);
-  await assert.rejects(generateAiDraft({ apiKey: "test", request: {}, fetchImpl: async () => Response.json({ status: "incomplete", output: [] }) }), /INCOMPLETE_OUTPUT/);
+  await assert.rejects(generateAiDraft({ apiKey: "test", request: {}, fetchImpl: async () => Response.json({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "잘림" }] } }] }) }), /INCOMPLETE_OUTPUT/);
+  await assert.rejects(generateAiDraft({ apiKey: "test", request: {}, fetchImpl: async () => Response.json({ candidates: [] }) }), /INCOMPLETE_OUTPUT/);
 });
 
 test("persists model output and revision while enforcing ownership and review", async () => {
   const { store } = await setup();
   await assert.rejects(store.startModelRun({ id: "bad", userId: "other", requestId: "q", now, generate: () => assert.fail() }), /NOT_FOUND/);
   const run = await store.startModelRun({ id: "r", userId: "u", requestId: "q", now, generate: async () => ({ outputText: "CVD 초안" }) });
-  assert.equal(run.executionMode, "openai:gpt-4.1-mini");
+  assert.equal(run.executionMode, `gemini:${AI_MODEL}`);
   assert.equal((await store.listByUser("u"))[0].outputText, "CVD 초안");
   await assert.rejects(store.startModelRun({ id: "duplicate", userId: "u", requestId: "q", now, generate: () => assert.fail() }), /REVIEW_PENDING/);
   await store.reviewRun({ id: "v", userId: "u", requestId: "q", now, input: { decision: "revise", note: "플라즈마 추가" } });

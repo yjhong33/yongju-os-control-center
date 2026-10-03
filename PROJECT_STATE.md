@@ -2,8 +2,10 @@
 
 ## 현재
 
-- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료
-- 사이트: Mission Control v33 owner-only 배포 완료, AI 작업실 내부 실행·결과·검토 흐름 반영
+- Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
+- 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
+- AI 모델: Task 28에서 OpenAI → Gemini로 전환(`GEMINI_API_KEY` 필요, 아직 미연결). 역할·목표·프로젝트 선택 없이 단일 요청으로 단순화, 요청 삭제 가능
+- 홈: Task 28에서 인증 필요 "오늘 브리핑" 중심으로 전면 재구성 — 목표/메모/Lam 학습에서만 날짜 계산, Google Calendar는 미연동(구조만 준비)
 - 데이터: 서버 전용 adapter가 핵심 Quest snapshot·읽기 상태, 사용자별 Lam 학습일지·Life Data Core·AI 요청·Run·Review를 Sites D1에 보존
 - 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
@@ -136,15 +138,24 @@
 - Task 23 구현·배포: 모바일 공통 하단 탐색, 명시적 form submit, 저장 상태 접근성, 모바일 본문 하단 여백을 반영; Sites v29 source `9bdfc68275f7b4d821335d0bbee488f2eccafde1`, archive `sha256:ba112e1a2412f6ab29de880c7616b16573eb320d9f7e5efc77fa6e7b79250c12`, deployment `appgdep_6abb391972c48191ac170aa39be64884` succeeded; owner 1명·외부 방문자 0명
 - Task 24 구현·배포: 모바일 공통 페이지 헤더, 현재 위치·페이지 목적·대표 액션 표시, 중복 히어로 축소; Sites v31 source `319c6f3ba41bf3564f920fcd815ecb45df0f0133`, archive `sha256:8772e850b62bef3dd474eb6303309decca5eeb230b04a7106384063f0452561b`, deployment `appgdep_6abb40579fd08191ba21182ec6f5cc0f` succeeded; owner 1명·외부 방문자 0명
 - Task 25 구현·배포: AI 요청의 내부 Run 생성, 실행 계획 결과, 검토 완료·수정 요청·재실행 상태 전이와 사용자별 D1 원장을 구현; Sites v33 source `93eeccd150e5c40b15cc9559d384184cdf54b8dd`, archive `sha256:cd4d4c1a027a2019e22daed08bb6ef3a7ab7f2f27072003386aed266d0810d9f`, deployment `appgdep_6abe7e677598819181d581f52aa77963` succeeded; D1 10개 테이블, owner 1명·외부 방문자 0명
+- Task 27 구현: 마스터 프롬프트 기준 전체 감사 후 외부 연결 없이 가능한 세 개선 구현 — 홈 화면 상시 노출 섹션(기능 상태 8카드, Notion/persistence/recovery 진단, 초기 이정표)을 `<details>` 접힘으로 전환, `href: null` 비활성 nav(Approval Queue/Mail & Files/Runs)와 항상 빈 "승인 큐" 카드 제거, 홈·학습일지 공통 사이드바(`app/components/nav-items.ts`, `sidebar-nav.tsx`) 통합, 기존 D1 실데이터(목표·프로젝트·발자취·Lam 학습일지·AI 요청)를 owner 범위로 찾는 통합 검색(`/search`, `lib/search/search-store.mjs`) 추가
+- Task 27 검증: 전체 테스트 93/93(기존 86 + 신규 7), `pnpm validate:project`·`pnpm build` Pass, `tsc --noEmit`을 변경 전 기준선과 대조해 신규 타입 오류 0건 확인(기존 7건은 무관 파일에 사전 존재)
+- Task 27 범위 밖: Gmail/Drive/Calendar Site runtime 연동과 AI 콘텐츠 인박스는 실제 OAuth 연결이 없어 가짜 연결을 만들지 않기 위해 제외. owner-only 배포는 이 세션에 Sites 자격 증명이 없어 미실행 — `TASKS/2026-10-02-mission-control-ia-cleanup.md`
+- Task 28 구현: 사용자 직접 피드백(날짜/오늘 할 일 중심 홈, 내부 운영 문구 불필요, AI 작업실 역할·목표 선택 불필요, 입력 부담, Gemini 희망, 디자인 단조로움)을 반영. 홈을 인증 필요 "오늘 브리핑"으로 전면 재구성(`lib/home/daily-briefing.mjs`, `app/home-briefing.tsx`, framer-motion), 메모 CRUD(`updateJournal`/`deleteJournal`, `/api/life/journal/[id]`), AI 작업실 역할·목표·프로젝트 선택 제거 및 요청 삭제, OpenAI → Gemini 전환(`lib/ai/gemini-runtime.mjs`, `GEMINI_API_KEY`), "YONGJU OS 다음 개선 로드맵"(`lib/roadmap/roadmap.mjs`) 도입, Lam 학습 요약을 임의 % 없이 실제 횟수로만 표시, 학습일지 입력 폼 기본 접힘
+- Task 28 검증: 전체 테스트 104/104, `pnpm validate:project`·`pnpm build`·`pnpm lint` 전부 Pass(기존 lint 오류 1건도 함께 수정), `tsc --noEmit` 기준선 대조 신규 오류 0건
+- Task 28 범위 밖/잔여 위험: Google Calendar·Gmail 실제 연동 안 함(구조만), Gemini 실제 키 미연결로 mock 검증만, `/life`·`/workroom` 전체 비주얼은 아직 미통일, owner-only 배포 미실행 — `TASKS/2026-10-02-home-briefing-gemini-workroom-simplify.md`
 
 ## 다음 이정표
 
-내부 실행 계획을 실제 AI 산출물 생성과 연결하되 모델 비용·도구 권한·외부 쓰기 승인 경계를 먼저 확정한다.
+Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정이 다음 두 축이다. 두 연결 전까지 홈의 "오늘 브리핑"은 사용자가 직접 남긴 기록에만 의존함을 계속 명시한다.
 
 ## 다음 행동
 
-Task 26 모델 실행 경로와 키 부재 UI 구현 완료. trusted 키 생성 스킬을 사용할 수 있는 세션에서 OPENAI_API_KEY를 Site secret으로 연결한 뒤 실제 실행·D1 저장을 검증한다.
+1. `GEMINI_API_KEY`를 Site secret으로 연결하고 실제 호출 1회·D1 저장을 검증한다(모델 id `gemini-2.5-flash`가 현재도 유효한지 먼저 확인).
+2. Task 27·28 변경을 PR로 올리고, Sites 배포 자격 증명을 가진 세션/사용자가 owner-only 배포와 실제 모바일·데스크톱 화면 확인을 수행한다.
+3. Google Calendar 실제 OAuth 연동(로드맵 rm-3)과 `/life`·`/workroom` 비주얼 통일(로드맵 rm-5)을 다음 TASK로 설계한다.
 
 ## 막힘
 
-Task 26 실제 모델 실행 blocker: 운영 OPENAI_API_KEY 없음. OpenAI Developers 설치는 확인됐으나 이 실행 환경에 필수 trusted 키 생성 스킬이 제공되지 않아 키 발급 불가. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. 실제 AI 모델 실행, Notion 쓰기, 외부 발송, 승인 큐 실데이터 연결은 계속 비활성화되어 있다.
+- Task 26 실제 모델 실행 blocker: 운영 OPENAI_API_KEY 없음. OpenAI Developers 설치는 확인됐으나 이 실행 환경에 필수 trusted 키 생성 스킬이 제공되지 않아 키 발급 불가. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. 실제 AI 모델 실행, Notion 쓰기, 외부 발송, 승인 큐 실데이터 연결은 계속 비활성화되어 있다.
+- Task 27 배포 blocker: 이 세션에 Cloudflare Sites 배포 자격 증명(`.openai/hosting.json`의 project 접근 권한)이 없어 owner-only 배포와 브라우저 실제 확인을 수행하지 못했다. 코드·테스트·빌드는 모두 통과했다.

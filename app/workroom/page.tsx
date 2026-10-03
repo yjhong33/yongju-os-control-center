@@ -8,6 +8,7 @@ import { createLifeDataStore } from "@/lib/life/life-data-store.mjs";
 import WorkroomWorkspace from "./workroom-workspace";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import SearchLink from "@/app/components/search-link";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -17,7 +18,7 @@ export default async function WorkroomPage() {
   let requests: Array<{ id: string; requestText: string; desiredOutput: string | null; requestedRole: string; goalId: string | null; projectId: string | null; status: string; createdAt: string; runId: string | null; runStatus: string | null; executionMode: string | null; outputText: string | null; runCreatedAt: string | null; reviewDecision: string | null; reviewNote: string | null; reviewCreatedAt: string | null }> = [];
   let goals: Array<{ id: string; title: string }> = [];
   let projects: Array<{ id: string; title: string; goalId: string | null }> = [];
-  const runtimeConfigured = Boolean(env.OPENAI_API_KEY || process.env.OPENAI_API_KEY);
+  const runtimeConfigured = Boolean(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY);
   let storageAvailable = Boolean(env.DB);
   if (env.DB) {
     try {
@@ -43,13 +44,13 @@ export default async function WorkroomPage() {
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-300 text-[#07101f]"><Bot className="h-5 w-5" /></div>
             <div><p className="text-xs font-medium tracking-[.18em] text-cyan-300">YONGJU OS · WORKROOM</p><h1 className="text-xl font-semibold">AI 작업실</h1></div>
           </div>
-          <Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/life">목표와 프로젝트</Link></Button>
+          <div className="flex items-center gap-2"><SearchLink /><Button asChild variant="outline" className="border-white/10 bg-white/[.03] text-slate-200"><Link href="/life">목표와 프로젝트</Link></Button></div>
         </header>
 
         <div className="my-5 sm:my-6"><MobilePageHeader icon={<Bot className="h-5 w-5" />} eyebrow="현재 위치 · AI 작업실" title="요청부터 검토까지 관리하는 곳" description="요청을 저장하고 AI 초안을 생성한 뒤 결과를 직접 검토합니다." action={{ href: "#new-request-title", label: "새 요청 작성하기" }} /></div>
 
         <section className="my-6 rounded-2xl border border-amber-300/15 bg-amber-300/[.045] p-4 sm:p-5" role="note">
-          <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" /><div><h2 className="font-semibold text-amber-100">{runtimeConfigured ? "AI 초안 생성 준비됨" : "OpenAI 연결 대기"}</h2><p className="mt-1 text-sm leading-6 text-amber-100/70">{runtimeConfigured ? "AI 생성 버튼을 누르면 요청 내용과 수정 의견을 OpenAI에 보내 초안을 생성합니다. 하루 10회, 출력 2,000토큰으로 제한하며 자동 재시도하지 않습니다. 웹 검색·외부 발송은 지원하지 않습니다." : "AI 생성 기능은 준비됐지만 API 키가 연결되지 않았습니다. 요청 저장과 기존 결과 검토는 사용할 수 있습니다."}</p></div></div>
+          <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" /><div><h2 className="font-semibold text-amber-100">{runtimeConfigured ? "AI 초안 생성 준비됨" : "Gemini 연결 대기"}</h2><p className="mt-1 text-sm leading-6 text-amber-100/70">{runtimeConfigured ? "AI 생성 버튼을 누르면 요청 내용과 수정 의견을 Gemini에 보내 초안을 생성합니다. 하루 10회, 출력 2,000토큰으로 제한하며 자동 재시도하지 않습니다. 웹 검색·메일·캘린더 접근은 지원하지 않으니, 일정을 챙겨야 하는 요청은 여기 대신 홈의 메모나 나의 삶 발자취에 남겨 주세요." : "AI 생성 기능은 준비됐지만 API 키가 연결되지 않았습니다. 요청 저장과 기존 결과 검토는 사용할 수 있습니다."}</p></div></div>
         </section>
 
         {!storageAvailable ? <section className="rounded-2xl border border-rose-300/20 bg-rose-400/[.05] p-5"><h2 className="font-semibold text-rose-100">요청함 저장소를 사용할 수 없습니다</h2><p className="mt-2 text-sm text-rose-100/70">잠시 후 다시 열어 주세요. 작성 내용은 저장되지 않습니다.</p></section> : <WorkroomWorkspace requests={requests} goals={goals} projects={projects} runtimeConfigured={runtimeConfigured} />}
