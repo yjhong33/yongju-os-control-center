@@ -2,7 +2,7 @@
 
 - 작성: 2026-10-05, Claude Code (REDESIGN-001 discovery, 설계 전용)
 - 감사 대상 코드와 기준선
-  - **이 문서의 기준 브랜치:** `origin/main` @ `9e6f16a` — PR #40(`f96ffcb`, 에이전트 협업 문서)과 PR #41(`9e6f16a`, 전면 재설계 프롬프트)이 병합된 상태. 이 세션에는 GitHub 인증이 없어, 로컬에 남은 마지막 fetch(2026-10-05 04:56) 기준으로 확인했다.
+  - **이 문서의 기준 브랜치:** `origin/main` @ `9e6f16a` — PR #40(`f96ffcb`, 에이전트 협업 문서)과 PR #41(`9e6f16a`, 전면 재설계 프롬프트)이 병합된 상태. 2026-10-05 GitHub 인증 후 `git fetch`와 `gh pr view 40`으로 다시 확인했다(PR #40 병합 2026-10-04T18:40:15Z UTC, `origin/main` 변화 없음).
   - **보존한 변경:** 로컬 `claude/ready-003-frontend` @ `7ea7370` (Task 29: AI 자료함, 연결 화면, 공통 셸, migration 0005) — **push 안 됨.** 이전 `origin/main`(`5e15bed`) 위에 있어 현재 `origin/main`과 `DECISIONS.md`, `PROJECT_STATE.md`가 겹친다. 브랜치는 건드리지 않았고 같은 커밋을 `backup/task-29-7ea7370` 로컬 브랜치로 하나 더 보존했다.
   - 앱 동작은 Task 29 코드 기준으로 감사했다. `origin/main`의 앱 코드는 Task 27 수준이고, PR #40·#41은 문서만 바꿨다.
 - 앱 코드, schema, 배포는 바꾸지 않았다. 사용자 D1 데이터는 열람하지 않았다.
