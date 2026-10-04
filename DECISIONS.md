@@ -59,3 +59,7 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 ## D-015 홈은 날짜 중심 개인 브리핑
 
 홈은 Notion 기반 운영 상태판이 아니라 사용자가 직접 남긴 목표 날짜·메모·학습 기록만으로 계산하는 "오늘/내일" 브리핑이다(Task 28, 사용자 확인: Google Calendar는 구조만 먼저 준비). 내부 운영 전용 상태(실행 보드, Phase 표시, 기능 카탈로그)는 홈 1차 화면에 노출하지 않으며, Notion 연결·persistence 진실성 표시(D-009, D-012)는 유지하되 최소 노출로 접어 둔다. 실제 Calendar/Gmail 연동 전까지 자동 동기화로 오인되지 않게 UI에 명시한다.
+
+## D-016 생성형 AI의 실행 위치
+
+2026-10-05 사용자 결정으로 YONGJU OS 사이트 내부의 OpenAI·Gemini·Anthropic 등 생성형 모델 API 호출을 현재 제품 범위에서 제외한다. 용주는 ChatGPT 또는 Claude 프로젝트에서 지침과 자료를 사용해 AI 작업을 직접 실행하고, 사이트는 일정·프로젝트·자료·저장된 결과와 이력을 관리한다. D-014의 Gemini provider 선택은 이전 실행안으로 보존하되 현재 제품 방향에서는 superseded다. 기존 Gemini runtime 및 secret은 별도 Ready TASK에서 사용처·데이터·배포 영향을 확인하고 정리하며, 본 결정만으로 production secret이나 데이터를 삭제하지 않는다. Calendar·Notion 등 업무 데이터 연결은 LLM 호출과 별개로 각기 검토한다.
