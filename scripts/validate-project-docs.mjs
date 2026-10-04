@@ -17,7 +17,7 @@ const requiredFiles = [
 ];
 
 const requiredText = new Map([
-  ["AGENTS.md", ["## 새 세션 시작 순서", "## 금지", "첫 Ready 작업"]],
+  ["AGENTS.md", ["## 새 세션 시작 순서", "## 금지", "## Agent collaboration"]],
   ["PROJECT_STATE.md", ["## 현재", "## 다음 행동", "실제 연결"]],
   ["CODEX_SETUP.md", ["## 2. Codex Cloud 연결", "## 4. 첫 왕복 실행"]],
   ["TASKS/TASK_TEMPLATE.md", ["## 12. 완료조건", "## 15. 중단·에스컬레이션 조건"]],
