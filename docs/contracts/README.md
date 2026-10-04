@@ -5,13 +5,13 @@
 | 파일 | 기능 | 우선순위 | D1 변경 | 외부 연동 |
 |---|---|---|---|---|
 | [projects-steps.md](./projects-steps.md) | 목표·프로젝트 수정, 단계·다음 단계 | P0 | 신규 `project_steps`, 컬럼 추가 | 없음 |
-| [today.md](./today.md) | `오늘` 집계 읽기 | P0 | 없음(읽기 전용) | 없음(Calendar는 상태만) |
+| [today.md](./today.md) | `오늘` 집계 읽기 | P0 | 없음(읽기 전용) | 없음(Calendar 일정은 calendar.md 캐시를 읽기만) |
 | [learning.md](./learning.md) | 학습 세션: 학습지↔답변↔복습 | P1 | 컬럼 추가, 신규 `lam_reviews` | 없음 |
 | [history.md](./history.md) | 통합 기록 커서 목록, 상세, 리다이렉트 | P1 | 인덱스 추가 | 없음 |
 | [inbox.md](./inbox.md) | 빠른 수집과 분류 | P1 | 신규 `inbox_items` | 없음 |
 | [ai-records-preservation.md](./ai-records-preservation.md) | 생성형 AI 실행 경로 비활성화, 기존 AI 요청·Run·Review 기록 읽기 전용 보존 | P1 | 없음(데이터 변경 없음) | **모델 호출 제거** |
 | [archive.md](./archive.md) | 일반 메모 보관·복원, 영구 삭제는 확인 예외 | P0 | 컬럼 추가 | 없음 |
-| [calendar.md](./calendar.md) | Google Calendar **읽기 전용** 연결(쓰기 없음) | P1 | 신규 `calendar_*` | Google OAuth(사용자 동의 필요) |
+| [calendar.md](./calendar.md) | Google Calendar 일정 **조회·생성·수정·삭제**(OAuth 동의 후, 소유한 기본 캘린더만, 저장·삭제 확인) | P1 | 신규 `calendar_*` | Google OAuth `calendar.events.owned` (사용자 동의 필요) |
 
 Migration 번호는 모두 **임시**다. 구현 TASK를 시작할 때 기준 브랜치의 마지막 migration을 확인해 정한다(push되지 않은 Task 29도 0005를 쓴다). 부분 인덱스(`WHERE` 절)는 구현 전에 로컬 D1에서 동작을 검증한다.
 

@@ -8,7 +8,7 @@
 ## 사용자 결정 반영 (2026-10-05)
 
 1. **보관이 기본:** 일반 메모는 영구 삭제 대신 보관한다. 보관 항목은 기본 화면에서 숨기고, 검색과 보관함에서 찾아 복원한다. 영구 삭제는 보관함 안에서 별도 확인을 거치는 예외 동작이다. → [contracts/archive.md](../contracts/archive.md), [wireframes §7-1](./wireframes.md), [flow §6](./flow.md)
-2. **Google Calendar는 읽기 전용:** 생성·수정·삭제 경로가 없다. 실제 연동이 확인되기 전에는 `연결 전`·`샘플`로만 표시하고, 권한 범위·마지막 동기화·오류 상태를 보여 준다. → [contracts/calendar.md](../contracts/calendar.md), [wireframes §10](./wireframes.md), [flow §7](./flow.md)
+2. **Google Calendar 연동(정정):** OAuth 동의 후 사용자가 **소유한 기본 캘린더**의 일정을 조회·생성·수정·삭제한다(scope `calendar.events.owned`). 생성·수정은 [저장]을 눌러야 실행되고, 삭제는 대상과 "되돌릴 수 없음"을 확인하는 대화상자를 거친다. 참석자 알림·초대는 별도 확인. 반복 일정은 이 일정만/이후 일정/전체 중 선택. 연결 전에는 `연결 전`·`샘플`로만 표시한다. 공유 캘린더 지원은 별도 제안. → [contracts/calendar.md](../contracts/calendar.md), [wireframes §2·§10](./wireframes.md), [flow §7](./flow.md)
 3. **사이트는 생성형 AI API를 호출하지 않는다**(main D-016). "AI 요청"·"AI 핸드오프" 같은 새 AI 기능은 만들지 않는다. 기존 Gemini 실행 경로는 비활성화하고, 기존 AI 요청·Run·Review 기록은 **임의로 삭제하지 않고** 정리 방식을 정할 때까지 읽기 전용으로 보존한다. → [contracts/ai-records-preservation.md](../contracts/ai-records-preservation.md)
 4. **외부 콘텐츠:** 매일 받는 외부 브리핑과 Lam 학습 자료는 사이트 밖에서 만들어진다. 사이트는 파일·내용·날짜·프로젝트별 기록 관리만 한다.
 
@@ -22,12 +22,12 @@
 | [flow.md](./flow.md) | Mermaid: 아침 브리핑, 프로젝트→학습→기록, 수집→분류, 오류 복구, 기존 AI 기록 보존, 보관·영구 삭제, Calendar 연결, 연결 상태 |
 | [wireframes.md](./wireframes.md) | 화면별 정보 위계, 상호작용, loading·empty·error·stale·연결 전·샘플 상태 |
 | [design-spec.md](./design-spec.md) | 색·타이포·간격·그리드·컴포넌트·반응형·접근성 기준 (대비 수치 계산값) |
-| [mockups/](./mockups/) | 데스크톱·모바일 목업 11장 소스(`.dc.html`)와 배치(`canvas.json`) |
+| [mockups/](./mockups/) | 데스크톱·모바일 목업 12장 소스(`.dc.html`)와 배치(`canvas.json`) |
 | [../contracts/](../contracts/) | Codex용 API·D1 계약 8개와 공통 규칙(AI 핸드오프 계약은 제거, 기존 AI 기록 보존 계약으로 대체) |
 
 ## 목업 보기
 
-> **검증 상태: 미검증.** 사용자가 Claude Design 캔버스에서 직접 렌더링을 확인하기 전까지 목업은 검증 완료로 보지 않는다. 2026-10-05 수정에서 AI 핸드오프 메뉴·버튼·블록을 제거했고, 캔버스(버전 7)와 이 폴더의 파일은 같은 내용이다.
+> **검증 상태: 미검증.** 사용자가 Claude Design 캔버스에서 직접 렌더링을 확인하기 전까지 목업은 검증 완료로 보지 않는다. 2026-10-05 수정에서 AI 핸드오프 메뉴·버튼·블록을 제거하고 Google Calendar 편집·확인 화면(CalendarEdit)을 추가했다. 캔버스(버전 8, 12장)와 이 폴더의 파일은 같은 내용이다.
 
 목업은 Claude 디자인 캔버스로 만들었다(비공개 링크, 소유자만 열람 가능, 공유는 페이지의 Share 메뉴에서): https://claude.ai/artifact/Diyt7mj4HSDSkADe2YRgcj
 
@@ -40,7 +40,8 @@
 | `HistoryDesktop` / `HistoryMobile` | 기록 (보관함 진입 포함) |
 | `LearnMobile` | 학습 |
 | `ArchiveMobile` | 보관함, 영구 삭제 확인 |
-| `Calendar` | Google Calendar 읽기 전용 연결 상태, 일정 화면(연결 전·샘플) |
+| `Calendar` | Google Calendar 연결 상태(권한 범위·마지막 동기화·오류), 일정 화면(연결 전·샘플, 사이트 날짜와 Google 일정 구분) |
+| `CalendarEdit` | 일정 편집·저장, 참석자 영향과 알림 확인, 반복 범위 선택, 삭제 확인, 동시 수정 충돌 |
 | `States` | 빈·로딩·오류·오래됨·연결 전·저장 실패·충돌 상태 |
 | `System` | 디자인 시스템 v2 |
 
@@ -49,6 +50,6 @@
 - [ ] 주 내비게이션 5개(오늘·일정·프로젝트·학습·기록)와 더보기 2개(수집함·연결·설정) 구성
 - [ ] 프로젝트당 다음 단계 1개 원칙과 `project_steps` 데이터 모델
 - [ ] 보관 기본·영구 삭제 예외 규칙(archive.md)
-- [ ] Calendar 읽기 전용 범위와 상태 표기(calendar.md)
+- [ ] Calendar 권한 범위(`calendar.events.owned`, 기본 캘린더만)와 저장·삭제·알림·반복 확인 UX(calendar.md)
 - [ ] 라이트 기본 + 다크 지원 디자인 방향
 - [ ] 후속 TASK 순서(product-brief §5)

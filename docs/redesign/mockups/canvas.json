@@ -73,7 +73,7 @@
       "y": 7180,
       "w": 1440,
       "h": 1120,
-      "title": "Google Calendar · 읽기 전용 연결 상태"
+      "title": "Google Calendar · 연결 상태와 일정 화면"
     },
     "ArchiveMobile.dc.html": {
       "x": 1520,
@@ -81,6 +81,13 @@
       "w": 390,
       "h": 1120,
       "title": "보관함 · 영구 삭제 확인 · 모바일"
+    },
+    "CalendarEdit.dc.html": {
+      "x": 0,
+      "y": 8420,
+      "w": 1440,
+      "h": 1180,
+      "title": "Google 일정 편집·반복·참석자 알림·삭제 확인"
     }
   },
   "createdOnFiles": {
@@ -127,7 +134,7 @@
     "t5": {
       "kind": "title1",
       "maxW": 1910,
-      "text": "5 · Calendar 읽기 전용 · 보관과 영구 삭제",
+      "text": "5 · Google Calendar 연동 · 보관과 영구 삭제",
       "w": 240,
       "x": 0,
       "y": 6920
@@ -144,7 +151,8 @@
     "States.dc.html",
     "System.dc.html",
     "Calendar.dc.html",
-    "ArchiveMobile.dc.html"
+    "ArchiveMobile.dc.html",
+    "CalendarEdit.dc.html"
   ],
   "pages": [],
   "title": "YONGJU OS 재설계 목업"

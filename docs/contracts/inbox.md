@@ -44,7 +44,7 @@ CREATE UNIQUE INDEX inbox_client_idx ON inbox_items(user_id, client_id) WHERE cl
 - 수집 본문은 대상의 원문으로 복사된다(`material.body`, `note.body`, `step.note`). 수집 항목 자체도 보존한다.
 - `to: material | study_sheet`에서 dedupe 충돌이 나면 `409 DUPLICATE { duplicateId }`를 돌려주고 수집 항목은 `new`로 둔다.
 - `expectedStatus` 불일치(다른 기기에서 이미 분류) → `409 STATE_CONFLICT { current }`.
-- `to: "calendar"`는 없다. 일정성 항목은 `dueOn`이 있는 단계로 저장한다(외부 쓰기 금지).
+- `to: "calendar"`는 없다. 분류만으로 Google Calendar에 쓰지 않는다. 일정성 항목은 `dueOn`이 있는 단계로 저장하거나, (Calendar 연결 후) 일정 편집 시트를 미리 채워 열고 사용자가 **저장**을 눌러야 생성된다(calendar.md §5-1). 이 경우 수집 항목은 생성 성공 응답을 받은 뒤에 `triaged`로 바꾼다.
 
 `PATCH /api/inbox/:id` — `{ archived: false }`로 보관 해제(되돌리기).
 

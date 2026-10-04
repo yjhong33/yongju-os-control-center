@@ -68,6 +68,7 @@
 
 - **샘플 데이터를 응답에 섞지 않는다.** 샘플 미리보기는 클라이언트 전용 fixture로만 만들고, 화면에 `샘플` 배지를 단다.
 - Calendar가 `not_connected`일 때 `agenda.items`는 사이트 항목만 담는다. 가짜 일정을 만들지 않는다.
+- 연결 후에는 `source: "calendar"` 항목(시간·종료 시각·종일 구분, 원래 시간대)과 `source: "site"` 항목을 함께 담되, 화면은 두 출처를 모양과 라벨로 구분한다(calendar.md §4).
 - `idleDays >= 7`이면 화면은 프로젝트에 "멈춤" 표시를 한다(서버는 숫자만 준다).
 - 캐시: `Cache-Control: no-store`.
 
