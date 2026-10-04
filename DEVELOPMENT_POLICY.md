@@ -3,8 +3,11 @@
 ## 브랜치
 
 - `main`은 마지막 검증·병합 기준선이며 직접 기능 개발을 하지 않는다.
-- 작업 브랜치는 `codex/{task-id}-{short-slug}` 형식을 사용한다.
-- TASK 하나당 브랜치 하나를 기본으로 하고, 병렬 작업은 같은 파일을 수정하지 않게 분리한다.
+- Codex 브랜치는 `codex/{task-id}-{short-slug}`, Claude Code 브랜치는 `claude/{task-id}-{short-slug}` 형식을 사용한다.
+- TASK 하나당 브랜치 하나를 기본으로 한다. 오래 유지하는 agent별 frontend/backend branch는 만들지 않는다.
+- 각 agent는 독립 Git worktree를 사용하고 같은 branch·폴더를 동시에 수정하지 않는다.
+- 병렬 작업은 겹치는 파일을 피한다. API·타입·DB 계약이 필요한 기능은 계약을 먼저 검토하고 담당 agent를 순서대로 정한다.
+- 새 TASK는 최신 `origin/main`에서 시작한다. 이미 작업 중인 branch를 강제 rebase하지 않는다.
 
 ## 커밋
 
