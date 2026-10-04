@@ -7,9 +7,10 @@
 
 ## 사용자 결정 반영 (2026-10-05)
 
-1. **보관이 기본:** 메모와 AI 요청은 영구 삭제 대신 보관한다. 보관 항목은 기본 화면에서 숨기고, 검색과 보관함에서 찾아 복원한다. 영구 삭제는 보관함 안에서 별도 확인을 거치는 예외 동작이다. → [contracts/archive.md](../contracts/archive.md), [wireframes §7-1](./wireframes.md), [flow §6](./flow.md)
+1. **보관이 기본:** 일반 메모는 영구 삭제 대신 보관한다. 보관 항목은 기본 화면에서 숨기고, 검색과 보관함에서 찾아 복원한다. 영구 삭제는 보관함 안에서 별도 확인을 거치는 예외 동작이다. → [contracts/archive.md](../contracts/archive.md), [wireframes §7-1](./wireframes.md), [flow §6](./flow.md)
 2. **Google Calendar는 읽기 전용:** 생성·수정·삭제 경로가 없다. 실제 연동이 확인되기 전에는 `연결 전`·`샘플`로만 표시하고, 권한 범위·마지막 동기화·오류 상태를 보여 준다. → [contracts/calendar.md](../contracts/calendar.md), [wireframes §10](./wireframes.md), [flow §7](./flow.md)
-3. **사이트는 생성형 AI API를 호출하지 않는다**(main D-016). → [contracts/ai-handoff.md](../contracts/ai-handoff.md)
+3. **사이트는 생성형 AI API를 호출하지 않는다**(main D-016). "AI 요청"·"AI 핸드오프" 같은 새 AI 기능은 만들지 않는다. 기존 Gemini 실행 경로는 비활성화하고, 기존 AI 요청·Run·Review 기록은 **임의로 삭제하지 않고** 정리 방식을 정할 때까지 읽기 전용으로 보존한다. → [contracts/ai-records-preservation.md](../contracts/ai-records-preservation.md)
+4. **외부 콘텐츠:** 매일 받는 외부 브리핑과 Lam 학습 자료는 사이트 밖에서 만들어진다. 사이트는 파일·내용·날짜·프로젝트별 기록 관리만 한다.
 
 ## 산출물
 
@@ -18,13 +19,15 @@
 | [00-audit.md](./00-audit.md) | 기존 기능·데이터·API 감사, 발견 12건, 결정 상태 |
 | [product-brief.md](./product-brief.md) | 사용자 문제, 목표, 원칙, 범위, 후속 TASK 순서, 승인 체크포인트 |
 | [sitemap.md](./sitemap.md) | 새 페이지 구조, 화면별로 돕는 결정·대표 행동, 기존 데이터 매핑, URL 리다이렉트 |
-| [flow.md](./flow.md) | Mermaid: 아침 브리핑, 프로젝트→학습→기록, 수집→분류, 오류 복구, AI 핸드오프, 보관·영구 삭제, Calendar 연결, 연결 상태 |
+| [flow.md](./flow.md) | Mermaid: 아침 브리핑, 프로젝트→학습→기록, 수집→분류, 오류 복구, 기존 AI 기록 보존, 보관·영구 삭제, Calendar 연결, 연결 상태 |
 | [wireframes.md](./wireframes.md) | 화면별 정보 위계, 상호작용, loading·empty·error·stale·연결 전·샘플 상태 |
 | [design-spec.md](./design-spec.md) | 색·타이포·간격·그리드·컴포넌트·반응형·접근성 기준 (대비 수치 계산값) |
 | [mockups/](./mockups/) | 데스크톱·모바일 목업 11장 소스(`.dc.html`)와 배치(`canvas.json`) |
-| [../contracts/](../contracts/) | Codex용 API·D1 계약 8개와 공통 규칙 |
+| [../contracts/](../contracts/) | Codex용 API·D1 계약 8개와 공통 규칙(AI 핸드오프 계약은 제거, 기존 AI 기록 보존 계약으로 대체) |
 
 ## 목업 보기
+
+> **검증 상태: 미검증.** 사용자가 Claude Design 캔버스에서 직접 렌더링을 확인하기 전까지 목업은 검증 완료로 보지 않는다. 2026-10-05 수정에서 AI 핸드오프 메뉴·버튼·블록을 제거했고, 캔버스(버전 7)와 이 폴더의 파일은 같은 내용이다.
 
 목업은 Claude 디자인 캔버스로 만들었다(비공개 링크, 소유자만 열람 가능, 공유는 페이지의 Share 메뉴에서): https://claude.ai/artifact/Diyt7mj4HSDSkADe2YRgcj
 
@@ -43,7 +46,7 @@
 
 ## 리뷰 체크포인트
 
-- [ ] 주 내비게이션 5개(오늘·일정·프로젝트·학습·기록)와 더보기 3개 구성
+- [ ] 주 내비게이션 5개(오늘·일정·프로젝트·학습·기록)와 더보기 2개(수집함·연결·설정) 구성
 - [ ] 프로젝트당 다음 단계 1개 원칙과 `project_steps` 데이터 모델
 - [ ] 보관 기본·영구 삭제 예외 규칙(archive.md)
 - [ ] Calendar 읽기 전용 범위와 상태 표기(calendar.md)

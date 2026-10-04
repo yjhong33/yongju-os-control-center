@@ -30,11 +30,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2p
     <h1 style="margin: 0; font-size: 20px; font-weight: 700">보관함</h1>
     <span class="b-sample" style="margin-left: 8px">샘플 데이터</span>
   </header>
-  <p class="meta" style="margin: 4px 16px 0; color: #46505E">보관한 항목은 오늘·기록 목록에서 숨겨지고, 검색과 이곳에서 다시 찾을 수 있습니다.</p>
+  <p class="meta" style="margin: 4px 16px 0; color: #46505E">보관한 메모는 오늘·기록 목록에서 숨겨지고, 검색과 이곳에서 다시 찾아 복원할 수 있습니다. 영구 삭제는 메모에만 있습니다.</p>
   <div role="group" aria-label="종류" style="display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px">
-    <a href="#" class="chip chip-on" aria-current="true">전체 3</a>
+    <a href="#" class="chip chip-on" aria-current="true">전체 2</a>
     <a href="#" class="chip">메모 2</a>
-    <a href="#" class="chip">AI 요청 1</a>
     <a href="#" class="chip">자료 0</a>
   </div>
 
@@ -45,18 +44,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2p
       <button type="button" class="more" aria-label="제작기관 첫 연락 메모 더보기">⋯</button>
     </div>
     <div class="arow">
-      <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px">포장재 비교표 요청</span><span class="meta">AI 요청 · 10/1 보관 · 결과 1 · 검토 1</span></span>
-      <button type="button" class="btn">복원</button>
-      <button type="button" class="more" aria-label="포장재 비교표 요청 더보기" style="background: #EEF1F4">⋯</button>
-    </div>
-    <div class="arow">
       <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px">플라즈마 질문 메모</span><span class="meta">메모 · 9/30 보관 · <span style="color: #3E4FD8; font-weight: 600">Lam</span></span></span>
       <button type="button" class="btn">복원</button>
-      <button type="button" class="more" aria-label="플라즈마 질문 메모 더보기">⋯</button>
+      <button type="button" class="more" aria-label="플라즈마 질문 메모 더보기" style="background: #EEF1F4">⋯</button>
     </div>
   </section>
 
-  <div role="menu" aria-label="포장재 비교표 요청 메뉴" style="position: absolute; right: 20px; top: 300px; width: 200px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 10px; box-shadow: 0 8px 24px rgb(16 24 40 / .12); padding: 4px">
+  <div role="menu" aria-label="플라즈마 질문 메모 메뉴" style="position: absolute; right: 20px; top: 300px; width: 200px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 10px; box-shadow: 0 8px 24px rgb(16 24 40 / .12); padding: 4px">
     <button type="button" role="menuitem" style="width: 100%; min-height: 44px; text-align: left; padding: 0 12px; border: 0; background: transparent; border-radius: 6px; font-size: 14px">복원</button>
     <button type="button" role="menuitem" style="width: 100%; min-height: 44px; text-align: left; padding: 0 12px; border: 0; background: transparent; border-radius: 6px; font-size: 14px">상세 열기</button>
     <div role="separator" style="height: 1px; background: #EEF1F4; margin: 4px 0"></div>
@@ -66,7 +60,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2p
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 520px; bottom: 0; background: rgb(20 26 34 / .45)"></div>
   <section role="dialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 20px 16px 32px; background: #FFFFFF; border-radius: 16px 16px 0 0">
     <h2 id="dlg-t" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">영구 삭제할까요?</h2>
-    <p id="dlg-d" style="margin: 8px 0 0; font-size: 15px; line-height: 23px; color: #46505E">"포장재 비교표 요청"과 함께 <b style="color: #141A22">실행 결과 1개, 검토 1개</b>가 지워집니다. 되돌릴 수 없습니다.</p>
+    <p id="dlg-d" style="margin: 8px 0 0; font-size: 15px; line-height: 23px; color: #46505E">메모 <b style="color: #141A22">"플라즈마 질문 메모"</b>를 지웁니다. 되돌릴 수 없습니다.</p>
     <p class="meta" style="margin: 8px 0 0">지우지 않고 두려면 보관함에 그대로 두면 됩니다.</p>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
       <button type="button" autofocus style="min-height: 48px; border-radius: 10px; border: 2px solid #0F5E9C; background: #FFFFFF; color: #0F5E9C; font-size: 15px; font-weight: 600">취소</button>

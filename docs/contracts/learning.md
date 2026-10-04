@@ -3,7 +3,7 @@
 **목적:** 학습지(`library_items.kind = learning_sheet`)와 내 답변(`lam_journal_entries`)을 잇고, 복습 완료를 기록해 "복습 대기"가 실제로 줄게 한다(감사 A4, A5).
 **담당:** Codex → Claude. **D1 변경:** 컬럼 추가 + 신규 테이블. **외부 호출:** 없음.
 
-## 1. D1 변경 (migration 0007 제안)
+## 1. D1 변경 (migration 번호 임시 — 구현 시작 시 확정)
 
 ```sql
 ALTER TABLE lam_journal_entries ADD COLUMN library_item_id TEXT;   -- 연결된 학습지(선택)

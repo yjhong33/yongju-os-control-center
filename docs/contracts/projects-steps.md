@@ -3,7 +3,7 @@
 **목적:** "프로젝트의 다음 단계"를 저장하고, `오늘`과 프로젝트 화면이 이를 보여 줄 수 있게 한다(감사 A1).
 **담당:** Codex(API·D1·테스트) → Claude(프로젝트 화면). **선행:** 기준 브랜치 결정(Task 29, PR #40).
 
-## 1. D1 변경 (migration 0006 제안)
+## 1. D1 변경 (migration 번호 임시 — 구현 시작 시 확정)
 
 ```sql
 -- 기존 테이블에 컬럼 추가(nullable, 기본값 안전)
@@ -27,7 +27,7 @@ CREATE TABLE project_steps (
   revisit_on TEXT,                      -- waiting/blocked일 때 필수
   wait_reason TEXT,                     -- waiting/blocked일 때 필수, ≤300
   verification TEXT,                    -- NULL|'unverified'|'verified' (확정 전 사실 표시용)
-  evidence_kind TEXT,                   -- 'library'|'journal'|'handoff'|NULL
+  evidence_kind TEXT,                   -- 'note'|'url'|'text'|'library'(자료함이 있을 때만)|NULL
   evidence_id TEXT,
   done_at TEXT,
   archived_at TEXT,
@@ -73,7 +73,7 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 ```
 
 - 정렬: `overdue > 0` → `blocked` → 가까운 `dueOn` → `lastActivityAt` 내림차순.
-- `lastActivityAt` = 단계 `updated_at`, 연결된 메모·자료·핸드오프 `created_at` 중 최댓값.
+- `lastActivityAt` = 단계 `updated_at`, 연결된 메모·자료 `created_at` 중 최댓값.
 - `nextStep: null`이고 `status = active`이면 화면은 "다음 단계 정하기"를 띄운다.
 
 `GET /api/projects/:id` → 위 필드 + `steps[]`(position 순, 보관 제외) + `links[]`(연결 자료 최신 10건).

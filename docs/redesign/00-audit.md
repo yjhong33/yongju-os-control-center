@@ -18,7 +18,7 @@
 | A3 | **이력이 100건에서 잘린다.** Lam 일지, 발자취, 자료함, AI 요청 모두 `LIMIT 100`이고 페이지네이션이 없다. | "기록 이력을 다시 찾기"가 시간이 지나면 깨진다. 101번째 이전 Lam 기록은 화면에서 열 수 없다(검색으로만 찾을 수 있음). | `lam-journal-store.mjs` `listByUser`, `life-data-store.mjs`, `library-store.mjs`, `ai-request-store.mjs` |
 | A4 | **Lam 복습 수가 줄어들지 않는다.** `reviewDate <= today`인 기록을 모두 세는데 "복습 완료" 상태가 없다. | 홈과 학습 화면의 "복습 N건"이 계속 늘기만 해 결국 경고로서 의미를 잃는다. | `app/page.tsx` `lamReviewDue`, `app/lam-journal/page.tsx` `reviewCount` |
 | A5 | **학습자료와 학습기록이 끊겨 있다.** 자료함의 `learning_sheet`(받은 학습지)와 `lam_journal_entries`(내 답변)를 잇는 키가 없다. | 학습지를 보고 답을 쓰는 흐름이 화면 두 개로 나뉘고, 이력에서 "이 답이 어느 자료에 대한 것인지"를 알 수 없다. | `db/schema.ts` |
-| A6 | **AI 실행 방향이 충돌한다.** 코드는 Gemini를 호출하고(`/api/ai-requests/[id]/run`), `origin/main`에 병합된 D-016(PR #40)은 "사이트 내 생성형 모델 API 호출 제외"다. 게다가 **D-016 번호가 겹친다**(push 안 된 Task 29의 D-016 = AI 자료함). | Task 29를 올릴 때 결정 번호를 바꿔야 한다(예: Task 29의 D-016·D-017 → D-018·D-019). 재설계는 main의 D-016을 따르고, AI 작업실을 "AI 핸드오프"(복사→외부 실행→결과 저장)로 바꾼다. | `lib/ai/gemini-runtime.mjs`, 두 브랜치의 `DECISIONS.md` |
+| A6 | **AI 실행 방향이 충돌한다.** 코드는 Gemini를 호출하고(`/api/ai-requests/[id]/run`), `origin/main`에 병합된 D-016(PR #40)은 "사이트 내 생성형 모델 API 호출 제외"다. 게다가 **D-016 번호가 겹친다**(push 안 된 Task 29의 D-016 = AI 자료함). | Task 29를 올릴 때 결정 번호를 바꿔야 한다(예: Task 29의 D-016·D-017 → D-018·D-019). 재설계는 main의 D-016을 따른다. Gemini 실행 경로는 비활성화하고, AI 작업실은 새 기능 없이 기존 기록의 읽기 전용 보기로만 남긴다. | `lib/ai/gemini-runtime.mjs`, 두 브랜치의 `DECISIONS.md` |
 | A7 | **같은 개념을 부르는 이름이 여러 개다.** 홈에서는 "빠른 메모", `/life`에서는 "발자취", 검색에서는 "발자취"로 부르지만 모두 `life_journal_entries` 하나다. 목표 계층도 "영역→목표→프로젝트" 3단이라 3개 트랙을 관리하기에는 무겁다. | 사용자가 어디에 무엇을 남겨야 할지 헷갈린다. | `app/page.tsx`, `app/life/life-workspace.tsx` |
 | A8 | **상세 화면이 없다.** 목표·프로젝트·메모·Lam 기록은 상세 URL이 없다. 검색 결과는 `/life#goals` 같은 앵커로 가서 사용자가 목록을 다시 훑어야 한다. | 검색이나 홈에서 특정 항목으로 바로 갈 수 없다. | `lib/search/search-store.mjs` `href` |
 | A9 | **접근성 미달 항목이 있다.** 보조 텍스트 `slate-500 #64748b`가 카드 배경 `#0b1729` 위에서 **3.78:1**이라 AA(4.5:1)에 미달한다. 칩 높이 36px(`min-h-9`)과 메모 편집 버튼 32px(`h-8`)은 터치 목표 44px보다 작다. 날짜 띠의 날짜는 누를 수 없다. | 모바일 사용성과 가독성이 떨어진다. | `app/library/page.tsx` Chip, `notes-panel.tsx`, `home-briefing.tsx` |
@@ -59,8 +59,8 @@
 | `life_projects` | goal_id, title, description, status | POST만 | **단계·다음 행동·막힘·마감을 담을 하위 테이블 필요** |
 | `life_journal_entries` | occurred_at, title, body, goal/project, source_type | POST, PATCH, DELETE(영구) | "메모" 하나의 이름으로 통일하고 보관(가역)으로 변경 제안 |
 | `lam_journal_entries` | study_date, day_number, topic, answer, quiz, mistake, understanding, minutes, review_date, next_depth | POST만 | 수정, `library_item_id` 연결, 복습 이력 필요 |
-| `library_items` | kind, title, source_service(=manual), source_ref, dedupe_key, received_on, topic, summary, body(불변), goal/project, read/archived | POST, PATCH | 이력의 중심 원장으로 유지. `ai_result` 종류와 커서 페이지네이션 추가 |
-| `ai_requests/runs/reviews` | 요청·실행·검토 상태 머신 | POST, run, review, DELETE | **보존하되 읽기 전용 이력으로 전환.** 새 흐름은 핸드오프 |
+| `library_items` | kind, title, source_service(=manual), source_ref, dedupe_key, received_on, topic, summary, body(불변), goal/project, read/archived | POST, PATCH | 이력의 중심 원장으로 유지. 커서 페이지네이션 추가 |
+| `ai_requests/runs/reviews` | 요청·실행·검토 상태 머신 | POST, run, review, DELETE | **자동 삭제하지 않고 읽기 전용으로 보존.** 새 요청·재실행 없음. 정리 방식은 별도 결정 |
 | `notion_snapshot/read_state` | 마지막 성공 snapshot | 서버 내부 | 유지(연결 화면 진단용) |
 
 ## 4. 기존 API 계약 (현재 동작 그대로)
@@ -97,7 +97,7 @@
 | # | 항목 | 상태 |
 |---|---|---|
 | 1 | 기준 브랜치 | **결정됨.** PR #40 병합 확인 → `origin/main`에서 `claude/REDESIGN-001-discovery`. Task 29는 보존만 하고 이 PR에 섞지 않음 |
-| 2 | 메모·AI 요청 삭제 정책 | **결정됨(2026-10-05).** 보관 기본, 검색·보관함에서 복원, 영구 삭제는 별도 확인 예외 → `contracts/archive.md` |
+| 2 | 일반 메모 삭제 정책 | **결정됨(2026-10-05).** 보관 기본, 검색·보관함에서 복원, 영구 삭제는 보관함에서 별도 확인한 경우에만 → `contracts/archive.md` |
 | 3 | Google Calendar | **결정됨(2026-10-05).** 읽기 전용만. 생성·수정·삭제 없음. 연결 전·샘플 표시, 권한 범위·마지막 동기화·오류 상태 포함 → `contracts/calendar.md` |
-| 4 | AI 작업실 처리 | 제안. Gemini 실행 경로 비활성화, 기존 요청·결과는 읽기 전용 이력(main D-016 기준) → `contracts/ai-handoff.md` |
+| 4 | AI 작업실·기존 AI 기록 | **결정됨(2026-10-05).** 생성형 AI 실행 경로는 별도 TASK에서 비활성화·정리. 기존 AI 요청·Run·Review 기록은 자동 삭제 없이 보존, 새 요청·재실행·AI 핸드오프 없음, 내보내기 기능 없음. 데이터 변경 시 전후 행 수와 복구 가능한 백업을 검증 → `contracts/ai-records-preservation.md` |
 | 5 | Task 29 결정 번호 | 제안. Task 29를 올릴 때 D-016·D-017을 D-018·D-019로 바꿔 main D-016과 충돌을 없앰 |

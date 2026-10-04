@@ -3,7 +3,7 @@
 **목적:** 어느 화면에서든 3초 안에 생각·링크·자료를 넣고, 나중에 한 번의 동작으로 알맞은 원장(단계·학습지·자료·메모)으로 옮긴다.
 **담당:** Codex → Claude. **선행:** `projects-steps.md`. **D1 변경:** 신규 테이블.
 
-## 1. D1 (migration 0008 제안)
+## 1. D1 (migration 번호 임시 — 구현 시작 시 확정)
 
 ```sql
 CREATE TABLE inbox_items (

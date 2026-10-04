@@ -10,11 +10,10 @@
 | `material` | `library_items` | `received_on` | `/history/material/:id` |
 | `note` | `life_journal_entries` | `occurred_at` | `/history/note/:id` |
 | `study` | `lam_journal_entries` | `study_date` | `/learn/:id` |
-| `handoff` | `handoffs` (ai-handoff.md) | `result_saved_at` | `/history/handoff/:id` |
-| `ai_request` | `ai_requests` (읽기 전용) | `created_at` | `/history/ai_request/:id` |
+| `ai_request` | `ai_requests` (**읽기 전용 보존**, ai-records-preservation.md) | `created_at` | `/history/ai_request/:id` |
 | `step_done` | `project_steps` (status=done) | `done_at` | `/projects/:projectId#step-:id` |
 
-`material`은 하위 종류 `learning_sheet | briefing | research | other | ai_result`를 `subkind`로 내려준다.
+`material`은 하위 종류 `learning_sheet | briefing | research | other`를 `subkind`로 내려준다. 학습지·브리핑은 사이트 밖에서 만들어진 콘텐츠이고, 사이트는 저장된 기록(파일·내용·날짜·프로젝트)만 관리한다.
 
 ## 2. `GET /api/history`
 
@@ -51,7 +50,7 @@
 | `/lam-journal` | `/learn` |
 | `/life`, `/life#projects` | `/projects` |
 | `/life#footsteps` | `/history?kind=note` (fragment는 서버에 오지 않으므로 `/life` → `/projects` 후 클라이언트에서 처리) |
-| `/workroom` | `/handoff` |
+| `/workroom` | `/history?kind=ai_request` (이전 AI 요청, 읽기 전용) |
 | `/connections` | `/settings/connections` |
 
 검색(`search-store.mjs`)의 `href`도 위 상세 경로로 바꾼다(`/life#goals` → `/projects/:id`).
