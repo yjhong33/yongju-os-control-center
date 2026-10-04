@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#0F5E9C;text-decoration:none}a:hover{color:#0B4A7C;text-decoration:underline}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:#46505E;font-size:14px;font-weight:500}
+.nav:hover{background:#EEF1F4;color:#141A22;text-decoration:none}
+.blk{background:#FFFFFF;border:1px solid #DCE1E7;border-radius:12px;padding:20px}
+.h2{margin:0;font-size:15px;line-height:22px;font-weight:600;color:#141A22}
+.meta{font-size:13px;line-height:18px;color:#5E6A7A}
+.b-sample{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:600;line-height:16px}
+.b-nc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px dashed #98A2B3;background:#EEF1F4;color:#46505E;border-radius:999px;font-size:12px;font-weight:600;line-height:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #DCE1E7;background:#FFFFFF;color:#141A22;font-size:13px;font-weight:500}
+.btn:hover{background:#EEF1F4}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#0F5E9C;color:#FFFFFF;font-size:14px;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF1F4}
+.trk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+@media (max-width:900px){.g12>*{grid-column:span 12 !important}.g3{grid-template-columns:minmax(0,1fr) !important}}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans KR', system-ui, sans-serif; color: #141A22; background: #F4F6F8; min-height: 1040px; display: flex; flex-wrap: wrap">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 232px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #DCE1E7; display: flex; flex-direction: column; gap: 4px">
+  <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; color: #141A22; text-decoration: none">
+    <span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #141A22; color: #FFFFFF; font-weight: 700; font-size: 15px">Y</span>
+    <span style="font-weight: 700; font-size: 15px; letter-spacing: .02em">YONGJU OS</span>
+  </a>
+  <a class="nav" href="#" aria-current="page" style="background: #E3EEF8; color: #0F5E9C; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>오늘</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>일정</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>프로젝트</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5M8 7h7"></path></svg>학습</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>기록</a>
+  <div role="presentation" style="height: 1px; background: #EEF1F4; margin: 12px 4px"></div>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"></path></svg>수집함<span class="mono" style="margin-left: auto; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: #EEF1F4; color: #46505E">3</span></a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>AI 핸드오프</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"></path></svg>연결·설정</a>
+  <p style="margin: auto 4px 0; font-size: 12px; line-height: 18px; color: #5E6A7A">나만 보는 비공개 사이트 · 외부 발송·삭제는 내가 승인할 때만</p>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+        <h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">10월 5일 월요일</h1>
+        <span class="b-sample">샘플 데이터</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="btn" style="min-height: 40px; min-width: 200px; justify-content: flex-start; color: #5E6A7A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>검색<span class="mono" style="margin-left: auto; font-size: 12px">⌘K</span></button>
+        <button type="button" class="btn-p"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>수집</button>
+      </div>
+    </header>
+
+    <a href="#" role="status" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #FEF3F2; border: 1px solid #FECDCA; color: #141A22; text-decoration: none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+      <span style="font-size: 14px; font-weight: 600; color: #B42318">지연 1건</span>
+      <span style="font-size: 14px">비기밀 요구사항서 v1 · 스트로 사업화 · 2일 지남</span>
+      <span class="meta" style="margin-left: auto">외 Gmail 연결 전 · 수집함 미분류 3</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E6A7A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+    </a>
+
+    <div class="g12" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start">
+
+      <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+
+        <section class="blk" aria-labelledby="due-title">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <h2 id="due-title" class="h2">놓치면 안 되는 것</h2>
+            <span class="meta">지연 → 오늘 → 내일 순</span>
+          </div>
+
+          <p class="meta" style="margin: 16px 0 0; font-weight: 600; color: #B42318">지연</p>
+          <div class="row" style="border-top: 0">
+            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 76px; font-size: 13px; font-weight: 600; color: #B42318"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#B42318"></circle></svg>지연 2일</span>
+            <div style="min-width: 0; flex: 1">
+              <p style="margin: 0; font-size: 15px; font-weight: 500">비기밀 요구사항서 v1 작성</p>
+              <p class="meta" style="margin: 2px 0 0"><span class="trk" style="color: #0E7C66">▍스트로 사업화</span> · 마감 10월 3일 (토)</p>
+            </div>
+            <button type="button" class="btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>완료</button>
+            <button type="button" class="btn">미루기</button>
+          </div>
+
+          <p class="meta" style="margin: 16px 0 0; font-weight: 600; color: #B54708">오늘</p>
+          <div class="row" style="border-top: 0">
+            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 76px; font-size: 13px; font-weight: 600; color: #B54708"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="none" stroke="#B54708" stroke-width="1.6"></circle><path d="M5 .8a4.2 4.2 0 0 1 0 8.4z" fill="#B54708"></path></svg>오늘</span>
+            <div style="min-width: 0; flex: 1">
+              <p style="margin: 0; font-size: 15px; font-weight: 500">CVD Day 4 학습지 답변 쓰기</p>
+              <p class="meta" style="margin: 2px 0 0"><span class="trk" style="color: #3E4FD8">▍Lam 적응</span> · 학습 세션</p>
+            </div>
+            <button type="button" class="btn">열기</button>
+            <button type="button" class="btn">미루기</button>
+          </div>
+          <div class="row">
+            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 76px; font-size: 13px; font-weight: 600; color: #B54708"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="none" stroke="#B54708" stroke-width="1.6"></circle><path d="M5 .8a4.2 4.2 0 0 1 0 8.4z" fill="#B54708"></path></svg>오늘</span>
+            <div style="min-width: 0; flex: 1">
+              <p style="margin: 0; font-size: 15px; font-weight: 500">ALD 자기제한 반응 복습</p>
+              <p class="meta" style="margin: 2px 0 0"><span class="trk" style="color: #3E4FD8">▍Lam 적응</span> · 지난 이해도 3/5</p>
+            </div>
+            <button type="button" class="btn">복습</button>
+            <button type="button" class="btn">미루기</button>
+          </div>
+
+          <p class="meta" style="margin: 16px 0 0; font-weight: 600">내일</p>
+          <div class="row" style="border-top: 0">
+            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 76px; font-size: 13px; font-weight: 600; color: #5E6A7A"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="none" stroke="#5E6A7A" stroke-width="1.6"></circle></svg>10/6</span>
+            <div style="min-width: 0; flex: 1">
+              <p style="margin: 0; font-size: 15px; font-weight: 500">홈 재설계 산출물 검토</p>
+              <p class="meta" style="margin: 2px 0 0"><span class="trk" style="color: #475467">▍YONGJU OS</span></p>
+            </div>
+            <button type="button" class="btn">열기</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="next-title">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px">
+            <h2 id="next-title" class="h2">프로젝트 다음 단계</h2>
+            <a href="#" style="font-size: 13px; font-weight: 500">프로젝트 전체</a>
+          </div>
+          <div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+            <a href="#" style="display: block; background: #FFFFFF; border: 1px solid #DCE1E7; border-left: 4px solid #3E4FD8; border-radius: 12px; padding: 16px; color: #141A22; text-decoration: none">
+              <p class="trk" style="margin: 0; color: #3E4FD8">Lam 적응</p>
+              <p class="meta" style="margin: 2px 0 0">단계 · 장비 원리</p>
+              <p style="margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #5E6A7A">다음 →</p>
+              <p style="margin: 2px 0 0; font-size: 15px; line-height: 22px; font-weight: 600">Chamber matching 개념 정리</p>
+              <p class="meta" style="margin: 12px 0 0">마지막 활동 어제</p>
+            </a>
+            <a href="#" style="display: block; background: #FFFFFF; border: 1px solid #DCE1E7; border-left: 4px solid #0E7C66; border-radius: 12px; padding: 16px; color: #141A22; text-decoration: none">
+              <div style="display: flex; justify-content: space-between; align-items: center"><p class="trk" style="margin: 0; color: #0E7C66">스트로 사업화</p><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #5B3FB8"><svg width="12" height="12" viewBox="0 0 24 24" fill="#5B3FB8" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>대기</span></div>
+              <p class="meta" style="margin: 2px 0 0">단계 · 제작기관 탐색</p>
+              <p style="margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #5E6A7A">다음 →</p>
+              <p style="margin: 2px 0 0; font-size: 15px; line-height: 22px; font-weight: 600">제작기관 후보 회신 확인</p>
+              <p class="meta" style="margin: 12px 0 0">10월 8일 다시 보기 · 외부 회신</p>
+            </a>
+            <a href="#" style="display: block; background: #FFFFFF; border: 1px dashed #98A2B3; border-left: 4px solid #475467; border-radius: 12px; padding: 16px; color: #141A22; text-decoration: none">
+              <div style="display: flex; justify-content: space-between; align-items: center"><p class="trk" style="margin: 0; color: #475467">YONGJU OS</p><span style="font-size: 12px; font-weight: 600; color: #B54708">9일 멈춤</span></div>
+              <p class="meta" style="margin: 2px 0 0">단계 · 재설계</p>
+              <p style="margin: 12px 0 0; font-size: 12px; font-weight: 600; color: #5E6A7A">다음 단계 없음</p>
+              <p style="margin: 2px 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #0F5E9C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>다음 단계 정하기</p>
+              <p class="meta" style="margin: 12px 0 0">진행 중 프로젝트에는 다음 단계가 하나 필요해요</p>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <div style="grid-column: span 4; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+
+        <section class="blk" aria-labelledby="agenda-title">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h2 id="agenda-title" class="h2">오늘 일정</h2>
+            <span class="b-nc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"></path></svg>Calendar 연결 전</span>
+          </div>
+          <ol style="list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+            <li style="display: flex; gap: 12px"><span class="mono" style="flex: 0 0 40px; font-size: 12px; color: #5E6A7A; padding-top: 2px">종일</span><span style="font-size: 14px">마감 · 비기밀 요구사항서 v1 <span style="color: #B42318; font-weight: 600">(지연)</span></span></li>
+            <li style="display: flex; gap: 12px"><span class="mono" style="flex: 0 0 40px; font-size: 12px; color: #5E6A7A; padding-top: 2px">종일</span><span style="font-size: 14px">복습 · ALD 자기제한 반응</span></li>
+          </ol>
+          <p style="margin: 16px 0 0; padding: 12px; border-radius: 8px; background: #EEF1F4; font-size: 13px; line-height: 20px; color: #46505E">지금은 사이트에 저장한 마감·복습·목표일만 보입니다. Google Calendar를 연결하면 실제 일정이 함께 표시됩니다. <a href="#">연결·설정</a></p>
+        </section>
+
+        <section class="blk" aria-labelledby="learn-title">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <h2 id="learn-title" class="h2">학습</h2>
+            <a href="#" style="font-size: 13px; font-weight: 500">학습 열기</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px">
+            <div style="padding: 12px; border-radius: 8px; background: #F4F6F8"><p class="mono" style="margin: 0; font-size: 22px; font-weight: 500">2</p><p class="meta" style="margin: 2px 0 0">오늘 복습</p></div>
+            <div style="padding: 12px; border-radius: 8px; background: #F4F6F8"><p class="mono" style="margin: 0; font-size: 22px; font-weight: 500">1</p><p class="meta" style="margin: 2px 0 0">답변 안 쓴 학습지</p></div>
+          </div>
+        </section>
+
+        <section class="blk" aria-labelledby="read-title">
+          <h2 id="read-title" class="h2">오늘 받은 브리핑</h2>
+          <a href="#" style="display: block; margin-top: 12px; padding: 12px; border-radius: 8px; border: 1px solid #DCE1E7; color: #141A22; text-decoration: none">
+            <p style="margin: 0; font-size: 14px; font-weight: 600">아침 통합 브리핑 · 10월 5일</p>
+            <p class="meta" style="margin: 4px 0 0">브리핑 · 직접 저장 · 안 읽음</p>
+          </a>
+          <p class="meta" style="margin: 12px 0 0">새 자료 2건 · <a href="#">기록에서 보기</a></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

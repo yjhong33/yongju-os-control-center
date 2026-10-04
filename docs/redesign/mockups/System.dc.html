@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Design system v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2px}
+.sec{background:#FFFFFF;border:1px solid #DCE1E7;border-radius:12px;padding:20px;min-width:0}
+.h2{margin:0 0 14px;font-size:15px;font-weight:600}
+.sw{display:flex;align-items:center;gap:10px;font-size:13px}
+.chip{width:40px;height:40px;border-radius:8px;border:1px solid #DCE1E7;flex:0 0 40px}
+.code{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5E6A7A}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #DCE1E7;background:#FFFFFF;color:#141A22;font-size:14px;font-weight:500}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#0F5E9C;color:#FFFFFF;font-size:14px;font-weight:600}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1300px; box-sizing: border-box; padding: 40px; font-family: 'IBM Plex Sans KR', system-ui, sans-serif; color: #141A22; background: #F4F6F8">
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Design system v2 · 아침 책상 위의 정돈된 업무 노트</h1>
+  <p style="margin: 6px 0 0; font-size: 14px; color: #46505E">색은 상태를 말할 때만 씁니다. 모든 글자 조합은 WCAG AA(4.5:1) 이상으로 계산했습니다. 앱 글꼴은 Pretendard, 이 목업은 IBM Plex Sans KR로 대체했습니다.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px">
+
+    <section class="sec"><h2 class="h2">라이트 (기본)</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div class="sw"><span class="chip" style="background: #F4F6F8"></span><span>bg <span class="code">#F4F6F8</span></span></div>
+        <div class="sw"><span class="chip" style="background: #FFFFFF"></span><span>surface <span class="code">#FFFFFF</span></span></div>
+        <div class="sw"><span class="chip" style="background: #EEF1F4"></span><span>surface-2 <span class="code">#EEF1F4</span></span></div>
+        <div class="sw"><span class="chip" style="background: #141A22"></span><span>text <span class="code">#141A22 · 17.5:1</span></span></div>
+        <div class="sw"><span class="chip" style="background: #46505E"></span><span>text-2 <span class="code">#46505E · 8.2:1</span></span></div>
+        <div class="sw"><span class="chip" style="background: #5E6A7A"></span><span>text-3 <span class="code">#5E6A7A · 5.5:1</span></span></div>
+        <div class="sw"><span class="chip" style="background: #0F5E9C"></span><span>primary <span class="code">#0F5E9C · 흰 글자 6.8:1</span></span></div>
+      </div>
+    </section>
+
+    <section class="sec" style="background: #131A23; border-color: #2A3442; color: #E9EDF2"><h2 class="h2">다크 (시스템 설정)</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div class="sw"><span class="chip" style="background: #0C1117; border-color: #2A3442"></span><span>bg <span class="code" style="color: #8F9AAB">#0C1117</span></span></div>
+        <div class="sw"><span class="chip" style="background: #131A23; border-color: #2A3442"></span><span>surface <span class="code" style="color: #8F9AAB">#131A23</span></span></div>
+        <div class="sw"><span class="chip" style="background: #1B2430; border-color: #2A3442"></span><span>surface-2 <span class="code" style="color: #8F9AAB">#1B2430</span></span></div>
+        <div class="sw"><span class="chip" style="background: #E9EDF2; border-color: #2A3442"></span><span>text <span class="code" style="color: #8F9AAB">#E9EDF2</span></span></div>
+        <div class="sw"><span class="chip" style="background: #B3BDCA; border-color: #2A3442"></span><span>text-2 <span class="code" style="color: #8F9AAB">#B3BDCA · 9.2:1</span></span></div>
+        <div class="sw"><span class="chip" style="background: #8F9AAB; border-color: #2A3442"></span><span>text-3 <span class="code" style="color: #8F9AAB">#8F9AAB · 6.2:1</span></span></div>
+        <div class="sw"><span class="chip" style="background: #6AB0EA; border-color: #2A3442"></span><span>primary <span class="code" style="color: #8F9AAB">#6AB0EA · 7.5:1</span></span></div>
+      </div>
+    </section>
+
+    <section class="sec"><h2 class="h2">상태 · 아이콘과 글자를 항상 함께</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+        <span class="st" style="background: #FEF3F2; color: #B42318"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#B42318"></circle></svg>지연 2일</span>
+        <span class="st" style="background: #FFFAEB; color: #B54708"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="none" stroke="#B54708" stroke-width="1.6"></circle><path d="M5 .8a4.2 4.2 0 0 1 0 8.4z" fill="#B54708"></path></svg>오늘</span>
+        <span class="st" style="background: #F4F3FF; color: #5B3FB8">⏸ 대기 · 10/8 재확인</span>
+        <span class="st" style="background: #FDF2F7; color: #9E2A55">⊘ 막힘</span>
+        <span class="st" style="background: #ECFDF3; color: #067647">✓ 완료</span>
+        <span class="st" style="background: #EEF1F4; color: #5E6A7A">◷ 7시간 전 기준</span>
+      </div>
+    </section>
+
+    <section class="sec"><h2 class="h2">트랙 · 색 + 이름</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="border-left: 4px solid #3E4FD8; padding: 6px 12px; font-size: 14px; font-weight: 600; color: #3E4FD8">Lam 적응 <span class="code">#3E4FD8 · 6.3:1</span></div>
+        <div style="border-left: 4px solid #0E7C66; padding: 6px 12px; font-size: 14px; font-weight: 600; color: #0E7C66">스트로 사업화 <span class="code">#0E7C66 · 5.1:1</span></div>
+        <div style="border-left: 4px solid #475467; padding: 6px 12px; font-size: 14px; font-weight: 600; color: #475467">YONGJU OS <span class="code">#475467 · 7.7:1</span></div>
+      </div>
+    </section>
+
+    <section class="sec"><h2 class="h2">출처 배지 · 진실성 표시</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <span style="display: inline-flex; padding: 2px 8px; border: 1px dashed #B54708; background: #FEF0C7; color: #7A2E0E; border-radius: 999px; font-size: 12px; font-weight: 600">샘플</span>
+        <span style="display: inline-flex; padding: 2px 8px; border: 1px dashed #98A2B3; background: #EEF1F4; color: #46505E; border-radius: 999px; font-size: 12px; font-weight: 600">Calendar 연결 전</span>
+        <span style="font-size: 12px; color: #5E6A7A">직접 저장</span>
+        <span style="font-size: 12px; color: #5E6A7A">핸드오프 결과</span>
+        <span style="display: inline-flex; padding: 1px 7px; border: 1px dashed #98A2B3; background: #EEF1F4; color: #46505E; border-radius: 999px; font-size: 12px; font-weight: 600">측정 전</span>
+      </div>
+      <p style="margin: 12px 0 0; font-size: 13px; line-height: 20px; color: #46505E">샘플·연결 전·측정 전은 모두 점선 테두리입니다. 점선은 "아직 실제가 아님"이라는 뜻으로만 씁니다.</p>
+    </section>
+
+    <section class="sec"><h2 class="h2">버튼 · 터치 44px</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <button type="button" class="btn-p">대표 행동</button>
+        <button type="button" class="btn">보조 행동</button>
+        <button type="button" class="btn" style="outline: 2px solid #0F5E9C; outline-offset: 2px">포커스</button>
+        <button type="button" class="btn" disabled style="color: #5E6A7A; background: #EEF1F4">비활성</button>
+      </div>
+      <p class="code" style="margin: 12px 0 0">데스크톱 40 · 모바일 44~48 · 화면마다 대표 행동 1개</p>
+    </section>
+
+    <section class="sec"><h2 class="h2">타이포그래피</h2>
+      <p style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">10월 5일 월요일 <span class="code">display 28</span></p>
+      <p style="margin: 6px 0 0; font-size: 20px; line-height: 28px; font-weight: 600">스트로 사업화 <span class="code">title 20</span></p>
+      <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">놓치면 안 되는 것 <span class="code">section 15</span></p>
+      <p style="margin: 6px 0 0; font-size: 16px; line-height: 24px">본문과 입력은 16px <span class="code">body 16</span></p>
+      <p style="margin: 6px 0 0; font-size: 13px; color: #5E6A7A">마감 10월 3일 · 직접 저장 <span class="code">meta 13</span></p>
+    </section>
+
+    <section class="sec"><h2 class="h2">간격 · 4 기준</h2>
+      <div style="display: flex; align-items: flex-end; gap: 10px">
+        <div style="text-align: center"><div style="width: 4px; height: 4px; background: #0F5E9C; margin: 0 auto"></div><span class="code">4</span></div>
+        <div style="text-align: center"><div style="width: 8px; height: 8px; background: #0F5E9C; margin: 0 auto"></div><span class="code">8</span></div>
+        <div style="text-align: center"><div style="width: 12px; height: 12px; background: #0F5E9C; margin: 0 auto"></div><span class="code">12</span></div>
+        <div style="text-align: center"><div style="width: 16px; height: 16px; background: #0F5E9C; margin: 0 auto"></div><span class="code">16</span></div>
+        <div style="text-align: center"><div style="width: 24px; height: 24px; background: #0F5E9C; margin: 0 auto"></div><span class="code">24</span></div>
+        <div style="text-align: center"><div style="width: 32px; height: 32px; background: #0F5E9C; margin: 0 auto"></div><span class="code">32</span></div>
+        <div style="text-align: center"><div style="width: 40px; height: 40px; background: #0F5E9C; margin: 0 auto"></div><span class="code">40</span></div>
+      </div>
+      <p class="code" style="margin: 12px 0 0">블록 사이 24/16 · 블록 패딩 20/16 · 모서리 8/12/16</p>
+    </section>
+
+    <section class="sec"><h2 class="h2">그리드</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: #46505E">≥1280: 사이드바 232 + 12열(최대 1200) · gutter 24<br>1024–1279: 아이콘 사이드바 72<br>640–1023: 8열 + 하단 탭<br>&lt;640 (390 기준): 4열 · 여백 16 · 하단 탭 5 + 수집 FAB</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

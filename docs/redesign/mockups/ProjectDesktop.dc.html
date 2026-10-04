@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>프로젝트 상세 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F8}
+a{color:#0F5E9C;text-decoration:none}a:hover{color:#0B4A7C;text-decoration:underline}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F5E9C;outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:#46505E;font-size:14px;font-weight:500}
+.nav:hover{background:#EEF1F4;color:#141A22;text-decoration:none}
+.blk{background:#FFFFFF;border:1px solid #DCE1E7;border-radius:12px;padding:20px}
+.h2{margin:0;font-size:15px;line-height:22px;font-weight:600;color:#141A22}
+.meta{font-size:13px;line-height:18px;color:#5E6A7A}
+.b-sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:600;line-height:16px}
+.tag-u{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #98A2B3;border-radius:999px;font-size:12px;font-weight:600;color:#46505E;background:#EEF1F4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #DCE1E7;background:#FFFFFF;color:#141A22;font-size:14px;font-weight:500}
+.btn:hover{background:#EEF1F4}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#0F5E9C;color:#FFFFFF;font-size:14px;font-weight:600}
+.step{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-top:1px solid #EEF1F4}
+@media (max-width:900px){.g12>*{grid-column:span 12 !important}}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans KR', system-ui, sans-serif; color: #141A22; background: #F4F6F8; min-height: 1140px; display: flex; flex-wrap: wrap">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 232px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #DCE1E7; display: flex; flex-direction: column; gap: 4px">
+  <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; color: #141A22; text-decoration: none"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #141A22; color: #FFFFFF; font-weight: 700">Y</span><span style="font-weight: 700; font-size: 15px">YONGJU OS</span></a>
+  <a class="nav" href="#">오늘</a>
+  <a class="nav" href="#">일정</a>
+  <a class="nav" href="#" aria-current="page" style="background: #E3EEF8; color: #0F5E9C; font-weight: 600">프로젝트</a>
+  <a class="nav" href="#">학습</a>
+  <a class="nav" href="#">기록</a>
+  <div role="presentation" style="height: 1px; background: #EEF1F4; margin: 12px 4px"></div>
+  <a class="nav" href="#">수집함<span class="mono" style="margin-left: auto; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: #EEF1F4">3</span></a>
+  <a class="nav" href="#">AI 핸드오프</a>
+  <a class="nav" href="#">연결·설정</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+    <div>
+      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; font-weight: 500; color: #46505E"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>프로젝트</a>
+      <header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 4px">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+            <span style="width: 12px; height: 12px; border-radius: 3px; background: #0E7C66" aria-hidden="true"></span>
+            <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">스트로 사업화</h1>
+            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #F4F3FF; color: #5B3FB8; font-size: 12px; font-weight: 600">⏸ 대기 중</span>
+            <span class="b-sample">샘플 데이터</span>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 22px; color: #46505E; max-width: 720px"><b style="color: #141A22">성공의 모습</b> · [목표 문장 — 예: 시제품 검증 지표를 확인하고 제작기관 한 곳과 다음 단계 합의]</p>
+          <p class="meta" style="margin: 4px 0 0">목표일 12월 31일 · 영역 사업 · 단계 제작기관 탐색 · 마지막 활동 어제</p>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" class="btn">AI에게 맡기기</button>
+          <button type="button" class="btn" aria-label="편집, 보관 메뉴">⋯</button>
+        </div>
+      </header>
+    </div>
+
+    <div class="g12" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start">
+      <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+
+        <section aria-labelledby="next-h" style="background: #FFFFFF; border: 2px solid #0F5E9C; border-radius: 12px; padding: 20px">
+          <p id="next-h" style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #0F5E9C">다음 단계</p>
+          <p style="margin: 6px 0 0; font-size: 20px; line-height: 28px; font-weight: 600">제작기관 후보 회신 확인</p>
+          <p style="margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #46505E">
+            <span style="color: #5B3FB8; font-weight: 600">⏸ 대기 · 외부 회신</span>
+            <span>다시 볼 날 <b class="mono" style="font-weight: 500">10/08</b></span>
+            <span>요청 보낸 날 10/01</span>
+          </p>
+          <div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap">
+            <button type="button" class="btn-p"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>완료</button>
+            <button type="button" class="btn">대기 해제</button>
+            <button type="button" class="btn">다시 볼 날 변경</button>
+          </div>
+        </section>
+
+        <section class="blk" aria-labelledby="steps-h">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h2 id="steps-h" class="h2">단계 <span class="meta">4개 중 1개 완료</span></h2>
+            <button type="button" class="btn" style="min-height: 36px">＋ 단계</button>
+          </div>
+          <ol style="list-style: none; margin: 12px 0 0; padding: 0">
+            <li class="step" style="border-top: 0">
+              <span aria-label="완료" style="display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #067647; color: #FFFFFF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+              <span style="flex: 1; font-size: 15px; color: #5E6A7A; text-decoration: line-through">조사 범위와 비교 대상 정리</span>
+              <span class="meta">9/28 완료</span>
+            </li>
+            <li class="step">
+              <span aria-label="지연" style="width: 22px; height: 22px; border-radius: 6px; border: 2px solid #B42318; box-sizing: border-box"></span>
+              <span style="flex: 1; font-size: 15px">비기밀 요구사항서 v1 작성</span>
+              <span style="font-size: 13px; font-weight: 600; color: #B42318">지연 2일 · 10/03</span>
+            </li>
+            <li class="step" style="background: #F5F9FD; margin: 0 -12px; padding: 6px 12px; border-radius: 8px">
+              <span aria-label="대기" style="display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #F4F3FF; color: #5B3FB8; font-size: 12px">⏸</span>
+              <span style="flex: 1; font-size: 15px; font-weight: 600">제작기관 후보 회신 확인</span>
+              <span style="padding: 2px 8px; border-radius: 999px; background: #0F5E9C; color: #FFFFFF; font-size: 12px; font-weight: 600">다음</span>
+            </li>
+            <li class="step">
+              <span aria-label="할 일" style="width: 22px; height: 22px; border-radius: 6px; border: 2px solid #98A2B3; box-sizing: border-box"></span>
+              <span style="flex: 1; font-size: 15px">3초 자동 말림 시험 설계</span>
+              <span class="tag-u">미확인 전제 포함</span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="blk" aria-labelledby="tl-h">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 id="tl-h" class="h2">활동 타임라인</h2><a href="#" style="font-size: 13px">기록에서 모두 보기</a></div>
+          <ol style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+            <li style="display: flex; gap: 16px"><span class="mono meta" style="flex: 0 0 48px">10/04</span><span style="font-size: 14px"><b style="font-weight: 600">메모</b> · 제작기관 후보 2곳 연락 기록</span></li>
+            <li style="display: flex; gap: 16px"><span class="mono meta" style="flex: 0 0 48px">10/01</span><span style="font-size: 14px"><b style="font-weight: 600">핸드오프 결과</b> · 공개 특허 비교표 초안</span></li>
+            <li style="display: flex; gap: 16px"><span class="mono meta" style="flex: 0 0 48px">09/28</span><span style="font-size: 14px"><b style="font-weight: 600">단계 완료</b> · 조사 범위와 비교 대상 정리</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div style="grid-column: span 4; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+        <section class="blk" aria-labelledby="ver-h">
+          <h2 id="ver-h" class="h2">검증 지표</h2>
+          <p class="meta" style="margin: 4px 0 12px">측정 전 항목은 확정 사실이 아닙니다.</p>
+          <dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+            <div style="display: flex; justify-content: space-between; gap: 8px"><dt>개당 중량 증가율</dt><dd style="margin: 0"><span class="tag-u">측정 전</span></dd></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px"><dt>3초 내 자동 말림 성공률</dt><dd style="margin: 0"><span class="tag-u">측정 전</span></dd></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px"><dt>단일재질·재활용 가능성</dt><dd style="margin: 0"><span class="tag-u">미확인</span></dd></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px"><dt>접착제 없이 실링 유지</dt><dd style="margin: 0"><span class="tag-u">미확인</span></dd></div>
+          </dl>
+        </section>
+
+        <section class="blk" aria-labelledby="mat-h">
+          <h2 id="mat-h" class="h2">연결 자료 <span class="meta">3</span></h2>
+          <ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column">
+            <li style="padding: 10px 0; border-top: 1px solid #EEF1F4"><a href="#" style="font-size: 14px; color: #141A22">공개 특허 비교표 초안</a><p class="meta" style="margin: 2px 0 0">핸드오프 결과 · 10/01</p></li>
+            <li style="padding: 10px 0; border-top: 1px solid #EEF1F4"><a href="#" style="font-size: 14px; color: #141A22">포장재 사업화 리서치</a><p class="meta" style="margin: 2px 0 0">리서치 · 직접 저장 · 9/29</p></li>
+            <li style="padding: 10px 0; border-top: 1px solid #EEF1F4"><a href="#" style="font-size: 14px; color: #141A22">제작기관 연락 기록</a><p class="meta" style="margin: 2px 0 0">메모 · 10/04</p></li>
+          </ul>
+        </section>
+
+        <section class="blk" aria-labelledby="ho-h" style="background: #F9FAFB">
+          <h2 id="ho-h" class="h2">AI에게 맡기기</h2>
+          <p class="meta" style="margin: 4px 0 12px">사이트는 AI를 호출하지 않습니다. 요청을 복사해 ChatGPT·Claude 프로젝트에서 실행하고 결과를 붙여 넣으세요.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn">비교표 요청 복사</button><button type="button" class="btn">결과 붙여넣기</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
