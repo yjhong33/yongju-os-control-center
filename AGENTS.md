@@ -13,11 +13,13 @@
 
 YONGJU OS Control Center는 사용자가 명령·프로젝트·검색·승인·실행 이력을 한 비공개 사이트에서 통제하는 개인용 실행 운영체제다.
 
-## 현재 단계와 첫 작업
+## Agent collaboration
 
-- 현재 단계: Phase 0 문서·품질 체계 완료, GitHub/Codex 실제 연결 전
-- 첫 Ready 작업: `TASKS/READY-001-codex-roundtrip-status-card.md`
-- 실제 연결 전까지 GitHub, Codex Cloud, Notion을 연결됨으로 표시하지 않는다.
+- 공통 기준 저장소: 비공개 `yjhong33/yongju-os-control-center`.
+- Codex는 backend·데이터, Claude Code는 frontend·디자인을 맡는다. 작업별 `codex/<task-id>-<slug>` 또는 `claude/<task-id>-<slug>` 브랜치와 독립 worktree를 사용한다.
+- 새 세션은 `docs/AI_COLLABORATION_WORKFLOW.md`, `CLAUDE.md`(Claude 사용 시), 제품·아키텍처·상태·결정·운영·개발정책 문서를 읽는다.
+- D-016에 따라 YONGJU OS 사이트의 생성형 AI API 호출은 현재 제품 범위가 아니다. 기존 Gemini 코드가 남아 있어도 새 AI 호출을 추가하지 말고 별도 TASK에서 정리한다.
+- GitHub PR #38 이후 GitHub main과 Sites production source의 불일치가 기록되어 있다. 문서 변경만으로 정합성이나 배포 완료를 주장하지 않는다.
 
 ## 금지
 
