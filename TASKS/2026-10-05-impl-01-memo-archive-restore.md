@@ -10,7 +10,7 @@
 
 ## 1. 목표
 
-일반 메모(`life_journal_entries`)를 지우는 기본 동작을 **보관**으로 바꾼다. 보관한 메모는 기본 화면에서 숨기고, **보관함과 검색에서 찾아 복원**할 수 있게 한다. 영구 삭제는 **보관함에서 별도 확인을 거친 경우에만** 가능한 예외로 남긴다.
+일반 메모(`life_journal_entries`)를 지우는 기본 동작을 **보관**으로 바꾼다(사용자 결정 2026-10-05). 보관한 메모는 기본 화면에서 숨기고, **보관함과 검색에서 찾아 복원**할 수 있게 한다. 영구 삭제는 **보관함에서 별도 확인을 거친 경우에만** 가능한 예외로 남긴다.
 
 ## 2. 배경과 현재 상태 (`origin/main` 9e6f16a 기준으로 코드에서 확인)
 
@@ -21,13 +21,13 @@
 | 보관함 화면 | 없음 | — |
 | Lam 학습일지 삭제 | **삭제 경로 없음**(생성·조회만) | `lam-journal-store.mjs`, `app/api/lam-journal/route.ts`(POST만) |
 | 학습 자료·브리핑 기록 | `main`에는 저장소가 없다. Task 29(로컬, 미push)의 `library_items`는 삭제 API 없이 보관만 지원 | Task 29 `7ea7370` |
-| AI 요청 삭제 | 연쇄 영구 삭제 | **이 TASK 범위 밖.** IMPL-04 정리 제안에서 다룬다 |
+| AI 요청 삭제 | 연쇄 영구 삭제 | **이 TASK 범위 밖.** IMPL-04에서 삭제 경로를 닫고 기록을 읽기 전용으로 보존한다(자동 삭제 없음) |
 
 ## 3. 입력 자료와 기준 문서
 
 - `lib/life/life-data-store.mjs`(소유자 범위 쿼리·검증 패턴), `tests/d1-test-helper.mjs`, `tests/life-data.test.mjs`
 - `app/components/notes-panel.tsx`, `app/life/life-workspace.tsx`(발자취 목록), `lib/home/daily-briefing.mjs`, `lib/search/search-store.mjs`
-- PR #42 `docs/contracts/archive.md`(제안. 이 TASK는 그중 **메모 부분만** 채택한다. AI 요청 부분은 채택하지 않음)
+- PR #42 `docs/contracts/archive.md`(제안, 2026-10-05 수정본은 일반 메모 전용)
 
 ## 4. 사용자 흐름
 
@@ -49,7 +49,8 @@
 ## 6. 데이터 모델과 상태 변화 (DB/migration — 제안)
 
 ```sql
--- migration 번호 미확정: Task 29가 먼저 병합되면 0006, 아니면 0005 (Task 29도 0005를 쓰므로 순서 결정 필요)
+-- migration 번호: 임시(NNNN). 구현을 시작할 때 기준 브랜치의 마지막 migration을 확인하고 그 다음 번호로 정한다.
+-- (push되지 않은 Task 29도 0005를 쓰지만 올릴 시점이 미정이므로 지금 번호를 확정하지 않는다)
 ALTER TABLE life_journal_entries ADD COLUMN archived_at TEXT;
 CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, archived_at, occurred_at);
 ```
@@ -92,6 +93,15 @@ CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, arc
 
 ## 10. 데이터 보존·복구
 
+행 수 확인 쿼리(적용 전후, 읽기 전용):
+
+```sql
+-- 적용 전
+SELECT count(*) AS notes FROM life_journal_entries;
+-- 적용 후 (notes는 적용 전과 같아야 하고 archived는 0이어야 한다)
+SELECT count(*) AS notes, sum(archived_at IS NOT NULL) AS archived FROM life_journal_entries;
+```
+
 - 보관은 행·본문·관계(goal/project)를 바꾸지 않는다.
 - 복원은 `archived_at = NULL`만 바꾼다.
 - 영구 삭제만 행을 지운다. 복구 수단이 없음을 대화상자에 명시한다. (선택 제안) 본문 없이 `deletion_log(user_id, kind, item_id, deleted_at)`를 남기는 것은 별도 결정 사항이다.
@@ -119,7 +129,7 @@ CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, arc
 ## 13. 선행 작업
 
 - **필수:** 사용자 승인으로 이 TASK 문서 PR 병합.
-- **필수 결정:** migration 번호 순서 — Task 29(별도 PR, 0005 사용)를 먼저 올릴지. 결정 전에는 착수하지 않는다.
+- **착수 시 확인:** 기준 브랜치의 마지막 migration을 확인해 번호를 정한다. Task 29와 백업 브랜치는 보존하고 push·수정하지 않는다(올릴 시점 미정).
 - **권장:** PR #43 병합(`pnpm validate:project`가 현재 `main`에서 실패하므로).
 - 선택: PR #42 병합(설계 기준 문서). 병합되지 않아도 이 TASK는 자체 계약만으로 구현할 수 있다.
 
@@ -129,13 +139,17 @@ CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, arc
 - [ ] 보관함과 검색에서 보관 메모를 찾고 복원할 수 있다.
 - [ ] 영구 삭제는 보관함의 확인 대화상자를 거쳐서만 가능하고, 서버가 그 밖의 경로를 거부한다.
 - [ ] Lam 학습일지·학습 자료·브리핑에 새 삭제 경로가 없다.
+- [ ] migration 번호를 착수 시점 기준 브랜치의 마지막 migration 다음 번호로 확정하고 PR에 근거를 남겼다.
 - [ ] migration·rollback 테스트와 지정 테스트, `pnpm build` 통과. `pnpm validate:project`는 통과했거나, 실패 시 원인을 PR에 기록했다.
+- [ ] **데이터 변경 검증:** migration 적용 전후 행 수를 기록해 PR에 남긴다(§10 쿼리). 의도하지 않은 행 수 변화가 없어야 한다.
+- [ ] **복구 가능한 백업:** production 적용 전에 D1 백업(export 또는 플랫폼 복구 지점)을 만들고, 그 백업을 로컬 D1에 복원해 행 수가 같음을 확인한다. Sites D1에서 쓸 수 있는 백업 수단은 **미확인** → 확인되지 않으면 production에 적용하지 않는다.
+- [ ] 부분 인덱스: 이 TASK는 부분 인덱스(`WHERE` 절)를 쓰지 않는다. 설계가 바뀌어 쓰게 되면 IMPL-02와 같은 로컬 D1 검증을 거친다.
 - [ ] 모바일 390px·데스크톱에서 보관·복원·영구 삭제 흐름을 화면으로 확인했다.
 - [ ] `PROJECT_STATE.md`·`DECISIONS.md` 갱신(결정 번호는 Task 29 정리 후 확정).
 
 ## 15. 범위 밖 항목
 
-- AI 요청·Run·Review의 보관·삭제(IMPL-04 제안)
+- AI 요청·Run·Review 기록의 보관·삭제(IMPL-04: 읽기 전용 보존)
 - 목표·프로젝트·영역 보관 변경(IMPL-02)
 - 통합 기록(`/history`) 화면 — 보관함은 우선 `/archive`에 두고 이후 옮길 수 있다
 - production migration 적용, 배포
@@ -147,7 +161,8 @@ CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, arc
 ## 17. 중단·에스컬레이션 조건
 
 - 기존 메모 데이터를 변환하거나 지워야 하는 상황이 생기면 중단한다.
-- migration 번호가 Task 29와 충돌하는데 순서가 정해지지 않았으면 착수하지 않는다.
+- 착수 시점 기준 브랜치의 migration 번호와 충돌이 생기면 번호를 다시 정하고, 해결되지 않으면 중단한다.
+- production D1 백업 수단을 확인하지 못하면 production 적용을 하지 않는다.
 - 기존 테스트가 새 변경으로 실패하고 원인을 해소하지 못하면 중단한다.
 
 ## 설계 검토
@@ -156,5 +171,5 @@ CREATE INDEX life_journal_user_archived_idx ON life_journal_entries(user_id, arc
 - 판정: **Conditional pass** (Claude Code, 2026-10-05)
 - 확인한 항목: 사용자 결정에 직접 기여, 화면으로 검증 가능한 완료조건, 범위 밖 명시, 기존 store·테스트 재사용, 삭제 전 승인 게이트(확인 토큰 + 보관 선행), rollback 경로와 그 한계 명시, 로딩·빈·오류·경합 상태 정의
 - 발견 결함과 수정: (1) 기존 `DELETE` 호출부가 동작 변경 후 409를 받게 되는 문제 → 같은 TASK에서 UI를 보관 버튼으로 교체하도록 명시. (2) 보관함 위치가 `/history`(미구현)에 의존 → 임시 `/archive`로 독립.
-- 해소 조건: migration 번호 순서 결정(Task 29와 충돌).
+- 해소 조건: 착수 시 migration 번호 확정, 백업 수단 확인.
 - 잔여 위험: rollback 시 보관 표시가 사라진다(데이터 손실은 없음). 보관함 URL은 이후 바뀔 수 있다.

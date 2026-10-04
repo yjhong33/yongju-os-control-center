@@ -53,7 +53,8 @@
 ## 6. 데이터 모델과 상태 변화 (DB/migration — 제안)
 
 ```sql
--- migration 번호 미확정(IMPL-01·Task 29와 순서 결정 필요)
+-- migration 번호: 임시(NNNN). 구현을 시작할 때 기준 브랜치의 마지막 migration을 확인하고 그 다음 번호로 정한다.
+-- (push되지 않은 Task 29도 0005를 쓰지만 올릴 시점이 미정이므로 지금 번호를 확정하지 않는다)
 ALTER TABLE life_projects ADD COLUMN target_date TEXT;
 ALTER TABLE life_projects ADD COLUMN archived_at TEXT;
 ALTER TABLE life_goals    ADD COLUMN archived_at TEXT;
@@ -89,7 +90,7 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 - 기존 프로젝트는 단계 0개로 시작한다. 기존 데이터 변환 없음. 기존 컬럼 삭제·이름 변경 없음.
 - 상태 전이: `todo ↔ doing ↔ waiting/blocked → done`, `done → todo`(되돌리기). `done`이면 `is_next = 0`, `done_at = now`.
 - "다음 행동" = `is_next = 1`인 단계. 지정 시 같은 batch에서 기존 다음 행동을 해제한다.
-- 부분 인덱스(`WHERE`)는 SQLite가 지원하지만 **D1 production에서의 동작은 미확인** → 로컬 wrangler D1 테스트로 확인 후 착수하고, 안 되면 store 수준 batch 검사로 대체한다.
+- 부분 인덱스(`WHERE`)는 SQLite가 지원하지만 **D1에서의 동작은 미확인**이다. **구현 전에** 로컬 D1(wrangler)에서 ① migration 적용 ② 같은 프로젝트에 `is_next = 1` 두 번째 INSERT가 거부되는지 ③ 보관된 행은 제약에서 빠지는지 확인한다. 동작하지 않으면 store 수준 batch 검사로 바꾸고 설계 검토로 되돌린다.
 - rollback(제안): 새 테이블·인덱스 DROP, 추가 컬럼 DROP. **rollback하면 단계·다음 행동·증거 데이터가 사라진다** → 사용자 승인과 사전 export 없이는 rollback하지 않는다.
 
 ## 7. API 계약 (제안 — 현재 구현 없음)
@@ -156,9 +157,9 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 
 ## 13. 선행 작업
 
-- **필수:** 이 TASK 문서 PR 병합, migration 번호 순서 결정(Task 29·IMPL-01).
+- **필수:** 이 TASK 문서 PR 병합. 착수 시 기준 브랜치의 마지막 migration을 확인해 번호를 정한다(Task 29는 보존, 올릴 시점 미정).
 - **권장:** IMPL-01 완료(보관 규칙과 마이그레이션 순서를 먼저 고정), PR #43 병합.
-- 확인 필요(미확인): D1 production의 부분 고유 인덱스 지원.
+- **구현 전 필수:** 로컬 D1에서 부분 고유 인덱스 동작 검증(완료조건에 포함).
 
 ## 14. 완료조건
 
@@ -166,13 +167,17 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 - [ ] 목표·단계·다음 행동·기한·막힘·완료 증거를 화면에서 만들고 고칠 수 있다.
 - [ ] 프로젝트당 다음 행동이 하나를 넘지 않음을 테스트로 확인했다.
 - [ ] 기존 프로젝트·목표·메모·AI 요청 데이터와 관계가 변하지 않음을 테스트로 확인했다.
+- [ ] **구현 전 로컬 D1 검증:** 부분 고유 인덱스 두 개(`project_steps_one_next_idx`, `project_steps_client_idx`)가 로컬 D1에서 의도대로 동작함을 확인하고 명령·결과를 PR에 남겼다.
+- [ ] migration 번호를 착수 시점 기준 브랜치의 마지막 migration 다음 번호로 확정했다.
 - [ ] 지정 테스트, `pnpm build` 통과. `pnpm validate:project` 결과를 사실대로 기록했다.
+- [ ] **데이터 변경 검증:** migration 적용 전후 행 수를 기록해 PR에 남긴다(`life_projects`, `life_goals`, `life_journal_entries`, `ai_requests` 행 수 — 기존 행 수가 변하지 않아야 한다). 의도하지 않은 행 수 변화가 없어야 한다.
+- [ ] **복구 가능한 백업:** production 적용 전에 D1 백업(export 또는 플랫폼 복구 지점)을 만들고, 그 백업을 로컬 D1에 복원해 행 수가 같음을 확인한다. Sites D1에서 쓸 수 있는 백업 수단은 **미확인** → 확인되지 않으면 production에 적용하지 않는다.
 - [ ] 모바일·데스크톱 화면 확인.
 
 ## 15. 범위 밖 항목
 
 - 오늘 화면 집계(IMPL-03)
-- 프로젝트별 AI 요청 생성, AI 핸드오프(만들지 않음)
+- 프로젝트별 AI 요청 생성, AI 핸드오프 등 새 AI 기능(만들지 않음)
 - 학습 세션 연결, 통합 기록 화면
 - `/life` 화면 제거나 영역(domain) 구조 변경
 
@@ -190,5 +195,5 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 - 검토 문서: `DESIGN_REVIEW_CHECKLIST.md`
 - 판정: **Conditional pass** (Claude Code, 2026-10-05)
 - 발견 결함과 수정: (1) PR #42 계약의 `handoff` 증거 종류는 사용자 방침(AI 핸드오프를 만들지 않음)과 충돌 → 제외. (2) `library` 증거는 `main`에 테이블이 없어 → Task 29 병합 후 허용으로 한정. (3) rollback 시 단계 데이터 손실 → 승인·export 전 rollback 금지 명시.
-- 해소 조건: migration 순서 결정, D1 부분 인덱스 확인.
+- 해소 조건: 착수 시 migration 번호 확정, 구현 전 로컬 D1 부분 인덱스 검증, 백업 수단 확인.
 - 잔여 위험: `/life`와 `/projects`가 한동안 공존해 진입점이 둘이 된다(셸 정리는 별도 TASK).
