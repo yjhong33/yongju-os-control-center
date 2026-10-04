@@ -4,10 +4,10 @@
 
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
-- AI 모델: Task 28에서 OpenAI → Gemini로 전환(`GEMINI_API_KEY` 필요, 아직 미연결). 역할·목표·프로젝트 선택 없이 단일 요청으로 단순화, 요청 삭제 가능
+- AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.
 - 홈: Task 28에서 인증 필요 "오늘 브리핑" 중심으로 전면 재구성 — 목표/메모/Lam 학습에서만 날짜 계산, Google Calendar는 미연동(구조만 준비)
 - 데이터: 서버 전용 adapter가 핵심 Quest snapshot·읽기 상태, 사용자별 Lam 학습일지·Life Data Core·AI 요청·Run·Review를 Sites D1에 보존
-- 개발 체계: TASK 템플릿, 설계 검토, 결과 보고, Git 정책, 품질 게이트, Codex setup 준비 완료
+- 개발 체계: 비공개 GitHub 공통 저장소에 Codex backend / Claude Code frontend 역할, per-task branch·worktree, API contract와 PR 검증 규칙을 둔다. Sites production source와 GitHub main의 정합성은 별도 TASK에서 검증한다.
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
 

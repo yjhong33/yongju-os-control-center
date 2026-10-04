@@ -1,21 +1,29 @@
 # Architecture
 
+## 실행 단위
+
+- **기준 저장소:** private GitHub `yjhong33/yongju-os-control-center`
+- **배포 앱:** Vinext/React UI와 Cloudflare Worker 서버를 포함한 Sites 앱
+- **데이터:** Cloudflare Sites D1 binding `DB`
+- **UI와 backend:** 한 앱·한 빌드로 배포한다. frontend/backend를 독립 저장소로 나누려면 별도 인증·도메인·배포 설계가 먼저 필요하다.
+
 ## 계층
 
-- Web: Mission Control, Commands, Projects, Approvals, Mail & Files, Runs
-- Command API: 명령 등록, 상태 전이, 중복 방지
-- Orchestrator: 설계·작업 분해·도구 선택·재시도
-- Connectors: Notion, Gmail, Drive, Calendar, GitHub, Codex
-- Data: projects, tasks, runs, approvals, evidence, external dependencies
-- Policy: authentication, least privilege, approval gates, audit log
+- **Web UI:** 오늘, 캘린더, 프로젝트, 학습·자료, AI 프로젝트 handoff, 승인·연결 상태
+- **Application API:** 로그인한 사용자 범위의 일정·프로젝트·기록·자료 CRUD와 검증
+- **Persistence:** D1 schema, migrations, user-scoped queries와 복구 검증
+- **External data connectors:** Notion·Calendar·Drive·Gmail은 각 서비스 권한과 필요성을 별도로 검토한다. 우선 읽기 전용이며 연결 상태를 과장하지 않는다.
+- **AI execution:** ChatGPT/Claude 프로젝트에서 사용자가 직접 수행한다. YONGJU OS 서버는 OpenAI·Anthropic·Google LLM API를 호출하지 않는다.
+- **History:** 실행 요청, AI 결과, 파일·학습자료, 결정과 다음 행동을 프로젝트 및 날짜별로 저장한다.
+- **Policy:** 인증, 최소 권한, 사용자 데이터 범위, 승인·감사 경계.
 
-## 원장
+## 데이터와 기준 원장
 
-- 초기 운영 데이터: Notion
-- 제품 실행 데이터: Sites DB로 단계 전환
-- 코드와 설계: 비공개 Git 저장소
-- 파일 원본: Drive 또는 승인된 파일 저장소
+- 코드·개발 문서: GitHub 저장소.
+- 사용자별 목표·프로젝트·일정·기록: 사이트 D1이 저장을 맡는 범위를 명확히 유지한다.
+- Notion·Drive 등 기존 원천은 실제 연결이 확인된 경우에만 source label과 마지막 동기화 시각을 기록한다.
+- AI 결과는 사용자가 YONGJU OS에 저장한 경우에만 사이트 기록으로 간주한다.
 
-## 승인 경계
+## AI provider key 정책
 
-읽기·검색·초안·내부 생성은 자동이다. 발송·공개·비용·삭제·민감 권한·외부 쓰기는 승인 후 실행한다.
+생성형 AI API key는 현재 제품 runtime에 필요하지 않다. 이전 Task 28에서 추가된 Gemini runtime 경로는 기존 구현으로 기록하고, D-016을 반영하는 별도 정리 TASK에서 코드·환경변수 사용처·UI를 확인한 후 비활성화 계획을 검증한다. 이 문서 PR에서는 비밀값이나 production 설정을 변경하지 않는다.
