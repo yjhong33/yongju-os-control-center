@@ -1,41 +1,222 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-10-05T07:30:00Z" },
-  "title": "YONGJU OS v2 프로토타입",
-  "launch": { "view": "canvas" },
-  "pages": [],
+  "attachments": {},
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 260, "w": 1440, "h": 1000, "title": "D1 홈", "expand": "fill", "is_interactive": true },
-    "Calendar.dc.html": { "x": 1520, "y": 260, "w": 1440, "h": 1000, "title": "D2 캘린더 · 상세·편집·삭제 확인", "expand": "fill", "is_interactive": true },
-    "Projects.dc.html": { "x": 3040, "y": 260, "w": 1440, "h": 1000, "title": "D3 프로젝트 목록", "expand": "fill", "is_interactive": true },
-    "Lam.dc.html": { "x": 0, "y": 1380, "w": 1440, "h": 1180, "title": "D4 Lam 온보딩 · 학습 이력", "expand": "fill", "is_interactive": true },
-    "LamDay.dc.html": { "x": 1520, "y": 1380, "w": 1440, "h": 1180, "title": "D5 Lam 날짜별 학습 상세", "expand": "fill", "is_interactive": true },
-    "Straw.dc.html": { "x": 3040, "y": 1380, "w": 1440, "h": 1180, "title": "D6 빨대 특허·사업화 · 기회와 후속 행동", "expand": "fill", "is_interactive": true },
-    "Greencard.dc.html": { "x": 0, "y": 2680, "w": 1440, "h": 1000, "title": "D7 그린카드 준비 · 서류 중심 보기", "expand": "fill", "is_interactive": true },
-    "Settings.dc.html": { "x": 1520, "y": 2680, "w": 1440, "h": 1000, "title": "D8 설정 · Notion 연결·매핑", "expand": "fill", "is_interactive": true },
-    "Archive.dc.html": { "x": 3040, "y": 2680, "w": 1440, "h": 1000, "title": "D9 보관함 · 복원", "expand": "fill", "is_interactive": true },
-    "MHome.dc.html": { "x": 0, "y": 4040, "w": 390, "h": 844, "title": "M1 홈", "is_interactive": true },
-    "MCalendar.dc.html": { "x": 470, "y": 4040, "w": 390, "h": 844, "title": "M2 캘린더 · 빠른 추가·삭제 확인", "is_interactive": true },
-    "MProjects.dc.html": { "x": 940, "y": 4040, "w": 390, "h": 844, "title": "M3 프로젝트", "is_interactive": true },
-    "MLam.dc.html": { "x": 1410, "y": 4040, "w": 390, "h": 844, "title": "M4 Lam 학습 이력", "is_interactive": true },
-    "MLamDay.dc.html": { "x": 1880, "y": 4040, "w": 390, "h": 844, "title": "M5 Lam 날짜 상세", "is_interactive": true },
-    "MStraw.dc.html": { "x": 2350, "y": 4040, "w": 390, "h": 844, "title": "M6 빨대 사업화 · 기회", "is_interactive": true },
-    "MSettings.dc.html": { "x": 2820, "y": 4040, "w": 390, "h": 844, "title": "M7 설정 · Notion", "is_interactive": true },
-    "MArchive.dc.html": { "x": 3290, "y": 4040, "w": 390, "h": 844, "title": "M8 보관함", "is_interactive": true },
-    "States.dc.html": { "x": 0, "y": 5244, "w": 1440, "h": 1240, "title": "상태: 빈·로딩·오류·동기화 지연·마감 임박·날씨" },
-    "Tokens.dc.html": { "x": 1520, "y": 5244, "w": 1440, "h": 1100, "title": "디자인 방향과 토큰 (UI/UX Pro Max 적용)" }
+    "Archive.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D9 보관함 · 복원",
+      "w": 1440,
+      "x": 3040,
+      "y": 2680
+    },
+    "Calendar.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D2 캘린더 · 상세·편집·삭제 확인",
+      "w": 1440,
+      "x": 1520,
+      "y": 260
+    },
+    "Greencard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D7 그린카드 준비 · 서류 중심 보기",
+      "w": 1440,
+      "x": 0,
+      "y": 2680
+    },
+    "Lam.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "D4 Lam 온보딩 · 학습 이력",
+      "w": 1440,
+      "x": 0,
+      "y": 1380
+    },
+    "LamDay.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "D5 Lam 날짜별 학습 상세",
+      "w": 1440,
+      "x": 1520,
+      "y": 1380
+    },
+    "MArchive.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M8 보관함",
+      "w": 390,
+      "x": 3290,
+      "y": 4040
+    },
+    "MCalendar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M2 캘린더 · 빠른 추가·삭제 확인",
+      "w": 390,
+      "x": 470,
+      "y": 4040
+    },
+    "MHome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M1 홈",
+      "w": 390,
+      "x": 0,
+      "y": 4040
+    },
+    "MLam.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M4 Lam 학습 이력",
+      "w": 390,
+      "x": 1410,
+      "y": 4040
+    },
+    "MLamDay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M5 Lam 날짜 상세",
+      "w": 390,
+      "x": 1880,
+      "y": 4040
+    },
+    "MProjects.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M3 프로젝트",
+      "w": 390,
+      "x": 940,
+      "y": 4040
+    },
+    "MSettings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M7 설정 · Notion",
+      "w": 390,
+      "x": 2820,
+      "y": 4040
+    },
+    "MStraw.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M6 빨대 사업화 · 기회",
+      "w": 390,
+      "x": 2350,
+      "y": 4040
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D1 홈",
+      "w": 1440,
+      "x": 0,
+      "y": 260
+    },
+    "Projects.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D3 프로젝트 목록",
+      "w": 1440,
+      "x": 3040,
+      "y": 260
+    },
+    "Settings.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D8 설정 · Notion 연결·매핑",
+      "w": 1440,
+      "x": 1520,
+      "y": 2680
+    },
+    "States.dc.html": {
+      "h": 1240,
+      "title": "상태: 빈·로딩·오류·동기화 지연·마감 임박·날씨",
+      "w": 1440,
+      "x": 0,
+      "y": 5244
+    },
+    "Straw.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "D6 빨대 특허·사업화 · 기회와 후속 행동",
+      "w": 1440,
+      "x": 3040,
+      "y": 1380
+    },
+    "Tokens.dc.html": {
+      "h": 1100,
+      "title": "디자인 방향과 토큰 (UI/UX Pro Max 적용)",
+      "w": 1440,
+      "x": 1520,
+      "y": 5244
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-05T07:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "데스크톱 흐름 — 홈 · 캘린더 · 프로젝트 · 보관함 · 설정",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "모바일 흐름 — 한 손 사용, 하단 4탭",
+      "w": 240,
+      "x": 0,
+      "y": 3780
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "상태 설계와 디자인 토큰",
+      "w": 240,
+      "x": 0,
+      "y": 4984
+    }
   },
   "order": [
-    "Main.dc.html", "Calendar.dc.html", "Projects.dc.html",
-    "Lam.dc.html", "LamDay.dc.html", "Straw.dc.html",
-    "Greencard.dc.html", "Settings.dc.html", "Archive.dc.html",
-    "MHome.dc.html", "MCalendar.dc.html", "MProjects.dc.html", "MLam.dc.html", "MLamDay.dc.html", "MStraw.dc.html", "MSettings.dc.html", "MArchive.dc.html",
-    "States.dc.html", "Tokens.dc.html"
+    "Main.dc.html",
+    "Calendar.dc.html",
+    "Projects.dc.html",
+    "Lam.dc.html",
+    "LamDay.dc.html",
+    "Straw.dc.html",
+    "Greencard.dc.html",
+    "Settings.dc.html",
+    "Archive.dc.html",
+    "MHome.dc.html",
+    "MCalendar.dc.html",
+    "MProjects.dc.html",
+    "MLam.dc.html",
+    "MLamDay.dc.html",
+    "MStraw.dc.html",
+    "MSettings.dc.html",
+    "MArchive.dc.html",
+    "States.dc.html",
+    "Tokens.dc.html"
   ],
-  "notes": {
-    "t1": { "x": 0, "y": 0, "text": "데스크톱 흐름 — 홈 · 캘린더 · 프로젝트 · 보관함 · 설정", "kind": "title1", "maxW": 4480 },
-    "t2": { "x": 0, "y": 3780, "text": "모바일 흐름 — 한 손 사용, 하단 4탭", "kind": "title1", "maxW": 3680 },
-    "t3": { "x": 0, "y": 4984, "text": "상태 설계와 디자인 토큰", "kind": "title1", "maxW": 2960 }
-  },
-  "designSystems": []
+  "pages": [],
+  "title": "YONGJU OS v2 프로토타입"
 }
