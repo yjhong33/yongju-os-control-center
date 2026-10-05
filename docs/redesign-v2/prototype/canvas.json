@@ -1,5 +1,4 @@
 {
-  "v": 3,
   "attachments": {},
   "boards": {
     "Archive.dc.html": {
@@ -63,6 +62,22 @@
       "x": 470,
       "y": 4040
     },
+    "MEventEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M12 일정 수정 · 반복 범위·알림·삭제 확인",
+      "w": 390,
+      "x": 1410,
+      "y": 8100
+    },
+    "MGreencard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M10 그린카드 준비",
+      "w": 390,
+      "x": 470,
+      "y": 8100
+    },
     "MHome.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -87,6 +102,14 @@
       "x": 1880,
       "y": 4040
     },
+    "MProjectEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M11 프로젝트 추가·편집",
+      "w": 390,
+      "x": 940,
+      "y": 8100
+    },
     "MProjects.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -94,6 +117,14 @@
       "w": 390,
       "x": 940,
       "y": 4040
+    },
+    "MSearch.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M9 통합 검색",
+      "w": 390,
+      "x": 0,
+      "y": 8100
     },
     "MSettings.dc.html": {
       "h": 844,
@@ -120,6 +151,15 @@
       "x": 0,
       "y": 260
     },
+    "ProjectEdit.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D11 프로젝트 추가·편집",
+      "w": 1440,
+      "x": 1520,
+      "y": 6980
+    },
     "Projects.dc.html": {
       "expand": "fill",
       "h": 1000,
@@ -128,6 +168,15 @@
       "w": 1440,
       "x": 3040,
       "y": 260
+    },
+    "Search.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "D10 통합 검색",
+      "w": 1440,
+      "x": 0,
+      "y": 6980
     },
     "Settings.dc.html": {
       "expand": "fill",
@@ -153,6 +202,13 @@
       "w": 1440,
       "x": 3040,
       "y": 1380
+    },
+    "Tablet.dc.html": {
+      "h": 1260,
+      "title": "T1 태블릿 768 배치 검증",
+      "w": 2480,
+      "x": 0,
+      "y": 9064
     },
     "Tokens.dc.html": {
       "h": 1100,
@@ -194,6 +250,14 @@
       "w": 240,
       "x": 0,
       "y": 4984
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "설계 결정 반영 추가 화면 — 검색 · 그린카드 모바일 · 프로젝트 편집 · 일정 수정 · 태블릿",
+      "w": 240,
+      "x": 0,
+      "y": 6720
     }
   },
   "order": [
@@ -215,8 +279,16 @@
     "MSettings.dc.html",
     "MArchive.dc.html",
     "States.dc.html",
-    "Tokens.dc.html"
+    "Tokens.dc.html",
+    "Search.dc.html",
+    "ProjectEdit.dc.html",
+    "MSearch.dc.html",
+    "MGreencard.dc.html",
+    "MProjectEdit.dc.html",
+    "MEventEdit.dc.html",
+    "Tablet.dc.html"
   ],
   "pages": [],
-  "title": "YONGJU OS v2 프로토타입"
+  "title": "YONGJU OS v2 프로토타입",
+  "v": 3
 }

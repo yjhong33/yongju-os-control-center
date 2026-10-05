@@ -88,7 +88,7 @@ class Component extends DCLogic {
       { id: 'o4', title: '[친환경 포장 실증 지원 — 예시]', auto: true, due: '11/14', dueC: '#14201E', st: 'new', next: '공식 출처 확인', fit: '시제품 이후 단계', checked: '오늘 06:30' },
       { id: 'o5', title: '[시제품 제작 바우처 — 예시]', auto: false, due: '9/30 마감', dueC: '#5B6966', st: 'done', next: '다음 회차 대기', fit: '마감됨', checked: '9/30' }
     ];
-    const opps = O.map((o, i) => ({ title: o.title, status: ST[o.st][0], stStyle: ST[o.st][1], due: o.due, dueColor: o.dueC, src: o.auto ? '자동 수집 · 출처 확인 전' : '공식 공고 확인', srcColor: o.auto ? '#9A6700' : '#5B6966', next: o.next, first: i === 0 ? 'border-top: 0;' : '', pick: () => this.setState({ sel: o.id }) }));
+    const opps = O.map((o, i) => ({ title: o.title, status: ST[o.st][0], stStyle: ST[o.st][1], due: o.due, dueColor: o.dueC, src: o.auto ? '직접 등록 · 출처 확인 전' : '직접 등록 · 공식 공고 확인', srcColor: o.auto ? '#9A6700' : '#5B6966', next: o.next, first: i === 0 ? 'border-top: 0;' : '', pick: () => this.setState({ sel: o.id }) }));
     const so = O.find((o) => o.id === this.state.sel);
     const s = so ? { title: so.title, status: ST[so.st][0], stStyle: ST[so.st][1], official: so.auto ? '확인 안 함 — 원문 필요' : '[공고 기관 공식 페이지]', due: so.due, fit: so.fit, checked: so.checked, next: so.next } : { title: '', status: '', stStyle: '', official: '', due: '', fit: '', checked: '', next: '' };
     return { opps, s, open: !!so, close: () => this.setState({ sel: null }) };

@@ -56,7 +56,7 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #0F7
       <span class="pill" style="background: #FFF4EC; color: #C2410C">마감 임박 · D-2</span>
       <span class="sample">샘플</span>
     </header>
-    <p class="meta" style="margin: 6px 0 0">마지막 업데이트 어제 21:00 · 기회 목록 자동 수집 · Notion 사업화 페이지 10/3 동기화(읽기)</p>
+    <p class="meta" style="margin: 6px 0 0">마지막 업데이트 어제 21:00 · 기회 목록 직접 등록 · Notion 사업화 페이지 10/3 동기화(읽기)</p>
   </div>
 
   <section aria-label="두 갈래 진행 상태" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px">
@@ -90,7 +90,19 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #0F7
     <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
       <sc-for list="{{filters}}" as="f" hint-placeholder-count="6"><button type="button" class="chip" aria-pressed="{{f.on}}" style="{{f.style}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
     </div>
-    <p class="meta" style="margin: -6px 0 0">기회는 공개 공고 목록에서 자동 수집합니다(수집기: 제안·미구현). 사이트는 생성형 AI를 호출하지 않으며, 요약은 공고 원문 발췌입니다. <b style="color: #9A6700">공식 출처 확인 전</b> 항목은 신청 판단에 쓰기 전에 원문을 확인하세요.</p>
+    <div style="display: flex; gap: 12px; align-items: flex-start; margin-top: -6px">
+      <p class="meta" style="margin: 0; flex: 1">기회는 공고 URL이나 자료를 <b style="color: #3E4C49">직접 등록</b>합니다. 자동 수집은 공식 출처 허용 목록·이용 조건·실행 주기를 정한 뒤 별도로 추가합니다. 사이트는 생성형 AI를 호출하지 않습니다. <b style="color: #9A6700">공식 출처 확인 전</b> 항목은 신청 판단 전에 원문을 확인하세요.</p>
+      <button type="button" class="btn" onClick="{{toggleForm}}" style="flex: 0 0 auto; background: #0F766E; color: #FFFFFF; border: 0; font-weight: 700">+ URL·자료 등록</button>
+    </div>
+    <sc-if value="{{showForm}}" hint-placeholder-val="{{false}}">
+      <form aria-label="기회 직접 등록" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 140px; gap: 12px; align-items: end; padding: 16px; background: #FFFFFF; border: 1px solid #CFE6E1; border-radius: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3E4C49">공고 URL 또는 파일<input placeholder="https:// 또는 파일 선택" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D5DDD9; font-size: 15px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3E4C49">제목<input value="[새로 등록한 공고 — 예시]" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D5DDD9; font-size: 15px"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3E4C49">외부 마감<input placeholder="없음" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #D5DDD9; font-size: 15px"></label>
+        <p class="meta" style="margin: 0; grid-column: span 2">같은 URL은 한 번만 저장됩니다. 공식 출처 여부는 원문을 열어 직접 확인한 뒤 표시합니다.</p>
+        <div style="display: flex; gap: 8px; justify-content: flex-end"><button type="button" class="btn" onClick="{{toggleForm}}">취소</button><button type="button" class="btn" onClick="{{addOpp}}" style="background: #0F766E; color: #FFFFFF; border: 0; font-weight: 700">등록</button></div>
+      </form>
+    </sc-if>
     <div class="cols" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start">
       <section aria-label="기회 목록" style="grid-column: span 7; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; overflow: hidden">
         <div class="orow" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966; padding-top: 10px; padding-bottom: 10px"><span>기회 · 출처</span><span>마감</span><span>다음 행동</span><span>상태</span></div>
@@ -117,7 +129,9 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #0F7
           <p class="sec">필요한 후속 행동</p>
           <ul style="margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px"><sc-for list="{{s.todo}}" as="t" hint-placeholder-count="2"><li>{{t}}</li></sc-for></ul>
         </div>
-        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3E4C49">진행 상태<select style="min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #D5DDD9; background: #FFFFFF; font-size: 15px"><option>{{s.status}}</option><option>검토 중</option><option>신청 준비</option><option>외부 확인 대기</option><option>완료/마감</option></select></label>
+        <div role="group" aria-label="진행 상태 바꾸기" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #3E4C49">진행 상태 (직접 변경)</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{stBtns}}" as="b" hint-placeholder-count="5"><button type="button" class="chip" aria-pressed="{{b.on}}" onClick="{{b.pick}}" style="{{b.style}}">{{b.label}}</button></sc-for></div>
+          <span class="meta">"완료/마감"은 실제 신청·제출 증거가 아닙니다. 제출했다면 기록에 접수 번호나 확인 메일을 남기세요.</span></div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap"><a class="btn" href="#">공식 공고 열기 ↗</a><button type="button" class="btn">원문 다시 확인</button></div>
       </aside>
     </div>
@@ -145,26 +159,36 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #0F7
   </sc-if>
 </div>
 </main>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 16px; border-radius: 12px; background: #14201E; color: #FFFFFF; font-size: 14px; box-shadow: 0 8px 24px rgb(16 40 36 / .2)"><span>{{toast}}</span><button type="button" onClick="{{undo}}" style="border: 0; background: transparent; color: #9FE1D6; font-weight: 700; min-height: 44px">되돌리기 · 5초</button></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { tab: 'opp', f: 'all', sel: 'o2' }; }
+  constructor(p) { super(p); this.state = { tab: 'opp', f: 'all', sel: 'o2', stOv: {}, added: false, form: false, toast: '', prev: null }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  change(next, msg) {
+    const s = this.state;
+    clearTimeout(this.t);
+    this.setState({ ...next, toast: msg, prev: { stOv: s.stOv, added: s.added, sel: s.sel } });
+    this.t = setTimeout(() => this.setState({ toast: '', prev: null }), 5000);
+  }
   renderVals() {
     const s = this.state;
     const ST = { new: ['새 기회', 'background: #E6F4F1; color: #0F766E'], review: ['검토 중', 'background: #EAF1FD; color: #1D4ED8'], prep: ['신청 준비', 'background: #FFF4EC; color: #C2410C'], wait: ['외부 확인 대기', 'background: #F4F3FF; color: #5B3FB8'], done: ['완료/마감', 'background: #EEF2F0; color: #3E4C49'] };
     const O = [
-      { id: 'o1', title: '[소재·부품 사업화 지원 공고 — 예시]', auto: true, due: '10/20', dueC: '#14201E', st: 'new', next: '공식 공고 원문 확인', fit: '친환경 포장 소재가 지원 분야에 해당할 가능성(원문 확인 필요)', checked: '오늘 06:30 · 자동 수집', todo: ['공식 공고 원문과 지원 분야 대조', '지원 자격(사업자 여부) 확인'] },
+      { id: 'o1', title: '[소재·부품 사업화 지원 공고 — 예시]', auto: true, due: '10/20', dueC: '#14201E', st: 'new', next: '공식 공고 원문 확인', fit: '친환경 포장 소재가 지원 분야에 해당할 가능성(원문 확인 필요)', checked: '어제 21:10 · 직접 등록', todo: ['공식 공고 원문과 지원 분야 대조', '지원 자격(사업자 여부) 확인'] },
       { id: 'o2', title: '[예비창업 지원 프로그램 — 예시]', auto: false, due: 'D-2 · 10/7', dueC: '#C2410C', st: 'prep', next: '신청서 양식 확인', fit: '개인 예비창업자 자격 · 아이템 분야 해당', checked: '10/4 21:00 · 공식 공고 확인', todo: ['신청서 양식 내려받아 필수 항목 정리', '사업계획서 초안 v2를 양식에 맞추기', '증빙 서류 목록 만들기'] },
       { id: 'o3', title: '[특허 출원 비용 지원 — 예시]', auto: false, due: '상시', dueC: '#14201E', st: 'review', next: '자격요건 검토', fit: '개인 발명자 출원 비용 일부 지원 · 관련성 높음', checked: '10/1 · 공식 공고 확인', todo: ['자격요건(개인/법인) 검토', '변리사 상담 후 신청 시점 결정'] },
-      { id: 'o4', title: '[친환경 포장 실증 지원 — 예시]', auto: true, due: '11/14', dueC: '#14201E', st: 'new', next: '공식 출처 확인', fit: '실증 단계 지원 · 시제품 이후 단계(관련성 중)', checked: '오늘 06:30 · 자동 수집', todo: ['공식 출처 확인', '시제품 일정과 맞는지 판단'] },
+      { id: 'o4', title: '[친환경 포장 실증 지원 — 예시]', auto: true, due: '11/14', dueC: '#14201E', st: 'new', next: '공식 출처 확인', fit: '실증 단계 지원 · 시제품 이후 단계(관련성 중)', checked: '어제 21:10 · 직접 등록', todo: ['공식 출처 확인', '시제품 일정과 맞는지 판단'] },
       { id: 'o5', title: '[시제품 제작 바우처 — 예시]', auto: false, due: '9/30 마감', dueC: '#5B6966', st: 'done', next: '—', fit: '마감됨 · 다음 회차 공고 알림 대기', checked: '9/30 · 공식 공고 확인', todo: ['다음 회차 공고가 수집되면 다시 검토'] }
     ];
+    if (s.added) O.unshift({ id: 'o6', title: '[새로 등록한 공고 — 예시]', auto: true, due: '미정', dueC: '#14201E', st: 'new', next: '공식 출처 확인', fit: '등록 메모 없음 · 원문 확인 필요', checked: '방금 · 직접 등록', todo: ['공식 출처 확인', '지원 분야·자격 대조'] });
+    O.forEach((o) => { if (s.stOv[o.id]) o.st = s.stOv[o.id]; });
     const pickO = (id) => () => this.setState({ sel: id });
     const visible = O.filter((o) => s.f === 'all' || o.st === s.f);
-    const opps = visible.map((o) => ({ title: o.title, src: o.auto ? '자동 수집 · 공식 출처 확인 전' : '공식 공고 확인됨', srcColor: o.auto ? '#9A6700' : '#5B6966', due: o.due, dueColor: o.dueC, next: o.next, status: ST[o.st][0], stStyle: ST[o.st][1], pick: pickO(o.id), sel: s.sel === o.id ? 'background: #F0F7F5;' : '' }));
+    const opps = visible.map((o) => ({ title: o.title, src: o.auto ? '직접 등록 · 공식 출처 확인 전' : '직접 등록 · 공식 공고 확인됨', srcColor: o.auto ? '#9A6700' : '#5B6966', due: o.due, dueColor: o.dueC, next: o.next, status: ST[o.st][0], stStyle: ST[o.st][1], pick: pickO(o.id), sel: s.sel === o.id ? 'background: #F0F7F5;' : '' }));
     const so = O.find((o) => o.id === s.sel) || O[1];
-    const sel = { title: so.title, status: ST[so.st][0], stStyle: ST[so.st][1], official: so.auto ? '아직 확인 안 함 — 원문 링크 필요' : '[공고 기관 공식 페이지 링크]', collected: so.auto ? '공개 공고 목록 자동 수집(수집기 제안)' : '직접 확인 · 공식 공고', dueFull: so.due, fit: so.fit, checked: so.checked, todo: so.todo };
+    const sel = { title: so.title, status: ST[so.st][0], stStyle: ST[so.st][1], official: so.auto ? '아직 확인 안 함 — 원문 링크 필요' : '[공고 기관 공식 페이지 링크]', collected: so.auto ? '직접 등록 · 원문 확인 전' : '직접 등록 · 공식 공고 확인', dueFull: so.due, fit: so.fit, checked: so.checked, todo: so.todo };
     const counts = { all: O.length }; O.forEach((o) => { counts[o.st] = (counts[o.st] || 0) + 1; });
     const filters = [['all', '전체'], ['new', '새 기회'], ['review', '검토 중'], ['prep', '신청 준비'], ['wait', '외부 확인 대기'], ['done', '완료/마감']].map(([k, label]) => ({ label: label + ' ' + (counts[k] || 0), on: s.f === k ? 'true' : 'false', style: s.f === k ? 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57;' : '', pick: () => this.setState({ f: k }) }));
     const tabs = [['opp', '기회 목록'], ['act', '후속 행동'], ['log', '기록']].map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', style: s.tab === k ? 'border-bottom-color: #0F766E; color: #0F766E; font-weight: 700;' : '', pick: () => this.setState({ tab: k }) }));
@@ -181,7 +205,12 @@ class Component extends DCLogic {
       { d: '10/1', t: '시제품 업체 A에 견적 문의', src: 'Google Calendar 통화 일정' },
       { d: '9/30', t: '시제품 제작 바우처 마감 — 신청 안 함', src: '기회 목록' }
     ];
-    return { tabs, filters, opps, s: sel, acts, logs, isOpp: s.tab === 'opp', isAct: s.tab === 'act', isLog: s.tab === 'log' };
+    const stBtns = ['review', 'prep', 'wait', 'done'].map((k) => ({ label: ST[k][0], on: so.st === k ? 'true' : 'false', style: so.st === k ? 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57;' : '', pick: () => { if (so.st !== k) this.change({ stOv: { ...s.stOv, [so.id]: k } }, '상태를 "' + ST[k][0] + '"(으)로 바꿨습니다'); } }));
+    return { tabs, filters, opps, s: sel, acts, logs, stBtns,
+      showForm: s.form, toggleForm: () => this.setState({ form: !s.form }),
+      addOpp: () => this.change({ added: true, form: false, sel: 'o6', f: 'all' }, '기회를 등록했습니다 · 공식 출처 확인 전'),
+      hasToast: !!s.toast, toast: s.toast,
+      undo: () => { clearTimeout(this.t); this.setState({ ...(s.prev || {}), toast: '', prev: null }); }, isOpp: s.tab === 'opp', isAct: s.tab === 'act', isLog: s.tab === 'log' };
   }
 }
 </script>

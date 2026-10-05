@@ -50,7 +50,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2p
     <div role="tablist" aria-label="상태 구분" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E9EEEC; margin-left: 12px">
       <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="seg" aria-selected="{{t.on}}" style="{{t.style}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
     </div>
-    <button type="button" class="btn" style="margin-left: auto">+ 프로젝트</button>
+    <a class="btn" href="ProjectEdit.dc.html" style="margin-left: auto; color: #14201E; text-decoration: none">+ 프로젝트</a>
   </header>
   <p class="meta" style="margin: -8px 0 0">상태와 다음 행동은 캘린더·Notion·자료 기록에서 계산합니다. 각 줄의 출처와 마지막 업데이트를 함께 보여 줍니다.</p>
 

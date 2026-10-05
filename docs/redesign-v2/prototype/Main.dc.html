@@ -52,11 +52,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F76
   <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
     <div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
       <h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">10월 5일 월요일</h1>
-      <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3E4C49"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><b class="num" style="font-weight: 700; color: #14201E">맑음 19°</b><span class="num">최고 23° · 최저 12°</span><span class="meta">서울 · 07:40 기준</span></p>
+      <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6966"><span>날씨 미연결</span><a href="Settings.dc.html" style="font-size: 13px; font-weight: 500">연결 상태</a></p>
       <span class="sample">샘플</span>
     </div>
     <div style="margin-left: auto; display: flex; gap: 8px">
-      <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 220px; padding: 0 12px; border: 1px solid #D5DDD9; border-radius: 10px; background: #FFFFFF; color: #5B6966; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" placeholder="일정·자료·프로젝트 검색" aria-label="검색" style="border: 0; outline: none; background: transparent; font-size: 14px; flex: 1; min-width: 0"></label>
+      <a href="Search.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 220px; padding: 0 12px; border: 1px solid #D5DDD9; border-radius: 10px; background: #FFFFFF; color: #5B6966; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex: 1">일정·자료·프로젝트 검색</span></a>
       <a class="btnp" href="Calendar.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>일정 추가</a>
     </div>
   </header>
@@ -69,15 +69,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F76
         <h2 id="now-h" class="sec" style="margin-bottom: 10px">지금 할 일</h2>
         <div style="background: #FFFFFF; border: 1px solid #CFE6E1; border-radius: 16px; padding: 24px 26px; box-shadow: 0 1px 2px rgb(16 40 36 / .04)">
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
-            <span class="pill" style="background: #FFF4EC; color: #C2410C"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>마감 D-2</span>
+            <span class="pill" style="{{nowPill.style}}">{{nowPill.label}}</span>
             <a href="Straw.dc.html" class="proj" style="font-size: 13px">빨대 포장재 특허·사업화</a>
+            <sc-if value="{{pinned}}" hint-placeholder-val="{{false}}"><span class="pill" style="background: #E6F4F1; color: #0F5D57">고정됨</span></sc-if>
+            <button type="button" onClick="{{togglePin}}" aria-pressed="{{pinPressed}}" style="margin-left: auto; min-height: 36px; padding: 0 10px; border: 1px solid #D5DDD9; border-radius: 8px; background: #FFFFFF; color: #3E4C49; font-size: 13px; font-weight: 500">{{pinLabel}}</button>
           </div>
-          <p style="margin: 12px 0 0; font-size: 22px; line-height: 32px; font-weight: 700">지원사업 신청서 양식 확인하고 필요 서류 목록 만들기</p>
-          <p class="meta" style="margin: 8px 0 0">다음 마일스톤 <b class="num" style="color: #3E4C49; font-weight: 500">신청서 제출 · 10월 7일(수)</b> · 근거: 기회 목록의 공식 공고(10/4 확인)</p>
+          <p style="margin: 12px 0 0; font-size: 22px; line-height: 32px; font-weight: 700; {{titleStyle}}">지원사업 신청서 양식 확인하고 필요 서류 목록 만들기</p>
+          <p class="meta num" style="margin: 8px 0 0">실행 예정 <b style="color: #3E4C49; font-weight: 500">{{planned}}</b> · 외부 마감 <b style="color: #3E4C49; font-weight: 500">신청서 제출 10월 7일(수)</b> · 근거: 기회 목록의 공식 공고(10/4 확인)</p>
+          <p class="meta" style="margin: 4px 0 0">선정: {{reason}}</p>
           <div style="display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap">
             <a class="btnp" href="Straw.dc.html">작업 열기</a>
-            <button type="button" class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>완료</button>
-            <button type="button" class="btn">내일로</button>
+            <button type="button" class="btn" onClick="{{complete}}" disabled="{{done}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>완료</button>
+            <button type="button" class="btn" onClick="{{tomorrow}}" disabled="{{done}}">내일로</button>
           </div>
         </div>
         <div style="margin-top: 6px">
@@ -99,7 +102,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F76
         </a>
         <a class="row" href="Straw.dc.html">
           <span style="width: 8px; height: 8px; border-radius: 50%; background: #0F766E; flex: 0 0 8px" aria-label="새 항목"></span>
-          <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 500">새 기회: [소재·부품 사업화 지원 공고 — 예시]</span><span class="meta"><span class="proj">빨대 포장재 특허·사업화</span> · 자동 수집 06:30 · <span style="color: #9A6700; font-weight: 500">공식 출처 확인 전</span></span></span>
+          <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 500">새 기회: [소재·부품 사업화 지원 공고 — 예시]</span><span class="meta"><span class="proj">빨대 포장재 특허·사업화</span> · 직접 등록 어제 21:10 · <span style="color: #9A6700; font-weight: 500">공식 출처 확인 전</span></span></span>
           <span class="meta">기회</span>
         </a>
         <a class="row" href="Projects.dc.html">
@@ -132,12 +135,35 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F76
   </div>
 </div>
 </main>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: 640px; padding: 10px 12px 10px 16px; border-radius: 12px; background: #14201E; color: #FFFFFF; font-size: 14px; box-shadow: 0 8px 24px rgb(16 40 36 / .2)"><span>{{toast}}</span><button type="button" onClick="{{undo}}" style="border: 0; background: transparent; color: #9FE1D6; font-weight: 700; min-height: 44px; white-space: nowrap">되돌리기 · 5초</button></div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: false, moved: false, pinned: false, toast: '', prev: null }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  change(next, msg) {
+    const s = this.state;
+    clearTimeout(this.t);
+    this.setState({ ...next, toast: msg, prev: { done: s.done, moved: s.moved, pinned: s.pinned } });
+    this.t = setTimeout(() => this.setState({ toast: '', prev: null }), 5000);
+  }
   renderVals() {
-    return {};
+    const s = this.state;
+    return {
+      done: s.done, pinned: s.pinned,
+      nowPill: s.done ? { label: '완료', style: 'background: #ECFDF3; color: #15803D' } : { label: '마감 D-2', style: 'background: #FFF4EC; color: #C2410C' },
+      titleStyle: s.done ? 'color: #5B6966; text-decoration: line-through;' : '',
+      planned: s.moved ? '10월 6일(화) · 내일로 옮김' : '오늘',
+      reason: s.pinned ? '직접 고정함 (고정이 가장 우선)' : '지난 마감·24시간 이내 마감·오늘 다시 볼 대기 없음 → 가까운 마일스톤(10/7)의 다음 행동',
+      pinLabel: s.pinned ? '고정 해제' : '고정',
+      pinPressed: s.pinned ? 'true' : 'false',
+      togglePin: () => this.change({ pinned: !s.pinned }, s.pinned ? '고정을 해제했습니다' : '지금 할 일로 고정했습니다'),
+      complete: () => this.change({ done: true, pinned: false }, '완료로 표시했습니다 · 다음 후보는 새로고침 후 표시'),
+      tomorrow: () => this.change({ moved: true }, '실행 예정일만 10/6(화)로 옮겼습니다 · 외부 마감 10/7, Google 일정, Notion 원본은 그대로'),
+      hasToast: !!s.toast, toast: s.toast,
+      undo: () => { clearTimeout(this.t); this.setState({ ...(s.prev || {}), toast: '', prev: null }); }
+    };
   }
 }
 </script>
