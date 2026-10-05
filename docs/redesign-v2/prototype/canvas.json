@@ -102,6 +102,14 @@
       "x": 1880,
       "y": 4040
     },
+    "MNotionStates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "M7S Notion 상태 14가지",
+      "w": 390,
+      "x": 3760,
+      "y": 4040
+    },
     "MProjectEdit.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -129,7 +137,7 @@
     "MSettings.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "title": "M7 설정 · Notion 대상·보낼 변경·충돌",
+      "title": "M7 설정 · Notion 대상·정기 읽기·보낼 변경·충돌",
       "w": 390,
       "x": 2820,
       "y": 4040
@@ -150,6 +158,14 @@
       "w": 1440,
       "x": 0,
       "y": 260
+    },
+    "NotionStates.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "D8S Notion 상태 14가지",
+      "w": 1440,
+      "x": 4560,
+      "y": 2680
     },
     "ProjectEdit.dc.html": {
       "expand": "fill",
@@ -180,9 +196,9 @@
     },
     "Settings.dc.html": {
       "expand": "fill",
-      "h": 1900,
+      "h": 2300,
       "is_interactive": true,
-      "title": "D8 설정 · Notion 대상·권한·매핑·보낼 변경·충돌",
+      "title": "D8 설정 · Notion 대상·권한·매핑·정기 읽기·보낼 변경·충돌",
       "w": 1440,
       "x": 4560,
       "y": 260
@@ -237,7 +253,7 @@
     },
     "t2": {
       "kind": "title1",
-      "maxW": 3680,
+      "maxW": 4200,
       "text": "모바일 흐름 — 한 손 사용, 하단 4탭",
       "w": 240,
       "x": 0,
@@ -286,7 +302,9 @@
     "MGreencard.dc.html",
     "MProjectEdit.dc.html",
     "MEventEdit.dc.html",
-    "Tablet.dc.html"
+    "Tablet.dc.html",
+    "NotionStates.dc.html",
+    "MNotionStates.dc.html"
   ],
   "pages": [],
   "title": "YONGJU OS v2 프로토타입",

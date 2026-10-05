@@ -100,7 +100,7 @@ class Component extends DCLogic {
       pinPressed: s.pinned ? 'true' : 'false',
       togglePin: () => this.change({ pinned: !s.pinned }, s.pinned ? '고정 해제' : '지금 할 일로 고정'),
       complete: () => this.change({ done: true, pinned: false }, '완료로 표시했습니다'),
-      tomorrow: () => this.change({ moved: true }, '실행 예정일만 10/6로 · Notion은 "보낼 변경"에서 확인 후 적용'),
+      tomorrow: () => this.change({ moved: true }, '실행 예정일만 10/6로 · Notion은 매핑된 경우에만 보낼 변경에 추가'),
       hasToast: !!s.toast, toast: s.toast,
       undo: () => { clearTimeout(this.t); this.setState({ ...(s.prev || {}), toast: '', prev: null }); }
     };

@@ -155,7 +155,7 @@ class Component extends DCLogic {
       pinPressed: s.pinned ? 'true' : 'false',
       togglePin: () => this.change({ pinned: !s.pinned }, s.pinned ? '고정을 해제했습니다' : '지금 할 일로 고정했습니다'),
       complete: () => this.change({ done: true, pinned: false }, '완료로 표시했습니다 · 다음 후보는 새로고침 후 표시'),
-      tomorrow: () => this.change({ moved: true }, '실행 예정일만 10/6(화)로 옮겼습니다 · 외부 마감 10/7·Google 일정은 그대로 · Notion은 바로 바꾸지 않고 설정의 "보낼 변경"에 추가'),
+      tomorrow: () => this.change({ moved: true }, '실행 예정일만 10/6(화)로 옮겼습니다 · 외부 마감 10/7·Google 일정은 그대로 · Notion은 실행 예정일 속성이 매핑·쓰기 허용된 경우에만 "보낼 변경"에 추가(현재 Quest DB에는 해당 속성 없음)'),
       hasToast: !!s.toast, toast: s.toast,
       undo: () => { clearTimeout(this.t); this.setState({ ...(s.prev || {}), toast: '', prev: null }); }
     };

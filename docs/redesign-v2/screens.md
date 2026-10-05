@@ -66,7 +66,7 @@
 
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
-| Notion 통합·연결 대상 | **결정 D-7(2026-10-05 수정)**: 통합 상태(연결 후·연결 전·읽기 실패), 대상별 요청 권한(읽기 전용/읽기·쓰기)과 실제 상태(확인 전·읽기 성공·쓰기 미확인·읽기·쓰기 성공·권한 부족·오류), 마지막 읽기·쓰기 성공 시각과 출처 | **신규 제안** `GET /api/notion/connection`, `GET /api/notion/candidates`, `POST/PATCH/DELETE /api/notion/targets` — [notion-sync.md](./notion-sync.md) §5. 기존 Quest DB 읽기(D-010)는 첫 대상으로 이어 씀 |
+| Notion 통합·연결 대상 | **결정 D-7(2026-10-05 수정)**: 통합 상태(미연결·연결 후·읽기 실패), 정기 읽기(꺼짐·대기·읽는 중·무료 한도 일시 중지), 대상별 요청 권한(읽기 전용/읽기·쓰기)과 실제 상태(확인 전·읽기 성공·쓰기 미확인·읽기·쓰기 성공·권한 부족·오류), 마지막 읽기·쓰기 성공 시각과 출처 | **신규 제안** `GET /api/notion/connection`, `GET /api/notion/candidates`, `POST/PATCH/DELETE /api/notion/targets` — [notion-sync.md](./notion-sync.md) §5, be-8-handoff.md §2. 기존 Quest DB 읽기(D-010)는 첫 대상으로 이어 씀 |
 | 속성 매핑 · 보낼 변경 · 충돌 | 매핑(방향·기준 원장·쓰기 허용) / 보낼 변경 대기·미리보기(적용 가능·충돌)·적용 결과(적용됨·저장 실패·충돌) / 충돌 선택(앱 값·Notion 값·나중에) | **신규 제안** `GET/PUT /api/notion/targets/:id/mappings`, `POST /api/notion/outbox/preview·apply`, `POST /api/notion/outbox/:id/retry`, `POST /api/notion/conflicts/:id/resolve` — notion-sync.md §5–§8 |
 | Google Calendar | 연결됨·동기화 시각·권한 범위 / 해제 확인 | **계약** IMPL-05 |
 | 날씨 위치 | 첫 구현은 "미연결"(결정 D-4). 후속: 설정됨 / 미설정 | **신규 제안** `PATCH /api/settings { weatherCity }` |

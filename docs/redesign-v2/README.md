@@ -46,11 +46,12 @@
 | [flow.md](./flow.md) | 전체 페이지 플로우차트, sitemap, 핵심 사용자 흐름(Mermaid) |
 | [screens.md](./screens.md) | 화면별 목적·주요 상태·필요한 데이터/API(기존/제안/미확인) |
 | [design-direction.md](./design-direction.md) | 디자인 방향, 토큰, 컴포넌트, 접근성·반응형 규칙 |
-| [screen-inventory.md](./screen-inventory.md) | **26개 화면 목록·파일 경로·클릭 연결표**, 연결되지 않은 자리 |
+| [screen-inventory.md](./screen-inventory.md) | **28개 화면 목록·파일 경로·클릭 연결표**, 연결되지 않은 자리 |
 | [implementation-spec.md](./implementation-spec.md) | **구현 기준**: 색 토큰 매핑, 타이포, 1440/390 레이아웃, 내비게이션, 상태 표현 |
-| [notion-sync.md](./notion-sync.md) | **Notion 읽기 확대·제한된 쓰기 설계(BE-8)**: 범위, 착수 조건, 권한, 데이터 모델, API 계약, 충돌·재시도, 데이터 보존, 테스트, 승인 경계 |
+| [notion-sync.md](./notion-sync.md) | **Notion 연결 확대 설계**: 현재 코드 사실, 공식 문서 확인(2026-10-05), 기본값 N-1~N-6, 연결 후보·매핑 초안, 상태 14가지, 무료 정기 읽기, 학습 기록 중복, 사용자 설정 절차·확인 질문 |
+| [be-8-handoff.md](./be-8-handoff.md) | **Codex 인계: BE-8 하위 작업 8.0~8.5**(범위·의존성·API·데이터·승인 경계·테스트·완료조건, 준비도) |
 | [gap-and-tasks.md](./gap-and-tasks.md) | **현재 코드와의 차이, 필요한 API·데이터, 디자인·프론트·백엔드 후속 TASK, 2026-10-05 설계 결정 D-1~D-12**(다른 문서와 충돌하면 이 결정이 우선) |
-| [prototype/](./prototype/) | 캔버스 아트보드 소스 26개와 `canvas.json`(캔버스 버전 `1791179582-a702`) |
+| [prototype/](./prototype/) | 캔버스 아트보드 소스 28개와 `canvas.json`(캔버스 버전 `1791185868-db14`) |
 
 ## 5. 프로토타입 사용법
 
