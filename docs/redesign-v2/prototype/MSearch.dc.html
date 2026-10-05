@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>통합 검색 · 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:17px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5DDD9;background:#FFFFFF;font-size:14px;font-weight:500;color:#3E4C49;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:11px;font-weight:700}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:12px;color:#5B6966;font-size:12px;font-weight:700;text-decoration:none}
+.row{display:flex;gap:10px;align-items:flex-start;min-height:64px;padding:12px 0;border-top:1px solid #EEF2F0;color:#14201E;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500}
+.btnp{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#0F766E;color:#FFFFFF;font-size:15px;font-weight:700}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:12px 16px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 24px rgb(16 40 36 / .12)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6">
+  <main style="position: absolute; inset: 0 0 80px 0; overflow-y: auto; padding: 8px 0 24px">
+    <div style="padding: 0 16px">
+      <a href="MHome.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #3E4C49">‹ 홈</a>
+      <label style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 2px solid #0F766E; border-radius: 12px; background: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" value="CVD" aria-label="검색어" style="border: 0; outline: none; background: transparent; font-size: 16px; flex: 1; min-width: 0"></label>
+    </div>
+    <div role="group" aria-label="종류" style="display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px">
+      <sc-for list="{{kinds}}" as="k" hint-placeholder-count="5"><button type="button" class="chip" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" style="{{k.style}}">{{k.label}} {{k.count}}</button></sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px 10px">
+      <button type="button" class="btn" onClick="{{openFilter}}" style="min-height: 40px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="margin-right: 6px"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>필터 {{filterCount}}</button>
+      <span class="meta" style="flex: 1">{{summary}}</span>
+      <span class="sample">샘플</span>
+    </div>
+    <section aria-label="검색 결과" style="margin: 0 16px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 0 14px">
+      <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+        <a class="row" href="{{r.href}}" style="{{r.first}}">
+          <span style="flex: 1; min-width: 0">
+            <span style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><span class="pill" style="{{r.kindStyle}}">{{r.kind}}</span><sc-if value="{{r.archived}}" hint-placeholder-val="{{false}}"><span class="pill" style="background: #EEF2F0; color: #3E4C49">보관됨</span></sc-if></span>
+            <span style="display: block; margin-top: 4px; font-size: 15px; font-weight: 500">{{r.title}}</span>
+            <span class="meta num" style="display: block">{{r.source}} · {{r.date}}</span>
+            <span class="meta" style="display: block; color: #0F766E; font-weight: 500">{{r.where}} ›</span>
+          </span>
+        </a>
+      </sc-for>
+      <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 28px 0; text-align: center"><p style="margin: 0; font-size: 15px; font-weight: 700">결과가 없습니다</p><p class="meta" style="margin: 4px 0 12px">보관한 항목을 포함하거나 종류를 바꿔 보세요.</p><button type="button" class="btn" onClick="{{reset}}">필터 초기화</button></div>
+      </sc-if>
+    </section>
+  </main>
+
+  <nav aria-label="주요 메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; padding: 6px 10px 22px; background: #FFFFFF; border-top: 1px solid #E2E8E5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <a class="tab" href="MHome.dc.html">홈</a>
+    <a class="tab" href="MCalendar.dc.html">캘린더</a>
+    <a class="tab" href="MProjects.dc.html">프로젝트</a>
+    <a class="tab" href="MArchive.dc.html">보관함</a>
+  </nav>
+
+  <sc-if value="{{showFilter}}" hint-placeholder-val="{{false}}">
+    <button type="button" aria-label="닫기" onClick="{{closeFilter}}" style="position: absolute; inset: 0; border: 0; background: rgb(20 32 30 / .4)"></button>
+    <section class="sheet" aria-label="검색 필터">
+      <span style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #D5DDD9"></span>
+      <p style="margin: 0; font-size: 17px; font-weight: 700">필터</p>
+      <p class="meta" style="margin: 0; font-weight: 700; color: #3E4C49">출처</p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{sources}}" as="o" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+      <p class="meta" style="margin: 0; font-weight: 700; color: #3E4C49">날짜</p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{dates}}" as="d" hint-placeholder-count="3"><button type="button" class="chip" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="{{d.style}}">{{d.label}}</button></sc-for></div>
+      <button type="button" class="chip" onClick="{{toggleArchived}}" aria-pressed="{{archivedOn}}" style="justify-content: space-between; border-radius: 12px; min-height: 48px"><span>보관한 항목 포함</span><span style="display: inline-flex; width: 40px; height: 24px; border-radius: 12px; padding: 2px; {{switchStyle}}"><span style="width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+      <button type="button" class="btnp" onClick="{{closeFilter}}">결과 {{total}}개 보기</button>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'all', source: 'all', date: 'all', archived: false, filter: false }; }
+  renderVals() {
+    const s = this.state;
+    const KS = {
+      event: ['일정', 'background: #E6F4F1; color: #0F5D57'],
+      step: ['단계', 'background: #FFF4EC; color: #C2410C'],
+      material: ['학습 자료', 'background: #EAF1FD; color: #1D4ED8'],
+      memo: ['메모', 'background: #EEF2F0; color: #3E4C49'],
+      opp: ['기회', 'background: #FFF8E1; color: #9A6700'],
+      notion: ['Notion', 'background: #F4F3FF; color: #5B3FB8'],
+      ai: ['이전 AI 기록', 'background: #EEF2F0; color: #3E4C49']
+    };
+    const ALL = [
+      { k: 'material', src: 'app', title: '학습지 Day 12 — PECVD 막질 제어 변수', source: '자료함 · 메일', date: '10/5 08:02', recent: true, where: 'Lam 날짜 상세', href: 'MLamDay.dc.html' },
+      { k: 'event', src: 'google', title: 'Lam 온보딩 세션 — CVD 개요', source: 'Google', date: '10/5 10:00', recent: true, where: '캘린더', href: 'MCalendar.dc.html' },
+      { k: 'step', src: 'app', title: 'CVD Day 12 복습 퀴즈 풀기', source: '앱', date: '10/5', recent: true, where: 'Lam 학습 이력', href: 'MLam.dc.html' },
+      { k: 'notion', src: 'notion', title: 'Quest: CVD 개념 정리', source: 'Notion Quest · 읽기', date: '10/3', recent: true, where: 'Lam 학습 이력', href: 'MLam.dc.html' },
+      { k: 'memo', src: 'app', title: 'CVD 질문 메모 — 전구체 종류', source: '앱', date: '9/30', recent: true, arch: true, where: '보관함', href: 'MArchive.dc.html' },
+      { k: 'ai', src: 'app', title: 'CVD 공정 요약 요청', source: '과거 기록 · 읽기 전용', date: '9/12', recent: false, arch: true, where: '보관함', href: 'MArchive.dc.html' }
+    ];
+    const base = ALL.filter((x) => (s.archived || !x.arch) && (s.source === 'all' || x.src === s.source) && (s.date === 'all' || x.recent));
+    const rows = base.filter((x) => s.kind === 'all' || x.k === s.kind);
+    const on = 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57;';
+    const kinds = [['all', '전체']].concat(Object.keys(KS).map((k) => [k, KS[k][0]])).map(([id, label]) => ({ label, count: id === 'all' ? base.length : base.filter((x) => x.k === id).length, pressed: s.kind === id ? 'true' : 'false', style: s.kind === id ? on : '', pick: () => this.setState({ kind: id }) }));
+    const sources = [['all', '전체'], ['app', '앱 · 자료함'], ['google', 'Google'], ['notion', 'Notion']].map(([id, label]) => ({ label, pressed: s.source === id ? 'true' : 'false', style: s.source === id ? on : '', pick: () => this.setState({ source: id }) }));
+    const dates = [['all', '전체 기간'], ['7d', '최근 7일']].map(([id, label]) => ({ label, pressed: s.date === id ? 'true' : 'false', style: s.date === id ? on : '', pick: () => this.setState({ date: id }) }));
+    const results = rows.map((x, i) => ({ ...x, kind: KS[x.k][0], kindStyle: KS[x.k][1], archived: !!x.arch, first: i === 0 ? 'border-top: 0;' : '' }));
+    const n = (s.source !== 'all' ? 1 : 0) + (s.date !== 'all' ? 1 : 0) + (s.archived ? 1 : 0);
+    return {
+      kinds, sources, dates, results, total: results.length, noResults: results.length === 0,
+      filterCount: n ? n : '',
+      summary: s.archived ? '보관 포함' : '보관 제외',
+      showFilter: s.filter,
+      openFilter: () => this.setState({ filter: true }),
+      closeFilter: () => this.setState({ filter: false }),
+      archivedOn: s.archived ? 'true' : 'false',
+      switchStyle: s.archived ? 'background: #0F766E; justify-content: flex-end;' : 'background: #C9D3CF; justify-content: flex-start;',
+      toggleArchived: () => this.setState({ archived: !s.archived }),
+      reset: () => this.setState({ kind: 'all', source: 'all', date: 'all', archived: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

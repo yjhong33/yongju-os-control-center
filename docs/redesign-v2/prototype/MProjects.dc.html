@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>프로젝트 · 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:11px;font-weight:700}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:12px;color:#5B6966;font-size:12px;font-weight:700;text-decoration:none}
+.pr{display:block;padding:16px;border-top:1px solid #EEF2F0;color:#14201E;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6">
+  <main style="position: absolute; inset: 0 0 80px 0; overflow-y: auto; padding: 16px 16px 24px">
+    <header style="display: flex; align-items: center; gap: 8px"><h1 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700">프로젝트</h1><span class="sample">샘플</span><a href="MProjectEdit.dc.html" style="margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D5DDD9; border-radius: 10px; background: #FFFFFF; font-size: 14px; color: #14201E">+ 추가</a></header>
+    <div role="tablist" aria-label="상태" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; margin-top: 12px; border-radius: 10px; background: #E9EEEC">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 40px; border: 0; border-radius: 8px; font-size: 14px; {{t.style}}">{{t.label}}</button></sc-for>
+    </div>
+    <section aria-label="프로젝트 목록" style="margin-top: 12px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 16px; overflow: hidden">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <a class="pr" href="{{r.href}}" style="{{r.first}}">
+          <span style="display: flex; align-items: center; gap: 8px"><b style="flex: 1; font-size: 16px">{{r.name}}</b><span class="pill" style="{{r.stStyle}}">{{r.st}}</span></span>
+          <span style="display: block; margin-top: 6px; font-size: 14px">다음 · {{r.next}}</span>
+          <span class="meta num" style="display: block; margin-top: 2px">{{r.ms}} · {{r.upd}}</span>
+        </a>
+      </sc-for>
+    </section>
+  </main>
+  <nav aria-label="주요 메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; padding: 6px 10px 22px; background: #FFFFFF; border-top: 1px solid #E2E8E5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <a class="tab" href="MHome.dc.html">홈</a>
+    <a class="tab" href="MCalendar.dc.html">캘린더</a>
+    <a class="tab" href="MProjects.dc.html" aria-current="page" style="background: #E6F4F1; color: #0F766E">프로젝트</a>
+    <a class="tab" href="MArchive.dc.html">보관함</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'active' }; }
+  renderVals() {
+    const t = this.state.tab;
+    const A = [
+      { name: '빨대 포장재 특허·사업화', st: '마감 임박', stStyle: 'background: #FFF4EC; color: #C2410C', next: '신청서 양식 확인', ms: '신청서 제출 10/7 (D-2)', upd: '어제', href: 'MStraw.dc.html' },
+      { name: 'Lam Research 온보딩', st: '진행 중', stStyle: 'background: #E6F4F1; color: #0F766E', next: 'Chamber matching 개념 정리', ms: '장비 원리 모듈 10/16', upd: '오늘 08:02', href: 'MLam.dc.html' },
+      { name: '그린카드 준비', st: '외부 답변 대기', stStyle: 'background: #F4F3FF; color: #5B3FB8', next: '추천서 회신 확인 (10/8)', ms: '추천서 3부 10/31', upd: '10/2 직접 기록', href: 'MGreencard.dc.html' }
+    ];
+    const H = [
+      { name: '포닥 지원 이력', st: '일시 중지', stStyle: 'background: #EEF2F0; color: #3E4C49', next: '다음 행동 없음', ms: '마일스톤 없음', upd: '9/14 직접 기록', href: '#' },
+      { name: '주식 공부·자산 관리', st: '보류', stStyle: 'background: #EEF2F0; color: #3E4C49', next: '정하지 않음', ms: '마일스톤 없음', upd: '9/21', href: '#' }
+    ];
+    const src = t === 'active' ? A : H;
+    const rows = src.map((r, i) => ({ ...r, first: i === 0 ? 'border-top: 0;' : '' }));
+    const tabs = [['active', '진행 중 3'], ['hold', '대기·보류 2']].map(([k, label]) => ({ label, on: t === k ? 'true' : 'false', style: t === k ? 'background: #FFFFFF; color: #0F766E; font-weight: 700;' : 'background: transparent; color: #3E4C49;', pick: () => this.setState({ tab: k }) }));
+    return { tabs, rows };
+  }
+}
+</script>
+</body>
+</html>

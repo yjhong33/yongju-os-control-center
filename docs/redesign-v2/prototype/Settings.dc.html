@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설정 · 연결 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7F6}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}a:hover{color:#115E59;text-decoration:underline}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:#3E4C49;font-size:15px;font-weight:500;text-decoration:none}
+.nav:hover{background:#F0F4F2;color:#14201E;text-decoration:none}
+.on{background:#E6F4F1;color:#0F766E;font-weight:700}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.sec{margin:0;font-size:13px;font-weight:700;color:#3E4C49}
+.h2{margin:0;font-size:16px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500}
+.btn:hover{background:#F0F4F2}
+.btns{min-height:36px;padding:0 12px;font-size:13px}
+.btnp{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0F766E;color:#FFFFFF;font-size:14px;font-weight:700}
+.seg{min-height:36px;padding:0 12px;border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:500;color:#3E4C49}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.real{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid #0F766E;background:#FFFFFF;color:#0F5D57;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.card{background:#FFFFFF;border:1px solid #E2E8E5;border-radius:14px;padding:20px}
+.cell{padding:12px 14px}
+.cell+.cell{border-left:1px solid #EEF2F0}
+.trow{display:grid;grid-template-columns:minmax(0,1.8fr) 64px minmax(0,1.1fr) 100px minmax(0,1.1fr) minmax(0,1.3fr);gap:12px;align-items:center;width:100%;padding:12px 10px;border:0;border-top:1px solid #EEF2F0;background:transparent;text-align:left;font-size:14px;color:#14201E;border-radius:8px}
+.trow:hover{background:#F7FAF9}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 130px 70px 130px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #EEF2F0;font-size:14px}
+.orow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.4fr) 170px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEF2F0;font-size:14px}
+.spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #9FCFC8;border-top-color:#0F766E;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+@media (max-width:900px){.cols>*{grid-column:span 12 !important}.trow,.mrow,.orow{grid-template-columns:1fr}.grid4{grid-template-columns:1fr !important}.cell+.cell{border-left:0;border-top:1px solid #EEF2F0}}
+</style>
+</helmet>
+<div style="font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6; min-height: 2300px; display: flex; flex-wrap: wrap; position: relative">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 220px; background: #FFFFFF; border-right: 1px solid #E2E8E5; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; color: #14201E; text-decoration: none"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 700; font-size: 14px">Y</span><span style="font-weight: 700; font-size: 15px">YONGJU OS</span></a>
+  <a class="nav" href="Main.dc.html">홈</a>
+  <a class="nav" href="Calendar.dc.html">캘린더</a>
+  <a class="nav" href="Projects.dc.html">프로젝트</a>
+  <a class="nav" href="Archive.dc.html">보관함</a>
+  <div style="flex: 1"></div>
+  <a class="nav on" href="Settings.dc.html" aria-current="page">설정 · 연결</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 72px">
+<div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 700">설정 · 연결</h1>
+    <span class="sample">샘플·실제 매핑 미확인</span>
+    <a href="NotionStates.dc.html" style="margin-left: auto; font-size: 14px; font-weight: 500">Notion 상태 14가지 보기 ›</a>
+  </header>
+
+  <section aria-labelledby="notion-h" class="card" style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #14201E; color: #FFFFFF; font-weight: 700">N</span>
+      <h2 id="notion-h" style="margin: 0; font-size: 18px; font-weight: 700">Notion</h2>
+      <span class="pill" style="{{conn.pillStyle}}">{{conn.pill}}</span>
+      <div role="tablist" aria-label="통합 상태 미리보기" style="margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E9EEEC">
+        <span class="meta" style="align-self: center; padding: 0 6px">미리보기</span>
+        <sc-for list="{{connTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="seg" aria-selected="{{t.on}}" style="{{t.style}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 15px; line-height: 23px">{{conn.msg}}</p>
+    <div class="grid4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #EEF2F0; border-radius: 10px">
+      <div class="cell"><p class="meta" style="margin: 0">통합 기능</p><p style="margin: 2px 0 0; font-weight: 700">{{conn.caps}}</p><p class="meta" style="margin: 0">{{conn.capsNote}}</p></div>
+      <div class="cell"><p class="meta" style="margin: 0">연결 대상</p><p class="num" style="margin: 2px 0 0; font-weight: 700">{{targetCount}}개 · 쓰기 요청 {{writeCount}}개</p></div>
+      <div class="cell"><p class="meta" style="margin: 0">읽기</p><p class="num" style="margin: 2px 0 0; font-size: 14px">마지막 시도 <b>{{readAttempt}}</b></p><p class="num" style="margin: 0; font-size: 14px">마지막 성공 <b>{{readOk}}</b></p></div>
+      <div class="cell"><p class="meta" style="margin: 0">쓰기</p><p class="num" style="margin: 2px 0 0; font-size: 14px">마지막 시도 <b>{{writeAttempt}}</b></p><p class="num" style="margin: 0; font-size: 14px">마지막 성공 <b>{{writeOk}}</b></p></div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <sc-if value="{{conn.needConnect}}" hint-placeholder-val="{{false}}"><a class="btnp" href="#setup" style="text-decoration: none">Notion 연결 준비 안내</a></sc-if>
+      <sc-if value="{{conn.canSync}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{readNow}}" disabled="{{reading}}"><sc-if value="{{reading}}" hint-placeholder-val="{{false}}"><span class="spin" aria-hidden="true"></span></sc-if>{{readLabel}}</button></sc-if>
+      <sc-if value="{{conn.isError}}" hint-placeholder-val="{{false}}"><button type="button" class="btnp">다시 시도</button></sc-if>
+      <button type="button" class="btn" style="color: #B42318">연결 해제…</button>
+      <span class="meta">연결 해제하면 정기 읽기와 대기 중인 쓰기가 멈춥니다. 가져온 기록은 지우지 않습니다.</span>
+    </div>
+    <p class="meta" style="margin: 0">하지 않는 일: 페이지·데이터베이스 삭제, 휴지통 이동, 본문 전체 덮어쓰기, 새 데이터베이스 생성. 쓰기는 사용자가 확인한 대상과 속성에만 합니다.</p>
+  </section>
+
+  <section aria-labelledby="sch-h" class="card" style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <h2 id="sch-h" class="h2">정기 읽기</h2>
+      <span class="pill" style="background: #FFF8E1; color: #9A6700">무료 가능성 미확인</span>
+      <span class="pill" style="{{sch.pillStyle}}">{{sch.pill}}</span>
+      <button type="button" role="switch" aria-checked="{{schOn}}" onClick="{{toggleSch}}" style="margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border: 0; background: transparent; font-size: 14px; font-weight: 500"><span>{{schLabel}}</span><span style="display: inline-flex; width: 44px; height: 26px; border-radius: 13px; padding: 3px; {{schSwitch}}"><span style="width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 21px">맥북과 브라우저가 꺼져 있어도 서버가 Notion을 읽어 오는 기능입니다. <b>읽기만 합니다.</b> "보낼 변경"은 사용자가 적용할 때만 보냅니다. 서버 예약 실행과 무료 한도는 아직 검증 전이며, 무료로 안 되면 켜지 않습니다.</p>
+    <sc-if value="{{schOn}}" hint-placeholder-val="{{false}}">
+      <div class="grid4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #EEF2F0; border-radius: 10px">
+        <div class="cell"><p class="meta" style="margin: 0">간격</p><select aria-label="정기 읽기 간격" style="margin-top: 4px; min-height: 40px; border-radius: 8px; border: 1px solid #D5DDD9; padding: 0 8px"><option>15분 (기본 후보)</option><option>30분</option><option>60분</option></select></div>
+        <div class="cell"><p class="meta" style="margin: 0">상태</p><p style="margin: 2px 0 0; font-weight: 700">{{sch.state}}</p><p class="meta num" style="margin: 0">{{sch.stateMeta}}</p></div>
+        <div class="cell"><p class="meta" style="margin: 0">정기 읽기</p><p class="num" style="margin: 2px 0 0; font-size: 14px">마지막 시도 <b>{{sch.attempt}}</b></p><p class="num" style="margin: 0; font-size: 14px">마지막 성공 <b>{{sch.ok}}</b></p></div>
+        <div class="cell"><p class="meta" style="margin: 0">오늘 무료 한도 사용(UTC)</p><p class="num" style="margin: 2px 0 0; font-weight: 700">{{sch.usage}}</p><p class="meta" style="margin: 0">50% 간격 2배 · 70% 60분 · 85% 일시 중지</p></div>
+      </div>
+      <div role="tablist" aria-label="정기 읽기 상태 미리보기" style="align-self: flex-start; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E9EEEC">
+        <span class="meta" style="align-self: center; padding: 0 6px">미리보기</span>
+        <sc-for list="{{schTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="seg" aria-selected="{{t.on}}" style="{{t.style}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+      </div>
+    </sc-if>
+  </section>
+
+  <section aria-labelledby="tg-h" class="card" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <h2 id="tg-h" class="h2">연결 대상</h2>
+      <span class="meta">사용자가 고르고 Notion에서 공유한 데이터베이스·페이지만 읽습니다.</span>
+      <button type="button" class="btn" onClick="{{togglePicker}}" style="margin-left: auto">+ 대상 추가</button>
+    </div>
+
+    <sc-if value="{{showPicker}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 14px 16px; border-radius: 12px; background: #F5F7F6; border: 1px solid #E2E8E5; display: flex; flex-direction: column; gap: 8px">
+        <p class="sec">연결 대상 선택 <span class="meta" style="font-weight: 400">· 이 연결에 공유된 항목만 보입니다 · 고르기 전에는 저장하지 않음</span></p>
+        <sc-for list="{{candidates}}" as="c" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: minmax(0, 2fr) 70px minmax(0, 1.2fr) minmax(0, 1fr) 90px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #E2E8E5; font-size: 14px">
+            <span style="min-width: 0"><b style="font-weight: 500">{{c.name}}</b> <span class="sample">샘플</span></span>
+            <span class="meta">{{c.type}}</span>
+            <select aria-label="연결 위치" style="min-height: 40px; border-radius: 8px; border: 1px solid #D5DDD9; padding: 0 8px"><option>{{c.link}}</option><option>프로젝트</option><option>학습</option><option>지원 이력</option></select>
+            <select aria-label="요청 권한" style="min-height: 40px; border-radius: 8px; border: 1px solid #D5DDD9; padding: 0 8px"><option>읽기 전용</option><option>읽기·쓰기</option></select>
+            <button type="button" class="btn btns" onClick="{{c.add}}" disabled="{{c.added}}">{{c.addLabel}}</button>
+          </div>
+        </sc-for>
+        <p id="setup" class="meta" style="margin: 0">목록에 없으면 Notion에서 직접 공유해야 합니다: 대상 페이지 ••• → 연결(Connections) → 이 연결 추가. 페이지에 추가하면 하위 페이지까지 접근됩니다. 쓰기는 연결 설정에서 "내용 수정(Update content)"을 켠 뒤에만 가능합니다. 앱은 Notion 공유·권한을 바꾸지 않습니다.</p>
+      </div>
+    </sc-if>
+
+    <div class="trow" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966; padding-top: 4px; padding-bottom: 4px"><span>대상</span><span>종류</span><span>연결 위치</span><span>권한</span><span>상태</span><span>마지막 시도 · 마지막 성공</span></div>
+    <sc-for list="{{targets}}" as="t" hint-placeholder-count="4">
+      <button type="button" class="trow" onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="{{t.rowStyle}}">
+        <span style="min-width: 0"><b style="display: block; font-weight: 700">{{t.name}}</b><span class="{{t.badgeClass}}" style="margin-top: 4px">{{t.badge}}</span></span>
+        <span class="meta">{{t.type}}</span>
+        <span>{{t.link}}</span>
+        <span class="pill" style="{{t.accessStyle}}; justify-self: start">{{t.access}}</span>
+        <span style="display: flex; align-items: center; gap: 6px"><sc-if value="{{t.busy}}" hint-placeholder-val="{{false}}"><span class="spin" aria-hidden="true"></span></sc-if><span class="pill" style="{{t.stStyle}}">{{t.st}}</span></span>
+        <span class="meta num">{{t.times}}</span>
+      </button>
+    </sc-for>
+    <p class="meta" style="margin: 0">Quest DB는 기존 읽기 연결이 있는 실제 대상입니다(2026-09-27 읽기 확인 기록). 표의 상태·시각은 샘플이며, 나머지 대상은 실제 존재가 확인되지 않은 예시입니다.</p>
+  </section>
+
+  <section aria-labelledby="dt-h" class="card" style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <h2 id="dt-h" class="h2">{{sel.name}} · 권한과 속성 매핑</h2>
+      <span class="{{sel.badgeClass}}">{{sel.badge}}</span>
+      <div role="radiogroup" aria-label="권한" style="margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E9EEEC">
+        <sc-for list="{{accessSeg}}" as="a" hint-placeholder-count="2"><button type="button" role="radio" class="seg" aria-checked="{{a.on}}" style="{{a.style}}" onClick="{{a.pick}}">{{a.label}}</button></sc-for>
+      </div>
+    </div>
+    <p class="meta" style="margin: 0">{{sel.detail}}</p>
+    <sc-if value="{{sel.isForbidden}}" hint-placeholder-val="{{false}}">
+      <div role="alert" style="padding: 12px 14px; border-radius: 10px; background: #FEF3F2; border: 1px solid #F4C7C3; font-size: 14px; line-height: 21px"><b style="color: #B42318">권한 부족</b> · 쓰기를 요청했지만 Notion이 거부했습니다(마지막 시도 10:12, 권한 없음). Notion에서 이 대상의 연결과 "내용 수정" 기능을 확인한 뒤 다시 확인하거나, 읽기 전용으로 낮추세요. 그동안 쓰기는 보내지 않습니다.
+        <div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="btn btns">권한 다시 확인</button><button type="button" class="btn btns" onClick="{{lowerToRead}}">읽기 전용으로 낮추기</button></div></div>
+    </sc-if>
+    <sc-if value="{{remap}}" hint-placeholder-val="{{false}}">
+      <div role="alert" style="padding: 12px 14px; border-radius: 10px; background: #FFF8E1; border: 1px solid #F3D58A; font-size: 14px; line-height: 21px"><b style="color: #9A6700">속성 매핑 필요</b> · 10:20 읽기에서 Status에 앱 상태와 대응되지 않는 선택지가 생겼습니다(샘플: "Blocked"). Status 쓰기를 멈췄습니다. 다른 속성은 계속 동기화합니다.
+        <div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="btn btns" onClick="{{openOptions}}">선택지 다시 대응</button><button type="button" class="btn btns" onClick="{{toggleRemap}}">닫기 (시연)</button></div></div>
+    </sc-if>
+    <div class="mrow" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966"><span>앱 필드</span><span>Notion 속성 (형식)</span><span>선택지 대응</span><span>방향</span><span>기준 원본</span><span>쓰기</span></div>
+    <sc-for list="{{maps}}" as="m" hint-placeholder-count="6">
+      <div class="mrow" style="{{m.rowStyle}}">
+        <span style="font-weight: 500">{{m.app}}</span>
+        <span>{{m.prop}} <span class="meta">({{m.ptype}})</span></span>
+        <span class="meta" style="{{m.optStyle}}">{{m.opt}}</span>
+        <span class="pill" style="{{m.dirStyle}}; justify-self: start">{{m.dir}}</span>
+        <span class="meta" style="font-weight: 700; color: #3E4C49">{{m.ledger}}</span>
+        <span><sc-if value="{{m.writable}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btns" aria-pressed="{{m.wOn}}" onClick="{{m.toggle}}" style="{{m.wStyle}}">{{m.wLabel}}</button></sc-if><sc-if value="{{m.locked}}" hint-placeholder-val="{{true}}"><span class="meta">{{m.lockLabel}}</span></sc-if></span>
+      </div>
+    </sc-for>
+    <sc-if value="{{showOptions}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 12px 14px; border-radius: 10px; background: #F5F7F6; border: 1px solid #E2E8E5">
+        <p class="sec">Status 선택지 대응 <span class="sample">샘플</span></p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 8px; font-size: 14px">
+          <span>앱 "진행 중" ↔ <b>In progress</b> <span class="meta">(9/27 조회에서 관측)</span></span>
+          <span>앱 "외부 답변 대기" ↔ <span class="meta">확인 필요</span></span>
+          <span>앱 "일시 중지" ↔ <span class="meta">확인 필요</span></span>
+          <span>앱 "완료" ↔ <span class="meta">확인 필요</span></span>
+        </div>
+        <p class="meta" style="margin: 8px 0 0">모든 선택지가 대응되고 사용자가 확인해야 Status 쓰기를 켤 수 있습니다. 선택지를 추정해 확정하지 않습니다.</p>
+      </div>
+    </sc-if>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <button type="button" class="btn btns" onClick="{{toggleRemap}}">스키마 변경 감지 보기 (시연)</button>
+      <span class="meta">쓰기 후보는 상태 · 다음 행동뿐입니다. 앱 실행 예정일은 Quest DB에 대응 속성이 없어 앱에만 둡니다. 원본 마감일·Google 일정은 함께 바꾸지 않습니다.</span>
+    </div>
+  </section>
+
+  <div class="cols" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start">
+    <section aria-labelledby="ob-h" class="card" style="grid-column: span 7; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h2 id="ob-h" class="h2">Notion에 보낼 변경</h2><span class="pill" style="{{obPillStyle}}">{{obPill}}</span><span class="sample">샘플</span></div>
+      <p class="meta" style="margin: 0">앱에서 바꾼 값은 바로 보내지 않고 여기 모입니다(수동 적용). 미리보기에서 Notion 현재 값을 다시 읽고, 적용 직전에도 한 번 더 확인해 바뀌었으면 보류합니다.</p>
+      <div class="orow" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966"><span>대상 · 속성</span><span>{{colA}}</span><span>변경 값</span><span>{{colC}}</span></div>
+      <sc-for list="{{outbox}}" as="o" hint-placeholder-count="3">
+        <div class="orow">
+          <span style="min-width: 0"><b style="display: block; font-weight: 500">{{o.item}}</b><span class="meta">{{o.prop}} · {{o.origin}}</span></span>
+          <span>{{o.before}}</span>
+          <span style="font-weight: 700">{{o.after}}</span>
+          <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="display: flex; align-items: center; gap: 6px"><sc-if value="{{o.busy}}" hint-placeholder-val="{{false}}"><span class="spin" aria-hidden="true"></span></sc-if><span class="pill" style="{{o.stStyle}}">{{o.st}}</span></span><sc-if value="{{o.canRetry}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btns" onClick="{{o.retry}}">지금 다시 시도</button></sc-if><span class="meta num">{{o.stMeta}}</span></span>
+        </div>
+      </sc-for>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; align-items: center">
+        <sc-if value="{{isList}}" hint-placeholder-val="{{true}}"><button type="button" class="btnp" onClick="{{preview}}">변경 미리보기</button></sc-if>
+        <sc-if value="{{isPreview}}" hint-placeholder-val="{{false}}"><button type="button" class="btnp" onClick="{{apply}}">{{applyLabel}}</button><button type="button" class="btn" onClick="{{backToList}}">취소</button></sc-if>
+        <sc-if value="{{isApplying}}" hint-placeholder-val="{{false}}"><span class="meta" style="display: inline-flex; align-items: center; gap: 6px"><span class="spin" aria-hidden="true"></span>적용 중 — 항목마다 다시 확인하고 씁니다</span></sc-if>
+        <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}"><span class="meta">{{doneSummary}}</span><button type="button" class="btn btns" onClick="{{resetOutbox}}">처음 상태로 (시연)</button></sc-if>
+      </div>
+    </section>
+
+    <section aria-labelledby="cf-h" class="card" style="grid-column: span 5; min-width: 0; display: flex; flex-direction: column; gap: 10px; border-color: #F2C6A0">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><h2 id="cf-h" class="h2">동기화 충돌</h2><span class="pill" style="{{cf.pillStyle}}">{{cf.pill}}</span><span class="sample">샘플</span></div>
+      <p style="margin: 0; font-size: 14px"><b>Quest 8 · 다음 행동(Next Quest)</b> <span class="meta">— 마지막 확인(09:10) 이후 양쪽에서 바뀌었습니다. 자동으로 덮어쓰지 않습니다.</span></p>
+      <dl style="margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px">
+        <dt class="meta">기준 값 09:10</dt><dd style="margin: 0">4주 시험 운영 후 학습 효과 검토</dd>
+        <dt class="meta">앱 값 10:01</dt><dd style="margin: 0; font-weight: 700">Chamber matching 개념 정리 <span class="meta" style="font-weight: 400">· 앱에서 변경</span></dd>
+        <dt class="meta">Notion 값 10:02</dt><dd style="margin: 0; font-weight: 700">학습 효과 설문 만들기 <span class="meta" style="font-weight: 400">· Notion에서 변경</span></dd>
+      </dl>
+      <sc-if value="{{cf.open}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button type="button" class="btn" onClick="{{cfApp}}" style="justify-content: flex-start">앱 값을 Notion에 보내기 (미리보기 거침)</button>
+          <button type="button" class="btn" onClick="{{cfNotion}}" style="justify-content: flex-start">Notion 값을 앱에 가져오기</button>
+          <button type="button" class="btn" onClick="{{cfLater}}" style="justify-content: flex-start; border: 0">나중에 결정 (양쪽 그대로)</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{cf.closed}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F7F6; font-size: 14px">{{cf.result}}</p></sc-if>
+    </section>
+  </div>
+
+  <div class="cols" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px">
+    <section aria-labelledby="gc-h" class="card" style="grid-column: span 6; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 10px"><h2 id="gc-h" class="h2">Google Calendar</h2><span class="pill" style="background: #ECFDF3; color: #15803D">연결됨</span><span class="sample">샘플</span></div>
+      <p class="meta num" style="margin: 8px 0 0">기본 캘린더 · 일정 조회·생성·수정·삭제 · 07:40 동기화</p>
+      <p class="meta" style="margin: 4px 0 0">권한: 내가 소유한 캘린더 일정 (calendar.events.owned)</p>
+      <div style="display: flex; gap: 8px; margin-top: 12px"><button type="button" class="btn">지금 동기화</button><button type="button" class="btn" style="color: #B42318">연결 해제…</button></div>
+    </section>
+    <section aria-labelledby="wx-h" class="card" style="grid-column: span 6; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 10px"><h2 id="wx-h" class="h2">날씨</h2><span class="pill" style="background: #EEF2F0; color: #3E4C49">미연결</span></div>
+      <p class="meta" style="margin: 8px 0 0">첫 버전에서는 날씨를 연결하지 않습니다. 홈에는 "날씨 미연결"만 표시하고 임의의 날씨를 보여 주지 않습니다.</p>
+    </section>
+  </div>
+</div>
+</main>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 12px 16px; border-radius: 12px; background: #14201E; color: #FFFFFF; font-size: 14px; box-shadow: 0 8px 24px rgb(16 40 36 / .2)">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { conn: 'ok', sel: 't1', access: { t1: 'rw', t2: 'r', t3: 'r', t4: 'rw' }, writeOn: { next: true }, added: {}, picker: false, reading: false, readOk: '오늘 09:10', readAttempt: '오늘 09:10', sch: false, schView: 'wait', remap: false, options: false, stage: 'list', retried: false, cf: 'open', writeOk: '없음', writeAttempt: '없음', toast: '' };
+  }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.t2); clearTimeout(this.t3); }
+  flash(msg) { clearTimeout(this.t); this.setState({ toast: msg }); this.t = setTimeout(() => this.setState({ toast: '' }), 4000); }
+  renderVals() {
+    const s = this.state;
+    const P = { ok: 'background: #ECFDF3; color: #15803D', none: 'background: #EEF2F0; color: #3E4C49', warn: 'background: #FFF8E1; color: #9A6700', bad: 'background: #FEF3F2; color: #B42318', info: 'background: #EAF1FD; color: #1D4ED8', teal: 'background: #E6F4F1; color: #0F5D57', conflict: 'background: #FFF4EC; color: #C2410C' };
+    const CONN = {
+      ok: { pill: '통합 연결 · 읽기 성공 기록 있음', pillStyle: P.ok, msg: '대상별 실제 상태는 마지막 조회·쓰기 결과로만 표시합니다. 성공 기록이 없으면 "확인 전"입니다.', caps: '내용 읽기 · 내용 수정', capsNote: '내용 수정: 쓰기 승인 시 사용자가 켬', needConnect: false, canSync: true, isError: false },
+      need: { pill: '미연결', pillStyle: P.none, msg: 'Notion 연결이 없습니다. 아무것도 읽거나 쓰지 않습니다. 아래 "+ 대상 추가"의 안내대로 Notion에서 공유한 뒤 대상을 고르세요.', caps: '확인 전', capsNote: '', needConnect: true, canSync: false, isError: false },
+      err: { pill: '읽기 실패', pillStyle: P.bad, msg: '10:12 읽기에 실패했습니다(일시 오류). 09:10 저장본을 보여 주며, 보낼 변경은 보내지 않고 보관합니다.', caps: '내용 읽기 · 내용 수정', capsNote: '', needConnect: false, canSync: false, isError: true }
+    }[s.conn];
+    const connTabs = [['need', '미연결'], ['ok', '연결 후'], ['err', '읽기 실패']].map(([k, label]) => ({ label, on: s.conn === k ? 'true' : 'false', style: s.conn === k ? 'background: #FFFFFF; color: #0F766E; font-weight: 700;' : '', pick: () => this.setState({ conn: k }) }));
+
+    const SCH = {
+      wait: { pill: '대기', pillStyle: P.none, state: '대기 · 다음 실행 10:30', stateMeta: '읽기만, 보낼 변경 미전송', attempt: '10:15', ok: '10:15', usage: '요청 12% · D1 쓰기 4%' },
+      reading: { pill: '읽는 중', pillStyle: P.info, state: '읽는 중 · 대상 2/4', stateMeta: '남은 대상은 다음 실행에서 이어 읽음', attempt: '10:30', ok: '10:15', usage: '요청 13% · D1 쓰기 4%' },
+      paused: { pill: '무료 한도로 일시 중지', pillStyle: P.warn, state: '일시 중지 · UTC 자정(09:00) 이후 재개', stateMeta: '수동 읽기는 계속 가능', attempt: '15:00', ok: '14:00', usage: '요청 86% · D1 쓰기 22%' }
+    }[s.schView];
+    const schTabs = [['wait', '대기'], ['reading', '읽는 중'], ['paused', '무료 한도 일시 중지']].map(([k, label]) => ({ label, on: s.schView === k ? 'true' : 'false', style: s.schView === k ? 'background: #FFFFFF; color: #0F766E; font-weight: 700;' : '', pick: () => this.setState({ schView: k }) }));
+
+    const wrote = s.writeOk !== '없음';
+    const accessOf = (id) => s.access[id] || 'r';
+    const T = [
+      { id: 't1', name: 'Quest DB', type: 'DB', link: '프로젝트 (항목별)', real: true, st: s.reading ? '읽는 중' : (s.remap ? '속성 매핑 필요' : (wrote ? '제한적 쓰기 · 성공' : '제한적 쓰기 · 쓰기 미확인')), stStyle: s.reading ? P.info : (s.remap ? P.warn : (wrote ? P.ok : P.info)), times: '읽기 ' + s.readAttempt + ' / ' + s.readOk + ' · 쓰기 ' + s.writeAttempt + ' / ' + s.writeOk, busy: s.reading, detail: '실제 대상입니다. 앱이 지금 읽는 유일한 Notion 데이터이며(2026-09-27 읽기 확인 기록), 속성 이름은 저장소 코드 기준입니다. 쓰기는 첫 쓰기가 성공해야 "성공"이 됩니다.' },
+      { id: 't2', name: 'Lam 학습 기록 DB', type: 'DB', link: '학습 · Lam', st: s.reading ? '읽는 중' : '읽기 전용 · 성공', stStyle: s.reading ? P.info : P.ok, times: '읽기 ' + s.readAttempt + ' / ' + s.readOk, busy: s.reading, detail: '존재가 확인되지 않은 예시 대상입니다. 읽기 전용으로 연결하면 학습 기록을 원본별로 보존합니다.' },
+      { id: 't3', name: '포닥 지원 현황', type: '페이지', link: '지원 이력', st: '확인 전', stStyle: P.none, times: '시도 없음', detail: 'Quest DB 항목인지 별도 페이지인지 확인되지 않았습니다. 첫 조회가 성공하기 전에는 다른 화면에 출처로 표시하지 않습니다.' },
+      { id: 't4', name: '그린카드 서류 DB', type: 'DB', link: '프로젝트 · 그린카드', st: accessOf('t4') === 'rw' ? '권한 부족' : '읽기 전용 · 성공', stStyle: accessOf('t4') === 'rw' ? P.bad : P.ok, times: accessOf('t4') === 'rw' ? '쓰기 10:12 / 없음 · 읽기 09:10 / 09:10' : '읽기 09:10 / 09:10', detail: accessOf('t4') === 'rw' ? '예시 대상. 읽기는 성공했지만 쓰기 권한이 없습니다.' : '예시 대상. 읽기 전용으로 낮췄습니다.' }
+    ];
+    const added = Object.keys(s.added).map((k) => ({ id: k, name: s.added[k], type: '페이지', link: '프로젝트', st: '확인 전', stStyle: P.none, times: '시도 없음', detail: '방금 고른 대상입니다. 첫 조회가 성공하기 전에는 연결 상태를 표시하지 않습니다.' }));
+    const all = T.concat(added);
+    const targets = all.map((t) => ({ ...t, busy: !!t.busy, badge: t.real ? '실제 대상 · 값은 샘플' : '샘플·실제 대상 미확인', badgeClass: t.real ? 'real' : 'sample', access: accessOf(t.id) === 'rw' ? '읽기·쓰기' : '읽기 전용', accessStyle: accessOf(t.id) === 'rw' ? P.teal : P.none, selected: s.sel === t.id ? 'true' : 'false', rowStyle: s.sel === t.id ? 'background: #F0F7F5;' : '', pick: () => this.setState({ sel: t.id }) }));
+    const st = all.find((t) => t.id === s.sel) || all[0];
+    const rw = accessOf(st.id) === 'rw';
+    const sel = { name: st.name, detail: st.detail, isForbidden: st.id === 't4' && rw, badge: st.real ? '실제 대상 · 매핑은 확인 전' : '샘플·실제 매핑 미확인', badgeClass: st.real ? 'real' : 'sample' };
+    const accessSeg = [['r', '읽기 전용'], ['rw', '읽기·쓰기']].map(([k, label]) => ({ label, on: accessOf(st.id) === k ? 'true' : 'false', style: accessOf(st.id) === k ? 'background: #FFFFFF; color: #0F766E; font-weight: 700;' : '', pick: () => this.setState({ access: { ...s.access, [st.id]: k } }) }));
+    const DIR = { in: ['Notion → 앱', P.none], out: ['앱 → Notion', P.teal], both: ['양방향 · 충돌 시 선택', P.info], app: ['앱 전용', P.none], none: ['—', P.none] };
+    const quest = [
+      { app: '제목', prop: 'Quest', ptype: 'title', opt: '—', dir: 'in', ledger: 'Notion' },
+      { app: '연결 키', prop: 'Quest ID', ptype: 'unique_id', opt: '—', dir: 'in', ledger: 'Notion' },
+      { app: '상태', prop: 'Status', ptype: 'status', opt: s.remap ? '대응 없음: "Blocked" → 쓰기 중지' : '확인 필요 (관측: In progress)', dir: 'both', ledger: '앱', key: 'status', needsOptions: true },
+      { app: '다음 행동', prop: 'Next Quest', ptype: 'rich_text', opt: '— (최대 2000자)', dir: 'both', ledger: '앱', key: 'next' },
+      { app: '앱 실행 예정일', prop: '대응 속성 없음', ptype: '—', opt: '—', dir: 'app', ledger: '앱', lockText: '쓰기 불가(속성 없음)' },
+      { app: '원본 마감일', prop: '대응 속성 없음', ptype: '—', opt: '—', dir: 'none', ledger: '—', lockText: '쓰지 않음' },
+      { app: '우선순위 · 담당', prop: 'Priority · Owner', ptype: 'select', opt: '읽기만', dir: 'in', ledger: 'Notion' },
+      { app: '변경 감지', prop: 'Updated', ptype: 'last_edited_time', opt: '—', dir: 'in', ledger: 'Notion' }
+    ];
+    const other = [
+      { app: '제목', prop: '스키마 읽은 뒤 선택', ptype: '미확인', opt: '—', dir: 'in', ledger: 'Notion' },
+      { app: '날짜', prop: '스키마 읽은 뒤 선택', ptype: '미확인', opt: '—', dir: 'in', ledger: 'Notion' },
+      { app: '상태', prop: '스키마 읽은 뒤 선택', ptype: '미확인', opt: '확인 필요', dir: 'in', ledger: 'Notion' },
+      { app: '본문', prop: '페이지 본문', ptype: '블록', opt: '—', dir: 'in', ledger: 'Notion', lockText: '쓰지 않음(덮어쓰기 제외)' }
+    ];
+    const maps = (st.id === 't1' ? quest : other).map((m) => {
+      const optsOk = !m.needsOptions;
+      const writable = !!m.key && rw && optsOk && !(m.key === 'status' && s.remap);
+      const on = writable && !!s.writeOn[m.key];
+      const dirKey = m.key ? (on ? m.dir : 'in') : m.dir;
+      const locked = !writable;
+      let lockLabel = m.lockText || '쓰지 않음';
+      if (m.key && !rw) lockLabel = '읽기 전용 대상';
+      else if (m.key === 'status') lockLabel = s.remap ? '쓰기 중지 · 재매핑' : '선택지 확인 후';
+      return { app: m.app, prop: m.prop, ptype: m.ptype, opt: m.opt, optStyle: m.key === 'status' && s.remap ? 'color: #9A6700; font-weight: 700;' : '', dir: DIR[dirKey][0], dirStyle: DIR[dirKey][1], ledger: m.key && !on ? 'Notion' : m.ledger, writable, locked, lockLabel, rowStyle: m.key === 'status' && s.remap ? 'background: #FFFBEB;' : '', wOn: on ? 'true' : 'false', wLabel: on ? '허용' : '꺼짐', wStyle: on ? 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57;' : '', toggle: () => this.setState({ writeOn: { ...s.writeOn, [m.key]: !s.writeOn[m.key] } }) };
+    });
+
+    const OB = [
+      { id: 'o1', item: 'Quest 14 (샘플 제목)', prop: 'Next Quest', origin: '앱에서 10:05 수정', base: '재료·적층 후보 비교표', now: '재료·적층 후보 비교표', after: '신청서 양식 확인' },
+      { id: 'o2', item: 'Quest 20 (샘플 제목)', prop: 'Next Quest', origin: '앱에서 10:06 수정', base: 'Notion 서버 읽기 연결 설계', now: 'Notion 서버 읽기 연결 설계', after: 'Notion 연결 확대 설계 검토' },
+      { id: 'o3', item: 'Quest 8 (샘플 제목)', prop: 'Next Quest', origin: '앱에서 10:01 수정', base: '4주 시험 운영 후 학습 효과 검토', now: '학습 효과 설문 만들기', after: 'Chamber matching 개념 정리', conflict: true }
+    ];
+    const stage = s.stage;
+    const outbox = OB.map((o) => {
+      let st2 = '수동 적용 대기', sty = P.none, meta = '아직 보내지 않음', canRetry = false, before = o.base, busy = false;
+      if (stage === 'preview') { before = o.now + ' (10:14 읽음)'; if (o.conflict) { st2 = '충돌 · 적용 제외'; sty = P.conflict; meta = 'Notion이 09:10 이후 바뀜'; } else { st2 = '적용 가능'; sty = P.info; meta = 'Notion 현재 값 = 기준 값'; } }
+      if (stage === 'applying') { before = o.now; if (o.conflict) { st2 = '보류'; sty = P.conflict; meta = '충돌'; } else { st2 = '적용 중'; sty = P.info; meta = '직전 재확인 후 쓰는 중'; busy = true; } }
+      if (stage === 'done') {
+        before = o.now;
+        if (o.conflict) { st2 = '충돌 · 보류'; sty = P.conflict; meta = '오른쪽에서 선택'; }
+        else if (o.id === 'o2' && s.retried === false) { st2 = '재시도 대기'; sty = P.warn; meta = 'Notion 요청 과다 · 10:15:40 자동 재시도(남은 2회) · 값 보관'; canRetry = true; }
+        else if (o.id === 'o2' && s.retried === 'busy') { st2 = '적용 중'; sty = P.info; meta = '다시 시도 중'; busy = true; }
+        else { st2 = '성공'; sty = P.ok; meta = o.id === 'o2' ? '10:16 재시도 성공 · 다시 읽어 확인' : '10:15 쓰기 성공 · 다시 읽어 확인'; }
+      }
+      return { ...o, before, st: st2, stStyle: sty, stMeta: meta, canRetry, busy, retry: () => { this.setState({ retried: 'busy' }); clearTimeout(this.t3); this.t3 = setTimeout(() => { this.setState({ retried: true, writeOk: '오늘 10:16', writeAttempt: '오늘 10:16' }); this.flash('다시 시도해 Notion에 저장했습니다'); }, 900); } };
+    });
+    const nConflict = OB.filter((o) => o.conflict).length;
+    const partial = stage === 'done' && s.retried !== true;
+    return {
+      conn: CONN, connTabs,
+      readAttempt: s.readAttempt, readOk: s.readOk, writeAttempt: s.writeAttempt, writeOk: s.writeOk,
+      reading: s.reading, readLabel: s.reading ? '읽는 중…' : '지금 읽어 오기',
+      readNow: () => { this.setState({ reading: true, readAttempt: '오늘 10:20' }); clearTimeout(this.t2); this.t2 = setTimeout(() => { this.setState({ reading: false, readOk: '오늘 10:20' }); this.flash('읽기 성공 · 대상 2개(샘플) · 변경 1건 반영'); }, 1200); },
+      sch: SCH, schTabs, schOn: s.sch ? 'true' : 'false', schLabel: s.sch ? '켜짐' : '꺼짐 (기본)', schSwitch: s.sch ? 'background: #0F766E; justify-content: flex-end;' : 'background: #C9D3CF; justify-content: flex-start;', toggleSch: () => this.setState({ sch: !s.sch }),
+      targets, sel, accessSeg, maps,
+      targetCount: all.length, writeCount: all.filter((t) => accessOf(t.id) === 'rw').length,
+      showPicker: s.picker, togglePicker: () => this.setState({ picker: !s.picker }),
+      candidates: [['c1', '빨대 실험 노트', '페이지', '프로젝트'], ['c2', '주식 공부 기록 DB', 'DB', '프로젝트'], ['c3', '그린카드 서류 DB', 'DB', '프로젝트']].map(([id, name, type, link]) => {
+        const exists = id === 'c3'; const isAdded = !!s.added[id] || exists;
+        return { name, type, link, added: isAdded, addLabel: exists ? '이미 연결' : (s.added[id] ? '추가됨' : '추가'), add: () => { this.setState({ added: { ...s.added, [id]: name }, sel: id }); this.flash('"' + name + '" 추가 · 상태: 확인 전'); } };
+      }),
+      lowerToRead: () => { this.setState({ access: { ...s.access, t4: 'r' } }); this.flash('읽기 전용으로 낮췄습니다'); },
+      remap: s.remap && st.id === 't1', toggleRemap: () => this.setState({ remap: !s.remap, sel: 't1' }),
+      showOptions: s.options && st.id === 't1', openOptions: () => this.setState({ options: !s.options }),
+      outbox, colA: stage === 'list' ? '기존 값(마지막 확인)' : 'Notion 현재 값', colC: stage === 'done' ? '결과' : '상태',
+      obPill: stage === 'list' ? '수동 적용 대기 3' : stage === 'preview' ? '미리보기' : stage === 'applying' ? '적용 중' : (partial ? '부분 실패' : '완료 · 충돌 1'), obPillStyle: stage === 'done' ? (partial ? P.bad : P.ok) : (stage === 'applying' ? P.info : P.none),
+      isList: stage === 'list', isPreview: stage === 'preview', isApplying: stage === 'applying', isDone: stage === 'done',
+      applyLabel: (OB.length - nConflict) + '개 적용',
+      doneSummary: partial ? '성공 1 · 재시도 대기 1 · 충돌 1' : '성공 2 · 충돌 1',
+      preview: () => this.setState({ stage: 'preview' }),
+      backToList: () => this.setState({ stage: 'list' }),
+      apply: () => { this.setState({ stage: 'applying', writeAttempt: '오늘 10:15' }); clearTimeout(this.t2); this.t2 = setTimeout(() => { this.setState({ stage: 'done', writeOk: '오늘 10:15' }); this.flash('부분 실패: 1개 성공, 1개 재시도 대기, 1개 충돌 보류'); }, 1200); },
+      resetOutbox: () => this.setState({ stage: 'list', retried: false, writeOk: '없음', writeAttempt: '없음' }),
+      cf: s.cf === 'open' ? { open: true, closed: false, pill: '선택 필요', pillStyle: P.conflict, result: '' }
+        : { open: false, closed: true, pill: s.cf === 'later' ? '보류' : '해결', pillStyle: s.cf === 'later' ? P.none : P.ok, result: s.cf === 'app' ? '앱 값을 "보낼 변경"에 다시 넣었습니다. 적용 전 미리보기에서 한 번 더 확인합니다.' : s.cf === 'notion' ? 'Notion 값을 앱에 가져왔습니다. 앱 변경은 보낼 변경에서 빠졌습니다.' : '양쪽 값을 그대로 두었습니다. 다음 읽기 때 다시 보여 줍니다.' },
+      cfApp: () => this.setState({ cf: 'app' }), cfNotion: () => this.setState({ cf: 'notion' }), cfLater: () => this.setState({ cf: 'later' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>보관함 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7F6}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}a:hover{color:#115E59;text-decoration:underline}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:#3E4C49;font-size:15px;font-weight:500;text-decoration:none}
+.nav:hover{background:#F0F4F2;color:#14201E;text-decoration:none}
+.on{background:#E6F4F1;color:#0F766E;font-weight:700}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500}
+.btn:hover{background:#F0F4F2}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #D5DDD9;background:#FFFFFF;font-size:13px;font-weight:500;color:#3E4C49}
+.sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:700}
+.arow{display:grid;grid-template-columns:72px minmax(0,2fr) minmax(0,1.2fr) 120px 110px;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid #EEF2F0}
+@media (max-width:900px){.arow{grid-template-columns:1fr}}
+</style>
+</helmet>
+<div style="font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6; min-height: 1000px; display: flex; flex-wrap: wrap; position: relative">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 220px; background: #FFFFFF; border-right: 1px solid #E2E8E5; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; color: #14201E; text-decoration: none"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 700; font-size: 14px">Y</span><span style="font-weight: 700; font-size: 15px">YONGJU OS</span></a>
+  <a class="nav" href="Main.dc.html">홈</a>
+  <a class="nav" href="Calendar.dc.html">캘린더</a>
+  <a class="nav" href="Projects.dc.html">프로젝트</a>
+  <a class="nav on" href="Archive.dc.html" aria-current="page">보관함</a>
+  <div style="flex: 1"></div>
+  <a class="nav" href="Settings.dc.html">설정 · 연결</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px">
+<div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 700">보관함</h1>
+    <span class="sample">샘플</span>
+    <label style="margin-left: auto; display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 260px; padding: 0 12px; border: 1px solid #D5DDD9; border-radius: 10px; background: #FFFFFF; color: #5B6966"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" placeholder="보관한 기록 찾기" aria-label="보관함 검색" style="border: 0; outline: none; background: transparent; font-size: 14px; flex: 1; min-width: 0"></label>
+  </header>
+  <p class="meta" style="margin: -6px 0 0">보관한 메모와 프로젝트는 홈·목록에서 숨겨지고 검색과 이곳에서 찾을 수 있습니다. 복원하면 원래 자리로 돌아갑니다.</p>
+  <div role="group" aria-label="종류" style="display: flex; gap: 8px">
+    <span class="chip" style="border-color: #0F766E; background: #E6F4F1; color: #0F5D57">전체 {{count}}</span><span class="chip">메모</span><span class="chip">프로젝트</span><span class="chip">이전 AI 기록 (읽기 전용)</span>
+  </div>
+
+  <section aria-label="보관된 항목" style="background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; overflow: hidden">
+    <div class="arow" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966; padding-top: 10px; padding-bottom: 10px"><span>종류</span><span>제목</span><span>원래 위치</span><span>보관한 날</span><span></span></div>
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+      <div class="arow"><span class="meta" style="font-weight: 700">{{it.kind}}</span><span style="font-size: 15px">{{it.title}}</span><span class="meta">{{it.from}}</span><span class="meta num">{{it.date}}</span><sc-if value="{{it.restorable}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{it.restore}}">복원</button></sc-if><sc-if value="{{it.readonly}}" hint-placeholder-val="{{false}}"><span class="meta">보기만</span></sc-if></div>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 32px 20px; text-align: center" class="meta">보관한 기록이 없습니다.</p></sc-if>
+  </section>
+  <p class="meta" style="margin: 0">영구 삭제는 기본 동작이 아닙니다. 꼭 필요할 때만 항목 상세의 ⋯ 메뉴에서 확인을 거쳐 메모에 한해 지울 수 있습니다.</p>
+</div>
+</main>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+  <div role="status" aria-live="polite" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #14201E; color: #FFFFFF; font-size: 14px">{{toast}}<a href="{{toastHref}}" style="color: #9FE1D6; font-weight: 700">원래 위치 열기</a><button type="button" onClick="{{undo}}" style="border: 0; background: transparent; color: #9FE1D6; font-weight: 700; min-height: 32px">되돌리기</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { restored: {}, last: null }; }
+  renderVals() {
+    const s = this.state;
+    const ALL = [
+      { id: 'a1', kind: '메모', title: '제작기관 첫 연락 메모', from: '빨대 포장재 특허·사업화', date: '10/2', href: 'Straw.dc.html' },
+      { id: 'a2', kind: '프로젝트', title: '영어 발표 연습', from: '프로젝트 목록', date: '9/20', href: 'Projects.dc.html' },
+      { id: 'a3', kind: '메모', title: '플라즈마 질문 메모', from: 'Lam Research 온보딩', date: '9/30', href: 'Lam.dc.html' },
+      { id: 'a4', kind: 'AI 기록', title: '포장재 비교표 요청 (이전 AI 작업실)', from: '과거 기록 · 읽기 전용', date: '9/28', href: '#', ro: true }
+    ];
+    const items = ALL.filter((x) => !s.restored[x.id]).map((x) => ({ ...x, restorable: !x.ro, readonly: !!x.ro, restore: () => this.setState({ restored: { ...s.restored, [x.id]: true }, last: x.id }) }));
+    const last = ALL.find((x) => x.id === s.last);
+    return {
+      items, count: items.length, empty: items.length === 0,
+      hasToast: !!last, toast: last ? '"' + last.title + '"을(를) 복원했습니다' : '', toastHref: last ? last.href : '#',
+      undo: () => { const r = { ...s.restored }; delete r[s.last]; this.setState({ restored: r, last: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

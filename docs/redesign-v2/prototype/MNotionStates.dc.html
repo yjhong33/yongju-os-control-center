@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Notion 상태 보드 · 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:11px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500}
+.card{background:#FFFFFF;border:1px solid #E2E8E5;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tab{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;color:#5B6966;font-size:12px;font-weight:700;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6">
+  <main style="position: absolute; inset: 0 0 80px 0; overflow-y: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+    <a href="MSettings.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #3E4C49">‹ 설정</a>
+    <div style="display: flex; align-items: center; gap: 8px"><h1 style="margin: 0; font-size: 20px; font-weight: 700">Notion 상태 14가지</h1><span class="sample">샘플</span></div>
+    <p class="meta" style="margin: 0">마지막 시도와 마지막 성공을 따로 표시합니다.</p>
+    <section class="card" aria-labelledby="s1">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">01</span><h2 id="s1" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">미연결</h2><span class="pill" style="background: #EEF2F0; color: #3E4C49">Notion 미연결</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">Notion 연결이 없습니다. 아무것도 읽거나 쓰지 않습니다.</p>
+      <p class="meta num" style="margin: 0">시각 없음</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">연결 준비 안내</button>
+    </section>
+    <section class="card" aria-labelledby="s2">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">02</span><h2 id="s2" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">연결 대상 선택</h2><span class="pill" style="background: #EAF1FD; color: #1D4ED8">대상 고르는 중</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">이 연결에 공유된 항목만 보입니다. 고르기 전에는 저장하지 않습니다.</p>
+      <p class="meta num" style="margin: 0">후보 검색 10:02</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">추가</button>
+    </section>
+    <section class="card" aria-labelledby="s3">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">03</span><h2 id="s3" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">읽기 전용</h2><span class="pill" style="background: #EEF2F0; color: #3E4C49">읽기 전용</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">이 대상에는 쓰지 않습니다. 매핑의 쓰기 칸이 잠깁니다.</p>
+      <p class="meta num" style="margin: 0">읽기 마지막 시도 09:10 · 마지막 성공 09:10</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">권한 바꾸기</button>
+    </section>
+    <section class="card" aria-labelledby="s4">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">04</span><h2 id="s4" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">제한적 쓰기</h2><span class="pill" style="background: #E6F4F1; color: #0F5D57">읽기·쓰기 · 허용 속성 1개</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">사용자가 확인한 속성(예: 다음 행동)만 씁니다. 첫 쓰기 성공 전에는 "쓰기 미확인".</p>
+      <p class="meta num" style="margin: 0">쓰기 마지막 시도 없음 · 마지막 성공 없음</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">매핑 보기</button>
+    </section>
+    <section class="card" aria-labelledby="s5">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">05</span><h2 id="s5" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">속성 매핑 필요</h2><span class="pill" style="background: #FFF8E1; color: #9A6700">매핑 필요</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">속성 삭제·형식 변경·선택지 불일치를 감지해 그 속성의 쓰기를 멈췄습니다.</p>
+      <p class="meta num" style="margin: 0">감지 10:20</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">다시 대응</button>
+    </section>
+    <section class="card" aria-labelledby="s6">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">06</span><h2 id="s6" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">수동 적용 대기</h2><span class="pill" style="background: #EEF2F0; color: #3E4C49">보낼 변경 3</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">앱에서 바꾼 값이 모여 있습니다. 미리보기 후 사용자가 적용합니다.</p>
+      <p class="meta num" style="margin: 0">가장 오래된 변경 10:01</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">변경 미리보기</button>
+    </section>
+    <section class="card" aria-labelledby="s7">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">07</span><h2 id="s7" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">충돌</h2><span class="pill" style="background: #FFF4EC; color: #C2410C">충돌 1</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">마지막 확인 이후 양쪽에서 바뀌었습니다. 자동으로 덮어쓰지 않습니다.</p>
+      <p class="meta num" style="margin: 0">기준 09:10 · 앱 10:01 · Notion 10:02</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">값 고르기</button>
+    </section>
+    <section class="card" aria-labelledby="s8">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">08</span><h2 id="s8" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">읽는 중</h2><span class="pill" style="background: #EAF1FD; color: #1D4ED8">읽는 중 · 2/4</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">Notion을 읽고 있습니다. 같은 대상의 다른 읽기는 기다립니다.</p>
+      <p class="meta num" style="margin: 0">마지막 시도 10:30 · 마지막 성공 10:15</p>
+      
+    </section>
+    <section class="card" aria-labelledby="s9">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">09</span><h2 id="s9" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">적용 중</h2><span class="pill" style="background: #EAF1FD; color: #1D4ED8">적용 중</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">항목마다 직전에 다시 확인하고 씁니다. 바뀌었으면 보류합니다.</p>
+      <p class="meta num" style="margin: 0">쓰기 마지막 시도 10:15</p>
+      
+    </section>
+    <section class="card" aria-labelledby="s10">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">10</span><h2 id="s10" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">성공</h2><span class="pill" style="background: #ECFDF3; color: #15803D">읽기 성공</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">실제 조회·쓰기가 성공했을 때만 표시합니다.</p>
+      <p class="meta num" style="margin: 0">마지막 시도 10:20 · 마지막 성공 10:20</p>
+      
+    </section>
+    <section class="card" aria-labelledby="s11">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">11</span><h2 id="s11" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">권한 부족</h2><span class="pill" style="background: #FEF3F2; color: #B42318">권한 부족</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">Notion이 거부했습니다(공유 안 됨 또는 내용 수정 꺼짐). 쓰기를 멈췄습니다.</p>
+      <p class="meta num" style="margin: 0">마지막 시도 10:12 · 마지막 성공 09:10</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">권한 다시 확인</button>
+    </section>
+    <section class="card" aria-labelledby="s12">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">12</span><h2 id="s12" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">부분 실패</h2><span class="pill" style="background: #FEF3F2; color: #B42318">성공 1 · 실패 1</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">성공한 항목은 확정, 실패한 항목만 다시 시도합니다. 값은 보관합니다.</p>
+      <p class="meta num" style="margin: 0">쓰기 마지막 시도 10:15 · 마지막 성공 10:15</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">실패 항목 다시 시도</button>
+    </section>
+    <section class="card" aria-labelledby="s13">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">13</span><h2 id="s13" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">재시도</h2><span class="pill" style="background: #FFF8E1; color: #9A6700">재시도 대기 · 남은 2회</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">요청 과다·일시 오류. Notion이 알려 준 대기 시간 뒤 자동으로 다시 시도합니다.</p>
+      <p class="meta num" style="margin: 0">다음 시도 10:15:40</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">지금 다시 시도</button>
+    </section>
+    <section class="card" aria-labelledby="s14">
+      <div style="display: flex; align-items: center; gap: 8px"><span class="meta num" style="font-weight: 700">14</span><h2 id="s14" style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">무료 한도로 일시 중지</h2><span class="pill" style="background: #FFF8E1; color: #9A6700">정기 읽기 일시 중지</span></div>
+      <p style="margin: 0; font-size: 14px; line-height: 21px">오늘 무료 한도의 85%에 가까워 정기 읽기를 멈췄습니다. 수동 읽기는 됩니다.</p>
+      <p class="meta num" style="margin: 0">재개 예정 UTC 자정(09:00) 이후</p>
+      <button type="button" class="btn" style="align-self: flex-start; width: 100%">수동으로 읽기</button>
+    </section>
+  </main>
+  <nav aria-label="주요 메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; padding: 6px 10px 22px; background: #FFFFFF; border-top: 1px solid #E2E8E5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <a class="tab" href="MHome.dc.html">홈</a>
+    <a class="tab" href="MCalendar.dc.html">캘린더</a>
+    <a class="tab" href="MProjects.dc.html">프로젝트</a>
+    <a class="tab" href="MArchive.dc.html">보관함</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

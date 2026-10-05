@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>태블릿 배치 검증</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}
+button{font:inherit}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.sec{margin:0;font-size:13px;font-weight:700;color:#3E4C49}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:11px;font-weight:700}
+.frame{position:relative;width:768px;height:1024px;overflow:hidden;background:#F5F7F6;border:1px solid #D5DDD9;border-radius:18px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:80px;padding:6px 120px 22px;background:#FFFFFF;border-top:1px solid #E2E8E5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tab{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;color:#5B6966;font-size:13px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid #EEF2F0;font-size:15px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D5DDD9;background:#FFFFFF;font-size:14px;font-weight:500;color:#3E4C49;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500}
+.btnp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0F766E;color:#FFFFFF;font-size:14px;font-weight:700}
+.note{margin:14px 0 0;font-size:14px;line-height:22px;color:#3E4C49}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#3E4C49;border:1px solid #E2E8E5;background:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 2480px; height: 1260px; padding: 40px; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #FFFFFF">
+  <header style="display: flex; align-items: baseline; gap: 16px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 700">태블릿 768 × 1024 · 1024px 미만은 하단 4탭</h1>
+    <p class="meta" style="margin: 0">결정 D-2 · 홈·캘린더·프로젝트·보관함 탭, 설정은 홈 상단 아이콘, 가로 스크롤 없음, 다크 모드 없음(라이트 고정)</p>
+    <span class="sample">샘플</span>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 768px); gap: 48px; margin-top: 28px">
+
+    <div>
+      <div class="frame" role="img" aria-label="태블릿 홈 배치">
+        <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="flex: 1"><p style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 700">10월 5일 월요일</p><p class="meta" style="margin: 2px 0 0">날씨 미연결</p></div>
+            <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+            <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></span>
+          </div>
+          <section>
+            <h2 class="sec" style="margin-bottom: 8px">지금 할 일</h2>
+            <div style="background: #FFFFFF; border: 1px solid #CFE6E1; border-radius: 16px; padding: 22px">
+              <div style="display: flex; gap: 8px; align-items: center"><span class="pill" style="background: #FFF4EC; color: #C2410C">마감 D-2</span><span class="meta" style="color: #0F766E; font-weight: 500">빨대 포장재 특허·사업화</span><span class="meta" style="margin-left: auto">선정: 가까운 마일스톤의 다음 행동</span></div>
+              <p style="margin: 10px 0 0; font-size: 20px; line-height: 30px; font-weight: 700">지원사업 신청서 양식 확인하고 필요 서류 목록 만들기</p>
+              <div style="display: flex; gap: 8px; margin-top: 14px"><span class="btnp">작업 열기</span><span class="btn">완료</span><span class="btn">내일로</span><span class="btn" style="margin-left: auto">고정</span></div>
+            </div>
+          </section>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+            <section><h2 class="sec">오늘 일정</h2>
+              <div class="row" style="border-top: 0"><b class="num" style="flex: 0 0 48px; font-size: 14px">10:00</b>Lam 온보딩 세션</div>
+              <div class="row"><b class="num" style="flex: 0 0 48px; font-size: 14px">14:00</b>시제품 업체 통화</div>
+              <p class="meta" style="margin: 6px 0 0; color: #0F766E; font-weight: 500">할 일 1개 · 일정 3개 더</p>
+            </section>
+            <section><h2 class="sec">프로젝트 다음 행동</h2>
+              <div class="row" style="border-top: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0F766E"></span>Lam · Chamber matching 정리</div>
+              <div class="row"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5B3FB8"></span>그린카드 · 추천서 회신 10/8</div>
+            </section>
+          </div>
+          <section><h2 class="sec">새로 도착 <span style="color: #0F766E">2</span></h2>
+            <div class="row" style="border-top: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0F766E"></span><span style="flex: 1">학습지 Day 12 — PECVD 막질 제어 변수</span><span class="meta">학습 자료</span></div>
+            <div class="row"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0F766E"></span><span style="flex: 1">새 기회 [사업화 지원 — 예시] · 직접 등록</span><span class="meta">기회</span></div>
+          </section>
+        </div>
+        <nav class="tabs" aria-label="주요 메뉴"><span class="tab" style="background: #E6F4F1; color: #0F766E">홈</span><span class="tab">캘린더</span><span class="tab">프로젝트</span><span class="tab">보관함</span></nav>
+      </div>
+      <p class="note"><b>홈</b> — 지금 할 일은 전체 폭. 아래는 2열(오늘 일정 · 다음 행동), 새로 도착은 다시 전체 폭. 검색·설정은 상단 아이콘(44px). 탭은 가운데 정렬해 폭이 넓어도 손가락 이동을 줄임.</p>
+    </div>
+
+    <div>
+      <div class="frame" role="img" aria-label="태블릿 캘린더 배치">
+        <div style="padding: 24px 28px 0">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <p style="margin: 0; flex: 1; font-size: 22px; font-weight: 700">10월 5일 – 11일</p>
+            <div style="display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EEF2F0"><span class="tab" style="min-height: 36px; padding: 0 12px">월</span><span class="tab" style="min-height: 36px; padding: 0 12px; background: #FFFFFF; color: #14201E">주</span><span class="tab" style="min-height: 36px; padding: 0 12px">일</span></div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 12px"><span class="chip" style="border-color: #0F766E; background: #E6F4F1; color: #0F5D57">프로젝트</span><span class="chip" style="border-color: #1D4ED8; background: #EAF1FD; color: #1E3A8A">학습</span><span class="chip">개인</span><span class="meta" style="margin-left: auto; align-self: center">실선 Google · 점선 앱 할 일</span></div>
+          <div style="display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); margin-top: 14px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 12px; overflow: hidden">
+            <span></span><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center; background: #E6F4F1; color: #0F766E">월 5</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">화 6</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">수 7</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">목 8</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">금 9</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">토 10</b><b class="num" style="padding: 8px 4px; font-size: 13px; text-align: center">일 11</b>
+            <span class="meta" style="padding: 6px 4px; font-size: 11px">할 일</span><span style="padding: 4px"><span style="display: block; padding: 4px; border: 1px dashed #0F766E; border-radius: 6px; font-size: 11px">양식 확인</span></span><span style="padding: 4px"><span style="display: block; padding: 4px; border: 1px dashed #1D4ED8; border-radius: 6px; font-size: 11px">CVD 13</span></span><span style="padding: 4px"><span style="display: block; padding: 4px; border: 1px dashed #C2410C; border-radius: 6px; font-size: 11px; color: #C2410C">마감</span></span><span style="padding: 4px"><span style="display: block; padding: 4px; border: 1px dashed #5B3FB8; border-radius: 6px; font-size: 11px">회신</span></span><span></span><span></span><span></span>
+          </div>
+          <div style="position: relative; height: 470px; margin-top: 6px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 12px; background-image: repeating-linear-gradient(#FFFFFF 0 51px, #EEF2F0 51px 52px)">
+            <span class="meta num" style="position: absolute; left: 6px; top: 4px; font-size: 11px">9</span><span class="meta num" style="position: absolute; left: 6px; top: 108px; font-size: 11px">11</span><span class="meta num" style="position: absolute; left: 6px; top: 264px; font-size: 11px">14</span><span class="meta num" style="position: absolute; left: 6px; top: 420px; font-size: 11px">17</span>
+            <span style="position: absolute; left: calc(44px + 2px); width: calc((100% - 44px) / 7 - 4px); top: 52px; height: 52px; border-radius: 6px; background: #EAF1FD; border-left: 3px solid #1D4ED8; padding: 4px; font-size: 11px">Lam 세션</span>
+            <span style="position: absolute; left: calc(44px + 2px); width: calc((100% - 44px) / 7 - 4px); top: 260px; height: 26px; border-radius: 6px; background: #0F766E; color: #FFFFFF; padding: 4px; font-size: 11px">업체 통화</span>
+            <span style="position: absolute; left: calc(44px + (100% - 44px) / 7 + 2px); width: calc((100% - 44px) / 7 - 4px); top: 26px; height: 52px; border-radius: 6px; background: #EEF2F0; border-left: 3px solid #5B6966; padding: 4px; font-size: 11px">업무 회의</span>
+          </div>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 80px; background: #FFFFFF; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgb(16 40 36 / .12); padding: 12px 28px 18px">
+          <span style="display: block; margin: 0 auto 10px; width: 40px; height: 4px; border-radius: 2px; background: #D5DDD9"></span>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1"><p class="meta" style="margin: 0; color: #0F766E; font-weight: 700">Google Calendar · 기본 캘린더</p><p style="margin: 2px 0 0; font-size: 17px; font-weight: 700">시제품 업체 통화</p><p class="meta num" style="margin: 0">10/5 (월) 14:00–14:30 · 참석자 1명</p></div><span class="btnp">수정</span><span class="btn" style="color: #B42318">삭제</span></div>
+        </div>
+        <nav class="tabs" aria-label="주요 메뉴"><span class="tab">홈</span><span class="tab" style="background: #E6F4F1; color: #0F766E">캘린더</span><span class="tab">프로젝트</span><span class="tab">보관함</span></nav>
+      </div>
+      <p class="note"><b>캘린더</b> — 주 보기 7열 유지(열 약 95px). 데스크톱의 340px 오른쪽 패널 대신 일정 상세는 하단 시트. 수정은 전체 화면(M12 일정 수정과 같은 흐름). 새 일정은 시트가 닫혀 있을 때 오른쪽 아래 FAB(56px).</p>
+    </div>
+
+    <div>
+      <div class="frame" role="img" aria-label="태블릿 프로젝트 상세 배치">
+        <div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 18px">
+          <div><p class="meta" style="margin: 0">‹ 프로젝트</p><div style="display: flex; align-items: center; gap: 10px; margin-top: 2px"><p style="margin: 0; font-size: 24px; font-weight: 700">빨대 포장재 특허·사업화</p><span class="pill" style="background: #FFF4EC; color: #C2410C">마감 임박</span><span class="btn" style="margin-left: auto">편집</span></div></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px">
+            <div style="padding: 14px 16px"><p class="meta" style="margin: 0">특허</p><p style="margin: 2px 0 0; font-weight: 700">선행기술 조사 · 변리사 상담 대기</p></div>
+            <div style="padding: 14px 16px; border-left: 1px solid #EEF2F0"><p class="meta" style="margin: 0">사업화</p><p style="margin: 2px 0 0; font-weight: 700">지원사업 신청 준비 · 10/7</p></div>
+            <div style="grid-column: span 2; padding: 12px 16px; border-top: 1px solid #EEF2F0"><p class="meta" style="margin: 0">검증·외부 증거 · 측정값 0 · 데이터 없음 2 · 문서만 1 <span style="color: #9A6700; font-weight: 700">(문서만 있는 항목은 완료로 세지 않음)</span></p></div>
+          </div>
+          <div style="display: flex; gap: 6px; border-bottom: 1px solid #E2E8E5"><span style="padding: 10px 14px; border-bottom: 2px solid #0F766E; font-weight: 700; color: #0F766E">기회</span><span style="padding: 10px 14px; color: #5B6966">후속 행동</span><span style="padding: 10px 14px; color: #5B6966">기록</span></div>
+          <div style="display: flex; gap: 8px; align-items: center"><span class="chip" style="border-color: #0F766E; background: #E6F4F1; color: #0F5D57">전체 4</span><span class="chip">새로 · 확인 전</span><span class="chip">신청 준비</span><span class="btnp" style="margin-left: auto">+ URL·자료 등록</span></div>
+          <div style="background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 0 16px">
+            <div class="row" style="border-top: 0; align-items: flex-start"><span style="flex: 1"><b style="display: block; font-weight: 500">[예비창업 지원 프로그램 — 예시]</b><span class="meta">공식 공고 확인됨 · 마감 10/7 · 다음: 신청서 양식 확인</span></span><span class="pill" style="background: #E6F4F1; color: #0F766E">신청 준비</span></div>
+            <div class="row" style="align-items: flex-start"><span style="flex: 1"><b style="display: block; font-weight: 500">[소재·부품 사업화 지원 공고 — 예시]</b><span class="meta">직접 등록 · <span style="color: #9A6700">공식 출처 확인 전</span> · 마감 10/20</span></span><span class="pill" style="background: #FFF8E1; color: #9A6700">새로</span></div>
+            <div class="row" style="align-items: flex-start"><span style="flex: 1"><b style="display: block; font-weight: 500">[친환경 포장 실증 지원 — 예시]</b><span class="meta">직접 등록 · 마감 11/14</span></span><span class="pill" style="background: #F4F3FF; color: #5B3FB8">외부 확인 대기</span></div>
+          </div>
+          <p class="meta" style="margin: 0">기회를 누르면 하단 시트로 상세(공식 출처·확인 시각·상태 변경 + 5초 되돌리기).</p>
+        </div>
+        <nav class="tabs" aria-label="주요 메뉴"><span class="tab">홈</span><span class="tab">캘린더</span><span class="tab" style="background: #E6F4F1; color: #0F766E">프로젝트</span><span class="tab">보관함</span></nav>
+      </div>
+      <p class="note"><b>프로젝트 상세(빨대)</b> — 데스크톱 3칸 요약은 2칸 + 증거 한 줄. 7:5 표·상세는 행 카드 목록 + 하단 시트. 기회는 수동 URL·자료 등록부터(결정 D-6), 자동 수집 표시는 없음.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2480,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
