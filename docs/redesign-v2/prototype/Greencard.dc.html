@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>그린카드 준비 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7F6}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}a:hover{color:#115E59;text-decoration:underline}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:#3E4C49;font-size:15px;font-weight:500;text-decoration:none}
+.nav:hover{background:#F0F4F2;color:#14201E;text-decoration:none}
+.on{background:#E6F4F1;color:#0F766E;font-weight:700}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.sec{margin:0;font-size:13px;font-weight:700;color:#3E4C49}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:700}
+.doc{display:grid;grid-template-columns:minmax(0,2fr) 140px 120px 100px;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #EEF2F0}
+@media (max-width:900px){.cols>*{grid-column:span 12 !important}.doc{grid-template-columns:1fr}}
+</style>
+</helmet>
+<div style="font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6; min-height: 1000px; display: flex; flex-wrap: wrap">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 220px; background: #FFFFFF; border-right: 1px solid #E2E8E5; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; color: #14201E; text-decoration: none"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 700; font-size: 14px">Y</span><span style="font-weight: 700; font-size: 15px">YONGJU OS</span></a>
+  <a class="nav" href="Main.dc.html">홈</a>
+  <a class="nav" href="Calendar.dc.html">캘린더</a>
+  <a class="nav on" href="Projects.dc.html">프로젝트</a>
+  <a class="nav" href="Archive.dc.html">보관함</a>
+  <div style="flex: 1"></div>
+  <a class="nav" href="Settings.dc.html">설정 · 연결</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 36px 48px">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+  <div>
+    <a href="Projects.dc.html" style="display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; color: #3E4C49">‹ 프로젝트</a>
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 2px">
+      <h1 style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 700">그린카드 준비</h1>
+      <span class="pill" style="background: #F4F3FF; color: #5B3FB8">외부 답변 대기</span>
+      <span class="sample">샘플</span>
+    </header>
+    <p class="meta" style="margin: 6px 0 0">서류 중심 보기 · 마지막 업데이트 10/2 · Notion 그린카드 페이지 동기화(읽기)</p>
+  </div>
+
+  <section aria-label="진행 단계">
+    <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+      <li style="padding: 12px 14px; border-radius: 10px; background: #ECFDF3"><p class="meta" style="margin: 0; color: #15803D; font-weight: 700">완료</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">자격 경로 검토</p></li>
+      <li style="padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 2px solid #0F766E"><p class="meta" style="margin: 0; color: #0F766E; font-weight: 700">지금 단계</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">추천서 확보</p><p class="meta num" style="margin: 2px 0 0">1/3 · 목표 10/31</p></li>
+      <li style="padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E8E5"><p class="meta" style="margin: 0">다음</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">청원서 작성</p></li>
+      <li style="padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E8E5"><p class="meta" style="margin: 0">이후</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">제출</p></li>
+      <li style="padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E8E5"><p class="meta" style="margin: 0">이후</p><p style="margin: 2px 0 0; font-size: 14px; font-weight: 700">접수 확인</p></li>
+    </ol>
+  </section>
+
+  <div class="cols" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 28px; align-items: start">
+    <section aria-labelledby="doc-h" style="grid-column: span 8; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 6px 20px 10px">
+      <h2 id="doc-h" class="sec" style="padding: 14px 0 6px">서류 체크리스트</h2>
+      <div class="doc" style="border-top: 0; font-size: 12px; font-weight: 700; color: #5B6966; padding-top: 4px"><span>서류</span><span>상태</span><span>기한</span><span>파일</span></div>
+      <div class="doc"><span style="font-size: 15px">추천서 1 · [추천인 A]</span><span class="pill" style="background: #ECFDF3; color: #15803D; justify-self: start">받음</span><span class="meta num">9/28</span><a href="#" style="font-size: 14px">Drive ↗</a></div>
+      <div class="doc"><span style="font-size: 15px">추천서 2 · [추천인 B]</span><span class="pill" style="background: #F4F3FF; color: #5B3FB8; justify-self: start">회신 대기</span><span class="meta num">10/8 재확인</span><span class="meta">—</span></div>
+      <div class="doc"><span style="font-size: 15px">추천서 3 · [추천인 C]</span><span class="pill" style="background: #EEF2F0; color: #3E4C49; justify-self: start">요청 전</span><span class="meta num">10/15까지 요청</span><span class="meta">—</span></div>
+      <div class="doc"><span style="font-size: 15px">논문·인용 실적 정리</span><span class="pill" style="background: #FFF4EC; color: #C2410C; justify-self: start">작성 중</span><span class="meta num">10/20</span><a href="#" style="font-size: 14px">Notion ↗</a></div>
+      <div class="doc"><span style="font-size: 15px">CV 최신본</span><span class="pill" style="background: #ECFDF3; color: #15803D; justify-self: start">있음</span><span class="meta num">—</span><a href="#" style="font-size: 14px">Drive ↗</a></div>
+    </section>
+    <aside style="grid-column: span 4; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <section aria-labelledby="wait-h" style="background: #F4F3FF; border-radius: 14px; padding: 18px">
+        <h2 id="wait-h" class="sec" style="color: #5B3FB8">기다리는 것</h2>
+        <p style="margin: 6px 0 0; font-size: 15px; font-weight: 700">추천인 B 회신</p>
+        <p class="meta" style="margin: 2px 0 0; color: #3E4C49">9/29 요청 · 10/8에 다시 확인 · 홈 "지금 할 일"에 표시</p>
+      </section>
+      <section aria-labelledby="g-sched">
+        <h2 id="g-sched" class="sec" style="margin-bottom: 4px">관련 일정</h2>
+        <a href="Calendar.dc.html" style="display: flex; gap: 12px; min-height: 44px; align-items: center; font-size: 14px; color: #14201E"><b class="num" style="flex: 0 0 56px">10/8 목</b>추천서 회신 확인 <span class="meta">앱 할 일</span></a>
+        <a href="Calendar.dc.html" style="display: flex; gap: 12px; min-height: 44px; align-items: center; font-size: 14px; color: #14201E; border-top: 1px solid #EEF2F0"><b class="num" style="flex: 0 0 56px">10/31 토</b>마일스톤 · 추천서 3부</a>
+      </section>
+      <p class="meta" style="margin: 0">이 프로젝트는 서류 상태가 핵심이라 학습 캘린더나 기회 목록 대신 단계와 체크리스트로 보여 줍니다.</p>
+    </aside>
+  </div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

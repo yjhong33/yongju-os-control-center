@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>캘린더 · 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7F6}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}a:hover{color:#115E59;text-decoration:underline}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:#3E4C49;font-size:15px;font-weight:500;text-decoration:none;transition:background-color .15s}
+.nav:hover{background:#F0F4F2;color:#14201E;text-decoration:none}
+.on{background:#E6F4F1;color:#0F766E;font-weight:700}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:14px;font-weight:500;transition:background-color .15s}
+.btn:hover{background:#F0F4F2}
+.btnp{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0F766E;color:#FFFFFF;font-size:14px;font-weight:700;transition:background-color .15s}
+.btnp:hover{background:#115E59}
+.btnd{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#B42318;color:#FFFFFF;font-size:14px;font-weight:700}
+.seg{min-height:40px;padding:0 14px;border:0;background:transparent;border-radius:8px;font-size:14px;font-weight:500;color:#3E4C49}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #D5DDD9;background:#FFFFFF;font-size:13px;font-weight:500;color:#3E4C49}
+.lab{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#3E4C49}
+.in{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #D5DDD9;background:#FFFFFF;color:#14201E;font-size:15px;width:100%}
+.sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:700}
+.ev{position:absolute;left:4px;right:4px;border-radius:8px;padding:6px 8px;text-align:left;border:0;font-size:12px;line-height:16px;overflow:hidden}
+</style>
+</helmet>
+<div style="font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6; min-height: 1000px; display: flex; flex-wrap: wrap; position: relative">
+
+<nav aria-label="주요 메뉴" style="flex: 0 0 220px; background: #FFFFFF; border-right: 1px solid #E2E8E5; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; color: #14201E; text-decoration: none"><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-weight: 700; font-size: 14px">Y</span><span style="font-weight: 700; font-size: 15px">YONGJU OS</span></a>
+  <a class="nav" href="Main.dc.html">홈</a>
+  <a class="nav on" href="Calendar.dc.html" aria-current="page">캘린더</a>
+  <a class="nav" href="Projects.dc.html">프로젝트</a>
+  <a class="nav" href="Archive.dc.html">보관함</a>
+  <div style="flex: 1"></div>
+  <a class="nav" href="Settings.dc.html">설정 · 연결</a>
+  <p class="meta" style="margin: 8px 12px 0; font-size: 12px">Google 07:40 동기화</p>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+    <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">{{rangeLabel}}</h1>
+    <span class="sample">샘플</span>
+    <div style="display: flex; gap: 4px">
+      <button type="button" class="btn" aria-label="이전" style="padding: 0 12px">‹</button>
+      <button type="button" class="btn">오늘</button>
+      <button type="button" class="btn" aria-label="다음" style="padding: 0 12px">›</button>
+    </div>
+    <div role="tablist" aria-label="보기" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E9EEEC">
+      <sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+        <button type="button" role="tab" class="seg" aria-selected="{{v.on}}" style="{{v.style}}" onClick="{{v.pick}}">{{v.label}}</button>
+      </sc-for>
+    </div>
+    <button type="button" class="btnp" style="margin-left: auto" onClick="{{newEvent}}">+ 일정</button>
+  </header>
+
+  <div role="group" aria-label="필터" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+      <button type="button" class="chip" aria-pressed="{{f.on}}" style="{{f.style}}" onClick="{{f.pick}}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{f.dot}}"></span>{{f.label}}</button>
+    </sc-for>
+    <span class="meta" style="margin-left: 8px">실선 = Google Calendar 일정 · 점선 = 앱 할 일·마감</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start">
+
+    <section aria-label="일정 보기" style="background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; overflow: hidden; min-width: 0">
+      <sc-if value="{{isWeek}}" hint-placeholder-val="{{true}}">
+        <div style="display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); border-bottom: 1px solid #E2E8E5">
+          <div></div>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="padding: 10px 6px; text-align: center; border-left: 1px solid #EEF2F0; {{d.headStyle}}"><span class="meta" style="display: block">{{d.wd}}</span><b class="num" style="font-size: 18px">{{d.n}}</b></div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); border-bottom: 1px solid #E2E8E5; min-height: 64px">
+          <div class="meta" style="padding: 8px 4px; font-size: 11px; text-align: right">할 일</div>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="border-left: 1px solid #EEF2F0; padding: 4px; display: flex; flex-direction: column; gap: 4px">
+              <sc-for list="{{d.todos}}" as="t" hint-placeholder-count="1">
+                <button type="button" onClick="{{t.pick}}" style="text-align: left; padding: 4px 6px; border-radius: 6px; border: 1px dashed {{t.border}}; background: #FFFFFF; font-size: 12px; line-height: 16px; color: #14201E; {{t.sel}}">{{t.t}}</button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); position: relative">
+          <div>
+            <sc-for list="{{hours}}" as="h" hint-placeholder-count="11">
+              <div class="meta num" style="height: 48px; padding: 2px 6px 0 0; text-align: right; font-size: 11px">{{h}}</div>
+            </sc-for>
+          </div>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="position: relative; height: 528px; border-left: 1px solid #EEF2F0; background: repeating-linear-gradient(#FFFFFF 0 47px, #EEF2F0 47px 48px)">
+              <sc-for list="{{d.events}}" as="e" hint-placeholder-count="1">
+                <button type="button" class="ev" onClick="{{e.pick}}" style="{{e.style}}"><b style="display: block; font-weight: 700">{{e.t}}</b><span class="num">{{e.time}}</span></button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isMonth}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+          <sc-for list="{{wdNames}}" as="w" hint-placeholder-count="7"><div class="meta" style="padding: 8px; text-align: center; border-bottom: 1px solid #E2E8E5">{{w}}</div></sc-for>
+          <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="35">
+            <button type="button" onClick="{{c.pick}}" style="min-height: 92px; padding: 8px; text-align: left; border: 0; border-top: 1px solid #EEF2F0; border-left: 1px solid #EEF2F0; background: #FFFFFF; {{c.style}}"><b class="num" style="font-size: 14px">{{c.n}}</b><span style="display: block; margin-top: 6px; font-size: 12px; color: #3E4C49">{{c.summary}}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDay}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 16px 20px">
+          <p style="margin: 0 0 8px; font-weight: 700">10월 5일 (월)</p>
+          <sc-for list="{{dayList}}" as="e" hint-placeholder-count="3">
+            <button type="button" onClick="{{e.pick}}" style="display: flex; width: 100%; gap: 14px; align-items: center; min-height: 56px; padding: 8px 4px; border: 0; border-top: 1px solid #EEF2F0; background: transparent; text-align: left"><span class="num" style="flex: 0 0 96px; font-weight: 700; font-size: 14px">{{e.time}}</span><span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 500">{{e.t}}</span><span class="meta">{{e.srcLabel}}</span></span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section>
+
+    <aside aria-label="일정 패널" style="background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{showDetail}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <p class="meta" style="margin: 0; font-weight: 700; color: {{sel.srcColor}}">{{sel.srcLabel}}</p>
+          <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">{{sel.t}}</h2>
+          <p class="num" style="margin: 0; font-size: 15px">{{sel.when}}</p>
+          <dl style="margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 8px 10px; font-size: 14px">
+            <dt class="meta">프로젝트</dt><dd style="margin: 0">{{sel.projLabel}}</dd>
+            <dt class="meta">참석자</dt><dd style="margin: 0">{{sel.attLabel}}</dd>
+            <dt class="meta">시간대</dt><dd style="margin: 0">Asia/Seoul (KST)</dd>
+          </dl>
+          <sc-if value="{{sel.isGoogle}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" class="btnp" onClick="{{toEdit}}">수정</button>
+              <button type="button" class="btn" onClick="{{toDelete}}" style="color: #B42318">삭제</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{sel.isTodo}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" class="btnp">완료</button>
+              <button type="button" class="btn" onClick="{{toEdit}}">날짜 변경</button>
+              <button type="button" class="btn">보관</button>
+            </div>
+            <p class="meta" style="margin: 0">앱 할 일은 Google Calendar에 저장되지 않습니다. 지우지 않고 보관합니다.</p>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showEdit}}" hint-placeholder-val="{{false}}">
+        <form style="display: flex; flex-direction: column; gap: 12px" aria-label="일정 편집">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{editTitle}}</h2>
+          <label class="lab">제목<input class="in" value="{{sel.t}}"></label>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <label class="lab">시작<input class="in num" value="{{sel.startLabel}}"></label>
+            <label class="lab">종료<input class="in num" value="{{sel.endLabel}}"></label>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px">종일</label>
+          <label class="lab">프로젝트 연결<select class="in"><option>{{sel.projLabel}}</option></select></label>
+          <sc-if value="{{sel.hasAtt}}" hint-placeholder-val="{{true}}">
+            <div style="padding: 12px; border-radius: 10px; background: #FFF8E1; font-size: 13px; line-height: 19px; color: #5C4300">참석자 {{sel.att}}명의 캘린더 일정도 함께 바뀝니다. 알림 메일은 <b>보내지 않음</b>이 기본이며, 보내려면 한 번 더 확인합니다.</div>
+          </sc-if>
+          <p class="meta" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5F7F6">[저장]을 누를 때만 Google Calendar 기본 캘린더에 저장합니다.</p>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button type="button" class="btn" onClick="{{toDetail}}">취소</button>
+            <button type="button" class="btnp" onClick="{{save}}">저장</button>
+          </div>
+        </form>
+      </sc-if>
+    </aside>
+  </div>
+</div>
+</main>
+
+<sc-if value="{{showDelete}}" hint-placeholder-val="{{false}}">
+  <div style="position: absolute; inset: 0; background: rgb(20 32 30 / .45); display: grid; place-items: center; padding: 24px">
+    <section role="alertdialog" aria-modal="true" aria-labelledby="del-h" aria-describedby="del-d" style="width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 16px 40px rgb(16 40 36 / .2)">
+      <h2 id="del-h" style="margin: 0; font-size: 20px; font-weight: 700">일정을 삭제할까요?</h2>
+      <div style="padding: 12px 14px; border-radius: 10px; background: #F5F7F6; font-size: 14px; line-height: 21px"><b>{{sel.t}}</b><br><span class="num">{{sel.when}}</span><br><span class="meta">{{sel.attLabel}} · 알림 보내지 않음</span></div>
+      <p id="del-d" style="margin: 0; font-size: 14px; font-weight: 700; color: #B42318">Google Calendar에서 삭제되며 이 사이트에서 되돌릴 수 없습니다.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <button type="button" class="btn" autofocus onClick="{{toDetail}}" style="border: 2px solid #0F766E; color: #0F766E">취소</button>
+        <button type="button" class="btnd" onClick="{{confirmDelete}}">삭제</button>
+      </div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+  <div role="status" aria-live="polite" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #14201E; color: #FFFFFF; font-size: 14px">{{toast}}<button type="button" onClick="{{clearToast}}" style="border: 0; background: transparent; color: #9FE1D6; font-weight: 700; min-height: 32px">닫기</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'week', mode: 'detail', selId: 'e2', cats: { project: true, learn: true, personal: true }, deleted: {}, toast: '' }; }
+  renderVals() {
+    const s = this.state;
+    const CAT = { project: { bg: '#E6F4F1', fg: '#0F5D57', dot: '#0F766E', label: '프로젝트' }, learn: { bg: '#EAF1FD', fg: '#1E3A8A', dot: '#1D4ED8', label: '학습' }, personal: { bg: '#EEF2F0', fg: '#3E4C49', dot: '#5B6966', label: '개인' } };
+    const EV = [
+      { id: 'e1', d: 0, s: 10, e: 11, t: 'Lam 온보딩 세션', cat: 'learn', proj: 'Lam Research 온보딩', att: 0 },
+      { id: 'e2', d: 0, s: 14, e: 14.5, t: '시제품 업체 통화', cat: 'project', proj: '빨대 포장재 특허·사업화', att: 1 },
+      { id: 'e3', d: 1, s: 9.5, e: 10.5, t: '주간 업무 회의', cat: 'personal', proj: '', att: 4 },
+      { id: 'e4', d: 2, s: 16, e: 17, t: '주식 공부 스터디', cat: 'personal', proj: '주식 공부·자산 관리', att: 0 },
+      { id: 'e5', d: 4, s: 13, e: 15, t: 'Chamber 교육', cat: 'learn', proj: 'Lam Research 온보딩', att: 0 },
+      { id: 'e6', d: 6, s: 10, e: 11, t: '개인 일정', cat: 'personal', proj: '', att: 0 }
+    ].filter((x) => !s.deleted[x.id]);
+    const TD = [
+      { id: 't1', d: 0, t: '신청서 양식 확인', cat: 'project', proj: '빨대 포장재 특허·사업화' },
+      { id: 't2', d: 1, t: 'CVD Day 13 학습', cat: 'learn', proj: 'Lam Research 온보딩' },
+      { id: 't3', d: 2, t: '마감 · 신청서 제출', cat: 'project', proj: '빨대 포장재 특허·사업화', deadline: true },
+      { id: 't4', d: 3, t: '추천서 회신 확인', cat: 'project', proj: '그린카드 준비' }
+    ];
+    const fmt = (h) => { const hh = Math.floor(h); const mm = h % 1 ? '30' : '00'; return String(hh).padStart(2, '0') + ':' + mm; };
+    const WD = ['월', '화', '수', '목', '금', '토', '일'];
+    const pick = (id) => () => this.setState({ selId: id, mode: 'detail' });
+    const shown = (x) => s.cats[x.cat];
+    const all = EV.map((x) => ({ ...x, kind: 'ev' })).concat(TD.map((x) => ({ ...x, kind: 'todo' })));
+    const selRaw = all.find((x) => x.id === s.selId) || all[0];
+    const isGoogle = selRaw.kind === 'ev';
+    const sel = {
+      t: selRaw.t,
+      isGoogle, isTodo: !isGoogle,
+      srcLabel: isGoogle ? 'Google Calendar · 기본 캘린더' : '앱 할 일 · Google에 저장 안 됨',
+      srcColor: isGoogle ? '#0F766E' : '#5B6966',
+      when: isGoogle ? '10월 ' + (5 + selRaw.d) + '일 (' + WD[selRaw.d] + ') ' + fmt(selRaw.s) + '–' + fmt(selRaw.e) : '10월 ' + (5 + selRaw.d) + '일 (' + WD[selRaw.d] + ') · 종일',
+      startLabel: isGoogle ? '10/' + (5 + selRaw.d) + ' ' + fmt(selRaw.s) : '10/' + (5 + selRaw.d),
+      endLabel: isGoogle ? '10/' + (5 + selRaw.d) + ' ' + fmt(selRaw.e) : '10/' + (5 + selRaw.d),
+      projLabel: selRaw.proj || '연결 안 됨',
+      att: selRaw.att || 0, hasAtt: (selRaw.att || 0) > 0,
+      attLabel: selRaw.att ? '참석자 ' + selRaw.att + '명' : '참석자 없음'
+    };
+    const days = WD.map((wd, i) => ({
+      wd, n: 5 + i,
+      headStyle: i === 0 ? 'background: #E6F4F1; color: #0F766E;' : '',
+      todos: TD.filter((x) => x.d === i && shown(x)).map((x) => ({ t: x.t, pick: pick(x.id), border: x.deadline ? '#C2410C' : '#B9C6C1', sel: s.selId === x.id ? 'outline: 2px solid #0F766E;' : '' })),
+      events: EV.filter((x) => x.d === i && shown(x)).map((x) => {
+        const c = CAT[x.cat];
+        return { t: x.t, time: fmt(x.s) + '–' + fmt(x.e), pick: pick(x.id), style: 'top: ' + ((x.s - 8) * 48 + 2) + 'px; height: ' + ((x.e - x.s) * 48 - 4) + 'px; background: ' + c.bg + '; color: ' + c.fg + ';' + (s.selId === x.id ? ' outline: 2px solid #0F766E; outline-offset: 1px;' : '') };
+      })
+    }));
+    const hours = []; for (let h = 8; h <= 18; h++) hours.push(String(h).padStart(2, '0') + ':00');
+    const monthCells = []; for (let i = 0; i < 35; i++) { const dayNum = i < 3 ? 28 + i : i - 2; const inMonth = i >= 3 && i - 2 <= 31; const idx = dayNum - 5; const cnt = inMonth && idx >= 0 && idx < 7 ? EV.filter((x) => x.d === idx && shown(x)).length + TD.filter((x) => x.d === idx && shown(x)).length : 0; monthCells.push({ n: inMonth ? dayNum : (i < 3 ? dayNum : dayNum - 31), summary: cnt ? '일정·할 일 ' + cnt : '', style: (inMonth ? '' : 'color: #9AA6A2;') + (inMonth && dayNum === 5 ? 'background: #E6F4F1;' : ''), pick: () => this.setState({ view: 'day' }) }); }
+    const dayList = all.filter((x) => x.d === 0 && shown(x)).map((x) => ({ t: x.t, time: x.kind === 'ev' ? fmt(x.s) + '–' + fmt(x.e) : '할 일', srcLabel: x.kind === 'ev' ? 'Google Calendar · ' + (x.proj || '개인') : '앱 할 일 · ' + x.proj, pick: pick(x.id) }));
+    const views = [['month', '월'], ['week', '주'], ['day', '일']].map(([k, label]) => ({ label, on: s.view === k ? 'true' : 'false', style: s.view === k ? 'background: #FFFFFF; color: #0F766E; font-weight: 700;' : '', pick: () => this.setState({ view: k }) }));
+    const filters = Object.keys(CAT).map((k) => ({ label: CAT[k].label, dot: CAT[k].dot, on: s.cats[k] ? 'true' : 'false', style: s.cats[k] ? 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57;' : 'color: #5B6966;', pick: () => this.setState({ cats: { ...s.cats, [k]: !s.cats[k] } }) }));
+    return {
+      rangeLabel: s.view === 'month' ? '2026년 10월' : s.view === 'day' ? '10월 5일 (월)' : '10월 5일 – 11일',
+      views, filters, days, hours, monthCells, dayList, wdNames: WD,
+      isWeek: s.view === 'week', isMonth: s.view === 'month', isDay: s.view === 'day',
+      sel, editTitle: s.mode === 'new' ? '새 일정' : (isGoogle ? '일정 수정' : '날짜 변경'),
+      showDetail: s.mode === 'detail', showEdit: s.mode === 'edit' || s.mode === 'new', showDelete: s.mode === 'delete',
+      hasToast: !!s.toast, toast: s.toast,
+      toEdit: () => this.setState({ mode: 'edit' }),
+      toDelete: () => this.setState({ mode: 'delete' }),
+      toDetail: () => this.setState({ mode: 'detail' }),
+      newEvent: () => this.setState({ mode: 'new' }),
+      save: () => this.setState({ mode: 'detail', toast: 'Google Calendar에 저장했습니다' }),
+      confirmDelete: () => this.setState({ mode: 'detail', deleted: { ...s.deleted, [s.selId]: true }, selId: 'e1', toast: '일정을 삭제했습니다' }),
+      clearToast: () => this.setState({ toast: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

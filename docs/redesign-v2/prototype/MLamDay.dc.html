@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Lam 날짜 상세 · 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#0F766E;text-decoration:none}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2px}
+.meta{font-size:13px;line-height:19px;color:#5B6966}
+.num{font-variant-numeric:tabular-nums}
+.sec{margin:0;font-size:13px;font-weight:700;color:#3E4C49}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.sample{display:inline-flex;align-items:center;padding:1px 7px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:11px;font-weight:700}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:12px;color:#5B6966;font-size:12px;font-weight:700;text-decoration:none}
+.nb{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid #D5DDD9;background:#FFFFFF;font-size:18px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14201E; background: #F5F7F6">
+  <main style="position: absolute; inset: 0 0 80px 0; overflow-y: auto; padding: 8px 16px 24px">
+    <a href="MLam.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #3E4C49">‹ 학습 이력</a>
+    <header style="display: flex; align-items: center; gap: 8px">
+      <button type="button" class="nb" aria-label="이전 날짜" onClick="{{prev}}">‹</button>
+      <h1 class="num" style="flex: 1; margin: 0; text-align: center; font-size: 19px; font-weight: 700">{{d.date}}</h1>
+      <button type="button" class="nb" aria-label="다음 날짜" onClick="{{next}}">›</button>
+    </header>
+    <div style="display: flex; gap: 6px; align-items: center; margin-top: 10px"><span class="pill" style="{{d.pillStyle}}">{{d.pill}}</span><span class="sample">샘플</span></div>
+    <p style="margin: 8px 0 0; font-size: 18px; line-height: 26px; font-weight: 700">{{d.day}} · {{d.topic}}</p>
+    <p class="meta" style="margin: 2px 0 0">{{d.source}}</p>
+
+    <section aria-labelledby="mm" style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 4px 14px">
+      <h2 id="mm" class="sec" style="padding: 10px 0 2px">학습 자료</h2>
+      <sc-for list="{{d.materials}}" as="m" hint-placeholder-count="2"><a href="#" style="display: flex; gap: 10px; align-items: center; min-height: 56px; border-top: 1px solid #EEF2F0; color: #14201E"><span style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #EEF2F0; font-size: 11px; font-weight: 700; flex: 0 0 34px">{{m.kind}}</span><span style="flex: 1; min-width: 0; font-size: 14px">{{m.title}}</span><span class="meta">↗</span></a></sc-for>
+    </section>
+
+    <section aria-labelledby="mk" style="margin-top: 16px">
+      <h2 id="mk" class="sec">핵심 내용 <span class="meta" style="font-weight: 400">· 원문 발췌</span></h2>
+      <ul style="margin: 6px 0 0; padding-left: 18px; font-size: 15px; line-height: 23px"><sc-for list="{{d.points}}" as="p" hint-placeholder-count="3"><li>{{p}}</li></sc-for></ul>
+    </section>
+
+    <section aria-labelledby="mq" style="margin-top: 16px; background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 14px; padding: 14px">
+      <h2 id="mq" class="sec">퀴즈와 결과</h2>
+      <p class="num" style="margin: 6px 0 0; font-size: 16px; font-weight: 700">{{d.result}}</p>
+      <p class="meta" style="margin: 2px 0 0">{{d.resultNote}}</p>
+    </section>
+
+    <section style="margin-top: 16px; padding: 14px; border-radius: 14px; background: #E6F4F1">
+      <p class="sec" style="color: #0F5D57">다음 학습 주제</p>
+      <p style="margin: 4px 0 0; font-size: 16px; font-weight: 700">{{d.next}}</p>
+    </section>
+  </main>
+  <nav aria-label="주요 메뉴" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; padding: 6px 10px 22px; background: #FFFFFF; border-top: 1px solid #E2E8E5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <a class="tab" href="MHome.dc.html">홈</a>
+    <a class="tab" href="MCalendar.dc.html">캘린더</a>
+    <a class="tab" href="MProjects.dc.html" aria-current="page" style="background: #E6F4F1; color: #0F766E">프로젝트</a>
+    <a class="tab" href="MArchive.dc.html">보관함</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const D = [
+      { date: '10월 5일 (월)', day: 'Day 12', topic: 'PECVD 막질 제어 변수', pill: '결과 미기록', pillStyle: 'background: #FFF4EC; color: #C2410C;', source: '메일 08:02 도착 · Notion 기록 없음', materials: [{ kind: '메일', title: '학습지 Day 12 원문' }, { kind: 'PDF', title: '공정도: RF·압력·온도와 막질' }], points: ['RF power는 증착 속도와 수소 함량을 함께 바꾼다.', '압력·유량 비는 균일도와 응력에 영향.', '온도는 막 밀도에 가장 직접적.'], result: '아직 결과 없음', resultNote: 'Notion 학습 DB에 기록되면 자동 반영됩니다.', next: 'Chamber matching 개념' },
+      { date: '10월 4일 (일)', day: 'Day 11', topic: 'ALD 자기제한 반응', pill: '완료', pillStyle: 'background: #ECFDF3; color: #15803D;', source: 'Notion 10/4 21:40 기록', materials: [{ kind: '메일', title: '학습지 Day 11 원문' }, { kind: 'N', title: 'Day 11 학습 기록' }], points: ['표면 포화 시 흡착이 멈춘다.', '퍼지 부족 시 CVD 성분 혼입.', 'GPC로 공정 창 판단.'], result: '퀴즈 4/6 · 이해도 3/5 · 40분', resultNote: '틀린 문항: 퍼지 시간, 전구체 포화 조건', next: 'PECVD 막질 제어 변수' }
+    ];
+    return { d: D[this.state.i], prev: () => this.setState({ i: 1 }), next: () => this.setState({ i: 0 }) };
+  }
+}
+</script>
+</body>
+</html>
