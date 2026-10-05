@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Google 일정 편집과 확인</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F5E9C;text-decoration:none}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0F5E9C;outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.card{background:#FFFFFF;border:1px solid #DCE1E7;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 8px 24px rgb(16 24 40 / .08)}
+.lbl{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;color:#5E6A7A}
+.h{margin:0;font-size:17px;line-height:24px;font-weight:700}
+.p{margin:0;font-size:14px;line-height:21px;color:#46505E}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#46505E;font-weight:500}
+.in{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #DCE1E7;background:#FFFFFF;color:#141A22;font-size:16px;box-sizing:border-box;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #DCE1E7;background:#FFFFFF;color:#141A22;font-size:14px;font-weight:600}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0F5E9C;color:#FFFFFF;font-size:14px;font-weight:600}
+.btn-d{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#B42318;color:#FFFFFF;font-size:14px;font-weight:600}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #DCE1E7;font-size:14px}
+.opt-on{border:2px solid #0F5E9C;background:#E3EEF8}
+.sum{padding:10px 12px;border-radius:8px;background:#F4F6F8;font-size:13px;line-height:19px;color:#46505E}
+.b-sample{display:inline-flex;align-items:center;padding:2px 8px;border:1px dashed #B54708;background:#FEF0C7;color:#7A2E0E;border-radius:999px;font-size:12px;font-weight:600}
+.src{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#46505E}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; padding: 40px; font-family: 'IBM Plex Sans KR', system-ui, sans-serif; color: #141A22; background: #F4F6F8">
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+    <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Google 일정 편집과 확인</h1>
+    <span class="b-sample">구현 후 모습 · 샘플</span>
+  </div>
+  <p class="p" style="margin-top: 6px">연결 후에만 나타나는 화면입니다. [저장]을 누르기 전에는 Google에 아무것도 쓰지 않습니다. 삭제·알림 발송은 확인을 한 번 더 거칩니다. 생성형 AI는 호출하지 않습니다.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; align-items: start">
+
+    <section class="card" aria-labelledby="ed-h">
+      <p class="lbl">1 · 편집 시트</p>
+      <div style="display: flex; justify-content: space-between; align-items: center"><h2 id="ed-h" class="h">일정 편집</h2><span class="src">● Google Calendar</span></div>
+      <label class="f">제목<input class="in" value="[일정 제목]"></label>
+      <div role="radiogroup" aria-label="일정 유형" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <label class="opt"><input type="radio" name="t" style="width: 18px; height: 18px">종일</label>
+        <label class="opt opt-on"><input type="radio" name="t" checked style="width: 18px; height: 18px">시간 지정</label>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <label class="f">시작<input class="in mono" value="10/07 (수) 14:00"></label>
+        <label class="f">종료<input class="in mono" value="10/07 (수) 15:00"></label>
+      </div>
+      <p class="p" style="font-size: 12px; color: #5E6A7A">시간대 Asia/Seoul (KST)</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <label class="f">반복<select class="in"><option>매주 수요일</option></select></label>
+        <label class="f">참석자 알림<select class="in"><option>보내지 않음</option></select></label>
+      </div>
+      <p class="p" style="font-size: 13px">참석자 2명</p>
+      <div class="sum">기본 캘린더에 저장합니다<br><b class="mono" style="color: #141A22; font-weight: 500">10월 7일 (수) 14:00–15:00 KST</b> · 매주 반복</div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn">취소</button><button type="button" class="btn-p">저장</button></div>
+    </section>
+
+    <section class="card" role="dialog" aria-labelledby="rc-h">
+      <p class="lbl">2 · 반복 일정 범위</p>
+      <h2 id="rc-h" class="h">반복 일정을 수정합니다</h2>
+      <p class="p">어디까지 바꿀까요?</p>
+      <div role="radiogroup" aria-label="수정 범위" style="display: flex; flex-direction: column; gap: 8px">
+        <label class="opt opt-on"><input type="radio" name="r" checked style="width: 18px; height: 18px">이 일정만 (10월 7일)</label>
+        <label class="opt"><input type="radio" name="r" style="width: 18px; height: 18px">이 일정과 이후 일정</label>
+        <label class="opt"><input type="radio" name="r" style="width: 18px; height: 18px">모든 반복 일정</label>
+      </div>
+      <p class="p" style="font-size: 13px; color: #5E6A7A">"이후 일정"은 기존 반복을 10월 6일까지로 끝내고 10월 7일부터 새 반복을 만듭니다.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn">취소</button><button type="button" class="btn-p">계속</button></div>
+    </section>
+
+    <section class="card" role="dialog" aria-labelledby="at-h">
+      <p class="lbl">3 · 참석자 영향과 알림</p>
+      <h2 id="at-h" class="h">참석자 2명에게 영향이 있습니다</h2>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+        <li>[참석자 A] · <span style="color: #5E6A7A">수락</span></li>
+        <li>[참석자 B] · <span style="color: #5E6A7A">응답 없음</span></li>
+      </ul>
+      <p class="p">이 일정을 바꾸면 참석자 캘린더의 일정도 함께 바뀝니다.</p>
+      <div role="radiogroup" aria-label="알림 메일" style="display: flex; flex-direction: column; gap: 8px">
+        <label class="opt opt-on"><input type="radio" name="n" checked style="width: 18px; height: 18px">알림 보내지 않음 (기본)</label>
+        <label class="opt"><input type="radio" name="n" style="width: 18px; height: 18px">모든 참석자에게 알림</label>
+        <label class="opt"><input type="radio" name="n" style="width: 18px; height: 18px">외부 참석자에게만 알림</label>
+      </div>
+      <div style="padding: 12px; border-radius: 10px; border: 1px solid #FEDF89; background: #FFFAEB">
+        <p style="margin: 0; font-size: 14px; font-weight: 600; color: #93370D">알림을 고르면 한 번 더 확인합니다</p>
+        <p class="p" style="margin-top: 4px">"참석자 2명에게 Google이 알림 메일을 보냅니다. 보낸 메일은 취소할 수 없습니다."</p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn">취소</button><button type="button" class="btn-p">계속</button></div>
+    </section>
+
+    <section class="card" role="alertdialog" aria-labelledby="dl-h" aria-describedby="dl-d">
+      <p class="lbl">4 · 삭제 확인</p>
+      <h2 id="dl-h" class="h">일정을 삭제할까요?</h2>
+      <div class="sum"><b style="color: #141A22">[일정 제목]</b><br><span class="mono">10월 7일 (수) 14:00–15:00 KST</span><br>범위: 이 일정만 · 참석자 2명 · 알림 보내지 않음</div>
+      <p id="dl-d" class="p" style="color: #B42318; font-weight: 600">Google Calendar에서 삭제되며 이 사이트에서 되돌릴 수 없습니다.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button type="button" class="btn" autofocus style="border: 2px solid #0F5E9C; color: #0F5E9C">취소</button><button type="button" class="btn-d">삭제</button></div>
+    </section>
+
+    <section class="card" aria-labelledby="cf-h">
+      <p class="lbl">5 · 동시 수정 충돌 (409)</p>
+      <h2 id="cf-h" class="h">다른 곳에서 이 일정이 바뀌었습니다</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 13px">
+        <div class="sum"><b style="color: #141A22">내 입력</b><br><span class="mono">14:00–15:00</span><br>장소 [회의실 A]</div>
+        <div class="sum"><b style="color: #141A22">현재 Google</b><br><span class="mono">15:00–16:00</span><br>장소 [회의실 B]</div>
+      </div>
+      <p class="p">내 입력은 그대로 남아 있습니다.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="btn-p">현재 값으로 다시 편집</button><button type="button" class="btn">내 값으로 덮어쓰기</button></div>
+    </section>
+
+    <section class="card" aria-labelledby="ex-h">
+      <p class="lbl">6 · 저장 실패 · 입력 보존</p>
+      <h2 id="ex-h" class="h" style="color: #B42318">Google 연결이 만료되었습니다</h2>
+      <p class="p">다시 연결한 뒤 같은 화면에서 저장해 주세요. 작성한 내용은 이 기기에만 임시 보관돼 있습니다.</p>
+      <div style="display: flex; gap: 8px"><button type="button" class="btn-p">다시 연결</button><button type="button" class="btn">편집 계속</button></div>
+      <div style="height: 1px; background: #EEF1F4"></div>
+      <p class="h" style="font-size: 15px">요청이 많아 저장하지 못했습니다</p>
+      <p class="p">입력은 그대로입니다. 잠시 뒤 다시 시도해 주세요. 자동으로 다시 보내지 않습니다.</p>
+      <div><button type="button" class="btn">다시 시도</button></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
