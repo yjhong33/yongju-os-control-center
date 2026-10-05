@@ -129,7 +129,7 @@
     "MSettings.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "title": "M7 설정 · Notion",
+      "title": "M7 설정 · Notion 대상·보낼 변경·충돌",
       "w": 390,
       "x": 2820,
       "y": 4040
@@ -180,12 +180,12 @@
     },
     "Settings.dc.html": {
       "expand": "fill",
-      "h": 1000,
+      "h": 1900,
       "is_interactive": true,
-      "title": "D8 설정 · Notion 연결·매핑",
+      "title": "D8 설정 · Notion 대상·권한·매핑·보낼 변경·충돌",
       "w": 1440,
-      "x": 1520,
-      "y": 2680
+      "x": 4560,
+      "y": 260
     },
     "States.dc.html": {
       "h": 1240,
@@ -229,7 +229,7 @@
   "notes": {
     "t1": {
       "kind": "title1",
-      "maxW": 4480,
+      "maxW": 6000,
       "text": "데스크톱 흐름 — 홈 · 캘린더 · 프로젝트 · 보관함 · 설정",
       "w": 240,
       "x": 0,

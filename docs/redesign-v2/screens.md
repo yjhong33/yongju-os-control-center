@@ -34,7 +34,7 @@
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
 | 진행 요약 | 마일스톤·다음 행동·연속 학습·미완료 | IMPL-02 단계 + 학습 기록에서 계산. **신규 제안** `GET /api/projects/lam/learning/summary` |
-| 학습 이력 캘린더/목록/검색 | 기록 있음 / 자료만 있음(결과 미기록) / 검색 결과 없음 | 원천 3개 병합: **기존** `lam_journal_entries`, Task 29 `library_items`(learning_sheet, **미병합**), Notion 학습 DB 행(**신규** Notion 읽기 범위 확장 필요 — 현재 연결은 Quest DB 1개만, D-010). **신규 제안** `GET /api/learning/days?from&to&q&topic` → `[{ date, day, topic, materials, quiz, nextTopic, status }]` **결정 D-7 이후: Notion 학습 DB는 제외(공유 범위 미승인), 결과는 직접 기록.** |
+| 학습 이력 캘린더/목록/검색 | 기록 있음 / 자료만 있음(결과 미기록) / 검색 결과 없음 | 원천 3개 병합: **기존** `lam_journal_entries`, Task 29 `library_items`(learning_sheet, **미병합**), Notion 학습 DB 행(**신규** Notion 읽기 범위 확장 필요 — 현재 연결은 Quest DB 1개만, D-010). **신규 제안** `GET /api/learning/days?from&to&q&topic` → `[{ date, day, topic, materials, quiz, nextTopic, status }]` **결정 D-7 수정 후: Notion 학습 기록 DB는 사용자가 연결 대상으로 고르고 읽기가 확인되면 합침(중복 기준 미해결 N-5). 그 전에는 직접 기록.** |
 | 미완료 주제 | 0–n | 같은 API의 `status=incomplete` |
 
 ## D5·M5 날짜별 학습 상세
@@ -66,8 +66,8 @@
 
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
-| Notion | **결정 D-7: Quest DB 하나만, 읽기 전용·쓰기 비활성·추가 공유 범위 미승인 표시.** 읽기 연결됨 / 연결 필요 / 동기화 오류(저장본) | **기존** Notion 읽기(Quest DB 1개, internal integration, D-010). 여러 DB·페이지 읽기로 넓히려면 Notion 쪽 공유 범위 확장과 사용자 승인 필요(**미확인**). 쓰기는 지원 범위 확인 전 비활성 |
-| 매핑 (Quest 항목만) | 연결됨 / 중복 의심 / 미연결 | **신규 제안** `notion_links(user_id, notion_object_id, object_type, title, project_id, status: linked|duplicate|ignored|unlinked, last_seen_at)` + `GET/PATCH /api/notion/links`. **새 Notion DB를 만들지 않음.** 같은 `notion_object_id`는 한 번만 저장(중복 방지) |
+| Notion 통합·연결 대상 | **결정 D-7(2026-10-05 수정)**: 통합 상태(연결 후·연결 전·읽기 실패), 대상별 요청 권한(읽기 전용/읽기·쓰기)과 실제 상태(확인 전·읽기 성공·쓰기 미확인·읽기·쓰기 성공·권한 부족·오류), 마지막 읽기·쓰기 성공 시각과 출처 | **신규 제안** `GET /api/notion/connection`, `GET /api/notion/candidates`, `POST/PATCH/DELETE /api/notion/targets` — [notion-sync.md](./notion-sync.md) §5. 기존 Quest DB 읽기(D-010)는 첫 대상으로 이어 씀 |
+| 속성 매핑 · 보낼 변경 · 충돌 | 매핑(방향·기준 원장·쓰기 허용) / 보낼 변경 대기·미리보기(적용 가능·충돌)·적용 결과(적용됨·저장 실패·충돌) / 충돌 선택(앱 값·Notion 값·나중에) | **신규 제안** `GET/PUT /api/notion/targets/:id/mappings`, `POST /api/notion/outbox/preview·apply`, `POST /api/notion/outbox/:id/retry`, `POST /api/notion/conflicts/:id/resolve` — notion-sync.md §5–§8 |
 | Google Calendar | 연결됨·동기화 시각·권한 범위 / 해제 확인 | **계약** IMPL-05 |
 | 날씨 위치 | 첫 구현은 "미연결"(결정 D-4). 후속: 설정됨 / 미설정 | **신규 제안** `PATCH /api/settings { weatherCity }` |
 

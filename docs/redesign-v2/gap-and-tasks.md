@@ -16,7 +16,7 @@
 | Lam `/projects/lam` | `/lam-journal`: 답변 직접 기록 폼 + 히스토리 카드(최대 100) | 프로젝트 상세 안 학습 이력(캘린더·목록·검색), 날짜 상세(자료·발췌·결과·다음 주제) | 재구성 + 신규 |
 | 빨대 사업화 | 별도 화면 없음(Notion Quest 저장본만) | 특허/사업화 두 갈래, 증거, 기회 목록(**수동 URL·자료 등록**), 후속 행동, 기록 | 신규 |
 | 그린카드 | 없음 | 단계 + 서류 체크리스트(데스크톱 + 모바일 목업 추가 예정) | 신규 |
-| Notion | Quest DB 1개 읽기(D-010), 홈 진단 | **Quest DB 읽기 유지, 쓰기 비활성.** 설정에서 연결 상태와 Quest DB 매핑 표시 | 표시 재구성 |
+| Notion | Quest DB 1개 읽기(D-010), 홈 진단 | 사용자가 고른 여러 DB·페이지 연결, 대상별 읽기 전용/읽기·쓰기, 허용 속성(상태·실행 예정일·다음 행동)만 쓰기, 보낼 변경 미리보기·적용, 충돌 선택([notion-sync.md](./notion-sync.md)) | 확장 |
 | 보관함 `/archive` | 없음(메모 영구 삭제, 영역 보관만) | 메모·프로젝트 복원, 이전 AI 기록 읽기 전용 | 신규(IMPL-01 + 확장) |
 | AI 작업실 `/workroom` | Gemini 실행 경로 포함 | 메뉴에서 제거, 이전 기록은 보관함에서 읽기 전용 | 축소(IMPL-04) |
 | 검색 `/search` | 독립 페이지 | **유지.** 통합 검색 결과 화면(종류·출처·날짜·보관 상태·원래 위치 링크). 목업 추가 예정 | 재설계 |
@@ -26,7 +26,7 @@
 | 필요 | 상태 | 내용 |
 |---|---|---|
 | 프로젝트 단계·다음 행동·수정·보관 | **계약** IMPL-02 | `project_steps`, `PATCH /api/projects/:id`. v2 추가 필드 제안: `life_projects.kind`(learning·venture·paperwork·log·history), `project_steps.track`(patent·venture), `project_steps.kind`(form·eligibility·outreach·validation·patent), `opportunity_id` |
-| 내부 실행 예정일 | **신규** (D-9) | `project_steps.planned_on`(내부 실행 예정일). "내일로"는 이 값만 +1일. 외부 마감(`due_on`)·Google 일정·Notion 원본은 바꾸지 않음 |
+| 내부 실행 예정일 | **신규** (D-9) | `project_steps.planned_on`(내부 실행 예정일). "내일로"는 이 값만 +1일. 외부 마감(`due_on`)·Google 일정은 바꾸지 않음. Notion 쓰기 허용 대상이면 "보낼 변경"에 추가(즉시 쓰지 않음, D-7) |
 | 되돌리기 | **신규** (D-9) | 완료·보관·내일로 응답에 이전 값을 담고, 5초 안 되돌리기 요청(`POST …/undo` 또는 이전 값으로 `PATCH`)을 받는다 |
 | 지금 할 일 고정 | **신규** (D-10) | Cloudflare D1 `focus_pins(user_id PK, item_kind, item_id, pinned_at)`. 사용자별 1개. 고정 항목이 완료·보관되면 고정 해제 |
 | 오늘 집계 | **계약** IMPL-03 + 확장 | `GET /api/today`에 `focus`(선정 근거 포함), `next[]`, `arrivals` 블록 추가. `weather`는 `{status:"not_connected"}`만. 블록 단위 실패 격리 유지 |
@@ -35,12 +35,12 @@
 | 이전 AI 기록 | **계약** IMPL-04 | 읽기 전용, 실행 경로 비활성화 |
 | 통합 검색 | **신규** (D-5) | `GET /api/search?q&kind&source&from&to&archived` — 결과마다 종류·출처·날짜·보관 여부·원래 위치 URL |
 | 날씨 | **후속** (D-4) | 첫 구현 제외. 제공처·이용 조건·키 확인 TASK 뒤 `GET /api/weather/today`, `user_settings.weather_city` |
-| 새로 도착 | **신규** | `arrivals` 뷰(자료함 자료·수동 등록 기회·Notion Quest 변경) + `seen_at`. 자료함은 Task 29의 0005(별도 검토 대상) |
-| 학습 이력 | **신규** | `GET /api/learning/days?from&to&q&topic`, `GET /api/learning/days/:date` — `lam_journal_entries` + 자료함 학습지. Notion 학습 DB는 D-7에 따라 사용자가 지정·승인하기 전까지 제외 |
+| 새로 도착 | **신규** | `arrivals` 뷰(자료함 자료·수동 등록 기회·**읽기 확인된** Notion 대상의 변경) + `seen_at`. 자료함은 Task 29의 0005(별도 검토 대상) |
+| 학습 이력 | **신규** | `GET /api/learning/days?from&to&q&topic`, `GET /api/learning/days/:date` — `lam_journal_entries` + 자료함 학습지. Notion 학습 기록 DB는 사용자가 연결 대상으로 고르고 읽기가 확인되면 합침(중복 기준은 미해결 N-5) |
 | 기회 목록 | **신규** (D-6) | `opportunities`(공식 출처 URL·등록 경로 `manual`·확인 시각·마감·메모·상태·다음 행동·dedupe_key=정규화 URL). 수동 등록 `POST /api/opportunities`. 상태 `완료`는 신청·제출 증거로 간주하지 않음. 자동 수집은 후속 |
 | 검증·외부 증거 | **신규** | `project_evidence(metric, status: measured·no_data·waiting·document_only, value, unit, source_url, checked_at)` |
 | 서류 체크리스트 | **신규** | `project_documents(title, status, due_on, file_url, source)` |
-| Notion 매핑 | **축소** (D-7) | Quest DB 항목 ↔ 앱 프로젝트 연결만. `notion_links`는 Quest 항목 중복 방지·연결 표시용. 새 DB 생성·쓰기 없음. 응답에 `scope: { databases: ["quest"], write: false, extraShareApproved: false }`를 담아 설정 화면이 그대로 표시 |
+| Notion 연결·동기화 | **신규** (D-7 수정) | `notion_targets`·`notion_property_maps`·`notion_item_links`·`notion_sync_base`·`notion_outbox`·`notion_conflicts`·`notion_write_log`, `/api/notion/*`(대상·매핑·읽기·보낼 변경 미리보기/적용/재시도·충돌 해결). 상세 [notion-sync.md](./notion-sync.md) |
 | 프로젝트 활동 기록 | **신규** | `GET /api/projects/:id/activity`(단계·기회·Notion 변경 이력) |
 | 설정 | **신규** | `GET/PATCH /api/settings`(첫 구현은 연결 상태 표시 위주) |
 
@@ -77,13 +77,13 @@
 | BE-3 | Codex | IMPL-05 Google Calendar CRUD + `calendar_event_links` | 사용자 OAuth 준비 | IMPL-05 완료조건 |
 | FE-3 | Claude | **캘린더 D2·M2 + 모바일 일정 수정** | BE-3, BE-2, FE-0, DS-4 | 목업의 모든 화면 안 상태 재현, Google 일정(실선)과 앱 할 일(점선) 구분, 실패 시 입력 보존 |
 | BE-5 | Codex | **오늘 집계 확장**(IMPL-03 + focus·next·arrivals, weather는 미연결 상태) + `focus_pins` | BE-2, BE-3, BE-7 | 블록 단위 실패 격리, 선정 순서(고정 → 지난 마감 → 24시간 이내 마감 → 오늘 다시 볼 대기 → 가까운 마일스톤의 다음 행동) 테스트, 완료·보관 항목 제외 테스트 |
-| FE-5 | Claude | **홈 D1·M1** | BE-5, FE-0, DS-6 | 지금 할 일 1개·선정 근거·고정/해제, 완료 후 다음 후보 재계산, "날씨 미연결" 표시(가짜 날씨 없음), 완료·내일로 5초 되돌리기, "새로 도착"에는 출처가 확인된 항목만(Notion은 Quest DB만), 빈/로딩/오류 상태(S1) |
-| BE-6 | Codex | **학습 이력 API**(lam_journal + 자료함 학습지) | Task 29 0005 검토 | 날짜·주제·키워드 검색, 연속 학습·미완료 계산, 100건 제한 없는 커서. Notion 학습 DB 미포함 |
+| FE-5 | Claude | **홈 D1·M1** | BE-5, FE-0, DS-6 | 지금 할 일 1개·선정 근거·고정/해제, 완료 후 다음 후보 재계산, "날씨 미연결" 표시(가짜 날씨 없음), 완료·내일로 5초 되돌리기, "새로 도착"에는 출처가 확인된 항목만(Notion은 읽기가 확인된 대상만), 빈/로딩/오류 상태(S1) |
+| BE-6 | Codex | **학습 이력 API**(lam_journal + 자료함 학습지, 연결 시 Notion 학습 기록 DB) | Task 29 0005 검토 | 날짜·주제·키워드 검색, 연속 학습·미완료 계산, 100건 제한 없는 커서. Notion 대상은 읽기 확인된 경우에만 합침 |
 | FE-6 | Claude | **Lam `/projects/lam` D4·D5·M4·M5** | BE-6, BE-2 | 캘린더/목록 전환, 날짜 상세 4구역, "핵심 내용"은 원문 발췌로만, 직접 기록은 보조 버튼 |
 | BE-7 | Codex | **기회 수동 등록 + 증거 + 서류** | — | URL·자료 수동 등록, 정규화 URL로 중복 없음, 상태 수동 변경, `완료`를 제출 증거로 세지 않음, 생성형 AI 호출 없음(테스트) |
 | FE-7 | Claude | **빨대 D6·M6, 그린카드 D7 + 모바일** | BE-7, BE-2, DS-2 | 기회 탭·필터·상세·수동 등록, 상태 변경 5초 되돌리기, 문서만 있는 증거를 완료로 세지 않음 |
-| BE-8 | Codex | **Notion Quest 매핑**(`notion_links`, Quest DB만) | — | 같은 Quest 항목 1회만 저장, 새 DB 생성·쓰기 없음, 오류 시 저장본과 확인 시각 |
-| FE-8 | Claude | **설정 D8·M7** | BE-8, BE-3 | Notion은 Quest DB 하나만 표시, "읽기 전용 · 쓰기 비활성 · 추가 공유 범위 미승인" 배지, 연결됨·연결 필요·오류는 실제 상태로만(미리보기 전환 버튼 없음), Quest 항목 ↔ 프로젝트 연결, Google Calendar 연결·해제 확인, 날씨 "미연결" |
+| BE-8 | Codex | **Notion 읽기 확대 + 제한된 쓰기**([notion-sync.md](./notion-sync.md)): 대상 선택·권한·속성 매핑·읽기·보낼 변경 미리보기/적용/재시도·충돌·감사 기록 | 착수 조건 §2: 실제 연결 대상 목록, 대상별 쓰기 허용 속성, 사용자의 Notion 공유·통합 기능 설정, 쓰기 검증용 테스트 대상 | notion-sync.md §10 테스트 전부 통과(모의 Notion), 허용 밖 쓰기 서버 거부, 삭제·보관·본문·DB 생성 호출 0회, 충돌 자동 덮어쓰기 없음, 실제 성공 전 `unverified` 유지, 기존 Quest 읽기 회귀 없음, 실제 쓰기는 사용자 승인 후 테스트 대상에서만 |
+| FE-8 | Claude | **설정 D8·M7** | BE-8, BE-3 | 연결 대상 선택(공유된 항목 검색), 대상별 권한·실제 상태(읽기/쓰기 성공 시각·출처), 속성 매핑·방향·기준 원장·쓰기 허용(허용 속성만 켤 수 있음), 보낼 변경 미리보기·적용 결과·재시도, 권한 부족·저장 실패·충돌 선택, 실제 성공 전 "연결됨·동기화 완료" 표시 금지, 상태 미리보기 버튼 없음, Google Calendar 연결·해제 확인, 날씨 "미연결" |
 | BE-9 | Codex | **통합 검색 API** | BE-1, BE-2 | 종류·출처·날짜·보관 필터, 보관 항목 포함 여부, 원래 위치 URL |
 | FE-9 | Claude | **검색 `/search` 재구성 + 기존 경로 정리** | DS-1, BE-9, FE-2, FE-6, FE-1 | `/search` 유지·결과 화면 목업과 일치. 새 목적지 완성 후에만: `/life` → `/projects`(기록은 프로젝트 기록·보관함), `/lam-journal` → `/projects/lam`, `/workroom` → 보관함 이전 AI 기록. 어떤 기존 기록도 접근 불가가 되지 않음 |
 
@@ -93,7 +93,7 @@
 |---|---|---|
 | LATER-1 | 날씨 연결 | 제공처·이용 조건·키 확인 TASK 완료 |
 | LATER-2 | 기회 자동 수집(규칙 기반, AI 없음) | 공식 출처 허용 목록·이용 조건·실행 주기 확정 |
-| LATER-3 | Notion 추가 DB·페이지 | 사용자가 정확한 목록 지정 + 공유 범위 승인 |
+| LATER-3 | Notion 쓰기 허용 속성 확대(첫 범위: 상태·실행 예정일·다음 행동) | 설계 변경 승인 후 notion-sync.md 갱신 |
 | LATER-4 | 포닥 지원 이력·주식 공부 상세 | 목업 추가 |
 
 기존 IMPL TASK와의 관계: IMPL-01·02·04·05의 **데이터·API 계약은 그대로 쓴다.** 화면 부분(경로·블록 구성)은 위 FE TASK가 대체한다. IMPL-03(오늘)은 BE-5·FE-5로 확장한다.
@@ -108,9 +108,9 @@
 | D-4 | 날씨 | 첫 구현 연결 제외. "날씨 미연결" 표시, 가짜 날씨 금지. 제공처·조건·키 확인은 별도 TASK |
 | D-5 | 검색 | `/search`를 통합 검색 결과 화면으로 유지. 데스크톱·모바일 목업 추가(DS-1). 종류·출처·날짜·보관 상태·원래 위치 링크 표시 |
 | D-6 | 기회 수집 | 수동 URL·자료 등록부터. 자동 수집은 공식 출처 허용 목록·이용 조건·실행 주기 확정 후 별도 TASK. AI 호출 추가 없음 |
-| D-7 | Notion | 현재 Quest DB 읽기 범위 유지, 쓰기 비활성. 추가 DB·페이지는 사용자가 목록 지정·공유 범위 승인 뒤 연결 |
+| D-7 | Notion | **2026-10-05 수정.** 사용자가 고른 여러 DB·페이지를 프로젝트·학습·지원 이력에 연결. 대상별 읽기 전용/읽기·쓰기. 쓰기는 지정 대상 × 지정 속성(예: 상태·실행 예정일·다음 행동)만. 속성 매핑·동기화 방향·기준 원장 명시. 양쪽 변경 시 자동 덮어쓰기 없이 충돌을 보여 주고 선택. 페이지·DB 삭제와 원문 전체 덮어쓰기 제외. 실제 연결 대상과 쓰기 허용 속성 확인이 BE-8 착수 조건. (이전 결정: Quest DB 읽기만, 쓰기 비활성) |
 | D-8 | 없는 화면 | 모바일 그린카드·프로젝트 추가/편집·모바일 일정 수정은 구현 전 목업 추가(DS-2~4). 포닥·주식 상세는 후속 범위. 다크 모드 제외, 라이트 고정 |
-| D-9 | 버튼 동작 | "완료" = 내부 상태 변경, "보관" = 가역 보관, "내일로" = 내부 실행 예정일만 다음 날(외부 마감·Google 일정·Notion 원본 불변). 내부 변경은 5초 되돌리기. 기회 상태는 수동 변경, "완료"를 실제 신청·제출 증거로 보지 않음 |
+| D-9 | 버튼 동작 | "완료" = 내부 상태 변경, "보관" = 가역 보관, "내일로" = 내부 실행 예정일만 다음 날(외부 마감·Google 일정 불변, Notion은 즉시 바꾸지 않고 쓰기 허용 대상이면 "보낼 변경"에 추가). 내부 변경은 5초 되돌리기. 기회 상태는 수동 변경, "완료"를 실제 신청·제출 증거로 보지 않음 |
 | D-10 | 지금 할 일 | 사용자 고정 우선, 없으면 지난 마감 → 24시간 이내 마감 → 오늘 다시 볼 대기 → 가까운 마일스톤의 다음 행동. 고정 정보는 사용자별 Cloudflare D1에 저장. 완료·보관 항목은 후보 제외 |
 | D-11 | Task 29 | 자료함 백엔드는 현재 Codex 작업 트리에 통합되어 있음(0005, 미커밋 확인). 0005 자료함 → 0006 메모 보관 순서로 별도 검토 대상. 현재 D-016(생성형 AI 원칙) 유지, Task 29의 자료함 결정은 최신 결정 목록의 빈 번호로 재번호화. 내용·백업 브랜치 삭제 없음 |
 | D-12 | Codex 작업 | 기존 변경 보존, v2 기준 재정렬. 검증된 백엔드·마이그레이션·테스트 유지, 이전 UI 색상·메뉴·레이아웃은 FE-0·FE-1이 대체. 미커밋 작업을 초기화하거나 덮어쓰지 않음 |
@@ -120,7 +120,7 @@
 | 항목 | 내용 |
 |---|---|
 | DS-1~DS-6 목업, Notion 범위 정리 | 추가·수정함(★). 사용자 렌더링 확인 필요 |
-| Quest 항목 예시 | 설정의 YQ-14·YQ-8·YQ-20은 샘플 이름이다. 실제 Quest DB 항목과 연결 대상은 BE-8 착수 시 실제 데이터로 확인 |
-| 포닥 지원 이력의 출처 | Quest DB에 포닥 지원 항목이 있는지 확인되지 않아 목업에서는 "직접 기록"으로 표시. 있으면 BE-8에서 Quest 항목으로 연결 |
+| Notion 샘플 | 설정의 대상(Quest DB·Lam 학습 기록 DB·포닥 지원 현황·그린카드 서류 DB)과 항목(YQ-14·YQ-8)은 모두 샘플·실제 매핑 미확인. 실제 목록은 N-2 |
+| Notion 동기화 미해결 | notion-sync.md §13 N-1~N-6(반영 방식, 실제 대상, 쓰기 속성, 읽기 주기, 학습 기록 합치기, API 재확인) |
 | D-10 "오늘 다시 볼 대기" | 대기 항목의 "다시 볼 날" 필드 위치(`project_steps.review_on` 제안)는 BE-2에서 확정 |
 | D-11 재번호 | Task 29 결정의 새 번호는 업로드 PR 착수 시 최신 main 결정 목록에서 확정 |
