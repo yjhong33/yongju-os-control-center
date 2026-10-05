@@ -6,7 +6,7 @@
 
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
-| 날짜·날씨 | 정상 / 위치 미설정 / 불러오기 실패(저장본 + n시간 전) / 숨김 | **신규 제안** `GET /api/weather/today` → `{ city, condition, temp, high, low, observedAt, source }`. 공공 날씨 데이터(예: 기상청 단기예보 API) 사용 — 제공처·키·이용 조건 **미확인**. 위치는 도시 단위 `user_settings.weather_city`(신규) |
+| 날짜·날씨 | **첫 구현: "날씨 미연결"만 표시(결정 D-4).** 아래는 후속 연결 시 설계: 정상 / 위치 미설정 / 불러오기 실패(저장본 + n시간 전) / 숨김 | **신규 제안** `GET /api/weather/today` → `{ city, condition, temp, high, low, observedAt, source }`. 공공 날씨 데이터(예: 기상청 단기예보 API) 사용 — 제공처·키·이용 조건 **미확인**. 위치는 도시 단위 `user_settings.weather_city`(신규) |
 | 지금 할 일 | 있음 / 없음(한 줄: 가장 가까운 마감) / 로딩 / 오류 | **계약** IMPL-03 `GET /api/today` 확장 제안: `focus: { kind, id, title, projectId, reason, dueOn, evidence: { source, checkedAt } }`. 단계·마감은 IMPL-02 `project_steps`, 대기 항목은 `revisit_on`, 기회 마감은 **신규** 기회 저장소. 완료 = IMPL-02 `PATCH /api/steps/:id`, 내일로 = `dueOn` 변경 |
 | 다음 순서 | 0–2개 | 같은 집계의 `next[]` |
 | 새로 도착 | n개 / 없음(숨김) / 모두 확인 | **신규 제안** `GET /api/arrivals?unseen=1` → `[{ kind: learning_material|opportunity|notion_change|file, id, title, projectId, source, arrivedAt, verified }]`, `POST /api/arrivals/seen`. 원천: 학습 자료(Task 29 `library_items` — **미병합**), 기회 목록(신규), Notion 변경 감지(신규), Drive(**미연결**) |
@@ -69,7 +69,7 @@
 | Notion | 읽기 연결됨 / 연결 필요 / 동기화 오류(저장본) · 쓰기 "확인 전·꺼짐" | **기존** Notion 읽기(Quest DB 1개, internal integration, D-010). 여러 DB·페이지 읽기로 넓히려면 Notion 쪽 공유 범위 확장과 사용자 승인 필요(**미확인**). 쓰기는 지원 범위 확인 전 비활성 |
 | 매핑 | 연결됨 / 중복 의심 / 미연결 | **신규 제안** `notion_links(user_id, notion_object_id, object_type, title, project_id, status: linked|duplicate|ignored|unlinked, last_seen_at)` + `GET/PATCH /api/notion/links`. **새 Notion DB를 만들지 않음.** 같은 `notion_object_id`는 한 번만 저장(중복 방지) |
 | Google Calendar | 연결됨·동기화 시각·권한 범위 / 해제 확인 | **계약** IMPL-05 |
-| 날씨 위치 | 설정됨 / 미설정 | **신규 제안** `PATCH /api/settings { weatherCity }` |
+| 날씨 위치 | 첫 구현은 "미연결"(결정 D-4). 후속: 설정됨 / 미설정 | **신규 제안** `PATCH /api/settings { weatherCity }` |
 
 ## D9·M8 보관함
 
