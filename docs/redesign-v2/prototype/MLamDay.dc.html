@@ -70,8 +70,8 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { i: 0 }; }
   renderVals() {
     const D = [
-      { date: '10월 5일 (월)', day: 'Day 12', topic: 'PECVD 막질 제어 변수', pill: '결과 미기록', pillStyle: 'background: #FFF4EC; color: #C2410C;', source: '메일 08:02 도착 · Notion 기록 없음', materials: [{ kind: '메일', title: '학습지 Day 12 원문' }, { kind: 'PDF', title: '공정도: RF·압력·온도와 막질' }], points: ['RF power는 증착 속도와 수소 함량을 함께 바꾼다.', '압력·유량 비는 균일도와 응력에 영향.', '온도는 막 밀도에 가장 직접적.'], result: '아직 결과 없음', resultNote: 'Notion 학습 DB에 기록되면 자동 반영됩니다.', next: 'Chamber matching 개념' },
-      { date: '10월 4일 (일)', day: 'Day 11', topic: 'ALD 자기제한 반응', pill: '완료', pillStyle: 'background: #ECFDF3; color: #15803D;', source: 'Notion 10/4 21:40 기록', materials: [{ kind: '메일', title: '학습지 Day 11 원문' }, { kind: 'N', title: 'Day 11 학습 기록' }], points: ['표면 포화 시 흡착이 멈춘다.', '퍼지 부족 시 CVD 성분 혼입.', 'GPC로 공정 창 판단.'], result: '퀴즈 4/6 · 이해도 3/5 · 40분', resultNote: '틀린 문항: 퍼지 시간, 전구체 포화 조건', next: 'PECVD 막질 제어 변수' }
+      { date: '10월 5일 (월)', day: 'Day 12', topic: 'PECVD 막질 제어 변수', pill: '결과 미기록', pillStyle: 'background: #FFF4EC; color: #C2410C;', source: '메일 08:02 도착 · 결과 기록 없음', materials: [{ kind: '메일', title: '학습지 Day 12 원문' }, { kind: 'PDF', title: '공정도: RF·압력·온도와 막질' }], points: ['RF power는 증착 속도와 수소 함량을 함께 바꾼다.', '압력·유량 비는 균일도와 응력에 영향.', '온도는 막 밀도에 가장 직접적.'], result: '아직 결과 없음', resultNote: '결과는 직접 기록합니다.', next: 'Chamber matching 개념' },
+      { date: '10월 4일 (일)', day: 'Day 11', topic: 'ALD 자기제한 반응', pill: '완료', pillStyle: 'background: #ECFDF3; color: #15803D;', source: '10/4 21:40 직접 기록', materials: [{ kind: '메일', title: '학습지 Day 11 원문' }, { kind: '기록', title: 'Day 11 학습 기록' }], points: ['표면 포화 시 흡착이 멈춘다.', '퍼지 부족 시 CVD 성분 혼입.', 'GPC로 공정 창 판단.'], result: '퀴즈 4/6 · 이해도 3/5 · 40분', resultNote: '틀린 문항: 퍼지 시간, 전구체 포화 조건', next: 'PECVD 막질 제어 변수' }
     ];
     return { d: D[this.state.i], prev: () => this.setState({ i: 1 }), next: () => this.setState({ i: 0 }) };
   }

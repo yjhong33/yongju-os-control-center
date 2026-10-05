@@ -86,7 +86,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2p
         </sc-if>
         <sc-if value="{{d.noResult}}" hint-placeholder-val="{{false}}">
           <p style="margin: 10px 0 0; font-size: 15px">아직 퀴즈 결과가 없습니다.</p>
-          <p class="meta" style="margin: 4px 0 12px">결과가 Notion 학습 DB에 기록되면 자동으로 반영됩니다. 직접 남기려면 아래 버튼을 쓰세요.</p>
+          <p class="meta" style="margin: 4px 0 12px">퀴즈 결과는 직접 기록합니다. Notion 학습 기록 연결은 공유 범위 승인 전이라 쓰지 않습니다.</p>
           <button type="button" class="btn">결과 직접 기록</button>
         </sc-if>
       </section>
@@ -102,7 +102,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0F766E;outline-offset:2p
         <h2 id="link-h" class="sec" style="margin-bottom: 4px">이어지는 항목</h2>
         <a href="Calendar.dc.html" style="display: flex; min-height: 44px; align-items: center; font-size: 14px">10/9 Chamber 교육 일정</a>
         <a href="Lam.dc.html" style="display: flex; min-height: 44px; align-items: center; font-size: 14px; border-top: 1px solid #EEF2F0">같은 주제(CVD·PECVD) 기록 3개</a>
-        <a href="Settings.dc.html" style="display: flex; min-height: 44px; align-items: center; font-size: 14px; border-top: 1px solid #EEF2F0">Notion 원본 페이지 ↗</a>
+        <a href="Settings.dc.html" style="display: flex; min-height: 44px; align-items: center; font-size: 14px; border-top: 1px solid #EEF2F0">Notion Quest YQ-8 (읽기 전용)</a>
       </section>
     </aside>
   </div>
@@ -115,12 +115,12 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { i: 0 }; }
   renderVals() {
     const D = [
-      { date: '10월 5일 (월)', day: 'Day 12', topic: 'PECVD 막질 제어 변수', pill: '결과 미기록', pillStyle: 'background: #FFF4EC; color: #C2410C;', source: '학습지 메일 08:02 도착 · Notion 학습 DB에는 아직 행 없음',
+      { date: '10월 5일 (월)', day: 'Day 12', topic: 'PECVD 막질 제어 변수', pill: '결과 미기록', pillStyle: 'background: #FFF4EC; color: #C2410C;', source: '학습지 메일 08:02 도착 · 결과 기록 없음',
         materials: [{ kind: '메일', title: '학습지 Day 12 — PECVD 막질 제어 변수', meta: 'Gmail 원문 링크 · 받은 시각 08:02' }, { kind: 'PDF', title: '공정도: RF power·압력·온도와 막질', meta: 'Drive 링크 · 2쪽' }],
         points: ['RF power가 높아지면 증착 속도와 막 내 수소 함량이 함께 변한다.', '압력과 가스 유량 비는 균일도와 응력에 영향을 준다.', '온도는 막 밀도와 식각 내성에 가장 직접적인 변수다.'],
         hasResult: false, noResult: true, next: 'Chamber matching 개념', nextWhy: '학습지가 제안한 다음 주제 · 10/9 교육과 연결' },
-      { date: '10월 4일 (일)', day: 'Day 11', topic: 'ALD 자기제한 반응', pill: '완료', pillStyle: 'background: #ECFDF3; color: #15803D;', source: '학습지 메일 · Notion 학습 DB 10/4 21:40 기록',
-        materials: [{ kind: '메일', title: '학습지 Day 11 — ALD 자기제한 반응', meta: 'Gmail 원문 링크' }, { kind: 'PDF', title: 'ALD 사이클 단면도', meta: 'Drive 링크 · 1쪽' }, { kind: 'N', title: 'Day 11 학습 기록', meta: 'Notion 페이지 · 읽기' }],
+      { date: '10월 4일 (일)', day: 'Day 11', topic: 'ALD 자기제한 반응', pill: '완료', pillStyle: 'background: #ECFDF3; color: #15803D;', source: '학습지 메일 · 10/4 21:40 직접 기록',
+        materials: [{ kind: '메일', title: '학습지 Day 11 — ALD 자기제한 반응', meta: 'Gmail 원문 링크' }, { kind: 'PDF', title: 'ALD 사이클 단면도', meta: 'Drive 링크 · 1쪽' }, { kind: '기록', title: 'Day 11 학습 기록', meta: '앱 직접 기록' }],
         points: ['전구체 흡착은 표면이 포화되면 멈춘다(자기제한).', '퍼지가 부족하면 CVD 성분이 섞여 두께 제어가 깨진다.', '사이클당 두께(GPC)로 공정 창을 판단한다.'],
         hasResult: true, noResult: false, next: 'PECVD 막질 제어 변수', nextWhy: '10/5 학습지로 이어짐' }
     ];

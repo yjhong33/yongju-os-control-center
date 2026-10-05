@@ -49,7 +49,7 @@
 | [screen-inventory.md](./screen-inventory.md) | **26개 화면 목록·파일 경로·클릭 연결표**, 연결되지 않은 자리 |
 | [implementation-spec.md](./implementation-spec.md) | **구현 기준**: 색 토큰 매핑, 타이포, 1440/390 레이아웃, 내비게이션, 상태 표현 |
 | [gap-and-tasks.md](./gap-and-tasks.md) | **현재 코드와의 차이, 필요한 API·데이터, 디자인·프론트·백엔드 후속 TASK, 2026-10-05 설계 결정 D-1~D-12**(다른 문서와 충돌하면 이 결정이 우선) |
-| [prototype/](./prototype/) | 캔버스 아트보드 소스 26개와 `canvas.json`(캔버스 버전 `1791177900-369b`) |
+| [prototype/](./prototype/) | 캔버스 아트보드 소스 26개와 `canvas.json`(캔버스 버전 `1791178387-3eb2`) |
 
 ## 5. 프로토타입 사용법
 

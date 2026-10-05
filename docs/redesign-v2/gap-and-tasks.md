@@ -40,7 +40,7 @@
 | 기회 목록 | **신규** (D-6) | `opportunities`(공식 출처 URL·등록 경로 `manual`·확인 시각·마감·메모·상태·다음 행동·dedupe_key=정규화 URL). 수동 등록 `POST /api/opportunities`. 상태 `완료`는 신청·제출 증거로 간주하지 않음. 자동 수집은 후속 |
 | 검증·외부 증거 | **신규** | `project_evidence(metric, status: measured·no_data·waiting·document_only, value, unit, source_url, checked_at)` |
 | 서류 체크리스트 | **신규** | `project_documents(title, status, due_on, file_url, source)` |
-| Notion 매핑 | **축소** (D-7) | Quest DB 항목 ↔ 앱 프로젝트 연결만. `notion_links`는 Quest 항목 중복 방지·연결 표시용. 새 DB 생성·쓰기 없음 |
+| Notion 매핑 | **축소** (D-7) | Quest DB 항목 ↔ 앱 프로젝트 연결만. `notion_links`는 Quest 항목 중복 방지·연결 표시용. 새 DB 생성·쓰기 없음. 응답에 `scope: { databases: ["quest"], write: false, extraShareApproved: false }`를 담아 설정 화면이 그대로 표시 |
 | 프로젝트 활동 기록 | **신규** | `GET /api/projects/:id/activity`(단계·기회·Notion 변경 이력) |
 | 설정 | **신규** | `GET/PATCH /api/settings`(첫 구현은 연결 상태 표시 위주) |
 
@@ -65,6 +65,8 @@
 
 ### 구현
 
+모든 FE TASK 공통 완료조건: 목업의 **시연 전용 동작**(고정 샘플 입력, 첫 저장 강제 실패, 저장 지연 연출, 모드·상태 미리보기 전환 버튼, 샘플 배지)을 구현에 넣지 않는다(`implementation-spec.md` §7).
+
 | ID | 담당 | 내용 | 선행 | 완료조건 |
 |---|---|---|---|---|
 | FE-0 | Claude | **디자인 토큰·앱 셸**: 라이트 고정 토큰, Noto Sans KR 400·500·700(Pretendard 제거), 1024px 이상 왼쪽 메뉴 / 미만 하단 4탭, 설정은 홈 상단 아이콘, 토스트(되돌리기)·확인 대화상자·배지·스켈레톤 공용 컴포넌트 | DS-5 | 1440·768·390에서 셸과 내비가 목업과 일치(PR에 비교 캡처), 대비 4.5:1·포커스·44px 확인, 기존 경로(`/life`·`/lam-journal`·`/workroom`·`/search`) 그대로 접근 가능, `pnpm validate:project`·`pnpm build` 통과 |
@@ -75,13 +77,13 @@
 | BE-3 | Codex | IMPL-05 Google Calendar CRUD + `calendar_event_links` | 사용자 OAuth 준비 | IMPL-05 완료조건 |
 | FE-3 | Claude | **캘린더 D2·M2 + 모바일 일정 수정** | BE-3, BE-2, FE-0, DS-4 | 목업의 모든 화면 안 상태 재현, Google 일정(실선)과 앱 할 일(점선) 구분, 실패 시 입력 보존 |
 | BE-5 | Codex | **오늘 집계 확장**(IMPL-03 + focus·next·arrivals, weather는 미연결 상태) + `focus_pins` | BE-2, BE-3, BE-7 | 블록 단위 실패 격리, 선정 순서(고정 → 지난 마감 → 24시간 이내 마감 → 오늘 다시 볼 대기 → 가까운 마일스톤의 다음 행동) 테스트, 완료·보관 항목 제외 테스트 |
-| FE-5 | Claude | **홈 D1·M1** | BE-5, FE-0, DS-6 | 지금 할 일 1개·선정 근거·고정/해제, "날씨 미연결" 표시(가짜 날씨 없음), 완료·내일로 5초 되돌리기, 빈/로딩/오류 상태(S1) |
+| FE-5 | Claude | **홈 D1·M1** | BE-5, FE-0, DS-6 | 지금 할 일 1개·선정 근거·고정/해제, 완료 후 다음 후보 재계산, "날씨 미연결" 표시(가짜 날씨 없음), 완료·내일로 5초 되돌리기, "새로 도착"에는 출처가 확인된 항목만(Notion은 Quest DB만), 빈/로딩/오류 상태(S1) |
 | BE-6 | Codex | **학습 이력 API**(lam_journal + 자료함 학습지) | Task 29 0005 검토 | 날짜·주제·키워드 검색, 연속 학습·미완료 계산, 100건 제한 없는 커서. Notion 학습 DB 미포함 |
 | FE-6 | Claude | **Lam `/projects/lam` D4·D5·M4·M5** | BE-6, BE-2 | 캘린더/목록 전환, 날짜 상세 4구역, "핵심 내용"은 원문 발췌로만, 직접 기록은 보조 버튼 |
 | BE-7 | Codex | **기회 수동 등록 + 증거 + 서류** | — | URL·자료 수동 등록, 정규화 URL로 중복 없음, 상태 수동 변경, `완료`를 제출 증거로 세지 않음, 생성형 AI 호출 없음(테스트) |
 | FE-7 | Claude | **빨대 D6·M6, 그린카드 D7 + 모바일** | BE-7, BE-2, DS-2 | 기회 탭·필터·상세·수동 등록, 상태 변경 5초 되돌리기, 문서만 있는 증거를 완료로 세지 않음 |
 | BE-8 | Codex | **Notion Quest 매핑**(`notion_links`, Quest DB만) | — | 같은 Quest 항목 1회만 저장, 새 DB 생성·쓰기 없음, 오류 시 저장본과 확인 시각 |
-| FE-8 | Claude | **설정 D8·M7** | BE-8, BE-3 | Notion 연결됨·연결 필요·오류 3상태, 쓰기 비활성 표시, Quest 매핑, Google Calendar 연결·해제 확인, 날씨 "미연결" |
+| FE-8 | Claude | **설정 D8·M7** | BE-8, BE-3 | Notion은 Quest DB 하나만 표시, "읽기 전용 · 쓰기 비활성 · 추가 공유 범위 미승인" 배지, 연결됨·연결 필요·오류는 실제 상태로만(미리보기 전환 버튼 없음), Quest 항목 ↔ 프로젝트 연결, Google Calendar 연결·해제 확인, 날씨 "미연결" |
 | BE-9 | Codex | **통합 검색 API** | BE-1, BE-2 | 종류·출처·날짜·보관 필터, 보관 항목 포함 여부, 원래 위치 URL |
 | FE-9 | Claude | **검색 `/search` 재구성 + 기존 경로 정리** | DS-1, BE-9, FE-2, FE-6, FE-1 | `/search` 유지·결과 화면 목업과 일치. 새 목적지 완성 후에만: `/life` → `/projects`(기록은 프로젝트 기록·보관함), `/lam-journal` → `/projects/lam`, `/workroom` → 보관함 이전 AI 기록. 어떤 기존 기록도 접근 불가가 되지 않음 |
 
@@ -117,8 +119,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| DS-1~DS-6 목업 | 추가함(D10·D11·M9~M12·T1, 기존 화면 수정). 사용자 렌더링 확인 필요 |
-| 설정 Notion 매핑 표 | D8·M7의 매핑 표는 아직 여러 DB·페이지 예시를 보여 준다. 결정 D-7(Quest DB만)에 맞춰 축소 필요 |
-| 홈 "새로 도착"의 Notion 항목 | 포닥 지원 현황 "페이지" 변경 예시는 Quest DB 항목인지 확인 필요(D-7) |
+| DS-1~DS-6 목업, Notion 범위 정리 | 추가·수정함(★). 사용자 렌더링 확인 필요 |
+| Quest 항목 예시 | 설정의 YQ-14·YQ-8·YQ-20은 샘플 이름이다. 실제 Quest DB 항목과 연결 대상은 BE-8 착수 시 실제 데이터로 확인 |
+| 포닥 지원 이력의 출처 | Quest DB에 포닥 지원 항목이 있는지 확인되지 않아 목업에서는 "직접 기록"으로 표시. 있으면 BE-8에서 Quest 항목으로 연결 |
 | D-10 "오늘 다시 볼 대기" | 대기 항목의 "다시 볼 날" 필드 위치(`project_steps.review_on` 제안)는 BE-2에서 확정 |
 | D-11 재번호 | Task 29 결정의 새 번호는 업로드 PR 착수 시 최신 main 결정 목록에서 확정 |

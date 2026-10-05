@@ -34,7 +34,7 @@
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
 | 진행 요약 | 마일스톤·다음 행동·연속 학습·미완료 | IMPL-02 단계 + 학습 기록에서 계산. **신규 제안** `GET /api/projects/lam/learning/summary` |
-| 학습 이력 캘린더/목록/검색 | 기록 있음 / 자료만 있음(결과 미기록) / 검색 결과 없음 | 원천 3개 병합: **기존** `lam_journal_entries`, Task 29 `library_items`(learning_sheet, **미병합**), Notion 학습 DB 행(**신규** Notion 읽기 범위 확장 필요 — 현재 연결은 Quest DB 1개만, D-010). **신규 제안** `GET /api/learning/days?from&to&q&topic` → `[{ date, day, topic, materials, quiz, nextTopic, status }]` |
+| 학습 이력 캘린더/목록/검색 | 기록 있음 / 자료만 있음(결과 미기록) / 검색 결과 없음 | 원천 3개 병합: **기존** `lam_journal_entries`, Task 29 `library_items`(learning_sheet, **미병합**), Notion 학습 DB 행(**신규** Notion 읽기 범위 확장 필요 — 현재 연결은 Quest DB 1개만, D-010). **신규 제안** `GET /api/learning/days?from&to&q&topic` → `[{ date, day, topic, materials, quiz, nextTopic, status }]` **결정 D-7 이후: Notion 학습 DB는 제외(공유 범위 미승인), 결과는 직접 기록.** |
 | 미완료 주제 | 0–n | 같은 API의 `status=incomplete` |
 
 ## D5·M5 날짜별 학습 상세
@@ -66,8 +66,8 @@
 
 | 영역 | 상태 | 데이터·API |
 |---|---|---|
-| Notion | 읽기 연결됨 / 연결 필요 / 동기화 오류(저장본) · 쓰기 "확인 전·꺼짐" | **기존** Notion 읽기(Quest DB 1개, internal integration, D-010). 여러 DB·페이지 읽기로 넓히려면 Notion 쪽 공유 범위 확장과 사용자 승인 필요(**미확인**). 쓰기는 지원 범위 확인 전 비활성 |
-| 매핑 | 연결됨 / 중복 의심 / 미연결 | **신규 제안** `notion_links(user_id, notion_object_id, object_type, title, project_id, status: linked|duplicate|ignored|unlinked, last_seen_at)` + `GET/PATCH /api/notion/links`. **새 Notion DB를 만들지 않음.** 같은 `notion_object_id`는 한 번만 저장(중복 방지) |
+| Notion | **결정 D-7: Quest DB 하나만, 읽기 전용·쓰기 비활성·추가 공유 범위 미승인 표시.** 읽기 연결됨 / 연결 필요 / 동기화 오류(저장본) | **기존** Notion 읽기(Quest DB 1개, internal integration, D-010). 여러 DB·페이지 읽기로 넓히려면 Notion 쪽 공유 범위 확장과 사용자 승인 필요(**미확인**). 쓰기는 지원 범위 확인 전 비활성 |
+| 매핑 (Quest 항목만) | 연결됨 / 중복 의심 / 미연결 | **신규 제안** `notion_links(user_id, notion_object_id, object_type, title, project_id, status: linked|duplicate|ignored|unlinked, last_seen_at)` + `GET/PATCH /api/notion/links`. **새 Notion DB를 만들지 않음.** 같은 `notion_object_id`는 한 번만 저장(중복 방지) |
 | Google Calendar | 연결됨·동기화 시각·권한 범위 / 해제 확인 | **계약** IMPL-05 |
 | 날씨 위치 | 첫 구현은 "미연결"(결정 D-4). 후속: 설정됨 / 미설정 | **신규 제안** `PATCH /api/settings { weatherCity }` |
 

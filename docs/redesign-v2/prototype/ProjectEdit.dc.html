@@ -145,7 +145,7 @@ class Component extends DCLogic {
     const on = 'border-color: #0F766E; background: #E6F4F1; color: #0F5D57; font-weight: 700;';
     const kinds = KINDS.map(([id, label]) => ({ label, checked: s.kind === id ? 'true' : 'false', style: s.kind === id ? on : '', pick: () => this.setState({ kind: id }) }));
     const V = edit
-      ? { name: '그린카드 준비', status: '외부 답변 대기', notion: 'Quest: 그린카드 준비', ms: '추천서 3부 확보', msDate: '2026-10-31', next: '추천인 B 회신 확인', planned: '2026-10-08', due: '', review: '2026-10-08' }
+      ? { name: '그린카드 준비', status: '외부 답변 대기', notion: '연결 안 함', ms: '추천서 3부 확보', msDate: '2026-10-31', next: '추천인 B 회신 확인', planned: '2026-10-08', due: '', review: '2026-10-08' }
       : { name: '', status: '진행 중', notion: '연결 안 함', ms: '', msDate: '', next: '', planned: '', due: '', review: '' };
     return {
       ...V,
