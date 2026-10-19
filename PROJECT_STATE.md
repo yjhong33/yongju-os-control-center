@@ -163,4 +163,4 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 
 ## 2026-10-20 모바일 클라우드 개발 소스 기준
 
-이 브랜치는 `.sites-runtime/cf-google-trial`의 최신 로컬 구현을 복사한 개발 기준이다. 위의 Sites v33 등은 과거 이력이며 현재 Cloudflare 앱의 상태를 대표하지 않는다. Cloudflare 구현·실사용 결과는 `docs/results/remaining-user-features.md`, 개발 환경은 `docs/CLOUD_ENVIRONMENT.md`를 따른다. Cloud 환경 게시 상태는 별도 검증 전까지 미완료다. main 병합·사이트 재배포·실제 DB/credential 이전은 이번 작업에서 하지 않는다.
+이 브랜치는 `.sites-runtime/cf-google-trial`의 최신 로컬 구현을 복사한 개발 기준이다. 위의 Sites v33 등은 과거 이력이며 현재 Cloudflare 앱의 상태를 대표하지 않는다. Cloudflare 구현·실사용 결과는 `docs/results/remaining-user-features.md`, 개발 환경은 `docs/CLOUD_ENVIRONMENT.md`를 따른다. Cloud 환경 `YONGJU OS · 모바일 개발`의 Only me 게시 완료를 UI에서 확인했다. 준비 중 설치·빌드·관련 테스트 11개 및 1440/390 화면 8건을 확인했다. 새 task 복원과 실제 휴대전화 선택은 미검증이다. main 병합·사이트 재배포·실제 DB/credential 이전은 이번 작업에서 하지 않는다.
