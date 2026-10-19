@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Partial — 전용 소스 브랜치와 Only me Cloud 게시 완료. 게시 후 새 요청의 환경 선택 목록에 나타나지 않아 모바일 개발 시작은 차단.
+- 상태: Completed — 전용 소스 브랜치, Only me Cloud 게시 및 새 요청의 환경 선택까지 확인. 실제 휴대전화/새 task 실행 복원은 미검증.
 - 독립 복사본에서 최신 Cloudflare 앱 소스와 목업을 보존했다. 원본 앱·main·사이트·DB는 변경하지 않았다.
 
 ## 변경 파일
@@ -53,3 +53,12 @@
 공식 update_environment_config_draft의 repositories[] 입력은 name(owner/repository), host(github.com), commit, mount_path이며 repository_id/ref 지정은 지원하지 않는다. owner/repository 자리에 ID를 넣거나 숨은 API로 수정하지 않았다. UI 고급 설정에도 저장소 ID 편집 기능이 없었다. 새 환경 생성·중복 게시·권한 확대·토큰 발급을 반복하지 않았다.
 
 해소 조건: 기존 환경의 저장소 연결과 published environment 인덱스가 정상화되어 새 요청의 선택기에 이 환경이 표시되는 것. 지원 문의는 발송하지 않았다. 문의가 필요하면 같은 계정의 이 setup chat과 위 구성 버전, 두 UI 상태를 근거로 제공하고 비밀값·DB는 첨부하지 않는다.
+
+
+## 마지막 선택 검증 — 선택 목록 차단 해소
+
+후속 새 요청 화면의 Select environment에 `YONGJU OS · 모바일 개발` 항목이 나타났고 실제 선택했다. 새 요청의 Work in=Cloud, Select environment=YONGJU OS · 모바일 개발을 DOM과 스크린샷으로 확인했다. 앞선 No published environments는 그 시점의 관찰이며 최종 선택 가능 상태를 대표하지 않는다. 지연 또는 인덱스 반영일 수 있으나 원인은 확정하지 않는다. 환경을 다시 만들거나 저장소 식별자를 임의 수정하지 않았다.
+
+요청창의 승인 방식은 `Approve for me`(잠재적으로 위험한 동작만 사용자에게 확인하는 자동 검토)를 선택해 확인했다. Full access는 선택하지 않았다. 모바일의 실제 표시·환경 선택과 새로운 task VM 복원은 수행하지 않았으며 모든 기기에서 이 선호가 자동 동기화된다고 보장하지 않는다.
+
+로컬 증거: .sites-runtime/evidence/cloud-environment-published.png, cloud-environment-selected.png (Git 제외). 서비스 배포가 아니라 개발 환경 게시이다. 추가 결제 없음. 본인 Google/OAuth 동의, 새 비용·권한·삭제 등은 자동화하지 않는다.
