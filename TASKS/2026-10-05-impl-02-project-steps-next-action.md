@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready (설계 검토 Conditional pass — 착수 조건은 아래 "선행 작업"과 "설계 검토" 참고)
+- 상태: In Progress — 2026-10-19 local partial implementation; isolated migration/API/UI evidence below. Trial/production application and remaining MUST UI are still open.
 - 담당: Codex(DB·API·store·테스트) → Claude Code(프로젝트 화면)
 - 브랜치(제안): `codex/impl-02-project-steps` → `claude/impl-02-project-steps-ui`
 - 목표 완료일: 미정
@@ -197,3 +197,15 @@ CREATE UNIQUE INDEX project_steps_client_idx ON project_steps(user_id, client_id
 - 발견 결함과 수정: (1) PR #42 계약의 `handoff` 증거 종류는 사용자 방침(AI 핸드오프를 만들지 않음)과 충돌 → 제외. (2) `library` 증거는 `main`에 테이블이 없어 → Task 29 병합 후 허용으로 한정. (3) rollback 시 단계 데이터 손실 → 승인·export 전 rollback 금지 명시.
 - 해소 조건: 착수 시 migration 번호 확정, 구현 전 로컬 D1 부분 인덱스 검증, 백업 수단 확인.
 - 잔여 위험: `/life`와 `/projects`가 한동안 공존해 진입점이 둘이 된다(셸 정리는 별도 TASK).
+
+## 2026-10-19 구현 진행 기록
+
+- 최신 통합 migration 다음 번호 `0014`를 확인하고 `0014_project_steps_execution`을 append-only로 생성했다. schema/snapshot/journal은 Drizzle 생성 결과와 migration metadata test로 일치 확인했다. 기존 migration을 수정하지 않았다.
+- 프로젝트 steps API와 `/life#projects` 실행 패널을 연결했다: 멱등 생성, owner/project 범위, partial unique next-step, make-next batch, 상태·기한·대기/막힘·완료 증거, soft archive, version conflict, reorder API. 선택한 step title은 project nextAction에 반영된다. evidence URL은 저장만 하고 fetch하지 않는다.
+- owner-scoped `/api/goals/:id` GET/PATCH CAS와 `/life#projects` 목표 편집·상태·목표일·영역 관계·soft archive/restore UI를 연결했다. 프로젝트 제목/설명/goal relation/targetDate/soft archive/restore도 실행 panel에서 편집할 수 있다.
+- 격리 Miniflare D1에서 owner 격리·멱등 replay·동시 next 교체·부분 unique index·대기 사유·완료 증거·soft archive·stale version 검증: `tests/project-steps-api.test.mjs` 통과.
+- 2026-10-19 추가 연결: `/life#projects` 단계 패널에 title/note/due 편집, 완료 증거 종류(ref 포함) 선택, 보관 단계 복원, 재정렬 UI를 연결했다. 실패 시 편집 입력은 유지하고 API version 검사에 맡긴다. 재정렬 버튼은 보관 후 남은 연속 목록 기준으로 위/아래 가능 여부를 계산한다.
+- 홈 요약 연결: owner-scoped `GET /api/life?view=home`이 실행 단계의 미완료·완료·막힘·기한 초과 수, 현재 다음 단계와 기한, 최근 단계/프로젝트/연결 메모 활동을 포함한다. 프로젝트 실행 테이블이 없는 구 DB에서는 전체 홈 API를 실패시키지 않고 `executionAvailable=false`를 내려 UI가 집계 미사용을 표시한다. 합성 Worker 테스트는 요약 격리와 홈 응답을 확인한다.
+- Migration 0014의 populated-0013 보존 테스트는 기존 goal/project/journal/AI request 행 전체와 `planned_on`, 관계·인덱스가 변하지 않고 새 단계 테이블이 빈 상태임을 확인한다. 원격 시험 D1에는 적용하지 않았다.
+- IMPL-02 아직 전체 완료 아님: 2026-10-19 최종 로컬 전체 테스트 346/346 통과, `pnpm build`·typecheck·project validation 통과. 390px 브라우저 실행은 worktree에 Playwright가 없어 못 했고, 별도 휴대전화 검증도 미완료다. 실제 Sites 자료 보존·복원/호환성 및 원격 0014 적용도 백업 근거가 없어 차단 상태다. MUST를 미래로 재분류하지 않는다.
+- 원격 시험 D1/Worker, 운영 DB, Sites 자료, Notion/Calendar 데이터에는 migration/변경을 적용하지 않았다. 운영 데이터 backup 미확인 때문에 production apply는 여전히 금지다.

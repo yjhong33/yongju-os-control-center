@@ -8,6 +8,28 @@
 - 목표 완료일: 미정
 - 관련: 설계 PR #42 `docs/contracts/archive.md`(미병합), 감사 A10, 사용자 결정(2026-10-05)
 
+## 2026-10-05 Codex 착수 범위·진행 기록
+
+- 사용자 최신 지시: 현재 `codex/impl-01-memo-archive`에서 **백엔드 보관·복원만** 구현. UI·영구 삭제 구현·AI API 추가·운영 DB 변경·배포·병합·push·PR 생성 제외.
+- 원 TASK 상태는 Ready로 유지하며 전체 완료로 표시하지 않는다. backend 결과와 원 TASK의 UI·삭제 완료조건은 구분한다.
+- 기준선: `e6a7ef0`(로컬 `origin/main`, TASK 문서 PR #44 반영), 마지막 migration `0004_free_madame_masque`. 독립 Codex worktree, 착수 시 clean.
+- 번호 정리(사용자 승인 후): Task 29의 `0005_marvelous_ares`·0005 snapshot을 원본 그대로 가져오고 IMPL-01을 `0006_journal_archive`로 재생성했다. 통합 schema는 libraryItems와 journal archivedAt·인덱스를 모두 보존한다. 0006 snapshot의 prevId는 Task 29 0005를 가리킨다. journal idx·tag·when은 0005→0006 순차 적용으로 정리했다. 백업 브랜치는 수정하지 않았다.
+- 미커밋 변경 백업: `.sites-runtime/impl01-before-migration-integration/`에 22개 파일 archive·SHA-256 manifest와 tracked patch를 보존·대조했다. Task 29의 필요한 library 서버·데이터·테스트만 현재 브랜치에 가져왔으며 UI·연결 화면·AI runtime 변경은 가져오지 않았다.
+- 사용자 범위가 §5·§7·§11의 영구 삭제/UI 요구보다 우선한다. `DELETE`는 인증 후 `405 DELETION_DISABLED`로 거부하며 store에서도 삭제를 막는다. §7의 확인 토큰 삭제 계약은 이번에 구현하지 않는다.
+- 기존 UI의 삭제 버튼은 수정하지 않아 405를 받는다. 보관 버튼·검색 배지·보관함 화면은 Claude UI 후속 작업으로 남는다.
+- 결과·검증 증거: `docs/results/IMPL-01-backend.md`. 운영 D1 백업 수단은 미확인 상태 그대로이며, production 적용은 금지한다.
+
+## 2026-10-05 UI 후속 구현 기록
+
+- 최신 사용자 지시로 현재 `codex/impl-01-memo-archive`에서 Codex가 UI까지 구현했다. 앞선 backend-only 기록은 당시 범위를 설명하며, 현재 UI 제외 방침은 superseded다. 같은 브랜치 사용은 사용자 명시 지시에 따른다.
+- 홈과 발자취의 메모 보관, 5초 되돌리기, `/archive` 목록·페이지 처리·복원·오류 재시도·빈 상태, 검색 보관 배지·보관함 이동 구현. 메모 DELETE 호출 제거. Lam 원본에는 보관 버튼을 붙이지 않는다.
+- 현재 앱 네이비·시안 디자인과 shadcn Button을 유지하며 ArchiveMobile 목업의 설명·목록·복원·44px 터치 구조를 적용했다. 라이트 전면 재설계와 목업 영구 삭제 예외는 이번 범위에서 제외한다.
+- 서버 HTML이 먼저 보일 때 클라이언트 초기화 전 입력 제출·버튼 클릭을 막았다. 복원 후 발자취 및 보관함 모바일 탐색은 새 서버 화면을 요청해 미리 가져온 화면/refresh 경합을 피한다.
+- `.sites-runtime/impl01-before-ui/`에 기존 미커밋 29개 파일을 백업했다. backend·schema·0005/0006 metadata는 이번 UI 단계에서 변경하지 않았다.
+- 로컬 Chrome 1440×1000·390×844에서 실제 개발 서버/API/D1 성공 흐름, 503 실패·재시도, 빈 상태, 30+1 페이지 검증 완료. 운영 데이터가 아닌 테스트 메모는 삭제하지 않고 복원해 보존했다.
+- 이번 사용자 보관·복원 요청 범위는 완료. 원 문서의 영구 삭제 요구는 미구현/제외이며 production 백업·적용·배포는 여전히 금지다.
+- 결과: `docs/results/IMPL-01-ui.md`.
+
 ## 1. 목표
 
 일반 메모(`life_journal_entries`)를 지우는 기본 동작을 **보관**으로 바꾼다(사용자 결정 2026-10-05). 보관한 메모는 기본 화면에서 숨기고, **보관함과 검색에서 찾아 복원**할 수 있게 한다. 영구 삭제는 **보관함에서 별도 확인을 거친 경우에만** 가능한 예외로 남긴다.
@@ -173,3 +195,23 @@ SELECT count(*) AS notes, sum(archived_at IS NOT NULL) AS archived FROM life_jou
 - 발견 결함과 수정: (1) 기존 `DELETE` 호출부가 동작 변경 후 409를 받게 되는 문제 → 같은 TASK에서 UI를 보관 버튼으로 교체하도록 명시. (2) 보관함 위치가 `/history`(미구현)에 의존 → 임시 `/archive`로 독립.
 - 해소 조건: 착수 시 migration 번호 확정, 백업 수단 확인.
 - 잔여 위험: rollback 시 보관 표시가 사라진다(데이터 손실은 없음). 보관함 URL은 이후 바뀔 수 있다.
+
+## 2026-10-05 보관·복원 UI 시각 수정
+
+- 후속 사용자 지시에 따라 기존 네이비 유지 방침을 보관함 화면에 한해 대체했다. 저장소 ArchiveMobile·States·design-spec과 대조해 light/dark 토큰, 단일 목록 카드, 44px 복원, 빈/오류/5초 성공 안내, desktop232px sidebar·mobile16px 여백을 적용했다.
+- 전용 ArchiveDesktop 목업은 없으므로 공통 desktop shell 규격을 사용했다. 미확인 캔버스 화면을 추측하지 않았다. 자료 필터·영구 삭제·전역5탭/FAB·프로젝트 태그는 추가하지 않았다.
+- 1440/390 전후 렌더링, 실제 local D1 UI·전체121테스트·문서 검증·빌드 완료. backend·migration·Task29 백업 보존, 운영 접근·배포·병합·push·PR 없음.
+- 상세 checklist·변경 파일·잔여 차이: `docs/results/IMPL-01-visual-review.md`.
+
+## 2026-10-05 Claude Design 오늘 화면 대조 정정
+
+- 사용자가 첨부한 오늘1440/390 화면과 일치해야 한다고 재지시했다. 보관함만 수정하고 기존 홈/4탭을 유지했던 해석을 정정해 Main·TodayMobile 기준 홈 layout과 홈/보관함 공통5개 navigation을 수정했다.
+- 기존 메모 기능은 수집 dialog에서 유지. 서버 데이터 읽기만 연결했으며 API/schema/migration 변경·새 AI·삭제·운영 접근 없음. local UI·전체121테스트·문서·빌드 검증 완료.
+- 다음 단계/완료·미루기 모델, calendar/inbox 전용 화면은 없어 실제 지원 기능과 빈 상태로 대체했다. **전체 목업 일치는 Partial**이다. 차이를 숨기거나 샘플을 실제 데이터처럼 만들지 않는다.
+- 결과/체크리스트/전후 증거: `docs/results/IMPL-01-today-design-correction.md`.
+
+## 2026-10-05 배경 확인 누락 보정
+
+- 사용자 오늘 화면이 네이비라는 보고를 실제 열린 브라우저에서 재현했다. 자동 `prefers-color-scheme:dark` rule과 기존 문서 바탕이 원인이었다.
+- 최신 사용자 목업 우선 지시로 오늘·보관함을 OS 설정과 관계없는 light로 고정했다. 이전 시스템 dark 구현/검증 기록은 superseded다.
+- 실제 사용자 탭과 1440/390 OS dark/light 회귀 검증 완료. 최신 증거는 `docs/results/IMPL-01-today-design-correction.md` 상단 보정 기록 참조.

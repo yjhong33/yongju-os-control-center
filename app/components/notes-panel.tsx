@@ -2,13 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { CalendarDays, LoaderCircle, Pencil, Plus, Trash2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CalendarDays, LoaderCircle, Pencil, Plus, X } from "lucide-react";
+import Link from "next/link";
+import { ArchiveNoteButton, useNoteArchive } from "./note-archive-actions";
+import { useHydrated } from "@/app/components/v2/use-hydrated";
 
 type Note = { id: string; occurredAt: string; title: string; body: string };
 
 export default function NotesPanel({ notes, today }: { notes: Note[]; today: string }) {
   const router = useRouter();
+  const ready = useHydrated();
+  const archiveState = useNoteArchive();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -33,28 +37,30 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
 
   return (
     <div>
-      <form onSubmit={create} className="space-y-2.5">
-        <input name="title" required maxLength={160} placeholder="오늘 남길 제목" className="min-h-11 w-full rounded-xl border border-white/10 bg-[#07101f] px-3 text-base text-slate-100 placeholder:text-slate-600 focus:border-amber-300/50 focus:outline-none" />
-        <textarea name="body" required maxLength={5000} rows={2} placeholder="무엇을 했나요? 자유롭게 남겨 보세요." className="w-full resize-y rounded-xl border border-white/10 bg-[#07101f] px-3 py-2 text-base leading-6 text-slate-100 placeholder:text-slate-600 focus:border-amber-300/50 focus:outline-none" />
+      <form onSubmit={create} className="v2-form">
+        <label className="v2-label">제목<input name="title" required maxLength={160} placeholder="오늘 남길 제목" className="v2-control" /></label>
+        <label className="v2-label">내용<textarea name="body" required maxLength={5000} rows={3} placeholder="무엇을 했나요? 자유롭게 남겨 보세요." className="v2-control" /></label>
         <input type="hidden" name="occurredAt" value={today} />
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={pending} className="min-h-11 bg-amber-300 text-[#07101f] hover:bg-amber-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}오늘 날짜로 남기기</Button>
-          {message && <p role="status" aria-live="polite" className="text-sm text-slate-300">{message}</p>}
+        <div className="v2-form-actions">
+          <button type="submit" disabled={!ready || pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}오늘 날짜로 남기기</button>
+          {message && <p role="status" aria-live="polite" className="v2-status v2-status-error">{message}</p>}
         </div>
       </form>
 
-      <div className="mt-5 space-y-2">
-        {notes.length === 0 && <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-slate-500">아직 남긴 메모가 없습니다.</p>}
-        {notes.map((note) => <NoteRow key={note.id} note={note} />)}
+      {archiveState.feedback}
+      <Link href="/archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>메모 보관함</Link>
+      <div style={{ marginTop: 8 }}>
+        {notes.length === 0 && <p className="v2-empty">아직 남긴 메모가 없습니다.</p>}
+        {notes.map((note) => <NoteRow key={note.id} note={note} archiveState={archiveState} />)}
       </div>
     </div>
   );
 }
 
-function NoteRow({ note }: { note: Note }) {
+function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<typeof useNoteArchive> }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [pending, setPending] = useState<"save" | "delete" | null>(null);
+  const [pending, setPending] = useState<"save" | null>(null);
   const [message, setMessage] = useState("");
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -75,46 +81,32 @@ function NoteRow({ note }: { note: Note }) {
     }
   }
 
-  async function remove() {
-    if (!window.confirm("이 메모를 삭제할까요?")) return;
-    setPending("delete");
-    try {
-      const response = await fetch(`/api/life/journal/${encodeURIComponent(note.id)}`, { method: "DELETE" });
-      if (!response.ok) { const result = await response.json() as { error?: string }; setMessage(result.error ?? "삭제하지 못했습니다."); return; }
-      router.refresh();
-    } catch {
-      setMessage("연결을 확인하고 다시 시도해 주세요.");
-    } finally {
-      setPending(null);
-    }
-  }
-
   if (editing) {
     return (
-      <form onSubmit={save} className="rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-3">
-        <input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="mb-2 min-h-10 rounded-lg border border-white/10 bg-[#07101f] px-2.5 text-sm text-slate-100" />
-        <input name="title" defaultValue={note.title} required maxLength={160} className="mb-2 min-h-10 w-full rounded-lg border border-white/10 bg-[#07101f] px-2.5 text-sm text-slate-100" />
-        <textarea name="body" defaultValue={note.body} required maxLength={5000} rows={2} className="w-full resize-y rounded-lg border border-white/10 bg-[#07101f] px-2.5 py-1.5 text-sm leading-6 text-slate-100" />
-        <div className="mt-2 flex items-center gap-2">
-          <Button type="submit" size="sm" disabled={pending !== null} className="bg-amber-300 text-[#07101f] hover:bg-amber-200">{pending === "save" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : "저장"}</Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={pending !== null}><X className="h-3.5 w-3.5" /></Button>
-          {message && <p role="status" className="text-xs text-rose-300">{message}</p>}
+      <form onSubmit={save} className="v2-form v2-row" style={{ alignItems: "stretch", flexDirection: "column", gap: 8 }}>
+        <label className="v2-label">날짜<input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="v2-control" /></label>
+        <label className="v2-label">제목<input name="title" defaultValue={note.title} required maxLength={160} className="v2-control" /></label>
+        <label className="v2-label">내용<textarea name="body" defaultValue={note.body} required maxLength={5000} rows={3} className="v2-control" /></label>
+        <div className="v2-form-actions">
+          <button type="submit" disabled={pending !== null} className="v2-btn v2-btn-primary">{pending === "save" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}저장</button>
+          <button type="button" className="v2-btn" onClick={() => setEditing(false)} disabled={pending !== null}><X size={16} aria-hidden="true" />취소</button>
+          {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
         </div>
       </form>
     );
   }
 
   return (
-    <div className="group flex items-start gap-3 rounded-xl border border-white/6 bg-white/[.025] p-3">
-      <div className="min-w-0 flex-1">
-        <time className="inline-flex items-center gap-1.5 text-xs text-amber-200"><CalendarDays className="h-3 w-3" />{note.occurredAt}</time>
-        <p className="mt-1 font-medium text-slate-200">{note.title}</p>
-        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-400">{note.body}</p>
-        {message && <p role="status" className="mt-1 text-xs text-rose-300">{message}</p>}
+    <div className="v2-row" style={{ alignItems: "flex-start" }}>
+      <div className="v2-row-main">
+        <time className="v2-meta v2-num" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CalendarDays size={12} aria-hidden="true" />{note.occurredAt}</time>
+        <p className="v2-text" style={{ fontWeight: 500 }}>{note.title}</p>
+        <p className="v2-body" style={{ marginTop: 2 }}>{note.body}</p>
+        {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
       </div>
-      <div className="flex shrink-0 gap-1">
-        <Button type="button" variant="ghost" size="icon" onClick={() => setEditing(true)} disabled={pending !== null} aria-label="메모 수정" className="h-8 w-8 text-slate-500 hover:text-amber-200"><Pencil className="h-3.5 w-3.5" /></Button>
-        <Button type="button" variant="ghost" size="icon" onClick={() => void remove()} disabled={pending !== null} aria-label="메모 삭제" className="h-8 w-8 text-slate-500 hover:text-rose-300">{pending === "delete" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}</Button>
+      <div style={{ display: "flex", flexShrink: 0, gap: 4 }}>
+        <button type="button" className="v2-icon-btn" onClick={() => setEditing(true)} disabled={pending !== null || archiveState.pendingId !== null} aria-label={`${note.title} 메모 수정`}><Pencil size={16} aria-hidden="true" /></button>
+        <ArchiveNoteButton id={note.id} title={note.title} {...archiveState} />
       </div>
     </div>
   );

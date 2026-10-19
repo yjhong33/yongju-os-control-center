@@ -159,3 +159,8 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 
 - Task 26 실제 모델 실행 blocker: 운영 OPENAI_API_KEY 없음. OpenAI Developers 설치는 확인됐으나 이 실행 환경에 필수 trusted 키 생성 스킬이 제공되지 않아 키 발급 불가. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. 실제 AI 모델 실행, Notion 쓰기, 외부 발송, 승인 큐 실데이터 연결은 계속 비활성화되어 있다.
 - Task 27 배포 blocker: 이 세션에 Cloudflare Sites 배포 자격 증명(`.openai/hosting.json`의 project 접근 권한)이 없어 owner-only 배포와 브라우저 실제 확인을 수행하지 못했다. 코드·테스트·빌드는 모두 통과했다.
+
+
+## 2026-10-20 모바일 클라우드 개발 소스 기준
+
+이 브랜치는 `.sites-runtime/cf-google-trial`의 최신 로컬 구현을 복사한 개발 기준이다. 위의 Sites v33 등은 과거 이력이며 현재 Cloudflare 앱의 상태를 대표하지 않는다. Cloudflare 구현·실사용 결과는 `docs/results/remaining-user-features.md`, 개발 환경은 `docs/CLOUD_ENVIRONMENT.md`를 따른다. Cloud 환경 게시 상태는 별도 검증 전까지 미완료다. main 병합·사이트 재배포·실제 DB/credential 이전은 이번 작업에서 하지 않는다.

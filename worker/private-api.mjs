@@ -1,0 +1,37 @@
+// This module imports business APIs only: no next/*, React, UI or render handler.
+import {createLifeApi} from '../lib/life/life-api.mjs';
+import {createLibraryApi} from '../lib/library/library-api.mjs';
+import {createProjectExecutionApi} from '../lib/life/project-execution-api.mjs';
+import {createGoalsApi} from '../lib/life/goals-api.mjs';
+import {createWeeklyConceptApi} from '../lib/life/weekly-concept-api.mjs';
+import {createWeatherApi} from '../lib/weather/api.mjs';
+import {createNotionHttpApi} from '../lib/notion/http-api.mjs';
+import {runtimeTransport} from '../lib/notion/server-transport.mjs';
+import {createCalendarApi} from '../lib/calendar/api.mjs';
+import {runtimeGoogle} from '../lib/calendar/transport.mjs';
+import {createPersonalExportHandler} from '../lib/records/personal-export.mjs';
+import {createTestDataApi} from '../lib/records/provenance.mjs';
+export function privateApi(request,env,user) {
+ const path=new URL(request.url).pathname;
+ const mode=env.TRIAL_EXTERNAL_MODE;
+ const syntheticWrites=mode==='synthetic_write';
+ const manualNotionWrites=mode==='manual_notion_write';
+ const syntheticCalendarWrites=syntheticWrites||env.TRIAL_CALENDAR_MODE==='synthetic_write';
+ // Unknown/unset modes fail closed. Manual mode only opens the existing
+ // per-owner Notion allowlist + preview/apply path; Calendar remains read-only.
+ const notionReadOnly=!(syntheticWrites||manualNotionWrites);
+ const calendarReadOnly=!syntheticCalendarWrites;
+ if(path==='/api/account/export') return createPersonalExportHandler({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if((notionReadOnly&&path==='/api/notion/outbox/apply')||(calendarReadOnly&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
+ const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
+ if(path==='/api/life') return createLifeApi(deps)(request);
+ if(path==='/api/library') return createLibraryApi(deps)(request);
+ if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
+ if(path.startsWith('/api/goals/'))return createGoalsApi(deps)(request);
+ if(path==='/api/weekly-concepts')return createWeeklyConceptApi(deps)(request);
+ if(path==='/api/weather'||path.startsWith('/api/weather/'))return createWeatherApi(deps)(request);
+ if(path==='/api/notion'||path.startsWith('/api/notion/'))return createNotionHttpApi(deps)(request);
+ if(path==='/api/calendar'||path.startsWith('/api/calendar/'))return createCalendarApi({...deps,getTransport:()=>runtimeGoogle(env),getConfig:()=>({clientId:env.GOOGLE_CALENDAR_CLIENT_ID,clientSecret:env.GOOGLE_CALENDAR_CLIENT_SECRET,key:env.CALENDAR_TOKEN_KEY,readOnly:calendarReadOnly,trialSyntheticOnly:syntheticCalendarWrites,redirectUri:env.GOOGLE_CALENDAR_REDIRECT_URI})})(request);
+ return null;
+}

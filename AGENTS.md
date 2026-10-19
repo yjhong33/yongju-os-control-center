@@ -38,3 +38,11 @@ YONGJU OS Control Center는 사용자가 명령·프로젝트·검색·승인·�
 - 브랜치·커밋·PR·병합은 `DEVELOPMENT_POLICY.md`를 따른다.
 - 설계 검토는 `DESIGN_REVIEW_CHECKLIST.md`, 품질 차단은 `QUALITY_GATES.md`를 따른다.
 - PR 검토자는 요구사항 충족과 승인 경계를 우선 확인하고, 테스트 실패나 불명확한 외부 영향이 있으면 병합하지 않는다.
+
+
+## 모바일 Codex Cloud 개발 (2026-10-20)
+
+- 이 브랜치의 Cloudflare 앱은 main의 과거 Sites 앱과 다르다. 먼저 `docs/CLOUD_ENVIRONMENT.md`를 읽고 현재 소스를 재사용한다.
+- 사용자 모바일 요청의 코드·UI 수정은 Codex가 함께 수행한다. 내부적인 직무 인계나 반복 승인을 요구하지 않는다.
+- 승인된 작업은 조사·구현·관련 검증·1440/390 화면 확인·결과 인계까지 수행한다. 실제 비용·권한·로그인·삭제의 경계는 유지한다.
+- 이번 환경은 운영 DB·토큰·배포 credential 없이 합성 fixture로 개발한다. 실제 서비스 배포와 main 병합은 별도 승인 대상이다.

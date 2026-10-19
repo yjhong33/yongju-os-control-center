@@ -1,0 +1,79 @@
+/* v2 설정 · 연결 (REDESIGN-002 D8 desktop, M7 mobile). Uses v2 tokens only. */
+.v2-settings { display: flex; flex-direction: column; gap: 16px; }
+.v2-settings-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.v2-settings-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.v2-settings-head-action { margin-left: auto; }
+.v2-settings-logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--v2-text); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+.v2-settings .v2-panel[data-tone="conflict"] { border-color: #F5C9A8; }
+.v2-settings-grid { display: grid; gap: 16px; }
+@media (min-width: 1024px) { .v2-settings-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+
+.v2-settings-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--v2-line-soft); border-radius: 12px; }
+.v2-settings-facts > div { min-width: 0; padding: 10px 12px; border-top: 1px solid var(--v2-line-soft); }
+.v2-settings-facts > div:nth-child(-n+2) { border-top: 0; }
+.v2-settings-facts > div:nth-child(2n) { border-left: 1px solid var(--v2-line-soft); }
+.v2-settings-facts dt { font-size: 12px; color: var(--v2-text-3); margin-bottom: 2px; }
+.v2-settings-facts dd { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.v2-settings-facts dd.v2-meta { font-weight: 400; }
+@media (min-width: 1024px) {
+  .v2-settings-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v2-settings-facts > div { border-top: 0; }
+  .v2-settings-facts > div + div { border-left: 1px solid var(--v2-line-soft); }
+}
+
+.v2-btn-danger-text { color: var(--v2-danger) !important; }
+.v2-settings-guide { flex-basis: 100%; }
+.v2-settings-guide ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.v2-settings-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; font-size: 14px; font-weight: 700; }
+.v2-settings-switch input { width: 20px; height: 20px; accent-color: var(--v2-primary); }
+
+.v2-settings-picker { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--v2-bg); border: 1px solid var(--v2-line-soft); }
+.v2-settings-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-settings-candidate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
+.v2-settings-candidate > .v2-btn { margin-left: auto; }
+
+/* Tables become stacked cards below 900px (same breakpoint as 보관함). */
+.v2-settings-table { display: flex; flex-direction: column; }
+.v2-settings-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 4px; border-top: 1px solid var(--v2-line-soft); min-width: 0; }
+.v2-settings-tr > span { min-width: 0; overflow-wrap: anywhere; }
+.v2-settings-tr > span:first-child { flex-basis: 100%; }
+.v2-settings-tr[data-selected] { background: #F0F7F5; border-radius: 10px; }
+.v2-settings-tr[data-warn] { background: #FFFBEB; border-radius: 10px; }
+.v2-settings-th { display: none; }
+.v2-settings-link { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--v2-text); font-size: 15px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--v2-input-line); text-underline-offset: 3px; }
+.v2-settings-link[aria-pressed="true"] { color: var(--v2-primary-ink); text-decoration-color: var(--v2-primary); }
+@media (min-width: 900px) {
+  .v2-settings-tr { display: grid; grid-template-columns: minmax(0, 1.6fr) 56px minmax(0, 1.2fr) 100px 170px minmax(0, 1.5fr); flex-wrap: nowrap; padding: 8px 10px; }
+  .v2-settings-map .v2-settings-tr { grid-template-columns: 120px minmax(0, 1.4fr) minmax(0, 1.4fr) 160px 130px; }
+  .v2-settings-th { display: grid; border-top: 0; font-size: 12px; font-weight: 700; color: var(--v2-text-3); }
+  .v2-settings-cell-label { display: none; }
+}
+
+.v2-settings-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #E9EEEC; }
+.v2-settings-seg > button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 13px; }
+.v2-settings-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-primary); font-weight: 700; }
+.v2-settings-seg > button:disabled { cursor: not-allowed; }
+.v2-settings-seg > button:disabled[aria-pressed="false"] { opacity: .6; }
+.v2-settings-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.v2-settings-options { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px 16px; font-size: 14px; }
+@media (min-width: 640px) { .v2-settings-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.v2-settings-outbox { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--v2-line-soft); }
+.v2-settings-outbox:first-child { border-top: 0; }
+.v2-settings-outbox-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.v2-settings-compare { display: grid; gap: 4px; margin: 0; font-size: 14px; }
+.v2-settings-compare > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+.v2-settings-compare dt { color: var(--v2-text-3); font-size: 13px; }
+.v2-settings-compare dd { margin: 0; overflow-wrap: anywhere; }
+.v2-settings-compare-2 > div { grid-template-columns: 130px minmax(0, 1fr); }
+.v2-settings-conflict { display: flex; flex-direction: column; gap: 8px; }
+.v2-settings-conflict .v2-settings-choices { flex-direction: column; }
+.v2-settings-conflict .v2-settings-choices > .v2-btn { justify-content: flex-start; text-align: left; }
+.v2-settings-other { display: grid; gap: 16px; }
+@media (min-width: 900px) { .v2-settings-other { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v2-settings-register { display: grid; gap: 10px; align-items: end; }
+@media (min-width: 900px) { .v2-settings-register { grid-template-columns: minmax(0, 1fr) 220px auto; } }
+.v2-settings-map-field { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--v2-line-soft); min-width: 0; }
+.v2-settings-map-field legend { padding: 0; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v2-settings-map-options { display: grid; gap: 8px; }
+@media (min-width: 900px) { .v2-settings-map-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

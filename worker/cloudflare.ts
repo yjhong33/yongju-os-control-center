@@ -1,0 +1,44 @@
+import { createGoogleGateway } from '../lib/oidc/auth.mjs';
+import { privateApi } from './private-api.mjs';
+// Only data-free, build-generated shells are listed here. The gateway runs first
+// for every HTML/RSC/API/asset path. No client-supplied identity is used.
+const shells: Record<string,string> = { '/':'home', '/life':'life', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
+const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {ASSETS?: Fetcher}, ctx: ExecutionContext, user: unknown) => {
+  const url = new URL(request.url);
+  if(url.pathname.startsWith('/api/')) {
+    const api = privateApi(request,env,user);
+    if(api) return api;
+  }
+  if (['GET','HEAD'].includes(request.method) && env.ASSETS) {
+    const shell = shells[url.pathname];
+    if(shell) {
+      const rsc = request.headers.get('accept')?.includes('text/x-component') || request.headers.get('rsc') === '1';
+      const target = new URL('/_private_shell/'+shell+(rsc?'.rsc':'.shell'),url.origin);
+      const asset = await env.ASSETS.fetch(new Request(target,{method:request.method}));
+      if(asset.status!==200) {await asset.body?.cancel();return new Response('Private screen unavailable',{status:503});}
+      const headers = new Headers(asset.headers);
+      headers.set('Content-Type',rsc?'text/x-component; charset=utf-8':'text/html; charset=utf-8');
+      headers.set('Vary','Accept, RSC');
+      if(rsc) {
+        // Preserve Vinext's build compatibility guard. Missing/mismatched IDs
+        // must not be accepted by the client router as a compatible payload.
+        const compatibility = process.env.__VINEXT_RSC_COMPATIBILITY_ID;
+        if(!compatibility) {await asset.body?.cancel();return new Response('Private navigation unavailable',{status:503});}
+        headers.set('X-Vinext-RSC-Compatibility-Id',compatibility);
+      }
+      return new Response(asset.body,{status:200,headers});
+    }
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404) return asset;
+    await asset.body?.cancel();
+  }
+  // Never initialize the renderer just to answer unknown URLs/asset misses.
+  // Keep the existing legacy routes; their UI/API implementations are unchanged.
+  const legacyPage = ['/archive','/calendar','/lam-journal','/search','/workroom','/v2-preview/archive','/v2-preview/settings','/v2-preview/weekly'].includes(url.pathname) || /^\/library\/[^/]+$/.test(url.pathname);
+  const legacyApi = ['/api/ai-requests','/api/lam-journal','/api/life/journal/archived'].includes(url.pathname) || /^\/api\/(?:ai-requests\/[^/]+(?:\/(?:run|review))?|life\/(?:domains|journal)\/[^/]+|library\/[^/]+|lam\/[^/]+\/insight-links)$/.test(url.pathname);
+  if(!legacyPage && !legacyApi) return Response.json({code:'not_found'},{status:404});
+  // Unchanged legacy routes only; API/main shell paths never initialize SSR.
+  const {default:handler} = await import('vinext/server/fetch-handler');
+  return handler.fetch(request, env, ctx);
+} });
+export default { fetch: guarded };

@@ -12,6 +12,16 @@ export function applySqlFile(sqlite, url) {
   sqlite.exec(sql);
 }
 
+export function applyProvenanceFixture(sqlite) {
+  sqlite.exec(`CREATE TABLE record_provenance (
+    user_id TEXT NOT NULL, record_type TEXT NOT NULL, record_id TEXT NOT NULL,
+    classification TEXT NOT NULL, evidence TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY(user_id, record_type, record_id),
+    CHECK(record_type IN ('goal','project','journal','library','lam','weekly')),
+    CHECK(classification IN ('synthetic_confirmed','user_authored'))
+  ); CREATE INDEX record_provenance_owner_class_idx ON record_provenance(user_id,classification,record_type);`);
+}
+
 class TestD1 {
   constructor(sqlite) {
     this.sqlite = sqlite;

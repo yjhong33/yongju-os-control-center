@@ -1,0 +1,73 @@
+{
+  "originalPreservation": {
+    "impl": {
+      "root": "/Users/ray/Documents/ClaudeProjects/yongju-os-codex",
+      "filesChecked": 52,
+      "changedFiles": [
+        "PROJECT_STATE.md"
+      ],
+      "statusUnchanged": false,
+      "headUnchanged": true,
+      "branchUnchanged": true
+    },
+    "be8a": {
+      "root": "/Users/ray/Documents/ClaudeProjects/yongju-os-codex/.sites-runtime/be-8-0a-notion-local-contract",
+      "filesChecked": 12,
+      "changedFiles": [],
+      "statusUnchanged": true,
+      "headUnchanged": true,
+      "branchUnchanged": true
+    },
+    "be8mock": {
+      "root": "/Users/ray/Documents/ClaudeProjects/yongju-os-codex/.sites-runtime/be-8-3a1-notion-mock-outbox",
+      "filesChecked": 11,
+      "changedFiles": [],
+      "statusUnchanged": true,
+      "headUnchanged": true,
+      "branchUnchanged": true
+    }
+  },
+  "note": "Original PROJECT_STATE.md has an additional weekly-concept requirement and a new TASK; observed read-only, not reverted or copied into BE scope. All 34 imported backend source hashes unchanged.",
+  "protectedRefsObserved": {
+    "backup/task-29-7ea7370": "7ea73700127d519ae67b8bcaaedb8938a74b8214",
+    "claude/REDESIGN-002-uxui": "755636467783a5259c7016e33b28f4c6a6ceb92e"
+  },
+  "oldMigrationHashesUnchanged": {
+    "drizzle/0005_marvelous_ares.sql": true,
+    "drizzle/0006_journal_archive.sql": true,
+    "drizzle/0007_notion_registry.sql": true,
+    "drizzle/0008_notion_coordination.sql": true,
+    "drizzle/0009_notion_outbox.sql": true,
+    "drizzle/meta/0005_snapshot.json": true,
+    "drizzle/meta/0006_snapshot.json": true,
+    "drizzle/meta/0007_snapshot.json": true,
+    "drizzle/meta/0008_snapshot.json": true,
+    "drizzle/meta/0009_snapshot.json": true
+  },
+  "journalOldEntryCount": 10,
+  "journalOldEntriesUnchanged": true,
+  "apiBaselineSnapshot": ".sites-runtime/api-before/snapshot.json",
+  "finalCodeHashes": {
+    "lib/notion/registry-store.mjs": "ee1a271245f167917cedd1fede6d42594819313df6407dc88439fa3f52c409f2",
+    "lib/notion/d1-outbox-actions.mjs": "9258eed084e2645ce7bb6a4337994199acfa8f70c913cb7080115872c502501a",
+    "lib/notion/entry-policy.mjs": "866c289774a19dae901179514bacc3bfc4dc7f36c5f972fb91e9d1f3aa6eeadb",
+    "lib/notion/notion-snapshot-store.mjs": "1d03fe49f5c62b577686702d850056912850d1e64b954a58f1c796ff6e9f4e98",
+    "lib/notion/fixture-reader.mjs": "719d274a348bb239ce8242a550b32ef09d3bc6d90dff196b79fdd65a07eb44db",
+    "lib/notion/http-api.mjs": "8afb065ae2c1c733772744bd2a9c0a18565c135a30e9968a37fd628c04aefd64",
+    "lib/notion/d1-outbox.mjs": "c73ad868b04f265531202eddadc428fef16829d6f4286ff618eade488fd29e4c",
+    "lib/notion/persistence-core.mjs": "471a544bf0f290b9095857621b83d8fc196dad6d5fe602841636b8e190bd355e",
+    "lib/notion/d1-registry.mjs": "1fad9c72741898f27c57851204223a63d419e0e8e20538b0e90e2b273a976303",
+    "lib/notion/coordination-store.mjs": "6e4722dd6c2d7c32b5e397f6962a18071cc31fac7befef9212705c4a80d756c8",
+    "lib/notion/notion-read-adapter.mjs": "bf8b2aca876c76514debf74ab0cfefe2aeeb7444c920ff951ad4210cfa2fc670",
+    "lib/notion/local-contract.mjs": "7fcde0ad8f3458926e6bbc12e5615fd21bf4267fa362fbb6f7d3912cc38d26a9",
+    "lib/notion/mock-outbox.mjs": "91415eb684852725644d1444807eb8aeae1990018be8b9bed5c95b9e56750f3b",
+    "lib/notion/d1-read.mjs": "1e46006e6b23cd69e94fca4219bb8967fc1d3ca0d9497552129acf9c9c508639",
+    "lib/notion/server-transport.mjs": "36518a0bc10096ffa92a6312a5d6f3b1055dee27c1292cd4151e37a5d68760b3",
+    "lib/notion/recovery-check.mjs": "5b9993557371a0c07d5e5e9ca61ebb176383c9caf059827334687d95bd1e1f6c",
+    "lib/notion/d1-core.mjs": "77d349157799b41e7974039b91bb6b09e3039db0ec7d0f966e4de164d8df6bbe",
+    "lib/notion/persistent-outbox.mjs": "1f943a88244e71b4e27302a9566a85a026964971ec8525cd532ba1c6979ee68d",
+    "app/api/notion/[[...path]]/route.ts": "820ebba6fce958cb0751b6bd0e6f5b854934fe8236f3c667f6792099daf6d474",
+    "db/schema.ts": "569ba51c43b35a4979cb13b0b56aa5a76353c191f3461bec9dd23c3eb7a4e60b",
+    "drizzle/0010_notion_app_api_evidence.sql": "a84fa13b5da3059f387725fcd5c451d6ce3af78b15a5c33cbe72a750f70a28e1"
+  }
+}

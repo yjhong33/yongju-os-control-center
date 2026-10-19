@@ -2,64 +2,92 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, ReactNode, useState } from "react";
-import { Archive, CalendarDays, CircleDashed, FolderKanban, History, LoaderCircle, Plus, Target } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Archive, CalendarDays, LoaderCircle, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArchiveNoteButton, useNoteArchive } from "@/app/components/note-archive-actions";
+import { StatusBadge } from "@/app/components/v2/ui";
+import ExecutionPanel from "@/app/components/v2/project/execution-panel";
+import NextActionSummary from "@/app/components/v2/project/next-action-summary";
 
 type Domain = { id: string; name: string; archivedAt: string | null };
-type Goal = { id: string; domainId: string | null; title: string; description: string | null; targetDate: string | null; status: string };
-type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string };
-type Entry = { id: string; occurredAt: string; title: string; body: string; goalId: string | null; projectId: string | null; sourceType: string; createdAt: string };
+type Goal = { id: string; domainId: string | null; title: string; description: string | null; targetDate: string | null; status: string; updatedAt: string; archivedAt: string | null; provenance:string };
+type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance:string };
+type Entry = { id: string; occurredAt: string; title: string; body: string; goalId: string | null; projectId: string | null; sourceType: string; createdAt: string; provenance:string };
+
+const projectStatus: Record<string, { label: string; tone: "primary" | "neutral" | "done" }> = {
+  active: { label: "진행 중", tone: "primary" }, paused: { label: "대기", tone: "neutral" }, completed: { label: "완료", tone: "done" },
+};
 
 export default function LifeWorkspace({ data, footprint }: { data: { domains: Domain[]; goals: Goal[]; projects: Project[]; journal: Entry[] }; footprint: Entry[] }) {
+  const archiveState = useNoteArchive();
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-      <div className="space-y-6">
-        <section id="goals" className="scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-          <SectionHeading icon={<Target className="h-4 w-4" />} eyebrow="방향" title="영역과 목표" detail="원하는 삶의 영역과 이루고 싶은 결과를 정리합니다." />
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
-            <CreateForm type="domain" label="영역 만들기" button="영역 저장"><Field name="name" label="영역 이름" placeholder="예: 학습과 역량" required /></CreateForm>
-            <CreateForm type="goal" label="목표 추가" button="목표 저장">
-              <Field name="title" label="목표" placeholder="이루고 싶은 결과" required />
-              <SelectField name="domainId" label="삶의 영역" options={data.domains.filter((item) => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder="영역 선택" />
-              <Field name="targetDate" label="목표 날짜 (선택)" type="date" />
-              <Field name="description" label="성공의 모습 (선택)" placeholder="어떤 상태가 되면 달성인가요?" />
-            </CreateForm>
+    <div className="v2-grid v2-grid-split">
+      <div className="v2-stack">
+        <section id="projects" className="v2-panel" style={{ scrollMarginTop: 20 }}>
+          <SectionHeading title="프로젝트" detail="목표를 앞으로 움직일 프로젝트입니다. 상태·다음 행동·실행 예정일은 각 프로젝트의 실행 상태에서 바꿉니다." />
+          <div>
+            {data.projects.length === 0 ? <Empty title="아직 프로젝트가 없습니다" detail="아래 프로젝트 추가에서 첫 프로젝트를 만들면 목표와 기록을 연결할 수 있습니다." /> : data.projects.map((project) => <article key={project.id} data-project-id={project.id} className="v2-row" style={{ alignItems: "flex-start" }}>
+              <div className="v2-row-main">
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}><h3 className="v2-text" style={{ fontWeight: 700 }}>{project.title}</h3><StatusBadge tone={projectStatus[project.status]?.tone ?? "neutral"}>{project.archivedAt ? "보관됨" : projectStatus[project.status]?.label ?? project.status}</StatusBadge><ProvenanceBadge value={project.provenance}/></div>
+                <p className="v2-meta" style={{ margin: "2px 0 0" }}>{data.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"} · <NextActionSummary projectId={project.id} /></p>
+                {project.description && <p className="v2-body" style={{ marginTop: 4 }}>{project.description}</p>}
+                <ExecutionPanel project={project} goals={data.goals} />
+              </div>
+            </article>)}
           </div>
-          <div className="mt-6 space-y-3">
-            {data.domains.length === 0 ? <Empty title="아직 삶의 영역이 없습니다" detail="커리어, 학습, 건강 등 원하는 이름으로 첫 영역을 만들어 보세요." /> : data.domains.map((domain) => <DomainRow key={domain.id} domain={domain} goals={data.goals.filter((goal) => goal.domainId === domain.id)} />)}
-          </div>
-          {data.goals.length > 0 && <div className="mt-5 border-t border-white/8 pt-5"><h3 className="mb-3 text-sm font-medium text-slate-300">목표 목록</h3><div className="space-y-2">{data.goals.map((goal) => <article key={goal.id} className="flex items-start gap-3 rounded-xl bg-white/[.025] p-3"><CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" /><div className="min-w-0"><p className="font-medium text-slate-200">{goal.title}</p><p className="mt-1 text-sm text-slate-500">{data.domains.find((domain) => domain.id === goal.domainId)?.name ?? "영역 미지정"}{goal.targetDate ? ` · ${goal.targetDate}까지` : ""}</p>{goal.description && <p className="mt-2 text-sm leading-6 text-slate-400">{goal.description}</p>}</div></article>)}</div></div>}
-        </section>
-
-        <section id="projects" className="scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
-          <SectionHeading icon={<FolderKanban className="h-4 w-4" />} eyebrow="실행" title="프로젝트" detail="목표를 앞으로 움직일 프로젝트를 추가합니다." />
-          <div className="mt-5"><CreateForm type="project" label="프로젝트 추가" button="프로젝트 저장">
+          <CreateForm type="project" label="프로젝트 추가" button="프로젝트 저장">
             <Field name="title" label="프로젝트 이름" placeholder="예: CVD 장비 핵심 용어 익히기" required />
             <SelectField name="goalId" label="연결할 목표 (선택)" options={data.goals.map(({ id, title }) => ({ id, name: title }))} placeholder="목표 없이 시작" />
             <Field name="description" label="프로젝트 설명 (선택)" placeholder="무엇을 해내려는 프로젝트인가요?" />
-          </CreateForm></div>
-          <div className="mt-5 space-y-2">
-            {data.projects.length === 0 ? <Empty title="진행 중인 프로젝트가 없습니다" detail="프로젝트를 만들면 목표와 기록을 한곳에서 따라갈 수 있습니다." /> : data.projects.map((project) => <article key={project.id} className="rounded-xl border border-white/6 bg-white/[.025] p-4"><div className="flex items-start gap-3"><FolderKanban className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" /><div><h3 className="font-medium text-slate-200">{project.title}</h3><p className="mt-1 text-sm text-slate-500">{data.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"}</p>{project.description && <p className="mt-2 text-sm leading-6 text-slate-400">{project.description}</p>}</div></div></article>)}
+          </CreateForm>
+        </section>
+
+        <section id="goals" className="v2-panel" style={{ scrollMarginTop: 20 }}>
+          <SectionHeading title="영역과 목표" detail="원하는 삶의 영역과 이루고 싶은 결과를 정리합니다. 목표 날짜는 홈의 '지금 할 일'에 쓰입니다." />
+          <div>
+            {data.domains.length === 0 ? <Empty title="아직 삶의 영역이 없습니다" detail="커리어, 학습, 건강 등 원하는 이름으로 첫 영역을 만들어 보세요." /> : data.domains.map((domain) => <DomainRow key={domain.id} domain={domain} goals={data.goals.filter((goal) => goal.domainId === domain.id)} />)}
           </div>
+          {data.goals.length > 0 && <div><h3 className="v2-section-label" style={{ margin: "4px 0" }}>목표 목록</h3>{data.goals.map((goal) => <GoalRow key={goal.id} goal={goal} domains={data.domains} />)}</div>}
+          <details className="v2-details">
+            <summary>영역·목표 추가</summary>
+            <div className="v2-stack" style={{ gap: 12 }}>
+              <CreateForm type="domain" label="영역 만들기" button="영역 저장"><Field name="name" label="영역 이름" placeholder="예: 학습과 역량" required /></CreateForm>
+              <CreateForm type="goal" label="목표 추가" button="목표 저장">
+                <Field name="title" label="목표" placeholder="이루고 싶은 결과" required />
+                <SelectField name="domainId" label="삶의 영역" options={data.domains.filter((item) => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder="영역 선택" />
+                <Field name="targetDate" label="목표 날짜 (선택)" type="date" />
+                <Field name="description" label="성공의 모습 (선택)" placeholder="어떤 상태가 되면 달성인가요?" />
+              </CreateForm>
+            </div>
+          </details>
         </section>
       </div>
 
-      <div className="space-y-6">
-        <section id="footsteps" className="scroll-mt-5 rounded-3xl border border-cyan-300/12 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.08),transparent_42%),#0b1729] p-5 sm:p-6">
-          <SectionHeading icon={<History className="h-4 w-4" />} eyebrow="기록" title="나의 발자취" detail="한 일과 배운 점을 날짜순으로 남깁니다." />
-          <div className="mt-5"><CreateForm type="journal" label="오늘 기록하기" button="발자취 저장">
+      <div className="v2-stack">
+        <section id="footsteps" className="v2-panel" style={{ scrollMarginTop: 20 }}>
+          <SectionHeading title="나의 발자취" detail="한 일과 배운 점을 날짜순으로 남깁니다. 메모는 지우지 않고 보관하며, 보관함에서 복원할 수 있습니다." />
+          <CreateForm type="journal" label="오늘 기록하기" button="발자취 저장">
             <Field name="title" label="오늘 남길 제목" placeholder="예: 장비 교육에서 알게 된 점" required />
             <Field name="occurredAt" label="날짜" type="date" defaultValue={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} required />
             <SelectField name="goalId" label="연결할 목표 (선택)" options={data.goals.map(({ id, title }) => ({ id, name: title }))} placeholder="목표 선택" />
             <SelectField name="projectId" label="연결할 프로젝트 (선택)" options={data.projects.map(({ id, title }) => ({ id, name: title }))} placeholder="프로젝트 선택" />
             <TextAreaField name="body" label="무엇을 했고, 무엇을 배웠나요?" placeholder="사실과 느낀 점, 다음 행동을 적어 보세요." required />
-          </CreateForm></div>
-          <div className="mt-6 flex items-center justify-between gap-3"><h3 className="font-medium text-slate-200">시간순 기록</h3><span className="text-xs text-slate-500">최근 100개</span></div>
-          <div className="mt-3 space-y-3">
-            {footprint.length === 0 ? <Empty title="아직 쌓인 발자취가 없습니다" detail="첫 기록을 남기면 이곳에서 다시 볼 수 있습니다." /> : footprint.map((entry) => <article key={`${entry.sourceType}-${entry.id}`} className="rounded-2xl border border-white/7 bg-[#081426]/75 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><time className="inline-flex items-center gap-1.5 text-sm text-cyan-200"><CalendarDays className="h-3.5 w-3.5" />{entry.occurredAt}</time><span className={`rounded-full px-2.5 py-1 text-xs ${entry.sourceType === "lam_journal" ? "bg-indigo-300/10 text-indigo-200" : "bg-cyan-300/10 text-cyan-200"}`}>{entry.sourceType === "lam_journal" ? "Lam 학습일지 · 원본" : "내 기록"}</span></div><h4 className="mt-3 font-semibold text-slate-100">{entry.title}</h4><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-400">{entry.body}</p></article>)}
+          </CreateForm>
+          <div className="v2-section-head"><h3 className="v2-section-label">시간순 기록</h3><Link href="/archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>메모 보관함</Link></div>
+          {archiveState.feedback}
+          <div>
+            {footprint.length === 0 ? <Empty title="아직 쌓인 발자취가 없습니다" detail="첫 기록을 남기면 이곳에서 다시 볼 수 있습니다." /> : footprint.map((entry) => <article key={`${entry.sourceType}-${entry.id}`} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 4 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%" }}>
+                <time className="v2-meta v2-num" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CalendarDays size={13} aria-hidden="true" />{entry.occurredAt}</time>
+                <StatusBadge tone={entry.sourceType === "lam_journal" ? "learn" : "neutral"}>{entry.sourceType === "lam_journal" ? "Lam 학습일지 · 원본" : "내 기록"}</StatusBadge><ProvenanceBadge value={entry.provenance}/>
+              </div>
+              <h4 className="v2-text" style={{ margin: 0, fontWeight: 700 }}>{entry.title}</h4>
+              <p className="v2-body">{entry.body}</p>
+              {entry.sourceType !== "lam_journal" && <div style={{ alignSelf: "flex-end" }}><ArchiveNoteButton id={entry.id} title={entry.title} {...archiveState} /></div>}
+            </article>)}
           </div>
         </section>
-        <div className="rounded-2xl border border-white/7 bg-white/[.025] p-4 text-sm leading-6 text-slate-400"><span className="font-medium text-slate-200">AI 작업실</span>에서 조사·문서 초안 같은 요청을 맡기고 검토할 수 있습니다. 일정 챙기기는 여기 발자취에 메모로 남겨 주세요.</div>
+        <p className="v2-meta" style={{ margin: 0 }}>이전 AI 요청 기록은 <Link href="/workroom">보관함 › 이전 AI 기록</Link>에서 읽기 전용으로 볼 수 있습니다.</p>
       </div>
     </div>
   );
@@ -68,32 +96,32 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
 function CreateForm({ type, label, button, children }: { type: string; label: string; button: string; children: ReactNode }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setMessage(""); setPending(true);
+    event.preventDefault(); setMessage(null); setPending(true);
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     try {
       const response = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...values, type }) });
-      const result = await response.json();
-      if (!response.ok) { setMessage(result.error ?? "저장하지 못했습니다. 입력 내용을 확인해 주세요."); return; }
-      form.reset(); setMessage("저장했습니다."); router.refresh();
-    } catch { setMessage("연결이 잠시 끊겼습니다. 입력 내용은 남아 있으니 다시 시도해 주세요."); }
+      const result = await response.json() as { error?: string };
+      if (!response.ok) { setMessage({ tone: "error", text: result.error ?? "저장하지 못했습니다. 입력 내용을 확인해 주세요." }); return; }
+      form.reset(); setMessage({ tone: "ok", text: "저장했습니다." }); router.refresh();
+    } catch { setMessage({ tone: "error", text: "연결이 잠시 끊겼습니다. 입력 내용은 남아 있으니 다시 시도해 주세요." }); }
     finally { setPending(false); }
   }
-  return <form onSubmit={submit} className="rounded-2xl border border-white/7 bg-[#081426]/60 p-4"><h3 className="mb-3 text-sm font-semibold text-slate-200">{label}</h3><div className="space-y-3">{children}</div><div className="mt-4 flex flex-wrap items-center gap-3"><Button type="submit" disabled={pending} className="min-h-11 bg-cyan-300 text-[#07101f] hover:bg-cyan-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{button}</Button>{message && <p role="status" aria-live="polite" className="text-sm text-slate-300">{message}</p>}</div></form>;
+  return <form onSubmit={submit} className="v2-form" style={{ padding: 14, borderRadius: 12, background: "var(--v2-bg)" }}><h3 className="v2-section-label">{label}</h3>{children}<div className="v2-form-actions"><button type="submit" disabled={pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{button}</button>{message && <p role="status" aria-live="polite" className={`v2-status ${message.tone === "error" ? "v2-status-error" : "v2-status-ok"}`}>{message.text}</p>}</div></form>;
 }
 
 function Field({ name, label, placeholder, type = "text", required, defaultValue }: { name: string; label: string; placeholder?: string; type?: string; required?: boolean; defaultValue?: string }) {
-  return <label className="block text-sm text-slate-300">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} placeholder={placeholder} maxLength={type === "date" ? undefined : name === "name" ? 80 : name === "description" ? 1500 : 160} className="mt-1.5 min-h-11 w-full rounded-xl border border-white/10 bg-[#07101f] px-3 py-2 text-base text-slate-100 placeholder:text-slate-600 focus:border-cyan-300/50 focus:outline-none focus:ring-2 focus:ring-cyan-300/15" /></label>;
+  return <label className="v2-label">{label}<input name={name} type={type} required={required} defaultValue={defaultValue} placeholder={placeholder} maxLength={type === "date" ? undefined : name === "name" ? 80 : name === "description" ? 1500 : 160} className="v2-control" /></label>;
 }
 
 function TextAreaField({ name, label, placeholder, required }: { name: string; label: string; placeholder?: string; required?: boolean }) {
-  return <label className="block text-sm text-slate-300">{label}<textarea name={name} required={required} maxLength={5000} rows={5} placeholder={placeholder} className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-[#07101f] px-3 py-2 text-base leading-6 text-slate-100 placeholder:text-slate-600 focus:border-cyan-300/50 focus:outline-none focus:ring-2 focus:ring-cyan-300/15" /></label>;
+  return <label className="v2-label">{label}<textarea name={name} required={required} maxLength={5000} rows={5} placeholder={placeholder} className="v2-control" /></label>;
 }
 
 function SelectField({ name, label, options, placeholder }: { name: string; label: string; options: Array<{ id: string; name: string }>; placeholder: string }) {
-  return <label className="block text-sm text-slate-300">{label}<select name={name} defaultValue="" className="mt-1.5 min-h-11 w-full rounded-xl border border-white/10 bg-[#07101f] px-3 py-2 text-base text-slate-100 focus:border-cyan-300/50 focus:outline-none"><option value="">{placeholder}</option>{options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>;
+  return <label className="v2-label">{label}<select name={name} defaultValue="" className="v2-control"><option value="">{placeholder}</option>{options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>;
 }
 
 function DomainRow({ domain, goals }: { domain: Domain; goals: Goal[] }) {
@@ -105,19 +133,71 @@ function DomainRow({ domain, goals }: { domain: Domain; goals: Goal[] }) {
     setMessage("");
     try {
       const response = await fetch(`/api/life/domains/${encodeURIComponent(domain.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const result = await response.json();
+      const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage(result.error ?? "변경하지 못했습니다."); return false; }
       router.refresh(); setEditing(false); return true;
     } catch { setMessage("연결을 확인하고 다시 시도해 주세요."); return false; }
   }
-  if (domain.archivedAt) return <article className="flex items-center justify-between rounded-xl bg-white/[.02] px-3 py-2 text-sm text-slate-500"><span>{domain.name} · 보관됨</span></article>;
-  return <article className="rounded-xl border border-white/6 bg-white/[.025] p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-300/10 text-cyan-200"><Target className="h-4 w-4" /></span><div><p className="font-medium text-slate-200">{domain.name}</p><p className="text-xs text-slate-500">목표 {goals.length}개</p></div></div><div className="flex gap-1"><Button type="button" variant="ghost" size="sm" onClick={() => setEditing((value) => !value)} className="text-slate-400 hover:text-slate-100">이름 수정</Button><Button type="button" variant="ghost" size="sm" onClick={() => { if (window.confirm("이 영역을 보관할까요? 연결된 목표와 기록은 그대로 보존됩니다.")) void update({ archive: true }); }} className="text-slate-500 hover:text-amber-200"><Archive className="mr-1.5 h-3.5 w-3.5" />보관</Button></div></div>{editing && <div className="mt-3 flex flex-wrap gap-2"><input aria-label="영역 이름" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} className="min-h-10 flex-1 rounded-lg border border-white/10 bg-[#07101f] px-3 text-base" /><Button type="button" size="sm" onClick={() => void update({ name })} className="bg-cyan-300 text-[#07101f]">저장</Button><Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>취소</Button></div>}{message && <p role="status" className="mt-2 text-sm text-amber-200">{message}</p>}</article>;
+  if (domain.archivedAt) return <article className="v2-row v2-meta"><span>{domain.name} · 보관됨</span></article>;
+  return <article className="v2-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <div><p className="v2-text" style={{ fontWeight: 500 }}>{domain.name}</p><p className="v2-meta" style={{ margin: 0 }}>목표 {goals.length}개</p></div>
+      <div style={{ display: "flex", gap: 4 }}>
+        <button type="button" className="v2-btn v2-btn-ghost" onClick={() => setEditing((value) => !value)}>이름 수정</button>
+        <button type="button" className="v2-btn v2-btn-ghost" onClick={() => { if (window.confirm("이 영역을 보관할까요? 연결된 목표와 기록은 그대로 보존됩니다.")) void update({ archive: true }); }}><Archive size={14} aria-hidden="true" />보관</button>
+      </div>
+    </div>
+    {editing && <div className="v2-form-actions"><input aria-label="영역 이름" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} className="v2-control" style={{ flex: 1, minWidth: 160 }} /><button type="button" className="v2-btn v2-btn-primary" onClick={() => void update({ name })}>저장</button><button type="button" className="v2-btn" onClick={() => setEditing(false)}>취소</button></div>}
+    {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
+  </article>;
 }
 
-function SectionHeading({ icon, eyebrow, title, detail }: { icon: ReactNode; eyebrow: string; title: string; detail: string }) {
-  return <div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-cyan-300/80">{icon}{eyebrow}</p><h2 className="mt-2 text-xl font-semibold text-slate-100">{title}</h2><p className="mt-1 text-sm leading-6 text-slate-400">{detail}</p></div>;
+function GoalRow({ goal, domains }: { goal: Goal; domains: Domain[] }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(goal.title);
+  const [description, setDescription] = useState(goal.description ?? "");
+  const [domainId, setDomainId] = useState(goal.domainId ?? "");
+  const [targetDate, setTargetDate] = useState(goal.targetDate ?? "");
+  const [status, setStatus] = useState(goal.status);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  async function update(changes: Record<string, unknown>) {
+    setPending(true); setMessage("");
+    try {
+      const response = await fetch(`/api/goals/${encodeURIComponent(goal.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedVersion: goal.updatedAt, ...changes }) });
+      const body = await response.json() as { code?: string };
+      if (!response.ok) { setMessage(body.code === "version_conflict" ? "다른 곳에서 바뀌었습니다. 최신 화면을 확인하고 입력을 다시 저장해 주세요." : "목표를 저장하지 못했습니다. 입력 내용은 남아 있습니다."); return false; }
+      setEditing(false); router.refresh(); return true;
+    } catch { setMessage("연결이 끊겼습니다. 입력한 내용은 남아 있으니 다시 시도해 주세요."); return false; }
+    finally { setPending(false); }
+  }
+  return <article className="v2-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+    <div className="v2-row-main"><p className="v2-text" style={{ fontWeight: 500 }}>{goal.title}{goal.archivedAt ? " · 보관됨" : ""}</p><p className="v2-meta v2-num" style={{ margin: "2px 0 0" }}>{domains.find(domain => domain.id === goal.domainId)?.name ?? "영역 미연결"}{goal.targetDate ? ` · ${goal.targetDate}까지` : ""} · {goal.status} · {goal.provenance === "user_authored" ? "본인 작성" : "출처 미확인"}</p>{goal.description && <p className="v2-body" style={{ marginTop: 4 }}>{goal.description}</p>}</div>
+    <div className="v2-form-actions">
+      {!goal.archivedAt && <button className="v2-btn" type="button" onClick={() => setEditing(value => !value)}>{editing ? "수정 닫기" : "목표 수정"}</button>}
+      <button className="v2-btn" type="button" disabled={pending} onClick={() => void update({ archived: !goal.archivedAt })}>{goal.archivedAt ? "목표 복원" : "목표 보관"}</button>
+    </div>
+    {editing && <form className="v2-form" onSubmit={event => { event.preventDefault(); void update({ title, description, domainId: domainId || null, targetDate: targetDate || null, status }); }}>
+      <label className="v2-label">목표<input className="v2-control" value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required /></label>
+      <label className="v2-label">설명<textarea className="v2-control" value={description} onChange={event => setDescription(event.target.value)} maxLength={1500} rows={3} /></label>
+      <label className="v2-label">영역<select className="v2-control" value={domainId} onChange={event => setDomainId(event.target.value)}><option value="">영역 미연결</option>{domains.filter(domain => !domain.archivedAt).map(domain => <option key={domain.id} value={domain.id}>{domain.name}</option>)}</select></label>
+      <label className="v2-label">목표 날짜<input className="v2-control" type="date" value={targetDate} onChange={event => setTargetDate(event.target.value)} /></label>
+      <label className="v2-label">상태<select className="v2-control" value={status} onChange={event => setStatus(event.target.value)}><option value="active">진행 중</option><option value="paused">일시 중지</option><option value="completed">완료</option></select></label>
+      <button className="v2-btn v2-btn-primary" type="submit" disabled={pending}>{pending ? "저장 중…" : "목표 저장"}</button>
+    </form>}
+    {message && <p role="alert" className="v2-status v2-status-error">{message}</p>}
+  </article>;
+}
+
+function SectionHeading({ title, detail }: { title: string; detail: string }) {
+  return <div><h2 className="v2-h2">{title}</h2><p className="v2-meta" style={{ margin: "2px 0 0" }}>{detail}</p></div>;
 }
 
 function Empty({ title, detail }: { title: string; detail: string }) {
-  return <div className="rounded-xl border border-dashed border-white/10 px-4 py-5"><p className="font-medium text-slate-300">{title}</p><p className="mt-1 text-sm leading-6 text-slate-500">{detail}</p></div>;
+  return <p className="v2-empty"><strong>{title}</strong>{detail}</p>;
+}
+
+function ProvenanceBadge({ value }: { value?: string }) {
+  return <StatusBadge tone={value === "user_authored" ? "done" : "unverified"}>{value === "user_authored" ? "본인 작성" : "출처 미확인"}</StatusBadge>;
 }

@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
+import { applyProvenanceFixture, applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createLifeDataStore, validateLifeInput } from "../lib/life/life-data-store.mjs";
 
 function createLifeDb() {
   const migrated = createMigratedD1();
   applySqlFile(migrated.sqlite, new URL("../drizzle/0001_material_mysterio.sql", import.meta.url));
   applySqlFile(migrated.sqlite, new URL("../drizzle/0002_robust_colossus.sql", import.meta.url));
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0006_journal_archive.sql", import.meta.url));
+  migrated.sqlite.exec("ALTER TABLE life_goals ADD COLUMN archived_at TEXT; ALTER TABLE life_projects ADD COLUMN archived_at TEXT; ALTER TABLE life_projects ADD COLUMN next_action TEXT; ALTER TABLE life_projects ADD COLUMN planned_on TEXT; ALTER TABLE life_projects ADD COLUMN target_date TEXT;");
+  applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
 
@@ -36,6 +39,9 @@ test("creates owner-scoped domains, goals, projects, and linked journal entries"
   assert.equal(ownerData.projects[0].goalId, goal.id);
   assert.equal(ownerData.journal[0].projectId, project.id);
   assert.equal(ownerData.journal[0].sourceType, "user_entry");
+  assert.equal(ownerData.projects[0].provenance, "user_authored");
+  assert.equal(ownerData.journal[0].provenance, "user_authored");
+  assert.equal((await binding.prepare("SELECT count(*) AS count FROM record_provenance WHERE user_id='owner-a'").first()).count, 3);
   assert.deepEqual(await store.listByUser("owner-b"), { domains: [], goals: [], projects: [], journal: [] });
 });
 
@@ -61,7 +67,7 @@ test("domain rename and archive affect only the authenticated owner's row", asyn
   assert.equal((await store.listByUser("owner-b")).domains[0].name, "다른 사람");
 });
 
-test("journal entries can be edited and deleted only by their owner", async () => {
+test("journal entries can be edited by their owner while deletion is disabled", async () => {
   const { binding } = createLifeDb();
   const store = createLifeDataStore(binding);
   const journalInput = validateLifeInput({ type: "journal", title: "첫 기록", body: "초안", occurredAt: "2026-09-29" });
@@ -76,9 +82,9 @@ test("journal entries can be edited and deleted only by their owner", async () =
   assert.equal(afterUpdate.title, "수정된 제목");
   assert.equal(afterUpdate.occurredAt, "2026-09-30");
 
-  assert.equal(await store.deleteJournal({ id: "entry-a", userId: "owner-b" }), false);
-  assert.equal(await store.deleteJournal({ id: "entry-a", userId: "owner-a" }), true);
-  assert.deepEqual((await store.listByUser("owner-a")).journal, []);
+  await assert.rejects(store.deleteJournal({ id: "entry-a", userId: "owner-b" }), /DELETION_DISABLED/);
+  await assert.rejects(store.deleteJournal({ id: "entry-a", userId: "owner-a" }), /DELETION_DISABLED/);
+  assert.equal((await store.listByUser("owner-a")).journal.length, 1);
 });
 
 test("rollback drill removes only Life Data Core tables and preserves prior records", () => {
@@ -87,7 +93,7 @@ test("rollback drill removes only Life Data Core tables and preserves prior reco
   sqlite.prepare("INSERT INTO lam_journal_entries (id, user_id, study_date, topic, answer, created_at) VALUES (?, ?, ?, ?, ?, ?)").run("lam-a", "owner-a", "2026-09-28", "주제", "답변", "now");
   applySqlFile(sqlite, new URL("../db/rollback/0002_life_data_core.sql", import.meta.url));
   const tables = sqlite.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(({ name }) => name);
-  assert.deepEqual(tables, ["lam_journal_entries", "notion_read_state", "notion_snapshot"]);
+  assert.deepEqual(tables, ["lam_journal_entries", "notion_read_state", "notion_snapshot", "record_provenance"]);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM notion_snapshot").get().count, 1);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM lam_journal_entries").get().count, 1);
 });

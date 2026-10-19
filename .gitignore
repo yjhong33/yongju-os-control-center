@@ -46,3 +46,13 @@ next-env.d.ts
 /work/
 /*.tar.gz
 /*.tsbuildinfo
+
+# Cloudflare local credentials, never source or artifacts
+.dev.vars*
+
+# Private data exports and credentials
+*.sqlite
+*.sqlite3
+*.db
+*.key
+/private-backups/

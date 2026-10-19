@@ -2,11 +2,19 @@
 
 ## 상태
 
-- 상태: Ready (설계 검토 Conditional pass — 착수 조건은 "선행 작업" 참고)
+- 상태: Partial — 시험 Worker 제한 구현·배포 완료. 실제 Calendar write scope 재동의 및 합성 일정 live 흐름은 본인 세션 대기
 - 담당: Codex(OAuth·토큰·API·D1·테스트) → Claude Code(일정 화면·편집 시트·확인 대화상자)
 - 브랜치(제안): `codex/impl-05-calendar-oauth-api` → `claude/impl-05-calendar-ui`
 - 목표 완료일: 미정
 - 관련: PR #42 `docs/contracts/calendar.md`(제안, 2026-10-05 정정본), wireframes §2·§2-1·§10, flow §7·§7-1, 목업 `Calendar`·`CalendarEdit`(렌더링 미검증)
+
+## 2026-10-19 시험 환경 설계 검토
+
+사용자의 최신 일괄 승인은 기존 시험 Worker의 기본 캘린더 읽기, 지정 제목이 붙은 본인 소유 합성 일정 생성·수정·재조회만 포함한다. 삭제, 기존 일정 변경, 참석자·초대·알림은 계속 제외한다. site login OIDC와 Calendar OAuth는 독립이며 Calendar 서버 저장 grant가 정확히 `calendar.events.owned`일 때만 write 가능으로 표시/실행한다. 이전 readonly grant를 write 권한처럼 취급하지 않는다.
+
+설계 검토 Pass: 기존 idempotency/ETag/unknown 원장을 유지한다. 시험 모드의 create 제목은 `YONGJU 연결 검증 · 합성`으로 시작해야 하고 description/location은 비워야 한다. PATCH는 동일 사용자·동일 연결 세대의 성공한 app-created create 기록 및 remote private operation marker가 맞는 합성 이벤트만 허용하며 title/date/timezone만 수정한다. Unknown은 조회로만 확인한다. 현재 시험 D1의 scope는 readonly로 확인되어 사용자가 해당 시험 사이트에서 Calendar 재동의하기 전까지 live write는 차단한다. 외부 쓰기나 원격 configuration 변경은 동의 전 실행하지 않는다.
+
+실행 결과: 저장 scope별 read/write, synthetic-only create/update 경계를 모의 테스트로 검증하고 version `f70faa4f-c618-46ff-9e31-3fcfc30428e2`에 배포했다. 시험 D1 grant는 readonly라 읽기는 유지하고 실제 일정 쓰기는 차단한다. Calendar OAuth 동의는 앱 로그인과 별도이며 본인이 `/settings`에서 재연결해 승인해야 한다.
 
 ## 사용자 결정 (2026-10-05, 정정)
 
@@ -189,3 +197,11 @@
 - 발견 결함과 수정: (1) "이후 일정" 수정은 Google API 요청 두 개라 원자적이지 않음 → 작업 단위 기록 + 되돌리기 시도 + 207로 사실 표시. (2) 주최자가 아닌 일정 수정은 다른 사람 일정에 영향 → 1단계 제외. (3) Testing 게시 상태의 7일 토큰 만료 → 미확인 항목과 사용자 결정으로 명시.
 - 해소 조건: §13 사전 확인, OAuth 클라이언트 준비, 이 PR 병합.
 - 잔여 위험: Google 쪽 동작(etag 412, eventId 규칙)은 공식 문서 재확인 전까지 미확인. 삭제는 되돌릴 수 없다.
+
+## 2026-10-08 승인 범위 보정 — Ready
+
+최신 사용자 승인에 따라 기존 BE 전용 브랜치에서 backend를 재사용·구현한다. OAuth 설정 미준비는 live 검증만 보류하며 로컬 구현을 막지 않는다. 이번 범위는 primary, owned scope, 명시적 저장으로 생성/수정이다. 삭제·참석자 초대/알림·기존 사용자 일정의 실제 테스트 변경·반복 원본 분할은 구현/실행하지 않는다. 연결 해제는 암호화 기존 기록·캐시를 소프트 보존하되 비활성화한다. current 계약은 docs/contracts/calendar.md의 최신 구현 절을 따른다.
+
+## 2026-10-08 최신 결과
+
+승인된 로컬 backend 구현·최종286/286·문서/build/diff 검증 완료. API 계약과 bundle 갱신. 외부 설정/실연동/Claude UI 연결/운영 DB·배포는 완료와 분리해 Partial로 유지한다. 주간 관계/회고는 기존 제목·내용 보존하고 optional 지원, Lam 원문은 기존 자료 참조만 저장한다. 상세 증거: docs/results/remaining-user-features.md.
