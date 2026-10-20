@@ -7,7 +7,15 @@ const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 const origin='http://127.0.0.1:5250',h=await oidcWorkerFixture({origin,port:5250});let browser;
 const J={'content-type':'application/json'};
 const post=async(p,b)=>{const r=await h.fetch(p,{method:'POST',headers:J,body:JSON.stringify(b)});const t=await r.text();assert.ok(r.status<300,p+' '+t);return JSON.parse(t);};
-const out='.sites-runtime/ux03-test';mkdirSync(out,{recursive:true});
+const out='.sites-runtime/ux03-test';
+// MOCK (browser-injected): Codex's /api/project-modules is not in this build; account links are simulated.
+const mockModules=async(page,links=[])=>{const state=[...links];
+ await page.route('**/api/project-modules**',r=>{const req=r.request(),u=new URL(req.url());
+  if(req.method()==='GET')return r.fulfill({json:{ok:true,links:state}});
+  const id=decodeURIComponent(u.pathname.split('/').pop());const body=JSON.parse(req.postData()||'{}');
+  const i=state.findIndex(l=>l.projectId===id);if(req.method()==='DELETE'){if(i>=0)state.splice(i,1);return r.fulfill({json:{ok:true}});}
+  const link={projectId:id,module:body.module,version:(state[i]?.version??0)+1,updatedAt:new Date().toISOString()};if(i>=0)state[i]=link;else state.push(link);return r.fulfill({json:{ok:true,link}});});};
+mkdirSync(out,{recursive:true});
 const body=n=>[` LAM FPE ONBOARDING · DAY ${n}`,'## 3. 핵심 개념','*핵심 질문:* 합성 질문','| 용어 | 뜻 |','|---|---|','| Surface-reaction-limited | 표면반응 지배 |','## 8. 퀴즈','1. 합성 퀴즈','## 9. 선택 심화','1. [NIST — Arrhenius](https://www.itl.nist.gov/)','## 정답·해설','* *객관식:* 1-A',`{"day":${n}}`].join('\n');
 try{
  assert.equal((await h.login()).status,303);
@@ -20,9 +28,9 @@ try{
   const cookie=h.session().split(';')[0],i=cookie.indexOf('=');
   await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(([id,t])=>{try{localStorage.setItem('yj-project-module:'+id,'lam');localStorage.setItem('yj-theme',t);}catch{}},[lam.id,theme]);
-  const p=await c.newPage();
+  const p=await c.newPage();await mockModules(p,[{projectId:lam.id,module:'lam',version:1,updatedAt:'x'}]);
   // 날짜별: scroll down, open Day 2, come back with the on-screen button → same view and scroll.
-  await p.goto(origin+'/projects?id='+lam.id,{waitUntil:'networkidle'});
+  await p.goto(origin+'/projects?id='+lam.id+'&pt=learning',{waitUntil:'networkidle'});
   const row=p.getByRole('button',{name:/합성 주제 2\b/});await row.scrollIntoViewIfNeeded();
   const y=await p.evaluate(()=>scrollY);assert.ok(y>200,'list scrolled');
   // Arrival is not study: Day 3 arrived without a record.
@@ -48,7 +56,7 @@ try{
   await p.getByText('수업 자료를 불러오지 못했습니다.').first().waitFor();
   assert.equal(await p.getByText('아직 저장된 수업 자료가 없습니다.').count(),0);
   await p.unroute('**/api/library');
-  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
+  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&pt=learning&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
   await c.close();
  }
  console.log('PASS: date→detail→back keeps view+scroll, content search kept after back, arrival≠study, toned sections, safe markdown (table/link), Gmail not-connected vs load failure, 390/834/1440 light+dark no overflow');

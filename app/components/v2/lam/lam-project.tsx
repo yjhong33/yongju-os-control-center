@@ -24,8 +24,9 @@ const BACK_KEY = "yj-lam-detail-from-list";
  * and one detail screen. Lessons are saved learning materials (library); records are the existing Lam journal. They are
  * joined only by the Day number written in both. Arrival ≠ study: a lesson is "studied" only when a record exists.
  */
-export default function LamProject({ projectId, lamEntries, library, params, navigate }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
-  const base: Params = projectId ? { id: projectId } : { module: "lam" };
+export default function LamProject({ projectId, lamEntries, library, params, navigate, part = "all", base: baseParams }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void; part?: "all" | "learning"; base?: Params }) {
+  // `base` keeps the surrounding screen state (project id and its tab) in every Lam URL so back/refresh return here.
+  const base: Params = baseParams ?? (projectId ? { id: projectId } : { module: "lam" });
   const view = params.lv === "content" ? "content" : "date";
   const lessons = useMemo(() => buildLessonIndex(library.filter(item => item.kind === "learning_sheet"), lamEntries) as Lesson[], [library, lamEntries]);
   // Same request as the project screen (in-flight reads are shared); only used to tell loading/failure from "no materials".
@@ -53,11 +54,11 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
 
   return (
     <section className="v2-section v2-lam" aria-labelledby="lam-h">
-      <Onboarding />
+      {part === "all" && <Onboarding />}
       <div className="v2-home-sec-head"><h2 id="lam-h" className="v2-section-label">수업과 학습 기록</h2><span className="v2-meta v2-num">수업 {lessons.length} · 기록 {lamEntries.length}</span></div>
-      <div className="v2-tabbar" role="tablist" aria-label="찾는 방법">
-        <button type="button" role="tab" className="v2-tab-btn" aria-selected={view === "date"} onClick={() => go({ lv: "date" }, true)}>날짜별</button>
-        <button type="button" role="tab" className="v2-tab-btn" aria-selected={view === "content"} onClick={() => go({ lv: "content", lq: params.lq ?? "" }, true)}>콘텐츠별</button>
+      <div className="v2-seg" role="tablist" aria-label="찾는 방법">
+        <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "date"} onClick={() => go({ lv: "date" }, true)}>날짜별</button>
+        <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "content"} onClick={() => go({ lv: "content", lq: params.lq ?? "" }, true)}>콘텐츠별</button>
       </div>
       {view === "date" ? <ByDate lessons={lessons} entries={lamEntries} open={openDetail} scrollKey={`date:${params.lq ?? ""}`} />
         : <ByContent lessons={lessons} entries={lamEntries} query={params.lq ?? ""} setQuery={q => go({ lv: "content", lq: q }, true)} open={openDetail} scrollKey={`content:${params.lq ?? ""}`} />}
@@ -80,22 +81,40 @@ function useRestoreScroll(scrollKey: string) {
   }, [scrollKey]);
 }
 
-function Onboarding() {
+type OnbItem = (typeof ONBOARDING_ITEMS)[number];
+function OnbRow({ item }: { item: OnbItem }) {
+  return <a href={item.url} target="_blank" rel="noopener noreferrer" className="v2-row v2-onb-row">
+    <span className="v2-onb-date v2-num">{md(item.date)}</span>
+    <span className="v2-row-main">
+      <span className="v2-row-title">{item.title}</span>
+      <span className="v2-meta">{item.due ? `기한·일시 ${item.due} · ` : ""}{item.status}</span>
+    </span>
+    <StatusBadge tone={item.certainty === "confirmed" ? "done" : "unverified"}>{item.certainty === "confirmed" ? "확정" : "확인 필요"}</StatusBadge>
+  </a>;
+}
+
+/** 온보딩 일정·준비·요청 from the dated mail survey. `full` (its own tab) splits confirmed dates from ones to check. */
+export function Onboarding({ full = false }: { full?: boolean }) {
   const [all, setAll] = useState(false);
   const items = [...ONBOARDING_ITEMS].sort((a, b) => b.date.localeCompare(a.date));
+  const scope = <details className="v2-details"><summary>조사 범위</summary><p className="v2-meta" style={{ margin: 0 }}>Gmail 라벨 &lsquo;{ONBOARDING_SURVEY.label}&rsquo; {ONBOARDING_SURVEY.labelThreads}개 스레드 중 온보딩 안내·요청만 날짜·작업명·상태로 정리했습니다(채용·급여·신원 조회 메일 제외). Lam 메일의 기밀 고지에 따라 본문·연락처·첨부는 옮기지 않았고, 각 줄은 Gmail 원문으로 열립니다. 학습 메일은 라벨 &lsquo;Study&rsquo;·&lsquo;Daily&rsquo;에 있으며 별도 메일 {STUDY_MAIL_SURVEY.separateMails}통({STUDY_MAIL_SURVEY.days})입니다. {STUDY_MAIL_SURVEY.note} Google Calendar에는 아무것도 만들지 않았습니다.</p></details>;
+  const head = <div className="v2-home-sec-head"><h2 className="v2-section-label">온보딩 일정·준비·요청</h2><span className="v2-meta">메일 조사 {ONBOARDING_SURVEY.surveyedAt} · 자동 갱신 아님</span></div>;
+  if (full) {
+    const confirmed = items.filter(i => i.certainty === "confirmed"), check = items.filter(i => i.certainty !== "confirmed");
+    return <div className="v2-section">
+      <p className="v2-meta" style={{ margin: 0 }}>메일 조사 {ONBOARDING_SURVEY.surveyedAt} 기준 · 자동으로 갱신되지 않습니다. 줄을 누르면 메일 원문이 열립니다.</p>
+      {check.length > 0 && <><p className="v2-section-label">확인이 필요한 날짜·요청 <span className="v2-num v2-meta">{check.length}</span></p><div className="v2-list">{check.map(i => <OnbRow key={`${i.date}-${i.title}`} item={i} />)}</div></>}
+      <p className="v2-section-label">메일에서 확인된 일정·요청 <span className="v2-num v2-meta">{confirmed.length}</span></p>
+      <div className="v2-list">{confirmed.map(i => <OnbRow key={`${i.date}-${i.title}`} item={i} />)}</div>
+      {scope}
+    </div>;
+  }
   const shown = all ? items : items.slice(0, 3);
   return <div className="v2-section">
-    <div className="v2-home-sec-head"><h2 className="v2-section-label">온보딩 일정·요청</h2><span className="v2-meta">메일 조사 {ONBOARDING_SURVEY.surveyedAt} · 자동 갱신 아님</span></div>
-    <div className="v2-list">{shown.map(item => <a key={`${item.date}-${item.title}`} href={item.url} target="_blank" rel="noopener noreferrer" className="v2-row v2-onb-row">
-      <span className="v2-onb-date v2-num">{md(item.date)}</span>
-      <span className="v2-row-main">
-        <span className="v2-row-title">{item.title}</span>
-        <span className="v2-meta">{item.due ? `기한·일시 ${item.due} · ` : ""}{item.status}</span>
-      </span>
-      <StatusBadge tone={item.certainty === "confirmed" ? "done" : "unverified"}>{item.certainty === "confirmed" ? "메일 확인" : "미확정"}</StatusBadge>
-    </a>)}</div>
+    {head}
+    <div className="v2-list">{shown.map(item => <OnbRow key={`${item.date}-${item.title}`} item={item} />)}</div>
     {items.length > 3 && <button type="button" className="v2-link-btn" onClick={() => setAll(v => !v)}>{all ? "접기" : `전체 ${items.length}건 보기`}</button>}
-    <details className="v2-details"><summary>조사 범위</summary><p className="v2-meta" style={{ margin: 0 }}>Gmail 라벨 &lsquo;{ONBOARDING_SURVEY.label}&rsquo; {ONBOARDING_SURVEY.labelThreads}개 스레드 중 온보딩 안내·요청만 날짜·작업명·상태로 정리했습니다(채용·급여·신원 조회 메일 제외). Lam 메일의 기밀 고지에 따라 본문·연락처·첨부는 옮기지 않았고, 각 줄은 Gmail 원문으로 열립니다. 학습 메일은 라벨 &lsquo;Study&rsquo;·&lsquo;Daily&rsquo;에 있으며 별도 메일 {STUDY_MAIL_SURVEY.separateMails}통({STUDY_MAIL_SURVEY.days})입니다. {STUDY_MAIL_SURVEY.note} Google Calendar에는 아무것도 만들지 않았습니다.</p></details>
+    {scope}
   </div>;
 }
 

@@ -1,12 +1,12 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { ChevronRight, FileText, Link2, NotebookPen, Plus, X } from "lucide-react";
+import { ChevronRight, Link2, ListTodo, NotebookPen, Plus, X } from "lucide-react";
+import { useProjects } from "@/app/components/v2/project/project-store";
 import AppShell from "@/app/components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
 import { StatusBadge } from "@/app/components/v2/ui";
-import ExecutionPanel from "@/app/components/v2/project/execution-panel";
-import { CreateForm, Field, SelectField, TextAreaField } from "@/app/components/v2/life/life-forms";
+import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
+import { CreateForm, Field, SelectField } from "@/app/components/v2/life/life-forms";
 import DevHistory from "@/app/components/v2/project/dev-history";
 import LamProject from "@/app/components/v2/lam/lam-project";
 import { PROJECT_MODULES, moduleForProject } from "@/lib/projects/project-modules.mjs";
@@ -21,7 +21,6 @@ type ModuleLink = { projectId: string; module: string; version: number; updatedA
 type ModuleLinks = { ok: boolean; links: ModuleLink[] };
 export type Params = Record<string, string>;
 const STATUS: Record<string, string> = { paused: "대기", completed: "완료" };
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 
 function readParams(): Params {
   const url = new URL(window.location.href);
@@ -74,36 +73,48 @@ export function NavLink({ to, navigate, className, children, label }: { to: Para
   return <a href={href(to)} className={className} onClick={onClick} aria-label={label}>{children}</a>;
 }
 
+/** The screen a project shows comes only from the account link (same rule as the detail); a browser-only choice is a migration candidate. */
+function effectiveModule(projectId: string, serverLinks: ModuleLink[]) {
+  return serverLinks.find(link => link.projectId === projectId)?.module ?? null;
+}
+
 function ProjectsList({ projects, goals, journal, library, serverLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; serverLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
+  const { items: execution } = useProjects();
   const live = projects.filter(p => !p.archivedAt && p.status === "active");
   const rest = projects.filter(p => p.archivedAt || p.status !== "active");
+  const kind = (p: Project) => { const m = effectiveModule(p.id, serverLinks); return m ? PROJECT_MODULES[m as keyof typeof PROJECT_MODULES]?.kind ?? null : null; };
+  // Work projects (Lam 온보딩·특허 사업화) first; the YONGJU OS build log stays separate from work.
+  const work = live.filter(p => kind(p) === "work"), dev = live.filter(p => kind(p) === "dev"), other = live.filter(p => !kind(p));
+  const card = (p: Project) => <ProjectCard key={p.id} project={p} journal={journal} library={library} module={effectiveModule(p.id, serverLinks)} nextAction={execution[p.id]?.nextAction ?? null} navigate={navigate} />;
   return <>
     <header className="v2-page-head v2-page-head-split">
       <h1 className="v2-h1">프로젝트</h1>
       <button type="button" className="v2-btn v2-btn-primary" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "닫기" : "프로젝트 추가"}</button>
     </header>
     {adding && <CreateForm type="project" label="새 프로젝트" button="프로젝트 저장" onDone={() => setAdding(false)}>
-      <Field name="title" label="프로젝트 이름" placeholder="예: Lam 온보딩" required autoFocus />
+      <Field name="title" label="프로젝트 이름" placeholder="예: 특허 사업화" required autoFocus />
       <Field name="description" label="설명 (선택)" placeholder="이 프로젝트에서 다룰 일" />
       <SelectField name="goalId" label="연결할 목표 (선택)" options={goals.filter(g => !g.archivedAt).map(g => ({ id: g.id, name: g.title }))} placeholder="목표 없이 시작" />
     </CreateForm>}
-    {live.length === 0 && !adding ? <div className="v2-empty v2-empty-actions"><strong>프로젝트가 없습니다</strong><span className="v2-quick-row"><button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />프로젝트 추가</button></span></div>
-      : <div className="v2-project-grid">{live.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} serverLink={serverLinks.find(link=>link.projectId===p.id)??null} navigate={navigate} />)}</div>}
-    {rest.length > 0 && <details className="v2-details"><summary>대기·완료·보관 {rest.length}개</summary><div className="v2-project-grid">{rest.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} serverLink={serverLinks.find(link=>link.projectId===p.id)??null} navigate={navigate} />)}</div></details>}
+    {live.length === 0 && !adding ? <div className="v2-empty v2-empty-actions"><strong>프로젝트가 없습니다</strong><span className="v2-quick-row"><button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />프로젝트 추가</button></span></div> : <>
+      {work.length > 0 && <section className="v2-section" aria-label="업무 프로젝트"><div className="v2-project-grid">{work.map(card)}</div></section>}
+      {other.length > 0 && <section className="v2-section" aria-labelledby="pl-other">{work.length > 0 && <h2 id="pl-other" className="v2-section-label">기타 프로젝트</h2>}<div className="v2-project-grid">{other.map(card)}</div></section>}
+      {dev.length > 0 && <section className="v2-section" aria-labelledby="pl-dev"><h2 id="pl-dev" className="v2-section-label">개발 기록</h2><div className="v2-project-grid">{dev.map(card)}</div></section>}
+    </>}
+    {rest.length > 0 && <details className="v2-details"><summary>대기·완료·보관 {rest.length}개</summary><div className="v2-project-grid">{rest.map(card)}</div></details>}
   </>;
 }
 
-function ProjectCard({ project, journal, library, serverLink, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; serverLink:ModuleLink|null; navigate: (p: Params) => void }) {
+function ProjectCard({ project, journal, library, module, nextAction, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; module: string | null; nextAction: string | null; navigate: (p: Params) => void }) {
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
-  const linked = serverLink;
-  const latest = memos[0];
+  const meta = module ? PROJECT_MODULES[module as keyof typeof PROJECT_MODULES] : null;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card">
     <span className="v2-project-card-top"><span className="v2-project-card-title">{project.title}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
-    {project.description && <span className="v2-project-card-desc">{project.description}</span>}
-    {linked && <span className="v2-project-card-module">{PROJECT_MODULES[linked.module as keyof typeof PROJECT_MODULES].label} · {PROJECT_MODULES[linked.module as keyof typeof PROJECT_MODULES].summary}</span>}
-    {latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
+    {meta ? <span className="v2-project-card-desc">{meta.summary}</span> : project.description && <span className="v2-project-card-desc">{project.description}</span>}
+    {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
+    {!nextAction && memos[0] && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{memos[0].title}</span>}
     {(memos.length > 0 || materials.length > 0) && <span className="v2-meta v2-num">{[memos.length ? `메모 ${memos.length}` : null, materials.length ? `자료 ${materials.length}` : null].filter(Boolean).join(" · ")}</span>}
   </NavLink>;
 }
@@ -116,10 +127,7 @@ function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId,
   const [pendingModule, setPendingModule] = useState<string|null|undefined>(undefined);
   const [moduleSaving,setModuleSaving]=useState(false);
   const [moduleError,setModuleError]=useState<string|null>(null);
-  const module=serverLink?.module??moduleId;
-  const [writing, setWriting] = useState(false);
-  const memos = journal.filter(j => j.projectId === project.id);
-  const materials = library.filter(l => l.projectId === project.id);
+  const screenModule=serverLink?.module??moduleId;
   const localLink=moduleForProject(project.id);
   const moduleCandidate=pendingModule!==undefined?pendingModule:localLink?.module??null;
   const choose = (next: string | null) => { setPendingModule(next); setModuleError(null); };
@@ -143,37 +151,12 @@ function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId,
       {project.description && <p className="v2-body" style={{ marginTop: 4 }}>{project.description}</p>}
     </div>
 
-    {module === "yongju-os" && <DevHistory />}
-    {module === "lam" && <LamProject projectId={project.id} lamEntries={lamEntries} library={library} params={params} navigate={navigate} />}
-    {/* A lesson/record detail is its own screen: the project's other sections return with ‹ 목록. */}
-    {module === "lam" && (params.lesson || params.entry) ? null : <>
+    <ProjectWorkspace project={project} goals={goals} journal={journal} library={library} lamEntries={lamEntries} module={screenModule} params={params} navigate={navigate} />
+    {/* A lesson/record detail is its own screen; project settings return with ‹ 수업 목록. */}
+    {screenModule === "lam" && (params.lesson || params.entry) ? null : <>
 
-    <section className="v2-section" aria-labelledby="pd-next-h">
-      <div className="v2-home-sec-head"><h2 id="pd-next-h" className="v2-section-label">다음 행동·단계</h2></div>
-      <ExecutionPanel project={project} goals={goals} defaultOpen={!module} />
-    </section>
-
-    <section className="v2-section" aria-labelledby="pd-mat-h">
-      <div className="v2-home-sec-head"><h2 id="pd-mat-h" className="v2-section-label">자료 <span className="v2-num v2-meta">{materials.length}</span></h2></div>
-      {materials.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>이 프로젝트에 연결된 자료가 없습니다. 자료 상세에서 프로젝트를 연결할 수 있습니다.</p>
-        : <div className="v2-list">{materials.map(item => <Link key={item.id} href={`/library/${encodeURIComponent(item.id)}`} className="v2-row"><FileText size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{item.title}</span><span className="v2-meta v2-num">{item.receivedOn} 도착{item.readAt ? "" : " · 안 읽음"}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
-    </section>
-
-    <section className="v2-section" aria-labelledby="pd-memo-h">
-      <div className="v2-home-sec-head"><h2 id="pd-memo-h" className="v2-section-label">메모 <span className="v2-num v2-meta">{memos.length}</span></h2><button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "닫기" : "메모 쓰기"}</button></div>
-      {writing && <CreateForm type="journal" label="이 프로젝트 메모" button="메모 저장" onDone={() => setWriting(false)}>
-        <input type="hidden" name="projectId" value={project.id} />
-        <Field name="title" label="제목" required autoFocus />
-        <Field name="occurredAt" label="날짜" type="date" defaultValue={today()} required />
-        <TextAreaField name="body" label="내용" required />
-      </CreateForm>}
-      {memos.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>이 프로젝트에 연결된 메모가 없습니다.</p>
-        : <div className="v2-list">{memos.slice(0, 10).map(m => <article key={m.id} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 2 }}><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></article>)}</div>}
-      {memos.length > 10 && <Link href="/settings#records" className="v2-text-link">메모 전체 보기</Link>}
-    </section>
-
-    <details className="v2-details" open={!module}>
-      <summary><Link2 size={14} aria-hidden="true" />전용 화면 연결{module ? ` · ${PROJECT_MODULES[module as keyof typeof PROJECT_MODULES].label}` : ""}</summary>
+    <details className="v2-details" open={!screenModule}>
+      <summary><Link2 size={14} aria-hidden="true" />전용 화면 연결{screenModule ? ` · ${PROJECT_MODULES[screenModule as keyof typeof PROJECT_MODULES].label}` : ""}</summary>
       <p className="v2-meta" style={{ margin: 0 }}>프로젝트 ID로 연결합니다. 제목으로 자동 연결하지 않습니다.{serverLink?" 이 연결은 계정에 저장되어 다른 기기에도 보입니다.":" 이 브라우저의 기존 선택은 보존되며, 계정 저장은 별도 확인 후 진행합니다."}</p>
       <div className="v2-settings-links">
         {Object.values(PROJECT_MODULES).map(m => <button key={m.id} type="button" className="v2-btn" aria-pressed={(pendingModule!==undefined?pendingModule:serverLink?.module??localLink?.module??null) === m.id} onClick={() => choose((pendingModule!==undefined?pendingModule:serverLink?.module??localLink?.module??null) === m.id ? null : m.id)}>{m.label}</button>)}

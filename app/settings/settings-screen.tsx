@@ -7,6 +7,7 @@ import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-liv
 import WeatherSettings from "@/app/components/v2/weather/weather-settings";
 import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
+import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import NotesPanel from "@/app/components/notes-panel";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
 
     <section id="connections" className="v2-settings-section" aria-labelledby="connections-h">
       <h2 id="connections-h" className="v2-settings-section-title">연결</h2>
+      <ConnectionsSummary />
       <CalendarSettings todayIso={today} />
       <GmailSettings />
       <NotionCard projects={projects} />

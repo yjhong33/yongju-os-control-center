@@ -7,7 +7,15 @@ const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 const origin='http://127.0.0.1:5248',h=await oidcWorkerFixture({origin,port:5248});let browser;
 const J={'content-type':'application/json'};
 const post=async(p,b,m='POST')=>{const r=await h.fetch(p,{method:m,headers:J,body:JSON.stringify(b)});const t=await r.text();assert.ok(r.status<300,p+' '+r.status+' '+t);return JSON.parse(t);};
-const out='.sites-runtime/ux02-test';mkdirSync(out,{recursive:true});
+const out='.sites-runtime/ux02-test';
+// MOCK (browser-injected): Codex's /api/project-modules is not in this build; account links are simulated.
+const mockModules=async(page,links=[])=>{const state=[...links];
+ await page.route('**/api/project-modules**',r=>{const req=r.request(),u=new URL(req.url());
+  if(req.method()==='GET')return r.fulfill({json:{ok:true,links:state}});
+  const id=decodeURIComponent(u.pathname.split('/').pop());const body=JSON.parse(req.postData()||'{}');
+  const i=state.findIndex(l=>l.projectId===id);if(req.method()==='DELETE'){if(i>=0)state.splice(i,1);return r.fulfill({json:{ok:true}});}
+  const link={projectId:id,module:body.module,version:(state[i]?.version??0)+1,updatedAt:new Date().toISOString()};if(i>=0)state[i]=link;else state.push(link);return r.fulfill({json:{ok:true,link}});});};
+mkdirSync(out,{recursive:true});
 const body=(n,extra='')=>[` LAM FPE ONBOARDING · DAY ${n}`,'# 합성 수업','## 0. 오늘의 목표','합성 본문 문장','## 8. 퀴즈','1. 합성 퀴즈 문제','## 정답·해설','* 객관식: 1-A (합성 정답)','## 11. 피드백','이해도',extra,`{"day":${n},"topic":"합성"}`].join('\n');
 try{
  assert.equal((await h.login()).status,303);
@@ -23,7 +31,7 @@ try{
  const c=await browser.newContext();
  const cookie=h.session().split(';')[0],i=cookie.indexOf('=');
  await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
- const p=await c.newPage();const external=[];p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('https://fonts.'))external.push(r.url());});
+ const p=await c.newPage();await mockModules(p);const external=[];p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('https://fonts.'))external.push(r.url());});
 
  // Navigation: 홈·캘린더·프로젝트·설정, no separate settings icon; 보관함 under 설정 with its URL kept.
  await p.setViewportSize({width:390,height:844});await p.goto(origin+'/projects');
@@ -43,11 +51,12 @@ try{
  assert.ok(!/발자취로 남깁니다|목표를 앞으로 움직일|영역과 목표|다음 행동 미등록|진행 중/.test(text),'no admin noise on the list');
  await p.getByRole('link',{name:/\[합성 테스트\] Lam 온보딩/}).click();
  await p.getByRole('heading',{name:'[합성 테스트] Lam 온보딩',level:1}).waitFor();
- await p.getByText('보존되어야 하는 메모').waitFor();
+ await p.getByRole('tab',{name:'기록'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
  // Explicit link to the Lam screen (not by title): nothing until chosen.
  assert.equal(await p.getByText('수업과 학습 기록').count(),0);
  await p.getByRole('button',{name:'Lam 온보딩'}).click(); // panel is open while no screen is linked
- await p.getByText('수업과 학습 기록').waitFor();await p.getByText('온보딩 일정·요청').waitFor();
+ await p.getByRole('button',{name:/계정/}).click(); // saved to the (mocked) account link, not the browser
+ await p.getByRole('tab',{name:'학습'}).click();await p.getByText('수업과 학습 기록').waitFor();
  // 날짜별 → detail: received lesson, quiz, provided answers and my answer are separate; mail HTML is inert text.
  await p.getByRole('button',{name:/합성 온도와 반응속도/}).first().click();
  await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
@@ -66,8 +75,8 @@ try{
  await p.goBack();await p.getByPlaceholder('수업 제목·주제로 찾기').waitFor();
  assert.equal(await p.getByPlaceholder('수업 제목·주제로 찾기').inputValue(),'온도');
  // YONGJU OS 개발 기록 from repository records.
- await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'YONGJU OS 개발 기록'}).click();
- await p.getByRole('heading',{name:'개발 기록'}).waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
+ await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'YONGJU OS 개발 기록'}).click();await p.getByRole('button',{name:/계정/}).click();
+ await p.getByRole('heading',{name:'개발 기록'}).first().waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
  assert.ok(await p.locator('.v2-dev-row').count()>5);
 
  // Theme: chosen in 설정, survives reload and is applied before first paint.
@@ -83,12 +92,12 @@ try{
   for(const width of [390,834,1440]){
    await p.setViewportSize({width,height:900});
    for(const path of ['/','/projects','/projects?id='+lam.id,'/settings','/calendar','/archive']){
-    await p.goto(origin+path);await p.waitForLoadState('networkidle');
+    await p.goto(origin+path);await p.waitForTimeout(700);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${theme} ${width} ${path}`);
     const white=await p.evaluate(()=>document.documentElement.dataset.theme==='dark'?[...document.querySelectorAll('.v2-root *')].filter(e=>e.offsetParent&&getComputedStyle(e).backgroundColor==='rgb(255, 255, 255)').length:0);
     assert.equal(white,0,`no hard white surfaces in dark ${width} ${path}`);
    }
-   await p.goto(origin+'/projects?id='+lam.id);await p.waitForLoadState('networkidle');
+   await p.goto(origin+'/projects?id='+lam.id);await p.waitForTimeout(700);
    await p.screenshot({path:`${out}/lam-${theme}-${width}.png`,fullPage:true});
   }
  }
