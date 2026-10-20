@@ -136,7 +136,7 @@ function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId,
 
     <ProjectWorkspace project={project} goals={goals} journal={journal} library={library} lamEntries={lamEntries} module={screenModule} params={params} navigate={navigate} />
 
-    <details className="v2-details" open={!module}>
+    <details className="v2-details" open={!screenModule}>
       <summary><Link2 size={14} aria-hidden="true" />전용 화면 연결{screenModule ? ` · ${PROJECT_MODULES[screenModule as keyof typeof PROJECT_MODULES].label}` : ""}</summary>
       <p className="v2-meta" style={{ margin: 0 }}>프로젝트 ID를 기준으로 계정에 저장됩니다. 제목으로 자동 연결하지 않습니다.</p>
       {legacyCandidate&&!moduleLink&&<p className="v2-meta">이 브라우저에만 저장된 기존 선택: {PROJECT_MODULES[legacyCandidate as keyof typeof PROJECT_MODULES].label}. 버튼을 눌러 계정에 명시적으로 이전할 수 있습니다.</p>}

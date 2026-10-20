@@ -34,7 +34,7 @@ export default function GmailSettings({projects}:{projects:Project[]}){
   {labels.length>0&&<div className="v2-section"><label className="v2-field"><span>Gmail 사용자 라벨</span><select value={labelId} onChange={e=>setLabelId(e.target.value)}><option value="">라벨 선택</option>{labels.map(l=><option key={l.id} value={l.id}>{l.name} · 메일 {l.messagesTotal}</option>)}</select></label>
    <label className="v2-field"><span>연결 프로젝트</span><select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">프로젝트 선택</option>{projects.filter(p=>p.status==='active').map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
    <label className="v2-field"><span>자료 구분</span><select value={category} onChange={e=>setCategory(e.target.value)}>{CATEGORIES.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-   <p className="v2-meta" style={{margin:0}}>선택한 라벨을 한 번에 최대 50건 읽습니다. 자동 실행은 하지 않습니다. Lam 수업은 알려진 메일 형식만 학습 자료로 구분하며, 다른 요청·특허 메일의 할 일을 자동 추론하지 않습니다.</p>
+   <p className="v2-meta" style={{margin:0}}>선택한 라벨을 한 번에 최대 20건씩 수동으로 읽습니다. 다음 페이지는 이어서 불러올 수 있습니다. 자동 실행은 하지 않습니다. Lam 수업은 알려진 메일 형식만 학습 자료로 구분하며, 다른 요청·특허 메일의 할 일을 자동 추론하지 않습니다.</p>
    <button type="button" className="v2-btn" disabled={busy||!selectedLabel||!projectId} onClick={()=>void save()}>{busy?'처리 중…':existing?'연결 갱신':'연결 저장'}</button>
   </div>}
   {!labelsRead.loading&&state?.state!=='not_connected'&&!labels.length&&!labelsRead.error&&<p className="v2-empty">선택 가능한 Gmail 사용자 라벨이 없습니다.</p>}

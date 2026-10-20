@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
-const origin='http://127.0.0.1:5252',h=await oidcWorkerFixture({origin,port:5252});let browser;
+const port=Number(process.env.YONGJU_UI_TEST_PORT??5252);assert.ok(Number.isSafeInteger(port)&&port>=1024&&port<=65535,'Valid isolated UI test port required');
+const origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port});let browser;
 const J={'content-type':'application/json'};
 const post=async(p,b)=>{const r=await h.fetch(p,{method:'POST',headers:J,body:JSON.stringify(b)});const t=await r.text();assert.ok(r.status<300,p+' '+t);return JSON.parse(t);};
 const out='.sites-runtime/ux04-test';mkdirSync(out,{recursive:true});
@@ -15,6 +16,9 @@ try{
  const pat=(await post('/api/life',{type:'project',title:'[합성 테스트] 특허 사업화',status:'active'})).item;
  const dev=(await post('/api/life',{type:'project',title:'[합성 테스트] YONGJU OS 개발',status:'active'})).item;
  await post('/api/library',{kind:'learning_sheet',title:'[용주 Lam 데일리 스터디] 2026-10-02 | Day 8 | 합성 온도',receivedOn:'2026-10-02',body:'## 8. 퀴즈\n1. 합성 문제\n## 정답·해설\n* 1-A'});
+ await h.db().prepare("INSERT INTO gmail_project_bindings(user_id,label_id,label_name,project_id,category,active,version,created_at,updated_at) VALUES(?,?,?,?,?,1,1,?,?)").bind('google:synthetic-google-owner','Label_1','Synthetic patent requests',pat.id,'patent',1792470000000,1792470000000).run();
+ await h.db().prepare("INSERT INTO library_items(id,user_id,kind,title,source_service,source_ref,dedupe_key,received_on,body,project_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind('syntheticmail001','google:synthetic-google-owner','other','[합성 테스트] 요청 메일','gmail','https://mail.google.com/mail/u/0/#all/syntheticmail001','gmail:syntheticmail001','2026-10-20','Please review the draft patent response.',pat.id,'2026-10-20','2026-10-20').run();
+ await h.db().prepare("INSERT INTO gmail_project_messages(user_id,message_id,thread_id,label_id,project_id,library_id,category,received_at,subject,original_url,body_hash,mapping_state,has_attachment,imported_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind('google:synthetic-google-owner','syntheticmail001','threadsynthetic1','Label_1',pat.id,'syntheticmail001','patent',1792470000000,'[합성 테스트] 요청 메일','https://mail.google.com/mail/u/0/#all/syntheticmail001','hash','mapped',0,1792470000000).run();
  for(const [projectId,module] of [[lam.id,'lam'],[pat.id,'patent'],[dev.id,'yongju-os']]){const r=await h.fetch('/api/project-modules/'+projectId,{method:'PUT',headers:J,body:JSON.stringify({module,expectedVersion:null})});assert.equal(r.status,201);}
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
  const c=await browser.newContext({viewport:{width:390,height:844}});
@@ -30,12 +34,19 @@ try{
  const order=await p.locator('.v2-project-card-title').allInnerTexts();
  assert.ok(order.indexOf('[합성 테스트] YONGJU OS 개발')>order.indexOf('[합성 테스트] 특허 사업화'),'dev after work');
 
- // 2. 특허: mail request → to-do → complete/undo, edit, conflict keeps input, cancel/undo; project stays active.
+ // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
  await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();
- await p.getByText('메일·계획에서 찾은 요청').waitFor();
- const cand=p.locator('.v2-todo-candidate').filter({hasText:'출원인변경 청구서 확인'});
- await cand.getByRole('button',{name:'할 일로 등록'}).click();
- const todo=p.locator('.v2-todo-item').filter({hasText:'출원인변경 청구서 확인'});await todo.waitFor();
+ await p.getByRole('tab',{name:'메일·자료함'}).click();await p.getByText('요청 메일 · 원문').waitFor();
+ await p.getByRole('button',{name:'내용·요청 확인'}).click();await p.getByText('Gmail 원문').waitFor();
+ await p.getByLabel('할 일').fill('초안 검토 여부 확인');await p.getByLabel('원문에서 정확히 인용한 요청 근거').fill('Please review the draft patent response.');
+ await p.getByRole('button',{name:'할 일 후보 저장'}).click();
+ const candidateRead=await h.fetch(`/api/project-mail-actions?projectId=${encodeURIComponent(pat.id)}`);assert.equal(candidateRead.status,200);assert.equal((await candidateRead.json()).items[0].title,'초안 검토 여부 확인','mail candidate persisted through the API');
+ await p.reload();await p.getByRole('tab',{name:'메일·자료함',selected:true}).waitFor();
+ const candidateRow=p.locator('.v2-project-panel .v2-row').filter({hasText:'초안 검토 여부 확인'});await candidateRow.waitFor();
+ await candidateRow.getByRole('button',{name:'수락 · 할 일 등록'}).click();await p.getByText('프로젝트 할 일',{exact:false}).waitFor();
+ assert.equal((await h.db().prepare("SELECT count(*) AS n FROM project_steps WHERE user_id='google:synthetic-google-owner' AND project_id=? AND client_id LIKE 'mail-action:%'").bind(pat.id).first()).n,1,'accepted mail action creates one project step');
+ await p.getByRole('tab',{name:'할 일'}).click();
+ const todo=p.locator('.v2-todo-item').filter({hasText:'초안 검토 여부 확인'});await todo.waitFor();
  assert.match(await todo.getByRole('link',{name:'메일 원문'}).getAttribute('href'),/^https:\/\/mail\.google\.com\//);
  await todo.getByRole('button',{name:/^완료:/}).click();await p.getByText(/을 완료했습니다/).waitFor();
  await p.getByRole('button',{name:'되돌리기'}).click();await p.getByText('되돌렸습니다.').waitFor();await todo.waitFor();
@@ -71,7 +82,7 @@ try{
 
  // 4. Settings: login, Calendar and Gmail are told apart; Gmail is not shown as connected.
  await p.goto(origin+'/settings#connections');await p.getByText('Google 로그인',{exact:true}).waitFor();
- await p.getByText('미연결 · 서버 준비 전').first().waitFor();
+ const gmailSettings=p.locator('section[aria-labelledby="gmail-projects-h"]');await gmailSettings.getByRole('heading',{name:'Gmail · 프로젝트 메일'}).waitFor();await gmailSettings.getByText('미연결',{exact:true}).waitFor();await gmailSettings.getByText('서버 설정 필요',{exact:true}).waitFor();
  assert.equal(await p.getByText('읽기 확인됨').count(),0);
 
  // 5. Both themes × three widths: no sideways scroll, no hard white surfaces in dark.

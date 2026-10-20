@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Partial — D1 Read secret은 등록됐으나 Actions run `39449634864`, `39451128937` 모두 Cloudflare authorization header 형식 오류로 사전검사에서 거부됨. token 값은 보지 않았으며, API 토큰에 들어갈 수 없는 공백 문자 제거를 추가해 관련 테스트 통과; 재실행과 실제 배포 대기
+- 상태: Partial — D1 사전검사·UX-04 배포는 run `39453847842`에서 성공; Gmail 전용 OAuth 설정·본인 동의와 live 수집은 UX-05에 따라 대기
 - 담당: Codex API·D1·Gmail·실제 연결·통합 배포; Claude UI 변경은 기존 모바일 소스만 통합하고 API 소비 범위에서 최소 조정
 - 기준: 최신 `origin/codex/mobile-deploy` `5b7ad7b8999732cfeefec22accc65a3934afc31d`
 - 작업 경로/브랜치: `.sites-runtime/ux-04-project-workspaces`, `codex/ux-04-real-project-workspaces`

@@ -441,9 +441,27 @@
    "file": "TASKS/2026-10-20-ux-04-real-project-workspaces.md",
    "title": "UX-04 실제 프로젝트 작업공간",
    "date": "2026-10-20",
-   "status": "Ready — 설계 검토 Pass, 2026-10-20",
-   "state": "planned",
+   "status": "Partial — D1 사전검사·UX-04 배포는 run `39453847842`에서 성공; Gmail 전용 OAuth 설정·본인 동의와 live 수집은 UX-05에 따라 대기",
+   "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-ux-04-real-project-workspaces.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-d1-token-input.md",
+   "title": "D1-TOKEN — 배포 사전검사 자격증명 입력 처리",
+   "date": "2026-10-21",
+   "status": "Completed — hosted run 39453847842 passed credential normalization, 398/398 tests, build, exact read-only migration-history comparison, dep…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-d1-token-input.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-05-gmail-real-flow.md",
+   "title": "UX-05 Gmail 실제 연결과 업무 흐름",
+   "date": "2026-10-21",
+   "status": "Partial — UX-04 화면 런타임 오류·메일 원문 연결 수정과 로컬 통합 검증 완료; Gmail 전용 OAuth 설정·본인 동의·실제 수집 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-05-gmail-real-flow.md"
   },
   {
    "kind": "task",
@@ -509,6 +527,15 @@
    "status": "Partial — 소스/로컬 검사 완료, Cloud 게시 대기.",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/CLOUD-01-environment.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/D1-TOKEN-2026-10-21.md",
+   "title": "D1-TOKEN",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/D1-TOKEN-2026-10-21.md"
   },
   {
    "kind": "result",
@@ -590,6 +617,24 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-02-projects-settings-theme.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-04-real-project-workspaces.md",
+   "title": "UX-04",
+   "date": null,
+   "status": "Partial",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-04-real-project-workspaces.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-05-gmail-real-flow.md",
+   "title": "UX-05",
+   "date": null,
+   "status": "Partial",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-05-gmail-real-flow.md"
   },
   {
    "kind": "result",

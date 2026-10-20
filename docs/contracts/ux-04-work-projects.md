@@ -22,7 +22,7 @@ Gmail은 사이트 로그인 및 Calendar OAuth와 별도다. OAuth는 `gmail.re
 | `GET /api/gmail/bindings` | 사용자가 선택한 label ID/name, 프로젝트 ID, category, active, version. |
 | `PUT /api/gmail/bindings/:labelId` | `{projectId,category,expectedVersion}`으로 명시 연결. category: `lam_onboarding`, `lam_study`, `patent`, `general_requests`. 제목/라벨명 자동 연결 금지. |
 | `DELETE /api/gmail/bindings/:labelId` | `{expectedVersion}`으로 비활성화. 가져온 자료·관계는 보존. |
-| `POST /api/gmail/sync-label` | `{labelId}`. 선택된 라벨에 한해 한 번에 최대 50개를 수동 읽고 멱등 저장. |
+| `POST /api/gmail/sync-label` | `{labelId}`. 선택된 라벨에 한해 페이지당 최대 20개를 수동 읽고 멱등 저장. 다음 페이지 token은 해당 페이지 저장이 완료된 뒤 서버에 기록되며, 같은 페이지 재요청은 dedupe한다. 자동 Gmail 수집은 하지 않는다. |
 | `GET /api/gmail/project-messages?projectId=…&limit=…&before=…` | 소유 프로젝트의 메시지 목록. 커서는 받은 시각+message ID이며 다음 페이지용 `nextBefore` 반환. |
 | `GET /api/gmail/project-messages/:messageId` | 선택된 메시지의 안전한 텍스트·원문 링크·첨부 메타데이터. |
 | `POST /api/gmail/project-messages/:messageId/attachments/:attachmentId/import` | 사용자가 명시 선택한 허용 파일만 최대 512 KiB까지 암호화 저장. |
