@@ -1,5 +1,6 @@
 import { createGoogleGateway } from '../lib/oidc/auth.mjs';
 import { privateApi } from './private-api.mjs';
+import { runProjectProgramSchedule } from '../lib/projects/program-api.mjs';
 // Only data-free, build-generated shells are listed here. The gateway runs first
 // for every HTML/RSC/API/asset path. No client-supplied identity is used.
 const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
@@ -41,4 +42,8 @@ const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {A
   const {default:handler} = await import('vinext/server/fetch-handler');
   return handler.fetch(request, env, ctx);
 } });
-export default { fetch: guarded };
+export default { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database}, ctx: ExecutionContext) {
+  const weekly=event.cron==='0 1 * * 1',daily=event.cron==='0 15 * * *';
+  if(!weekly&&!daily){console.warn('unrecognized schedule skipped');return;}
+  ctx.waitUntil(runProjectProgramSchedule({db:env.DB,source:'scheduled_remote',includeSources:weekly,includeDeadlines:daily}).then(result=>{console.info('project schedule completed',JSON.stringify({...result,mode:weekly?'weekly_sources':'daily_deadlines'}));}).catch(()=>{console.warn('project schedule failed');}));
+} };

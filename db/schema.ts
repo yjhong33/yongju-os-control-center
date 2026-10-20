@@ -326,3 +326,101 @@ export const calendarWriteOps = sqliteTable('calendar_write_ops', { source:text(
 
 export const weeklyConceptProjects=sqliteTable('weekly_concept_projects',{userId:text('user_id').notNull(),weekStart:text('week_start').notNull(),projectId:text('project_id').notNull(),active:integer('active').notNull().default(1)},t=>[primaryKey({columns:[t.userId,t.weekStart,t.projectId]}),foreignKey({columns:[t.userId,t.weekStart],foreignColumns:[weeklyConcepts.userId,weeklyConcepts.weekStart]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
 export const lamInsightLinks=sqliteTable('lam_insight_links',{userId:text('user_id').notNull(),lamId:text('lam_id').notNull(),libraryId:text('library_id').notNull(),version:integer('version').notNull().default(1)},t=>[primaryKey({columns:[t.userId,t.lamId,t.libraryId]}),foreignKey({columns:[t.userId,t.lamId],foreignColumns:[lamJournalEntries.userId,lamJournalEntries.id]}),foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]})]);
+
+// UX-03 Gmail source tables retained in the canonical Drizzle schema.
+export const projectModuleLinks = sqliteTable('project_module_links', {
+  userId:text('user_id').notNull(), projectId:text('project_id').notNull(), moduleId:text('module_id').notNull(), version:integer('version').notNull().default(1), updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId]}),uniqueIndex('project_module_links_owner_module_idx').on(t.userId,t.moduleId),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),check('project_module_links_module',sql`${t.moduleId} IN ('lam','yongju-os')`)]);
+export const gmailConnection = sqliteTable('gmail_connection', { userId:text('user_id').primaryKey(),tokenEnc:text('token_enc').notNull(),scopes:text('scopes').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),lastReadAt:integer('last_read_at'),failure:text('failure') });
+export const gmailOauthStates = sqliteTable('gmail_oauth_states', { userId:text('user_id').notNull(),id:text('id').notNull(),verifierEnc:text('verifier_enc').notNull(),expiresAt:integer('expires_at').notNull(),consumedAt:integer('consumed_at'),generation:integer('generation').notNull() }, t=>[primaryKey({columns:[t.userId,t.id]})]);
+export const gmailSyncCursors = sqliteTable('gmail_sync_cursors', { userId:text('user_id').notNull(),labelName:text('label_name').notNull(),pageToken:text('page_token'),complete:integer('complete',{mode:'boolean'}).notNull().default(false),version:integer('version').notNull().default(1),updatedAt:integer('updated_at').notNull() }, t=>[primaryKey({columns:[t.userId,t.labelName]}),check('gmail_sync_cursors_label',sql`${t.labelName} IN ('Study','Daily')`)]);
+export const gmailImports = sqliteTable('gmail_imports', { userId:text('user_id').notNull(),messageId:text('message_id').notNull(),threadId:text('thread_id').notNull(),libraryId:text('library_id').notNull(),receivedAt:integer('received_at').notNull(),lessonDate:text('lesson_date'),dayNumber:integer('day_number'),relationKind:text('relation_kind').notNull(),relatedMessageId:text('related_message_id') }, t=>[
+  primaryKey({columns:[t.userId,t.messageId]}),uniqueIndex('gmail_imports_owner_library_idx').on(t.userId,t.libraryId),index('gmail_imports_owner_day_idx').on(t.userId,t.dayNumber,t.lessonDate,t.receivedAt),
+  foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]}),foreignKey({columns:[t.userId,t.relatedMessageId],foreignColumns:[t.userId,t.messageId]}),check('gmail_imports_relation',sql`${t.relationKind} IN ('original','supplement','update','unknown')`),
+]);
+export const projectWorkspaceProfiles = sqliteTable('project_workspace_profiles', {
+  userId:text('user_id').notNull(),projectId:text('project_id').notNull(),workspaceKind:text('workspace_kind').notNull(),version:integer('version').notNull().default(1),updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId]}),uniqueIndex('project_workspace_profile_owner_kind_idx').on(t.userId,t.workspaceKind),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),check('project_workspace_profile_kind',sql`${t.workspaceKind} IN ('patent')`)]);
+
+// UX-04: explicit owner-selected Gmail labels and project-linked read-only imports.
+export const gmailProjectBindings = sqliteTable('gmail_project_bindings', {
+  userId:text('user_id').notNull(), labelId:text('label_id').notNull(), labelName:text('label_name').notNull(),
+  projectId:text('project_id').notNull(), category:text('category').notNull(), active:integer('active',{mode:'boolean'}).notNull().default(true),
+  version:integer('version').notNull().default(1), createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.labelId]}),index('gmail_project_bindings_owner_project_idx').on(t.userId,t.projectId,t.active),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('gmail_project_binding_category',sql`${t.category} IN ('lam_onboarding','lam_study','patent','general_requests')`),
+  check('gmail_project_binding_label_id',sql`${t.labelId} GLOB 'Label_[0-9]*'`)]);
+
+export const gmailProjectCursors = sqliteTable('gmail_project_cursors', {
+  userId:text('user_id').notNull(), labelId:text('label_id').notNull(), pageToken:text('page_token'), complete:integer('complete',{mode:'boolean'}).notNull().default(false),
+  version:integer('version').notNull().default(1), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.labelId]}),foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]})]);
+
+export const gmailProjectMessages = sqliteTable('gmail_project_messages', {
+  userId:text('user_id').notNull(), messageId:text('message_id').notNull(), threadId:text('thread_id').notNull(), labelId:text('label_id').notNull(),
+  projectId:text('project_id').notNull(), libraryId:text('library_id').notNull(), category:text('category').notNull(), receivedAt:integer('received_at').notNull(),
+  subject:text('subject').notNull(), originalUrl:text('original_url').notNull(), bodyHash:text('body_hash').notNull(), mappingState:text('mapping_state').notNull().default('mapped'),
+  hasAttachment:integer('has_attachment',{mode:'boolean'}).notNull().default(false), importedAt:integer('imported_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),uniqueIndex('gmail_project_messages_owner_library_idx').on(t.userId,t.libraryId),
+  index('gmail_project_messages_owner_project_date_idx').on(t.userId,t.projectId,t.receivedAt),
+  foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]}),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]}),
+  check('gmail_project_messages_mapping',sql`${t.mappingState} IN ('mapped','project_conflict')`)]);
+
+export const gmailProjectAttachments = sqliteTable('gmail_project_attachments', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), messageId:text('message_id').notNull(), attachmentId:text('attachment_id').notNull(),
+  filename:text('filename').notNull(), mimeType:text('mime_type').notNull(), byteSize:integer('byte_size').notNull(), contentHash:text('content_hash'),
+  encryptedData:text('encrypted_data'), importedAt:integer('imported_at'), createdAt:integer('created_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('gmail_project_attachment_owner_source_idx').on(t.userId,t.messageId,t.attachmentId),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  check('gmail_project_attachment_size',sql`${t.byteSize} >= 0 AND ${t.byteSize} <= 524288`)]);
+
+export const projectMailActions = sqliteTable('project_mail_actions', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), projectId:text('project_id').notNull(), messageId:text('message_id').notNull(), actionKey:text('action_key').notNull(),
+  title:text('title').notNull(), evidenceExcerpt:text('evidence_excerpt').notNull(), dueOn:text('due_on'), dueState:text('due_state').notNull().default('none'), dueEvidence:text('due_evidence'),
+  state:text('state').notNull().default('candidate'), projectStepId:text('project_step_id'), createdBy:text('created_by').notNull().default('user'), version:integer('version').notNull().default(1),
+  createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_mail_action_owner_key_idx').on(t.userId,t.messageId,t.actionKey),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  foreignKey({columns:[t.userId,t.projectStepId],foreignColumns:[projectSteps.userId,projectSteps.id]}),
+  check('project_mail_action_state',sql`${t.state} IN ('candidate','open','done','cancelled')`),
+  check('project_mail_action_due',sql`${t.dueState} IN ('none','uncertain','confirmed')`),
+  check('project_mail_action_creator',sql`${t.createdBy} IN ('user','agent_assisted')`)]);
+
+// UX-04: application tracking, official-source change notices and app-only reminders.
+export const projectPrograms = sqliteTable('project_programs', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), projectId:text('project_id').notNull(), title:text('title').notNull(), organizer:text('organizer'),
+  targetYear:integer('target_year').notNull(), sourceUrl:text('source_url').notNull(), formUrl:text('form_url'), applicationOpensOn:text('application_opens_on'),
+  applicationClosesOn:text('application_closes_on'), datesConfirmed:integer('dates_confirmed',{mode:'boolean'}).notNull().default(false), eligibilityJson:text('eligibility_json').notNull().default('[]'),
+  requiredMaterialsJson:text('required_materials_json').notNull().default('[]'), writingState:text('writing_state').notNull().default('not_started'), status:text('status').notNull().default('reference'),
+  version:integer('version').notNull().default(1), createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),index('project_programs_owner_project_year_idx').on(t.userId,t.projectId,t.targetYear),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('project_programs_status',sql`${t.status} IN ('reference','monitoring','open','closed','unverified')`),
+  check('project_programs_writing',sql`${t.writingState} IN ('not_started','collecting','drafting','review')`)]);
+
+export const projectProgramSources = sqliteTable('project_program_sources', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), programId:text('program_id').notNull(), sourceUrl:text('source_url').notNull(),
+  lastCheckedAt:integer('last_checked_at'), lastSuccessAt:integer('last_success_at'), etag:text('etag'), lastModified:text('last_modified'), contentHash:text('content_hash'),
+  state:text('state').notNull().default('pending'), failureCount:integer('failure_count').notNull().default(0), nextCheckAt:integer('next_check_at'), lastErrorCode:text('last_error_code'),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_program_sources_owner_url_idx').on(t.userId,t.programId,t.sourceUrl),
+  foreignKey({columns:[t.userId,t.programId],foreignColumns:[projectPrograms.userId,projectPrograms.id]}),
+  check('project_program_sources_state',sql`${t.state} IN ('pending','ok','changed','error','paused')`),
+  check('project_program_sources_failure_count',sql`${t.failureCount} >= 0 AND ${t.failureCount} <= 3`)]);
+
+export const projectProgramEvents = sqliteTable('project_program_events', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), programId:text('program_id').notNull(), sourceId:text('source_id'), eventKey:text('event_key').notNull(),
+  eventType:text('event_type').notNull(), dueAt:integer('due_at'), state:text('state').notNull().default('unread'), evidenceUrl:text('evidence_url'), createdAt:integer('created_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_program_events_owner_key_idx').on(t.userId,t.eventKey),
+  foreignKey({columns:[t.userId,t.programId],foreignColumns:[projectPrograms.userId,projectPrograms.id]}),
+  foreignKey({columns:[t.userId,t.sourceId],foreignColumns:[projectProgramSources.userId,projectProgramSources.id]}),
+  check('project_program_events_type',sql`${t.eventType} IN ('source_changed','deadline_14d','deadline_7d','deadline_1d')`),
+  check('project_program_events_state',sql`${t.state} IN ('unread','read','dismissed')`)]);
+
+export const projectReminderSettings = sqliteTable('project_reminder_settings', {
+  userId:text('user_id').primaryKey(), timezone:text('timezone').notNull().default('Asia/Seoul'), weeklyCheckEnabled:integer('weekly_check_enabled',{mode:'boolean'}).notNull().default(true),
+  deadlineOffsetsJson:text('deadline_offsets_json').notNull().default('[14,7,1]'), lastRunAt:integer('last_run_at'), lastSuccessAt:integer('last_success_at'), lastFailureCode:text('last_failure_code'), updatedAt:integer('updated_at').notNull(),
+});

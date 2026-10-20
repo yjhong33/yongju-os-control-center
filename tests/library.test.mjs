@@ -7,7 +7,7 @@ const NOW = "2026-10-03T00:00:00.000Z";
 
 function createLibraryDb() {
   const migrated = createMigratedD1();
-  for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_marvelous_ares.sql", "0006_journal_archive.sql"]) {
+  for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_marvelous_ares.sql", "0006_journal_archive.sql", "0017_ux_03_gmail_project_links.sql", "0018_ux_03_gmail_sync_cursor.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
   applyProvenanceFixture(migrated.sqlite);

@@ -1,0 +1,58 @@
+# UX-04 업무 프로젝트 — 화면·백엔드 계약
+
+이 문서는 Claude UX-04와 Codex API의 단일 공유 계약이다. 기준 소스는 `origin/codex/mobile-deploy` 5b7ad7b에서 시작한 독립 통합 브랜치다. Claude의 UX-04 화면은 `claude/UX-04-work-projects` commit `d921652`를 검토해 필요한 파일만 가져왔다. 해당 Claude 브랜치의 당시 계약은 UX-03 API가 아직 배포되지 않아 404와 브라우저 모의를 전제로 했지만, 이 통합본은 실제 구현된 아래 API가 기준이다. 통합·최종 검증·배포 담당은 Codex다.
+
+## 사용자 범위와 프로젝트 연결
+
+모든 API는 검증된 사이트 세션에서 사용자 ID를 얻는다. 요청의 `userId`, 제목, Gmail label 이름만으로 소유권·대응을 만들지 않는다. SQL 조회·수정은 세션 소유자 조건을 사용하고 개인 응답은 `private, no-store`다.
+
+`GET /api/project-modules`는 기존 module link와 patent workspace profile을 합쳐 현재 사용자 연결 목록을 반환한다. `PUT /api/project-modules/:projectId`는 `{expectedVersion, module}`을 받으며 `module`은 `lam`, `yongju-os`, `patent` 중 하나다. `DELETE`는 `{expectedVersion}`으로 해당 연결만 해제한다. 첫 연결은 `expectedVersion:null`, 이후 변경은 현재 version을 보내는 CAS다. 오래된 버전은 `409 version_conflict`, 같은 workspace가 이미 연결되면 `409 module_already_linked`, 사용자에게 속하지 않는 프로젝트는 `404 project_not_found`다. 기존 브라우저 선택은 사용자 확인 전까지 서버 연결로 간주하지 않는다. Lam과 특허는 업무 workspace, YONGJU OS 개발은 개발 기록 공간이다.
+
+기존 migration 0017/0018은 UX-03 개인 미커밋 초안에서 가져온 것으로, 공유 `origin/codex/mobile-deploy`에는 없었다. 이 worktree에서는 두 파일을 보존하고 0019/0020을 append했다. 원격 시험 D1의 실제 적용 이력·백업·격리 복원은 아직 증거가 없으므로 이 문서만으로 원격 적용 완료를 뜻하지 않는다.
+
+## Gmail 연결·선택 라벨
+
+Gmail은 사이트 로그인 및 Calendar OAuth와 별도다. OAuth는 `gmail.readonly`만 요청하고 state·PKCE·redirect URI·메일 계정 일치를 확인하며 refresh token은 서버 암호화 저장한다. Gmail 계정과 사이트 사용자 이메일이 다르거나 scope가 부족하면 연결·가져오기를 거부한다. 전송·삭제·읽음 상태 변경·라벨 변경 API는 없다.
+
+| 경로 | 계약 |
+|---|---|
+| `GET /api/gmail/status` | 연결 상태, 설정 여부, 필요한 scope, 최근 읽기 시각, 안전한 오류 코드. 토큰 없음. |
+| `GET /api/gmail/connect`, `GET /api/gmail/callback` | 같은 사이트 전용 OAuth 시작/응답. 로그인 세션을 대신하지 않음. |
+| `GET /api/gmail/labels` | 연결된 Gmail의 사용자 라벨만 `{id,name,messagesTotal}`로 반환. 시스템 라벨 제외. |
+| `GET /api/gmail/bindings` | 사용자가 선택한 label ID/name, 프로젝트 ID, category, active, version. |
+| `PUT /api/gmail/bindings/:labelId` | `{projectId,category,expectedVersion}`으로 명시 연결. category: `lam_onboarding`, `lam_study`, `patent`, `general_requests`. 제목/라벨명 자동 연결 금지. |
+| `DELETE /api/gmail/bindings/:labelId` | `{expectedVersion}`으로 비활성화. 가져온 자료·관계는 보존. |
+| `POST /api/gmail/sync-label` | `{labelId}`. 선택된 라벨에 한해 한 번에 최대 50개를 수동 읽고 멱등 저장. |
+| `GET /api/gmail/project-messages?projectId=…&limit=…&before=…` | 소유 프로젝트의 메시지 목록. 커서는 받은 시각+message ID이며 다음 페이지용 `nextBefore` 반환. |
+| `GET /api/gmail/project-messages/:messageId` | 선택된 메시지의 안전한 텍스트·원문 링크·첨부 메타데이터. |
+| `POST /api/gmail/project-messages/:messageId/attachments/:attachmentId/import` | 사용자가 명시 선택한 허용 파일만 최대 512 KiB까지 암호화 저장. |
+| `GET /api/gmail/attachments/:id` | 세션·소유권 검증 뒤 첨부 파일로 다운로드(`no-store`, `nosniff`). |
+
+메일 HTML은 inert text로 바뀌며 스크립트·외부 이미지·리소스는 실행/로드하지 않는다. Study/Daily 파서는 알려진 수업 형식에만 적용한다. 일반 요청·특허 메일도 지정된 사용자 라벨에서 읽을 수 있지만, 요청 의미·특허 사실·기한을 자동 해석하지 않는다. API 응답의 `source: google_remote`는 해당 앱 요청이 실제 Gmail에 성공했을 때만 사용할 수 있다. 이 코드의 모의 테스트는 실제 Gmail 연결 증거가 아니다. 사용자 Gmail OAuth client/secret/동의가 없으면 status는 미연결/설정 필요로 남는다.
+
+## 원문 메일에서 프로젝트 할 일
+
+`GET /api/project-mail-actions?projectId=…`는 해당 프로젝트의 후보/할 일과 원문 제목·링크·근거·기한 확실성·상태·version을 제공한다. `POST /api/project-mail-actions` 본문은 `{projectId,messageId,actions:[{actionKey,title,evidenceExcerpt,dueOn?,dueState,dueEvidence?}]}`다. 각 근거 인용은 서버 저장된 원문 텍스트와 일치해야 한다. 동일 `(user,message,actionKey)` 재전송은 기존 행을 돌려주고 done 상태를 덮지 않는다. 날짜 없는/불확실 날짜는 기한 없이 저장한다.
+
+`PATCH /api/project-mail-actions/:id`는 `expectedVersion`을 받는다. 후보 편집은 `state:"candidate"`, `title`, `evidenceExcerpt`, `dueState`, 선택 `dueOn`/`dueEvidence`를 보낼 수 있으며 근거는 저장된 원문과 다시 대조된다. 날짜가 미확정이면 `dueState:"uncertain"`과 원문 인용만 저장하고 due 값은 만들지 않는다. `candidate → open`에는 `{state:"open",confirmed:true}`가 필요하며 기존 `project_steps`에 할 일 하나를 원자적으로 만들고 action에 `projectStepId`를 연결한다. `candidate → cancelled`는 후보 제외(할 일 생성 없음), `cancelled`이며 step ID가 없는 후보는 `state:"candidate"`로 복원할 수 있다. 수락된 할 일은 `open → done`, `open → cancelled`로 완료/취소하고, 취소 step은 삭제 없이 복원한다. version 충돌은 `409 version_conflict`다. 외부 결제·회신·제출·예약은 하지 않는다. 규칙으로 확인할 수 없는 메일은 사용자가 구조화하거나 기존 외부 에이전트의 결과를 검토해 제출해야 하며, 신규 생성형 AI 호출은 없다.
+
+## Lam·특허 프로젝트 화면
+
+공통 `ProjectWorkspace`는 프로젝트 ID로 `lam`, `patent`, `yongju-os` workspace 구성을 선택한다. Lam 화면은 기존 lesson parser, Lam journal 및 자료함 관계를 재사용한다. 받은 시각·수업일·실제 학습일과 수업 정답·사용자 답안을 분리한다. 특허 화면은 현재 실제로 수집한 메일·자료와 사용자가 등록한 프로그램만 표시하며 확인되지 않은 특허번호, 자격, 공고, 기한을 만들지 않는다. 2026 자료는 참고 자료이며 2027 공고로 표시하지 않는다. IP디딤돌과 창업성장기술개발 디딤돌은 별개로 취급한다.
+
+프로그램 API는 `GET/POST /api/project-programs`, `PATCH /api/project-programs/:id`, `GET /api/project-programs/alerts`, `PATCH /api/project-programs/alerts/:id`, `GET/PUT /api/project-programs/reminders`다. Source URL은 프로그램 생성 본문의 `sourceUrl`로 저장된다. 새 프로그램은 `unverified`; 날짜는 두 날짜가 유효하고 순서가 맞으며 사용자가 `datesConfirmed:true`를 보낸 경우에만 확정된다. 공식 HTTPS source 허용 host는 `k-startup.go.kr`, `bizinfo.go.kr`, `mss.go.kr`, `kised.or.kr`와 `www` host다. 추적기능은 저장된 URL만 읽으며 redirect 거부, 5초 timeout, 1 MiB 제한, 최대 3회 실패 후 pause한다. 변경은 원문 링크 알림만 만들고 공고 의미나 자격을 단정하지 않는다.
+
+## 오류 및 빈 상태
+
+| HTTP | 코드 예 | 처리 |
+|---:|---|---|
+| 401 | `unauthenticated`, `gmail_auth_expired` | 사이트 로그인 또는 Gmail 재연결. 작성 중 입력 보존. |
+| 403 | `gmail_permission_error`, `gmail_scope_insufficient`, `gmail_account_mismatch`, `origin_rejected` | 권한/계정/요청 출처 오류로 표시하고 데이터를 가져오지 않음. |
+| 404 | `project_not_found`, `not_found`, `gmail_source_missing` | 현재 소유 범위에 대상이 없음. |
+| 409 | `version_conflict`, `module_already_linked`, `gmail_not_connected`, `project_link_required`, `duplicate_action_conflict` | 최신 서버 상태를 다시 읽도록 안내. 덮어쓰기 금지. |
+| 413 | `gmail_attachment_too_large` | 저장하지 않고 Gmail 원문 링크 유지. |
+| 422 | `invalid_contract`, `evidence_mismatch`, `confirmation_required`, `invalid_transition` | 근거·요청 내용을 수정해 재시도. 입력 보존. |
+| 429 | `gmail_rate_limited` | 즉시 반복하지 않고 나중에 수동 재시도. |
+| 503 | `gmail_not_configured`, `storage_unavailable`, `gmail_unavailable` | 설정 또는 저장소 오류; 성공으로 표시하지 않음. |
+
+정상 빈 결과는 `200`과 빈 `items`/`labels`를 반환하며 `not_connected`, `no_selected_labels`, `empty` 등 상태와 구분한다. `mock`은 로컬 검증만 뜻한다. Gmail status 및 사이트 DB 조회는 `site_db`; 외부 Gmail 요청은 production runtime이 실제 전송 경로임을 주입한 경우에만 `google_remote`다. 주간 source-check cron은 저장된 공식 URL 변경을 확인하고, 매일 cron은 확인된 마감 이벤트만 만든다. 예약 코드 테스트의 source는 `mock`; Worker cron 경로는 실제 실행 결과가 기록됐을 때만 `scheduled_remote`로 보고한다. 배포로 trigger가 등록되어도 최초 성공 실행 전까지는 실행 검증 대기다.

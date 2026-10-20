@@ -22,7 +22,7 @@ const errorCode = (error: unknown) => (error instanceof NotionApiError ? error.c
  * 프로젝트 실행 상태 (사이트 원장, PATCH /api/projects/:id) + Notion 반영 (별도: notion-pending → 설정의 미리보기·수동 적용).
  * Planned date is the execution date only; it never changes goal dates, deadlines or calendar events.
  */
-export default function ExecutionPanel({ project, goals = [], defaultOpen = false }: { project: Project; goals?: GoalOption[]; defaultOpen?: boolean }) {
+export default function ExecutionPanel({ project, goals = [], defaultOpen = false, hideSteps = false, summary = "실행 상태 · Notion 반영" }: { project: Project; goals?: GoalOption[]; defaultOpen?: boolean; hideSteps?: boolean; summary?: string }) {
   const router = useRouter();
   const detailsRef = useRef<HTMLDetailsElement>(null);
   // Opened from a home link (?project=id): open once; the native toggle event then loads the panel as usual.
@@ -146,7 +146,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
 
   return (
     <details ref={detailsRef} className="v2-details v2-exec" onToggle={event => onToggle((event.currentTarget as HTMLDetailsElement).open)}>
-      <summary>실행 상태 · Notion 반영</summary>
+      <summary>{summary}</summary>
       {phase === "loading" && <p className="v2-meta" style={{ margin: 0 }}>불러오는 중…</p>}
       {phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>실행 상태를 불러오지 못했습니다. 저장된 값은 그대로 있습니다. 닫았다가 다시 열어 주세요.</p>}
       {phase === "unavailable" && <p className="v2-meta" style={{ margin: 0 }}>{PROJECT_EXECUTION_BACKEND.reason}</p>}
@@ -168,7 +168,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
             {undo && <button type="button" className="v2-btn" onClick={revert}>되돌리기 · 5초</button>}
           </div>
         </form>
-        <ProjectStepsPanel projectId={project.id} onNextAction={updateFromStep} />
+        {!hideSteps && <ProjectStepsPanel projectId={project.id} onNextAction={updateFromStep} />}
         <details className="v2-details">
           <summary>목표·프로젝트 정보</summary>
           <div className="v2-form">

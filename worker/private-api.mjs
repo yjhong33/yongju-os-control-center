@@ -11,6 +11,11 @@ import {createCalendarApi} from '../lib/calendar/api.mjs';
 import {runtimeGoogle} from '../lib/calendar/transport.mjs';
 import {createPersonalExportHandler} from '../lib/records/personal-export.mjs';
 import {createTestDataApi} from '../lib/records/provenance.mjs';
+import {createGmailApi} from '../lib/gmail/api.mjs';
+import {runtimeGmail} from '../lib/gmail/transport.mjs';
+import {createProjectModuleApi} from '../lib/projects/project-module-api.mjs';
+import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-api.mjs';
+import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
 export function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  const mode=env.TRIAL_EXTERNAL_MODE;
@@ -28,6 +33,10 @@ export function privateApi(request,env,user) {
  if(path==='/api/life') return createLifeApi(deps)(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
+ if(path==='/api/project-modules'||path.startsWith('/api/project-modules/'))return createProjectModuleApi(deps)(request);
+ if(path==='/api/project-mail-actions'||path.startsWith('/api/project-mail-actions/'))return createProjectMailActionsApi(deps)(request);
+ if(path==='/api/project-programs'||path.startsWith('/api/project-programs/'))return createProjectProgramApi(deps)(request);
+ if(path==='/api/gmail'||path.startsWith('/api/gmail/'))return createGmailApi({...deps,getTransport:()=>runtimeGmail(env),getSource:()=>"google_remote",getConfig:()=>({clientId:env.GMAIL_CLIENT_ID,clientSecret:env.GMAIL_CLIENT_SECRET,tokenKey:env.GMAIL_TOKEN_KEY,redirectUri:env.GMAIL_REDIRECT_URI})})(request);
  if(path.startsWith('/api/goals/'))return createGoalsApi(deps)(request);
  if(path==='/api/weekly-concepts')return createWeeklyConceptApi(deps)(request);
  if(path==='/api/weather'||path.startsWith('/api/weather/'))return createWeatherApi(deps)(request);

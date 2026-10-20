@@ -438,6 +438,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-20-ux-04-real-project-workspaces.md",
+   "title": "UX-04 실제 프로젝트 작업공간",
+   "date": "2026-10-20",
+   "status": "Ready — 설계 검토 Pass, 2026-10-20",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-ux-04-real-project-workspaces.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,

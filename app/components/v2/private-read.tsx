@@ -12,7 +12,7 @@ function load(url:string):Promise<unknown> {
  pending.set(url, task); return task;
 }
 export function usePrivateRead<T>(url:string, refreshKey?:number) {
- const [state,setState] = useState<{data:T|null;error:number|null;loading:boolean}>({data:null,error:null,loading:true});
+ const [state,setState] = useState<{url:string;attempt:number;refreshKey?:number;data:T|null;error:number|null}>({url:"",attempt:-1,data:null,error:null});
  const [attempt,retryState] = useState(0);
  const retry = useCallback(() => retryState(n=>n+1), []);
  useEffect(() => {window.addEventListener("yongju-private-refresh",retry);return ()=>window.removeEventListener("yongju-private-refresh",retry);},[retry]);
@@ -23,12 +23,12 @@ export function usePrivateRead<T>(url:string, refreshKey?:number) {
  },[url,retry]);
  useEffect(() => {
   let alive = true;
-  setState(current => ({...current,error:null,loading:true}));
-  load(url).then(data => {if(alive)setState({data:data as T,error:null,loading:false});},
-   error => {if(alive)setState(current => ({...current,error:error instanceof ReadError?error.status:503,loading:false}));});
+  load(url).then(data => {if(alive)setState({url,attempt,refreshKey,data:data as T,error:null});},
+   error => {if(alive)setState({url,attempt,refreshKey,data:null,error:error instanceof ReadError?error.status:503});});
   return () => {alive=false;};
  },[url,attempt,refreshKey]);
- return {...state,retry};
+ const current=state.url===url&&state.attempt===attempt&&state.refreshKey===refreshKey;
+ return {data:current?state.data:null,error:current?state.error:null,loading:!current,retry};
 }
 export function PrivateReadState({read}:{read:{data:unknown;error:number|null;loading:boolean;retry:()=>void}}) {
  if (read.loading) return <p role="status">저장된 내용을 불러오는 중…</p>;
