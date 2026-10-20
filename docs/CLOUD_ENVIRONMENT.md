@@ -1,5 +1,7 @@
 # YONGJU OS 모바일 클라우드 개발
 
+> 2026-10-20 후속 승인: 모바일 자동 배포는 `docs/MOBILE_DEPLOY.md`를 따른다. 아래 초기 환경 구축의 배포 금지는 기존 시험 Worker의 전용 배포 브랜치에 한해 후속 승인으로 대체되며, main·운영 Sites·DB migration 승인으로 확대되지 않는다.
+
 ## 기준
 
 이 소스는 실제 Cloudflare 앱의 2026-10-20 로컬 구현을 보존한 개발 기준이다. GitHub main은 이 앱과 다르다. 환경 저장소는 `yjhong33/yongju-os-control-center`, 초기 기준 브랜치는 `codex/cloud-mobile-setup-20261020`이다. 기존 Sites나 로컬 5191/5218에 연결하지 않는다.
