@@ -1,16 +1,53 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Plus, X } from "lucide-react";
 import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
+import EventEditor from "./event-editor";
+import { createPermission, type CalendarStatus } from "./create-permission";
+import { createCalendarHttpSource } from "@/lib/integrations/calendar.mjs";
 
 export type HomeCalendarRead = {data:{connection:{state:string;configured:boolean;lastSuccessAt:number|string|null;source?:string};events:GoogleEvent[]}|null;error:number|null;loading:boolean;retry:()=>void};
 const hhmm=(iso:string)=>new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(iso));
 const dayOf=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul"}).format(new Date(iso));
 
 /**
- * 오늘 일정: today's Google Calendar events from the owner's cached read copy (GET /api/calendar/events, read-only).
- * All-day events are one group; timed events show only their time. App dates (goal/review) are not mixed in — they are
- * to-dos and appear under "지금 할 일". Not connected / errors are stated, never shown as an empty success.
+ * 오늘 일정 (UX-08): heading with a small "+" (일정 추가) that opens the existing Google event form for today. Saving uses
+ * the same POST /api/calendar/events as /calendar and is offered only when the status says creation is possible;
+ * otherwise "+" explains why. After a save the list re-reads, so the new event appears here.
+ */
+export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) {
+ const source=useMemo(()=>createCalendarHttpSource(),[]);
+ const [adding,setAdding]=useState(false);
+ const [status,setStatus]=useState<CalendarStatus|null>(null);
+ useEffect(()=>{
+  if(!adding)return;
+  let alive=true;
+  source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});
+  return()=>{alive=false;};
+ },[adding,source]);
+ const permission=createPermission(status);
+ const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
+ return <section className="v2-home-sec v2-home-schedule" aria-labelledby="agenda-h" id="agenda">
+  <div className="v2-home-sec-head">
+   <h2 id="agenda-h" className="v2-section-label">오늘 일정</h2>
+   <span className="v2-home-sec-tools">
+    <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"일정 추가 닫기":"일정 추가"} aria-expanded={adding} title={adding?"닫기":"일정 추가"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
+    <Link href={`/calendar?date=${today}&view=day`}>캘린더</Link>
+   </span>
+  </div>
+  {adding&&(status===null?<p role="status" className="v2-meta" style={{margin:0}}>Google Calendar 상태를 확인하는 중…</p>
+   :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:today}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave/></div>
+   :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} <Link href="/settings#gcal-h">설정</Link></p>)}
+  <HomeCalendar today={today} read={read}/>
+ </section>;
+}
+
+/**
+ * Today's Google Calendar events from the owner's cached read copy (GET /api/calendar/events, read-only).
+ * All-day events are one group; timed events show only their time. Not connected / errors are stated, never shown as an
+ * empty success.
  */
 export default function HomeCalendar({today,read}:{today:string;read:HomeCalendarRead}) {
  const c=read.data?.connection;

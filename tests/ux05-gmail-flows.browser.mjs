@@ -127,7 +127,7 @@ try{
  await p.goto(origin+'/projects?id='+pat.id+'&pt=materials');
  const mailSec=p.locator('section[aria-labelledby="project-mail-h"]');await mailSec.waitFor();
  assert.match(await p.locator('.v2-gmail-line').first().innerText(),/Gmail 동의 완료|Gmail 읽기 확인됨/);
- await mailSec.locator('.v2-row').filter({hasText:'[합성] 출원인변경 청구서 안내'}).getByRole('button',{name:'내용·요청 확인'}).click();
+ await mailSec.locator('.v2-row').filter({hasText:'[합성] 출원인변경 청구서 안내'}).getByRole('button',{name:'메일 보기'}).click();
  await mailSec.getByText('합성 안내: 2026-11-05까지').waitFor();
  assert.equal(await mailSec.getByRole('link',{name:'Gmail 원문'}).getAttribute('href'),'https://mail.google.com/mail/u/0/#all/synthmail0001');
  await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 출원인변경 청구서 확인');
@@ -153,7 +153,7 @@ try{
  if(!/^https:\/\/mail\.google\.com\//.test(steps1[0].evidence?.ref??''))observed.push(`accepted step evidence.ref is "${steps1[0].evidence?.ref}" (message ID, not the Gmail URL) → no 메일 원문 link in 할 일`);
  assert.match(steps1[0].note??'',/^메일 요청 근거 · /,'accepted to-do uses concise Korean provenance');
  await p.getByRole('tab',{name:/메일·자료함/}).click();
- await mailSec.locator('.v2-row').filter({hasText:'[합성] 심사 진행 안내'}).getByRole('button',{name:'내용·요청 확인'}).click();
+ await mailSec.locator('.v2-row').filter({hasText:'[합성] 심사 진행 안내'}).getByRole('button',{name:'메일 보기'}).click();
  await mailSec.getByText('심사 결과는 추후 통지됩니다').first().waitFor();
  await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 심사 결과 확인');
  await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('심사 결과는 추후 통지됩니다.');

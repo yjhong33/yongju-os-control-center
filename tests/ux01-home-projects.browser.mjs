@@ -32,15 +32,16 @@ try{
 
  for(const width of [390,834,1440]){
   await p.setViewportSize({width,height:900});
-  await p.goto(origin+'/');await p.getByRole('heading',{name:'지금 할 일',exact:true}).waitFor();
+  await p.goto(origin+'/');await p.getByRole('heading',{name:'프로젝트 다음 행동',exact:true}).waitFor();
   const order=await p.locator('h1, h2').allInnerTexts();
-  const want=['오늘 일정','지금 할 일','프로젝트 다음 행동','이번 주 도착','Lam 학습'];
+  // UX-08: 지금 할 일 and Lam 학습 left home (to-dos stay in projects, learning in the Lam project).
+  const want=['오늘 일정','프로젝트 다음 행동','이번 주 도착'];
   assert.deepEqual(order.map(t=>t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
   assert.ok(order.findIndex(t=>t.startsWith('이번 주 컨셉'))<order.indexOf('오늘 일정'));
   await p.getByText('종일 합성 일정').waitFor();
   assert.ok(await p.getByRole('button',{name:'로그아웃',exact:true}).isVisible(),'logout reachable');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow home '+width);
-  const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-quick-actions button, .v2-quick-actions summary, .v2-icon-btn, .v2-tab-btn, .v2-tab')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);
+  const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-pj-card button, .v2-pj-card summary, .v2-icon-btn, .v2-tab-btn, .v2-tab')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);
   assert.equal(small,0,'44px targets '+width);
   await p.screenshot({path:`${out}/home-${width}.png`,fullPage:true});
  }
@@ -59,9 +60,8 @@ try{
  const after2=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===textProject.id);
  assert.equal(after2.status,'active');assert.equal(after2.nextAction,null);
 
- // Empty state → real buttons that open the form directly (goals now live in 설정 › 추가 관리).
- await p.goto(origin+'/');await p.getByRole('link',{name:'목표 날짜 정하기'}).click();
- await p.waitForURL(/\/settings/);await p.getByRole('heading',{name:'새 목표'}).waitFor();
+ // The goal form link (/settings?new=goal, goals live in 설정 › 추가 관리) still opens the form directly.
+ await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'새 목표'}).waitFor();
  assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('name')),'title','goal form opened and focused');
  // Calendar: event from home opens its detail; close returns focus; date/view survive back navigation.
  await p.goto(origin+'/');await p.getByRole('link',{name:'합성 회의'}).click();

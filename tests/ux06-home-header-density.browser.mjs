@@ -38,9 +38,9 @@ try{
  const ctx=async opts=>{const c=await browser.newContext(opts);await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);return c;};
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
- // 1. Header: 홍용주 links home; accessible name contains the visible name.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'홍용주 홈'}).first();await brand.waitFor();
- assert.equal((await brand.innerText()).trim().split('\n').pop(),'홍용주');assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
+ // 1. Header (UX-08: YONGJU HONG) links home; accessible name contains the visible name.
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG 홈'}).first();await brand.waitFor();
+ assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
@@ -85,7 +85,7 @@ try{
  assert.ok(await tabs.isVisible(),'tabs back after keyboard closes');
  assert.ok(await p.evaluate(()=>window.__flips)<=2,'no repeated toggling');
  // Date picker: no on-screen keyboard → tabs stay even if the viewport changes.
- const date=p.getByLabel('기한 (선택)');await date.focus();await p.setViewportSize({width:390,height:470});await p.waitForTimeout(400);
+ const date=p.getByLabel('기한 선택');await date.focus();await p.setViewportSize({width:390,height:470});await p.waitForTimeout(400);
  assert.ok(await tabs.isVisible(),'date input keeps the tabs');await date.blur();await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
  // Rotation without a focused field: tabs stay; rotation with keyboard open resets the reference and never sticks hidden after blur.
  await p.setViewportSize({width:844,height:390});await p.waitForTimeout(300);assert.ok(await tabs.isVisible(),'landscape keeps tabs');
@@ -103,7 +103,7 @@ try{
  for(const theme of ['light','dark']){await vp.goto(origin+'/');await vp.evaluate(t=>localStorage.setItem('yj-theme',t),theme);
   for(const width of [390,834,1440]){await vp.setViewportSize({width,height:900});await vp.goto('about:blank');await vp.goto(origin+'/');await vp.getByRole('heading',{name:'이번 주 도착'}).waitFor();await vp.waitForTimeout(600);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,
-    wrapped:[...document.querySelectorAll('.v2-quick-actions .v2-btn, .v2-arrival-src, .v2-pj-due')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().height>48)).map(e=>e.textContent),
+    wrapped:[...document.querySelectorAll('.v2-pj-card .v2-btn, .v2-pj-card .v2-todo-check, .v2-arrival-src, .v2-pj-due')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().height>48)).map(e=>e.textContent),
     // Clipped = a heading that hides overflow (fixed height / overflow) and is taller than its box. Glyph overhang is fine.
     clipped:[...document.querySelectorAll('.v2-section-label, .v2-pj-name, h1, h2')].filter(e=>e.offsetParent&&getComputedStyle(e).overflowY!=='visible'&&e.scrollHeight>e.clientHeight+1).map(e=>e.textContent),
     white:document.documentElement.dataset.theme==='dark'?[...document.querySelectorAll('.v2-root *')].filter(e=>e.offsetParent&&getComputedStyle(e).backgroundColor==='rgb(255, 255, 255)').length:0}));
