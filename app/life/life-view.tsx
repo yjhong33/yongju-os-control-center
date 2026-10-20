@@ -1,17 +1,62 @@
 "use client";
 import type { LifeData } from "./life-screen";
 import Link from "next/link";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { BookOpen } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
-import LifeWorkspace from "./life-workspace";
-
-
+import LifeWorkspace, { type LifeTab } from "./life-workspace";
 
 type LifeJournal = { id: string; occurredAt: string; title: string; body: string; goalId: string | null; projectId: string | null; sourceType: string; createdAt: string; provenance:string };
 type LamEntry = { id: string; studyDate: string; topic: string; answer: string; keyMistake: string | null; hardestPart: string | null; createdAt: string; provenance:string };
 
-/** 프로젝트 — the v2 "프로젝트" menu target until the v2 project list (FE-2) ships (decision D-3). */
+const TABS: Array<{ key: LifeTab; label: string }> = [
+  { key: "projects", label: "프로젝트" },
+  { key: "goals", label: "영역·목표" },
+  { key: "footsteps", label: "발자취" },
+];
+const NEW_FORMS = new Set(["project", "goal", "domain", "journal"]);
+
+/** Read ?tab= (and the legacy #projects/#goals/#footsteps anchors still linked from search, archive and settings). */
+function readLocation(): { tab: LifeTab; create: string | null; project: string | null } {
+  const url = new URL(window.location.href);
+  const hash = url.hash.replace("#", "");
+  const raw = url.searchParams.get("tab") ?? hash;
+  const tab = TABS.some(t => t.key === raw) ? raw as LifeTab : "projects";
+  const create = url.searchParams.get("new");
+  return { tab, create: create && NEW_FORMS.has(create) ? create : null, project: url.searchParams.get("project") };
+}
+
+/**
+ * 프로젝트 — real tabs (프로젝트 / 영역·목표 / 발자취) instead of one long anchored page. The tab lives in ?tab= so
+ * refresh, back and links from home land on the same tab; each tab has its own add button. 발자취 keeps every record.
+ */
 export default function LifeView({data,lamEntries}:{data:LifeData;lamEntries:LamEntry[]}) {
-  const storageAvailable = true;
+  const [tab, setTab] = useState<LifeTab>("projects");
+  const [create, setCreate] = useState<string | null>(null);
+  const [focusProject, setFocusProject] = useState<string | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  useEffect(() => {
+    const apply = () => { const next = readLocation(); setTab(next.tab); setCreate(next.create); setFocusProject(next.project); };
+    apply();
+    window.addEventListener("popstate", apply);
+    window.addEventListener("hashchange", apply);
+    return () => { window.removeEventListener("popstate", apply); window.removeEventListener("hashchange", apply); };
+  }, []);
+  const choose = (next: LifeTab, focus = false) => {
+    setTab(next); setCreate(null); setFocusProject(null);
+    const url = new URL(window.location.href);
+    url.hash = ""; url.searchParams.delete("new"); url.searchParams.delete("project"); url.searchParams.set("tab", next);
+    window.history.replaceState(window.history.state, "", url);
+    if (focus) tabRefs.current[next]?.focus();
+  };
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = TABS.findIndex(t => t.key === tab);
+    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    choose(TABS[(index + delta + TABS.length) % TABS.length].key, true);
+  };
+
   const footprint: LifeJournal[] = [
     ...data.journal,
     ...lamEntries.map((entry) => ({
@@ -26,25 +71,24 @@ export default function LifeView({data,lamEntries}:{data:LifeData;lamEntries:Lam
       provenance: entry.provenance,
     })),
   ].sort((a, b) => `${b.occurredAt}${b.createdAt}`.localeCompare(`${a.occurredAt}${a.createdAt}`));
+  const counts: Record<LifeTab, number> = {
+    projects: data.projects.filter(p => !p.archivedAt).length,
+    goals: data.goals.filter(g => !g.archivedAt).length,
+    footsteps: footprint.length,
+  };
 
   return (
-    <AppShell active="projects" maxWidth={1160}>
-      <header className="v2-page-head">
-        <div>
-          <h1 className="v2-h1">프로젝트</h1>
-          <p className="v2-meta" style={{ margin: "2px 0 0" }}>영역·목표·프로젝트를 만들고, 실제로 한 일과 배운 점을 발자취로 남깁니다.</p>
-        </div>
-        <div className="v2-head-actions"><Link href="/lam-journal" className="v2-btn">Lam 학습일지</Link></div>
+    <AppShell active="projects" maxWidth={1000}>
+      <header className="v2-page-head v2-page-head-split">
+        <h1 className="v2-h1">프로젝트</h1>
+        <div className="v2-head-actions"><Link href="/lam-journal" className="v2-btn"><BookOpen size={16} aria-hidden="true" />Lam 학습</Link></div>
       </header>
-      <nav className="v2-chips" aria-label="작업공간 섹션">
-        <a href="#goals" className="v2-chip">영역과 목표</a>
-        <a href="#projects" className="v2-chip">프로젝트</a>
-        <a href="#footsteps" className="v2-chip">발자취</a>
-      </nav>
-      {!storageAvailable
-        ? <section className="v2-alert v2-alert-danger" role="alert"><p className="v2-h2" style={{ margin: 0 }}>기록 저장소를 불러오지 못했습니다</p><p style={{ margin: "4px 0 8px" }}>화면을 새로고침해 다시 시도해 주세요. 기존 Lam 학습일지는 별도 화면에서 확인할 수 있습니다.</p><Link href="/lam-journal" className="v2-btn">Lam 학습일지로 이동</Link></section>
-        : <LifeWorkspace data={data} footprint={footprint} />}
-      <p className="v2-meta" style={{ margin: 0 }}>개인 기록은 사용자 계정 범위에서 저장됩니다.</p>
+      <div className="v2-tabbar" role="tablist" aria-label="프로젝트 화면" onKeyDown={onKey}>
+        {TABS.map(t => <button key={t.key} ref={node => { tabRefs.current[t.key] = node; }} type="button" role="tab" id={`life-tab-${t.key}`} aria-selected={tab === t.key} aria-controls={`life-panel-${t.key}`} tabIndex={tab === t.key ? 0 : -1} className="v2-tab-btn" onClick={() => choose(t.key)}>{t.label}<span className="v2-num v2-tab-count">{counts[t.key]}</span></button>)}
+      </div>
+      <div role="tabpanel" id={`life-panel-${tab}`} aria-labelledby={`life-tab-${tab}`}>
+        <LifeWorkspace key={`${tab}:${create ?? ""}`} tab={tab} data={data} footprint={footprint} create={create} focusProject={focusProject} />
+      </div>
     </AppShell>
   );
 }

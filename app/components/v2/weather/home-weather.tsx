@@ -2,23 +2,49 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { describeWeather } from "@/lib/integrations/weather.mjs";
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun } from "lucide-react";
+import { summarizeWeather } from "@/lib/integrations/weather.mjs";
 
-/** Home header weather from GET /api/weather (server cache, Open-Meteo). Shows source and base time; never a sample value. */
+type Summary = { state: string; text: string; detail: string | null; code: number | null; attribution: { name: string; url: string } | null; tone: string };
+
+function WeatherIcon({ code }: { code: number | null }) {
+  if (code === null) return null;
+  const props = { size: 16, "aria-hidden": true } as const;
+  if (code === 0) return <Sun {...props} />;
+  if (code <= 2) return <CloudSun {...props} />;
+  if (code === 45 || code === 48) return <CloudFog {...props} />;
+  if (code >= 51 && code <= 57) return <CloudDrizzle {...props} />;
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain {...props} />;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return <CloudSnow {...props} />;
+  if (code >= 95) return <CloudLightning {...props} />;
+  return <Cloud {...props} />;
+}
+
+/**
+ * Home header weather from GET /api/weather (server cache, Open-Meteo). One short line — "화성시 18° · 맑음" — with the
+ * required source link kept small beside it; feels-like, precipitation and base time open on demand. Never a sample value.
+ */
 export default function HomeWeather() {
-  const [view, setView] = useState<{ text: string; detail: string; tone: string; attribution?: { name: string; url: string; license?: string } | null } | null>(null);
+  const [view, setView] = useState<Summary | null>(null);
   useEffect(() => {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
       .then(r => (r.status === 404 ? null : r.json()))
-      .then(res => { if (alive) setView(describeWeather(res)); }, () => { if (alive) setView({ tone: "danger", text: "날씨를 불러오지 못함", detail: "잠시 후 다시 확인해 주세요." }); });
+      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "날씨를 불러오지 못함", detail: "잠시 후 다시 확인해 주세요.", code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
   }, []);
-  if (!view) return <p className="v2-meta" style={{ margin: "2px 0 0" }}>날씨 확인 중…</p>;
+  if (!view) return <p className="v2-weather v2-meta">날씨 확인 중…</p>;
+  const color = view.tone === "danger" ? "var(--v2-danger)" : view.tone === "unverified" ? "var(--v2-unverified)" : undefined;
   return (
-    <p className="v2-meta" style={{ margin: "2px 0 0", color: view.tone === "danger" ? "var(--v2-danger)" : undefined }}>
-      <span style={{ fontWeight: 700, color: "var(--v2-text-2)" }}>{view.text}</span> · {view.detail}
-      {view.attribution ? <> · <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a></> : view.text === "날씨 미연결" ? <> · <Link href="/settings#weather-h">지역 선택</Link></> : null}
-    </p>
+    <div className="v2-weather">
+      {view.detail ? (
+        <details className="v2-weather-more">
+          <summary style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span><span className="v2-sr-only"> · 자세히</span></summary>
+          <span className="v2-meta">{view.detail}</span>
+        </details>
+      ) : <span className="v2-weather-now" style={{ color }}>{view.text}</span>}
+      {view.attribution ? <a className="v2-weather-src" href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a>
+        : view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">지역 선택</Link> : null}
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { PROJECT_ERRORS, PROJECT_EXECUTION_BACKEND, PROJECT_STATUS, SITE_SAVE, changedFields, describeNotionSync, readNotionSync } from "@/lib/integrations/project-execution.mjs";
 import { NotionApiError, describeNotionError } from "@/lib/integrations/notion-settings.mjs";
@@ -22,8 +22,11 @@ const errorCode = (error: unknown) => (error instanceof NotionApiError ? error.c
  * 프로젝트 실행 상태 (사이트 원장, PATCH /api/projects/:id) + Notion 반영 (별도: notion-pending → 설정의 미리보기·수동 적용).
  * Planned date is the execution date only; it never changes goal dates, deadlines or calendar events.
  */
-export default function ExecutionPanel({ project, goals = [] }: { project: Project; goals?: GoalOption[] }) {
+export default function ExecutionPanel({ project, goals = [], defaultOpen = false }: { project: Project; goals?: GoalOption[]; defaultOpen?: boolean }) {
   const router = useRouter();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  // Opened from a home link (?project=id): open once; the native toggle event then loads the panel as usual.
+  useEffect(() => { if (defaultOpen && detailsRef.current && !detailsRef.current.open) detailsRef.current.open = true; }, [defaultOpen]);
   const [phase, setPhase] = useState<Phase>("closed");
   const [item, setItem] = useState<ExecutionItem | null>(null);
   const [links, setLinks] = useState<NotionLink[]>([]);
@@ -142,7 +145,7 @@ export default function ExecutionPanel({ project, goals = [] }: { project: Proje
   const notionLabel = phase !== "ready" ? { label: "불러온 뒤 표시", tone: "neutral", detail: "" } : describeNotionSync({ link: link ? { pageId: link.page_id, readState: link.readState ?? (link.identityConfirmed ? "live_verified" : "unverified"), evidence: "unverified" } : null, approval: sync?.approval ?? null, outbox: notion.state ? { state: notion.state } : sync?.outbox ?? null, history: sync?.history ?? 0, outboxRead: notion.state ? true : sync ? sync.outboxRead : true });
 
   return (
-    <details className="v2-details v2-exec" onToggle={event => onToggle((event.currentTarget as HTMLDetailsElement).open)}>
+    <details ref={detailsRef} className="v2-details v2-exec" onToggle={event => onToggle((event.currentTarget as HTMLDetailsElement).open)}>
       <summary>실행 상태 · Notion 반영</summary>
       {phase === "loading" && <p className="v2-meta" style={{ margin: 0 }}>불러오는 중…</p>}
       {phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>실행 상태를 불러오지 못했습니다. 저장된 값은 그대로 있습니다. 닫았다가 다시 열어 주세요.</p>}

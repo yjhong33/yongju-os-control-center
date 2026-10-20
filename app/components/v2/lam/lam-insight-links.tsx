@@ -41,7 +41,7 @@ export default function LamInsightLinks({ lamId }: { lamId: string }) {
   const candidates = library.filter(l => !linked.has(l.id));
   return (
     <details className="v2-details">
-      <summary>연결된 자료 원문{links ? ` ${links.length}` : ""}</summary>
+      <summary>수업 원문{links ? ` ${links.length}` : ""}</summary>
       {links === null ? <p className="v2-meta" style={{ margin: 0 }}>불러오는 중…</p> : links.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>연결된 자료가 없습니다.</p> : (
         <ul className="v2-settings-list">{links.map(l => (
           <li key={l.libraryId} className="v2-settings-candidate">

@@ -6,6 +6,10 @@ import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
 import type { NotionSettingsModel } from "@/app/components/v2/settings/notion-settings-view";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
+import Link from "next/link";
+import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
+
+const roadmapStatusLabels = { in_progress: "진행 중", planned: "예정", done: "완료" } as const;
 const initialModel = buildNotionSettingsModel({ configured: false, observed: null }) as NotionSettingsModel;
 export default function SettingsScreen() {
   const read = usePrivateRead<{ items: Array<{id:string;title:string;status:string}> }>("/api/projects");
@@ -25,6 +29,15 @@ export default function SettingsScreen() {
       </section>
       <CalendarSettings todayIso={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} />
       <WeatherSettings />
+      <section className="v2-settings-card" aria-labelledby="features-heading">
+        <h2 id="features-heading" className="v2-h2">기존 기능과 연결 상태</h2>
+        <p className="v2-meta" style={{ margin: 0 }}>Notion은 확인된 연결과 수동 적용만 지원하며 자동 동기화는 하지 않습니다. 사이트의 Gmail은 연결되지 않았습니다(ChatGPT의 Gmail 연결과는 별개입니다).</p>
+        <p className="v2-meta" style={{ margin: 0 }}><Link href="/workroom">이전 AI 요청(읽기 전용)</Link> · <Link href="/archive">보관함</Link> · <Link href="/lam-journal">Lam 학습</Link></p>
+        <details className="v2-details">
+          <summary>다음 개선 로드맵</summary>
+          {groupRoadmapByPeriod(ROADMAP_ITEMS).map((group: { period: string; items: Array<{ id: string; title: string; status: string }> }) => <div key={group.period}><p className="v2-meta" style={{ margin: "6px 0 2px", fontWeight: 700 }}>{group.period}</p>{group.items.map(item => <p key={item.id} className="v2-meta" style={{ margin: 0 }}>{item.title} · {roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</p>)}</div>)}
+        </details>
+      </section>
     </div>
   </AppShell>;
 }

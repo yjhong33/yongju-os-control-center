@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className="antialiased"><form action="/auth/logout" method="post" style={{display:"inline",marginLeft:12}}><button type="submit">로그아웃</button></form>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
 import "./calendar.css";
@@ -15,18 +15,21 @@ type View = "month" | "week" | "day";
 type Category = keyof typeof CATEGORIES;
 
 const WD = ["월", "화", "수", "목", "금", "토", "일"];
-const HOURS = Array.from({ length: 11 }, (_, index) => `${String(8 + index).padStart(2, "0")}:00`);
+// Google events use the "personal" category; the chip names what it actually filters.
+const CATEGORY_LABEL: Record<Category, string> = { project: "목표", learn: "학습", personal: "Google 일정" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
 
-export default function CalendarView({ todayIso, initialDate, initialView = "week", items, connection, loadFailed = false, actions = {} }: {
-  todayIso: string; initialDate?: string; initialView?: View; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
+export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, items, connection, loadFailed = false, actions = {} }: {
+  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const [view, setView] = useState<View>(initialView);
   const [date, setDate] = useState(initialDate ?? todayIso);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? `g-${initialEventId}` : null);
+  const detailRef = useRef<HTMLElement>(null);
+  const returnFocus = useRef<string | null>(initialEventId ? `g-${initialEventId}` : null);
   const [cats, setCats] = useState<Record<Category, boolean>>({ project: true, learn: true, personal: true });
   const [editor, setEditor] = useState<EditorState | null>(null);
   // Google events are on screen only while the connection has events to show; empty-day copy follows that.
@@ -34,7 +37,8 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   // Keep the shown date/view in the URL (replace, not push) so refresh and back from another page return here.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view) return;
+    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view && !url.searchParams.has("event")) return;
+    url.searchParams.delete("event");
     url.searchParams.set("date", date);
     url.searchParams.set("view", view);
     window.history.replaceState(window.history.state, "", url);
@@ -55,7 +59,26 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   const dayItems = byDate.get(date) ?? [];
   const state = CALENDAR_STATE[connection.state];
 
+  // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view on narrow screens.
+  const arrived = useRef(false);
+  const initialSelected = Boolean(initialEventId) && items.some(item => item.id === `g-${initialEventId}`);
+  useEffect(() => {
+    if (!initialSelected || arrived.current) return;
+    arrived.current = true;
+    if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
+  }, [initialSelected]);
   const select = (iso: string) => { setDate(iso); setSelectedId(null); };
+  // Open a detail: remember the row so closing returns focus (and scroll) to it; on narrow screens bring the detail into view.
+  const openItem = (id: string, iso?: string) => {
+    if (iso) setDate(iso);
+    returnFocus.current = id; setSelectedId(id); setEditor(null);
+    requestAnimationFrame(() => { if (window.matchMedia("(max-width: 1023px)").matches) detailRef.current?.scrollIntoView({ block: "start" }); });
+  };
+  const closeDetail = () => {
+    const id = returnFocus.current;
+    setSelectedId(null); setEditor(null);
+    requestAnimationFrame(() => { const row = id ? document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`) : null; row?.focus(); row?.scrollIntoView({ block: "nearest" }); });
+  };
   const rangeLabel = view === "month" ? formatMonth(date) : view === "day" ? formatDay(date) : `${formatShort(week[0])} – ${formatShort(week[6])}`;
 
   const onMonthKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -84,16 +107,14 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
       </header>
 
       <div className="v2-cal-bar">
-        <div className="v2-chips" role="group" aria-label="종류 필터">
-          {(Object.keys(CATEGORIES) as Category[]).map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORIES[key].label}</button>)}
+        <div className="v2-chips" role="group" aria-label="표시할 종류">
+          {(Object.keys(CATEGORIES) as Category[]).filter(key => key !== "personal" || googleShown).map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
         </div>
-        <p className="v2-meta" style={{ margin: 0 }}>실선 = Google Calendar 일정 · 점선 = 앱 날짜(목표·복습)</p>
+        <p id={pendingId} className="v2-cal-status" role="note">
+          {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `${hhmm(connection.lastSuccessAt)} 동기화` : "동기화 기록 없음"}{connection.state === "cached" ? " · 오래된 기준" : ""}{connection.canWrite ? "" : " · 저장 불가"}</span>
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "목표·학습 날짜만 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h">설정</Link></span></>}
+        </p>
       </div>
-
-      <p id={pendingId} className="v2-cal-status" role="note">
-        <StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge>
-        <span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다. 앱에 저장된 목표 날짜와 Lam 복습만 보여 줍니다." : "Google Calendar가 연결되지 않았습니다. 설정에서 연결하면 기본 캘린더 일정을 함께 보여 줍니다.") : connection.state === "error" ? "Google Calendar 연결을 확인해야 합니다. 설정에서 다시 연결해 주세요. 쓰기는 막혀 있습니다." : `Google Calendar 기본 캘린더 · 마지막 동기화 ${connection.lastSuccessAt ? new Date(connection.lastSuccessAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "없음"}${connection.canWrite ? "" : " · 저장 불가 상태"}. 삭제·참석자·알림은 하지 않습니다.`}</span>
-      </p>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>앱 날짜를 불러오지 못했습니다. 저장된 기록은 그대로 있습니다. 잠시 후 새로고침해 주세요.</p>}
 
       <div className="v2-cal-body">
@@ -133,52 +154,39 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
               </div>
               <div className="v2-cal-week" role="table" aria-label="주간 앱 날짜">
                 <div role="row" className="v2-cal-week-row v2-cal-week-allday">
-                  <span role="rowheader" className="v2-meta">할 일</span>
+                  <span role="rowheader" className="v2-sr-only">일정과 날짜</span>
                   {week.map(iso => (
                     <span key={iso} role="cell" className="v2-cal-week-col" data-today={iso === todayIso || undefined}>
-                      {(byDate.get(iso) ?? []).map(item => <ItemButton key={item.id} item={item} selected={item.id === selectedId} onSelect={() => { setDate(iso); setSelectedId(item.id); }} />)}
+                      {sortDay(byDate.get(iso) ?? []).map(item => <ItemButton key={item.id} item={item} selected={item.id === selectedId} onSelect={() => openItem(item.id, iso)} />)}
                     </span>
                   ))}
                 </div>
-                <div className="v2-cal-hours" aria-hidden="true">
-                  {HOURS.map(hour => <div key={hour} className="v2-cal-hour"><span className="v2-meta">{hour}</span></div>)}
-                  <p className="v2-cal-hours-note">Google Calendar 연결 전 · 시간 일정 없음</p>
-                </div>
               </div>
-              <div className="v2-cal-week-mobile"><DayList items={dayItems} date={date} selectedId={selectedId} onSelect={setSelectedId} googleShown={googleShown} /></div>
+              <div className="v2-cal-week-mobile"><DayList items={dayItems} date={date} selectedId={selectedId} onSelect={id => openItem(id)} googleShown={googleShown} /></div>
             </>
           )}
 
-          {view === "day" && <DayList items={dayItems} date={date} selectedId={selectedId} onSelect={setSelectedId} googleShown={googleShown} />}
+          {view === "day" && <DayList items={dayItems} date={date} selectedId={selectedId} onSelect={id => openItem(id)} googleShown={googleShown} />}
         </section>
 
-        <aside className="v2-panel v2-cal-detail" aria-label="선택한 항목">
-          {editor && actions.renderEditor ? actions.renderEditor(editor, () => setEditor(null)) : selected?.google ? (
-            <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.createEvent)} onEdit={() => setEditor({ mode: "edit", date: selected.date, event: selected.google! })} />
-          ) : selected ? (
+        <aside ref={detailRef} className="v2-panel v2-cal-detail" aria-label="선택한 항목" data-empty={!(editor && actions.renderEditor) && !selected || undefined}>
+          {editor && actions.renderEditor ? actions.renderEditor(editor, () => setEditor(null)) : selected ? (
             <>
-              <p className="v2-meta" style={{ margin: 0, fontWeight: 700 }}>앱 날짜 · Google에 저장 안 됨</p>
-              <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
-              <p className="v2-text v2-num">{formatDay(selected.date)} · 종일</p>
-              <dl className="v2-cal-facts">
-                <div><dt>종류</dt><dd>{selected.label}{selected.done ? " · 완료" : ""}</dd></div>
-                <div><dt>출처</dt><dd>{selected.source}</dd></div>
-                <div><dt>시간대</dt><dd>Asia/Seoul (KST)</dd></div>
-              </dl>
-              <Link href={selected.href} className="v2-btn">원래 위치 열기</Link>
-              <div className="v2-form-actions">
-                <button type="button" className="v2-btn" disabled aria-describedby={`${pendingId}-todo`}>완료</button>
-                <button type="button" className="v2-btn" disabled aria-describedby={`${pendingId}-todo`}>날짜 변경</button>
-                <button type="button" className="v2-btn" disabled aria-describedby={`${pendingId}-todo`}>보관</button>
+              <div className="v2-cal-detail-head">
+                <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google 일정" : selected.label}</p>
+                <button type="button" className="v2-icon-btn" aria-label="상세 닫기" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
               </div>
-              <p id={`${pendingId}-todo`} className="v2-meta" style={{ margin: 0 }}>목표 날짜·Lam 복습의 완료·날짜 변경·보관 API는 계약에 없습니다. 원래 위치에서 바꿔 주세요. 사이트 날짜를 Google 일정으로 복제하지 않습니다.</p>
+              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.createEvent)} onEdit={() => setEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : (
+                <>
+                  <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
+                  <p className="v2-text v2-num">{formatDay(selected.date)}{selected.done ? " · 완료" : ""}</p>
+                  <p className="v2-meta" style={{ margin: 0 }}>{selected.source}에 저장된 날짜입니다. 바꾸려면 원래 위치에서 수정하세요. Google 일정으로 복제하지 않습니다.</p>
+                  <Link href={selected.href} className="v2-btn" style={{ alignSelf: "flex-start" }}>원래 위치 열기</Link>
+                </>
+              )}
             </>
           ) : (
-            <>
-              <p className="v2-section-label">{formatDay(date)}</p>
-              <p className="v2-meta" style={{ margin: 0 }}>{dayItems.length ? `${googleShown ? "일정·앱 날짜" : "앱 날짜"} ${dayItems.length}건 · 항목을 고르면 자세히 보여 줍니다.` : googleShown ? "이 날은 Google 일정과 앱 날짜가 없습니다." : "이 날은 앱에 저장된 날짜가 없습니다."}</p>
-              <p className="v2-meta" style={{ margin: 0 }}>{googleShown ? "Google 일정과 앱 날짜를 함께 보여 줍니다." : "Google 일정은 연결 후 이곳에 함께 표시합니다."} 사이트 날짜를 Google 일정으로 복제하지 않습니다.</p>
-            </>
+            <p className="v2-meta" style={{ margin: 0 }}>{formatDay(date)} · {dayItems.length ? `${dayItems.length}건 · 항목을 고르면 자세히 보여 줍니다.` : "표시할 일정이 없습니다."}</p>
           )}
         </aside>
       </div>
@@ -188,32 +196,43 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
 
 function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected: boolean; onSelect: () => void }) {
   return (
-    <button type="button" className={`v2-cal-item v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined} data-done={item.done || undefined} aria-pressed={selected} onClick={onSelect}>
-      <span className="v2-cal-item-title">{item.title}</span><span className="v2-meta">{item.kind === "google" ? `${item.time} · Google` : `${item.label}${item.done ? " · 완료" : ""}`}</span>
+    <button type="button" data-item-id={item.id} className={`v2-cal-item v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined} data-done={item.done || undefined} aria-pressed={selected} onClick={onSelect}>
+      {item.kind === "google" && item.time !== "종일" && <span className="v2-meta v2-num">{item.time}</span>}<span className="v2-cal-item-title">{item.title}</span>
     </button>
   );
 }
 
+const isAllDay = (item: AppDateItem) => item.kind !== "google" || item.time === "종일";
+/** All-day first (app dates, then Google all-day), then timed events by start. */
+function sortDay(items: AppDateItem[]) {
+  return [...items].sort((a, b) => Number(isAllDay(b)) - Number(isAllDay(a)) || (a.google?.start ?? "").localeCompare(b.google?.start ?? "") || a.title.localeCompare(b.title, "ko"));
+}
+
 function DayList({ items, date, selectedId, onSelect, googleShown }: { items: AppDateItem[]; date: string; selectedId: string | null; onSelect: (id: string) => void; googleShown: boolean }) {
+  const allDay = sortDay(items.filter(isAllDay)), timed = sortDay(items.filter(item => !isAllDay(item)));
+  const row = (item: AppDateItem, time: string | null) => (
+    <li key={item.id}>
+      <button type="button" data-item-id={item.id} className="v2-cal-day-row" aria-pressed={item.id === selectedId} onClick={() => onSelect(item.id)}>
+        {time !== null && <b className="v2-cal-day-time v2-num">{time}</b>}
+        <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined}>
+          <span className="v2-cal-item-title">{item.title}</span>
+          {item.kind !== "google" && <span className="v2-meta">{item.deadline ? "목표 마감" : item.kind === "lam_review" ? "Lam 복습" : item.label}{item.done ? " · 완료" : ""}</span>}
+        </span>
+      </button>
+    </li>
+  );
   return (
     <div className="v2-cal-day">
       <h2 className="v2-section-label">{formatDay(date)}</h2>
-      {items.length === 0 ? <p className="v2-empty">{googleShown ? "이 날은 Google 일정과 앱 날짜가 없습니다." : "이 날은 앱에 저장된 날짜가 없습니다. Google 일정은 연결 전이라 표시하지 않습니다."}</p> : (
-        <ul className="v2-cal-day-list">
-          {items.map(item => (
-            <li key={item.id}>
-              <button type="button" className="v2-cal-day-row" aria-pressed={item.id === selectedId} onClick={() => onSelect(item.id)}>
-                <b className="v2-cal-day-time" data-deadline={item.deadline || undefined}>{item.kind === "google" ? item.time : item.deadline ? "마감" : item.kind === "lam_review" ? "복습" : "종일"}</b>
-                <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined}><span className="v2-cal-item-title">{item.title}</span><span className="v2-meta">{item.kind === "google" ? "Google Calendar · 기본 캘린더" : `${item.source} · 앱 날짜${item.done ? " · 완료" : ""}`}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {items.length === 0 ? <p className="v2-empty">{googleShown ? "이 날은 일정이 없습니다." : "이 날은 목표·학습 날짜가 없습니다."}</p> : <>
+        {allDay.length > 0 && <div className="v2-cal-group"><p className="v2-cal-group-label">종일</p><ul className="v2-cal-day-list">{allDay.map(item => row(item, null))}</ul></div>}
+        {timed.length > 0 && <div className="v2-cal-group">{allDay.length > 0 && <p className="v2-cal-group-label">시간</p>}<ul className="v2-cal-day-list">{timed.map(item => row(item, item.time?.split("–")[0] ?? ""))}</ul></div>}
+      </>}
     </div>
   );
 }
 
+const hhmm = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 const fmt = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ko-KR", { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
 function formatMonth(iso: string) { return fmt(iso, { year: "numeric", month: "long" }); }
 function formatDay(iso: string) { return fmt(iso, { month: "long", day: "numeric", weekday: "short" }); }
@@ -223,20 +242,24 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
   const reason = !event.organizerSelf ? "주최자가 아닌 일정은 보기만 합니다." : event.recurring ? "반복 일정은 Google Calendar에서 편집해 주세요." : event.otherAttendeeCount > 0 ? "참석자가 있는 일정은 Google Calendar에서 편집해 주세요." : !canWrite ? "지금은 저장할 수 없는 연결 상태입니다." : null;
   return (
     <>
-      <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: "var(--v2-primary)" }}>Google Calendar · 기본 캘린더{event.source === "local_fixture" ? " · 모의 기록" : ""}</p>
       <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{event.title || "(제목 없음)"}</h2>
       <p className="v2-text v2-num">{formatDay(date)} · {time}</p>
-      <dl className="v2-cal-facts">
-        {event.location && <div><dt>장소</dt><dd>{event.location}</dd></div>}
-        {event.description && <div><dt>메모</dt><dd className="v2-plain">{event.description}</dd></div>}
-        <div><dt>참석자</dt><dd>{event.otherAttendeeCount ? `${event.otherAttendeeCount}명` : "없음"}</dd></div>
-        <div><dt>시간대</dt><dd>Asia/Seoul (KST)</dd></div>
-      </dl>
-      <div className="v2-form-actions">
-        <button type="button" className="v2-btn v2-btn-primary" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}>수정</button>
-        {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer">Google Calendar에서 열기 ↗</a>}
+      {event.location && <p className="v2-meta" style={{ margin: 0 }}>{event.location}</p>}
+      {event.description && <p className="v2-body v2-plain">{event.description}</p>}
+      <div className="v2-cal-actions">
+        <button type="button" className="v2-btn" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}><Pencil size={15} aria-hidden="true" />수정</button>
+        {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer" aria-label="Google Calendar에서 열기 (새 창)"><ExternalLink size={15} aria-hidden="true" />Google</a>}
       </div>
-      {reason && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{reason} 삭제·참석자 초대·알림은 이 사이트에서 하지 않습니다.</p>}
+      {reason && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{reason}</p>}
+      <details className="v2-details">
+        <summary>자세히</summary>
+        <dl className="v2-cal-facts">
+          <div><dt>참석자</dt><dd>{event.otherAttendeeCount ? `${event.otherAttendeeCount}명` : "없음"}</dd></div>
+          <div><dt>시간대</dt><dd>Asia/Seoul (KST)</dd></div>
+          <div><dt>캘린더</dt><dd>기본 캘린더{event.source === "local_fixture" ? " · 모의 기록" : ""}</dd></div>
+          <div><dt>안내</dt><dd>삭제·참석자 초대·알림은 이 사이트에서 하지 않습니다.</dd></div>
+        </dl>
+      </details>
     </>
   );
 }

@@ -13,8 +13,8 @@ export const revalidate = 0;
 const VIEWS = ["month", "week", "day"] as const;
 
 /** 캘린더 (D2·M2). App dates (server) + Google events from the Calendar API when connected (client). */
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string; view?: string }> }) {
-  const { date, view } = await searchParams;
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string; view?: string; event?: string }> }) {
+  const { date, view, event } = await searchParams;
   const keep = new URLSearchParams();
   if (isIsoDate(date)) keep.set("date", date!);
   if (VIEWS.some(v => v === view)) keep.set("view", view!);
@@ -36,7 +36,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   }
   return (
     <AppShell active="calendar" maxWidth={1200}>
-      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view) ?? "week"} items={items} loadFailed={loadFailed} />
+      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view) ?? "week"} initialEventId={typeof event === "string" && /^[a-zA-Z0-9_-]{1,1024}$/.test(event) ? event : undefined} items={items} loadFailed={loadFailed} />
     </AppShell>
   );
 }

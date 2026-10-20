@@ -1,7 +1,7 @@
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Archive, CalendarDays, Folder, Home, Search, Settings, type LucideIcon } from "lucide-react";
+import { Archive, CalendarDays, Folder, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
 import { V2_PRIMARY_NAV, V2_SETTINGS_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "projects" | "archive" | "settings" | "none";
@@ -9,7 +9,8 @@ type NavItem = { key: string; label: string; href: string; available: boolean; i
 
 const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, projects: Folder, archive: Archive, settings: Settings };
 
-/** v2 app shell: 220px left menu at ≥1024px, bottom four tabs below (D-2). Settings lives at the menu bottom / a top icon on mobile. */
+/** v2 app shell: 220px left menu at ≥1024px, bottom four tabs below (D-2). Settings lives at the menu bottom / a top icon on mobile.
+ * The mobile top bar is the one fixed place for brand · search · settings · logout on every page. */
 export default function AppShell({ active, children, maxWidth = 1100 }: { active: NavKey; children: ReactNode; maxWidth?: number }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const settings = V2_SETTINGS_NAV as NavItem;
@@ -22,11 +23,14 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
           {primary.map(item => <SideLink key={item.key} item={item} active={active} />)}
           <div className="v2-sidebar-spacer" />
           <SideLink item={settings} active={active} />
+          <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" />로그아웃</button></form>
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
+            <Link href="/" className="v2-brand v2-brand-compact"><span className="v2-brand-mark" aria-hidden="true">Y</span>YONGJU OS</Link>
             <Link href="/search" className="v2-icon-link" aria-label="검색"><Search size={20} aria-hidden="true" /></Link>
             <SettingsIcon item={settings} />
+            <form action="/auth/logout" method="post"><button type="submit" className="v2-icon-link v2-icon-plain" aria-label="로그아웃" title="로그아웃"><LogOut size={20} aria-hidden="true" /></button></form>
           </div>
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>

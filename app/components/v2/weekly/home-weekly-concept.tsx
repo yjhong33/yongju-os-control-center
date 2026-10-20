@@ -1,21 +1,26 @@
 "use client";
 import Link from 'next/link';
+import {Pencil} from 'lucide-react';
 import {usePrivateRead, PrivateReadState} from '../private-read';
 import {weekRangeLabel, weekStartOf} from '@/lib/integrations/weekly-concept.mjs';
 
 type Concept = {title:string;body:string};
+/** 이번 주 컨셉: the saved title and body are the content; editing lives on /weekly behind a small icon (44px target). */
 export default function HomeWeeklyConcept({today}:{today:string}) {
   const week = weekStartOf(today);
   const read = usePrivateRead<{item:Concept|null}>(`/api/weekly-concepts?weekStart=${week}`);
   const item = read.data?.item;
+  const empty = !read.loading && !read.error && read.data && !item;
   return <section className="v2-panel v2-weekly-card" aria-labelledby="home-weekly-heading">
-    <h2 id="home-weekly-heading" className="v2-section-label" style={{margin:0}}>이번 주 컨셉 · {weekRangeLabel(week)}</h2>
+    <div className="v2-weekly-card-head">
+      <h2 id="home-weekly-heading" className="v2-section-label">이번 주 컨셉 <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
+      <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="이번 주 컨셉 열기" title={item?'컨셉 수정':'컨셉 작성'}><Pencil size={16} aria-hidden="true" /></Link>
+    </div>
     <PrivateReadState read={read} />
     {item && <>
-      <p className="v2-h2" style={{margin:'8px 0 0',overflowWrap:'anywhere'}}>{item.title}</p>
-      {item.body && <p className="v2-text" style={{margin:'6px 0 12px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{item.body}</p>}
+      <p className="v2-weekly-title">{item.title}</p>
+      {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
-    {!read.loading && !read.error && read.data && !item && <p className="v2-meta" style={{margin:'6px 0'}}>이번 주에 기억하고 싶은 컨셉을 정해 보세요.</p>}
-    <Link href={`/weekly?week=${week}`} className="v2-text-link" aria-label="이번 주 컨셉 열기">{item?'컨셉 수정하기':read.data && !read.error?'컨셉 작성하기':'컨셉 열기'} ›</Link>
+    {empty && <p className="v2-meta" style={{margin:0}}>이번 주에 기억하고 싶은 컨셉을 정해 보세요.</p>}
   </section>;
 }

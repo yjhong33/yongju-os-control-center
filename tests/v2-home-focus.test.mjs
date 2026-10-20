@@ -28,3 +28,47 @@ test("every candidate links to an existing page and states its reason", () => {
     assert.ok(item.reason && item.source && item.badge);
   }
 });
+
+// UX-01 "지금 할 일" — project next actions, goals and reviews; calendar events are context only.
+import { buildNowList, scheduleContext } from "../app/components/v2/home/focus.mjs";
+import { summarizeWeather } from "../lib/integrations/weather.mjs";
+
+const project = (id, extra = {}) => ({ id, title: `project ${id}`, status: "active", archivedAt: null, nextAction: null, plannedOn: null, pinned: false, execution: null, ...extra });
+
+test("now list: overdue first, project actions due/planned today, pinned, reviews; nothing without a next action", () => {
+  const list = buildNowList({
+    todayIso: "2026-10-20",
+    projects: [
+      project("late", { execution: { nextStepTitle: "late step", nextStepDueOn: "2026-10-18", blockedCount: 0, overdueCount: 1 } }),
+      project("today", { execution: { nextStepTitle: "today step", nextStepDueOn: "2026-10-20", blockedCount: 0, overdueCount: 0 } }),
+      project("planned", { nextAction: "write draft", plannedOn: "2026-10-20" }),
+      project("pinned", { nextAction: "pinned action", pinned: true }),
+      project("future", { nextAction: "later", plannedOn: "2026-10-25" }),
+      project("empty", { pinned: true }),
+      project("paused", { status: "paused", nextAction: "x", plannedOn: "2026-10-20" }),
+    ],
+    goals: [{ id: "g", title: "goal tomorrow", targetDate: "2026-10-21", status: "active" }],
+    lamEntries: [{ id: "r", topic: "review", reviewDate: "2026-10-20" }],
+  });
+  assert.deepEqual(list.map(item => item.id), ["project-late", "project-today", "project-planned", "project-pinned", "lam-r", "goal-g"]);
+  assert.equal(list[0].hasStep, true);
+  assert.equal(list[2].hasStep, false);
+  assert.ok(list.every(item => item.reason && item.href));
+});
+
+test("schedule context never creates to-dos: current event, next within 3h, else null", () => {
+  const ev = (title, start, end, allDay = false) => ({ title, start, end, allDay });
+  const now = Date.parse("2026-10-20T10:30:00+09:00");
+  assert.equal(scheduleContext([ev("회의", "2026-10-20T10:00:00+09:00", "2026-10-20T11:00:00+09:00")], now).kind, "current");
+  assert.match(scheduleContext([ev("치과", "2026-10-20T12:00:00+09:00", "2026-10-20T13:00:00+09:00")], now).text, /12:00 치과 · 90분 남음/);
+  assert.equal(scheduleContext([ev("저녁", "2026-10-20T19:00:00+09:00", "2026-10-20T20:00:00+09:00"), ev("종일", "2026-10-20", "2026-10-21", true)], now), null);
+});
+
+test("compact weather keeps the value honest and the source for attribution", () => {
+  assert.equal(summarizeWeather(null).text, "날씨 미연결");
+  const w = summarizeWeather({ state: "current", location: { label: "화성시" }, data: { temperature: 18.4, feelsLike: 17, precipitation: 0, weatherCode: 0, basisAt: "2026-10-20T03:15:00Z", attribution: { name: "Open-Meteo", url: "https://open-meteo.com/" } } });
+  assert.equal(w.text, "화성시 18° · 맑음");
+  assert.match(w.detail, /체감 17° · 강수 0mm · 12:15 기준/);
+  assert.equal(w.attribution.name, "Open-Meteo");
+  assert.equal(summarizeWeather({ state: "unavailable", code: "upstream", location: { label: "화성시" } }).tone, "danger");
+});

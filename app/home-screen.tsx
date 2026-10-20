@@ -6,7 +6,8 @@ export type HomeData = {
  life: { executionAvailable?: boolean; domains:Array<{id:string;name:string;archivedAt:string|null}>; goals:Array<{id:string;title:string;targetDate:string|null;status:string;provenance:string}>; projects:Array<{id:string;title:string;goalId:string|null;status:string;archivedAt:string|null;provenance:string;nextAction?:string|null;plannedOn?:string|null;execution?:{openCount:number;doneCount:number;blockedCount:number;overdueCount:number;nextStepTitle:string|null;nextStepDueOn:string|null;lastActivityAt:string|null}}>; journal:Array<{id:string;occurredAt:string;title:string;body:string;provenance:string}> };
  lamEntries:Array<{id:string;topic:string;studyDate:string;dayNumber:number|null;reviewDate:string|null;createdAt:string;provenance:string}>;
 };
-type LibraryData = {items:Array<{id:string;kind:string;title:string;receivedOn:string;readAt:string|null;provenance:string}>};
+export type LibraryItem = {id:string;kind:string;title:string;receivedOn:string;readAt:string|null;provenance:string;sourceService?:string|null;sourceRef?:string|null;snippet?:string|null};
+type LibraryData = {items:LibraryItem[]};
 export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>("/api/life?view=home", refreshKey);
  const library = usePrivateRead<LibraryData>("/api/library", refreshKey);

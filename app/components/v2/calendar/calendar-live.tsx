@@ -5,7 +5,7 @@ import CalendarView, { type AppDateItem, type CalendarActions, type CalendarConn
 import EventEditor from "./event-editor";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, monthGrid } from "@/lib/integrations/calendar.mjs";
 
-type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; items: AppDateItem[]; loadFailed?: boolean };
+type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; items: AppDateItem[]; loadFailed?: boolean };
 const KST = (iso: string) => new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).replace(" ", "T");
 
 function toItem(e: GoogleEvent): AppDateItem {

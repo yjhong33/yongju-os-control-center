@@ -28,7 +28,7 @@ export default function LibraryCapture() {
     finally { setSaving(false); }
   }
 
-  return <details className="v2-details v2-panel">
+  return <details className="v2-details v2-inline-panel">
     <summary>자료 직접 저장</summary>
     <form onSubmit={submit} className="v2-settings">
       <div className="v2-grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>
