@@ -12,6 +12,8 @@ const body=n=>[` LAM FPE ONBOARDING · DAY ${n}`,'## 3. 핵심 개념','*핵심 
 try{
  assert.equal((await h.login()).status,303);
  const lam=(await post('/api/life',{type:'project',title:'[합성 테스트] Lam',status:'active'})).item;
+ // Real account link through the deployed API (no browser mock).
+ assert.equal((await h.fetch('/api/project-modules/'+lam.id,{method:'PUT',headers:J,body:JSON.stringify({module:'lam',expectedVersion:null})})).status,201);
  for(let d=1;d<=12;d++) await post('/api/library',{kind:'learning_sheet',title:`[용주 Lam 데일리 스터디] 2026-09-${String(10+d).padStart(2,'0')} | Day ${d} | 합성 주제 ${d}`,receivedOn:`2026-09-${String(10+d).padStart(2,'0')}`,body:body(d)});
  await post('/api/lam-journal',{studyDate:'2026-09-25',dayNumber:2,topic:'합성 학습',answer:'내 합성 답안',quizScore:4,understanding:3});
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
@@ -22,7 +24,7 @@ try{
   await c.addInitScript(([id,t])=>{try{localStorage.setItem('yj-project-module:'+id,'lam');localStorage.setItem('yj-theme',t);}catch{}},[lam.id,theme]);
   const p=await c.newPage();
   // 날짜별: scroll down, open Day 2, come back with the on-screen button → same view and scroll.
-  await p.goto(origin+'/projects?id='+lam.id,{waitUntil:'networkidle'});
+  await p.goto(origin+'/projects?id='+lam.id+'&pt=learning',{waitUntil:'networkidle'});
   const row=p.getByRole('button',{name:/합성 주제 2\b/});await row.scrollIntoViewIfNeeded();
   const y=await p.evaluate(()=>scrollY);assert.ok(y>200,'list scrolled');
   // Arrival is not study: Day 3 arrived without a record.
@@ -48,7 +50,7 @@ try{
   await p.getByText('수업 자료를 불러오지 못했습니다.').first().waitFor();
   assert.equal(await p.getByText('아직 저장된 수업 자료가 없습니다.').count(),0);
   await p.unroute('**/api/library');
-  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
+  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&pt=learning&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
   await c.close();
  }
  console.log('PASS: date→detail→back keeps view+scroll, content search kept after back, arrival≠study, toned sections, safe markdown (table/link), Gmail not-connected vs load failure, 390/834/1440 light+dark no overflow');
