@@ -34,14 +34,15 @@ jobs:
           corepack enable
           corepack prepare pnpm@11.25.0 --activate
           pnpm install --frozen-lockfile
-      - name: Validate and test
+      - name: Validate source
         run: |
           pnpm validate:project
           pnpm exec tsc --noEmit
-          node --test tests/*.test.mjs
           git diff --exit-code
       - name: Build without service secrets
         run: pnpm build
+      - name: Test source and built Worker
+        run: node --test tests/*.test.mjs
       - name: Prepare existing Worker only
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

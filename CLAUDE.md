@@ -9,3 +9,7 @@ Follow existing API contracts. If a route, schema, or permission is missing, wri
 YONGJU OS currently does not call an LLM provider API. AI work is performed directly in ChatGPT or Claude Projects under the user's account. The site organizes prompts, materials, saved outputs, and history. Do not add model API calls, provider keys, or token billing UI.
 
 Run `pnpm validate:project`, task-required tests, and `pnpm build`. Summarize visible changes, verification, assumptions, and backend handoff needs in the PR. Never merge or deploy.
+
+## Mobile deployment exception approved 2026-10-20
+
+The user authorized Mac-independent deployment to the existing private trial Worker through the dedicated `codex/mobile-deploy` branch. For assigned work, follow `docs/MOBILE_DEPLOY.md`: start from the latest deployment branch, implement in a task branch, verify, and fast-forward push to the deployment branch so hosted Actions deploys. This narrowly supersedes the previous blanket deployment prohibition. Do not merge main, create resources, change billing, run remote migrations, or expand external business writes. Do not access deployment secrets from the development session; GitHub Actions supplies the token only to its deployment step. Reconcile a rejected non-fast-forward update with current source instead of force pushing.
