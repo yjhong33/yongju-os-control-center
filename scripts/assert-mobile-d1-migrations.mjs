@@ -11,13 +11,22 @@ export function assertNoPendingD1Migrations(output) {
   return true;
 }
 
+export function safeFailure(result, env=process.env) {
+  let detail=String(result.stderr||result.stdout||'').slice(-3000);
+  for(const name of ['CLOUDFLARE_API_TOKEN','CLOUDFLARE_API_KEY','GMAIL_CLIENT_SECRET','GMAIL_TOKEN_KEY']){
+    const value=env[name];if(value)detail=detail.split(value).join('[redacted]');
+  }
+  detail=detail.replace(/Bearer\s+[^\s"']+/gi,'Bearer [redacted]');
+  return detail.trim()||'Wrangler returned a non-zero status without diagnostics';
+}
+
 export function checkMobileD1Migrations({configPath, cwd=process.cwd(), run=spawnSync}) {
   if (!configPath) throw new Error('Prepared private trial config is required');
   const result = run('pnpm', ['exec','wrangler','d1','migrations','list','DB','--remote','--config',path.resolve(cwd,configPath)], {
     cwd, encoding:'utf8', timeout:120_000, maxBuffer:4*1024*1024,
     env:{...process.env,WRANGLER_WRITE_LOGS:'false',WRANGLER_SEND_METRICS:'false'},
   });
-  if (result.status !== 0) throw new Error('Remote D1 migration history could not be verified');
+  if (result.status !== 0) throw new Error(`Remote D1 migration history could not be verified: ${safeFailure(result)}`);
   assertNoPendingD1Migrations(result.stdout ?? '');
   return true;
 }

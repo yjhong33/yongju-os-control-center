@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareMobileDeploy} from '../scripts/prepare-mobile-deploy.mjs';
-import {assertNoPendingD1Migrations,pendingD1Migrations} from '../scripts/assert-mobile-d1-migrations.mjs';
+import {assertNoPendingD1Migrations,pendingD1Migrations,safeFailure} from '../scripts/assert-mobile-d1-migrations.mjs';
 
 async function fixture(t) {
   const rootDir = await mkdtemp(path.join(tmpdir(), 'yj-mobile-deploy-'));
@@ -63,4 +63,10 @@ test('deployment migration preflight rejects pending remote migrations and accep
   assert.deepEqual(pendingD1Migrations(pending),['0021_future.sql']);
   assert.throws(()=>assertNoPendingD1Migrations(pending),/Unapplied D1 migrations/);
   assert.equal(assertNoPendingD1Migrations('No migrations to apply.'),true);
+});
+test('migration preflight diagnostics preserve provider reason while redacting credential material',()=>{
+  const message=safeFailure({status:1,stderr:'Error: permission denied; credential-value Authorization: Bearer hidden-bearer'}, {CLOUDFLARE_API_TOKEN:'credential-value'});
+  assert.match(message,/permission denied/);
+  assert.doesNotMatch(message,/hidden-bearer|credential-value/);
+  assert.match(message,/Bearer \[redacted\]/);
 });
