@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StatusBadge } from "../ui";
+import "../settings/settings.css";
+import RichText from "../rich-text";
 
 type Detail = {
   item: { id: string; kind: string; title: string; sourceService: string; receivedOn: string | null; topic: string | null; summary: string | null; body: string | null; archivedAt: string | null; provenance?:string };
@@ -50,7 +52,7 @@ export default function LibraryDetail({ id }: { id: string }) {
       <section className="v2-panel" aria-labelledby="lib-body">
         <h2 id="lib-body" className="v2-h2">사이트에 저장된 내용</h2>
         {item.summary && <p className="v2-text v2-plain">{item.summary}</p>}
-        {item.body ? <p className="v2-text v2-plain v2-ai-output">{item.body}</p> : <p className="v2-meta" style={{ margin: 0 }}>저장된 본문이 없습니다.</p>}
+        {item.body ? <div className="v2-ai-output"><RichText text={item.body} /></div> : <p className="v2-meta" style={{ margin: 0 }}>저장된 본문이 없습니다.</p>}
         <p className="v2-meta" style={{ margin: 0 }}>사이트에 저장한 사본입니다. 원문을 다시 가져오거나 Notion 본문을 복제하지 않습니다.</p>
       </section>
       <section className="v2-panel" aria-labelledby="lib-links">

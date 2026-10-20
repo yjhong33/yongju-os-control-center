@@ -55,7 +55,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </label>
         <button type="submit" className="v2-btn v2-btn-primary"><Search size={16} aria-hidden="true" />검색</button>
       </form>
-      <p className="v2-meta" style={{ margin: "-8px 0 0" }}>종류·출처·날짜 필터는 검색 API 확장(BE-9) 이후 제공합니다. Gmail·Drive·Calendar는 연결되지 않아 검색 대상이 아닙니다.</p>
+      <p className="v2-meta" style={{ margin: "-8px 0 0" }}>사이트에 저장된 기록만 찾습니다. 가져온 Gmail 메일도 자료함에 저장된 것만 나옵니다.</p>
 
       <section aria-live="polite" className="v2-section">
         {!storageAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>검색 저장소를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}

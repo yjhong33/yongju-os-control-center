@@ -42,7 +42,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
         {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "서버 설정 없음"}</StatusBadge>}
         {status?.readOnly && <StatusBadge tone="unverified">읽기 전용 · 일정 저장 불가</StatusBadge>}
       </div>
-{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>서버에 Google OAuth 설정(클라이언트 ID·비밀값·redirect·암호화 키)이 없어 연결 버튼을 막아 두었습니다.</p>}
+{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>서버에 Google Calendar 연결 설정이 아직 없어 연결할 수 없습니다.</p>}
       {connected && <p className="v2-meta" style={{ margin: 0 }}>마지막 동기화 {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "없음"}{status?.source === "local_fixture" ? " · 모의 기록(실제 Google 아님)" : ""}</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
       <details className="v2-details">

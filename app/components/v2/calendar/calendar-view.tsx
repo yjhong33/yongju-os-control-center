@@ -112,7 +112,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         </div>
         <p id={pendingId} className="v2-cal-status" role="note">
           {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `${hhmm(connection.lastSuccessAt)} 동기화` : "동기화 기록 없음"}{connection.state === "cached" ? " · 오래된 기준" : ""}{connection.canWrite ? "" : " · 저장 불가"}</span>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "목표·학습 날짜만 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h">설정</Link></span></>}
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "목표·학습 날짜만 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h" className="v2-inline-target">설정</Link></span></>}
         </p>
       </div>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>앱 날짜를 불러오지 못했습니다. 저장된 기록은 그대로 있습니다. 잠시 후 새로고침해 주세요.</p>}

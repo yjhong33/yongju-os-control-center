@@ -541,3 +541,12 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-seg { display: inline-flex; align-self: flex-start; padding: 3px; border-radius: 10px; background: var(--v2-seg-bg); }
 .v2-seg-btn { min-height: 44px; min-width: 88px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 14px; font-weight: 500; }
 .v2-seg-btn[aria-selected="true"] { background: var(--v2-surface); color: var(--v2-primary-ink); font-weight: 700; box-shadow: 0 1px 2px var(--v2-shadow); }
+
+/* UX-07 design review (UI UX Pro Max: touch ≥44px, text ≥12px, pointer on controls). Visual size stays; the hit area grows. */
+.v2-root summary { cursor: pointer; }
+.v2-weather-src { display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0; padding: 0 4px; font-size: 12px; }
+.v2-pj-name { min-height: 44px; margin: -10px 0; }
+.v2-arrival-main { min-height: 44px; justify-content: center; }
+.v2-back, .v2-back.v2-link-btn { min-height: 44px; margin: -6px 0; padding-right: 12px; }
+.v2-dev-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.v2-meta a.v2-inline-target { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; margin: -12px -6px; }

@@ -130,7 +130,6 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
           <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="불러온 메모에서 찾기" />
         </label>
       </header>
-      <p className="v2-meta" style={{ margin: 0 }}>보관한 메모는 홈·목록·날짜 브리핑에서 숨겨지고, 검색과 이곳에서 찾을 수 있습니다. 복원하면 원래 날짜로 돌아갑니다.</p>
 
       <div className="v2-chips" role="group" aria-label="종류">
         <button type="button" className="v2-chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>전체 <span className="v2-num">{countLabel}</span></button>
@@ -147,7 +146,7 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
         <div className="v2-archive-row v2-archive-row-head" aria-hidden="true"><span>종류</span><span>제목</span><span>원래 위치</span><span>보관한 날</span><span /></div>
         {loading && !loaded && <div role="status" aria-label="보관함을 불러오는 중">{[0, 1, 2].map(index => <div key={index} className="v2-archive-row"><Skeleton height={18} width={48} /><Skeleton height={18} /><Skeleton height={18} width="70%" /><Skeleton height={18} width={60} /><Skeleton height={36} width={72} /></div>)}</div>}
         {loadError && <div role="alert" className="v2-archive-state"><p style={{ margin: 0 }}>{loadError}</p><button type="button" className="v2-btn" onClick={() => load(loaded ? cursor : null)} disabled={loading}>다시 시도</button></div>}
-        {loaded && !loadError && items.length === 0 && <div className="v2-archive-state"><p style={{ margin: 0, fontWeight: 700 }}>보관한 메모가 없습니다.</p><p className="v2-meta" style={{ margin: 0 }}>메모 목록에서 보관하면 이곳에 표시됩니다.</p><a href={NOTE_HOME}>발자취로 가기</a></div>}
+        {loaded && !loadError && items.length === 0 && <div className="v2-archive-state"><p style={{ margin: 0, fontWeight: 700 }}>보관한 메모가 없습니다.</p><p className="v2-meta" style={{ margin: 0 }}>메모 목록에서 보관하면 이곳에 표시됩니다.</p><a href={NOTE_HOME} className="v2-btn">메모로 가기</a></div>}
         {loaded && items.length > 0 && visible.length === 0 && <div className="v2-archive-state"><p style={{ margin: 0 }}>「{query}」와 맞는 메모가 불러온 목록에 없습니다.</p>{cursor && <p className="v2-meta" style={{ margin: 0 }}>더 불러오면 찾을 수 있습니다.</p>}</div>}
         {visible.map(item => (
           <article key={item.id} className="v2-archive-row">
@@ -168,7 +167,7 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
       </section>
 
       {cursor && !loadError && <button type="button" className="v2-btn" style={{ alignSelf: "center" }} onClick={() => load(cursor)} disabled={loading}>{loading ? "불러오는 중…" : "더 보기"}</button>}
-      <p className="v2-meta" style={{ margin: 0 }}>보관은 삭제가 아닙니다. 메모 본문과 연결한 목표·프로젝트는 그대로 남고, 복원하면 원래 날짜로 돌아갑니다.</p>
+      <p className="v2-meta" style={{ margin: 0 }}>보관은 삭제가 아닙니다. 홈과 목록에서만 숨겨지고, 복원하면 원래 날짜로 돌아갑니다.</p>
 
       {toast && <Toast message={toast.message} actions={toast.actions} onDismiss={() => setToast(null)} />}
     </div>
