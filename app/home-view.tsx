@@ -7,7 +7,7 @@ import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
 import AppShell from "./components/v2/app-shell";
 import { StatusBadge, type BadgeTone } from "./components/v2/ui";
 import { buildFocusCandidates } from "./components/v2/home/focus.mjs";
-import { weekRangeLabel, weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
+import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import ProjectQuickActions from "./components/v2/project/project-quick-actions";
 import HomeCalendar from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
@@ -62,10 +62,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
 
       {!storageAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>저장소를 불러오지 못했습니다. 기존 기록은 보존됩니다. 새로고침해 다시 시도해 주세요.</p>}
 
-      <Link href="/weekly" className="v2-panel v2-weekly-card" aria-label="이번 주 컨셉 열기">
-        <span className="v2-section-label">이번 주 컨셉 · {weekRangeLabel(weekStartOf(today))}</span>
-        <span className="v2-meta">이번 주 컨셉을 적고 지난 주를 다시 봅니다 ›</span>
-      </Link>
+      <HomeWeeklyConcept today={today} />
 
       <div className="v2-grid v2-grid-8-4 v2-interleave">
         <div className="v2-stack">
