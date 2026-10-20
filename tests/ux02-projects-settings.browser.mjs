@@ -53,14 +53,14 @@ try{
  await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
  await p.getByRole('heading',{name:'퀴즈 문제'}).waitFor();await p.getByText('1. 합성 퀴즈 문제').waitFor();
  assert.ok(!(await p.getByText('합성 정답').isVisible()),'answers stay folded');
- await p.getByText(/제공된 정답·해설/).click();await p.getByText('* 객관식: 1-A (합성 정답)').waitFor();
+ await p.getByText(/제공된 정답·해설/).click();await p.getByText(/^• 객관식: 1-A \(합성 정답\)$/).waitFor();
  await p.getByText('내가 쓴 합성 답안').waitFor();
  assert.equal(await p.evaluate(()=>window.__x),undefined,'no script executed');
  assert.ok(!external.some(u=>u.includes('tracker.example')),'no tracking image loaded');
  await p.getByRole('button',{name:'보강'}).click();await p.getByText('보강 메일').waitFor();
  await p.screenshot({path:`${out}/lam-detail-390.png`,fullPage:true});
  // 콘텐츠별 search survives detail → back.
- await p.getByRole('button',{name:'‹ 목록'}).click();await p.getByRole('tab',{name:'콘텐츠별'}).click();
+ await p.getByRole('button',{name:'‹ 수업 목록'}).click();await p.getByRole('tab',{name:'콘텐츠별'}).click();
  await p.getByPlaceholder('수업 제목·주제로 찾기').fill('온도');
  await p.getByRole('button',{name:/합성 온도와 반응속도/}).first().click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
  await p.goBack();await p.getByPlaceholder('수업 제목·주제로 찾기').waitFor();

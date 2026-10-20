@@ -90,3 +90,5 @@
 .v2-theme-swatch { height: 44px; border-radius: 8px; border: 1px solid var(--v2-line); }
 .v2-theme-swatch[data-theme-preview="light"] { background: linear-gradient(135deg, #F5F7F6 0 55%, #FFFFFF 55% 80%, #0F766E 80%); }
 .v2-theme-swatch[data-theme-preview="dark"] { background: linear-gradient(135deg, #0F1514 0 55%, #172120 55% 80%, #4FC2B5 80%); }
+/* 설정 › 메모 already has a 메모 보관함 button in its header. */
+#records .v2-notes-archive { display: none !important; }

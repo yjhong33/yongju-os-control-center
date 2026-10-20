@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 type SubmitState = { tone: "idle" | "success" | "error"; message: string };
 
-export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
+export function LamJournalForm({ defaultDate, defaultDay, defaultTopic }: { defaultDate: string; defaultDay?: number | null; defaultTopic?: string | null }) {
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -57,12 +57,12 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
           <Input id="studyDate" name="studyDate" type="date" defaultValue={defaultDate} required />
         </Field>
         <Field label="학습 Day" htmlFor="dayNumber">
-          <Input id="dayNumber" name="dayNumber" type="number" min={1} max={999} placeholder="예: 12" />
+          <Input id="dayNumber" name="dayNumber" type="number" min={1} max={999} placeholder="예: 12" defaultValue={defaultDay ?? undefined} />
         </Field>
       </div>
 
       <Field label="오늘의 주제" htmlFor="topic" required hint="120자 이내">
-        <Input id="topic" name="topic" maxLength={120} required placeholder="예: PECVD에서 플라즈마가 필요한 이유" />
+        <Input id="topic" name="topic" maxLength={120} required placeholder="예: PECVD에서 플라즈마가 필요한 이유" defaultValue={defaultTopic ?? undefined} />
       </Field>
 
       <Field label="내 답변" htmlFor="answer" required hint="배운 내용을 내 말로 설명해 보세요.">
@@ -112,7 +112,7 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
 
       <div className="flex flex-col gap-3 border-t border-[var(--v2-line-soft)] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className={`v2-status ${state.tone === "success" ? "v2-status-ok" : state.tone === "error" ? "v2-status-error" : ""}`} role="status" aria-live="polite">
-          {state.message || "기록은 owner-only D1에 저장되며 외부로 발송되지 않습니다."}
+          {state.message || "기록은 본인 계정에만 저장되고 외부로 보내지 않습니다."}
         </p>
         <Button type="submit" disabled={saving} className="min-h-11 px-5">
           {saving ? <LoaderCircle className="animate-spin" /> : <Save />}

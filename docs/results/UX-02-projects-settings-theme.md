@@ -41,3 +41,12 @@
 - `tsc --noEmit`, `validate:project`, `build`(private shell 6개), `git diff --check` pass. ESLint: 변경 파일 오류 0(기존 `private-read.tsx` 1건 제외).
 - 브라우저(빌드 Worker·합성 owner·격리 D1, Chrome): `ux02-projects-settings` pass. 4개 메뉴·설정 아이콘 중복 없음, 메모 보관함 위치, 옛 주소 이동, 목록 관리 표기 없음, 명시적 화면 연결, Lam 날짜별·콘텐츠별·상세 구역 분리, 메일 HTML 비실행·추적 이미지 미로드, 뒤로가기 후 검색어 유지, 개발 기록, 테마 저장·첫 그리기 전 적용, 390·834·1440 × 밝은·다크 6개 화면 가로 넘침 0·다크의 흰 배경 0, 기존 프로젝트·메모·Lam 기록 보존. `ux01-home-projects`, `home-weekly-concept` pass.
 - 화면: `.sites-runtime/ux01/shots/before-*`(배포 기준), `final-*`, `final-dark-*`, `.sites-runtime/ux02-test/*`.
+
+## 5. UX-03 화면 마무리 (2026-10-20)
+
+- Lam 상세: 수업 본문·참고자료 / 퀴즈 / 제공된 정답·해설 / 내 답안 / 학습 기록을 아이콘·색 띠로 구분. 메일의 표·강조·링크를 원문 기호 대신 안전하게 표시(React 텍스트만, 링크는 http(s)·noopener). 학습 기록 폼에 이 수업의 Day·주제를 미리 채움.
+- 뒤로가기: 날짜별·콘텐츠별에서 연 상세의 `‹ 수업 목록`은 브라우저 뒤로와 같게 동작해 보기·검색어·스크롤을 유지. 원본↔보강 이동은 기록을 쌓지 않음.
+- 상태 구분: Gmail 미연결(배지) / 수업 자료 없음 / 불러오기 실패(다시 시도)를 따로 표시. 반복 설명은 `수업 자료 출처` 안으로 접음.
+- 개발 기록: 필터 줄바꿈, 날짜 `2026년 10월 20일`, 링크 화살표 줄바꿈 방지. 설정 메모 카드의 중복 `메모 보관함` 링크 숨김. 학습 폼의 기술 문구를 쉬운 말로.
+- Codex 진행 중(UX-03 Gmail·계정별 연결, 미배포·migration 0017/0018 대기) 파일인 `projects-screen.tsx`·`settings-screen.tsx`·`lesson-parse.mjs`는 수정하지 않음. 브라우저별 연결은 그대로 두고 서버 연결과 중복 구현하지 않음.
+- 검증: `ux03-lam-polish`(390·834·1440 × 밝은·다크), `ux02-projects-settings`, Lam 단위 테스트, tsc·lint·문서 검증·빌드 pass.

@@ -48,7 +48,7 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
       </form>
 
       {archiveState.feedback}
-      <Link href="/archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>메모 보관함</Link>
+      <Link href="/archive" className="v2-notes-archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>메모 보관함</Link>
       <div style={{ marginTop: 8 }}>
         {notes.length === 0 && <p className="v2-empty">아직 남긴 메모가 없습니다.</p>}
         {notes.map((note) => <NoteRow key={note.id} note={note} archiveState={archiveState} />)}

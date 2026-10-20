@@ -14,7 +14,7 @@ const NOTION = [
   { title: "YONGJU OS Control Center 구축 (Quest)", url: "https://www.notion.so/3e61b1c9b6f38114bbc3c6c59ca28691" },
   { title: "YONGJU OS 30일 실행계획 — Day 0 감사", url: "https://www.notion.so/3e61b1c9b6f381d8a63ee8066a3d1d25" },
 ];
-const fmt = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
+const fmt = (iso: string) => `${iso.slice(0, 4)}년 ${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
 
 /**
  * YONGJU OS 개발 기록: TASK·결과 문서·결정·커밋 스냅샷 from the repository (scripts/build-dev-history.mjs). Status text is
@@ -62,14 +62,14 @@ export default function DevHistory() {
       <div className="v2-dev-missing">
         <p className="v2-section-label">아직 모으지 않은 기록</p>
         <p className="v2-meta" style={{ margin: 0 }}>ChatGPT·Codex·Claude 대화 전체는 자동으로 보관되지 않아 여기에 없습니다. 저장소에 남은 TASK·결과 문서·커밋만 보여 줍니다. Notion 계획 문서는 원문으로만 연결합니다.</p>
-        <ul className="v2-dev-links">{NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title} ↗</a></li>)}</ul>
+        <ul className="v2-dev-links">{NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="v2-nowrap">{"\u00a0"}↗</span></a></li>)}</ul>
       </div>
     </section>
   );
 }
 
 function DayGroup({ date, items }: { date: string; items: Doc[] }) {
-  return <div className="v2-dev-day"><h3 className="v2-dev-date v2-num">{fmt(date)} <span className="v2-meta">{date.slice(0, 4)}</span></h3><div className="v2-list">{items.map(d => <DocRow key={d.file} doc={d} />)}</div></div>;
+  return <div className="v2-dev-day"><h3 className="v2-dev-date v2-num">{fmt(date)}</h3><div className="v2-list">{items.map(d => <DocRow key={d.file} doc={d} />)}</div></div>;
 }
 
 function DocRow({ doc }: { doc: Doc }) {

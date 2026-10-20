@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CalendarCheck2, ExternalLink, Search } from "lucide-react";
+import { BookOpen, CalendarCheck2, CheckCircle2, ExternalLink, HelpCircle, PenLine, Search } from "lucide-react";
 import { StatusBadge } from "../ui";
 import type { LamEntry, LibraryItem, Params } from "@/app/projects/projects-screen";
 import { LamJournalForm } from "@/app/lam-journal/lam-journal-form";
 import LamInsightLinks from "./lam-insight-links";
+import { usePrivateRead, PrivateReadState } from "../private-read";
 import { buildLessonIndex, parseLessonBody } from "@/lib/lam/lesson-parse.mjs";
 import { ONBOARDING_ITEMS, ONBOARDING_SURVEY, STUDY_MAIL_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 
@@ -16,6 +17,7 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
 const longDay = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${iso}T00:00:00Z`));
 const DEPTH: Record<string, string> = { lighter: "더 쉽게", same: "같은 깊이", deeper: "더 깊게" };
 const SCROLL_KEY = "yj-lam-list-scroll";
+const BACK_KEY = "yj-lam-detail-from-list";
 
 /**
  * Lam 온보딩 (UX-02), inside its project. 온보딩 일정 (mail survey) · 수업과 학습 기록 with two ways in — 날짜별 / 콘텐츠별 —
@@ -26,14 +28,27 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
   const base: Params = projectId ? { id: projectId } : { module: "lam" };
   const view = params.lv === "content" ? "content" : "date";
   const lessons = useMemo(() => buildLessonIndex(library.filter(item => item.kind === "learning_sheet"), lamEntries) as Lesson[], [library, lamEntries]);
+  // Same request as the project screen (in-flight reads are shared); only used to tell loading/failure from "no materials".
+  const libraryRead = usePrivateRead<{ items: LibraryItem[] }>("/api/library");
   const go = (next: Params, replace = false) => navigate({ ...base, ...next }, replace);
-  const openDetail = (next: Params) => { try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ key: `${view}:${params.lq ?? ""}`, y: window.scrollY })); } catch { /* ignore */ } go({ lv: view, lq: params.lq ?? "", ...next }); };
+  const openDetail = (next: Params) => {
+    // Remember where the list was, and that the detail was opened from it, so "‹ 수업 목록" can be a real browser back.
+    // Moving between details (e.g. 원본 ↔ 보강) replaces the entry, so one back always returns to the list.
+    const inDetail = Boolean(params.lesson || params.entry);
+    try { if (!inDetail) { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ key: `${view}:${params.lq ?? ""}`, y: window.scrollY })); sessionStorage.setItem(BACK_KEY, "1"); } } catch { /* ignore */ }
+    go({ lv: view, lq: params.lq ?? "", ...next }, inDetail);
+  };
+  const backToList = () => {
+    let fromList = false;
+    try { fromList = sessionStorage.getItem(BACK_KEY) === "1"; sessionStorage.removeItem(BACK_KEY); } catch { /* ignore */ }
+    if (fromList) window.history.back(); else go({ lv: view, lq: params.lq ?? "" });
+  };
 
   if (params.lesson || params.entry) {
     const lesson = lessons.find(l => l.id === params.lesson) ?? null;
     const entry = lamEntries.find(e => e.id === params.entry) ?? null;
     const records = lesson ? lesson.records : entry ? [entry] : [];
-    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={() => go({ lv: view, lq: params.lq ?? "" })} open={openDetail} />;
+    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} open={openDetail} />;
   }
 
   return (
@@ -46,13 +61,12 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
       </div>
       {view === "date" ? <ByDate lessons={lessons} entries={lamEntries} open={openDetail} scrollKey={`date:${params.lq ?? ""}`} />
         : <ByContent lessons={lessons} entries={lamEntries} query={params.lq ?? ""} setQuery={q => go({ lv: "content", lq: q }, true)} open={openDetail} scrollKey={`content:${params.lq ?? ""}`} />}
-      {lessons.length === 0 && <p className="v2-meta" style={{ margin: 0 }}>저장된 수업 자료가 없습니다. 사이트가 Gmail을 읽지 않으므로 수업 메일은 자동으로 들어오지 않습니다. 홈 &lsquo;새로 도착&rsquo;의 &lsquo;자료 직접 저장&rsquo;에서 종류를 학습지로 골라 메일 제목과 본문을 붙여 넣으면 이곳에 수업·퀴즈·정답이 나뉘어 보입니다.</p>}
+      <LessonSource read={libraryRead} lessons={lessons} />
       <details className="v2-details v2-inline-panel" id="new-entry">
         <summary>학습 기록 남기기</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>학습일·주제·내 답안이 필수입니다. Day를 적으면 같은 Day의 수업과 연결됩니다. 메일을 받거나 열어 본 것만으로는 학습 기록이 생기지 않습니다.</p>
+        <p className="v2-meta" style={{ margin: 0 }}>학습일·주제·내 답안이 필수입니다. Day를 적으면 같은 Day 수업과 연결됩니다. 메일을 받거나 열어 본 것만으로는 학습 기록이 생기지 않습니다.</p>
         <LamJournalForm defaultDate={today()} />
       </details>
-      <p className="v2-meta" style={{ margin: 0 }}>Notion &lsquo;Lam 학습 로그&rsquo;는 같은 항목 구조이지만 2026-10-20 기준 기록이 0건입니다. 학습 기록의 원본은 이 사이트입니다.</p>
     </section>
   );
 }
@@ -110,12 +124,12 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
   const groups = new Map<string, Row[]>();
   for (const row of rows) groups.set(row.date, [...(groups.get(row.date) ?? []), row]);
   return <div className="v2-lam-dates-list">
+    <p className="v2-meta" style={{ margin: 0 }}>수업은 메일에 적힌 수업 날짜, 학습 기록은 실제 학습일에 놓입니다.</p>
     <nav className="v2-chips" aria-label="날짜로 이동">{[...groups.keys()].slice(0, 21).map(date => <a key={date} href={`#lam-date-${date}`} className="v2-chip v2-num">{md(date)}</a>)}</nav>
     {[...groups.entries()].map(([date, items]) => <div key={date} id={`lam-date-${date}`} className="v2-lam-day" style={{ scrollMarginTop: 16 }}>
       <h3 className="v2-dev-date v2-num">{longDay(date)}</h3>
       <div className="v2-list">{items.map(i => <div key={i.key}>{i.node}</div>)}</div>
     </div>)}
-    <p className="v2-meta" style={{ margin: 0 }}>수업은 메일에 적힌 수업 날짜, 기록은 실제 학습일 기준입니다.</p>
   </div>;
 }
 
@@ -154,12 +168,12 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
   const parsed = useMemo(() => parseLessonBody(detail.data?.item.body ?? ""), [detail.data]);
   const pick = (kind: string) => parsed.sections.filter(s => s.kind === kind);
   const relatedLessons = entry && entry.dayNumber !== null ? lessons.filter(l => l.day === entry.dayNumber) : [];
-  if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 목록</button><p className="v2-empty">이 수업이나 기록을 찾을 수 없습니다.</p></section>;
+  if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 수업 목록</button><p className="v2-empty">이 수업이나 기록을 찾을 수 없습니다.</p></section>;
   const title = lesson ? (lesson.topic ?? lesson.title) : entry!.topic;
   const day = lesson?.day ?? entry?.dayNumber ?? null;
   return (
     <section className="v2-section v2-lam-detail" aria-labelledby="lam-detail-h">
-      <button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 목록</button>
+      <button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 수업 목록</button>
       <header>
         <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "수업"}{lesson?.relation === "supplement" ? " · 보강 메일" : ""}</p>
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>
@@ -176,11 +190,11 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
         {detail.phase === "loading" && <p role="status" className="v2-meta">수업 원문을 불러오는 중…</p>}
         {detail.phase === "failed" && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>수업 원문을 불러오지 못했습니다. <Link href={`/library/${encodeURIComponent(lesson.id)}`}>자료 상세에서 열기</Link></p>}
         {detail.phase === "ready" && <>
-          <Block title="받은 수업 본문" empty="본문이 저장되지 않았습니다.">{[...pick("lesson")].map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
-          {pick("resources").length > 0 && <Block title="참고자료">{pick("resources").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>}
-          <Block title="퀴즈 문제" empty={parsed.structured ? "이 메일에서 퀴즈 구역을 찾지 못했습니다." : "구역을 나누지 못해 위 본문에 원문 그대로 있습니다."}>{pick("quiz").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
+          <Block tone="lesson" title="받은 수업 본문" empty="본문이 저장되지 않았습니다.">{[...pick("lesson")].map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
+          {pick("resources").length > 0 && <Block tone="lesson" title="참고자료">{pick("resources").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>}
+          <Block tone="quiz" title="퀴즈 문제" empty={parsed.structured ? "이 메일에서 퀴즈 구역을 찾지 못했습니다." : "구역을 나누지 못해 위 본문에 원문 그대로 있습니다."}>{pick("quiz").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
           <details className="v2-details v2-lam-answers">
-            <summary>제공된 정답·해설 {pick("answers").length ? "" : "· 없음"}</summary>
+            <summary><CheckCircle2 size={16} aria-hidden="true" />제공된 정답·해설 {pick("answers").length ? <span className="v2-meta v2-closed-hint">· 눌러서 보기</span> : <span className="v2-meta">· 메일에 없음</span>}</summary>
             {pick("answers").length ? pick("answers").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />) : <p className="v2-meta" style={{ margin: 0 }}>메일에서 정답·해설 구역을 찾지 못했습니다. 만들어 넣지 않습니다.</p>}
           </details>
           <div className="v2-quick-row">
@@ -190,8 +204,8 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
         </>}
       </>}
 
-      <Block title="내가 작성한 답안" empty="아직 이 수업에 대한 답안 기록이 없습니다.">{records.map(r => <div key={r.id} className="v2-lam-answer"><p className="v2-meta v2-num" style={{ margin: 0 }}>학습일 {md(r.studyDate)}</p><p className="v2-body" style={{ marginTop: 4 }}>{r.answer}</p></div>)}</Block>
-      <Block title="학습 기록" empty="이해도·점수·오답·복습 기록이 없습니다. 아래에서 남길 수 있습니다.">{records.map(r => <div key={r.id} className="v2-section" style={{ gap: 6 }}>
+      <Block tone="mine" title="내가 작성한 답안" empty="아직 이 수업에 대한 답안 기록이 없습니다.">{records.map(r => <div key={r.id} className="v2-lam-answer"><p className="v2-meta v2-num" style={{ margin: 0 }}>학습일 {md(r.studyDate)}</p><p className="v2-body" style={{ marginTop: 4 }}>{r.answer}</p></div>)}</Block>
+      <Block tone="record" title="학습 기록" empty="이해도·점수·오답·복습 기록이 없습니다. 아래에서 남길 수 있습니다.">{records.map(r => <div key={r.id} className="v2-section" style={{ gap: 6 }}>
         <dl className="v2-lam-facts v2-num">
           <div><dt>학습일</dt><dd>{md(r.studyDate)}</dd></div>
           <div><dt>이해도</dt><dd>{r.understanding !== null ? `${r.understanding}/5` : "—"}</dd></div>
@@ -206,20 +220,77 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
       </div>)}</Block>
       <details className="v2-details v2-inline-panel">
         <summary>이 수업 학습 기록 남기기</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>{day !== null ? `학습 Day에 ${day}를 입력하면 이 수업과 연결됩니다.` : "학습 Day를 입력하면 같은 Day 수업과 연결됩니다."}</p>
-        <LamJournalForm defaultDate={today()} />
+        <p className="v2-meta" style={{ margin: 0 }}>{day !== null ? `학습 Day ${day}로 저장하면 이 수업과 연결됩니다.` : "학습 Day를 입력하면 같은 Day 수업과 연결됩니다."}</p>
+        <LamJournalForm defaultDate={today()} defaultDay={day} defaultTopic={title} />
       </details>
     </section>
   );
 }
 
-function Block({ title, empty, children }: { title: string; empty?: string; children: ReactNode }) {
+const BLOCK_ICON = { lesson: BookOpen, quiz: HelpCircle, mine: PenLine, record: CalendarCheck2 } as const;
+/** One visual identity per kind of content so 수업 / 퀴즈 / 정답 / 내 답안 / 기록 never blur together. */
+function Block({ title, empty, tone, children }: { title: string; empty?: string; tone: keyof typeof BLOCK_ICON; children: ReactNode }) {
   const has = Array.isArray(children) ? children.length > 0 : Boolean(children);
-  return <div className="v2-lam-block"><h3 className="v2-section-label">{title}</h3>{has ? children : <p className="v2-meta" style={{ margin: 0 }}>{empty}</p>}</div>;
+  const Icon = BLOCK_ICON[tone];
+  return <div className="v2-lam-block" data-tone={tone}><h3 className="v2-lam-block-h"><Icon size={16} aria-hidden="true" />{title}</h3>{has ? children : <p className="v2-meta" style={{ margin: 0 }}>{empty}</p>}</div>;
 }
 
-/** Plain text only: saved mail text is never rendered as HTML, so scripts and tracking images cannot run or load. */
+/** Where lessons come from right now. No Gmail contract is deployed, so nothing is described as collected automatically. */
+function LessonSource({ read, lessons }: { read: { data: { items: LibraryItem[] } | null; error: number | null; loading: boolean; retry: () => void }; lessons: Lesson[] }) {
+  if (read.error) return <div className="v2-alert v2-alert-danger" role="alert"><strong>수업 자료를 불러오지 못했습니다.</strong> 저장된 자료와 학습 기록은 그대로 있습니다. <button type="button" className="v2-link-btn" onClick={read.retry}>다시 시도</button></div>;
+  if (!read.data) return <PrivateReadState read={read} />;
+  const fromGmail = lessons.filter(l => l.sourceService === "gmail").length;
+  return <details className="v2-details">
+    <summary><span>수업 자료 출처</span><StatusBadge tone="unverified">Gmail 미연결</StatusBadge></summary>
+    <p className="v2-meta" style={{ margin: 0 }}>{lessons.length === 0 ? "아직 저장된 수업 자료가 없습니다." : `저장된 수업 자료 ${lessons.length}건${fromGmail ? ` (Gmail 원문 연결 ${fromGmail}건)` : ""}.`} 사이트는 Gmail에서 수업 메일을 가져오지 않습니다. 홈 &lsquo;새로 도착 › 자료 직접 저장&rsquo;에서 종류를 학습지로 골라 메일 제목과 본문을 붙여 넣으면 수업·퀴즈·정답으로 나뉘어 보입니다.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>Notion &lsquo;Lam 학습 로그&rsquo;는 같은 항목 구조이며 2026-10-20 기준 0건입니다. 학습 기록의 원본은 이 사이트입니다.</p>
+  </details>;
+}
+
+/**
+ * Saved mail text shown safely: React text nodes only (no innerHTML), so scripts never run and no remote image loads.
+ * A small subset of the mail's markdown is understood (tables, bold and emphasis stars, [text](https link) links, "###" headings
+ * and bullets) so the lesson reads like the mail instead of showing raw symbols.
+ */
 function Text({ heading, text }: { heading: string | null; text: string }) {
-  return <div className="v2-lam-text">{heading && <p className="v2-lam-text-h">{heading}</p>}<p className="v2-body">{text}</p></div>;
+  return <div className="v2-lam-text">{heading && <p className="v2-lam-text-h">{heading}</p>}<RichText text={text} /></div>;
+}
+
+function RichText({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const out: ReactNode[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      const rows: string[][] = [];
+      for (; i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i]); i += 1) {
+        if (/^\s*\|[\s:|-]+\|\s*$/.test(lines[i])) continue; // separator row
+        rows.push(lines[i].trim().slice(1, -1).split("|").map(cell => cell.trim()));
+      }
+      i -= 1;
+      const [head, ...rest] = rows;
+      out.push(<div key={`t${i}`} className="v2-lam-table-wrap"><table className="v2-lam-table"><thead><tr>{head.map((c, k) => <th key={k}><Inline text={c} /></th>)}</tr></thead><tbody>{rest.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}><Inline text={c} /></td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
+    const h = /^#{2,4}\s+(.+)$/.exec(line.trim());
+    if (h) { out.push(<p key={i} className="v2-lam-text-h"><Inline text={h[1]} /></p>); continue; }
+    const bullet = /^(\s*)[*-]\s+(.*)$/.exec(line);
+    out.push(<p key={i} className="v2-lam-line" data-indent={line.match(/^\s*/)![0].length > 1 || undefined}>{bullet ? <>• <Inline text={bullet[2]} /></> : line.trim() ? <Inline text={line.trim()} /> : "\u00a0"}</p>);
+  }
+  return <div className="v2-lam-rich">{out}</div>;
+}
+
+function Inline({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*/g;
+  let last = 0; let m: RegExpExecArray | null; let k = 0;
+  while ((m = pattern.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    if (m[1]) parts.push(<a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer nofollow">{m[1]}</a>);
+    else parts.push(<strong key={k++}>{m[3] ?? m[4]}</strong>);
+    last = pattern.lastIndex;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
 }
 
