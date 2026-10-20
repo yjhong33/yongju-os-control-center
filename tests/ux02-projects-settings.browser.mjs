@@ -43,11 +43,14 @@ try{
  assert.ok(!/발자취로 남깁니다|목표를 앞으로 움직일|영역과 목표|다음 행동 미등록|진행 중/.test(text),'no admin noise on the list');
  await p.getByRole('link',{name:/\[합성 테스트\] Lam 온보딩/}).click();
  await p.getByRole('heading',{name:'[합성 테스트] Lam 온보딩',level:1}).waitFor();
- await p.getByText('보존되어야 하는 메모').waitFor();
+ await p.getByRole('tab',{name:'기록'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
  // Explicit link to the Lam screen (not by title): nothing until chosen.
  assert.equal(await p.getByText('수업과 학습 기록').count(),0);
  await p.getByRole('button',{name:'Lam 온보딩'}).click(); // panel is open while no screen is linked
- await p.getByText('수업과 학습 기록').waitFor();await p.getByText('온보딩 일정·요청').waitFor();
+ // Saved through the real /api/project-modules; the Lam tabs appear only after the server link.
+ await p.getByRole('tab',{name:'온보딩'}).click();await p.getByText('확인이 필요한 날짜·요청').waitFor();
+ await p.getByRole('tab',{name:'학습'}).click();await p.getByText('수업과 학습 기록').waitFor();
+ assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===lam.id)?.module,'lam','account link saved on the server');
  // 날짜별 → detail: received lesson, quiz, provided answers and my answer are separate; mail HTML is inert text.
  await p.getByRole('button',{name:/합성 온도와 반응속도/}).first().click();
  await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
@@ -67,8 +70,17 @@ try{
  assert.equal(await p.getByPlaceholder('수업 제목·주제로 찾기').inputValue(),'온도');
  // YONGJU OS 개발 기록 from repository records.
  await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'YONGJU OS 개발 기록'}).click();
- await p.getByRole('heading',{name:'개발 기록'}).waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
+ await p.getByRole('heading',{name:'개발 기록'}).first().waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
  assert.ok(await p.locator('.v2-dev-row').count()>5);
+ // Rename and reversible archive use the owner-scoped project API while preserving ID/module history.
+ await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'프로젝트 이름 변경'}).click();
+ await p.getByRole('textbox',{name:'프로젝트 이름'}).fill('[합성 테스트] 개발 기록 이름 수정');await p.getByRole('button',{name:'이름 저장'}).click();
+ await p.getByRole('heading',{name:'[합성 테스트] 개발 기록 이름 수정'}).waitFor();
+ assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===dev.id)?.module,'yongju-os','rename preserves project ID and module link');
+ p.once('dialog',dialog=>dialog.accept());await p.getByRole('button',{name:'프로젝트 보관'}).click();await p.getByRole('heading',{name:'프로젝트',exact:true}).waitFor();
+ assert.equal(await p.getByRole('link',{name:/개발 기록 이름 수정/}).count(),0,'archived project disappears from the active list');
+ const archived=(await (await h.fetch('/api/life?view=life')).json()).life.projects.find(x=>x.id===dev.id);assert.ok(archived?.archivedAt,'archive is reversible and retained in the owner record');
+ assert.equal((await (await h.fetch('/api/project-modules')).json()).links.some(l=>l.projectId===dev.id),false,'archived workspace is excluded from active module links');
 
  // Theme: chosen in 설정, survives reload and is applied before first paint.
  await p.goto(origin+'/settings');await p.getByText('다크 모드').click();
@@ -96,5 +108,5 @@ try{
  const after=await (await h.fetch('/api/life?view=life')).json();
  assert.deepEqual(after.life.projects.map(x=>x.id).sort(),before.life.projects.map(x=>x.id).sort());
  assert.ok(after.life.journal.some(j=>j.id===note.id));assert.equal(after.lamEntries.length,before.lamEntries.length);
- console.log('PASS: 4-menu nav, 메모 보관함 under 설정, old URLs forward, simple project list, explicit module link, Lam date/content views with separated lesson/quiz/answers/my answer, inert mail HTML, search kept after back, dev history, theme persisted before paint, 390/834/1440 light+dark no overflow/white, data preserved');
+ console.log('PASS: 4-menu nav, 메모 보관함 under 설정, old URLs forward, simple project list, owner-scoped rename and reversible archive, explicit module link, Lam date/content views with separated lesson/quiz/answers/my answer, inert mail HTML, search kept after back, dev history, theme persisted before paint, 390/834/1440 light+dark no overflow/white, data preserved');
 }finally{await browser?.close();await h.close();}

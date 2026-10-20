@@ -114,7 +114,7 @@ function useGmailStatus() {
 
 function GmailLine({ scope }: { scope: string }) {
   const g = useGmailStatus();
-  const [tone, label]: [BadgeTone, string] = g.phase === "loading" ? ["neutral", "확인 중"] : g.phase === "missing" ? ["unverified", "사이트 Gmail 미연결 · 서버 준비 전"] : g.phase === "error" ? ["danger", "상태 확인 실패"] : g.data!.state === "not_connected" ? ["unverified", "Gmail 미연결"] : g.data!.state === "error" ? ["danger", "Gmail 연결 확인 필요"] : g.data!.state === "authorized_read_pending" ? ["unverified", "연결됨 · 아직 가져온 메일 없음"] : ["done", "Gmail 읽기 확인됨"];
+  const [tone, label]: [BadgeTone, string] = g.phase === "loading" ? ["neutral", "확인 중"] : g.phase === "missing" ? ["unverified", "사이트 Gmail 미연결 · 서버 준비 전"] : g.phase === "error" ? ["danger", "상태 확인 실패"] : g.data!.state === "not_connected" ? ["unverified", "Gmail 미연결"] : g.data!.state === "error" ? ["danger", "Gmail 연결 확인 필요"] : g.data!.state === "authorized_read_pending" ? ["unverified", "Gmail 동의 완료"] : ["done", "Gmail 읽기 확인됨"];
   return <p className="v2-meta v2-gmail-line"><Mail size={14} aria-hidden="true" /><StatusBadge tone={tone}>{label}</StatusBadge><span>{scope}</span><Link href="/settings#connections">선택 라벨·프로젝트 관리</Link></p>;
 }
 
@@ -164,7 +164,7 @@ const GRANT_TONE: Record<string, [BadgeTone, string]> = { reference: ["neutral",
 /** 지원사업 준비: official notices only. Past-year notices are reference; nothing is invented for an unannounced year. No submit/pay buttons. */
 function Grants() {
   return <>
-    <p className="v2-meta" style={{ margin: 0 }}>공식 공고 페이지에서 확인한 내용입니다(확인 {PATENT_SURVEY.surveyedAt}). 신청·제출·결제는 이 사이트에서 하지 않습니다. 자격 확인 항목은 &lsquo;할 일&rsquo; 탭의 후보에서 등록해 관리합니다.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>공식 공고 페이지에서 확인한 내용입니다(확인 {PATENT_SURVEY.surveyedAt}). 신청·제출·결제는 이 사이트에서 하지 않습니다. 자격 확인 항목은 &lsquo;할 일&rsquo; 탭에 직접 추가해 관리합니다.</p>
     {GRANT_PROGRAMS.map(g => <section key={g.key} className="v2-panel v2-grant" aria-labelledby={`grant-${g.key}`}>
       <div className="v2-settings-card-head"><h2 id={`grant-${g.key}`} className="v2-h2">{g.name}</h2><StatusBadge tone={GRANT_TONE[g.status][0]}>{g.statusLabel}</StatusBadge></div>
       <p className="v2-body">{g.summary}</p>

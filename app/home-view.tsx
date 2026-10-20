@@ -18,7 +18,6 @@ import ClampTitle from "./components/v2/home/clamp-title";
 import { addDays } from "@/lib/integrations/calendar.mjs";
 import { currentKstWeekWindow, isWithinWindow, timestampMillis } from "@/lib/home/arrival-window.mjs";
 
-const libraryKindLabels: Record<string, string> = { learning_sheet: "학습 자료", briefing: "브리핑", research: "리서치", other: "자료" };
 const sourceLabels: Record<string, string> = { gmail: "Gmail", manual: "직접 저장", chatgpt: "ChatGPT", notion: "Notion" };
 type NowItem = ReturnType<typeof buildNowList>[number];
 
@@ -30,9 +29,10 @@ function formatKoreanDate(isoDate: string) {
 }
 const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
+type Arrival = { key: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; unread: boolean; original: string | null };
 
 /**
- * Home (UX-01). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 지금 할 일 → 프로젝트 다음 행동 → 새로 도착 → Lam 학습.
+ * Home (UX-01). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 지금 할 일 → 프로젝트 다음 행동 → 이번 주 도착 → Lam 학습.
  * Desktop places 오늘 일정 and Lam 학습 in the right column without changing that DOM order.
  */
 export default function HomeView({ life, lamEntries, library }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[] }) {
@@ -67,9 +67,12 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
 
   const weekWindow = currentKstWeekWindow();
   const arrivedThisWeek = library.filter(item => isWithinWindow(item.arrivalAt ?? item.receivedOn, weekWindow)).sort((a, b) => (timestampMillis(b.arrivalAt ?? b.receivedOn) ?? 0) - (timestampMillis(a.arrivalAt ?? a.receivedOn) ?? 0));
-  const learningNew = arrivedThisWeek.filter(item => item.kind === "learning_sheet");
-  const otherNew = arrivedThisWeek.filter(item => item.kind !== "learning_sheet");
-  const recentNotes = life.journal.filter(entry => isWithinWindow(entry.createdAt, weekWindow)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+  const learningNew = arrivedThisWeek.filter(item => item.kind === "learning_sheet" && !item.readAt);
+  const arrivals: Arrival[] = [
+    ...arrivedThisWeek.map(item => ({ key: `l-${item.id}`, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "수신" : "받음", unread: !item.readAt, original: item.sourceRef && /^https?:\/\//.test(item.sourceRef) ? item.sourceRef : null,
+      meta: [item.kind === "learning_sheet" ? "학습 자료" : null, sourceLabels[item.sourceService ?? ""] ?? "직접 저장"].filter(Boolean).join(" · ") })),
+    ...life.journal.filter(entry => entry.createdAt && isWithinWindow(entry.createdAt, weekWindow)).map(entry => ({ key: `j-${entry.id}`, title: entry.title, href: "/settings#records", on: entry.createdAt!, timeLabel: "저장", unread: false, original: null, meta: "내 메모" })),
+  ].sort((a, b) => (timestampMillis(b.on) ?? 0) - (timestampMillis(a.on) ?? 0));
   const reviews = lamEntries.filter(entry => entry.reviewDate && entry.reviewDate <= today).sort((a, b) => a.reviewDate!.localeCompare(b.reviewDate!));
   const latestLam = [...lamEntries].sort((a, b) => b.studyDate.localeCompare(a.studyDate) || b.createdAt.localeCompare(a.createdAt))[0];
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && library.length === 0;
@@ -120,6 +123,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
               <p className="v2-meta" style={{ margin: 0 }}>진행 중인 프로젝트는 위 &lsquo;지금 할 일&rsquo;의 프로젝트 하나뿐입니다.</p>
             ) : (
               <div className="v2-list">{otherProjects.slice(0, 4).map(project => {
+                // Card = project · its real next to-do · a short due · one action. No "다음 행동 없음" filler.
                 const step = project.execution?.nextStepTitle ?? null;
                 const action = step ?? project.nextAction ?? null;
                 const due = step && project.execution?.nextStepDueOn ? `기한 ${shortDate(project.execution.nextStepDueOn)}` : action && project.plannedOn ? `${shortDate(project.plannedOn)} 예정` : null;
@@ -137,11 +141,17 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
 
           <section className="v2-home-sec" aria-labelledby="new-h">
             <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">이번 주 도착</h2><Link href="/archive">보관함</Link></div>
-            {learningNew.length + otherNew.length + recentNotes.length === 0 ? <p className="v2-empty">이번 주 도착한 학습 자료·자료·메모가 없습니다.</p> : <div className="v2-list">
-              <ArrivalGroup label="학습 자료" items={learningNew} />
-              <ArrivalGroup label="자료" items={otherNew} />
-              {recentNotes.length > 0 && <div className="v2-arrival-group"><p className="v2-arrival-label">새 메모 <span className="v2-num">{recentNotes.length}</span></p>{recentNotes.map(note => <Link key={note.id} href="/settings#records" className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{note.title}</span><span className="v2-meta v2-num v2-arrival-snippet">저장 {formatArrival(note.createdAt)} · 작성일 {shortDate(note.occurredAt)}{note.body ? ` · ${note.body.slice(0, 80)}` : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
+            {arrivals.length === 0 ? <p className="v2-empty">이번 주에 도착한 메일·자료·메모가 없습니다.</p> : <div className="v2-list">
+              {arrivals.slice(0, 5).map(item => <div key={item.key} className="v2-row v2-arrival">
+                <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
+                <Link href={item.href} className="v2-row-main v2-arrival-main">
+                  <span className="v2-row-title v2-clamp-2">{item.unread && <span className="v2-sr-only">안 읽음 · </span>}{item.title}</span>
+                  <span className="v2-meta v2-num">{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>
+                </Link>
+                {item.original && <a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`${item.title} 원문 열기`}>원문</a>}
+              </div>)}
             </div>}
+            {arrivals.length > 5 && <Link href="/archive" className="v2-meta v2-text-link">이번 주 {arrivals.length - 5}건 더 보기 ›</Link>}
             <LibraryCapture />
           </section>
         </div>
@@ -155,7 +165,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
               : <p className="v2-meta v2-list-note">아직 학습 기록이 없습니다. <Link href="/projects?module=lam#new-entry">첫 기록 남기기</Link></p>}
           </div>
           {reviews.length > 2 && <Link href="/projects?module=lam" className="v2-text-link">복습 {reviews.length - 2}건 더 보기 ›</Link>}
-          {learningNew.length > 0 && <p className="v2-meta" style={{ margin: 0 }}>이번 주 수신한 학습 자료 {learningNew.length}건은 위 목록에서 볼 수 있습니다.</p>}
+          {learningNew.length > 0 && <p className="v2-meta" style={{ margin: 0 }}>이번 주 도착한 안 읽은 학습 자료 {learningNew.length}건은 &lsquo;이번 주 도착&rsquo;에 있습니다.</p>}
         </section>
       </div>
 
@@ -183,23 +193,6 @@ function NowRow({ item }: { item: NowItem }) {
     <span className="v2-row-main"><span className="v2-row-title">{item.title}</span><span className="v2-meta">{item.context} · {item.reason}</span></span>
     <ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" />
   </Link>;
-}
-
-function ArrivalGroup({ label, items }: { label: string; items: LibraryItem[] }) {
-  if (!items.length) return null;
-  return <div className="v2-arrival-group">
-    <p className="v2-arrival-label">{label} <span className="v2-num">{items.length}</span></p>
-    {items.slice(0, 3).map(item => <div key={item.id} className="v2-row v2-arrival">
-      <span className="v2-dot" aria-hidden="true" />
-      <Link href={`/library/${encodeURIComponent(item.id)}`} className="v2-row-main v2-arrival-main">
-        <span className="v2-row-title">{item.title}</span>
-        <span className="v2-meta v2-num">{libraryKindLabels[item.kind] ?? "자료"} · {sourceLabels[item.sourceService ?? ""] ?? "직접 저장"} · {item.sourceService === "gmail" ? "수신" : "저장"} {formatArrival(item.arrivalAt ?? item.receivedOn)}</span>
-        {item.snippet && <span className="v2-meta v2-arrival-snippet">{item.snippet}</span>}
-      </Link>
-      {item.sourceRef && /^https?:\/\//.test(item.sourceRef) && <a href={item.sourceRef} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`${item.title} 원문 열기`}>원문</a>}
-    </div>)}
-    {items.length > 3 && <Link href="/archive" className="v2-meta v2-text-link">{label} {items.length - 3}건 더 보기</Link>}
-  </div>;
 }
 
 function formatArrival(value: string | number | null | undefined) {

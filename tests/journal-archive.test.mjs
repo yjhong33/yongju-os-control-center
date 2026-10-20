@@ -20,6 +20,7 @@ function setup(archive = true) {
   if (archive) {
     applySqlFile(migrated.sqlite, new URL("../drizzle/0005_marvelous_ares.sql", import.meta.url));
     applySqlFile(migrated.sqlite, migration);
+    migrated.sqlite.exec("ALTER TABLE life_projects ADD COLUMN archived_at TEXT");
   }
   applyProvenanceFixture(migrated.sqlite);
   return migrated;

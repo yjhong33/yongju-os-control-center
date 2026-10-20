@@ -133,6 +133,6 @@ export default function TodoPanel({ projectId, candidates = [] }: { projectId: s
     </div>}
 
     {done.length > 0 && <details className="v2-details"><summary>완료 {done.length}</summary><ul className="v2-list">{done.map(s => <li key={s.id} className="v2-row"><span className="v2-row-main"><span className="v2-row-title v2-todo-done">{s.title}</span>{s.doneAt && <span className="v2-meta v2-num">{md(s.doneAt.slice(0, 10))} 완료</span>}</span><button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} onClick={() => void patch(s, { status: "todo" }, { text: `"${s.title}"을 다시 열었습니다.` })}>다시 열기</button></li>)}</ul></details>}
-    <p className="v2-meta" style={{ margin: 0 }}>할 일을 모두 끝내도 프로젝트는 완료되지 않습니다. 프로젝트 전체 완료는 &lsquo;프로젝트 상태&rsquo;에서 따로 바꿉니다.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>할 일을 다 끝내도 프로젝트는 진행 중으로 남습니다.</p>
   </div>;
 }

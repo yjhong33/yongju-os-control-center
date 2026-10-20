@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: In Progress — 기존 Gmail OAuth·프로젝트·Calendar 기반을 재사용하고, 새 메일 조회와 과거 페이지 보충을 분리하는 additive 개선으로 검토 완료
+- 상태: In Progress — 구현·합성 검증 완료; 실제 Worker 배포·Gmail label 확인과 정확한 사용자 프로젝트 보관 확인 대기
 - 담당: Codex backend·데이터·연동·최종 통합·기존 시험 Worker 배포; Claude UI diff는 독립 원본에서 확인 후 필요한 부분만 통합
 - 기준: `origin/codex/mobile-deploy` `81d9e93d9c5bb4bd99b922ea334111940639751c`
 - 브랜치/worktree: `codex/ux-06-gmail-projects-home-calendar`, `.sites-runtime/ux-06-gmail-projects-home-calendar`
@@ -20,16 +20,16 @@
 
 ## 완료 조건
 
-- [ ] foreground 활성화/5분 refresh, hidden pause, server lease·cooldown·bounded backoff; last attempt/success 분리
-- [ ] Daily 실제 label binding을 Lam project에 보존하고 Study와 함께 읽기; 최근/과거 페이지 독립 커서와 재수집 dedupe
-- [ ] 두 라벨에 공통 message id가 있는 경우 label provenance 관계를 보존하고 자료/lesson은 한 번만 생성
-- [ ] 프로젝트 제목 변경 및 복구 가능한 soft delete; 삭제 프로젝트는 목록·홈·검색·selector·write/import에서 제외
-- [ ] 요청 지정 프로젝트 ID 및 owner를 원격 DB에서 대조하고 비공개 backup 성공 후에만 archive 처리
-- [ ] home arrival은 Asia/Seoul 주 경계와 source received/created timestamp를 사용하며 삭제 프로젝트를 제외
-- [ ] Calendar는 Google 기본 보기, Lam 학습은 기존 lesson 원장 날짜를 사용하고 목표 보기 UI만 숨김
-- [ ] Claude 최신 변경과 배포 소스를 통합하되 원본 worktree는 보존
-- [ ] 관련 테스트, 최종 전체 검증, build, migration guard·순차 테스트·worker 배포·배포 smoke 완료
-- [ ] Gmail actual data sync is reported only if the production Gmail request and D1 persistence are verified; Cron is not called Gmail sync
+- [x] foreground 활성화/5분 refresh, hidden pause, server lease·cooldown·bounded backoff; last attempt/success 분리
+- [x] Daily binding, 최근/과거 페이지 독립 커서, 메시지 중복 방지·출처 관계 저장 계약 및 구현
+- [x] 두 라벨 공통 message ID는 자료/lesson 한 건만 만들고 label provenance를 보존
+- [x] 프로젝트 이름 변경 및 복구 가능한 soft archive; 삭제 프로젝트는 일반 목록·검색·새 입력에서 제외
+- [ ] 요청 지정 project ID와 owner의 배포 D1 대조 및 사전 승인된 두 건의 archive
+- [x] home arrival은 Asia/Seoul 경계와 원본 received/created timestamp 사용
+- [x] Calendar 기본 보기 및 기존 Lam lesson-date 원장 연결 유지
+- [x] Claude UX-05/06/07 통합; 원본 worktree 보존
+- [x] 전체 테스트·lint·typecheck·문서·build와 0021 격리/원격 migration guard 완료; Worker deploy/smoke 대기
+- [ ] 실제 Gmail Daily 연결·수집·Day 범위·D1 재조회는 앱 서버의 live request 및 저장 검증 뒤에만 완료 표시. Cron은 Gmail 갱신으로 간주하지 않음
 
 ## 검증 계획
 

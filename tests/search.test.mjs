@@ -8,6 +8,9 @@ function createSearchDb() {
   for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_marvelous_ares.sql", "0006_journal_archive.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
+  // The search store also omits soft-archived projects from default results;
+  // that project column was appended after this deliberately short fixture chain.
+  migrated.sqlite.exec("ALTER TABLE life_projects ADD COLUMN archived_at TEXT");
   applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }

@@ -46,6 +46,7 @@ test("migration marks only explicit synthetic evidence and preserves user record
   `);
   applySqlFile(sqlite, new URL("../drizzle/0016_confirmed_trial_provenance.sql", import.meta.url));
   for (const name of ["0017_ux_03_gmail_project_links", "0018_ux_03_gmail_sync_cursor"]) applySqlFile(sqlite, new URL(`../drizzle/${name}.sql`, import.meta.url));
+  sqlite.exec("CREATE TABLE gmail_project_messages (user_id TEXT NOT NULL, library_id TEXT NOT NULL, received_at INTEGER NOT NULL)");
 
   assert.deepEqual(sqlite.prepare("SELECT record_type,record_id,classification FROM record_provenance ORDER BY record_type,record_id").all().map(row => ({ ...row })), [
     { record_type: "lam", record_id: "e4dc6c1b-accf-4de1-a2ba-096d34b55cdd", classification: "synthetic_confirmed" },

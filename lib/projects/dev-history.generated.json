@@ -638,12 +638,39 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-05-gmail-flow-verify.md",
+   "title": "UX-05 — Verifying the user flows after the real Gmail integration (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-05-gmail-flow-verify.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/UX-05-gmail-real-flow.md",
    "title": "UX-05",
    "date": null,
    "status": "Partial",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-05-gmail-real-flow.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-06-home-header-density.md",
+   "title": "UX-06 — Home, header and mobile input (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-06-home-header-density.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-07-design-review.md",
+   "title": "UX-07 — Full design review with UI UX Pro Max (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-07-design-review.md"
   },
   {
    "kind": "result",

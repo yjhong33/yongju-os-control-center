@@ -76,7 +76,7 @@ html[data-theme="dark"] .v2-root {
 .v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; min-height: 80px; padding: 6px 10px max(22px, env(safe-area-inset-bottom)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 /* Focus/scroll targets stay above the fixed tab bar (e.g. a save button with the keyboard open). Desktop resets below. */
 html { scroll-padding-bottom: 96px; }
-/* UX-06: on-screen keyboard open → tabs step aside without changing layout. */
+/* UX-06: on-screen keyboard open (keyboard-tabs.tsx) → tabs step aside without changing layout. */
 .v2-tabs { transition: transform .15s ease, visibility .15s; }
 html[data-keyboard="open"] .v2-tabs { visibility: hidden; transform: translateY(100%); pointer-events: none; }
 .v2-notice { position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
@@ -235,6 +235,14 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-control::placeholder { color: var(--v2-placeholder); }
 .v2-control:focus { outline: 2px solid var(--v2-primary); outline-offset: 1px; border-color: var(--v2-primary); }
 @media (min-width: 1024px) { .v2-control { font-size: 15px; } }
+/* .v2-field (UX-05): <label class="v2-field"><span>이름</span><input|select|textarea/></label> used by the Gmail, mail-request
+   and program forms. Same look as .v2-label + .v2-control so those fields read as fields, stacked on narrow screens. */
+.v2-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; font-weight: 500; color: var(--v2-text-2); }
+.v2-field > input, .v2-field > select, .v2-field > textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--v2-input-line); border-radius: 10px; background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: 16px; }
+.v2-field > textarea { min-height: 88px; line-height: 24px; resize: vertical; }
+.v2-field > input:focus, .v2-field > select:focus, .v2-field > textarea:focus { outline: 2px solid var(--v2-primary); outline-offset: 1px; border-color: var(--v2-primary); }
+.v2-quick-row > .v2-field { flex: 1 1 140px; }
+@media (min-width: 1024px) { .v2-field > input, .v2-field > select, .v2-field > textarea { font-size: 15px; } }
 .v2-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .v2-status { margin: 0; font-size: 14px; color: var(--v2-text-2); }
 .v2-status-error { color: var(--v2-danger); }
@@ -349,6 +357,10 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-pj-action { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--v2-text); }
 .v2-quick-actions { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; }
 .v2-quick-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+/* Mail request rows (UX-05): up to three actions; on narrow screens they move under the title instead of squeezing it. */
+.v2-mail-action { flex-wrap: wrap; }
+.v2-mail-action > .v2-row-main { flex: 1 1 220px; }
+.v2-mail-action > .v2-quick-row { flex-wrap: wrap; }
 .v2-quick-actions .v2-btn { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
 .v2-quick-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--v2-bg); }
 .v2-more { position: relative; }
@@ -383,7 +395,7 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-inline-panel { align-self: flex-start; }
 .v2-inline-panel[open] { align-self: stretch; padding: 4px 16px 16px; border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); }
 .v2-pj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-/* UX-06 home cards: compact due and readable long titles/actions. */
+/* UX-06 home cards: short due beside the project name, two-line titles with a "전체 보기" toggle, 완료 left / ⋯ far right. */
 .v2-pj-due { margin-left: auto; white-space: nowrap; }
 .v2-clamp { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .v2-clamp > [data-clamp="2"], .v2-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -529,3 +541,12 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-seg { display: inline-flex; align-self: flex-start; padding: 3px; border-radius: 10px; background: var(--v2-seg-bg); }
 .v2-seg-btn { min-height: 44px; min-width: 88px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 14px; font-weight: 500; }
 .v2-seg-btn[aria-selected="true"] { background: var(--v2-surface); color: var(--v2-primary-ink); font-weight: 700; box-shadow: 0 1px 2px var(--v2-shadow); }
+
+/* UX-07 design review (UI UX Pro Max: touch ≥44px, text ≥12px, pointer on controls). Visual size stays; the hit area grows. */
+.v2-root summary { cursor: pointer; }
+.v2-weather-src { display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0; padding: 0 4px; font-size: 12px; }
+.v2-pj-name { min-height: 44px; margin: -10px 0; }
+.v2-arrival-main { min-height: 44px; justify-content: center; }
+.v2-back, .v2-back.v2-link-btn { min-height: 44px; margin: -6px 0; padding-right: 12px; }
+.v2-dev-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.v2-meta a.v2-inline-target { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 6px; margin: -12px -6px; }

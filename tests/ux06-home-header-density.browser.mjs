@@ -49,7 +49,7 @@ try{
  const arrText=await arr.innerText();
  for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
  assert.equal(await arr.getByRole('link',{name:'[합성] 이번 주에 도착한 자료 원문 열기'}).getAttribute('href'),'https://example.com/synthetic');
- assert.match(await arr.locator('.v2-arrival').first().innerText(),/자료 · 직접 저장 · 저장 \d+\. \d+\. \d{2}:\d{2}/,'title · source · actual saved time');
+ assert.match(await arr.locator('.v2-arrival').first().innerText(),/직접 저장 · 받음 \d+\. \d+\. \d{2}:\d{2}/,'title · source · actual arrival time');
 
  // 3. Project cards: name · real next to-do · short due · one clear action; ⋯ apart from 완료.
  const card=p.locator('[data-project-row="'+pat.id+'"]');await card.waitFor();

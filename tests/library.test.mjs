@@ -10,6 +10,8 @@ function createLibraryDb() {
   for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_marvelous_ares.sql", "0006_journal_archive.sql", "0017_ux_03_gmail_project_links.sql", "0018_ux_03_gmail_sync_cursor.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
+  // List projections also consult the received-at override introduced with UX-04.
+  migrated.sqlite.exec("CREATE TABLE gmail_project_messages (user_id TEXT NOT NULL, library_id TEXT NOT NULL, received_at INTEGER NOT NULL)");
   applyProvenanceFixture(migrated.sqlite);
   migrated.sqlite.prepare("INSERT INTO life_goals (id, user_id, domain_id, title, description, target_date, status, created_at, updated_at) VALUES ('goal-a', 'owner-a', NULL, 'Lam 적응', NULL, NULL, 'active', ?, ?)").run(NOW, NOW);
   migrated.sqlite.prepare("INSERT INTO life_goals (id, user_id, domain_id, title, description, target_date, status, created_at, updated_at) VALUES ('goal-b', 'owner-b', NULL, '다른 사용자 목표', NULL, NULL, 'active', ?, ?)").run(NOW, NOW);

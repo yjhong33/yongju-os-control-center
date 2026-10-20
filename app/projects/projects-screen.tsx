@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { ChevronRight, Link2, ListTodo, NotebookPen, Plus, X } from "lucide-react";
+import { Archive, Check, ChevronRight, Link2, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
 import { useProjects } from "@/app/components/v2/project/project-store";
@@ -122,15 +122,30 @@ function MissingProject({ navigate }: { navigate: (p: Params) => void }) {
 
 function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId, moduleLink, legacyCandidate, moduleLinkError, onModuleSaved, params, navigate }: { project: Project; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; moduleLink:ModuleLink|null; legacyCandidate:string|null; moduleLinkError:boolean; onModuleSaved:(next:string|null)=>Promise<void>; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
   const [savingModule,setSavingModule]=useState(false),[moduleError,setModuleError]=useState<string|null>(null);
+  const [editingTitle,setEditingTitle]=useState(false),[titleDraft,setTitleDraft]=useState(project.title),[savingProject,setSavingProject]=useState(false),[projectError,setProjectError]=useState<string|null>(null);
   const screenModule=moduleId;
+  const updateProject = async (changes:{title?:string;archived?:boolean}) => {
+    setSavingProject(true);setProjectError(null);
+    try {
+      const response=await fetch(`/api/projects/${encodeURIComponent(project.id)}`,{method:'PATCH',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({expectedVersion:project.updatedAt,...changes})});
+      const result=await response.json() as {ok?:boolean;code?:string};
+      if(!response.ok||!result.ok)throw new Error(result.code??'storage_unavailable');
+      window.dispatchEvent(new Event('yongju-private-refresh'));
+      setEditingTitle(false);
+      if(changes.archived)navigate({});
+    } catch(error) { setProjectError(error instanceof Error?error.message:'storage_unavailable'); }
+    finally { setSavingProject(false); }
+  };
   const choose = async (next: string | null) => {setSavingModule(true);setModuleError(null);try{const response=await fetch(`/api/project-modules/${encodeURIComponent(project.id)}`,{method:next?'PUT':'DELETE',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({expectedVersion:moduleLink?.version??null,...(next?{module:next}:{})})});const data=await response.json() as {code?:string;ok?:boolean};if(!response.ok||!data.ok)throw new Error(data.code??'storage_unavailable');await onModuleSaved(next);}catch(error){setModuleError(error instanceof Error?error.message:'storage_unavailable');}finally{setSavingModule(false);}};
   return <>
     <div>
       <NavLink to={{}} navigate={navigate} className="v2-back">‹ 프로젝트</NavLink>
       <header className="v2-page-head" style={{ marginTop: 2 }}>
-        <h1 className="v2-h1">{project.title}</h1>
+        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">프로젝트 이름</span><input aria-label="프로젝트 이름" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<h1 className="v2-h1">{project.title}</h1>}
         {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}
+        {!project.archivedAt&&<span className="v2-quick-row">{editingTitle?<><button type="button" className="v2-icon-btn" aria-label="이름 저장" disabled={savingProject||!titleDraft.trim()} onClick={()=>void updateProject({title:titleDraft.trim()})}><Check size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="이름 변경 취소" disabled={savingProject} onClick={()=>{setTitleDraft(project.title);setEditingTitle(false);}}><X size={16} aria-hidden="true" /></button></>:<><button type="button" className="v2-icon-btn" aria-label="프로젝트 이름 변경" onClick={()=>{setTitleDraft(project.title);setEditingTitle(true);}}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="프로젝트 보관" disabled={savingProject} onClick={()=>{if(window.confirm(`“${project.title}”을 보관할까요? 기록과 연결은 보존됩니다.`))void updateProject({archived:true});}}><Archive size={16} aria-hidden="true" /></button></>}</span>}
       </header>
+      {projectError&&<p className="v2-meta" role="alert">프로젝트를 저장하지 못했습니다 ({projectError}). 최신 상태를 확인해 주세요.</p>}
       {project.description && <p className="v2-body" style={{ marginTop: 4 }}>{project.description}</p>}
     </div>
 
