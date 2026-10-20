@@ -1,8 +1,8 @@
 {
   "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
-  "schemaSha256": "3e4e9c306204d0ad547486db5ac0b7802c3277545354f0d89b6fb82c7c599ec3",
+  "schemaSha256": "60d25d749ae0abf86f5b01f1a7dbe5484e368db323c6d9e21ac12032eae6419b",
   "files": {
-    "db/schema.ts": "3e4e9c306204d0ad547486db5ac0b7802c3277545354f0d89b6fb82c7c599ec3",
+    "db/schema.ts": "60d25d749ae0abf86f5b01f1a7dbe5484e368db323c6d9e21ac12032eae6419b",
     "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
     "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
     "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
@@ -11,8 +11,11 @@
     "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
     "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
     "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
-    "drizzle/meta/_journal.json": "8eddaa8d825b37ebea7614f8605adceddfaab00f5d3604e2057d934600f322de",
+    "drizzle/meta/_journal.json": "3a569e6b23a8a3c223196eb4610ab826a1b091ee347c2629ba3b91bbb148fcc5",
     "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
-    "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9"
-  }
+    "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
+    "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
+    "drizzle/meta/0022_snapshot.json": "aeb4c2e7719e372b8d2bc92a44605c58d8a8157c6f77d65d216f415413cd414b"
+  },
+  "reviewEvidence": "docs/results/UX-08-backend-integration.md"
 }

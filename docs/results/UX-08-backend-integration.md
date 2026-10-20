@@ -27,3 +27,7 @@
 ## 배포 및 실제 외부 검증
 
 아직 이번 소스는 배포하지 않았다. Claude 최종 커밋, 원격 백업/복원·migration 및 최종 검사 후 commit·Actions·Worker version·실제 검증 결과를 기록한다. 기존 주소는 https://yongju-os-private-trial.yongju5138.workers.dev/ 이다. 로컬 mock의 성공은 실제 Google 생성 검증이 아니다.
+
+## Additive migration 검토
+
+0022는 FK가 있는 새 확인 테이블만 생성한다. 기존 migration 파일은 수정하지 않았다. 로컬 격리 복원·행 동일성 검토 뒤 `mobile-deploy-migrations.json`에 이 승인된 파일의 hash만 추가했다. 이는 원격 적용 완료가 아니다. 기존 Actions의 실제 d1_migrations 이름 일치 검사는 그대로 유지하며 pending이면 배포를 차단한다. rollback은 이전 Worker version 복귀이며 additive 확인 테이블과 저장된 확인 기록은 보존한다(테이블 DROP 또는 기존 업무 행 삭제 없음).
