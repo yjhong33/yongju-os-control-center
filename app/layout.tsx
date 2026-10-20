@@ -14,13 +14,17 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_BOOT = "try{document.documentElement.dataset.theme=localStorage.getItem('yj-theme')==='dark'?'dark':'light'}catch(e){}";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" data-theme="light" suppressHydrationWarning>
+      {/* Apply the per-browser theme before first paint so the page never flashes the other theme. Default: light. */}
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body className="antialiased">{children}</body>
     </html>
   );

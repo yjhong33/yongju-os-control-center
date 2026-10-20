@@ -40,7 +40,7 @@ try{
   await p.getByText('종일 합성 일정').waitFor();
   assert.ok(await p.getByRole('button',{name:'로그아웃',exact:true}).isVisible(),'logout reachable');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow home '+width);
-  const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-quick-actions button, .v2-quick-actions summary, .v2-icon-btn, .v2-tab-btn')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);
+  const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-quick-actions button, .v2-quick-actions summary, .v2-icon-btn, .v2-tab-btn, .v2-tab')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);
   assert.equal(small,0,'44px targets '+width);
   await p.screenshot({path:`${out}/home-${width}.png`,fullPage:true});
  }
@@ -59,20 +59,10 @@ try{
  const after2=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===textProject.id);
  assert.equal(after2.status,'active');assert.equal(after2.nextAction,null);
 
- // Empty state → real buttons that open the form directly.
+ // Empty state → real buttons that open the form directly (goals now live in 설정 › 추가 관리).
  await p.goto(origin+'/');await p.getByRole('link',{name:'목표 날짜 정하기'}).click();
- await p.waitForURL(/tab=goals/);await p.getByRole('heading',{name:'영역·목표',exact:true}).waitFor();
+ await p.waitForURL(/\/settings/);await p.getByRole('heading',{name:'새 목표'}).waitFor();
  assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('name')),'title','goal form opened and focused');
- // Tabs: keyboard arrows, URL keeps the tab, legacy anchors still land.
- await p.getByRole('tab',{name:/영역·목표/}).focus();await p.keyboard.press('ArrowRight');
- await p.getByRole('heading',{name:'발자취',exact:true}).waitFor();assert.match(p.url(),/tab=footsteps/);
- await p.reload();await p.getByRole('heading',{name:'발자취',exact:true}).waitFor();
- await p.goto(origin+'/life#goals');await p.getByRole('heading',{name:'영역·목표',exact:true}).waitFor();
- await p.getByRole('tab',{name:/프로젝트/}).click();await p.getByRole('button',{name:'프로젝트 추가'}).click();
- await p.getByLabel('프로젝트 이름').fill('[합성 테스트] 탭에서 추가');await p.getByRole('button',{name:'프로젝트 저장'}).click();
- await p.getByRole('heading',{name:'[합성 테스트] 탭에서 추가'}).waitFor();
- assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-
  // Calendar: event from home opens its detail; close returns focus; date/view survive back navigation.
  await p.goto(origin+'/');await p.getByRole('link',{name:'합성 회의'}).click();
  await p.waitForURL(/\/calendar\?/);await p.getByRole('heading',{name:'합성 회의'}).waitFor();
@@ -81,7 +71,7 @@ try{
  assert.match(p.url(),new RegExp(`date=${today}&view=day`));assert.ok(!p.url().includes('event='));
  assert.equal(await p.getByText('종일',{exact:true}).count()>=1,true);
  await p.getByText('종일 합성 일정').click();await p.getByText('자세히').click();await p.getByText('2명').waitFor();
- await p.goto(origin+'/life');await p.goBack();await p.getByText('합성 회의').first().waitFor();assert.match(p.url(),/view=day/);
+ await p.goto(origin+'/projects');await p.goBack();await p.getByText('합성 회의').first().waitFor();assert.match(p.url(),/view=day/);
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
- console.log('PASS: home order 390/834/1440, logout, 44px targets, step/next-action completion keeps project active, empty-state form, tabs+keyboard+legacy anchor, add in tab, calendar detail close/focus/back, no overflow');
+ console.log('PASS: home order 390/834/1440, logout, 44px targets, step/next-action completion keeps project active, empty-state goal form, calendar detail close/focus/back, no overflow');
 }finally{await browser?.close();await h.close();}

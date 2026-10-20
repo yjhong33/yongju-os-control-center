@@ -1,0 +1,408 @@
+{
+ "generatedAt": "2026-10-20",
+ "headAtSnapshot": "5fa9633a0d70deee19210a01a4ea816341a53632",
+ "items": [
+  {
+   "sha": "5fa9633a0d70deee19210a01a4ea816341a53632",
+   "date": "2026-10-20",
+   "subject": "feat: clarify home, calendar, projects and Lam learning flows (UX-01)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5fa9633a0d70deee19210a01a4ea816341a53632"
+  },
+  {
+   "sha": "e07359859505f15278e9c891c4e258f7b51c1700",
+   "date": "2026-10-20",
+   "subject": "docs: record successful hosted mobile deployment [skip ci]",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e07359859505f15278e9c891c4e258f7b51c1700"
+  },
+  {
+   "sha": "2b1af4ca10082893e4a2d9de765b51f6e3f4fe57",
+   "date": "2026-10-20",
+   "subject": "ci: build private Worker before integration tests",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/2b1af4ca10082893e4a2d9de765b51f6e3f4fe57"
+  },
+  {
+   "sha": "b7b086246908a16c7cadc924b2a5669081de9285",
+   "date": "2026-10-20",
+   "subject": "test: align deployment checks with shipped provenance schema",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b7b086246908a16c7cadc924b2a5669081de9285"
+  },
+  {
+   "sha": "cd7763f7dab551ee983f9ddf4203fcfc27d069e0",
+   "date": "2026-10-20",
+   "subject": "ci: deploy private trial from mobile without a local runner",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/cd7763f7dab551ee983f9ddf4203fcfc27d069e0"
+  },
+  {
+   "sha": "952e248137cd0a04d4775caded79474c3e2a7601",
+   "date": "2026-10-20",
+   "subject": "feat: show current weekly concept on home screen",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/952e248137cd0a04d4775caded79474c3e2a7601"
+  },
+  {
+   "sha": "c5889579fdcef3309b2361a574e1a78fe372fb8f",
+   "date": "2026-10-20",
+   "subject": "feat: refresh calendar every five minutes while viewing app",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/c5889579fdcef3309b2361a574e1a78fe372fb8f"
+  },
+  {
+   "sha": "8bb48eb8fa138bcc0c568c0400b51ddc5dfbec2e",
+   "date": "2026-10-20",
+   "subject": "fix: simplify mobile navigation and project labels",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/8bb48eb8fa138bcc0c568c0400b51ddc5dfbec2e"
+  },
+  {
+   "sha": "4b5610a2759d4d63d9be9a816d8ad290371c10a2",
+   "date": "2026-10-20",
+   "subject": "chore: preserve current app for private mobile cloud development",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/4b5610a2759d4d63d9be9a816d8ad290371c10a2"
+  },
+  {
+   "sha": "e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82",
+   "date": "2026-10-05",
+   "subject": "docs: 구현 준비 TASK — 메모 보관·복원, 프로젝트 단계, 오늘 브리핑, AI 실행 비활성화·기록 보존, Google Calendar 연동 (#44)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82"
+  },
+  {
+   "sha": "7593be9b3812b9c43371e71a0f3ae370fe684659",
+   "date": "2026-10-05",
+   "subject": "docs: REDESIGN-001 전면 재설계 설계 산출물과 Codex 계약 (설계 전용) (#42)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7593be9b3812b9c43371e71a0f3ae370fe684659"
+  },
+  {
+   "sha": "b9dc116ea48a3c6899c5946e49fd75b18d924e96",
+   "date": "2026-10-05",
+   "subject": "fix: align AGENTS.md doc check with agent collaboration section (#43)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b9dc116ea48a3c6899c5946e49fd75b18d924e96"
+  },
+  {
+   "sha": "9e6f16afa57f00792e47bb5191fc2c7d950f8b4e",
+   "date": "2026-10-05",
+   "subject": "Merge pull request #41 from yjhong33/codex/full-redesign-design-kit",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/9e6f16afa57f00792e47bb5191fc2c7d950f8b4e"
+  },
+  {
+   "sha": "f96ffcb1a8057e7635ccdd881a660249714fcf38",
+   "date": "2026-10-05",
+   "subject": "Merge pull request #40 from yjhong33/codex/agent-collaboration-plan",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f96ffcb1a8057e7635ccdd881a660249714fcf38"
+  },
+  {
+   "sha": "71c831e28bc0e4884f3675e352cb31224aebde81",
+   "date": "2026-10-05",
+   "subject": "docs: add full redesign prompt for Claude Code",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/71c831e28bc0e4884f3675e352cb31224aebde81"
+  },
+  {
+   "sha": "f9b27e4fdfb2866b53d44f1199772d31a4873ff7",
+   "date": "2026-10-05",
+   "subject": "docs: add prompts/CLAUDE_FRONTEND.md",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f9b27e4fdfb2866b53d44f1199772d31a4873ff7"
+  },
+  {
+   "sha": "11593624737fbeee2593779357872ecf18375b5e",
+   "date": "2026-10-05",
+   "subject": "docs: add prompts/CODEX_BACKEND.md",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/11593624737fbeee2593779357872ecf18375b5e"
+  },
+  {
+   "sha": "ae5ebf83d3315adc24c6fd68f57796c2852013de",
+   "date": "2026-10-05",
+   "subject": "docs: add docs/AI_COLLABORATION_WORKFLOW.md",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ae5ebf83d3315adc24c6fd68f57796c2852013de"
+  },
+  {
+   "sha": "2453f1bd90fa3561d6117b38c99e1c67264155f5",
+   "date": "2026-10-05",
+   "subject": "docs: add CLAUDE.md",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/2453f1bd90fa3561d6117b38c99e1c67264155f5"
+  },
+  {
+   "sha": "303c01ca5d04bb0c91aa985e43fe46dbf0cab63f",
+   "date": "2026-10-05",
+   "subject": "docs: update PROJECT_STATE.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/303c01ca5d04bb0c91aa985e43fe46dbf0cab63f"
+  },
+  {
+   "sha": "76ca9766cd329766a55462ff90d151655fe0deb1",
+   "date": "2026-10-05",
+   "subject": "docs: update DECISIONS.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/76ca9766cd329766a55462ff90d151655fe0deb1"
+  },
+  {
+   "sha": "b7034b4d71c72d9a70b4a8f141beee0a56b2c56f",
+   "date": "2026-10-05",
+   "subject": "docs: update DEVELOPMENT_POLICY.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b7034b4d71c72d9a70b4a8f141beee0a56b2c56f"
+  },
+  {
+   "sha": "6a442cf21df83c2fbaff7aadc980d1d7eaf01306",
+   "date": "2026-10-05",
+   "subject": "docs: update ARCHITECTURE.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6a442cf21df83c2fbaff7aadc980d1d7eaf01306"
+  },
+  {
+   "sha": "999fef56ac55b2172d85999de37a36203cffd87a",
+   "date": "2026-10-05",
+   "subject": "docs: update PRODUCT.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/999fef56ac55b2172d85999de37a36203cffd87a"
+  },
+  {
+   "sha": "1ad02d831d996c832a5d9c199819bc01634f522e",
+   "date": "2026-10-05",
+   "subject": "docs: update AGENTS.md for agent workflow",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/1ad02d831d996c832a5d9c199819bc01634f522e"
+  },
+  {
+   "sha": "5e15bed002a992a08164dd4d9356dfb884e3c7e0",
+   "date": "2026-10-03",
+   "subject": "Merge pull request #39 from yjhong33/claude/amazing-wozniak-h8cxwd",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5e15bed002a992a08164dd4d9356dfb884e3c7e0"
+  },
+  {
+   "sha": "01d651a52c450611e82425442a763c79d658dd6f",
+   "date": "2026-10-03",
+   "subject": "Add website-builder-setup project skill",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/01d651a52c450611e82425442a763c79d658dd6f"
+  },
+  {
+   "sha": "0b07c057205c684ab1e22c6a8d02bd1d2aacd20e",
+   "date": "2026-10-03",
+   "subject": "feat: reduce home density and add unified search",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/0b07c057205c684ab1e22c6a8d02bd1d2aacd20e"
+  },
+  {
+   "sha": "6566c0aae06c7309d19e70ce3aed7fce367de401",
+   "date": "2026-10-02",
+   "subject": "feat: connect AI workroom to bounded OpenAI runtime (#37)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6566c0aae06c7309d19e70ce3aed7fce367de401"
+  },
+  {
+   "sha": "ba49e466ddbc787677d0dcd4b00325ee70ea327b",
+   "date": "2026-09-29",
+   "subject": "docs: record Task 21 deployment",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ba49e466ddbc787677d0dcd4b00325ee70ea327b"
+  },
+  {
+   "sha": "1d9546db145e631108ac00ff3a3786af25a8adfa",
+   "date": "2026-09-29",
+   "subject": "feat: add YONGJU OS Life Data Core",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/1d9546db145e631108ac00ff3a3786af25a8adfa"
+  },
+  {
+   "sha": "4d2efe0656038708992df2684f91c5a6386991ce",
+   "date": "2026-09-29",
+   "subject": "docs: close Lam learning journal task",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/4d2efe0656038708992df2684f91c5a6386991ce"
+  },
+  {
+   "sha": "add4c3c1cc93e673a131573dae1c69abcfd86eee",
+   "date": "2026-09-29",
+   "subject": "feat: add Lam learning journal",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/add4c3c1cc93e673a131573dae1c69abcfd86eee"
+  },
+  {
+   "sha": "14b0ba236a12dd9f6561c13d78a10b5004b327c8",
+   "date": "2026-09-28",
+   "subject": "docs: close Task 17 and queue command drafts",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/14b0ba236a12dd9f6561c13d78a10b5004b327c8"
+  },
+  {
+   "sha": "b603c14283f6ca2a0f428a5868a6ee5914b8fcce",
+   "date": "2026-09-28",
+   "subject": "feat: derive Mission Control from one status ledger",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b603c14283f6ca2a0f428a5868a6ee5914b8fcce"
+  },
+  {
+   "sha": "d01a9a6f217f19466dffcde96ba52e0eb1421ef7",
+   "date": "2026-09-28",
+   "subject": "docs: close Task 16 and queue Task 17",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/d01a9a6f217f19466dffcde96ba52e0eb1421ef7"
+  },
+  {
+   "sha": "b68a0be7734c65e1a1531fd16ea786dc327c9d68",
+   "date": "2026-09-28",
+   "subject": "feat: expire stale intervention items",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b68a0be7734c65e1a1531fd16ea786dc327c9d68"
+  },
+  {
+   "sha": "3795e72bca617b40e98c7c6047cbfcba2d0e152e",
+   "date": "2026-09-28",
+   "subject": "feat: show current operational focus",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/3795e72bca617b40e98c7c6047cbfcba2d0e152e"
+  },
+  {
+   "sha": "507e1a3672d939a47c3fb6aca5eea89e923e83cf",
+   "date": "2026-09-28",
+   "subject": "feat: distinguish feature evidence sources",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/507e1a3672d939a47c3fb6aca5eea89e923e83cf"
+  },
+  {
+   "sha": "5a7e9fdcca405e51fc4166bd8b0cad3fda28d791",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 13 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5a7e9fdcca405e51fc4166bd8b0cad3fda28d791"
+  },
+  {
+   "sha": "f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a",
+   "date": "2026-09-28",
+   "subject": "feat: summarize status freshness",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a"
+  },
+  {
+   "sha": "7fa844a6a51ac1d60a0689994f5ef3cd8d4dac4e",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 12 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7fa844a6a51ac1d60a0689994f5ef3cd8d4dac4e"
+  },
+  {
+   "sha": "43611e61e224c9f7d8ca6d2caddf25badcee6ac3",
+   "date": "2026-09-28",
+   "subject": "feat: summarize intervention and approval boundaries",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/43611e61e224c9f7d8ca6d2caddf25badcee6ac3"
+  },
+  {
+   "sha": "e07b4a5a1913e6c846b543a5723d256a80ce311a",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 11 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e07b4a5a1913e6c846b543a5723d256a80ce311a"
+  },
+  {
+   "sha": "a72af281f8f1d34344513ee12bb73ff2117d122d",
+   "date": "2026-09-28",
+   "subject": "feat: add today's execution board",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a72af281f8f1d34344513ee12bb73ff2117d122d"
+  },
+  {
+   "sha": "99d50abc6d624d83c28df4b893b7c65b73902d45",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 10 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/99d50abc6d624d83c28df4b893b7c65b73902d45"
+  },
+  {
+   "sha": "35f04c0ed3b32eff2583bb676d296aacb208d09b",
+   "date": "2026-09-28",
+   "subject": "feat: show Mission Control activity and capability status",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/35f04c0ed3b32eff2583bb676d296aacb208d09b"
+  },
+  {
+   "sha": "7a0c3f5a1ed1546380527d461242cbec0959b421",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 09 deployment evidence",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7a0c3f5a1ed1546380527d461242cbec0959b421"
+  },
+  {
+   "sha": "a5078b2780695fabcf07a8a09ca002d39bb37ba4",
+   "date": "2026-09-28",
+   "subject": "feat: add non-destructive Notion recovery check",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a5078b2780695fabcf07a8a09ca002d39bb37ba4"
+  },
+  {
+   "sha": "32b4332c4763eff0fc52afd9e6ccf852ea61d2bf",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 08 recovery evidence",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/32b4332c4763eff0fc52afd9e6ccf852ea61d2bf"
+  },
+  {
+   "sha": "fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf",
+   "date": "2026-09-28",
+   "subject": "feat: observe Notion snapshot health",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf"
+  },
+  {
+   "sha": "003db54f4ab20083c00d2ede124cf516eef9c8d8",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 07 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/003db54f4ab20083c00d2ede124cf516eef9c8d8"
+  },
+  {
+   "sha": "33eacd89861e0ff53df2b0eecc092d27b2a3c758",
+   "date": "2026-09-28",
+   "subject": "feat: persist Notion snapshot state",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/33eacd89861e0ff53df2b0eecc092d27b2a3c758"
+  },
+  {
+   "sha": "ef9fdf562238b21182bb29f43f192a725f8cebe3",
+   "date": "2026-09-28",
+   "subject": "docs: record Task 06 deployment provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ef9fdf562238b21182bb29f43f192a725f8cebe3"
+  },
+  {
+   "sha": "c44b20a8fc856e13e29779706f6eae03d95fa626",
+   "date": "2026-09-27",
+   "subject": "feat: limit and stabilize Notion live reads",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/c44b20a8fc856e13e29779706f6eae03d95fa626"
+  },
+  {
+   "sha": "b29e6c3d00093cb30a6715482f82b4d17c812bee",
+   "date": "2026-09-27",
+   "subject": "docs: record Notion live smoke provenance",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b29e6c3d00093cb30a6715482f82b4d17c812bee"
+  },
+  {
+   "sha": "080933566308c7d6177079e37bb46222fb94e8e8",
+   "date": "2026-09-27",
+   "subject": "fix: classify Notion API failures safely",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/080933566308c7d6177079e37bb46222fb94e8e8"
+  },
+  {
+   "sha": "eb352c5a05f01a2f235bc5a94411624316ff0014",
+   "date": "2026-09-27",
+   "subject": "fix: execute Notion reads at request time (#7)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/eb352c5a05f01a2f235bc5a94411624316ff0014"
+  },
+  {
+   "sha": "0aa0b8f4dc50aa8981a91a95ca84725b08904960",
+   "date": "2026-09-27",
+   "subject": "docs: record Notion live adapter provenance (#6)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/0aa0b8f4dc50aa8981a91a95ca84725b08904960"
+  },
+  {
+   "sha": "3024efa7baabfda6d64cd8214546a2800d5e9ae2",
+   "date": "2026-09-27",
+   "subject": "feat: add Notion live read adapter contract (#5)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/3024efa7baabfda6d64cd8214546a2800d5e9ae2"
+  },
+  {
+   "sha": "ef49d123f7c43d325112ea1dd5368c8f69231956",
+   "date": "2026-09-27",
+   "subject": "docs: record Phase 2 deployment provenance (#4)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ef49d123f7c43d325112ea1dd5368c8f69231956"
+  },
+  {
+   "sha": "d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f",
+   "date": "2026-09-27",
+   "subject": "feat: show cached Notion quest data (#3)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f"
+  },
+  {
+   "sha": "80c45e89e51754bc608e7cc433c99a5a49531f0a",
+   "date": "2026-09-26",
+   "subject": "docs: record Phase 1 roundtrip evidence (#2)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/80c45e89e51754bc608e7cc433c99a5a49531f0a"
+  },
+  {
+   "sha": "a7db845d6968018009f18f209d9a8e44428489b6",
+   "date": "2026-09-26",
+   "subject": "feat: show verified Codex roundtrip status (#1)",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a7db845d6968018009f18f209d9a8e44428489b6"
+  },
+  {
+   "sha": "373662ec090ead1a871392f26b724f3a87bc9538",
+   "date": "2026-09-26",
+   "subject": "Repair pnpm lockfile import",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/373662ec090ead1a871392f26b724f3a87bc9538"
+  },
+  {
+   "sha": "6083920c7b8a7ff344f47e91f662f8245da841cf",
+   "date": "2026-09-26",
+   "subject": "Import verified YONGJU OS Control Center source",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6083920c7b8a7ff344f47e91f662f8245da841cf"
+  },
+  {
+   "sha": "f24fa3272df3042c65c43bcb2d618cd9edb28a7f",
+   "date": "2026-09-26",
+   "subject": "Initialize private repository",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f24fa3272df3042c65c43bcb2d618cd9edb28a7f"
+  }
+ ]
+}

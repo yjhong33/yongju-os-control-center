@@ -27,7 +27,7 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
       const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage(result.error ?? "저장하지 못했습니다."); return; }
       form.reset();
-      router.refresh();
+      router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
       setMessage("연결을 확인하고 다시 시도해 주세요.");
     } finally {
@@ -73,7 +73,7 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
       const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage(result.error ?? "수정하지 못했습니다."); return; }
       setEditing(false);
-      router.refresh();
+      router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
       setMessage("연결을 확인하고 다시 시도해 주세요.");
     } finally {

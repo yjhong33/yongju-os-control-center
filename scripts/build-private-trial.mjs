@@ -5,6 +5,8 @@ import {spawnSync} from 'node:child_process';
 import {readFile,writeFile,readdir,mkdir,copyFile} from 'node:fs/promises';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import path from 'node:path';
+// Refresh the read-only 개발 기록 summary from repository files before bundling (no network, no git history needed).
+await import('./build-dev-history.mjs').then(m=>m.buildDevHistory()).then(h=>writeFile('lib/projects/dev-history.generated.json',JSON.stringify(h,null,1)+'\n'));
 if(!process.argv.includes('--reuse-build')) {
  const command=spawnSync(process.execPath,['scripts/run-framework.mjs','build'],{stdio:'inherit'});
  if(command.status!==0)process.exit(command.status??1);

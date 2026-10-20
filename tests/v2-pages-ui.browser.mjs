@@ -13,12 +13,12 @@ const pages = [
   { name: "life", path: "/life", current: "프로젝트", heading: "프로젝트 · 나의 삶" },
   { name: "lam", path: "/lam-journal", current: "프로젝트", heading: "Lam 학습일지" },
   { name: "search", path: `/search?q=${encodeURIComponent("합성")}`, current: null, heading: "검색" },
-  { name: "archive", path: "/archive", current: "보관함", heading: "보관함" },
-  { name: "workroom", path: "/workroom", current: "보관함", heading: "이전 AI 요청" },
+  { name: "archive", path: "/archive", current: "설정", heading: "메모 보관함" },
+  { name: "workroom", path: "/workroom", current: "설정", heading: "이전 AI 요청" },
   { name: "calendar", path: "/calendar", current: "캘린더", heading: /\d+월/ },
   { name: "settings", path: "/settings", current: { desktop: "설정 · 연결", mobile: null }, heading: "설정 · 연결" },
   { name: "weekly", path: "/weekly", current: "홈", heading: "주간 컨셉" },
-  { name: "library", path: "/library/int-lib1", current: "보관함", heading: /PECVD 막질 제어 변수/ },
+  { name: "library", path: "/library/int-lib1", current: "설정", heading: /PECVD 막질 제어 변수/ },
 ];
 const browser = await chromium().launch({ channel: "chrome", headless: true });
 function chromium() { return playwright.chromium; }

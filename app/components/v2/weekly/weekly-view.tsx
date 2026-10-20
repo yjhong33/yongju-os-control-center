@@ -95,7 +95,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
             </label>
             <fieldset className="v2-weekly-projects" disabled={busy || !caps.projects}>
               <legend className="v2-label">관련 프로젝트 <span className="v2-hint">{caps.projects ? "선택 사항" : "저장 미지원 · 계약 추가 필요"}</span></legend>
-              {projects.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>프로젝트가 없습니다. <Link href="/life#projects">프로젝트 만들기</Link></p> : (
+              {projects.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>프로젝트가 없습니다. <Link href="/projects">프로젝트 만들기</Link></p> : (
                 <div className="v2-chips" role="group" aria-label="관련 프로젝트">{projects.map(p => <button key={p.id} type="button" className="v2-chip" aria-pressed={draft.projectIds.includes(p.id)} onClick={() => toggleProject(p.id)}>{p.title}</button>)}</div>
               )}
               {errors.projectIds && <span className="v2-meta" style={{ color: "var(--v2-danger)" }}>{errors.projectIds}</span>}

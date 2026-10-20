@@ -40,7 +40,7 @@ export default async function WorkroomPage() {
 
   return (
     <AppShell active="archive" maxWidth={900}>
-      <Link href="/archive" className="v2-back">‹ 보관함</Link>
+      <Link href="/settings#more" className="v2-back">‹ 설정</Link>
       <header className="v2-page-head" style={{ marginTop: 2 }}>
         <h1 className="v2-h1">이전 AI 요청</h1>
         <StatusBadge tone="neutral">읽기 전용</StatusBadge>

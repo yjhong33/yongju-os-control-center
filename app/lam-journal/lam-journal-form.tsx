@@ -39,7 +39,7 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
 
       form.reset();
       setState({ tone: "success", message: "학습일지를 저장했습니다. 히스토리에 바로 반영됩니다." });
-      router.refresh();
+      router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch (error) {
       setState({
         tone: "error",

@@ -37,7 +37,7 @@ export function useNoteArchive() {
       if (!response.ok) throw new Error("REQUEST_FAILED");
       setNotice(archived ? `「${title}」를 보관했습니다.` : `「${title}」를 복원했습니다.`);
       setUndo(archived ? { id, title } : null);
-      router.refresh();
+      router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
       setError(archived ? "보관하지 못했습니다. 메모는 목록에 그대로 두었습니다. 연결을 확인하고 보관 버튼으로 다시 시도해 주세요." : "복원하지 못했습니다. 보관함에서 상태를 확인하고 다시 시도해 주세요.");
     } finally {

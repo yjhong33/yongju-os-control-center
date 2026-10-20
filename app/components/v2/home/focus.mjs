@@ -62,7 +62,7 @@ export function buildNowList({ projects, goals, lamEntries, todayIso }) {
     if (!action) continue;
     const due = step ? project.execution?.nextStepDueOn ?? null : null;
     const planned = project.plannedOn ?? null;
-    const base = { id: `project-${project.id}`, kind: "project", projectId: project.id, hasStep: Boolean(step), title: action, context: project.title, href: `/life?tab=projects&project=${encodeURIComponent(project.id)}` };
+    const base = { id: `project-${project.id}`, kind: "project", projectId: project.id, hasStep: Boolean(step), title: action, context: project.title, href: `/projects?id=${encodeURIComponent(project.id)}` };
     if (due && due < todayIso) out.push({ ...base, badge: `지연 ${daysBetween(due, todayIso)}일`, tone: "danger", reason: `단계 기한 ${due}이 지났습니다`, rank: 0 });
     else if (due === todayIso) out.push({ ...base, badge: "오늘 기한", tone: "deadline", reason: "오늘이 단계 기한입니다", rank: 1 });
     else if (planned && planned <= todayIso) out.push({ ...base, badge: planned < todayIso ? "예정일 지남" : "오늘 예정", tone: planned < todayIso ? "deadline" : "primary", reason: planned < todayIso ? `실행 예정일 ${planned}이 지났습니다` : "오늘 실행하기로 정한 행동입니다", rank: planned < todayIso ? 1 : 2 });
@@ -70,14 +70,14 @@ export function buildNowList({ projects, goals, lamEntries, todayIso }) {
   }
   for (const goal of goals ?? []) {
     if (goal.status !== "active" || !goal.targetDate) continue;
-    const base = { id: `goal-${goal.id}`, kind: "goal", title: goal.title, context: "목표", href: "/life?tab=goals" };
+    const base = { id: `goal-${goal.id}`, kind: "goal", title: goal.title, context: "목표", href: "/settings#goals" };
     if (goal.targetDate < todayIso) out.push({ ...base, badge: `지연 ${daysBetween(goal.targetDate, todayIso)}일`, tone: "danger", reason: `목표 날짜 ${goal.targetDate}이 지났습니다`, rank: 0 });
     else if (goal.targetDate === todayIso) out.push({ ...base, badge: "오늘 마감", tone: "deadline", reason: "오늘이 목표 날짜입니다", rank: 1 });
     else if (goal.targetDate === tomorrow) out.push({ ...base, badge: "내일 마감", tone: "neutral", reason: "내일이 목표 날짜입니다", rank: 5 });
   }
   for (const entry of lamEntries ?? []) {
     if (!entry.reviewDate || entry.reviewDate > todayIso) continue;
-    out.push({ id: `lam-${entry.id}`, kind: "lam_review", title: entry.topic, context: "Lam 복습", badge: "복습", tone: "learn", reason: entry.reviewDate < todayIso ? `복습 예정일 ${entry.reviewDate}이 지났습니다` : "오늘 다시 볼 복습입니다", href: `/lam-journal#lam-${entry.id}`, rank: 4 });
+    out.push({ id: `lam-${entry.id}`, kind: "lam_review", title: entry.topic, context: "Lam 복습", badge: "복습", tone: "learn", reason: entry.reviewDate < todayIso ? `복습 예정일 ${entry.reviewDate}이 지났습니다` : "오늘 다시 볼 복습입니다", href: `/projects?module=lam&entry=${encodeURIComponent(entry.id)}`, rank: 4 });
   }
   return out.sort((a, b) => a.rank - b.rank || a.title.localeCompare(b.title, "ko"));
 }

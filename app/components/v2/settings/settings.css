@@ -3,8 +3,8 @@
 .v2-settings-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
 .v2-settings-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .v2-settings-head-action { margin-left: auto; }
-.v2-settings-logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--v2-text); color: #FFFFFF; font-size: 14px; font-weight: 700; }
-.v2-settings .v2-panel[data-tone="conflict"] { border-color: #F5C9A8; }
+.v2-settings-logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--v2-text); color: var(--v2-on-primary); font-size: 14px; font-weight: 700; }
+.v2-settings .v2-panel[data-tone="conflict"] { border-color: var(--v2-deadline-line); }
 .v2-settings-grid { display: grid; gap: 16px; }
 @media (min-width: 1024px) { .v2-settings-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
 
@@ -37,8 +37,8 @@
 .v2-settings-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 4px; border-top: 1px solid var(--v2-line-soft); min-width: 0; }
 .v2-settings-tr > span { min-width: 0; overflow-wrap: anywhere; }
 .v2-settings-tr > span:first-child { flex-basis: 100%; }
-.v2-settings-tr[data-selected] { background: #F0F7F5; border-radius: 10px; }
-.v2-settings-tr[data-warn] { background: #FFFBEB; border-radius: 10px; }
+.v2-settings-tr[data-selected] { background: var(--v2-today-bg); border-radius: 10px; }
+.v2-settings-tr[data-warn] { background: var(--v2-unverified-bg); border-radius: 10px; }
 .v2-settings-th { display: none; }
 .v2-settings-link { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--v2-text); font-size: 15px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--v2-input-line); text-underline-offset: 3px; }
 .v2-settings-link[aria-pressed="true"] { color: var(--v2-primary-ink); text-decoration-color: var(--v2-primary); }
@@ -49,7 +49,7 @@
   .v2-settings-cell-label { display: none; }
 }
 
-.v2-settings-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #E9EEEC; }
+.v2-settings-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--v2-seg-bg); }
 .v2-settings-seg > button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 13px; }
 .v2-settings-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-primary); font-weight: 700; }
 .v2-settings-seg > button:disabled { cursor: not-allowed; }
@@ -77,3 +77,16 @@
 .v2-settings-map-field legend { padding: 0; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .v2-settings-map-options { display: grid; gap: 8px; }
 @media (min-width: 900px) { .v2-settings-map-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* UX-02 설정 groups */
+.v2-settings-section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.v2-settings-section + .v2-settings-section { margin-top: 10px; }
+.v2-settings-section-title { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--v2-line); font-size: 15px; line-height: 22px; font-weight: 700; color: var(--v2-text); }
+.v2-settings-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.v2-theme-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
+.v2-theme-option { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--v2-input-line); border-radius: 12px; background: var(--v2-surface); cursor: pointer; font-size: 14px; font-weight: 500; }
+.v2-theme-option[data-checked] { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
+.v2-theme-option input { position: absolute; opacity: 0; pointer-events: none; }
+.v2-theme-option:has(input:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-theme-swatch { height: 44px; border-radius: 8px; border: 1px solid var(--v2-line); }
+.v2-theme-swatch[data-theme-preview="light"] { background: linear-gradient(135deg, #F5F7F6 0 55%, #FFFFFF 55% 80%, #0F766E 80%); }
+.v2-theme-swatch[data-theme-preview="dark"] { background: linear-gradient(135deg, #0F1514 0 55%, #172120 55% 80%, #4FC2B5 80%); }

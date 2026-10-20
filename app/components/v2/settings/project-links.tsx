@@ -77,7 +77,7 @@ export default function ProjectLinks({ target, links, linkedProjectIds, projects
                   <span className="v2-text" style={{ fontWeight: 700 }}>{title(link.projectId) ?? "목록에 없는 프로젝트"}</span>
                   <span className="v2-meta v2-num">↔ 페이지 {link.pageId.slice(0, 8)}… · {EVIDENCE[link.evidence] ?? "확인 전"}</span>
                   <span style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <Link href="/life#projects" className="v2-btn">프로젝트 보기</Link>
+                    <Link href={`/projects?id=${encodeURIComponent(link.projectId)}`} className="v2-btn">프로젝트 보기</Link>
                     {url && <a href={url} className="v2-btn" target="_blank" rel="noopener noreferrer">Notion 원문 열기 ↗</a>}
                   </span>
                 </li>

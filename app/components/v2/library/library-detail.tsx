@@ -31,7 +31,7 @@ export default function LibraryDetail({ id }: { id: string }) {
     <section className="v2-panel" aria-labelledby="lib-missing">
       <h1 id="lib-missing" className="v2-h1">자료를 찾을 수 없습니다</h1>
       <p className="v2-meta" style={{ margin: 0 }}>없는 자료이거나 이 계정의 자료가 아닙니다.</p>
-      <div className="v2-form-actions"><Link href="/search" className="v2-btn">검색으로</Link><Link href="/archive" className="v2-btn">보관함</Link></div>
+      <div className="v2-form-actions"><Link href="/search" className="v2-btn">검색으로</Link><Link href="/projects" className="v2-btn">프로젝트</Link></div>
     </section>
   );
   if (state.phase === "failed" || !state.data) return <div className="v2-alert v2-alert-danger" role="alert">자료를 불러오지 못했습니다. 저장된 자료는 그대로 있습니다. <button type="button" className="v2-btn" onClick={() => { setState({ phase: "loading" }); setAttempt(n => n + 1); }}>다시 시도</button></div>;

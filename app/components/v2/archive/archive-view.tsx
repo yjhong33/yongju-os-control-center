@@ -14,7 +14,7 @@ type KindFilter = "all" | "note";
 type ToastState = { message: string; actions: ToastAction[] } | null;
 
 /** Original location of an archived note. Notes live in 프로젝트 > 발자취 until the v2 project pages ship (D-3). */
-const NOTE_HOME = "/life#footsteps";
+const NOTE_HOME = "/settings#records";
 
 /**
  * v2 보관함 (D9·M8): list, restore, undo by re-archiving. Permanent delete is out of scope for this change.
@@ -120,7 +120,8 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
     <div className="v2-archive">
       <header className="v2-archive-head">
         <div className="v2-archive-title">
-          <h1 className="v2-h1">보관함</h1>
+          {source !== "mock" && <Link href="/settings#records" className="v2-back">‹ 설정</Link>}
+          <h1 className="v2-h1">메모 보관함</h1>
           {source === "mock" && <StatusBadge tone="sample">샘플 · 계약 기반 mock</StatusBadge>}
         </div>
         <label className="v2-input v2-archive-search">

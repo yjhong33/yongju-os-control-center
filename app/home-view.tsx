@@ -27,7 +27,7 @@ function formatKoreanDate(isoDate: string) {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "long" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
 const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
-const projectHref = (id: string) => `/life?tab=projects&project=${encodeURIComponent(id)}`;
+const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
 
 /**
  * Home (UX-01). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 지금 할 일 → 프로젝트 다음 행동 → 새로 도착 → Lam 학습.
@@ -98,8 +98,8 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
                 <strong>지금 할 일이 없습니다</strong>
                 <span>프로젝트의 다음 행동이나 목표 날짜를 정하면 이곳에 나타납니다.</span>
                 <span className="v2-quick-row">
-                  <Link href="/life?tab=projects&new=project" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />프로젝트 추가</Link>
-                  <Link href="/life?tab=goals&new=goal" className="v2-btn">목표 날짜 정하기</Link>
+                  <Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />프로젝트 추가</Link>
+                  <Link href="/settings?new=goal#goals" className="v2-btn">목표 날짜 정하기</Link>
                 </span>
               </div>
             )}
@@ -109,10 +109,10 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
           </section>
 
           <section className="v2-home-sec" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label">프로젝트 다음 행동</h2><Link href="/life?tab=projects">전체</Link></div>
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label">프로젝트 다음 행동</h2><Link href="/projects">전체</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>프로젝트 실행 요약을 불러오지 못했습니다. 저장된 프로젝트는 그대로 있습니다.</p>}
             {activeProjects.length === 0 ? (
-              <div className="v2-empty v2-empty-actions"><strong>진행 중인 프로젝트가 없습니다</strong><span className="v2-quick-row"><Link href="/life?tab=projects&new=project" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />프로젝트 추가</Link></span></div>
+              <div className="v2-empty v2-empty-actions"><strong>진행 중인 프로젝트가 없습니다</strong><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />프로젝트 추가</Link></span></div>
             ) : otherProjects.length === 0 ? (
               <p className="v2-meta" style={{ margin: 0 }}>진행 중인 프로젝트는 위 &lsquo;지금 할 일&rsquo;의 프로젝트 하나뿐입니다.</p>
             ) : (
@@ -133,8 +133,8 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
                 </article>;
               })}</div>
             )}
-            {otherProjects.length > 4 && <Link href="/life?tab=projects" className="v2-text-link">진행 중 {otherProjects.length - 4}개 더 보기 ›</Link>}
-            {heldProjects.length > 0 && <Link href="/life?tab=projects" className="v2-meta v2-text-link">대기 중 {heldProjects.length}개</Link>}
+            {otherProjects.length > 4 && <Link href="/projects" className="v2-text-link">진행 중 {otherProjects.length - 4}개 더 보기 ›</Link>}
+            {heldProjects.length > 0 && <Link href="/projects" className="v2-meta v2-text-link">대기 중 {heldProjects.length}개</Link>}
           </section>
 
           <section className="v2-home-sec" aria-labelledby="new-h">
@@ -142,7 +142,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
             {learningNew.length + otherNew.length + recentNotes.length === 0 ? <p className="v2-empty">새로 도착한 학습 자료·자료·메모가 없습니다.</p> : <div className="v2-list">
               <ArrivalGroup label="학습 자료" items={learningNew} />
               <ArrivalGroup label="자료" items={otherNew} />
-              {recentNotes.length > 0 && <div className="v2-arrival-group"><p className="v2-arrival-label">새 메모 <span className="v2-num">{recentNotes.length}</span></p>{recentNotes.map(note => <Link key={note.id} href="/life?tab=footsteps" className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{note.title}</span><span className="v2-meta v2-num v2-arrival-snippet">내 메모 · {shortDate(note.occurredAt)}{note.body ? ` · ${note.body.slice(0, 80)}` : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
+              {recentNotes.length > 0 && <div className="v2-arrival-group"><p className="v2-arrival-label">새 메모 <span className="v2-num">{recentNotes.length}</span></p>{recentNotes.map(note => <Link key={note.id} href="/settings#records" className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{note.title}</span><span className="v2-meta v2-num v2-arrival-snippet">내 메모 · {shortDate(note.occurredAt)}{note.body ? ` · ${note.body.slice(0, 80)}` : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
             </div>}
             <p className="v2-meta" style={{ margin: 0 }}>관련 메일은 사이트의 Gmail 연결 전이라 표시하지 않습니다.</p>
             <LibraryCapture />
@@ -150,19 +150,19 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
         </div>
 
         <section className="v2-home-sec v2-home-lam" aria-labelledby="learn-h">
-          <div className="v2-home-sec-head"><h2 id="learn-h" className="v2-section-label">Lam 학습</h2><Link href="/lam-journal">학습 기록</Link></div>
+          <div className="v2-home-sec-head"><h2 id="learn-h" className="v2-section-label">Lam 학습</h2><Link href="/projects?module=lam">학습 기록</Link></div>
           <div className="v2-list">
-            {reviews.length > 0 ? reviews.slice(0, 2).map(entry => <Link key={entry.id} href={`/lam-journal#lam-${entry.id}`} className="v2-row"><StatusBadge tone="learn">복습</StatusBadge><span className="v2-row-main"><span className="v2-row-title">{entry.topic}</span><span className="v2-meta v2-num">{entry.dayNumber ? `Day ${entry.dayNumber} · ` : ""}복습 예정 {shortDate(entry.reviewDate!)}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)
+            {reviews.length > 0 ? reviews.slice(0, 2).map(entry => <Link key={entry.id} href={`/projects?module=lam&entry=${encodeURIComponent(entry.id)}`} className="v2-row"><StatusBadge tone="learn">복습</StatusBadge><span className="v2-row-main"><span className="v2-row-title">{entry.topic}</span><span className="v2-meta v2-num">{entry.dayNumber ? `Day ${entry.dayNumber} · ` : ""}복습 예정 {shortDate(entry.reviewDate!)}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)
               : <p className="v2-meta v2-list-note">오늘 복습할 기록이 없습니다.</p>}
-            {latestLam ? <Link href={`/lam-journal#lam-${latestLam.id}`} className="v2-row"><span className="v2-row-main"><span className="v2-meta">최근 학습 기록</span><span className="v2-row-title">{latestLam.dayNumber ? `Day ${latestLam.dayNumber} · ` : ""}{latestLam.topic}</span><span className="v2-meta v2-num">학습일 {shortDate(latestLam.studyDate)}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>
-              : <p className="v2-meta v2-list-note">아직 학습 기록이 없습니다. <Link href="/lam-journal#new-entry-title">첫 기록 남기기</Link></p>}
+            {latestLam ? <Link href={`/projects?module=lam&entry=${encodeURIComponent(latestLam.id)}`} className="v2-row"><span className="v2-row-main"><span className="v2-meta">최근 학습 기록</span><span className="v2-row-title">{latestLam.dayNumber ? `Day ${latestLam.dayNumber} · ` : ""}{latestLam.topic}</span><span className="v2-meta v2-num">학습일 {shortDate(latestLam.studyDate)}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>
+              : <p className="v2-meta v2-list-note">아직 학습 기록이 없습니다. <Link href="/projects?module=lam#new-entry">첫 기록 남기기</Link></p>}
           </div>
-          {reviews.length > 2 && <Link href="/lam-journal?filter=review" className="v2-text-link">복습 {reviews.length - 2}건 더 보기 ›</Link>}
+          {reviews.length > 2 && <Link href="/projects?module=lam" className="v2-text-link">복습 {reviews.length - 2}건 더 보기 ›</Link>}
           {learningNew.length > 0 && <p className="v2-meta" style={{ margin: 0 }}>안 읽은 학습 자료 {learningNew.length}건은 &lsquo;새로 도착&rsquo;에 있습니다.</p>}
         </section>
       </div>
 
-      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">처음이시군요</h2><p className="v2-body">프로젝트나 목표를 하나 만들거나 메모로 오늘의 기록을 남겨 보세요.</p><span className="v2-quick-row"><Link href="/life?tab=projects&new=project" className="v2-btn v2-btn-primary">프로젝트 추가</Link><Link href="/life?tab=goals&new=goal" className="v2-btn">목표 만들기</Link></span></section>}
+      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">처음이시군요</h2><p className="v2-body">프로젝트나 목표를 하나 만들거나 메모로 오늘의 기록을 남겨 보세요.</p><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">프로젝트 추가</Link><Link href="/settings?new=goal#goals" className="v2-btn">목표 만들기</Link></span></section>}
     </AppShell>
   );
 }

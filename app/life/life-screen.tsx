@@ -1,11 +1,19 @@
 "use client";
-import LifeView from "./life-view";
+import { useEffect } from "react";
 import AppShell from "@/app/components/v2/app-shell";
-import {usePrivateRead,PrivateReadState} from "@/app/components/v2/private-read";
-export type LifeData={domains:Array<{id:string;name:string;archivedAt:string|null}>;goals:Array<{id:string;domainId:string|null;title:string;description:string|null;targetDate:string|null;status:string;updatedAt:string;archivedAt:string|null;provenance:string}>;projects:Array<{id:string;goalId:string|null;title:string;description:string|null;status:string;targetDate:string|null;updatedAt:string;archivedAt:string|null;provenance:string}>;journal:Array<{id:string;occurredAt:string;title:string;body:string;goalId:string|null;projectId:string|null;sourceType:string;createdAt:string;provenance:string}>};
-type Data={life:LifeData;lamEntries:Array<{id:string;studyDate:string;topic:string;answer:string;keyMistake:string|null;hardestPart:string|null;createdAt:string;provenance:string}>};
-export default function LifeScreen(){
- const read=usePrivateRead<Data>("/api/life?view=life");
- if(!read.data)return <AppShell active="projects"><PrivateReadState read={read}/></AppShell>;
- return <><PrivateReadState read={read}/><LifeView data={read.data.life} lamEntries={read.data.lamEntries}/></>;
+
+/** Old /life URL (UX-02): projects moved to /projects, 영역·목표 to 설정 › 추가 관리, 발자취 메모 to 설정 › 기록 관리. */
+export function lifeTarget(href: string) {
+  const url = new URL(href);
+  const tab = url.searchParams.get("tab") ?? url.hash.replace("#", "");
+  if (tab === "goals") return "/settings#goals";
+  if (tab === "footsteps") return "/settings#records";
+  const project = url.searchParams.get("project");
+  if (project) return `/projects?id=${encodeURIComponent(project)}`;
+  return url.searchParams.get("new") === "project" ? "/projects?new=1" : "/projects";
+}
+
+export default function LifeScreen() {
+  useEffect(() => { window.location.replace(lifeTarget(window.location.href)); }, []);
+  return <AppShell active="projects"><p role="status">프로젝트 화면으로 이동하는 중…</p></AppShell>;
 }

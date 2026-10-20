@@ -28,3 +28,4 @@
   .v2-archive-actions > .v2-btn { flex: 0 0 auto; min-height: 44px; }
   .v2-archive-mobile-label { display: none; }
 }
+.v2-archive-title .v2-back { flex-basis: 100%; }

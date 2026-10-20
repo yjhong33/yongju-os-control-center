@@ -40,12 +40,16 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       <div className="v2-settings-card-head">
         <h2 id="gcal-h" className="v2-h2">Google Calendar</h2>
         {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "서버 설정 없음"}</StatusBadge>}
+        {status?.readOnly && <StatusBadge tone="unverified">읽기 전용 · 일정 저장 불가</StatusBadge>}
       </div>
-      <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "읽기 전용 연결입니다. 기본 캘린더 조회만 허용하며 일정 생성·수정·삭제·초대·알림은 하지 않습니다." : "연결하면 내가 소유한 기본 캘린더 일정만 조회하고, 직접 [저장]할 때만 일정을 만들거나 수정합니다. 삭제·참석자 초대·알림 메일은 하지 않습니다."}</p>
-      <p className="v2-meta">로그인 후 화면을 보는 동안 5분마다 변경사항을 확인합니다. 다른 앱이나 탭으로 이동하면 자동 동기화를 멈춥니다.</p>
-      {status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>서버에 Google OAuth 설정(클라이언트 ID·비밀값·redirect·암호화 키)이 없어 연결 버튼을 막아 두었습니다.</p>}
+{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>서버에 Google OAuth 설정(클라이언트 ID·비밀값·redirect·암호화 키)이 없어 연결 버튼을 막아 두었습니다.</p>}
       {connected && <p className="v2-meta" style={{ margin: 0 }}>마지막 동기화 {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "없음"}{status?.source === "local_fixture" ? " · 모의 기록(실제 Google 아님)" : ""}</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
+      <details className="v2-details">
+        <summary>권한과 자동 동기화</summary>
+        <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "읽기 전용 연결입니다. 기본 캘린더 조회만 허용하며 일정 생성·수정·삭제·초대·알림은 하지 않습니다." : "연결하면 내가 소유한 기본 캘린더 일정만 조회하고, 직접 [저장]할 때만 일정을 만들거나 수정합니다. 삭제·참석자 초대·알림 메일은 하지 않습니다."}</p>
+        <p className="v2-meta">로그인 후 화면을 보는 동안 5분마다 변경사항을 확인합니다. 다른 앱이나 탭으로 이동하면 자동 동기화를 멈춥니다.</p>
+      </details>
       <div className="v2-form-actions">
         <Link href="/calendar" className="v2-btn">캘린더 열기</Link>
         {status?.configured && !connected && <a href={source.connectUrl} className="v2-btn v2-btn-primary">Google로 연결</a>}

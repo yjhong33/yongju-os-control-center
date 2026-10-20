@@ -2,7 +2,7 @@ import { createGoogleGateway } from '../lib/oidc/auth.mjs';
 import { privateApi } from './private-api.mjs';
 // Only data-free, build-generated shells are listed here. The gateway runs first
 // for every HTML/RSC/API/asset path. No client-supplied identity is used.
-const shells: Record<string,string> = { '/':'home', '/life':'life', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
+const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
 const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {ASSETS?: Fetcher}, ctx: ExecutionContext, user: unknown) => {
   const url = new URL(request.url);
   if(url.pathname.startsWith('/api/')) {
