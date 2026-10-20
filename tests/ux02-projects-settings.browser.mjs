@@ -43,11 +43,14 @@ try{
  assert.ok(!/발자취로 남깁니다|목표를 앞으로 움직일|영역과 목표|다음 행동 미등록|진행 중/.test(text),'no admin noise on the list');
  await p.getByRole('link',{name:/\[합성 테스트\] Lam 온보딩/}).click();
  await p.getByRole('heading',{name:'[합성 테스트] Lam 온보딩',level:1}).waitFor();
- await p.getByText('보존되어야 하는 메모').waitFor();
+ await p.getByRole('tab',{name:'기록'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
  // Explicit link to the Lam screen (not by title): nothing until chosen.
  assert.equal(await p.getByText('수업과 학습 기록').count(),0);
  await p.getByRole('button',{name:'Lam 온보딩'}).click(); // panel is open while no screen is linked
- await p.getByText('수업과 학습 기록').waitFor();await p.getByText('온보딩 일정·요청').waitFor();
+ // Saved through the real /api/project-modules; the Lam tabs appear only after the server link.
+ await p.getByRole('tab',{name:'온보딩'}).click();await p.getByText('확인이 필요한 날짜·요청').waitFor();
+ await p.getByRole('tab',{name:'학습'}).click();await p.getByText('수업과 학습 기록').waitFor();
+ assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===lam.id)?.module,'lam','account link saved on the server');
  // 날짜별 → detail: received lesson, quiz, provided answers and my answer are separate; mail HTML is inert text.
  await p.getByRole('button',{name:/합성 온도와 반응속도/}).first().click();
  await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
@@ -67,7 +70,7 @@ try{
  assert.equal(await p.getByPlaceholder('수업 제목·주제로 찾기').inputValue(),'온도');
  // YONGJU OS 개발 기록 from repository records.
  await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'YONGJU OS 개발 기록'}).click();
- await p.getByRole('heading',{name:'개발 기록'}).waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
+ await p.getByRole('heading',{name:'개발 기록'}).first().waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
  assert.ok(await p.locator('.v2-dev-row').count()>5);
 
  // Theme: chosen in 설정, survives reload and is applied before first paint.

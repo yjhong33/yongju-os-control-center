@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { StatusBadge } from "../ui";
 import { usePrivateRead } from "../private-read";
+import { gmailErrorText } from "./gmail-errors";
 
 type Project={id:string;title:string;status:string};
 type Label={id:string;name:string;messagesTotal:number};
@@ -24,13 +24,13 @@ export default function GmailSettings({projects}:{projects:Project[]}){
  const refresh=()=>window.dispatchEvent(new Event('yongju-private-refresh'));
  const save=async()=>{if(!selectedLabel||!projectId)return;setBusy(true);setError(null);setMessage(null);try{const r=await fetch(`/api/gmail/bindings/${encodeURIComponent(selectedLabel.id)}`,{method:'PUT',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId,category,expectedVersion:existing?.version??null})});const b=await r.json() as {ok?:boolean;code?:string};if(!r.ok||!b.ok)throw Error(b.code??'gmail_unavailable');setMessage('선택한 Gmail 라벨과 프로젝트를 계정에 저장했습니다. 자동 가져오기는 시작되지 않았습니다.');refresh();}catch(e){setError(e instanceof Error?e.message:'gmail_unavailable');}finally{setBusy(false);}};
  const sync=async(binding:Binding)=>{setBusy(true);setError(null);setMessage(null);try{const r=await fetch('/api/gmail/sync-label',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({labelId:binding.labelId})});const b=await r.json() as {ok?:boolean;code?:string;imported?:number;duplicates?:number;skipped?:Array<unknown>;moreAvailable?:boolean};if(!r.ok||!b.ok)throw Error(b.code??'gmail_unavailable');setMessage(`이번 페이지: 새 자료 ${b.imported??0}건, 중복 ${b.duplicates??0}건, 건너뜀 ${b.skipped?.length??0}건${b.moreAvailable?' · 다음 페이지가 남아 있습니다':''}. 메일 상태는 변경하지 않았습니다.`);refresh();}catch(e){setError(e instanceof Error?e.message:'gmail_unavailable');}finally{setBusy(false);}};
- const badge=state?.state==='connected'?['done','최근 앱 읽기 성공'] as const:state?.state==='cached'?['unverified','이전 앱 읽기 기록'] as const:state?.state==='authorized_read_pending'?['unverified','동의 완료 · 첫 읽기 전'] as const:state?.state==='error'?['danger','오류'] as const:['neutral','미연결'] as const;
+ const badge=state?.state==='connected'?['done','최근 앱 읽기 성공'] as const:state?.state==='cached'?['unverified','이전 앱 읽기 기록'] as const:state?.state==='authorized_read_pending'?['unverified','동의 완료'] as const:state?.state==='error'?['danger','오류'] as const:['neutral','미연결'] as const;
  return <section className="v2-panel" aria-labelledby="gmail-projects-h"><div className="v2-settings-card-head"><h3 id="gmail-projects-h" className="v2-h2">Gmail · 프로젝트 메일</h3><StatusBadge tone={badge[0]}>{badge[1]}</StatusBadge></div>
   <p className="v2-meta" style={{margin:0}}>사이트 Gmail 연결은 로그인·Calendar와 별도입니다. 사용자가 선택한 라벨만 수동으로 읽고, 메일을 보내거나 읽음·라벨 상태를 바꾸지 않습니다.</p>
   {(statusRead.error||bindingsRead.error||labelsRead.error)&&<p className="v2-meta" role="alert">Gmail 상태·라벨을 읽지 못했습니다{labelsRead.error?` (HTTP ${labelsRead.error})`:''}. 저장된 연결은 그대로 두었습니다. <button type="button" className="v2-link-btn" onClick={refresh}>다시 확인</button></p>}
   {!state&&statusRead.loading&&<p role="status" className="v2-meta">Gmail 연결 상태를 확인하는 중…</p>}
   {!state?.configured&&<details className="v2-details"><summary>서버 설정 필요</summary><p className="v2-meta" style={{margin:0}}>서버에 Gmail 전용 OAuth client, gmail.readonly 동의, callback 및 암호화 키가 필요합니다. 로그인·Calendar OAuth 설정과 공유하지 않습니다.</p></details>}
-  {state?.configured&&state.state==='not_connected'&&<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect">Gmail 읽기 연결</Link>}
+  {state?.configured&&state.state==='not_connected'&&<form action="/api/gmail/connect" method="get"><button type="submit" className="v2-btn v2-btn-primary">Gmail 읽기 연결</button></form>}
   {labels.length>0&&<div className="v2-section"><label className="v2-field"><span>Gmail 사용자 라벨</span><select value={labelId} onChange={e=>setLabelId(e.target.value)}><option value="">라벨 선택</option>{labels.map(l=><option key={l.id} value={l.id}>{l.name} · 메일 {l.messagesTotal}</option>)}</select></label>
    <label className="v2-field"><span>연결 프로젝트</span><select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">프로젝트 선택</option>{projects.filter(p=>p.status==='active').map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
    <label className="v2-field"><span>자료 구분</span><select value={category} onChange={e=>setCategory(e.target.value)}>{CATEGORIES.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
@@ -39,6 +39,6 @@ export default function GmailSettings({projects}:{projects:Project[]}){
   </div>}
   {!labelsRead.loading&&state?.state!=='not_connected'&&!labels.length&&!labelsRead.error&&<p className="v2-empty">선택 가능한 Gmail 사용자 라벨이 없습니다.</p>}
   {bindings.filter(b=>b.active).length>0&&<div className="v2-list" aria-label="저장된 Gmail 연결">{bindings.filter(b=>b.active).map(b=><div className="v2-row" key={b.labelId}><span className="v2-row-main"><span className="v2-row-title">{b.labelName} → {projects.find(p=>p.id===b.projectId)?.title??'프로젝트'}</span><span className="v2-meta">{categoryName(b.category)}</span></span><button type="button" className="v2-btn" disabled={busy} onClick={()=>void sync(b)}>이 라벨 읽기</button></div>)}</div>}
-  {message&&<p role="status" className="v2-meta">{message}</p>}{error&&<p className="v2-meta" role="alert">요청 실패 ({error}). 입력과 저장된 연결은 유지됩니다.</p>}
+  {message&&<p role="status" className="v2-meta">{message}</p>}{error&&<p className="v2-meta" role="alert" data-code={error}>{gmailErrorText(error)} 입력과 저장된 연결은 유지됩니다.</p>}
  </section>;
 }

@@ -227,6 +227,14 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-control::placeholder { color: var(--v2-placeholder); }
 .v2-control:focus { outline: 2px solid var(--v2-primary); outline-offset: 1px; border-color: var(--v2-primary); }
 @media (min-width: 1024px) { .v2-control { font-size: 15px; } }
+/* .v2-field (UX-05): <label class="v2-field"><span>이름</span><input|select|textarea/></label> used by the Gmail, mail-request
+   and program forms. Same look as .v2-label + .v2-control so those fields read as fields, stacked on narrow screens. */
+.v2-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; font-weight: 500; color: var(--v2-text-2); }
+.v2-field > input, .v2-field > select, .v2-field > textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--v2-input-line); border-radius: 10px; background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: 16px; }
+.v2-field > textarea { min-height: 88px; line-height: 24px; resize: vertical; }
+.v2-field > input:focus, .v2-field > select:focus, .v2-field > textarea:focus { outline: 2px solid var(--v2-primary); outline-offset: 1px; border-color: var(--v2-primary); }
+.v2-quick-row > .v2-field { flex: 1 1 140px; }
+@media (min-width: 1024px) { .v2-field > input, .v2-field > select, .v2-field > textarea { font-size: 15px; } }
 .v2-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .v2-status { margin: 0; font-size: 14px; color: var(--v2-text-2); }
 .v2-status-error { color: var(--v2-danger); }
@@ -341,6 +349,10 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-pj-action { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--v2-text); }
 .v2-quick-actions { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; }
 .v2-quick-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+/* Mail request rows (UX-05): up to three actions; on narrow screens they move under the title instead of squeezing it. */
+.v2-mail-action { flex-wrap: wrap; }
+.v2-mail-action > .v2-row-main { flex: 1 1 220px; }
+.v2-mail-action > .v2-quick-row { flex-wrap: wrap; }
 .v2-quick-actions .v2-btn { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
 .v2-quick-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--v2-bg); }
 .v2-more { position: relative; }
