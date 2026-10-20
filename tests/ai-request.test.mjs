@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
+import { applyProvenanceFixture, applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createAiRequestStore, validateAiRequestInput, validateAiReviewInput } from "../lib/ai/ai-request-store.mjs";
 import { createLifeDataStore, validateLifeInput } from "../lib/life/life-data-store.mjs";
 
@@ -9,6 +9,7 @@ function createAiDb() {
   for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
+  applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
 
@@ -127,7 +128,7 @@ test("rollback removes AI workflow tables and leaves Life and legacy records", a
   applySqlFile(sqlite, new URL("../db/rollback/0004_internal_run_review.sql", import.meta.url));
   applySqlFile(sqlite, new URL("../db/rollback/0003_ai_requests.sql", import.meta.url));
   const tables = sqlite.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(({ name }) => name);
-  assert.deepEqual(tables, ["lam_journal_entries", "life_domains", "life_goals", "life_journal_entries", "life_projects", "notion_read_state", "notion_snapshot"]);
+  assert.deepEqual(tables, ["lam_journal_entries", "life_domains", "life_goals", "life_journal_entries", "life_projects", "notion_read_state", "notion_snapshot", "record_provenance"]);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM life_goals").get().count, 1);
   assert.equal(sqlite.prepare("SELECT count(*) AS count FROM lam_journal_entries").get().count, 1);
 });

@@ -28,7 +28,7 @@ function formatKoreanDate(isoDate: string) {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "long" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
 
-export default function HomeView({ life, lamEntries, library }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: Array<{id:string;kind:string;title:string;receivedOn:string;readAt:string|null}> }) {
+export default function HomeView({ life, lamEntries, library }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: Array<{id:string;kind:string;title:string;receivedOn:string;readAt:string|null;provenance:string}> }) {
   const today = kstDateString(new Date());
   const storageAvailable = true;
   const libraryAvailable = true;

@@ -198,6 +198,8 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0012_personal_integrations",
     "0013_weekly_insight_relations",
     "0014_project_steps_execution",
+    "0015_record_provenance",
+    "0016_confirmed_trial_provenance",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
 });

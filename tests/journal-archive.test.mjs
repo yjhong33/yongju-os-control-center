@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
+import { applyProvenanceFixture, applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createLifeDataStore } from "../lib/life/life-data-store.mjs";
 import { createJournalApi } from "../lib/life/journal-api.mjs";
 import { createSearchStore } from "../lib/search/search-store.mjs";
@@ -21,6 +21,7 @@ function setup(archive = true) {
     applySqlFile(migrated.sqlite, new URL("../drizzle/0005_marvelous_ares.sql", import.meta.url));
     applySqlFile(migrated.sqlite, migration);
   }
+  applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
 async function seed(store, id = "note-a", userId = "a") {
