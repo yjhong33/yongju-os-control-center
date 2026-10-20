@@ -17,6 +17,11 @@ export function usePrivateRead<T>(url:string, refreshKey?:number) {
  const retry = useCallback(() => retryState(n=>n+1), []);
  useEffect(() => {window.addEventListener("yongju-private-refresh",retry);return ()=>window.removeEventListener("yongju-private-refresh",retry);},[retry]);
  useEffect(() => {
+  if (!url.startsWith('/api/calendar/')) return;
+  window.addEventListener('yongju-calendar-refresh',retry);
+  return ()=>window.removeEventListener('yongju-calendar-refresh',retry);
+ },[url,retry]);
+ useEffect(() => {
   let alive = true;
   setState(current => ({...current,error:null,loading:true}));
   load(url).then(data => {if(alive)setState({data:data as T,error:null,loading:false});},

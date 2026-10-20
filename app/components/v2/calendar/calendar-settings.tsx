@@ -7,7 +7,7 @@ import { CALENDAR_STATE, CalendarApiError, addDays, createCalendarHttpSource, de
 
 type Status = { readOnly?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
 
-/** 설정 › Google Calendar: 상태, OAuth 연결 진입(사용자 동의), 수동 동기화, 연결 해제(확인). No automatic sync. */
+/** 설정 › Google Calendar: 상태, OAuth 연결 진입(사용자 동의), 수동 동기화, 연결 해제(확인). Foreground sync every five minutes. */
 export default function CalendarSettings({ todayIso }: { todayIso: string }) {
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [status, setStatus] = useState<Status | null>(null);
@@ -20,6 +20,12 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
     source.status().then((s: Status) => { if (alive) setStatus(s); }, () => { if (alive) setNote({ text: "Calendar 상태를 불러오지 못했습니다.", error: true }); });
     return () => { alive = false; };
   }, [source, attempt]);
+
+  useEffect(() => {
+    const refresh = () => setAttempt(n => n + 1);
+    window.addEventListener('yongju-calendar-refresh', refresh);
+    return () => window.removeEventListener('yongju-calendar-refresh', refresh);
+  }, []);
 
   const run = (task: () => Promise<unknown>, done: string) => {
     setBusy(true); setNote(null);
@@ -36,6 +42,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
         {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "서버 설정 없음"}</StatusBadge>}
       </div>
       <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "읽기 전용 연결입니다. 기본 캘린더 조회만 허용하며 일정 생성·수정·삭제·초대·알림은 하지 않습니다." : "연결하면 내가 소유한 기본 캘린더 일정만 조회하고, 직접 [저장]할 때만 일정을 만들거나 수정합니다. 삭제·참석자 초대·알림 메일은 하지 않습니다."}</p>
+      <p className="v2-meta">로그인 후 화면을 보는 동안 5분마다 변경사항을 확인합니다. 다른 앱이나 탭으로 이동하면 자동 동기화를 멈춥니다.</p>
       {status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>서버에 Google OAuth 설정(클라이언트 ID·비밀값·redirect·암호화 키)이 없어 연결 버튼을 막아 두었습니다.</p>}
       {connected && <p className="v2-meta" style={{ margin: 0 }}>마지막 동기화 {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "없음"}{status?.source === "local_fixture" ? " · 모의 기록(실제 Google 아님)" : ""}</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}

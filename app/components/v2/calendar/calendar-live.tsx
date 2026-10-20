@@ -25,6 +25,12 @@ export default function CalendarLive(props: Props) {
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
+    const refresh = () => setReload(n => n + 1);
+    window.addEventListener('yongju-calendar-refresh', refresh);
+    return () => window.removeEventListener('yongju-calendar-refresh', refresh);
+  }, []);
+
+  useEffect(() => {
     let alive = true;
     source.status().then((s: { state: string; canWrite: boolean; lastSuccessAt: string | null; configured: boolean }) => {
       if (alive) setConnection({ state: (s.state in CALENDAR_STATE ? s.state : "error") as CalendarConnection["state"], canWrite: Boolean(s.canWrite), lastSuccessAt: s.lastSuccessAt, configured: Boolean(s.configured) });

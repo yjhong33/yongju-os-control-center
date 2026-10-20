@@ -1,3 +1,4 @@
+import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Archive, CalendarDays, Folder, Home, Search, Settings, type LucideIcon } from "lucide-react";
@@ -14,6 +15,7 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
   const settings = V2_SETTINGS_NAV as NavItem;
   return (
     <div className="v2-root">
+      <CalendarAutoSync />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="주요 메뉴">
           <Link href="/" className="v2-brand"><span className="v2-brand-mark" aria-hidden="true">Y</span>YONGJU OS</Link>
