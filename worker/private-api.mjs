@@ -23,8 +23,8 @@ export async function privateApi(request,env,user) {
  const syntheticWrites=mode==='synthetic_write';
  const manualNotionWrites=mode==='manual_notion_write';
  const syntheticCalendarWrites=syntheticWrites||env.TRIAL_CALENDAR_MODE==='synthetic_write';
- // Unknown/unset modes fail closed. Manual mode only opens the existing
- // per-owner Notion allowlist + preview/apply path; Calendar remains read-only.
+ // Notion keeps its existing mode/allowlist. The separately approved Calendar
+ // create path requires manual intent and verified grants; other writes stay gated.
  const notionReadOnly=!(syntheticWrites||manualNotionWrites);
  const manualCalendarCreate=true; // User-approved manual creation only; Notion mode is unchanged.
  const calendarReadOnly=!(syntheticCalendarWrites||manualCalendarCreate);

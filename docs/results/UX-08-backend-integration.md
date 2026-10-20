@@ -31,3 +31,9 @@
 ## Additive migration 검토
 
 0022는 FK가 있는 새 확인 테이블만 생성한다. 기존 migration 파일은 수정하지 않았다. 로컬 격리 복원·행 동일성 검토 뒤 `mobile-deploy-migrations.json`에 이 승인된 파일의 hash만 추가했다. 이는 원격 적용 완료가 아니다. 기존 Actions의 실제 d1_migrations 이름 일치 검사는 그대로 유지하며 pending이면 배포를 차단한다. rollback은 이전 Worker version 복귀이며 additive 확인 테이블과 저장된 확인 기록은 보존한다(테이블 DROP 또는 기존 업무 행 삭제 없음).
+
+### 인증 조사 보충
+
+기존 Chrome Cloudflare 로그인으로 정확한 trial D1의 대시보드·schema 목록·콘솔에 접근할 수 있음을 확인했다. 데이터 행은 열지 않았고 SQL·설정 변경도 하지 않았다. 대시보드에서 전체 DB SQL export 경로는 제공되지 않아 백업 없이 migration을 실행하지 않았다. CLI 재인증의 단기 callback 대기는 사용자 동의 전 timeout됐으며, 기존 사이트/Cloudflare 로그인 세션을 종료하지 않았다. 사용자가 인증을 진행할 때 기존 최소 scope로 CLI callback을 다시 시작해야 한다. 인증 거절·관리형 제한의 우회가 아니며 새 권한이나 자원을 만들지 않는다.
+
+재인증 명령(비밀값 입력/채팅 전송 불필요): `pnpm exec wrangler login --scopes user:read account:read workers_scripts:write d1:write`. 계정/Worker/D1은 기존 대상 그대로다. 인증 복구 후 준비된 백업→격리 복원→기존 행 비교→0022 적용→기존 CI migration history 검사를 진행한다.
