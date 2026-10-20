@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Partial — D1 Read secret을 등록했지만 첫 CI 요청의 HTTP authorization header 형식 오류로 사전검사가 거부됨. 사전검사에서 앞뒤 공백·줄바꿈을 정규화하는 수정과 관련 테스트는 통과했고, 재배포 실행·Gmail OAuth·예약 실행 증거 대기
+- 상태: Partial — D1 Read secret은 등록됐으나 Actions run `39449634864`, `39451128937` 모두 Cloudflare authorization header 형식 오류로 사전검사에서 거부됨. token 값은 보지 않았으며, API 토큰에 들어갈 수 없는 공백 문자 제거를 추가해 관련 테스트 통과; 재실행과 실제 배포 대기
 - 담당: Codex API·D1·Gmail·실제 연결·통합 배포; Claude UI 변경은 기존 모바일 소스만 통합하고 API 소비 범위에서 최소 조정
 - 기준: 최신 `origin/codex/mobile-deploy` `5b7ad7b8999732cfeefec22accc65a3934afc31d`
 - 작업 경로/브랜치: `.sites-runtime/ux-04-project-workspaces`, `codex/ux-04-real-project-workspaces`
@@ -57,7 +57,7 @@
 - 발견 결함: UX-03 task intentionally fixed labels and Lam-only parser; not enough for Patent/general request mail. Fix: append new user-scoped label/binding/action/attachment layers and preserve the old path.
 - 기준 변경: root has unrelated uncommitted Task 29; it is not the baseline. Latest fetched remote `codex/mobile-deploy` is a clean source base. No original/Claude files are edited.
 - 해결: D1 비공개 export와 격리 restore 비교, migration 0017→0020 순차 적용 및 원격 이력을 확인했다. 기존 행/관계는 유지됐고 Worker 배포 전 migration preflight가 현재 이력을 검사한다.
-- 남은 blocker: `CLOUDFLARE_D1_READ_TOKEN` secret은 등록됐다. run `39449634864`에서 build와 전체 source/built Worker 테스트까지 진행한 뒤 migration preflight가 invalid HTTP header value로 중단됐으며, token 값은 열거나 출력하지 않았다. 입력 값 앞뒤 공백·줄바꿈을 정규화하는 최소 수정과 7개 배포 테스트가 통과했다. 이 정규화 후 workflow를 다시 실행해야 한다. preflight를 우회하거나 로컬 pending 0건으로 대체하지 않는다.
+- 남은 blocker: `CLOUDFLARE_D1_READ_TOKEN` secret은 등록됐다. runs `39449634864`와 `39451128937`에서 build와 전체 source/built Worker 테스트 후 D1 migration preflight가 invalid HTTP header value로 중단됐다. 값은 열거나 출력하지 않았다. whitespace 제거 후에도 실패했으므로 secret 자체에 다른 형식 오류가 있거나 CI 연동에서 값이 잘못 전달될 가능성이 있으며, 다음 run의 Cloudflare 인증 결과로 구분해야 한다. token을 새로 출력·채팅 전송하지 않는다. preflight를 우회하거나 로컬 pending 0건으로 대체하지 않는다.
 - 후속 blocker: Worker 배포 후 Gmail 전용 OAuth 설정 및 본인 `gmail.readonly` 동의, Cron의 첫 실제 예약 실행 증거. 코드/mock 검증이나 trigger 등록만으로 live 연결/예약 실행을 완료 처리하지 않는다.
 
 ## 7. 구현·검증 완료 기록 (2026-10-20)

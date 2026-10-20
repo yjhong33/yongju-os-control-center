@@ -3,7 +3,7 @@
 ## Outcome
 
 - 상태: Partial
-- 한 줄 결과: UX-04 backend/UI integration and additive D1 changes are pushed. The D1 Read secret is now present by name, but Actions run `39449634864` stopped at migration preflight because the supplied header contained invalid whitespace; build and source/built Worker tests ran before the gate, but the Worker was not deployed. A local trim-only correction passed focused tests; workflow rerun remains.
+- 한 줄 결과: UX-04 backend/UI integration and additive D1 changes are pushed. The D1 Read secret is present by name, but runs `39449634864` and `39451128937` stopped at migration preflight with an invalid authorization header; build and full source/built Worker test steps completed, but the Worker was not deployed. The secret value was not viewed. A stricter whitespace-normalization correction is locally verified and awaiting its workflow run.
 - Worktree: `.sites-runtime/ux-04-project-workspaces`
 - Branch: `codex/ux-04-real-project-workspaces`
 - Baseline: `origin/codex/mobile-deploy` at `5b7ad7b8999732cfeefec22accc65a3934afc31d`; Claude UX-04 source was read-only at `d921652` (`claude/UX-04-work-projects`). Neither source worktree was modified.
@@ -34,9 +34,9 @@
 | `git diff --check` | Pass | No whitespace errors |
 | Trial D1 backup/isolated restore | Pass | Export 114,887 bytes, SHA-256 `6490e08e2498e41a5adee3f621405aa3ad1128868d23407e7836cf47278cdad3`; all 41 pre-existing application tables row-compared equal after restore, integrity `ok`, FK violations 0. Backup resides outside repository in a permission-restricted temp directory. |
 | Trial D1 migrations | Pass | Existing history checked, 0017–0020 applied in order on the same trial DB; final pending list empty. No SQL is run by deployment workflow. |
-| GitHub Actions deployment attempt | Blocked | Run [39449634864](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39449634864), source `0e61b62a7cf1cd1b937225df61e5550bb5ff5728`: source validation, build and full source/built Worker test step completed; the D1 preflight then rejected the token header as invalid before checking Cloudflare migration history. The secret value remained masked and was not accessed. Worker deploy and private-route check were skipped. |
+| GitHub Actions deployment attempts | Blocked | Runs [39449634864](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39449634864) (`0e61b62`) and [39451128937](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39451128937) (`d41690c`): source validation, build and full source/built Worker test steps completed; D1 preflight then rejected the authorization header before checking Cloudflare migration history. The secret value remained masked and was not accessed. Worker deploy and private-route checks were skipped. |
 | Browser suite | Not run | Playwright is not installed in this worktree. The browser test now exercises real project-module API calls; authenticated trial UI check is still pending deployment. |
-| Follow-up preflight change | Pass locally, pending rerun | Trim only the dedicated D1-read secret before passing it to Wrangler; existing deployment-token permissions and value are unchanged. `node --test tests/mobile-deploy.test.mjs` passes 7/7, `pnpm validate:project` and `git diff --check` pass. |
+| Follow-up preflight change | Pass locally, pending rerun | Remove whitespace from only the dedicated D1-read secret before passing it to Wrangler; existing deployment-token permissions and value are unchanged. `node --test tests/mobile-deploy.test.mjs` passes 7/7, `pnpm validate:project` and `git diff --check` pass. |
 
 ## 완료조건 판정
 
@@ -72,7 +72,7 @@
 
 ## 후속 작업
 
-- The dedicated `CLOUDFLARE_D1_READ_TOKEN` secret is present in repository Actions settings. Run `39449634864` showed an invalid authorization header value; a focused code correction trims surrounding whitespace from this read-only credential and leaves the existing deployment token untouched. Re-run the existing workflow after that correction is pushed. No new database or Worker is needed.
+- The dedicated `CLOUDFLARE_D1_READ_TOKEN` secret is present in repository Actions settings. Runs `39449634864` and `39451128937` showed an invalid authorization header value; the latest tested correction strips whitespace from this read-only credential before Wrangler receives it and leaves the existing deployment token untouched. If the next run fails, use only sanitized token-shape diagnostics and ask the user to replace the secret directly if needed. No new database or Worker is needed.
 - After deployment, perform read-only authenticated UI checks for workspace links and patent/Lam screens. Do not create mail candidates or alter user work unless the owner chooses to do so.
 - To enable live Gmail, add the Gmail-only OAuth Web client settings to the existing private Worker: variable `GMAIL_CLIENT_ID`, secret `GMAIL_CLIENT_SECRET`, secret `GMAIL_TOKEN_KEY` (32 random bytes encoded base64url), and variable `GMAIL_REDIRECT_URI=https://yongju-os-private-trial.yongju5138.workers.dev/api/gmail/callback`; register that exact callback and request only `https://www.googleapis.com/auth/gmail.readonly`. Then the owner connects in Settings → Connections → Gmail, chooses labels, and maps each label to a project/category. This authorization is separate from Google login and Calendar.
 - Confirm the first actual weekly/daily Cron executions from Worker logs before describing scheduled checks as active.

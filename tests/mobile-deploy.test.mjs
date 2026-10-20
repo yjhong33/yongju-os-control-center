@@ -75,10 +75,10 @@ test('CI migration preflight requires and uses its separate D1-read-only credent
   try{
     process.env.GITHUB_ACTIONS='true';process.env.CLOUDFLARE_API_TOKEN='deploy-only';delete process.env.CLOUDFLARE_D1_READ_TOKEN;
     assert.throws(()=>checkMobileD1Migrations({configPath:'config.json',run:()=>{throw Error('must not execute without read token');}}),/CLOUDFLARE_D1_READ_TOKEN is required/);
-    process.env.CLOUDFLARE_D1_READ_TOKEN='read-only\n';let childEnv;
+    process.env.CLOUDFLARE_D1_READ_TOKEN=' read-\nonly \r\n';let childEnv;
     assert.equal(checkMobileD1Migrations({configPath:'config.json',run:(_cmd,_args,options)=>{childEnv=options.env;return{status:0,stdout:'No migrations to apply.'};}}),true);
     assert.equal(childEnv.CLOUDFLARE_API_TOKEN,'read-only');
-    assert.equal(childEnv.CLOUDFLARE_D1_READ_TOKEN,'read-only\n');
+    assert.equal(childEnv.CLOUDFLARE_D1_READ_TOKEN,' read-\nonly \r\n');
   }finally{
     for(const [key,value] of Object.entries(saved)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
   }

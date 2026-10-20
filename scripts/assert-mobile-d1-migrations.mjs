@@ -14,7 +14,7 @@ export function assertNoPendingD1Migrations(output) {
 export function safeFailure(result, env=process.env) {
   let detail=String(result.stderr||result.stdout||'').slice(-3000);
   for(const name of ['CLOUDFLARE_D1_READ_TOKEN','CLOUDFLARE_API_TOKEN','CLOUDFLARE_API_KEY','GMAIL_CLIENT_SECRET','GMAIL_TOKEN_KEY']){
-    const values=[env[name],typeof env[name]==='string'?env[name].trim():null].filter(Boolean);for(const value of values)detail=detail.split(value).join('[redacted]');
+    const values=[env[name],typeof env[name]==='string'?env[name].replace(/\s/gu,''):null].filter(Boolean);for(const value of values)detail=detail.split(value).join('[redacted]');
   }
   detail=detail.replace(/Bearer\s+[^\s"']+/gi,'Bearer [redacted]');
   return detail.trim()||'Wrangler returned a non-zero status without diagnostics';
@@ -22,7 +22,7 @@ export function safeFailure(result, env=process.env) {
 
 export function checkMobileD1Migrations({configPath, cwd=process.cwd(), run=spawnSync}) {
   if (!configPath) throw new Error('Prepared private trial config is required');
-  const d1ReadToken=process.env.CLOUDFLARE_D1_READ_TOKEN?.trim();
+  const d1ReadToken=process.env.CLOUDFLARE_D1_READ_TOKEN?.replace(/\s/gu,'');
   if(process.env.GITHUB_ACTIONS==='true'&&!d1ReadToken)throw new Error('CLOUDFLARE_D1_READ_TOKEN is required for the read-only D1 migration preflight');
   const apiToken=d1ReadToken||process.env.CLOUDFLARE_API_TOKEN;
   const result = run('pnpm', ['exec','wrangler','d1','migrations','list','DB','--remote','--config',path.resolve(cwd,configPath)], {
