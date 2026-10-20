@@ -13,7 +13,7 @@ export function assertNoPendingD1Migrations(output) {
 
 export function safeFailure(result, env=process.env) {
   let detail=String(result.stderr||result.stdout||'').slice(-3000);
-  for(const name of ['CLOUDFLARE_API_TOKEN','CLOUDFLARE_API_KEY','GMAIL_CLIENT_SECRET','GMAIL_TOKEN_KEY']){
+  for(const name of ['CLOUDFLARE_D1_READ_TOKEN','CLOUDFLARE_API_TOKEN','CLOUDFLARE_API_KEY','GMAIL_CLIENT_SECRET','GMAIL_TOKEN_KEY']){
     const value=env[name];if(value)detail=detail.split(value).join('[redacted]');
   }
   detail=detail.replace(/Bearer\s+[^\s"']+/gi,'Bearer [redacted]');
@@ -22,9 +22,11 @@ export function safeFailure(result, env=process.env) {
 
 export function checkMobileD1Migrations({configPath, cwd=process.cwd(), run=spawnSync}) {
   if (!configPath) throw new Error('Prepared private trial config is required');
+  if(process.env.GITHUB_ACTIONS==='true'&&!process.env.CLOUDFLARE_D1_READ_TOKEN)throw new Error('CLOUDFLARE_D1_READ_TOKEN is required for the read-only D1 migration preflight');
+  const apiToken=process.env.CLOUDFLARE_D1_READ_TOKEN||process.env.CLOUDFLARE_API_TOKEN;
   const result = run('pnpm', ['exec','wrangler','d1','migrations','list','DB','--remote','--config',path.resolve(cwd,configPath)], {
     cwd, encoding:'utf8', timeout:120_000, maxBuffer:4*1024*1024,
-    env:{...process.env,WRANGLER_WRITE_LOGS:'false',WRANGLER_SEND_METRICS:'false'},
+    env:{...process.env,...(apiToken?{CLOUDFLARE_API_TOKEN:apiToken}:{}),WRANGLER_WRITE_LOGS:'false',WRANGLER_SEND_METRICS:'false'},
   });
   if (result.status !== 0) throw new Error(`Remote D1 migration history could not be verified: ${safeFailure(result)}`);
   assertNoPendingD1Migrations(result.stdout ?? '');

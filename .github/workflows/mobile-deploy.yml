@@ -50,7 +50,7 @@ jobs:
       - name: Require existing trial D1 migration history to be current
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
         run: node scripts/assert-mobile-d1-migrations.mjs
       - name: Deploy unchanged database bindings
         env:

@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Partial — 구현·D1 마이그레이션·로컬 전체 검증 완료; 시험 Worker 배포 후 Gmail 전용 OAuth 사용자 설정과 첫 예약 실행 증거 대기
+- 상태: Partial — 구현·D1 마이그레이션·로컬 전체 검증 완료; GitHub deployment gate의 Cloudflare D1 read 권한 부족으로 Worker 배포 대기. Gmail OAuth 설정과 첫 예약 실행 증거도 대기
 - 담당: Codex API·D1·Gmail·실제 연결·통합 배포; Claude UI 변경은 기존 모바일 소스만 통합하고 API 소비 범위에서 최소 조정
 - 기준: 최신 `origin/codex/mobile-deploy` `5b7ad7b8999732cfeefec22accc65a3934afc31d`
 - 작업 경로/브랜치: `.sites-runtime/ux-04-project-workspaces`, `codex/ux-04-real-project-workspaces`
@@ -57,7 +57,8 @@
 - 발견 결함: UX-03 task intentionally fixed labels and Lam-only parser; not enough for Patent/general request mail. Fix: append new user-scoped label/binding/action/attachment layers and preserve the old path.
 - 기준 변경: root has unrelated uncommitted Task 29; it is not the baseline. Latest fetched remote `codex/mobile-deploy` is a clean source base. No original/Claude files are edited.
 - 해결: D1 비공개 export와 격리 restore 비교, migration 0017→0020 순차 적용 및 원격 이력을 확인했다. 기존 행/관계는 유지됐고 Worker 배포 전 migration preflight가 현재 이력을 검사한다.
-- 남은 blocker: 시험 Worker의 Gmail 전용 OAuth secret/client 설정과 본인 `gmail.readonly` 동의. 코드/mock 검증과 배포는 live Gmail 연결·메일 수집 성공 증거가 아니다.
+- 남은 blocker: GitHub Actions의 기존 Cloudflare API token으로 D1 query를 할 수 없어 migration preflight가 Cloudflare error 7403으로 거부됐다. 로컬 Wrangler identity는 같은 기존 D1 migration history를 읽었고 pending은 0이다. 배포 guard를 우회하지 않았다. Workflow는 별도 `CLOUDFLARE_D1_READ_TOKEN`을 migration preflight에만 사용하도록 수정했다. Cloudflare custom token의 Account → D1 → Read 권한은 해당 계정의 D1 전체에 account scope라는 점을 검토한 뒤, 사용자가 GitHub repository Actions secret으로 추가해야 재개할 수 있다.
+- 후속 blocker: Worker 배포 후 Gmail 전용 OAuth 설정 및 본인 `gmail.readonly` 동의, Cron의 첫 실제 예약 실행 증거. 코드/mock 검증이나 trigger 등록만으로 live 연결/예약 실행을 완료 처리하지 않는다.
 
 ## 7. 구현·검증 완료 기록 (2026-10-20)
 

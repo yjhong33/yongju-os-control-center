@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareMobileDeploy} from '../scripts/prepare-mobile-deploy.mjs';
-import {assertNoPendingD1Migrations,pendingD1Migrations,safeFailure} from '../scripts/assert-mobile-d1-migrations.mjs';
+import {assertNoPendingD1Migrations,pendingD1Migrations,safeFailure,checkMobileD1Migrations} from '../scripts/assert-mobile-d1-migrations.mjs';
 
 async function fixture(t) {
   const rootDir = await mkdtemp(path.join(tmpdir(), 'yj-mobile-deploy-'));
@@ -69,4 +69,17 @@ test('migration preflight diagnostics preserve provider reason while redacting c
   assert.match(message,/permission denied/);
   assert.doesNotMatch(message,/hidden-bearer|credential-value/);
   assert.match(message,/Bearer \[redacted\]/);
+});
+test('CI migration preflight requires and uses its separate D1-read-only credential',()=>{
+  const saved={GITHUB_ACTIONS:process.env.GITHUB_ACTIONS,CLOUDFLARE_API_TOKEN:process.env.CLOUDFLARE_API_TOKEN,CLOUDFLARE_D1_READ_TOKEN:process.env.CLOUDFLARE_D1_READ_TOKEN};
+  try{
+    process.env.GITHUB_ACTIONS='true';process.env.CLOUDFLARE_API_TOKEN='deploy-only';delete process.env.CLOUDFLARE_D1_READ_TOKEN;
+    assert.throws(()=>checkMobileD1Migrations({configPath:'config.json',run:()=>{throw Error('must not execute without read token');}}),/CLOUDFLARE_D1_READ_TOKEN is required/);
+    process.env.CLOUDFLARE_D1_READ_TOKEN='read-only';let childEnv;
+    assert.equal(checkMobileD1Migrations({configPath:'config.json',run:(_cmd,_args,options)=>{childEnv=options.env;return{status:0,stdout:'No migrations to apply.'};}}),true);
+    assert.equal(childEnv.CLOUDFLARE_API_TOKEN,'read-only');
+    assert.equal(childEnv.CLOUDFLARE_D1_READ_TOKEN,'read-only');
+  }finally{
+    for(const [key,value] of Object.entries(saved)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+  }
 });

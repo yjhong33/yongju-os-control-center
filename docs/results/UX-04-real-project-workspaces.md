@@ -3,7 +3,7 @@
 ## Outcome
 
 - 상태: Partial
-- 한 줄 결과: UX-04 backend/UI integration, additive D1 changes, and local validation are complete. Trial Worker deployment is pending the fast-forward to `codex/mobile-deploy`; live Gmail remains gated on its separate OAuth setup and owner consent.
+- 한 줄 결과: UX-04 backend/UI integration, additive D1 changes, and local validation are complete and pushed. Existing deployment workflow stopped safely because its Cloudflare API token cannot query D1 (error 7403); the Worker was not deployed. Live Gmail also awaits its dedicated OAuth setup and owner consent.
 - Worktree: `.sites-runtime/ux-04-project-workspaces`
 - Branch: `codex/ux-04-real-project-workspaces`
 - Baseline: `origin/codex/mobile-deploy` at `5b7ad7b8999732cfeefec22accc65a3934afc31d`; Claude UX-04 source was read-only at `d921652` (`claude/UX-04-work-projects`). Neither source worktree was modified.
@@ -34,7 +34,9 @@
 | `git diff --check` | Pass | No whitespace errors |
 | Trial D1 backup/isolated restore | Pass | Export 114,887 bytes, SHA-256 `6490e08e2498e41a5adee3f621405aa3ad1128868d23407e7836cf47278cdad3`; all 41 pre-existing application tables row-compared equal after restore, integrity `ok`, FK violations 0. Backup resides outside repository in a permission-restricted temp directory. |
 | Trial D1 migrations | Pass | Existing history checked, 0017–0020 applied in order on the same trial DB; final pending list empty. No SQL is run by deployment workflow. |
-| Browser suite | Not run | Playwright is not installed in this worktree. The browser test now exercises real project-module API calls; deploy UI check is still pending. |
+| GitHub Actions deployment | Blocked | Run [39445079038](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39445079038), source `3ea6f01787ea2566f75c8b1854fad5e79e90dc80`: source validation, build and tests passed; the read-only D1 preflight was denied by Cloudflare with error 7403 (account invalid or token not authorized for D1 query). Worker deploy and private-route check were skipped. The local authenticated Wrangler identity separately read the same trial D1 migration history with no pending entries. Guard was not bypassed. |
+| Browser suite | Not run | Playwright is not installed in this worktree. The browser test now exercises real project-module API calls; authenticated trial UI check is still pending deployment. |
+| Follow-up preflight change | Pass locally, not pushed | Added a distinct D1-read-only secret path after the CI failure; `node --test tests/mobile-deploy.test.mjs` passes 7/7, `pnpm validate:project` and diff check pass. It requires explicit review of account-wide D1 Read before push. |
 
 ## 완료조건 판정
 
@@ -43,9 +45,9 @@
 - [x] Mail request candidate can be reviewed/edited before accepting; acceptance creates one existing project step with source evidence and idempotency. No payment, reply or submission is executed.
 - [x] Reminder records and official-source change markers are owner-scoped and deduplicated; weekly checking is bounded to two due URLs per run. Daily run creates alerts only from explicitly confirmed dates.
 - [x] Migrations and isolated restore checks preserve existing trial DB rows and relations.
-- [ ] Existing Worker deployment and authenticated UI save/reload check: pending push/workflow.
+- [ ] Existing Worker deployment and authenticated UI save/reload check: blocked by CI token permission; current live Worker remains `9f4dea48-10b2-408a-8a5d-a9ef9d6e8224`.
 - [ ] Gmail live OAuth, label selection, and live read/sync: pending separate Gmail client server settings and owner consent.
-- [ ] First real scheduled execution: pending after Cron deployment/propagation and an actual invocation.
+- [ ] First real scheduled execution: pending deployment/propagation and an actual invocation.
 
 ## 가정
 
@@ -56,6 +58,7 @@
 
 - Gmail integration remains unconfigured on the trial Worker. Secret-name inspection showed `GMAIL_CLIENT_SECRET` and `GMAIL_TOKEN_KEY` are absent; no credential values were read or printed. A live Gmail read cannot be claimed until OAuth is configured and the owner consents.
 - `gmail.readonly` is a Google Restricted scope; Google may require additional verification/security assessment depending on app audience and deployment. While an OAuth app is in Testing, refresh tokens for non-basic scopes expire after seven days. See [Google OAuth scopes](https://developers.google.com/identity/protocols/oauth2/scopes) and [OAuth refresh-token expiration](https://developers.google.com/identity/protocols/oauth2#expiration).
+- The GitHub Actions deployment token cannot currently access the D1 query endpoint. Cloudflare returned 7403. Their permission reference documents `D1 Read` as the read permission; because account permissions are account scoped, a separate token may read D1 resources throughout the selected account, not just this trial DB. See [API token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) and [D1 query API permissions](https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/).
 - Cloudflare documents Free Workers' 10 ms CPU cap per invocation and account Cron-trigger limits. Cron/source behavior still needs actual deployed invocation evidence; no CPU measurement is inferred from local tests. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/).
 - No exact browser viewport evidence was collected because Playwright is unavailable here. Automated test coverage and build success are not visual/mobile browser validation.
 - 2027 funding program announcements and deadlines remain unverified until checked against official sources. The implementation does not publish 2026 reference information as a confirmed 2027 announcement.
@@ -69,7 +72,7 @@
 
 ## 후속 작업
 
-- Push the verified fast-forward to `codex/mobile-deploy`; wait for the existing mobile deployment workflow and record its run/version. Do not merge to `main`.
+- The isolated task branch now prepares to use a separate `CLOUDFLARE_D1_READ_TOKEN` only for preflight; this follow-up is not pushed yet. The existing deployment token remains unchanged. To unblock, create a Cloudflare API token with `Account → D1 → Read` for the existing account, then save it directly in GitHub repository → Settings → Secrets and variables → Actions → New repository secret named `CLOUDFLARE_D1_READ_TOKEN`. Cloudflare documents D1 Read as an account permission, so it can read D1 resources throughout that account, not just this trial DB. Review that scope before creating it. Do not send the token value in chat. Then the follow-up commit can be pushed and the same workflow rerun. No new database or Worker is needed.
 - After deployment, perform read-only authenticated UI checks for workspace links and patent/Lam screens. Do not create mail candidates or alter user work unless the owner chooses to do so.
 - To enable live Gmail, add the Gmail-only OAuth Web client settings to the existing private Worker: variable `GMAIL_CLIENT_ID`, secret `GMAIL_CLIENT_SECRET`, secret `GMAIL_TOKEN_KEY` (32 random bytes encoded base64url), and variable `GMAIL_REDIRECT_URI=https://yongju-os-private-trial.yongju5138.workers.dev/api/gmail/callback`; register that exact callback and request only `https://www.googleapis.com/auth/gmail.readonly`. Then the owner connects in Settings → Connections → Gmail, chooses labels, and maps each label to a project/category. This authorization is separate from Google login and Calendar.
 - Confirm the first actual weekly/daily Cron executions from Worker logs before describing scheduled checks as active.
