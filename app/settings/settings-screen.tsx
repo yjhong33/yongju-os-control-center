@@ -13,6 +13,11 @@ export default function SettingsScreen() {
     <header className="v2-page-head"><h1 className="v2-h1">설정 · 연결</h1></header>
     {read.data ? <NotionSettingsLive initialModel={initialModel} projects={read.data.items} /> : <PrivateReadState read={read} />}
     <div className="v2-settings-other">
+      <details className="v2-settings-card">
+        <summary className="v2-h2">데이터 안내</summary>
+        <p className="v2-meta">새 기록은 본인 계정에 저장됩니다. 확인된 테스트 자료는 기본 목록에서 제외하며, 출처 미확인 기록은 보존합니다. 기존 Sites 자료 이전은 아직 이루어지지 않았습니다.</p>
+        <a className="v2-btn" href="/test-data">테스트 자료 보기</a>
+      </details>
       <section className="v2-settings-card" aria-labelledby="personal-export-heading">
         <h2 id="personal-export-heading" className="v2-h2">내 기록 보관</h2>
         <p className="v2-meta" style={{ margin: 0 }}>로그인한 본인 기록의 JSON 보관본입니다. 확인된 테스트 자료도 출처 구분과 관계·보관 정보와 함께 포함되며, 출처가 확인되지 않은 기록은 미분류 상태로 포함됩니다. 인증정보·연결 토큰·서버 설정은 포함하지 않으며, 이 파일을 앱으로 다시 가져오는 기능은 없습니다.</p>

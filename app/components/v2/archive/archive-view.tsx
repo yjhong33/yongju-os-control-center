@@ -13,7 +13,7 @@ type MockScenario = "normal" | "empty" | "load-error" | "restore-error" | "resto
 type KindFilter = "all" | "note";
 type ToastState = { message: string; actions: ToastAction[] } | null;
 
-/** Original location of an archived note. Notes live in 나의 삶 > 발자취 until the v2 project pages ship (D-3). */
+/** Original location of an archived note. Notes live in 프로젝트 > 발자취 until the v2 project pages ship (D-3). */
 const NOTE_HOME = "/life#footsteps";
 
 /**
@@ -155,7 +155,7 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
               <h2 className="v2-archive-item-title">{item.title}</h2>
               {item.snippet && <p className="v2-meta v2-archive-snippet">{item.snippet}</p>}
             </div>
-            <span className="v2-meta v2-archive-where">나의 삶 · 발자취 <span className="v2-num">{item.occurredAt}</span></span>
+            <span className="v2-meta v2-archive-where">프로젝트 · 발자취 <span className="v2-num">{item.occurredAt}</span></span>
             <span className="v2-meta v2-num v2-archive-date"><span className="v2-archive-mobile-label">보관 </span><time dateTime={item.archivedAt}>{formatDate(item.archivedAt)}</time></span>
             <div className="v2-archive-actions">
               <button type="button" className="v2-btn" onClick={() => void restore(item)} disabled={pendingId !== null} aria-label={`${item.title} 메모 복원`}>

@@ -9,7 +9,7 @@ import LifeWorkspace from "./life-workspace";
 type LifeJournal = { id: string; occurredAt: string; title: string; body: string; goalId: string | null; projectId: string | null; sourceType: string; createdAt: string; provenance:string };
 type LamEntry = { id: string; studyDate: string; topic: string; answer: string; keyMistake: string | null; hardestPart: string | null; createdAt: string; provenance:string };
 
-/** 나의 삶 — the v2 "프로젝트" menu target until the v2 project list (FE-2) ships (decision D-3). */
+/** 프로젝트 — the v2 "프로젝트" menu target until the v2 project list (FE-2) ships (decision D-3). */
 export default function LifeView({data,lamEntries}:{data:LifeData;lamEntries:LamEntry[]}) {
   const storageAvailable = true;
   const footprint: LifeJournal[] = [
@@ -31,7 +31,7 @@ export default function LifeView({data,lamEntries}:{data:LifeData;lamEntries:Lam
     <AppShell active="projects" maxWidth={1160}>
       <header className="v2-page-head">
         <div>
-          <h1 className="v2-h1">프로젝트 · 나의 삶</h1>
+          <h1 className="v2-h1">프로젝트</h1>
           <p className="v2-meta" style={{ margin: "2px 0 0" }}>영역·목표·프로젝트를 만들고, 실제로 한 일과 배운 점을 발자취로 남깁니다.</p>
         </div>
         <div className="v2-head-actions"><Link href="/lam-journal" className="v2-btn">Lam 학습일지</Link></div>

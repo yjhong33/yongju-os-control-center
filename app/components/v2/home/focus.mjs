@@ -25,11 +25,11 @@ export function buildFocusCandidates({ goals, lamEntries, todayIso }) {
   return [
     ...overdue.map(goal => ({
       id: `goal-${goal.id}`, kind: "goal", title: goal.title, badge: `지연 ${daysBetween(goal.targetDate, todayIso)}일`, tone: "danger",
-      source: "목표 · 나의 삶", detail: `목표 날짜 ${goal.targetDate}`, reason: "목표 날짜가 지났습니다", href: "/life#goals",
+      source: "목표 · 프로젝트", detail: `목표 날짜 ${goal.targetDate}`, reason: "목표 날짜가 지났습니다", href: "/life#goals",
     })),
     ...dueSoon.map(goal => ({
       id: `goal-${goal.id}`, kind: "goal", title: goal.title, badge: goal.targetDate === todayIso ? "오늘 마감" : "내일 마감", tone: "deadline",
-      source: "목표 · 나의 삶", detail: `목표 날짜 ${goal.targetDate}`, reason: goal.targetDate === todayIso ? "오늘이 목표 날짜입니다" : "내일이 목표 날짜입니다", href: "/life#goals",
+      source: "목표 · 프로젝트", detail: `목표 날짜 ${goal.targetDate}`, reason: goal.targetDate === todayIso ? "오늘이 목표 날짜입니다" : "내일이 목표 날짜입니다", href: "/life#goals",
     })),
     ...reviews.map(entry => ({
       id: `lam-${entry.id}`, kind: "lam_review", title: entry.topic, badge: "복습", tone: "learn",

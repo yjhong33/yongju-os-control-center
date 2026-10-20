@@ -6,7 +6,7 @@
 export const V2_PRIMARY_NAV = Object.freeze([
   Object.freeze({ key: "home", label: "홈", href: "/", available: true }),
   Object.freeze({ key: "calendar", label: "캘린더", href: "/calendar", available: true }),
-  Object.freeze({ key: "projects", label: "프로젝트", href: "/projects", interimHref: "/life", available: true, pendingReason: "v2 프로젝트 목록(FE-2) 전까지 기존 '나의 삶' 화면으로 연결합니다." }),
+  Object.freeze({ key: "projects", label: "프로젝트", href: "/projects", interimHref: "/life", available: true, pendingReason: "v2 프로젝트 목록(FE-2) 전까지 기존 '프로젝트' 화면으로 연결합니다." }),
   Object.freeze({ key: "archive", label: "보관함", href: "/archive", available: true, dependsOn: "IMPL-01 /archive route (Codex)" }),
 ]);
 

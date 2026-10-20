@@ -109,7 +109,7 @@ export default function ProjectLinks({ target, links, linkedProjectIds, projects
       <p id={reasonId} className="v2-meta" style={{ margin: 0, color: reason || pageInvalid ? "var(--v2-unverified)" : undefined }}>
         {pageInvalid ? "페이지 ID 형식이 아닙니다(UUID). " : ""}
         {!onLink ? "연결 저장 API가 이 화면에 연결되지 않았습니다." : reason ?? "저장하면 서버가 이 페이지를 다시 읽어 같은 데이터베이스의 항목인지 확인한 뒤 연결합니다."}
-        {projects.length === 0 && " 앱 프로젝트가 없습니다. 나의 삶에서 프로젝트를 만든 뒤 연결하세요."}
+        {projects.length === 0 && " 앱 프로젝트가 없습니다. 프로젝트에서 프로젝트를 만든 뒤 연결하세요."}
       </p>
       <p className="v2-meta" style={{ margin: 0 }}>항목 목록은 읽기 확인된 데이터베이스 안에서만 서버가 조회합니다. 연결 변경·해제는 계약에 없어 지원하지 않습니다.</p>
     </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Archive, CalendarDays, FlaskConical, Folder, Home, Search, Settings, type LucideIcon } from "lucide-react";
+import { Archive, CalendarDays, Folder, Home, Search, Settings, type LucideIcon } from "lucide-react";
 import { V2_PRIMARY_NAV, V2_SETTINGS_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "projects" | "archive" | "settings" | "none";
@@ -18,14 +18,12 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
         <nav className="v2-sidebar" aria-label="주요 메뉴">
           <Link href="/" className="v2-brand"><span className="v2-brand-mark" aria-hidden="true">Y</span>YONGJU OS</Link>
           {primary.map(item => <SideLink key={item.key} item={item} active={active} />)}
-          <Link href="/test-data" className="v2-nav"><FlaskConical size={20} aria-hidden="true" />테스트 자료 보기</Link>
           <div className="v2-sidebar-spacer" />
           <SideLink item={settings} active={active} />
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
             <Link href="/search" className="v2-icon-link" aria-label="검색"><Search size={20} aria-hidden="true" /></Link>
-            <Link href="/test-data" className="v2-icon-link" aria-label="테스트 자료 보기"><FlaskConical size={20} aria-hidden="true" /></Link>
             <SettingsIcon item={settings} />
           </div>
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
