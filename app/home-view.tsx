@@ -14,7 +14,9 @@ import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
 import LibraryCapture from "./components/v2/library/library-capture";
 import { usePrivateRead } from "./components/v2/private-read";
+import ClampTitle from "./components/v2/home/clamp-title";
 import { addDays } from "@/lib/integrations/calendar.mjs";
+import { currentKstWeekWindow, isWithinWindow, timestampMillis } from "@/lib/home/arrival-window.mjs";
 
 const libraryKindLabels: Record<string, string> = { learning_sheet: "학습 자료", briefing: "브리핑", research: "리서치", other: "자료" };
 const sourceLabels: Record<string, string> = { gmail: "Gmail", manual: "직접 저장", chatgpt: "ChatGPT", notion: "Notion" };
@@ -43,7 +45,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
   useEffect(() => { const timer = setInterval(() => setNowMs(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const context = scheduleContext(calendar.data?.events ?? [], nowMs);
 
-  const projects = life.projects.map(project => ({ ...project, pinned: execution[project.id]?.pinned ?? false }));
+  const projects = life.projects.filter(project => !project.archivedAt).map(project => ({ ...project, pinned: execution[project.id]?.pinned ?? false }));
   const now = buildNowList({ projects: life.executionAvailable ? projects : projects.map(p => ({ ...p, execution: null })), goals: life.goals, lamEntries, todayIso: today }) as NowItem[];
   // One place per item: the top item is the focus card; other project actions stay in their project card (with its
   // badge and buttons) and only goals/reviews are listed under it, so nothing is counted or shown twice.
@@ -63,13 +65,14 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
     ["내일", activeGoals.filter(goal => goal.targetDate === tomorrow).length + lamEntries.filter(entry => entry.reviewDate === tomorrow).length],
   ] as Array<[string, number]>).filter(([, count]) => count > 0);
 
-  const unread = library.filter(item => !item.readAt).sort((a, b) => b.receivedOn.localeCompare(a.receivedOn));
-  const learningNew = unread.filter(item => item.kind === "learning_sheet");
-  const otherNew = unread.filter(item => item.kind !== "learning_sheet");
-  const recentNotes = life.journal.filter(entry => entry.occurredAt >= addDays(today, -2)).slice(0, 3);
+  const weekWindow = currentKstWeekWindow();
+  const arrivedThisWeek = library.filter(item => isWithinWindow(item.arrivalAt ?? item.receivedOn, weekWindow)).sort((a, b) => (timestampMillis(b.arrivalAt ?? b.receivedOn) ?? 0) - (timestampMillis(a.arrivalAt ?? a.receivedOn) ?? 0));
+  const learningNew = arrivedThisWeek.filter(item => item.kind === "learning_sheet");
+  const otherNew = arrivedThisWeek.filter(item => item.kind !== "learning_sheet");
+  const recentNotes = life.journal.filter(entry => isWithinWindow(entry.createdAt, weekWindow)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   const reviews = lamEntries.filter(entry => entry.reviewDate && entry.reviewDate <= today).sort((a, b) => a.reviewDate!.localeCompare(b.reviewDate!));
   const latestLam = [...lamEntries].sort((a, b) => b.studyDate.localeCompare(a.studyDate) || b.createdAt.localeCompare(a.createdAt))[0];
-  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && life.projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && library.length === 0;
+  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && library.length === 0;
 
   return (
     <AppShell active="home" maxWidth={1160}>
@@ -119,16 +122,11 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
               <div className="v2-list">{otherProjects.slice(0, 4).map(project => {
                 const step = project.execution?.nextStepTitle ?? null;
                 const action = step ?? project.nextAction ?? null;
-                const facts = [
-                  step && project.execution?.nextStepDueOn ? `기한 ${shortDate(project.execution.nextStepDueOn)}` : null,
-                  project.plannedOn ? `예정 ${shortDate(project.plannedOn)}` : null,
-                  project.execution?.blockedCount ? `막힘 ${project.execution.blockedCount}` : null,
-                ].filter(Boolean);
+                const due = step && project.execution?.nextStepDueOn ? `기한 ${shortDate(project.execution.nextStepDueOn)}` : action && project.plannedOn ? `${shortDate(project.plannedOn)} 예정` : null;
                 const flag = urgency.get(project.id)?.item;
                 return <article key={project.id} className="v2-pj-card" data-project-row={project.id}>
-                  <div className="v2-pj-top"><Link href={projectHref(project.id)} className="v2-pj-name">{project.title}</Link>{flag && <StatusBadge tone={flag.tone as BadgeTone}>{flag.badge}</StatusBadge>}</div>
-                  {action ? <p className="v2-pj-action">{action}</p> : <p className="v2-meta" style={{ margin: 0 }}>다음 행동 없음 · <Link href={projectHref(project.id)}>정하기</Link></p>}
-                  {facts.length > 0 && <p className="v2-meta v2-num" style={{ margin: 0 }}>{facts.join(" · ")}</p>}
+                  <div className="v2-pj-top"><Link href={projectHref(project.id)} className="v2-pj-name">{project.title}</Link>{flag && <StatusBadge tone={flag.tone as BadgeTone}>{flag.badge}</StatusBadge>}{due && <span className="v2-meta v2-num v2-pj-due">{due}</span>}</div>
+                  {action && <ClampTitle text={action} className="v2-pj-action" />}
                   <ProjectQuickActions projectId={project.id} hasStep={Boolean(step)} actionTitle={action} />
                 </article>;
               })}</div>
@@ -138,13 +136,12 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
           </section>
 
           <section className="v2-home-sec" aria-labelledby="new-h">
-            <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">새로 도착</h2><Link href="/archive">보관함</Link></div>
-            {learningNew.length + otherNew.length + recentNotes.length === 0 ? <p className="v2-empty">새로 도착한 학습 자료·자료·메모가 없습니다.</p> : <div className="v2-list">
+            <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">이번 주 도착</h2><Link href="/archive">보관함</Link></div>
+            {learningNew.length + otherNew.length + recentNotes.length === 0 ? <p className="v2-empty">이번 주 도착한 학습 자료·자료·메모가 없습니다.</p> : <div className="v2-list">
               <ArrivalGroup label="학습 자료" items={learningNew} />
               <ArrivalGroup label="자료" items={otherNew} />
-              {recentNotes.length > 0 && <div className="v2-arrival-group"><p className="v2-arrival-label">새 메모 <span className="v2-num">{recentNotes.length}</span></p>{recentNotes.map(note => <Link key={note.id} href="/settings#records" className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{note.title}</span><span className="v2-meta v2-num v2-arrival-snippet">내 메모 · {shortDate(note.occurredAt)}{note.body ? ` · ${note.body.slice(0, 80)}` : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
+              {recentNotes.length > 0 && <div className="v2-arrival-group"><p className="v2-arrival-label">새 메모 <span className="v2-num">{recentNotes.length}</span></p>{recentNotes.map(note => <Link key={note.id} href="/settings#records" className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{note.title}</span><span className="v2-meta v2-num v2-arrival-snippet">저장 {formatArrival(note.createdAt)} · 작성일 {shortDate(note.occurredAt)}{note.body ? ` · ${note.body.slice(0, 80)}` : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link>)}</div>}
             </div>}
-            <p className="v2-meta" style={{ margin: 0 }}>관련 메일은 사이트의 Gmail 연결 전이라 표시하지 않습니다.</p>
             <LibraryCapture />
           </section>
         </div>
@@ -158,7 +155,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
               : <p className="v2-meta v2-list-note">아직 학습 기록이 없습니다. <Link href="/projects?module=lam#new-entry">첫 기록 남기기</Link></p>}
           </div>
           {reviews.length > 2 && <Link href="/projects?module=lam" className="v2-text-link">복습 {reviews.length - 2}건 더 보기 ›</Link>}
-          {learningNew.length > 0 && <p className="v2-meta" style={{ margin: 0 }}>안 읽은 학습 자료 {learningNew.length}건은 &lsquo;새로 도착&rsquo;에 있습니다.</p>}
+          {learningNew.length > 0 && <p className="v2-meta" style={{ margin: 0 }}>이번 주 수신한 학습 자료 {learningNew.length}건은 위 목록에서 볼 수 있습니다.</p>}
         </section>
       </div>
 
@@ -171,7 +168,7 @@ function FocusCard({ item }: { item: NowItem }) {
   return (
     <article className="v2-focus">
       <div className="v2-focus-tags"><StatusBadge tone={item.tone as BadgeTone}>{item.badge}</StatusBadge>{item.kind === "project" ? <Link href={item.href} className="v2-focus-context">{item.context}</Link> : <span className="v2-focus-context">{item.context}</span>}</div>
-      <p className="v2-focus-title">{item.title}</p>
+      <ClampTitle text={item.title} className="v2-focus-title" />
       <p className="v2-meta" style={{ margin: 0 }}>선정 이유: {item.reason}</p>
       {item.kind === "project" && item.projectId
         ? <ProjectQuickActions projectId={item.projectId} hasStep={Boolean(item.hasStep)} actionTitle={item.title} />
@@ -196,11 +193,16 @@ function ArrivalGroup({ label, items }: { label: string; items: LibraryItem[] })
       <span className="v2-dot" aria-hidden="true" />
       <Link href={`/library/${encodeURIComponent(item.id)}`} className="v2-row-main v2-arrival-main">
         <span className="v2-row-title">{item.title}</span>
-        <span className="v2-meta v2-num">{libraryKindLabels[item.kind] ?? "자료"} · {sourceLabels[item.sourceService ?? ""] ?? "직접 저장"} · {shortDate(item.receivedOn)} 도착</span>
+        <span className="v2-meta v2-num">{libraryKindLabels[item.kind] ?? "자료"} · {sourceLabels[item.sourceService ?? ""] ?? "직접 저장"} · {item.sourceService === "gmail" ? "수신" : "저장"} {formatArrival(item.arrivalAt ?? item.receivedOn)}</span>
         {item.snippet && <span className="v2-meta v2-arrival-snippet">{item.snippet}</span>}
       </Link>
       {item.sourceRef && /^https?:\/\//.test(item.sourceRef) && <a href={item.sourceRef} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`${item.title} 원문 열기`}>원문</a>}
     </div>)}
     {items.length > 3 && <Link href="/archive" className="v2-meta v2-text-link">{label} {items.length - 3}건 더 보기</Link>}
   </div>;
+}
+
+function formatArrival(value: string | number | null | undefined) {
+  const at = timestampMillis(value);
+  return at === null ? "시각 미확인" : new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(at));
 }

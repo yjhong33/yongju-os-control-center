@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import CalendarView, { type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent } from "./calendar-view";
 import EventEditor from "./event-editor";
-import { CALENDAR_STATE, addDays, createCalendarHttpSource, monthGrid } from "@/lib/integrations/calendar.mjs";
+import { CALENDAR_STATE, addDays, buildLamLessonDateItems, createCalendarHttpSource, monthGrid } from "@/lib/integrations/calendar.mjs";
 
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; items: AppDateItem[]; loadFailed?: boolean };
 const KST = (iso: string) => new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).replace(" ", "T");
@@ -21,14 +21,25 @@ export default function CalendarLive(props: Props) {
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [google, setGoogle] = useState<AppDateItem[]>([]);
+  const [lessons, setLessons] = useState<AppDateItem[]>([]);
   const [month, setMonth] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const refresh = () => setReload(n => n + 1);
     window.addEventListener('yongju-calendar-refresh', refresh);
-    return () => window.removeEventListener('yongju-calendar-refresh', refresh);
+    window.addEventListener('yongju-gmail-refresh', refresh);
+    return () => { window.removeEventListener('yongju-calendar-refresh', refresh); window.removeEventListener('yongju-gmail-refresh', refresh); };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/gmail/lessons", { cache: "no-store", credentials: "same-origin" }).then(async response => {
+      const data = await response.json().catch(() => null) as { lessons?: Array<{ messageId: string; libraryId: string; title: string; lessonDate: string | null; dayNumber: number | null }> } | null;
+      if (alive && response.ok && data) setLessons(buildLamLessonDateItems(data.lessons ?? []) as AppDateItem[]);
+    }).catch(() => { /* Keep the last loaded Lam lesson dates. */ });
+    return () => { alive = false; };
+  }, [reload]);
 
   useEffect(() => {
     let alive = true;
@@ -55,5 +66,5 @@ export default function CalendarLive(props: Props) {
       renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close} />,
     } : {}),
   };
-  return <CalendarView {...props} items={[...props.items, ...google]} connection={connection} actions={actions} />;
+  return <CalendarView {...props} items={[...lessons, ...props.items, ...google]} connection={connection} actions={actions} />;
 }

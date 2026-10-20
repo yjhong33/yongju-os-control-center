@@ -1,4 +1,7 @@
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
+import GmailAutoSync from "./gmail-auto-sync";
+import KeyboardAwareTabs from "./keyboard-tabs";
+import Notice from "./notice";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, Folder, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
@@ -17,9 +20,11 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
   return (
     <div className="v2-root">
       <CalendarAutoSync />
+      <GmailAutoSync />
+      <KeyboardAwareTabs />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="주요 메뉴">
-          <Link href="/" className="v2-brand"><span className="v2-brand-mark" aria-hidden="true">Y</span>YONGJU OS</Link>
+          <Link href="/" className="v2-brand" aria-label="홍용주 홈"><span className="v2-brand-mark" aria-hidden="true">홍</span>홍용주</Link>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />검색</Link>
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
@@ -27,12 +32,13 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <Link href="/" className="v2-brand v2-brand-compact"><span className="v2-brand-mark" aria-hidden="true">Y</span>YONGJU OS</Link>
+            <Link href="/" className="v2-brand v2-brand-compact" aria-label="홍용주 홈"><span className="v2-brand-mark" aria-hidden="true">홍</span>홍용주</Link>
             <Link href="/search" className="v2-icon-link" aria-label="검색"><Search size={20} aria-hidden="true" /></Link>
             <form action="/auth/logout" method="post"><button type="submit" className="v2-icon-link v2-icon-plain" aria-label="로그아웃" title="로그아웃"><LogOut size={20} aria-hidden="true" /></button></form>
           </div>
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>
+        <Notice />
         <nav className="v2-tabs" aria-label="주요 메뉴">
           {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
         </nav>

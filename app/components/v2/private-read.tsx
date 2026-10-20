@@ -19,7 +19,8 @@ export function usePrivateRead<T>(url:string, refreshKey?:number) {
  useEffect(() => {
   if (!url.startsWith('/api/calendar/')) return;
   window.addEventListener('yongju-calendar-refresh',retry);
-  return ()=>window.removeEventListener('yongju-calendar-refresh',retry);
+  window.addEventListener('yongju-gmail-refresh',retry);
+  return ()=>{window.removeEventListener('yongju-calendar-refresh',retry);window.removeEventListener('yongju-gmail-refresh',retry);};
  },[url,retry]);
  useEffect(() => {
   let alive = true;

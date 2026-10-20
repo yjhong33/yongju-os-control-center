@@ -465,6 +465,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md",
+   "title": "UX-06 Gmail 최신화·프로젝트 관리·홈/캘린더 연결",
+   "date": "2026-10-21",
+   "status": "In Progress — 기존 Gmail OAuth·프로젝트·Calendar 기반을 재사용하고, 새 메일 조회와 과거 페이지 보충을 분리하는 additive 개선으로 검토 완료",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,

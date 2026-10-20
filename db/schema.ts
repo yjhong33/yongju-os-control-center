@@ -357,6 +357,13 @@ export const gmailProjectCursors = sqliteTable('gmail_project_cursors', {
   version:integer('version').notNull().default(1), updatedAt:integer('updated_at').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.labelId]}),foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]})]);
 
+// One owner/connection lease serializes recent refreshes across tabs and devices.
+export const gmailSyncControls = sqliteTable('gmail_sync_controls', {
+  userId:text('user_id').primaryKey(), generation:integer('generation').notNull(), leaseToken:text('lease_token'),
+  leaseExpiresAt:integer('lease_expires_at'), lastAttemptAt:integer('last_attempt_at'), lastSuccessAt:integer('last_success_at'),
+  failureCode:text('failure_code'), backoffUntil:integer('backoff_until'), failureCount:integer('failure_count').notNull().default(0), version:integer('version').notNull().default(1),
+},t=>[foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]})]);
+
 export const gmailProjectMessages = sqliteTable('gmail_project_messages', {
   userId:text('user_id').notNull(), messageId:text('message_id').notNull(), threadId:text('thread_id').notNull(), labelId:text('label_id').notNull(),
   projectId:text('project_id').notNull(), libraryId:text('library_id').notNull(), category:text('category').notNull(), receivedAt:integer('received_at').notNull(),
@@ -368,6 +375,16 @@ export const gmailProjectMessages = sqliteTable('gmail_project_messages', {
   foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
   foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]}),
   check('gmail_project_messages_mapping',sql`${t.mappingState} IN ('mapped','project_conflict')`)]);
+
+// A single Gmail message can carry several user-selected label sources while
+// retaining one library/lesson record. Mapping conflicts are explicit metadata.
+export const gmailProjectMessageLabels = sqliteTable('gmail_project_message_labels', {
+  userId:text('user_id').notNull(), messageId:text('message_id').notNull(), labelId:text('label_id').notNull(),
+  mappingState:text('mapping_state').notNull().default('mapped'), linkedAt:integer('linked_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId,t.labelId]}),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]}),
+  check('gmail_project_message_labels_state',sql`${t.mappingState} IN ('mapped','project_conflict')`)]);
 
 export const gmailProjectAttachments = sqliteTable('gmail_project_attachments', {
   userId:text('user_id').notNull(), id:text('id').notNull(), messageId:text('message_id').notNull(), attachmentId:text('attachment_id').notNull(),

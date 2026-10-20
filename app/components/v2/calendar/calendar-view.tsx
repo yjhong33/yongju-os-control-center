@@ -8,7 +8,7 @@ import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, we
 import "./calendar.css";
 
 export type GoogleEvent = { eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
-export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent };
+export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "lesson" | "google"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent };
 export type EditorState = { mode: "new"; date: string } | { mode: "edit"; date: string; event: GoogleEvent };
 export type CalendarConnection = { state: keyof typeof CALENDAR_STATE; canWrite: boolean; lastSuccessAt: string | null; configured?: boolean };
 type View = "month" | "week" | "day";
@@ -16,7 +16,7 @@ type Category = keyof typeof CATEGORIES;
 
 const WD = ["월", "화", "수", "목", "금", "토", "일"];
 // Google events use the "personal" category; the chip names what it actually filters.
-const CATEGORY_LABEL: Record<Category, string> = { project: "목표", learn: "학습", personal: "Google 일정" };
+const CATEGORY_LABEL: Record<Category, string> = { project: "목표", learn: "Lam Research 학습", personal: "Google 일정" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
@@ -30,7 +30,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? `g-${initialEventId}` : null);
   const detailRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<string | null>(initialEventId ? `g-${initialEventId}` : null);
-  const [cats, setCats] = useState<Record<Category, boolean>>({ project: true, learn: true, personal: true });
+  const [cats, setCats] = useState<Record<Category, boolean>>({ project: false, learn: true, personal: true });
   const [editor, setEditor] = useState<EditorState | null>(null);
   // Google events are on screen only while the connection has events to show; empty-day copy follows that.
   const googleShown = ["connected", "cached", "configured"].includes(connection.state);
@@ -108,11 +108,11 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
 
       <div className="v2-cal-bar">
         <div className="v2-chips" role="group" aria-label="표시할 종류">
-          {(Object.keys(CATEGORIES) as Category[]).filter(key => key !== "personal" || googleShown).map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
+          {(["personal", "learn"] as Category[]).filter(key => key !== "personal" || googleShown).map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
         </div>
         <p id={pendingId} className="v2-cal-status" role="note">
           {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `${hhmm(connection.lastSuccessAt)} 동기화` : "동기화 기록 없음"}{connection.state === "cached" ? " · 오래된 기준" : ""}{connection.canWrite ? "" : " · 저장 불가"}</span>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "목표·학습 날짜만 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h">설정</Link></span></>}
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "Google 연결 전입니다. Lam 학습일은 계속 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h">설정</Link></span></>}
         </p>
       </div>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>앱 날짜를 불러오지 못했습니다. 저장된 기록은 그대로 있습니다. 잠시 후 새로고침해 주세요.</p>}

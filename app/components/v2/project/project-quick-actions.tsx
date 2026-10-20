@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Check, MoreHorizontal } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
+import { notify } from "../notice";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
@@ -14,6 +16,8 @@ type Step = { id: string; title: string; version: string };
  *  - 단계 없이 다음 행동 문장만 있으면 그 문장을 비운다 (PATCH /api/projects/:id nextAction:null).
  * 어느 경우에도 프로젝트 상태는 바꾸지 않는다. 프로젝트 전체 완료는 "더보기" 안에서 별도 확인을 거친다.
  * 내일로는 실행 예정일만, 고정은 고정만 바꾼다. 목표 날짜·Notion Due·Google 일정은 그대로다.
+ * UX-06: one clear action on the left (완료, or 다음 할 일 정하기 when there is none); 내일로·고정·전체 완료 live in the ⋯
+ * menu pushed to the far right, so the frequent 완료 and the rarer menu are never side by side.
  */
 export default function ProjectQuickActions({ projectId, hasStep, actionTitle }: { projectId: string; hasStep: boolean; actionTitle: string | null }) {
   const { state, items } = useProjects();
@@ -46,10 +50,10 @@ export default function ProjectQuickActions({ projectId, hasStep, actionTitle }:
         const r = await fetch(`${endpoint}/${encodeURIComponent(step.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedUpdatedAt: step.version, status: "done" }) });
         const body = await r.json() as { code?: string };
         if (!r.ok) throw new Error(body.code ?? "storage_unavailable");
-        setNote({ text: `단계 "${step.title}"을 완료했습니다. 프로젝트는 계속 진행 중입니다. 다음 단계는 프로젝트에서 고르세요.` });
+        notify(`‘${step.title}’ 완료. 프로젝트는 계속 진행 중입니다.`);
       } else {
         await source.update(projectId, { expectedVersion: item.version, nextAction: null });
-        setNote({ text: "다음 행동을 완료로 비웠습니다. 프로젝트는 계속 진행 중입니다." });
+        notify("다음 행동을 완료로 비웠습니다. 프로젝트는 계속 진행 중입니다.");
       }
       refreshAll();
     } catch (error) { fail(error); }
@@ -83,12 +87,14 @@ export default function ProjectQuickActions({ projectId, hasStep, actionTitle }:
   if (item.status === "completed") return <p className="v2-meta" style={{ margin: 0 }}>완료된 프로젝트입니다.</p>;
   return (
     <div className="v2-quick-actions" aria-busy={busy || undefined}>
-      <div className="v2-quick-row">
-        {actionTitle && <button type="button" className="v2-btn v2-btn-soft" disabled={busy} onClick={() => void completeAction()} aria-label={`다음 행동 완료: ${actionTitle}`}><Check size={16} aria-hidden="true" />행동 완료</button>}
-        <button type="button" className="v2-btn" disabled={busy} onClick={() => run("tomorrow")}>내일로</button>
+      <div className="v2-quick-row v2-quick-split">
+        {actionTitle
+          ? <button type="button" className="v2-btn v2-btn-soft" disabled={busy} onClick={() => void completeAction()} aria-label={`완료: ${actionTitle}`}><Check size={16} aria-hidden="true" />완료</button>
+          : <Link href={`/projects?id=${encodeURIComponent(projectId)}&pt=todo`} className="v2-btn">다음 할 일 정하기</Link>}
         <details ref={more} className="v2-more">
           <summary className="v2-btn v2-more-btn" aria-label="프로젝트 동작 더보기"><MoreHorizontal size={18} aria-hidden="true" />{item.pinned && <span className="v2-badge v2-badge-primary">고정</span>}</summary>
           <div className="v2-more-menu" role="group" aria-label="프로젝트 동작">
+            <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => run("tomorrow")}>내일로 미루기</button>
             <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} aria-pressed={Boolean(item.pinned)} onClick={() => run("pin")}>{item.pinned ? "고정 해제" : "홈에 고정"}</button>
             <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => { setConfirming(true); closeMore(); }}>프로젝트 전체 완료…</button>
           </div>
