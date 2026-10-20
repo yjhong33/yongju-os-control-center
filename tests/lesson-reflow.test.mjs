@@ -39,3 +39,11 @@ test('never drops or reorders characters', () => {
   assert.ok(!out.startsWith('\n'), 'no leading blank lines');
   assert.match(out, /\n {2}들여쓴 줄\n/, 'indented line kept as its own line');
 });
+
+
+test('keeps citation/source lines and nested numbered steps separate from wrapped prose', () => {
+  const prose='구조를 유지해야 하는 긴 설명 문장이 중간에서 끝나지 않고 계속 이어지는 구간으로';
+  for (const line of ['출처: https://example.test/source', 'Source: https://example.test/source', '[1] Reference', 'https://example.test/source', '1.1 하위 단계', '---']) {
+    assert.equal(reflowLessonText(prose+'\n'+line),prose+'\n'+line);
+  }
+});

@@ -37,3 +37,20 @@
 기존 Chrome Cloudflare 로그인으로 정확한 trial D1의 대시보드·schema 목록·콘솔에 접근할 수 있음을 확인했다. 데이터 행은 열지 않았고 SQL·설정 변경도 하지 않았다. 대시보드에서 전체 DB SQL export 경로는 제공되지 않아 백업 없이 migration을 실행하지 않았다. CLI 재인증의 단기 callback 대기는 사용자 동의 전 timeout됐으며, 기존 사이트/Cloudflare 로그인 세션을 종료하지 않았다. 사용자가 인증을 진행할 때 기존 최소 scope로 CLI callback을 다시 시작해야 한다. 인증 거절·관리형 제한의 우회가 아니며 새 권한이나 자원을 만들지 않는다.
 
 재인증 명령(비밀값 입력/채팅 전송 불필요): `pnpm exec wrangler login --scopes user:read account:read workers_scripts:write d1:write`. 계정/Worker/D1은 기존 대상 그대로다. 인증 복구 후 준비된 백업→격리 복원→기존 행 비교→0022 적용→기존 CI migration history 검사를 진행한다.
+
+## 통합 및 D1 인증 복구 (2026-10-21)
+
+- Claude 최종 커밋 `65fc5b7`을 직접 확인하고 clean worktree·인계 문서·검증 결과를 검토한 뒤 merge `21555b5`로 통합했다. 미커밋 폴더와 이전 Sites/main은 수정하지 않았다.
+- 기존 Cloudflare refresh grant를 공식 Wrangler token endpoint에서 **같거나 좁은 scope**로 갱신해 인증 오류를 복구했다. 새 권한/새 로그인/동의 우회가 없고 사용자 로그인 세션을 종료하지 않았다. 앞선 Cloudflare 재로그인 요청은 더 이상 필요 없다. 비밀값을 출력하거나 Git에 넣지 않았다.
+- 현재 trial D1 baseline22 확인 후 새 private SQL export **510,813 bytes**, SHA-256 `64b12e142b458ff6be80c725c2fe530ebf39fc4a05fd1d7a861b3f8169271a27`. 권한 제한 임시 디렉터리에 보존했다.
+- 실제 export를 독립 SQLite로 복원한 뒤 0022 적용 전후 **기존59개 table/387행 동일성**과 integrity/FK 검사 통과. 새 테이블 하나만 생성하는 0022를 기존 trial D1에 적용했고 실제 migration 이력 **23개** 확인. 기존 업무 행·원문·메일·첨부·학습·메모·Notion/Calendar 관계를 바꾸는 SQL은 없다.
+- 통합 연결 보완: 연결됨 상태에서도 필요한 Calendar 재동의 링크 제공(기존 연결 해제/로그아웃 불필요), create-only 설명·제목 길이 계약 일치, 원문 certainty가 바뀐 항목의 재확인·취소 경로, 출처/중첩 단계의 강제 줄바꿈 보호. 기존 frontend 설계를 재작성하지 않았다.
+- Claude 브라우저 검사의 기존 route404 가정은 실제 D1 확인 저장·새로고침·취소 검사로 바꿨다. 의도적인 별도 UI mock과 실제 API 검사를 구분한다. 최종 통합 전체 검사·빌드/브라우저 결과와 배포 정보는 다음에 기록한다.
+
+## 최종 통합 검증
+
+- `pnpm build`, `tsc --noEmit`, 문서 검증, lint(오류0·기존경고31), `git diff --check` 통과. client bundle에서 서버 credential 변수 이름 비노출 확인.
+- 전체 unit/Worker 검사 418개 실행: 416개 통과, 두 기존 fixture의 migration 기대값22/고정 목록을 승인된23/0022 append로 갱신했다. 해당 두 파일 재검사 **10/10 통과**, 나머지 통과 증거 재사용. CI의 최종 전체 검사는 그대로 실행한다.
+- `ux08-home-calendar-lam-settings.browser.mjs` 통과: 390/834/1440 라이트/다크, 화면·pin 순서·날짜/학습 원장·수업 상세/back·메모·설정 탭/hash/직접 링크. Lam 확인은 이번 통합에서 **실제 앱 API+격리 D1 저장/새로고침/취소**로 검사했다. 추가 UI mock phase는 별도다.
+- 신규 `ux08-backend-flows.browser.mjs` 통과: 실제 빌드 Worker·인증·API·격리 D1에서 홈과 Calendar의 공통 수동 생성/재조회/목록 반영, Lam 확인·취소·reload·source revision 재확인(날짜 certainty 보존), 사용자 프로젝트 날짜/pin 보존, 연결 상태의 재동의 직접 링크, 비인증401·브라우저 오류0. **Google 요청 wire만 합성 응답**이며 실제 Google 일정 생성 증거는 아니다.
+- 기존 사용자 원문·메일·첨부·학습·메모·Notion 관계를 바꾸거나 확인/업무 완료로 전환하지 않았다. 실제 Google 재동의와 배포 후 인증 검증은 한 세션에 모은다.

@@ -129,9 +129,12 @@ try{
  // Old Lam link to 자료·메일 opens 진행 상황.
  await p.goto(origin+`/projects?id=${lam.id}&pt=materials`);await p.getByRole('tab',{name:'진행 상황'}).waitFor();
  assert.equal(await p.getByRole('tab',{selected:true}).innerText(),'진행 상황');
- // REAL: /api/lam-onboarding isn't deployed here → "확인" disabled, said so; nothing saved in the browser.
- await p.getByText('확인 저장은 서버 연결 후 사용할 수 있습니다.').waitFor();
- const firstCheck=p.locator('.v2-prog-check').first();assert.ok(await firstCheck.isDisabled());
+ // REAL merged API: save/reload/undo against the isolated D1, without request mocks.
+ const firstCheck=p.locator('.v2-prog-check').first();await firstCheck.waitFor();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check')?.disabled);
+ await firstCheck.click();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();
+ let actual=(await (await h.fetch('/api/lam-onboarding?projectId='+lam.id)).json()).items;assert.equal(actual.filter(i=>i.reviewed).length,1);assert.ok(actual.find(i=>i.reviewed).sourceId.startsWith('mail-'));
+ await p.reload();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();await p.locator('.v2-prog-check[aria-pressed="true"]').first().click();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check[aria-pressed="true"]'));
+ actual=(await (await h.fetch('/api/lam-onboarding?projectId='+lam.id)).json()).items;assert.equal(actual.filter(i=>i.reviewed).length,0);
  const prog=await p.locator('.v2-prog').innerText();
  for(const gone of ['자동으로 갱신되지 않습니다','줄을 누르면','기한·일시'])assert.ok(!prog.includes(gone),'removed: '+gone);
  // Status wording says 확인, not 확정 (item titles quoted from the mail are data and stay as written).
@@ -197,5 +200,5 @@ try{
   }
   await v.close();}
  assert.deepEqual(errors,[]);
- console.log('PASS: YONGJU HONG header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 disabled without API (MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
+ console.log('PASS: YONGJU HONG header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 save/reload/undo with real D1 (additional MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
 }finally{await browser?.close();await h.close();}

@@ -468,9 +468,18 @@
    "file": "TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md",
    "title": "UX-06 Gmail 최신화·프로젝트 관리·홈/캘린더 연결",
    "date": "2026-10-21",
-   "status": "In Progress — 기존 Gmail OAuth·프로젝트·Calendar 기반을 재사용하고, 새 메일 조회와 과거 페이지 보충을 분리하는 additive 개선으로 검토 완료",
+   "status": "In Progress — 구현·합성 검증 완료; 실제 Worker 배포·Gmail label 확인과 정확한 사용자 프로젝트 보관 확인 대기",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-08-backend.md",
+   "title": "UX-08 backend·통합·비공개 배포",
+   "date": "2026-10-21",
+   "status": "Review — 구현·Claude 통합·로컬 검증·기존 D1 migration 완료; 동일 비공개 Worker 배포 및 실제 OAuth 확인 대기 (사용자 2026-10-21 승인)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-08-backend.md"
   },
   {
    "kind": "task",
@@ -656,6 +665,15 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-06-gmail-refresh-projects-home-calendar.md",
+   "title": "UX-06 — Gmail 최신화·프로젝트 관리·홈/캘린더 통합",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-06-gmail-refresh-projects-home-calendar.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/UX-06-home-header-density.md",
    "title": "UX-06 — Home, header and mobile input (Claude → Codex handoff)",
    "date": null,
@@ -671,6 +689,24 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-07-design-review.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-08-backend-integration.md",
+   "title": "UX-08 backend·통합·배포 원장",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-08-backend-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-08-home-calendar-lam-settings.md",
+   "title": "UX-08 — Home, calendar, Lam project and settings (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-08-home-calendar-lam-settings.md"
   },
   {
    "kind": "result",

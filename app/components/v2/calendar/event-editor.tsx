@@ -66,7 +66,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   return (
     <form className="v2-weekly-form" aria-busy={busy || undefined} onSubmit={e => { e.preventDefault(); save(); }} noValidate>
       <h2 className="v2-h2">{original ? "일정 수정" : "새 일정"}</h2>
-      <label className="v2-label">제목<input className="v2-control" value={form.title} maxLength={1024} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={busy} /></label>
+      <label className="v2-label">제목<input className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={busy} /></label>
       <label className="v2-label">날짜<input type="date" className="v2-control" value={form.date} onChange={e => set({ date: e.target.value })} disabled={busy} /></label>
       <label className="v2-label" style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}><input type="checkbox" checked={form.allDay} onChange={e => set({ allDay: e.target.checked })} disabled={busy} style={{ width: 20, height: 20 }} />종일</label>
       {!form.allDay && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>

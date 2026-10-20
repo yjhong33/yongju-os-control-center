@@ -137,6 +137,7 @@ const dueText = (due: string | null) => !due ? null : /^\d{4}-\d{2}-\d{2}/.test(
 
 function ProgressRow({ item, review, onToggle, busy, disabledReason }: { item: OnbItem; review: Reviewed | null; onToggle?: () => void; busy: boolean; disabledReason: string | null }) {
   const checkNeeded = item.certainty !== "confirmed";
+  const canReview = checkNeeded || Boolean(review?.needsReview || review?.reviewed);
   const reviewed = Boolean(review?.reviewed);
   const due = dueText(item.due);
   // The title gets the full width; badges, the Gmail link and "확인" share the line under it.
@@ -149,7 +150,7 @@ function ProgressRow({ item, review, onToggle, busy, disabledReason }: { item: O
         {checkNeeded && <StatusBadge tone="unverified">날짜 미확인</StatusBadge>}
         {review?.needsReview && <StatusBadge tone="deadline">내용 바뀜 · 다시 확인</StatusBadge>}
         <a href={item.url} target="_blank" rel="noopener noreferrer" className="v2-prog-src" aria-label={`${item.title} Gmail 원문 (새 창)`}><ExternalLink size={13} aria-hidden="true" />Gmail 원문</a>
-        {checkNeeded && <button type="button" className="v2-btn v2-prog-check" aria-pressed={reviewed} disabled={busy || !onToggle} title={disabledReason ?? undefined}
+        {canReview && <button type="button" className="v2-btn v2-prog-check" aria-pressed={reviewed} disabled={busy || !onToggle} title={disabledReason ?? undefined}
           aria-label={reviewed ? `${item.title} 확인됨. 누르면 확인 취소` : `${item.title} 확인`} onClick={onToggle}>
           {reviewed ? <><CheckCircle2 size={16} aria-hidden="true" />확인됨</> : "확인"}
         </button>}
@@ -176,7 +177,8 @@ export function LamProgress({ projectId, library }: { projectId: string; library
     if (!review) return undefined;
     return () => { setBusy(review.sourceId); setError(null); save(review, !review.reviewed).catch((e: Error) => setError(REVIEW_ERR[e.message] ?? "확인을 저장하지 못했습니다. 다시 시도해 주세요.")).finally(() => setBusy(null)); };
   };
-  const check = sorted.filter(i => i.certainty !== "confirmed"), written = sorted.filter(i => i.certainty === "confirmed");
+  const requiresReview = (item: OnbItem) => item.certainty !== "confirmed" || Boolean(reviewOf(item)?.needsReview);
+  const check = sorted.filter(requiresReview), written = sorted.filter(i => !requiresReview(i));
   const pending = check.filter(i => !reviewOf(i)?.reviewed).length;
   const linked = library.filter(l => l.projectId === projectId);
   const row = (item: OnbItem, i: number) => <ProgressRow key={item.sourceId ?? `${item.date}-${i}`} item={item} review={reviewOf(item)} onToggle={toggle(item)} busy={busy !== null} disabledReason={disabledReason} />;
