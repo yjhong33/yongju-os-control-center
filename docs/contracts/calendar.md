@@ -214,3 +214,13 @@ CREATE INDEX calendar_write_ops_user_created_idx ON calendar_write_ops(user_id, 
 오류 `{ok:false,error,code}`: unauthenticated401, calendar_auth_expired401, scope_insufficient/calendar_permission_error/not_organizer403, event_conflict409(+current), calendar_unknown409, idempotency_conflict409, calendar_not_connected409, rate_limited429, calendar_not_configured/storage_unavailable503, calendar_attendees_unsupported/calendar_recurring_unsupported/calendar_unsupported400. canWrite=false이면 UI 저장을 막고 입력을 보존한다. unknown은 GET operations→POST verify, 다시 저장하지 않는다.
 
 [Google scope](https://developers.google.com/workspace/calendar/api/auth), [OAuth web server](https://developers.google.com/identity/protocols/oauth2/web-server), [If-Match/412](https://developers.google.com/workspace/calendar/api/guides/version-resources), [생성](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [부분 수정](https://developers.google.com/workspace/calendar/api/v3/reference/events/patch)를 확인했다. Testing 게시의 일반 Calendar grant refresh token은7일 만료될 수 있다. 저장 응답의 source와 verificationBasis를 표시하며 사이트 날짜는 Google event로 자동 복제하지 않는다.
+
+## UX-08 수동 생성 활성화 (2026-10-21; 기존 제안보다 우선)
+
+기존 trial Worker의 Calendar만 manual create를 활성화한다. Notion 쓰기 모드·다른 외부 권한은 그대로다. `POST /api/calendar/events`에 기존 필드 + `intent:"manual_create"`를 보내야 일반 제목을 허용한다. `createCalendarHttpSource().create`가 이 값을 붙이므로 홈·캘린더 모두 동일 helper와 작성 흐름을 재사용한다. 다른 경로·자동 생성·수정·삭제·초대·알림을 확대하지 않는다. 기존 synthetic title의 생성/수정 가드는 유지한다.
+
+서버 status에는 `manualCreateEnabled`, `canCreate`, `canEdit:false`, `needsReauthorization`를 추가한다. UI는 일반 생성에 canCreate를 사용한다. `canWrite`는 기존 scope/합성 동작 호환용이다. 계정 일치 검증을 위해 새 Calendar 연결은 `calendar.events.owned`와 `https://www.googleapis.com/auth/userinfo.email`만 요청한다(순서는 무관, 추가 scope 거부). 새 scope 동의는 사용자가 직접 한다. 기존 grant의 읽기는 계속 허용하며, email 권한이 없으면 일반 생성은 `403 scope_insufficient`; 재연결 후 활성화한다. 서버가 교환/갱신한 access token으로 Google userinfo의 verified_email을 확인하고 사이트 사용자 email과 일치해야 저장한다(`403 calendar_account_mismatch`). 클라이언트가 계정·calendarId를 선택할 수 없고 Google 대상은 항상 연결된 계정의 `primary`, owned scope로 제한한다.
+
+수동 생성도 기존 opId/eventId 원장·generation·unknown 보류·재조회 검증·캐시를 재사용한다. timeout/불명은 자동 재생성하지 않는다. verify로 같은 ID의 내용 및 owner/op 마커를 대조한다. 전송은 `sendUpdates=none`, 참석자 없음, reminders.useDefault=false. 종일 날짜 end는 배타, 시간은 offset 있는 RFC3339 + Asia/Seoul, 잘못된 날짜/시각/offset 거부. 실제 사용자 일정은 테스트로 생성하지 않는다.
+
+Google 공식 확인: [event insert](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [account identity](https://developers.google.com/identity/openid-connect/openid-connect). userinfo.email은 동일 계정 검증에만 사용하고 다른 profile 데이터는 저장하지 않는다.

@@ -67,3 +67,22 @@ Gmail은 사이트 로그인 및 Calendar OAuth와 별도다. OAuth는 `gmail.re
 | 503 | `gmail_not_configured`, `storage_unavailable`, `gmail_unavailable` | 설정 또는 저장소 오류; 성공으로 표시하지 않음. |
 
 정상 빈 결과는 `200`과 빈 `items`/`labels`를 반환하며 `not_connected`, `no_selected_labels`, `empty` 등 상태와 구분한다. `mock`은 로컬 검증만 뜻한다. Gmail status 및 사이트 DB 조회는 `site_db`; 외부 Gmail 요청은 production runtime이 실제 전송 경로임을 주입한 경우에만 `google_remote`다. 주간 source-check cron은 저장된 공식 URL 변경을 확인하고, 매일 cron은 확인된 마감 이벤트만 만든다. 예약 코드 테스트의 source는 `mock`; Worker cron 경로는 실제 실행 결과가 기록됐을 때만 `scheduled_remote`로 보고한다. 배포로 trigger가 등록되어도 최초 성공 실행 전까지는 실행 검증 대기다.
+
+## UX-08 확정 backend 계약 (2026-10-21)
+
+기준 `7c2d717`, Codex 작업 브랜치 `codex/ux-08-backend`, worktree `.sites-runtime/ux-08-backend`. Claude 화면은 수정하지 않는다. 기존 프로젝트 이름/CAS·pin·날짜·module link·Gmail mail/action·첨부·Notion 관계 API는 유지한다. 홈 요약 제거는 원장 삭제가 아니다.
+
+### Lam 진행 상황 확인
+
+기존 온보딩은 `lib/projects/lam-onboarding-snapshot.mjs`의 **2026-10-20 정적 메일 조사**다. Gmail 자동 snapshot이나 사용자 완료 원장이 아니다. 각 항목에 명시적인 `sourceId`를 추가했다(원문 Gmail ID + 고정 의미 키). 순서·제목을 ID로 쓰지 않는다. 서버는 title/date/due/certainty/status/source/url의 canonical revision SHA-256을 계산한다. 원문 조사의 중요한 내용이 바뀌면 기존 확인을 삭제하지 않고 `reviewed:false, needsReview:true`로 반환한다. 인용된 과거 메일에서 요청을 자동 생성하거나 기존 done/cancelled를 되돌리지 않는다. `certainty`는 날짜 근거이며 확인 저장으로 변경하지 않는다.
+
+- `GET /api/lam-onboarding?projectId=<id>` → `{ok, items:[{...기존항목,sourceId,sourceRevision,reviewed,reviewedAt,needsReview,version}],source:"dated_mail_survey",automaticallyRefreshed:false}`.
+- `PUT /api/lam-onboarding/:sourceId` → `{projectId,sourceRevision,reviewed:boolean,expectedVersion:number}`. 최초 version 0, 이후 응답 version 사용. 응답 `{ok,item,externalWrites:0}`. 확인 취소는 같은 경로 reviewed=false. 이 의미는 **내용 검토**이며 할 일·날짜·고용·결제 완료가 아니다.
+- 사이트 세션의 owner + 실제 `lam` module에 연결된 활성 project ID를 검증한다. 다른 계정/미연결/보관 프로젝트는 404 project_not_found. 잘못된 body는 400 invalid_contract, 오래된 source revision은 409 source_revision_conflict, 동시 변경은 409 version_conflict, 로그인 없음401, cross-origin403, 저장소503. 실패 시 성공으로 표시하지 않는다.
+- 신규 append-only `0022_ux_08_lam_reviews.sql` 하나만 추가한다. 원문·학습·메일·메모·할 일 테이블은 수정하지 않는다. 기존 API의 요청 후보 수락/완료는 기존 업무 의미로 보존하며 이 읽음 확인 API와 별개다.
+
+### Claude 연결 지점
+
+진행 상황의 각 행을 위 GET item.sourceId로 렌더링하고 확인/취소 버튼은 PUT 뒤 응답 또는 GET으로 다시 읽는다. module projectId가 없으면 임의 프로젝트를 만들거나 title로 연결하지 않는다. 요청 후보와 온보딩 관련 메일은 기존 `project-mail-actions`, `gmail/project-messages` API를 재사용한다. 설정의 고급 module 관리에는 기존 `/api/project-modules`를 재사용한다.
+
+Lam Calendar 연결은 기존 `GET /api/gmail/lessons` 원장을 그대로 쓴다. 각 행은 `messageId`로 중복을 제거한 `libraryId`, `lessonId`(같은 ID), `lessonHref`(`/projects?id=...&pt=learning&lesson=...`), `projectId`, `lessonDate`, `dayNumber`, `topic`, `receivedAt/receivedOn`을 반환한다. 수업일이 없는 수업에 수신일을 대신 넣지 않는다. 사용자 학습 완료일은 기존 Lam journal/insight link를 사용하고 수신일·수업일과 별개다. UI는 기존 `yongju-gmail-refresh` 이벤트에서 같은 lessons/library/lam 데이터를 다시 읽고 새 timer를 만들지 않는다.

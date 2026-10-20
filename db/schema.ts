@@ -441,3 +441,12 @@ export const projectReminderSettings = sqliteTable('project_reminder_settings', 
   userId:text('user_id').primaryKey(), timezone:text('timezone').notNull().default('Asia/Seoul'), weeklyCheckEnabled:integer('weekly_check_enabled',{mode:'boolean'}).notNull().default(true),
   deadlineOffsetsJson:text('deadline_offsets_json').notNull().default('[14,7,1]'), lastRunAt:integer('last_run_at'), lastSuccessAt:integer('last_success_at'), lastFailureCode:text('last_failure_code'), updatedAt:integer('updated_at').notNull(),
 });
+
+// Reading acknowledgement, independent from date certainty and task completion.
+export const lamSourceReviews = sqliteTable('lam_source_reviews', {
+  userId:text('user_id').notNull(), projectId:text('project_id').notNull(), sourceId:text('source_id').notNull(),
+  sourceRevision:text('source_revision').notNull(), reviewed:integer('reviewed',{mode:'boolean'}).notNull().default(false),
+  reviewedAt:text('reviewed_at'), version:integer('version').notNull().default(1), updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId,t.sourceId]}),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('lam_source_reviews_reviewed',sql`${t.reviewed} IN (0,1)`)]);

@@ -7,7 +7,7 @@ const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':
 const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {ASSETS?: Fetcher}, ctx: ExecutionContext, user: unknown) => {
   const url = new URL(request.url);
   if(url.pathname.startsWith('/api/')) {
-    const api = privateApi(request,env,user);
+    const api = await privateApi(request,env,user);
     if(api) return api;
   }
   if (['GET','HEAD'].includes(request.method) && env.ASSETS) {

@@ -1,11 +1,12 @@
 // This module imports business APIs only: no next/*, React, UI or render handler.
+import {createLamReviewApi} from '../lib/projects/lam-review-api.mjs';
 import {createLifeApi} from '../lib/life/life-api.mjs';
 import {createLibraryApi} from '../lib/library/library-api.mjs';
 import {createProjectExecutionApi} from '../lib/life/project-execution-api.mjs';
 import {createGoalsApi} from '../lib/life/goals-api.mjs';
 import {createWeeklyConceptApi} from '../lib/life/weekly-concept-api.mjs';
 import {createWeatherApi} from '../lib/weather/api.mjs';
-import {createNotionHttpApi} from '../lib/notion/http-api.mjs';
+import {readNotionHttpBody,createNotionHttpApi} from '../lib/notion/http-api.mjs';
 import {runtimeTransport} from '../lib/notion/server-transport.mjs';
 import {createCalendarApi} from '../lib/calendar/api.mjs';
 import {runtimeGoogle} from '../lib/calendar/transport.mjs';
@@ -16,7 +17,7 @@ import {runtimeGmail} from '../lib/gmail/transport.mjs';
 import {createProjectModuleApi} from '../lib/projects/project-module-api.mjs';
 import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-api.mjs';
 import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
-export function privateApi(request,env,user) {
+export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  const mode=env.TRIAL_EXTERNAL_MODE;
  const syntheticWrites=mode==='synthetic_write';
@@ -25,11 +26,15 @@ export function privateApi(request,env,user) {
  // Unknown/unset modes fail closed. Manual mode only opens the existing
  // per-owner Notion allowlist + preview/apply path; Calendar remains read-only.
  const notionReadOnly=!(syntheticWrites||manualNotionWrites);
- const calendarReadOnly=!syntheticCalendarWrites;
+ const manualCalendarCreate=true; // User-approved manual creation only; Notion mode is unchanged.
+ const calendarReadOnly=!(syntheticCalendarWrites||manualCalendarCreate);
+ let manualRequest=false;
+ if(manualCalendarCreate&&path==='/api/calendar/events'&&request.method==='POST'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_create';}catch{/* Invalid input stays closed. */}}
  if(path==='/api/account/export') return createPersonalExportHandler({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
- if((notionReadOnly&&path==='/api/notion/outbox/apply')||(calendarReadOnly&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
+ if((notionReadOnly&&path==='/api/notion/outbox/apply')||(!syntheticCalendarWrites&&!manualRequest&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
+ if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
  if(path==='/api/life') return createLifeApi(deps)(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
@@ -41,6 +46,6 @@ export function privateApi(request,env,user) {
  if(path==='/api/weekly-concepts')return createWeeklyConceptApi(deps)(request);
  if(path==='/api/weather'||path.startsWith('/api/weather/'))return createWeatherApi(deps)(request);
  if(path==='/api/notion'||path.startsWith('/api/notion/'))return createNotionHttpApi(deps)(request);
- if(path==='/api/calendar'||path.startsWith('/api/calendar/'))return createCalendarApi({...deps,getTransport:()=>runtimeGoogle(env),getConfig:()=>({clientId:env.GOOGLE_CALENDAR_CLIENT_ID,clientSecret:env.GOOGLE_CALENDAR_CLIENT_SECRET,key:env.CALENDAR_TOKEN_KEY,readOnly:calendarReadOnly,trialSyntheticOnly:syntheticCalendarWrites,redirectUri:env.GOOGLE_CALENDAR_REDIRECT_URI})})(request);
+ if(path==='/api/calendar'||path.startsWith('/api/calendar/'))return createCalendarApi({...deps,getTransport:()=>runtimeGoogle(env),getConfig:()=>({clientId:env.GOOGLE_CALENDAR_CLIENT_ID,clientSecret:env.GOOGLE_CALENDAR_CLIENT_SECRET,key:env.CALENDAR_TOKEN_KEY,readOnly:calendarReadOnly,trialSyntheticOnly:true,manualCreate:manualCalendarCreate,redirectUri:env.GOOGLE_CALENDAR_REDIRECT_URI})})(request);
  return null;
 }
