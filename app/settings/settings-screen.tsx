@@ -6,6 +6,7 @@ import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
 import WeatherSettings from "@/app/components/v2/weather/weather-settings";
 import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
+import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import NotesPanel from "@/app/components/notes-panel";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
@@ -40,14 +41,7 @@ export default function SettingsScreen() {
     <section id="connections" className="v2-settings-section" aria-labelledby="connections-h">
       <h2 id="connections-h" className="v2-settings-section-title">연결</h2>
       <CalendarSettings todayIso={today} />
-      <section className="v2-panel" aria-labelledby="gmail-h">
-        <div className="v2-settings-card-head"><h3 id="gmail-h" className="v2-h2">Gmail</h3><StatusBadge tone="unverified">사이트 미연결</StatusBadge></div>
-        <p className="v2-meta" style={{ margin: 0 }}>이 사이트는 Gmail을 읽지 않습니다. ChatGPT·Claude의 Gmail 연결은 이 사이트에서 쓸 수 없습니다.</p>
-        <details className="v2-details">
-          <summary>연결하려면</summary>
-          <p className="v2-meta" style={{ margin: 0 }}>Lam 수업 메일과 온보딩 메일을 가져오려면 서버 구현과 사용자의 Google 동의(메일 읽기 전용 권한)가 필요합니다. 메일 발송·삭제·라벨 변경·읽음 처리는 하지 않도록 설계합니다. 그 전까지는 &lsquo;자료 직접 저장&rsquo;으로 수업 원문을 남길 수 있습니다.</p>
-        </details>
-      </section>
+      <GmailSettings />
       <NotionCard projects={projects} />
       <WeatherSettings />
     </section>

@@ -9,14 +9,16 @@ import ExecutionPanel from "@/app/components/v2/project/execution-panel";
 import { CreateForm, Field, SelectField, TextAreaField } from "@/app/components/v2/life/life-forms";
 import DevHistory from "@/app/components/v2/project/dev-history";
 import LamProject from "@/app/components/v2/lam/lam-project";
-import { PROJECT_MODULES, linkProjectModule, moduleForProject, projectForModule } from "@/lib/projects/project-modules.mjs";
+import { PROJECT_MODULES, moduleForProject } from "@/lib/projects/project-modules.mjs";
 
 export type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance: string };
 type Goal = { id: string; title: string; archivedAt: string | null };
 type Journal = { id: string; occurredAt: string; title: string; body: string; projectId: string | null; createdAt: string };
 export type LamEntry = { id: string; studyDate: string; dayNumber: number | null; topic: string; answer: string; quizScore: number | null; keyMistake: string | null; understanding: number | null; studyMinutes: number | null; hardestPart: string | null; reviewDate: string | null; nextDepth: string | null; createdAt: string; provenance: string };
-export type LibraryItem = { id: string; kind: string; title: string; receivedOn: string; readAt: string | null; projectId: string | null; topic: string | null; snippet: string | null; sourceRef: string | null; sourceService: string | null };
+export type LibraryItem = { id: string; kind: string; title: string; receivedOn: string; lessonDate?:string|null; gmailReceivedAt?:number|null; dayNumber?:number|null; gmailMessageId?:string|null; gmailThreadId?:string|null; gmailRelation?:string|null; relatedGmailMessageId?:string|null; readAt: string | null; projectId: string | null; topic: string | null; snippet: string | null; sourceRef: string | null; sourceService: string | null };
 type LifeRead = { life: { goals: Goal[]; projects: Project[]; journal: Journal[] }; lamEntries: LamEntry[] };
+type ModuleLink = { projectId: string; module: string; version: number; updatedAt: string };
+type ModuleLinks = { ok: boolean; links: ModuleLink[] };
 export type Params = Record<string, string>;
 const STATUS: Record<string, string> = { paused: "대기", completed: "완료" };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -45,20 +47,22 @@ export default function ProjectsScreen() {
   }, []);
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
   const library = usePrivateRead<{ items: LibraryItem[] }>("/api/library");
+  const modules = usePrivateRead<ModuleLinks>("/api/project-modules");
 
   if (!life.data) return <AppShell active="projects"><PrivateReadState read={life} /></AppShell>;
   const { projects, goals, journal } = life.data.life;
+  const serverLinks = modules.data?.links ?? [];
   const libraryItems = library.data?.items ?? [];
   const project = params.id ? projects.find(item => item.id === params.id) : undefined;
-  const moduleId = params.module && params.module in PROJECT_MODULES ? params.module : project ? moduleForProject(project.id)?.module ?? null : null;
+  const moduleId = params.module && params.module in PROJECT_MODULES ? params.module : project ? serverLinks.find(link=>link.projectId===project.id)?.module ?? null : null;
 
   return (
     <AppShell active="projects" maxWidth={1000}>
       <PrivateReadState read={library} />
       {params.id && !project ? <MissingProject navigate={navigate} />
-        : project ? <ProjectDetail key={project.id} project={project} goals={goals} journal={journal} library={libraryItems} lamEntries={life.data.lamEntries} moduleId={moduleId} params={params} navigate={navigate} />
-        : params.module && moduleId ? <ModulePage moduleId={moduleId} projects={projects} lamEntries={life.data.lamEntries} library={libraryItems} params={params} navigate={navigate} />
-        : <ProjectsList projects={projects} goals={goals} journal={journal} library={libraryItems} openNew={params.new === "1"} navigate={navigate} />}
+        : project ? <ProjectDetail key={project.id} project={project} goals={goals} journal={journal} library={libraryItems} lamEntries={life.data.lamEntries} moduleId={moduleId} serverLink={serverLinks.find(link=>link.projectId===project.id)??null} modulesReady={modules.data!==null} modulesError={modules.error} refreshModules={modules.retry} params={params} navigate={navigate} />
+        : params.module && moduleId ? <ModulePage moduleId={moduleId} projects={projects} serverLinks={serverLinks} lamEntries={life.data.lamEntries} library={libraryItems} params={params} navigate={navigate} />
+        : <ProjectsList projects={projects} goals={goals} journal={journal} library={libraryItems} serverLinks={serverLinks} openNew={params.new === "1"} navigate={navigate} />}
     </AppShell>
   );
 }
@@ -70,7 +74,7 @@ export function NavLink({ to, navigate, className, children, label }: { to: Para
   return <a href={href(to)} className={className} onClick={onClick} aria-label={label}>{children}</a>;
 }
 
-function ProjectsList({ projects, goals, journal, library, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; openNew: boolean; navigate: (p: Params) => void }) {
+function ProjectsList({ projects, goals, journal, library, serverLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; serverLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
   const live = projects.filter(p => !p.archivedAt && p.status === "active");
   const rest = projects.filter(p => p.archivedAt || p.status !== "active");
@@ -85,15 +89,15 @@ function ProjectsList({ projects, goals, journal, library, openNew, navigate }: 
       <SelectField name="goalId" label="연결할 목표 (선택)" options={goals.filter(g => !g.archivedAt).map(g => ({ id: g.id, name: g.title }))} placeholder="목표 없이 시작" />
     </CreateForm>}
     {live.length === 0 && !adding ? <div className="v2-empty v2-empty-actions"><strong>프로젝트가 없습니다</strong><span className="v2-quick-row"><button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />프로젝트 추가</button></span></div>
-      : <div className="v2-project-grid">{live.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} navigate={navigate} />)}</div>}
-    {rest.length > 0 && <details className="v2-details"><summary>대기·완료·보관 {rest.length}개</summary><div className="v2-project-grid">{rest.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} navigate={navigate} />)}</div></details>}
+      : <div className="v2-project-grid">{live.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} serverLink={serverLinks.find(link=>link.projectId===p.id)??null} navigate={navigate} />)}</div>}
+    {rest.length > 0 && <details className="v2-details"><summary>대기·완료·보관 {rest.length}개</summary><div className="v2-project-grid">{rest.map(p => <ProjectCard key={p.id} project={p} journal={journal} library={library} serverLink={serverLinks.find(link=>link.projectId===p.id)??null} navigate={navigate} />)}</div></details>}
   </>;
 }
 
-function ProjectCard({ project, journal, library, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; navigate: (p: Params) => void }) {
+function ProjectCard({ project, journal, library, serverLink, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; serverLink:ModuleLink|null; navigate: (p: Params) => void }) {
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
-  const linked = moduleForProject(project.id);
+  const linked = serverLink;
   const latest = memos[0];
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card">
     <span className="v2-project-card-top"><span className="v2-project-card-title">{project.title}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
@@ -108,13 +112,27 @@ function MissingProject({ navigate }: { navigate: (p: Params) => void }) {
   return <><NavLink to={{}} navigate={navigate} className="v2-back">‹ 프로젝트</NavLink><p className="v2-empty"><strong>프로젝트를 찾을 수 없습니다</strong>보관됐거나 테스트 자료로 분류됐을 수 있습니다. 목록에서 다시 골라 주세요.</p></>;
 }
 
-function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId, params, navigate }: { project: Project; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
-  const [module, setModule] = useState<string | null>(moduleId);
+function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId, serverLink, modulesReady, modulesError, refreshModules, params, navigate }: { project: Project; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; serverLink: ModuleLink|null; modulesReady:boolean; modulesError:number|null; refreshModules:()=>void; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
+  const [pendingModule, setPendingModule] = useState<string|null|undefined>(undefined);
+  const [moduleSaving,setModuleSaving]=useState(false);
+  const [moduleError,setModuleError]=useState<string|null>(null);
+  const module=serverLink?.module??moduleId;
   const [writing, setWriting] = useState(false);
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
-  const linkedBy = moduleForProject(project.id)?.source;
-  const choose = (next: string | null) => { linkProjectModule(project.id, next); setModule(next); };
+  const localLink=moduleForProject(project.id);
+  const moduleCandidate=pendingModule!==undefined?pendingModule:localLink?.module??null;
+  const choose = (next: string | null) => { setPendingModule(next); setModuleError(null); };
+  const saveModule = async (nextModule:string|null) => {
+    setModuleSaving(true);setModuleError(null);
+    try {
+      const response=await fetch(`/api/project-modules/${encodeURIComponent(project.id)}`,{method:nextModule?"PUT":"DELETE",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({expectedVersion:serverLink?.version??null,...(nextModule?{module:nextModule}:{})})});
+      const payload=await response.json().catch(()=>({})) as {code?:string};
+      if(!response.ok) { if(response.status===409)refreshModules(); setModuleError(response.status===409?"다른 기기의 연결이 먼저 저장됐습니다. 최신 상태를 확인해 다시 선택해 주세요.":payload.code==="module_already_linked"?"이 전용 화면은 다른 프로젝트에 연결되어 있습니다.":"계정 연결을 저장하지 못했습니다.");return; }
+      setPendingModule(undefined);refreshModules();window.dispatchEvent(new Event("yongju-private-refresh"));
+    } catch { setModuleError("연결 상태를 확인하지 못했습니다. 선택은 이 브라우저에 보존했습니다."); }
+    finally {setModuleSaving(false);}
+  };
   return <>
     <div>
       <NavLink to={{}} navigate={navigate} className="v2-back">‹ 프로젝트</NavLink>
@@ -156,18 +174,22 @@ function ProjectDetail({ project, goals, journal, library, lamEntries, moduleId,
 
     <details className="v2-details" open={!module}>
       <summary><Link2 size={14} aria-hidden="true" />전용 화면 연결{module ? ` · ${PROJECT_MODULES[module as keyof typeof PROJECT_MODULES].label}` : ""}</summary>
-      <p className="v2-meta" style={{ margin: 0 }}>이 프로젝트에 맞는 화면을 직접 고릅니다. 제목으로 자동 연결하지 않습니다.{linkedBy === "browser" ? " 이 선택은 이 브라우저에 저장됩니다." : ""}</p>
+      <p className="v2-meta" style={{ margin: 0 }}>프로젝트 ID로 연결합니다. 제목으로 자동 연결하지 않습니다.{serverLink?" 이 연결은 계정에 저장되어 다른 기기에도 보입니다.":" 이 브라우저의 기존 선택은 보존되며, 계정 저장은 별도 확인 후 진행합니다."}</p>
       <div className="v2-settings-links">
-        {Object.values(PROJECT_MODULES).map(m => <button key={m.id} type="button" className="v2-btn" aria-pressed={module === m.id} onClick={() => choose(module === m.id ? null : m.id)}>{m.label}</button>)}
+        {Object.values(PROJECT_MODULES).map(m => <button key={m.id} type="button" className="v2-btn" aria-pressed={(pendingModule!==undefined?pendingModule:serverLink?.module??localLink?.module??null) === m.id} onClick={() => choose((pendingModule!==undefined?pendingModule:serverLink?.module??localLink?.module??null) === m.id ? null : m.id)}>{m.label}</button>)}
       </div>
+      {!modulesReady&&<p className="v2-meta" role="status">계정 연결을 확인하는 중…</p>}
+      {modulesError&&<p className="v2-meta" role="alert">계정별 연결을 불러오지 못했습니다. 이 브라우저의 기존 설정은 보존했습니다. <button type="button" className="v2-link-btn" onClick={refreshModules}>다시 확인</button></p>}
+      {modulesReady&&((pendingModule!==undefined)||(!serverLink&&localLink))&&<div className="v2-inline-panel"><p className="v2-meta">{serverLink?`계정에 저장된 ${PROJECT_MODULES[serverLink.module as keyof typeof PROJECT_MODULES].label} 연결은 이 기기의 선택보다 우선합니다. 기존 브라우저 설정은 보존합니다.`:"이 브라우저의 기존 선택을 계정 연결로 이전할 수 있습니다. 이전 전까지는 서버 연결로 간주하지 않습니다."}</p><button type="button" className="v2-btn v2-btn-primary" disabled={moduleSaving} onClick={()=>void saveModule(moduleCandidate)}>{moduleSaving?"저장 중…":serverLink?"계정 연결 변경 저장":"이 브라우저 설정을 계정으로 이전"}</button></div>}
+      {moduleError&&<p className="v2-meta" role="alert">{moduleError}</p>}
       <p className="v2-meta v2-num" style={{ margin: 0 }}>프로젝트 ID {project.id}</p>
     </details>
     </>}
   </>;
 }
 
-function ModulePage({ moduleId, projects, lamEntries, library, params, navigate }: { moduleId: string; projects: Project[]; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
-  const linked = projectForModule(moduleId, projects.map(p => p.id));
+function ModulePage({ moduleId, projects, serverLinks, lamEntries, library, params, navigate }: { moduleId: string; projects: Project[]; serverLinks:ModuleLink[]; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
+  const linked = serverLinks.find(link=>link.module===moduleId)?.projectId;
   const project = projects.find(p => p.id === linked);
   const meta = PROJECT_MODULES[moduleId as keyof typeof PROJECT_MODULES];
   return <>
