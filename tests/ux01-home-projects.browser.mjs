@@ -34,7 +34,7 @@ try{
   await p.setViewportSize({width,height:900});
   await p.goto(origin+'/');await p.getByRole('heading',{name:'지금 할 일',exact:true}).waitFor();
   const order=await p.locator('h1, h2').allInnerTexts();
-  const want=['오늘 일정','지금 할 일','프로젝트 다음 행동','새로 도착','Lam 학습'];
+  const want=['오늘 일정','지금 할 일','프로젝트 다음 행동','이번 주 도착','Lam 학습'];
   assert.deepEqual(order.map(t=>t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
   assert.ok(order.findIndex(t=>t.startsWith('이번 주 컨셉'))<order.indexOf('오늘 일정'));
   await p.getByText('종일 합성 일정').waitFor();
@@ -47,14 +47,14 @@ try{
 
  // 행동 완료 (단계): the step is done, the project stays active.
  await p.setViewportSize({width:390,height:900});await p.goto(origin+'/');
- await p.getByRole('button',{name:'다음 행동 완료: 첫 단계'}).click();
- await p.getByText(/단계 "첫 단계"을 완료했습니다/).waitFor();
+ await p.getByRole('button',{name:'완료: 첫 단계'}).click();
+ await p.getByRole('status').filter({hasText:'‘첫 단계’ 완료. 프로젝트는 계속 진행 중입니다.'}).waitFor(); // survives the card leaving the list
  const after=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===stepProject.id);
  assert.equal(after.status,'active','project not completed by an action');
  const steps=await (await h.fetch('/api/projects/'+stepProject.id+'/steps')).json();
  assert.equal(steps.items[0].status,'done');
  // 행동 완료 (문장): next action cleared, project still active.
- await p.getByRole('button',{name:'다음 행동 완료: 문장으로 적은 다음 행동'}).click();
+ await p.getByRole('button',{name:'완료: 문장으로 적은 다음 행동'}).click();
  await p.getByText('다음 행동을 완료로 비웠습니다. 프로젝트는 계속 진행 중입니다.').waitFor();
  const after2=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===textProject.id);
  assert.equal(after2.status,'active');assert.equal(after2.nextAction,null);
