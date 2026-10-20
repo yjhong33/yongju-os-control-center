@@ -1,46 +1,49 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CalendarDays, ChevronRight, ExternalLink, FileText, Mail } from "lucide-react";
+import { ChevronRight, ExternalLink, FileText, Mail } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
-import ExecutionPanel from "./execution-panel";
 import TodoPanel from "./todo-panel";
 import DevHistory from "./dev-history";
 import PatentProjectWorkspace from "./patent-project-workspace";
 import ProjectMailWorkspace from "./project-mail-workspace";
-import LamProject, { Onboarding } from "../lam/lam-project";
+import LamProject, { LamProgress } from "../lam/lam-project";
 import { CreateForm, Field, TextAreaField } from "../life/life-forms";
 import { usePrivateRead } from "../private-read";
 import type { LamEntry, LibraryItem, Params, Project } from "@/app/projects/projects-screen";
 import { ONBOARDING_ITEMS } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 import { GRANT_PROGRAMS, PATENT_CASE, PATENT_DOCUMENTS, PATENT_NOTION, PATENT_SURVEY } from "@/lib/projects/patent-snapshot.mjs";
 
-type Goal = { id: string; title: string; archivedAt: string | null };
 type Journal = { id: string; occurredAt: string; title: string; body: string; projectId: string | null; createdAt: string };
 type Step = { id: string; title: string; status: string; dueOn: string | null; archivedAt: string | null; evidence: { kind: string; ref: string | null } | null };
 type Tab = { key: string; label: string };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
-const longDay = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${iso}T00:00:00Z`));
 
-/** Tabs per kind of project. Common: 할 일 · 일정 · 자료·메일 · 기록; work projects add their own content. */
+/**
+ * Tabs per kind of project. Common: 할 일 · 일정 · 자료·메일 · 메모; work projects add their own content.
+ * UX-08 Lam: 온보딩 → 진행 상황 (same `onboarding` key so old links work); its 자료·메일 tab is folded into 진행 상황 (mail)
+ * and 학습 (lesson originals), so an old `pt=materials` link opens 진행 상황.
+ */
 function tabsFor(module: string | null): Tab[] {
-  if (module === "lam") return [{ key: "todo", label: "할 일" }, { key: "onboarding", label: "온보딩" }, { key: "learning", label: "학습" }, { key: "materials", label: "자료·메일" }, { key: "records", label: "기록" }];
-  if (module === "patent") return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "patent", label: "특허·자료" }, { key: "materials", label: "메일·자료함" }, { key: "grants", label: "지원사업" }, { key: "records", label: "기록" }];
-  if (module === "yongju-os") return [{ key: "dev", label: "개발 기록" }, { key: "todo", label: "할 일" }, { key: "records", label: "기록" }];
-  return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "materials", label: "자료·메일" }, { key: "records", label: "기록" }];
+  if (module === "lam") return [{ key: "todo", label: "할 일" }, { key: "onboarding", label: "진행 상황" }, { key: "learning", label: "학습" }, { key: "records", label: "메모" }];
+  if (module === "patent") return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "patent", label: "특허·자료" }, { key: "materials", label: "메일·자료함" }, { key: "grants", label: "지원사업" }, { key: "records", label: "메모" }];
+  if (module === "yongju-os") return [{ key: "dev", label: "개발 기록" }, { key: "todo", label: "할 일" }, { key: "records", label: "메모" }];
+  return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "materials", label: "자료·메일" }, { key: "records", label: "메모" }];
 }
+const TAB_ALIAS: Record<string, Record<string, string>> = { lam: { materials: "onboarding" } };
 
 /**
  * Common project detail body (UX-04). The tab lives in the URL (`pt`) so back/refresh return to it; Lam keeps its own
  * list/detail params inside the 학습 tab. Content comes only from saved data, dated surveys and official links.
  */
-export default function ProjectWorkspace({ project, goals, journal, library, lamEntries, module, params, navigate }: {
-  project: Project; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; module: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void;
+export default function ProjectWorkspace({ project, journal, library, lamEntries, module, params, navigate }: {
+  project: Project; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; module: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void;
 }) {
   const tabs = tabsFor(module);
   // Lam lesson/record links (lesson=, entry=, lv=) always belong to the 학습 tab.
-  const tab = tabs.some(t => t.key === params.pt) ? params.pt : params.lesson || params.entry || params.lv ? (tabs.some(t => t.key === "learning") ? "learning" : tabs[0].key) : tabs[0].key;
+  const requested = (module && TAB_ALIAS[module]?.[params.pt]) ?? params.pt;
+  const tab = tabs.some(t => t.key === requested) ? requested : params.lesson || params.entry || params.lv ? (tabs.some(t => t.key === "learning") ? "learning" : tabs[0].key) : tabs[0].key;
   const choose = (key: string) => navigate({ id: project.id, pt: key }, true);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.findIndex(t => t.key === tab), d = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -54,18 +57,15 @@ export default function ProjectWorkspace({ project, goals, journal, library, lam
       {tabs.map(t => <button key={t.key} id={`pt-${t.key}`} type="button" role="tab" className="v2-tab-btn" aria-selected={tab === t.key} aria-controls="pt-panel" tabIndex={tab === t.key ? 0 : -1} onClick={() => choose(t.key)}>{t.label}</button>)}
     </div>}
     <div id="pt-panel" role="tabpanel" aria-labelledby={`pt-${tab}`} className="v2-project-panel">
-      {tab === "todo" && <>
-        <TodoPanel projectId={project.id} />
-        <ExecutionPanel project={project} goals={goals} hideSteps summary="프로젝트 상태·실행 예정일" />
-      </>}
+      {tab === "todo" && <TodoPanel projectId={project.id} />}
       {tab === "schedule" && <Schedule projectId={project.id} module={module} />}
-      {tab === "onboarding" && <Onboarding full />}
-      {tab === "learning" && <LamProject projectId={project.id} lamEntries={lamEntries} library={library} params={params} navigate={navigate} part="learning" base={{ id: project.id, pt: "learning" }} />}
+      {tab === "onboarding" && <LamProgress projectId={project.id} library={library} />}
+      {tab === "learning" && <LamProject projectId={project.id} lamEntries={lamEntries} library={library} params={params} navigate={navigate} base={{ id: project.id, pt: "learning" }} />}
       {tab === "materials" && <><ProjectMailWorkspace projectId={project.id} /><Materials projectId={project.id} library={library} module={module} /></>}
       {tab === "patent" && <><PatentProjectWorkspace projectId={project.id} /><PatentDocs projectId={project.id} library={library} /></>}
       {tab === "grants" && <Grants />}
       {tab === "dev" && <DevHistory />}
-      {tab === "records" && <Records project={project} journal={journal} lamEntries={module === "lam" ? lamEntries : []} navigate={navigate} />}
+      {tab === "records" && <Records project={project} journal={journal} />}
     </div>
   </>;
 }
@@ -180,23 +180,19 @@ function Grants() {
   </>;
 }
 
-function Records({ project, journal, lamEntries, navigate }: { project: Project; journal: Journal[]; lamEntries: LamEntry[]; navigate: (p: Params, replace?: boolean) => void }) {
+/** 메모 (UX-08, was 기록): this project's memos only. Lam study records live in the 학습 tab, so nothing is lost here. */
+function Records({ project, journal }: { project: Project; journal: Journal[] }) {
   const [writing, setWriting] = useState(false);
   const memos = journal.filter(j => j.projectId === project.id);
-  return <>
-    <Section title="메모" extra={<button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "닫기" : "메모 쓰기"}</button>}>
-      {writing && <CreateForm type="journal" label="이 프로젝트 메모" button="메모 저장" onDone={() => setWriting(false)}>
-        <input type="hidden" name="projectId" value={project.id} />
-        <Field name="title" label="제목" required autoFocus />
-        <Field name="occurredAt" label="날짜" type="date" defaultValue={today()} required />
-        <TextAreaField name="body" label="내용" required />
-      </CreateForm>}
-      {memos.length === 0 ? <p className="v2-empty">이 프로젝트에 연결된 메모가 없습니다.</p>
-        : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 2 }}><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></li>)}</ul>}
-      <Link href="/settings#records" className="v2-text-link">전체 메모·메모 보관함</Link>
-    </Section>
-    {lamEntries.length > 0 && <Section title="학습 기록" extra={<span className="v2-meta v2-num">{lamEntries.length}</span>}>
-      <ul className="v2-list">{lamEntries.slice(0, 8).map(e => <li key={e.id}><button type="button" className="v2-row v2-lam-row" onClick={() => navigate({ id: project.id, pt: "learning", entry: e.id })}><CalendarDays size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{e.dayNumber ? `Day ${e.dayNumber} · ` : ""}{e.topic}</span><span className="v2-meta v2-num">학습 {longDay(e.studyDate)}{e.quizScore !== null ? ` · 퀴즈 ${e.quizScore}/6` : ""}</span></span></button></li>)}</ul>
-    </Section>}
-  </>;
+  return <Section title="메모" extra={<button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "닫기" : "메모 쓰기"}</button>}>
+    {writing && <CreateForm type="journal" label="이 프로젝트 메모" button="메모 저장" onDone={() => setWriting(false)}>
+      <input type="hidden" name="projectId" value={project.id} />
+      <Field name="title" label="제목" required autoFocus />
+      <Field name="occurredAt" label="날짜" type="date" defaultValue={today()} required />
+      <TextAreaField name="body" label="내용" required />
+    </CreateForm>}
+    {memos.length === 0 ? <p className="v2-empty">이 프로젝트에 연결된 메모가 없습니다.</p>
+      : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 2 }}><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></li>)}</ul>}
+    <Link href="/settings#records" className="v2-text-link">전체 메모·메모 보관함</Link>
+  </Section>;
 }

@@ -24,6 +24,10 @@ try{
  const cookie=h.session().split(';')[0],i=cookie.indexOf('=');
  await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  const p=await c.newPage();const external=[];p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('https://fonts.'))external.push(r.url());});
+ // 설정 › 추가 관리: choose a project's 전용 화면 (real PUT /api/project-modules/:id), then confirm on the server.
+ const linkModule=async(id,title,module)=>{await p.goto(origin+'/settings#more');const row=p.locator('.v2-admin-row').filter({has:p.locator(':scope > summary').filter({hasText:title??/./})}).filter({has:p.locator(`a[href="/projects?id=${id}"]`)});
+  await row.locator(':scope > summary').click();await row.locator('.v2-admin-body > label select').selectOption(module);
+  await p.waitForFunction(async([pid,m])=>(await (await fetch('/api/project-modules')).json()).links.some(l=>l.projectId===pid&&l.module===m),[id,module]);};
 
  // Navigation: 홈·캘린더·프로젝트·설정, no separate settings icon; 보관함 under 설정 with its URL kept.
  await p.setViewportSize({width:390,height:844});await p.goto(origin+'/projects');
@@ -43,12 +47,15 @@ try{
  assert.ok(!/발자취로 남깁니다|목표를 앞으로 움직일|영역과 목표|다음 행동 미등록|진행 중/.test(text),'no admin noise on the list');
  await p.getByRole('link',{name:/\[합성 테스트\] Lam 온보딩/}).click();
  await p.getByRole('heading',{name:'[합성 테스트] Lam 온보딩',level:1}).waitFor();
- await p.getByRole('tab',{name:'기록'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
+ await p.getByRole('tab',{name:'메모'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
  // Explicit link to the Lam screen (not by title): nothing until chosen.
  assert.equal(await p.getByText('수업과 학습 기록').count(),0);
- await p.getByRole('button',{name:'Lam 온보딩'}).click(); // panel is open while no screen is linked
+ // UX-08: the link is chosen in 설정 › 추가 관리 › 프로젝트 고급 관리 (no longer under every project detail).
+ assert.equal(await p.getByText('전용 화면 연결').count(),0,'no internal link panel in the detail');
+ await linkModule(lam.id,'[합성 테스트] Lam 온보딩','lam');
+ await p.goto(origin+'/projects?id='+lam.id);
  // Saved through the real /api/project-modules; the Lam tabs appear only after the server link.
- await p.getByRole('tab',{name:'온보딩'}).click();await p.getByText('확인이 필요한 날짜·요청').waitFor();
+ await p.getByRole('tab',{name:'진행 상황'}).click();await p.getByText('확인할 날짜·요청').waitFor();
  await p.getByRole('tab',{name:'학습'}).click();await p.getByText('수업과 학습 기록').waitFor();
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===lam.id)?.module,'lam','account link saved on the server');
  // 날짜별 → detail: received lesson, quiz, provided answers and my answer are separate; mail HTML is inert text.
@@ -69,7 +76,7 @@ try{
  await p.goBack();await p.getByPlaceholder('수업 제목·주제로 찾기').waitFor();
  assert.equal(await p.getByPlaceholder('수업 제목·주제로 찾기').inputValue(),'온도');
  // YONGJU OS 개발 기록 from repository records.
- await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'YONGJU OS 개발 기록'}).click();
+ await linkModule(dev.id,null,'yongju-os');await p.goto(origin+'/projects?id='+dev.id);
  await p.getByRole('heading',{name:'개발 기록'}).first().waitFor();await p.getByText('아직 모으지 않은 기록').waitFor();
  assert.ok(await p.locator('.v2-dev-row').count()>5);
  // Rename and reversible archive use the owner-scoped project API while preserving ID/module history.

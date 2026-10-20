@@ -37,7 +37,7 @@ try{
  // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
  await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();
  await p.getByRole('tab',{name:'메일·자료함'}).click();await p.getByText('요청 메일 · 원문').waitFor();
- await p.getByRole('button',{name:'내용·요청 확인'}).click();await p.getByText('Gmail 원문').waitFor();
+ await p.getByRole('button',{name:'메일 보기'}).click();await p.getByText('Gmail 원문').waitFor();
  await p.getByLabel('할 일').fill('초안 검토 여부 확인');await p.getByLabel('원문에서 정확히 인용한 요청 근거').fill('Please review the draft patent response.');
  await p.getByRole('button',{name:'할 일 후보 저장'}).click();
  const candidateRead=await h.fetch(`/api/project-mail-actions?projectId=${encodeURIComponent(pat.id)}`);assert.equal(candidateRead.status,200);assert.equal((await candidateRead.json()).items[0].title,'초안 검토 여부 확인','mail candidate persisted through the API');
@@ -78,7 +78,7 @@ try{
  await p.locator('#answer').fill('합성 내 답안 저장');await p.getByRole('button',{name:'오늘 기록 저장'}).click();
  await p.locator('.v2-lam-answer').filter({hasText:'합성 내 답안 저장'}).waitFor();
  await p.getByRole('button',{name:'‹ 수업 목록'}).click();await p.getByRole('tab',{name:'학습',selected:true}).waitFor();
- await p.getByRole('tab',{name:'온보딩'}).click();await p.getByText('확인이 필요한 날짜·요청').waitFor();
+ await p.getByRole('tab',{name:'진행 상황'}).click();await p.getByText('확인할 날짜·요청').waitFor();
 
  // 4. Settings: login, Calendar and Gmail are told apart; Gmail is not shown as connected.
  await p.goto(origin+'/settings#connections');await p.getByText('Google 로그인',{exact:true}).waitFor();

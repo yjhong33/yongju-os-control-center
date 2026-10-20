@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Archive, Download, FlaskConical, History, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -9,6 +9,7 @@ import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
 import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
+import ProjectAdmin from "@/app/components/v2/settings/project-admin";
 import NotesPanel from "@/app/components/notes-panel";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
@@ -21,25 +22,60 @@ const initialModel = buildNotionSettingsModel({ configured: false, observed: nul
 const roadmapStatusLabels = { in_progress: "진행 중", planned: "예정", done: "완료" } as const;
 type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id: string; occurredAt: string; title: string; body: string }> } };
 const SECTIONS = [["display", "화면"], ["connections", "연결"], ["records", "기록 관리"], ["more", "추가 관리"]] as const;
+type SectionId = (typeof SECTIONS)[number][0];
+const isSection = (id: string): id is SectionId => SECTIONS.some(([key]) => key === id);
+/** Older in-page anchors (OAuth callbacks, guide links such as /settings#gcal-h) open the area that holds them. */
+const ANCHOR_SECTION: Record<string, SectionId> = {
+  "display-h": "display", "gcal-h": "connections", "gcal-disc": "connections", "gmail-projects-h": "connections", "notion-h": "connections", "targets-h": "connections", "mapping-h": "connections",
+  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "memo-h": "records", "export-h": "records", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
+};
+function readLocation(): { section: SectionId; anchor: string | null } {
+  const url = new URL(window.location.href);
+  const hash = decodeURIComponent(url.hash.slice(1));
+  if (isSection(hash)) return { section: hash, anchor: null };
+  if (ANCHOR_SECTION[hash]) return { section: ANCHOR_SECTION[hash], anchor: hash };
+  if (url.searchParams.has("calendar") || url.searchParams.has("gmail") || url.searchParams.has("notion")) return { section: "connections", anchor: null };
+  if (url.searchParams.get("new") === "goal") return { section: "more", anchor: "goals" };
+  return { section: "display", anchor: null };
+}
 
 /**
- * 설정 (UX-02), grouped by purpose: 화면 · 연결 · 기록 관리 · 추가 관리. Normal states stay short; details open on demand.
+ * 설정 (UX-08): 화면 · 연결 · 기록 관리 · 추가 관리 are tabs that show only the chosen area. The area is the URL hash
+ * (#connections …), so a direct link, refresh and back all land on it; old anchors (#gcal-h, #goals) open their area and
+ * scroll to the item. Every area stays mounted and is only hidden, so switching never drops typed input or loaded state.
  * 미연결·오류·읽기 전용 are always shown as badges/alerts, never folded away.
  */
 export default function SettingsScreen() {
+  const [view, setView] = useState<{ section: SectionId; anchor: string | null }>(() => readLocation());
+  useEffect(() => {
+    const sync = () => setView(readLocation());
+    window.addEventListener("popstate", sync); window.addEventListener("hashchange", sync);
+    return () => { window.removeEventListener("popstate", sync); window.removeEventListener("hashchange", sync); };
+  }, []);
+  // After the area is shown, bring an old anchor's target into view (it was hidden until now).
+  useEffect(() => { if (view.anchor) requestAnimationFrame(() => document.getElementById(view.anchor!)?.scrollIntoView({ block: "start" })); }, [view]);
+  const choose = useCallback((event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    if (id !== view.section || view.anchor) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${id}`);
+    setView({ section: id, anchor: null });
+    const tabs = document.getElementById("settings-tabs");
+    if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
+  }, [view]);
+  const shown = (id: SectionId) => view.section === id;
   const projects = usePrivateRead<{ items: Array<{ id: string; title: string; status: string }> }>("/api/projects");
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   return <AppShell active="settings" maxWidth={960}>
     <header className="v2-page-head"><h1 className="v2-h1">설정</h1></header>
-    <nav className="v2-chips" aria-label="설정 영역">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="v2-chip">{label}</a>)}</nav>
+    <nav id="settings-tabs" className="v2-tabbar v2-settings-tabs" aria-label="설정 영역">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="v2-tab-btn" aria-current={shown(id) ? "page" : undefined} onClick={event => choose(event, id)}>{label}</a>)}</nav>
 
-    <section id="display" className="v2-settings-section" aria-labelledby="display-h">
+    <section id="display" className="v2-settings-section" aria-labelledby="display-h" hidden={!shown("display")}>
       <h2 id="display-h" className="v2-settings-section-title">화면</h2>
       <div className="v2-panel"><p className="v2-section-label">테마</p><ThemeSetting /><p className="v2-meta" style={{ margin: 0 }}>이 브라우저에 저장됩니다. 다른 기기에는 따로 선택하세요.</p></div>
     </section>
 
-    <section id="connections" className="v2-settings-section" aria-labelledby="connections-h">
+    <section id="connections" className="v2-settings-section" aria-labelledby="connections-h" hidden={!shown("connections")}>
       <h2 id="connections-h" className="v2-settings-section-title">연결</h2>
       <ConnectionsSummary />
       <CalendarSettings todayIso={today} />
@@ -48,7 +84,7 @@ export default function SettingsScreen() {
       <WeatherSettings />
     </section>
 
-    <section id="records" className="v2-settings-section" aria-labelledby="records-h">
+    <section id="records" className="v2-settings-section" aria-labelledby="records-h" hidden={!shown("records")}>
       <h2 id="records-h" className="v2-settings-section-title">기록 관리</h2>
       <section className="v2-panel" aria-labelledby="memo-h">
         <div className="v2-settings-card-head"><h3 id="memo-h" className="v2-h2">메모</h3><Link href="/archive" className="v2-btn v2-settings-head-action"><Archive size={16} aria-hidden="true" />메모 보관함</Link></div>
@@ -62,8 +98,9 @@ export default function SettingsScreen() {
       </section>
     </section>
 
-    <section id="more" className="v2-settings-section" aria-labelledby="more-h">
+    <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
       <h2 id="more-h" className="v2-settings-section-title">추가 관리</h2>
+      <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
       {life.data ? <GoalsManager domains={life.data.life.domains} goals={life.data.life.goals} /> : <PrivateReadState read={life} />}
       <section className="v2-panel" aria-labelledby="extra-h">
         <h3 id="extra-h" className="v2-h2">기존 기능</h3>
@@ -94,7 +131,6 @@ function GoalsManager({ domains, goals }: { domains: Domain[]; goals: Goal[] }) 
         <button type="button" className="v2-btn" aria-expanded={open === "domain"} onClick={() => setOpen(v => v === "domain" ? null : "domain")}>{open === "domain" ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}영역</button>
       </span>
     </div>
-    <p className="v2-meta" style={{ margin: 0 }}>목표 날짜는 홈의 &lsquo;지금 할 일&rsquo;과 캘린더에 쓰입니다.</p>
     {open === "goal" && <CreateForm type="goal" label="새 목표" button="목표 저장" onDone={() => setOpen(null)}>
       <Field name="title" label="목표" placeholder="이루고 싶은 결과" required autoFocus />
       <Field name="targetDate" label="목표 날짜 (선택)" type="date" />

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Check, ExternalLink, Mail, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { StatusBadge } from "../ui";
 import { refreshProjects } from "./project-store";
+import DateChip from "../date-chip";
 
 type Step = { id: string; title: string; note: string | null; status: string; dueOn: string | null; evidence: { kind: string; ref: string | null; note: string | null } | null; archivedAt: string | null; doneAt: string | null; version: string };
 export type TodoCandidate = { key: string; title: string; due: string | null; basis: string; url: string; certainty: string };
@@ -92,8 +93,10 @@ export default function TodoPanel({ projectId, candidates = [] }: { projectId: s
       return <li key={s.id} className="v2-todo-item" aria-busy={busy === s.id || undefined}>
         <button type="button" className="v2-todo-check" aria-label={`완료: ${s.title}`} disabled={busy !== null} onClick={() => void patch(s, { status: "done" }, { text: `"${s.title}"을 완료했습니다.`, undo: { status: "todo" } })}><Check size={16} aria-hidden="true" /></button>
         {e ? <form className="v2-todo-edit" onSubmit={ev => { ev.preventDefault(); void patch(s, { title: e.title.trim(), dueOn: e.dueOn || null }, { text: "수정했습니다." }).then(ok => { if (ok) setEditing(cur => { const n = { ...cur }; delete n[s.id]; return n; }); }); }}>
-            <label className="v2-label">할 일<input className="v2-control" value={e.title} required maxLength={160} onChange={ev => setEditing(cur => ({ ...cur, [s.id]: { ...e, title: ev.target.value } }))} /></label>
-            <label className="v2-label">기한<input className="v2-control" type="date" value={e.dueOn} onChange={ev => setEditing(cur => ({ ...cur, [s.id]: { ...e, dueOn: ev.target.value } }))} /></label>
+            <span className="v2-todo-line">
+              <label className="v2-todo-field"><span className="v2-sr-only">할 일</span><input className="v2-control" value={e.title} required maxLength={160} onChange={ev => setEditing(cur => ({ ...cur, [s.id]: { ...e, title: ev.target.value } }))} /></label>
+              <DateChip label="기한" value={e.dueOn} onChange={dueOn => setEditing(cur => ({ ...cur, [s.id]: { ...e, dueOn } }))} />
+            </span>
             <span className="v2-quick-row"><button type="submit" className="v2-btn v2-btn-primary" disabled={busy !== null}>저장</button><button type="button" className="v2-btn" onClick={() => setEditing(cur => { const n = { ...cur }; delete n[s.id]; return n; })}>닫기</button></span>
           </form>
           : <div className="v2-todo-main">
@@ -113,9 +116,9 @@ export default function TodoPanel({ projectId, candidates = [] }: { projectId: s
     })}</ul>}
 
     <form className="v2-todo-add" onSubmit={add}>
-      <label className="v2-label v2-todo-add-title">새 할 일<input className="v2-control" value={draft.title} maxLength={160} placeholder="예: 청구서 결제 여부 확인" onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
-      <label className="v2-label">기한 (선택)<input className="v2-control" type="date" value={draft.dueOn} onChange={e => setDraft(d => ({ ...d, dueOn: e.target.value }))} /></label>
-      <button type="submit" className="v2-btn v2-btn-primary" disabled={busy !== null || !draft.title.trim()}><Plus size={16} aria-hidden="true" />{busy === "new" ? "저장 중…" : "추가"}</button>
+      <label className="v2-todo-field"><span className="v2-sr-only">새 할 일</span><input className="v2-control" value={draft.title} maxLength={160} placeholder="새 할 일" onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
+      <DateChip label="기한" value={draft.dueOn} onChange={dueOn => setDraft(d => ({ ...d, dueOn }))} />
+      <button type="submit" className="v2-btn v2-btn-primary v2-todo-add-btn" disabled={busy !== null || !draft.title.trim()}><Plus size={16} aria-hidden="true" />{busy === "new" ? "저장 중…" : "추가"}</button>
     </form>
 
     {(note || undo) && <p className="v2-meta v2-todo-note" aria-live="polite" style={{ color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={() => { const u = undo; setUndo(null); setBusy("undo"); u.run().catch(() => setNote({ text: "되돌리지 못했습니다. 목록을 다시 확인해 주세요.", error: true })).finally(() => setBusy(null)); }}><RotateCcw size={13} aria-hidden="true" />되돌리기</button></>}</p>}

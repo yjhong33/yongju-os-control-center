@@ -1,13 +1,15 @@
 "use client";
 import type { ReactNode } from "react";
+import { reflowLessonText } from "@/lib/lam/lesson-reflow.mjs";
 
 /**
  * Saved mail/material text shown safely: React text nodes only (no innerHTML), so scripts never run and no remote image
  * loads. A small markdown subset (tables, bold and emphasis stars, [text](https link) links, "##" headings, bullets) is understood
  * so stored text reads like the original instead of showing raw symbols. Shared by Lam lessons and the library detail.
+ * UX-08: hard-wrapped prose lines are joined and blank runs become one paragraph gap (display only; see lesson-reflow.mjs).
  */
 export default function RichText({ text }: { text: string }) {
-  const lines = text.split("\n");
+  const lines = reflowLessonText(text).split("\n");
   const out: ReactNode[] = [];
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -25,7 +27,8 @@ export default function RichText({ text }: { text: string }) {
     const h = /^#{2,4}\s+(.+)$/.exec(line.trim());
     if (h) { out.push(<p key={i} className="v2-lam-text-h"><Inline text={h[1]} /></p>); continue; }
     const bullet = /^(\s*)[*-]\s+(.*)$/.exec(line);
-    out.push(<p key={i} className="v2-lam-line" data-indent={line.match(/^\s*/)![0].length > 1 || undefined}>{bullet ? <>• <Inline text={bullet[2]} /></> : line.trim() ? <Inline text={line.trim()} /> : "\u00a0"}</p>);
+    if (!line.trim()) { out.push(<span key={i} className="v2-lam-gap" aria-hidden="true" />); continue; }
+    out.push(<p key={i} className="v2-lam-line" data-indent={line.match(/^\s*/)![0].length > 1 || undefined}>{bullet ? <>• <Inline text={bullet[2]} /></> : <Inline text={line.trim()} />}</p>);
   }
   return <div className="v2-lam-rich">{out}</div>;
 }

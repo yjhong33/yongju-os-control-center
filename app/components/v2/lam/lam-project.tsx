@@ -1,15 +1,18 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, CalendarCheck2, CheckCircle2, ExternalLink, HelpCircle, PenLine, Search } from "lucide-react";
+import { BookOpen, CalendarCheck2, CheckCircle2, ExternalLink, FileText, HelpCircle, Mail, PenLine, Search } from "lucide-react";
 import { StatusBadge } from "../ui";
 import type { LamEntry, LibraryItem, Params } from "@/app/projects/projects-screen";
 import { LamJournalForm } from "@/app/lam-journal/lam-journal-form";
 import LamInsightLinks from "./lam-insight-links";
+import ProjectMailWorkspace from "../project/project-mail-workspace";
+import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
 import RichText from "../rich-text";
 import { usePrivateRead, PrivateReadState } from "../private-read";
 import { buildLessonIndex, parseLessonBody } from "@/lib/lam/lesson-parse.mjs";
-import { ONBOARDING_ITEMS, ONBOARDING_SURVEY, STUDY_MAIL_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
+import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 
 type Lesson = LibraryItem & { lessonDate: string | null; day: number | null; topic: string | null; relation: "original" | "supplement"; date: string; siblings: Array<{ id: string; relation: string; title: string }>; records: LamEntry[] };
 type Detail = { item: { id: string; title: string; body: string | null; summary: string | null; receivedOn: string | null; sourceService: string }; original: { url: string | null } };
@@ -25,7 +28,8 @@ const BACK_KEY = "yj-lam-detail-from-list";
  * and one detail screen. Lessons are saved learning materials (library); records are the existing Lam journal. They are
  * joined only by the Day number written in both. Arrival ≠ study: a lesson is "studied" only when a record exists.
  */
-export default function LamProject({ projectId, lamEntries, library, params, navigate, part = "all", base: baseParams }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void; part?: "all" | "learning"; base?: Params }) {
+export default function LamProject({ projectId, lamEntries, library, params, navigate, base: baseParams }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void; base?: Params }) {
+  const router = useRouter();
   // `base` keeps the surrounding screen state (project id and its tab) in every Lam URL so back/refresh return here.
   const base: Params = baseParams ?? (projectId ? { id: projectId } : { module: "lam" });
   const view = params.lv === "content" ? "content" : "date";
@@ -41,6 +45,13 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
     go({ lv: view, lq: params.lq ?? "", ...next }, inDetail);
   };
   const backToList = () => {
+    // Opened from the calendar's Lam 학습 view: return there (history), or to /calendar on a fresh tab.
+    if (params.from === "calendar") {
+      let from: string | null = null;
+      try { from = sessionStorage.getItem(LESSON_FROM_CALENDAR); sessionStorage.removeItem(LESSON_FROM_CALENDAR); } catch { /* ignore */ }
+      if (from) window.history.back(); else router.push("/calendar?show=lam");
+      return;
+    }
     let fromList = false;
     try { fromList = sessionStorage.getItem(BACK_KEY) === "1"; sessionStorage.removeItem(BACK_KEY); } catch { /* ignore */ }
     if (fromList) window.history.back(); else go({ lv: view, lq: params.lq ?? "" });
@@ -50,12 +61,11 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
     const lesson = lessons.find(l => l.id === params.lesson) ?? null;
     const entry = lamEntries.find(e => e.id === params.entry) ?? null;
     const records = lesson ? lesson.records : entry ? [entry] : [];
-    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} open={openDetail} />;
+    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} backLabel={params.from === "calendar" ? "‹ 캘린더" : "‹ 수업 목록"} open={openDetail} />;
   }
 
   return (
     <section className="v2-section v2-lam" aria-labelledby="lam-h">
-      {part === "all" && <Onboarding />}
       <div className="v2-home-sec-head"><h2 id="lam-h" className="v2-section-label">수업과 학습 기록</h2><span className="v2-meta v2-num">수업 {lessons.length} · 기록 {lamEntries.length}</span></div>
       <div className="v2-seg" role="tablist" aria-label="찾는 방법">
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "date"} onClick={() => go({ lv: "date" }, true)}>날짜별</button>
@@ -82,40 +92,118 @@ function useRestoreScroll(scrollKey: string) {
   }, [scrollKey]);
 }
 
-type OnbItem = (typeof ONBOARDING_ITEMS)[number];
-function OnbRow({ item }: { item: OnbItem }) {
-  return <a href={item.url} target="_blank" rel="noopener noreferrer" className="v2-row v2-onb-row">
-    <span className="v2-onb-date v2-num">{md(item.date)}</span>
-    <span className="v2-row-main">
-      <span className="v2-row-title">{item.title}</span>
-      <span className="v2-meta">{item.due ? `기한·일시 ${item.due} · ` : ""}{item.status}</span>
-    </span>
-    <StatusBadge tone={item.certainty === "confirmed" ? "done" : "unverified"}>{item.certainty === "confirmed" ? "확정" : "확인 필요"}</StatusBadge>
-  </a>;
+type OnbItem = (typeof ONBOARDING_ITEMS)[number] & { sourceId?: string };
+/** One row of GET /api/lam-onboarding (UX-08 backend): the survey item plus the owner's own "확인" state. */
+type Reviewed = OnbItem & { sourceId: string; sourceRevision: string; reviewed: boolean; reviewedAt: string | null; needsReview: boolean; version: number };
+type ReviewRead = { phase: "loading" } | { phase: "ready"; items: Reviewed[] } | { phase: "missing" | "unlinked" | "failed" };
+
+/**
+ * "확인" marks that the owner has checked a date/request. It is stored per account (PUT /api/lam-onboarding/:sourceId) and
+ * never changes the mail, the date's certainty or any task. Until that API is deployed (404), the button is disabled and
+ * says so — nothing is kept only in this browser.
+ */
+function useOnboardingReviews(projectId: string) {
+  const [read, setRead] = useState<ReviewRead>({ phase: "loading" });
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/lam-onboarding?projectId=${encodeURIComponent(projectId)}`, { cache: "no-store", credentials: "same-origin" }).then(async r => {
+      const body = await r.json().catch(() => null) as { ok?: boolean; items?: Reviewed[]; code?: string } | null;
+      if (!alive) return;
+      if (r.ok && body?.ok && Array.isArray(body.items)) setRead({ phase: "ready", items: body.items });
+      else setRead({ phase: r.status === 404 ? (body?.code === "project_not_found" ? "unlinked" : "missing") : "failed" });
+    }, () => { if (alive) setRead({ phase: "failed" }); });
+    return () => { alive = false; };
+  }, [projectId, tick]);
+  const save = async (item: Reviewed, reviewed: boolean) => {
+    const r = await fetch(`/api/lam-onboarding/${encodeURIComponent(item.sourceId)}`, { method: "PUT", cache: "no-store", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ projectId, sourceRevision: item.sourceRevision, reviewed, expectedVersion: item.version }) });
+    const body = await r.json().catch(() => null) as { ok?: boolean; item?: Reviewed; code?: string } | null;
+    if (!r.ok || !body?.ok || !body.item) { setTick(n => n + 1); throw new Error(body?.code ?? "storage_unavailable"); }
+    const saved = body.item;
+    setRead(current => current.phase === "ready" ? { phase: "ready", items: current.items.map(i => i.sourceId === saved.sourceId ? saved : i) } : current);
+  };
+  return { read, save, retry: () => setTick(n => n + 1) };
 }
 
-/** 온보딩 일정·준비·요청 from the dated mail survey. `full` (its own tab) splits confirmed dates from ones to check. */
-export function Onboarding({ full = false }: { full?: boolean }) {
-  const [all, setAll] = useState(false);
-  const items = [...ONBOARDING_ITEMS].sort((a, b) => b.date.localeCompare(a.date));
-  const scope = <details className="v2-details"><summary>조사 범위</summary><p className="v2-meta" style={{ margin: 0 }}>Gmail 라벨 &lsquo;{ONBOARDING_SURVEY.label}&rsquo; {ONBOARDING_SURVEY.labelThreads}개 스레드 중 온보딩 안내·요청만 날짜·작업명·상태로 정리했습니다(채용·급여·신원 조회 메일 제외). Lam 메일의 기밀 고지에 따라 본문·연락처·첨부는 옮기지 않았고, 각 줄은 Gmail 원문으로 열립니다. 학습 메일은 라벨 &lsquo;Study&rsquo;·&lsquo;Daily&rsquo;에 있으며 별도 메일 {STUDY_MAIL_SURVEY.separateMails}통({STUDY_MAIL_SURVEY.days})입니다. {STUDY_MAIL_SURVEY.note} Google Calendar에는 아무것도 만들지 않았습니다.</p></details>;
-  const head = <div className="v2-home-sec-head"><h2 className="v2-section-label">온보딩 일정·준비·요청</h2><span className="v2-meta">메일 조사 {ONBOARDING_SURVEY.surveyedAt} · 자동 갱신 아님</span></div>;
-  if (full) {
-    const confirmed = items.filter(i => i.certainty === "confirmed"), check = items.filter(i => i.certainty !== "confirmed");
-    return <div className="v2-section">
-      <p className="v2-meta" style={{ margin: 0 }}>메일 조사 {ONBOARDING_SURVEY.surveyedAt} 기준 · 자동으로 갱신되지 않습니다. 줄을 누르면 메일 원문이 열립니다.</p>
-      {check.length > 0 && <><p className="v2-section-label">확인이 필요한 날짜·요청 <span className="v2-num v2-meta">{check.length}</span></p><div className="v2-list">{check.map(i => <OnbRow key={`${i.date}-${i.title}`} item={i} />)}</div></>}
-      <p className="v2-section-label">메일에서 확인된 일정·요청 <span className="v2-num v2-meta">{confirmed.length}</span></p>
-      <div className="v2-list">{confirmed.map(i => <OnbRow key={`${i.date}-${i.title}`} item={i} />)}</div>
-      {scope}
-    </div>;
-  }
-  const shown = all ? items : items.slice(0, 3);
-  return <div className="v2-section">
-    {head}
-    <div className="v2-list">{shown.map(item => <OnbRow key={`${item.date}-${item.title}`} item={item} />)}</div>
-    {items.length > 3 && <button type="button" className="v2-link-btn" onClick={() => setAll(v => !v)}>{all ? "접기" : `전체 ${items.length}건 보기`}</button>}
-    {scope}
+const REVIEW_ERR: Record<string, string> = {
+  version_conflict: "다른 곳에서 먼저 바뀌었습니다. 최신 상태를 다시 불러왔습니다.",
+  source_revision_conflict: "메일 정리 내용이 바뀌었습니다. 최신 내용을 다시 불러왔으니 한 번 더 확인해 주세요.",
+  unauthenticated: "로그인이 끝났습니다. 다시 로그인한 뒤 확인해 주세요.",
+};
+/** Display only: an invisible word joiner around a tight "A·B" so a line never starts with "·" (text is unchanged). */
+const keepDots = (text: string) => text.replace(/(\S)·(?=\S)/g, "$1\u2060·\u2060");
+/** "2026-09-21 10:00" → "9/21 10:00"; free text such as "입사일 전" stays as written. */
+const dueText = (due: string | null) => !due ? null : /^\d{4}-\d{2}-\d{2}/.test(due) ? `${md(due.slice(0, 10))}${due.slice(10)}` : due;
+
+function ProgressRow({ item, review, onToggle, busy, disabledReason }: { item: OnbItem; review: Reviewed | null; onToggle?: () => void; busy: boolean; disabledReason: string | null }) {
+  const checkNeeded = item.certainty !== "confirmed";
+  const reviewed = Boolean(review?.reviewed);
+  const due = dueText(item.due);
+  // The title gets the full width; badges, the Gmail link and "확인" share the line under it.
+  return <li className="v2-prog-row" data-reviewed={reviewed || undefined}>
+    <span className="v2-onb-date v2-num">{md(item.date)}</span>
+    <span className="v2-row-main">
+      <span className="v2-row-title">{keepDots(item.title)}</span>
+      <span className="v2-meta">{keepDots([due, item.status].filter(Boolean).join(" · "))}</span>
+      <span className="v2-prog-tags">
+        {checkNeeded && <StatusBadge tone="unverified">날짜 미확인</StatusBadge>}
+        {review?.needsReview && <StatusBadge tone="deadline">내용 바뀜 · 다시 확인</StatusBadge>}
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="v2-prog-src" aria-label={`${item.title} Gmail 원문 (새 창)`}><ExternalLink size={13} aria-hidden="true" />Gmail 원문</a>
+        {checkNeeded && <button type="button" className="v2-btn v2-prog-check" aria-pressed={reviewed} disabled={busy || !onToggle} title={disabledReason ?? undefined}
+          aria-label={reviewed ? `${item.title} 확인됨. 누르면 확인 취소` : `${item.title} 확인`} onClick={onToggle}>
+          {reviewed ? <><CheckCircle2 size={16} aria-hidden="true" />확인됨</> : "확인"}
+        </button>}
+      </span>
+    </span>
+  </li>;
+}
+
+/**
+ * Lam 진행 상황 (UX-08, was 온보딩): dates and requests from the dated mail survey, check-needed ones first with a "확인"
+ * per item, then the ones written in the mail; then the project's mail (requests → 할 일) under one "메일" heading.
+ * "확인" ≠ 확정: an unconfirmed date keeps its "날짜 미확인" badge after the owner checks it.
+ */
+export function LamProgress({ projectId, library }: { projectId: string; library: LibraryItem[] }) {
+  const { read, save, retry } = useOnboardingReviews(projectId);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const items: OnbItem[] = read.phase === "ready" ? read.items : [...ONBOARDING_ITEMS];
+  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  const reviewOf = (item: OnbItem) => read.phase === "ready" ? (item as Reviewed) : null;
+  const disabledReason = read.phase === "missing" ? "확인 저장은 서버 연결 후 사용할 수 있습니다." : read.phase === "unlinked" ? "이 프로젝트가 Lam 전용 화면에 연결돼 있어야 확인을 저장할 수 있습니다." : read.phase === "failed" ? "확인 상태를 불러오지 못했습니다." : null;
+  const toggle = (item: OnbItem) => {
+    const review = reviewOf(item);
+    if (!review) return undefined;
+    return () => { setBusy(review.sourceId); setError(null); save(review, !review.reviewed).catch((e: Error) => setError(REVIEW_ERR[e.message] ?? "확인을 저장하지 못했습니다. 다시 시도해 주세요.")).finally(() => setBusy(null)); };
+  };
+  const check = sorted.filter(i => i.certainty !== "confirmed"), written = sorted.filter(i => i.certainty === "confirmed");
+  const pending = check.filter(i => !reviewOf(i)?.reviewed).length;
+  const linked = library.filter(l => l.projectId === projectId);
+  const row = (item: OnbItem, i: number) => <ProgressRow key={item.sourceId ?? `${item.date}-${i}`} item={item} review={reviewOf(item)} onToggle={toggle(item)} busy={busy !== null} disabledReason={disabledReason} />;
+  return <div className="v2-section v2-prog">
+    {read.phase === "loading" && <p role="status" className="v2-meta" style={{ margin: 0 }}>확인 상태를 불러오는 중…</p>}
+    {disabledReason && <p className="v2-meta" role={read.phase === "failed" ? "alert" : "note"} style={{ margin: 0 }}>{disabledReason}{read.phase === "failed" && <> <button type="button" className="v2-link-btn" onClick={retry}>다시 시도</button></>}</p>}
+    {error && <p className="v2-meta" role="alert" style={{ margin: 0, color: "var(--v2-danger)" }}>{error}</p>}
+    {check.length > 0 && <section aria-labelledby="prog-check-h" className="v2-section">
+      <div className="v2-home-sec-head"><h2 id="prog-check-h" className="v2-section-label">확인할 날짜·요청</h2><span className="v2-meta v2-num">{read.phase === "ready" ? `남은 ${pending} / ${check.length}` : check.length}</span></div>
+      <ul className="v2-list">{check.map(row)}</ul>
+    </section>}
+    <section aria-labelledby="prog-written-h" className="v2-section">
+      <div className="v2-home-sec-head"><h2 id="prog-written-h" className="v2-section-label">메일에 적힌 일정·요청</h2><span className="v2-meta v2-num">{written.length}</span></div>
+      <ul className="v2-list">{written.map(row)}</ul>
+    </section>
+    <div className="v2-section v2-prog-mail">
+      <ProjectMailWorkspace projectId={projectId} title="메일" />
+      <details className="v2-details">
+        <summary>온보딩 메일 보기 <span className="v2-meta v2-num">{new Set(ONBOARDING_ITEMS.map(i => i.url)).size}</span></summary>
+        <ul className="v2-list">{[...new Map(ONBOARDING_ITEMS.map(i => [i.url, i])).values()].sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={i.url}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title v2-break-any">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · Gmail 원문</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul>
+      </details>
+      {linked.length > 0 && <details className="v2-details">
+        <summary>이 프로젝트 자료 <span className="v2-meta v2-num">{linked.length}</span></summary>
+        <ul className="v2-list">{linked.map(item => <li key={item.id}><Link href={`/library/${encodeURIComponent(item.id)}`} className="v2-row"><FileText size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title v2-break-any">{item.title}</span><span className="v2-meta v2-num">{md(item.receivedOn)} 도착</span></span></Link></li>)}</ul>
+      </details>}
+    </div>
+    <details className="v2-details"><summary>출처</summary><p className="v2-meta" style={{ margin: 0 }}>Gmail 라벨 &lsquo;{ONBOARDING_SURVEY.label}&rsquo;에서 {ONBOARDING_SURVEY.surveyedAt}에 정리한 온보딩 안내·요청입니다(채용·급여·신원 조회 메일 제외). 본문·연락처·첨부는 옮기지 않았습니다. &lsquo;확인&rsquo;은 내가 봤다는 표시일 뿐, 메일이나 할 일 상태를 바꾸지 않습니다.</p></details>
   </div>;
 }
 
@@ -175,7 +263,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
   </div>;
 }
 
-function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; open: (p: Params) => void }) {
+function LamDetail({ lesson, entry, records, lessons, back, backLabel, open }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void }) {
   const [detail, setDetail] = useState<{ phase: "loading" | "ready" | "failed"; data?: Detail }>({ phase: lesson ? "loading" : "ready" });
   useEffect(() => {
     if (!lesson) return;
@@ -188,12 +276,12 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
   const parsed = useMemo(() => parseLessonBody(detail.data?.item.body ?? ""), [detail.data]);
   const pick = (kind: string) => parsed.sections.filter(s => s.kind === kind);
   const relatedLessons = entry && entry.dayNumber !== null ? lessons.filter(l => l.day === entry.dayNumber) : [];
-  if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 수업 목록</button><p className="v2-empty">이 수업이나 기록을 찾을 수 없습니다.</p></section>;
+  if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button><p className="v2-empty">이 수업이나 기록을 찾을 수 없습니다.</p></section>;
   const title = lesson ? (lesson.topic ?? lesson.title) : entry!.topic;
   const day = lesson?.day ?? entry?.dayNumber ?? null;
   return (
     <section className="v2-section v2-lam-detail" aria-labelledby="lam-detail-h">
-      <button type="button" className="v2-back v2-link-btn" onClick={back}>‹ 수업 목록</button>
+      <button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button>
       <header>
         <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "수업"}{lesson?.relation === "supplement" ? " · 보강 메일" : ""}</p>
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>
@@ -219,7 +307,7 @@ function LamDetail({ lesson, entry, records, lessons, back, open }: { lesson: Le
           </details>
           <div className="v2-quick-row">
             <Link href={`/library/${encodeURIComponent(lesson.id)}`} className="v2-btn">자료 상세</Link>
-            {detail.data?.original.url && <a href={detail.data.original.url} target="_blank" rel="noopener noreferrer" className="v2-btn"><ExternalLink size={15} aria-hidden="true" />원문</a>}
+            {detail.data?.original.url && <a href={detail.data.original.url} target="_blank" rel="noopener noreferrer" className="v2-btn"><ExternalLink size={15} aria-hidden="true" />Gmail 원문</a>}
           </div>
         </>}
       </>}
@@ -255,15 +343,21 @@ function Block({ title, empty, tone, children }: { title: string; empty?: string
   return <div className="v2-lam-block" data-tone={tone}><h3 className="v2-lam-block-h"><Icon size={16} aria-hidden="true" />{title}</h3>{has ? children : <p className="v2-meta" style={{ margin: 0 }}>{empty}</p>}</div>;
 }
 
-/** Where lessons come from right now. No Gmail contract is deployed, so nothing is described as collected automatically. */
+/**
+ * Where lessons come from (UX-08): the real Gmail state from GET /api/gmail/status, not a fixed "미연결". Lessons from
+ * Gmail are refreshed while the app is open; nothing here claims collection while the app is closed.
+ */
 function LessonSource({ read, lessons }: { read: { data: { items: LibraryItem[] } | null; error: number | null; loading: boolean; retry: () => void }; lessons: Lesson[] }) {
+  const gmail = usePrivateRead<{ state: string; lastSuccessAt?: number | string | null }>("/api/gmail/status");
   if (read.error) return <div className="v2-alert v2-alert-danger" role="alert"><strong>수업 자료를 불러오지 못했습니다.</strong> 저장된 자료와 학습 기록은 그대로 있습니다. <button type="button" className="v2-link-btn" onClick={read.retry}>다시 시도</button></div>;
   if (!read.data) return <PrivateReadState read={read} />;
   const fromGmail = lessons.filter(l => l.sourceService === "gmail").length;
+  const state = gmail.data?.state;
+  const [tone, label]: [Parameters<typeof StatusBadge>[0]["tone"], string] = gmail.error ? ["danger", "Gmail 상태 확인 실패"] : !state ? ["neutral", "확인 중"]
+    : state === "not_connected" ? ["unverified", "Gmail 미연결"] : state === "error" ? ["danger", "Gmail 연결 확인 필요"] : state === "authorized_read_pending" ? ["unverified", "Gmail 첫 읽기 전"] : ["done", "Gmail 연결됨"];
   return <details className="v2-details">
-    <summary><span>수업 자료 출처</span><StatusBadge tone="unverified">Gmail 미연결</StatusBadge></summary>
-    <p className="v2-meta" style={{ margin: 0 }}>{lessons.length === 0 ? "아직 저장된 수업 자료가 없습니다." : `저장된 수업 자료 ${lessons.length}건${fromGmail ? ` (Gmail 원문 연결 ${fromGmail}건)` : ""}.`} 사이트는 Gmail에서 수업 메일을 가져오지 않습니다. 홈 &lsquo;새로 도착 › 자료 직접 저장&rsquo;에서 종류를 학습지로 골라 메일 제목과 본문을 붙여 넣으면 수업·퀴즈·정답으로 나뉘어 보입니다.</p>
-    <p className="v2-meta" style={{ margin: 0 }}>Notion &lsquo;Lam 학습 로그&rsquo;는 같은 항목 구조이며 2026-10-20 기준 0건입니다. 학습 기록의 원본은 이 사이트입니다.</p>
+    <summary><span>수업 자료 출처</span><StatusBadge tone={tone}>{label}</StatusBadge></summary>
+    <p className="v2-meta" style={{ margin: 0 }}>{lessons.length === 0 ? "아직 저장된 수업 자료가 없습니다." : `저장된 수업 ${lessons.length}건${fromGmail ? ` · Gmail에서 가져온 ${fromGmail}건` : ""}.`} {state && state !== "not_connected" ? "앱을 열어 둔 동안 선택한 라벨의 새 메일을 확인합니다." : <>Gmail은 <Link href="/settings#connections">설정 › 연결</Link>에서 연결합니다.</>}</p>
   </details>;
 }
 

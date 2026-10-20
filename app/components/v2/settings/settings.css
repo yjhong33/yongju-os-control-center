@@ -92,3 +92,18 @@
 .v2-theme-swatch[data-theme-preview="dark"] { background: linear-gradient(135deg, #0F1514 0 55%, #172120 55% 80%, #4FC2B5 80%); }
 /* 설정 › 메모 already has a 메모 보관함 button in its header. */
 #records .v2-notes-archive { display: none !important; }
+/* UX-08 tabs: one area at a time; the tab row stays reachable while scrolling a long area. */
+.v2-settings-tabs { position: sticky; top: 0; z-index: 6; margin: 0 -2px; padding: 0 2px; background: var(--v2-bg); }
+.v2-settings-tabs a.v2-tab-btn { color: var(--v2-text-3); text-decoration: none !important; }
+.v2-settings-tabs a.v2-tab-btn[aria-current="page"] { border-bottom-color: var(--v2-primary); color: var(--v2-text); font-weight: 700; }
+.v2-settings-section[hidden] { display: none; }
+.v2-settings-section + .v2-settings-section { margin-top: 0; }
+/* The tab already names the area; keep the heading for screen readers and in-page structure only. */
+.v2-settings-tabs ~ .v2-settings-section > .v2-settings-section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.v2-settings-section { scroll-margin-top: 56px; }
+.v2-settings-section [id] { scroll-margin-top: 56px; }
+.v2-admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-admin-list > li + li { border-top: 1px solid var(--v2-line-soft); }
+.v2-admin-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; }
+.v2-admin-title { font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-admin-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
