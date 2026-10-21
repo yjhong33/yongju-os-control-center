@@ -37,3 +37,10 @@ POST existing journal fields (studyDate/topic/answer required, other existing jo
 ## Validation and handoff
 
 TASK UX-11: raw Notes link/replay/isolation, existing task state, selected Calendar grants/cancel/roles/target and unknown verification, KST/multiday, LAM create/edit/retry/date/project boundaries. Final full tests/build/types/docs/lint and affected browser checks after Claude final commit. No real Calendar test write without approved target. Human auth-only procedures grouped after independent work. No messages to other conversations.
+
+### Final integration checklist (frontend source still WIP)
+
+- Existing direct project-step creation intentionally replays a prior clientId without replacing its old payload (legacy contract/test). The new Tasks adapter rejects changed title/note/dueOn for the same key. New composer should use POST /api/tasks with projectId, or explicitly compare read-back payload to the draft before claiming the changed draft saved. Keep the key on failed/uncertain submissions; provide an explicit new-draft action if content/target changes after an unknown save.
+- Global All Tasks must include existing unarchived tasks from paused/completed projects as well as active ones. GET /api/tasks already provides that scope and projectTitle, avoiding one request per project. A create picker may still explain project lifecycle separately.
+- LAM editor needs GET entry version and PATCH complete existing journal fields; POST-only legacy form is still compatible but does not implement edit/retry-safe new journal flow. Stable clientId per draft is required for the new workflow. No version invented in client state.
+- Calendar editor must use calendars() and canCreate per target; old-primary fallback remains usable, selected-calendar upgrade is an explicit human consent action. Use persisted original operation target for unknown-result UI. Month/day items must have per-calendar IDs and exclusive-end expansion, not only the first event day.
