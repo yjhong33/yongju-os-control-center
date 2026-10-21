@@ -5,25 +5,25 @@ import { createLamJournalStore, validateLamJournalInput } from "@/lib/lam/lam-jo
 
 export async function POST(request: Request) {
   const user = await getChatGPTUser();
-  if (!user) return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "입력 형식을 확인해 주세요." }, { status: 400 });
+    return NextResponse.json({ error: "Check the input format." }, { status: 400 });
   }
 
   const validation = validateLamJournalInput(body);
   if (!validation.ok) {
     return NextResponse.json(
-      { error: "입력값을 확인해 주세요.", fields: validation.errors },
+      { error: "Check the highlighted fields.", fields: validation.errors },
       { status: 422 },
     );
   }
 
   if (!env.DB) {
-    return NextResponse.json({ error: "학습일지 저장소를 사용할 수 없습니다." }, { status: 503 });
+    return NextResponse.json({ error: "The learning journal is unavailable." }, { status: 503 });
   }
 
   const id = crypto.randomUUID();
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Lam journal save failed", error);
     return NextResponse.json(
-      { error: "저장하지 못했습니다. 작성 내용은 그대로 두었으니 다시 시도해 주세요." },
+      { error: "Could not save. Your input has been kept. Try again." },
       { status: 503 },
     );
   }

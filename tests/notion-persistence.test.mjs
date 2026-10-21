@@ -63,7 +63,10 @@ test("persists only normalized core fields and survives a store restart", async 
   const restored = await restartedStore.load();
   assert.equal(restored.connection.lastSuccessAt, successAt);
   assert.equal(restored.projects[0].id, "YQ-20");
-  assert.equal(restored.projects[0].evidence, "등록됨");
+  assert.equal(restored.projects[0].evidence, "Registered");
+  for (const field of ["name", "status", "priority", "owner", "nextAction", "updatedAt"]) assert.equal(restored.projects[0][field], project()[field]);
+  assert.equal(sqlite.prepare("SELECT snapshot_json FROM notion_snapshot").get().snapshot_json, raw, "English presentation must not rewrite the saved snapshot");
+  assert.equal(project().evidence, "등록됨", "Korean input fixture remains unmodified");
 });
 
 test("deduplicates identical writes and prevents an older success from winning", async () => {
@@ -192,4 +195,18 @@ test("keeps the memory success as fallback when persistence is unavailable", asy
   assert.equal(result.connection.status, "stale");
   assert.equal(result.connection.lastSuccessAt, successAt);
   assert.equal(result.projects[0].id, "YQ-20");
+});
+
+// Compatibility with a historical string-valued row is read-only; the existing normalizer only exposes presence.
+test("reading an English evidence label never overwrites legacy Korean snapshot JSON", async () => {
+  const {sqlite,binding}=createMigratedD1();
+  try {
+    const raw=JSON.stringify([project({evidence:"사용자가 남긴 한국어 근거"})]);
+    sqlite.prepare("INSERT INTO notion_snapshot (scope,schema_version,snapshot_json,content_hash,success_at,expires_at,retained_until) VALUES ('core-quests',1,?,'legacy-hash',?,?,?)").run(raw,successAt,"2026-09-28T04:00:00.000Z","2026-10-04T04:00:00.000Z");
+    const before=sqlite.prepare("SELECT * FROM notion_snapshot").get();
+    const result=await createD1NotionSnapshotStore(binding).load();
+    assert.equal(result.projects[0].evidence,"Registered");
+    assert.equal(result.projects[0].name,project().name);
+    assert.deepEqual(sqlite.prepare("SELECT * FROM notion_snapshot").get(),before);
+  } finally {sqlite.close();}
 });

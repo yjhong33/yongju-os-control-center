@@ -42,7 +42,7 @@ test('session/flow expiration, cookie tampering, wrong purpose/client/origin and
 test('automatic entry preserves return path; cancelled flow stops, explicit retry creates a new flow without clearing app session',async()=>{
  const h=await harness(),start=await h.call('/auth/login?returnTo=%2Fcalendar%3Fday%3D2026-10-21'),auth=new URL(start.headers.get('location'));
  const cancel=await h.call('/auth/google/callback?error=access_denied&state='+auth.searchParams.get('state'),{cookie:responseCookies(start)});
- assert.equal(cancel.status,403);assert.equal(cancel.headers.get('location'),null);assert.match(await cancel.text(),/다시 로그인/);assert.ok(!cancel.headers.getSetCookie().some(v=>v.startsWith(SESSION_COOKIE+'=')));
+ assert.equal(cancel.status,403);assert.equal(cancel.headers.get('location'),null);assert.match(await cancel.text(),/Sign in again/);assert.ok(!cancel.headers.getSetCookie().some(v=>v.startsWith(SESSION_COOKIE+'=')));
  const retry=await h.call('/auth/login?returnTo=%2Fcalendar%3Fday%3D2026-10-21');assert.equal(retry.status,303);assert.notEqual(new URL(retry.headers.get('location')).searchParams.get('state'),auth.searchParams.get('state'));
  const cb=await h.issue(retry.headers.get('location')),done=await h.call(cb,{cookie:responseCookies(retry)});assert.equal(done.headers.get('location'),'/auth/complete?returnTo=%2Fcalendar%3Fday%3D2026-10-21',String(done.status)+' '+await done.text());
  assert.equal((await h.call(done.headers.get('location'))).status,403,'blocked cookie never restarts OAuth automatically');

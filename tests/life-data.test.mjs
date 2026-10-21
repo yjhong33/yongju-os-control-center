@@ -15,7 +15,7 @@ function createLifeDb() {
 
 test("validates dates, required text, and entity types", () => {
   assert.equal(validateLifeInput({ type: "domain", name: "학습" }).ok, true);
-  assert.deepEqual(validateLifeInput({ type: "journal", title: "메모", body: "기록", occurredAt: "2026-02-30" }).errors, { occurredAt: "날짜를 확인해 주세요." });
+  assert.deepEqual(validateLifeInput({ type: "journal", title: "메모", body: "기록", occurredAt: "2026-02-30" }).errors, { occurredAt: "Check the date." });
   assert.equal(validateLifeInput({ type: "unsupported" }).ok, false);
 });
 

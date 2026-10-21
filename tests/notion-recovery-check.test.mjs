@@ -5,13 +5,13 @@ import { createD1NotionSnapshotStore } from "../lib/notion/notion-snapshot-store
 import { readNotionSnapshot, resetNotionReadStateForTests } from "../lib/notion/notion-read-adapter.mjs";
 
 const cases = [
-  ["available", "healthy", "정상 유지", false],
-  ["empty", "waiting", "live 재조회 대기", false],
-  ["stale", "waiting", "live 재조회 대기", false],
-  ["expired", "attention", "live 재조회 대기", false],
-  ["schema_mismatch", "blocked", "이전 Worker 버전 검토", true],
-  ["migration_missing", "blocked", "migration 확인", true],
-  ["unavailable", "attention", "D1 상태 확인", true],
+  ["available", "healthy", "Keep the current state", false],
+  ["empty", "waiting", "Wait for a live re-read", false],
+  ["stale", "waiting", "Wait for a live re-read", false],
+  ["expired", "attention", "Wait for a live re-read", false],
+  ["schema_mismatch", "blocked", "Review the previous Worker version", true],
+  ["migration_missing", "blocked", "Check migrations", true],
+  ["unavailable", "attention", "Check D1 availability", true],
 ];
 
 for (const [status, verdict, action, approvalRequired] of cases) {
@@ -63,7 +63,7 @@ test("keeps live connected while a missing migration is reported separately", as
   });
   assert.equal(result.connection.status, "empty");
   assert.equal(result.persistence.status, "migration_missing");
-  assert.equal(result.recoveryCheck.recommendedAction, "migration 확인");
+  assert.equal(result.recoveryCheck.recommendedAction, "Check migrations");
   assert.equal(result.recoveryCheck.automaticAction, false);
   assert.doesNotMatch(JSON.stringify(result), /secret-token|private-source|no such table/);
 });

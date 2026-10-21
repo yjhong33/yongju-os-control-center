@@ -52,7 +52,7 @@ test("normalizes a successful live response without exposing evidence URLs", asy
   assert.equal(snapshot.connection.status, "connected");
   assert.equal(snapshot.connection.lastSuccessAt, now());
   assert.equal(snapshot.projects[0].id, "YQ-20");
-  assert.equal(snapshot.projects[0].evidence, "등록됨");
+  assert.equal(snapshot.projects[0].evidence, "Registered");
   assert.equal(request.options.method, "POST");
   assert.equal(request.options.cache, "no-store");
   assert.deepEqual(JSON.parse(request.options.body), {
