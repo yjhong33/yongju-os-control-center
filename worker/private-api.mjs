@@ -35,7 +35,7 @@ export async function privateApi(request,env,user) {
  if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if((notionReadOnly&&path==='/api/notion/outbox/apply')||(!syntheticCalendarWrites&&!manualRequest&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
- if(path==='/api/patent-review'||path.startsWith('/api/patent-review/'))return createPatentReviewApi(deps)(request);
+ if(path==='/api/patent-schedule'||path.startsWith('/api/patent-schedule/'))return createPatentReviewApi(deps)(request);
  if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
  if(path==='/api/life') return createLifeApi(deps)(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);

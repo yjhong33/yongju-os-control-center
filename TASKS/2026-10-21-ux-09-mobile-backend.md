@@ -1,7 +1,7 @@
 # UX-09 — 모바일 진입·자료·사용자 확인 backend
 
 ## 상태
-- 상태: Ready
+- 상태: In progress — Ready 설계 검토 후 backend 구현·영향 검증, Claude 최종 커밋 대기
 - 담당: Codex backend·데이터·인증·통합, Claude frontend·디자인
 - 기준: origin/main e6a7ef0에서 독립 worktree 생성 후 검증된 배포 소스 6ac38cf fast-forward 재사용. main과 실제 Worker 소스는 현재 불일치하며 임의 main 병합하지 않는다.
 

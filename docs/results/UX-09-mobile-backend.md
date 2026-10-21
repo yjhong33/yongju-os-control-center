@@ -45,3 +45,13 @@
 
 ## 후속 작업
 Claude UX-09 최종 커밋/인계 직접 확인 후 통합·검증·승인된 같은 Worker 배포. 다른 대화에 메시지 발송 없음.
+
+## 이번 실행의 배포·데이터 사전 증거
+- 실제 Cloudflare schedules API(2026-10-21): `0 1 * * 1`, `0 15 * * *` 등록 확인. 현재 배포 a26494ac-165e-402f-bae2-ea7908188edf → ed738923-1439-4bb6-8712-0842300dd2ce 100%.
+- Wrangler 기존 grant를 같은/축소 scope로 정상 refresh했다. 새로운 Cloudflare 로그인이나 권한 동의가 필요하지 않았으며 TLS 검증·승인 경계를 변경하지 않았다.
+- 새 migration 0023 적용 전 private D1 백업 512,965 bytes, SHA256 `2896e87f460197f3731e2336d88e7beaa60c930f4e6d22818487516aad025b69`.
+- 23개 기존 migration baseline 정확히 확인; 실제 백업의 60개 기존 table/393개 row를 독립 SQLite에서 복원 후 0023 적용해 모든 기존 row 동일성·integrity·FK 통과. migration SHA256 `51992ece76ffebec19407e217e7f09fa1f663600d39667e09c89dfb092a6681a`. 아직 원격 0023 적용 전.
+- 백업 count: 추적 program/source 0, 저장 프로젝트 메일47, 사용자 source review3. 사용자 확인 내용이나 원문 본문을 테스트 목적으로 변경하지 않았다.
+- 기존 공식 참고 출처3개를 owner patent profile에 중복 없이 등록하는 API를 구현/격리 검증했다. 실제 원격 등록·Cron 실행 성공은 아직 확인하지 않았으므로 자동 추적 중으로 보고하지 않는다.
+- Claude 진행 중 UI 계약을 직접 읽어 endpoint를 `/api/patent-schedule`, 메일 방향을 received/sent와 typed 사람 객체에 맞췄다. Claude worktree 미커밋 파일은 변경하지 않았다.
+- 영향 추가 검사: 메일 메타 보충 실제 API·첨부·사용자 격리 및 metadata migration 4/4, 수업 KST 자정·수업일/도착일/완료일 분리 및 기존 Gmail7/7, 공식 출처 등록/중복/변경/실패6/6.

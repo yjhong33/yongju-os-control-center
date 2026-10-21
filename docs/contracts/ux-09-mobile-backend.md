@@ -6,7 +6,7 @@
 GET /auth/login?returnTo=/... 는 유효 세션이면 복귀, 아니면 현재 Google OIDC+state/nonce/PKCE 시작. prompt 강제 선택 제거. callback 실패/취소는 403 재시도 화면에 머무르며 자동 리다이렉트하지 않는다. POST 재시도 유지. API 무인증401 유지. 사용자 세션 임의 종료 금지.
 
 ## 특허 사용자 확인
-GET /api/patent-review?projectId=... → {ok,items,source,automaticallyRefreshed:false}. items는 PATENT_CASE.timeline과 동일 내용에 sourceId/sourceRevision/reviewed/reviewedAt/needsReview/version 추가. certainty=confirmed는 출처의 날짜 확정, reviewed는 읽음 확인으로 별도. 고정 source ID, 날짜/본문/출처 변경은 재확인 필요. PUT /api/patent-review/:sourceId {projectId,sourceRevision,reviewed:boolean,expectedVersion}. Lam과 동일 오류400/401/403/404/409/503. 프로젝트 project_workspace_profiles.workspace_kind=patent 실제 연결 소유자만. 확인 해제 지원, 서버 성공 후 미확인→확인 영역 이동. 정렬은 각 영역 날짜·sourceId 안정순, 과거 날짜 자동확인 없음.
+GET /api/patent-schedule?projectId=... → {ok,items,source,automaticallyRefreshed:false}. items는 PATENT_CASE.timeline과 동일 내용에 sourceId/sourceRevision/reviewed/reviewedAt/needsReview/version 추가. certainty=confirmed는 출처의 날짜 확정, reviewed는 읽음 확인으로 별도. 고정 source ID, 날짜/본문/출처 변경은 재확인 필요. PUT /api/patent-schedule/:sourceId {projectId,sourceRevision,reviewed:boolean,expectedVersion}. Lam과 동일 오류400/401/403/404/409/503. 프로젝트 project_workspace_profiles.workspace_kind=patent 실제 연결 소유자만. 확인 해제 지원, 서버 성공 후 미확인→확인 영역 이동. 정렬은 각 영역 날짜·sourceId 안정순, 과거 날짜 자동확인 없음.
 
 ## 수업·Calendar
 기존 /api/library와 buildLessonIndex의 실제 lessonDate/day/id 사용, 수업 도착일·완료일 별도. 날짜 자료 없음은 자료 미연결, Google 일정 없음과 구분. href는 실제 library ID에서 생성. EventEditor/API는 UX-08 owned primary 수동생성·최소권한·intent/opId/unknown 재조회 유지. GET calendar metadata의 canCreate/needsReauthorization로 판단, 현재 허용 대상은 본인 기본 캘린더 하나이며 대상 선택에 명시한다. 임의 secondary/공유 캘린더 쓰기 확대 없음.
