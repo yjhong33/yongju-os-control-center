@@ -164,3 +164,10 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 ## 2026-10-20 모바일 클라우드 개발 소스 기준
 
 이 브랜치는 `.sites-runtime/cf-google-trial`의 최신 로컬 구현을 복사한 개발 기준이다. 위의 Sites v33 등은 과거 이력이며 현재 Cloudflare 앱의 상태를 대표하지 않는다. Cloudflare 구현·실사용 결과는 `docs/results/remaining-user-features.md`, 개발 환경은 `docs/CLOUD_ENVIRONMENT.md`를 따른다. Cloud 환경 게시 상태는 별도 검증 전까지 미완료다. main 병합·사이트 재배포·실제 DB/credential 이전은 이번 작업에서 하지 않는다.
+
+## 2026-10-21 UX-09 모바일 backend 진행 증거
+
+- 독립 `codex/ux-09-mobile-backend`에서 앱 진입 OIDC, 특허 확인/취소, 실제 메일 헤더·thread·안전한 본문, 기존 공식 출처/Cron 상태 및 선택적 신규 공고 수집 계약을 구현했다. Claude의 `claude/UX-09-mobile-density` 최종 소스는 아직 통합 전이며 현재 상태를 배포 완료로 보지 않는다.
+- 원격 0023 메일 metadata 추가 table 적용 완료, 24개 migration 이력 확인. 백업의 기존60개 table/393개 row 독립 복원·동일성·integrity·FK Pass. 기존 원문·학습·메모·외부 연결 삭제 없음. 세부 해시와 범위는 `docs/results/UX-09-mobile-backend.md`.
+- 실제 현재 Worker는 UX-08 `6ac38cf`, Actions `39495702718` 성공, version `ed738923-1439-4bb6-8712-0842300dd2ce` 100%. GitHub main `e6a7ef0`와 소스가 다름을 확인했으며 임의 main 병합이나 원본 Sites 이전은 하지 않았다.
+- UX-09 최종 통합 검사/배포와 실제 Google/OAuth·모바일 기기 확인은 남아 있다. 신규 공고 수집 서비스키는 현재 없으므로 구현·격리 mock과 실제 수집 성공을 구분한다. 본인 credential 입력은 `RUNBOOK.md`의 절차로만 수행한다.
