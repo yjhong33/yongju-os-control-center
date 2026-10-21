@@ -20,7 +20,7 @@ try {
  await runProjectProgramSchedule({db:h.db(),now,source:'mock',fetchImpl:async()=>new Response('Synthetic official page revision')});
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
  const context=await browser.newContext({viewport:{width:390,height:844}}),ck=h.session().split(';')[0],i=ck.indexOf('=');await context.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
- const page=await context.newPage(),requests=[],errors=[];page.on('request',r=>{if(new URL(r.url()).pathname==='/api/project-programs/alerts')requests.push(new URL(r.url()).searchParams.get('projectId'));});page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),requests=[],errors=[],externalRequests=[];page.on('request',r=>{if(new URL(r.url()).origin!==origin)externalRequests.push(new URL(r.url()).origin);if(new URL(r.url()).pathname==='/api/project-programs/alerts')requests.push(new URL(r.url()).searchParams.get('projectId'));});page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/projects?id='+projects[0].id+'&pt=grants');await page.getByText('Official source update · needs review',{exact:true}).waitFor();assert.equal(await page.getByText('Application deadline reminder · 7 days',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Mark read',exact:true}).count(),1);
  const saved=page.waitForResponse(r=>r.request().method()==='PATCH'&&new URL(r.url()).pathname.startsWith('/api/project-programs/alerts/'));
  await page.getByRole('button',{name:'Mark read',exact:true}).click();assert.ok((await saved).ok());
@@ -28,6 +28,6 @@ try {
  await page.reload();await page.getByRole('heading',{name:'Commercialization & grant tracking',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Mark read',exact:true}).count(),0);
  await page.goto(origin+'/projects?id='+projects[1].id+'&pt=grants');await page.getByText('Application deadline reminder · 7 days',{exact:true}).waitFor();assert.equal(await page.getByText('Official source update · needs review',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Mark read',exact:true}).count(),1);
  assert.ok(requests.includes(projects[0].id)&&requests.includes(projects[1].id));assert.ok(requests.every(x=>projects.some(p=>p.id===x)),'every project panel sends its actual ID');
- const raw=await h.db().prepare('SELECT title FROM project_programs WHERE user_id=? AND id=?').bind(owner,programs[1].id).first();assert.equal(raw.title,'[합성] 공식 공고 원문 1');assert.deepEqual(errors,[]);
+ const raw=await h.db().prepare('SELECT title FROM project_programs WHERE user_id=? AND id=?').bind(owner,programs[1].id).first();assert.equal(raw.title,'[합성] 공식 공고 원문 1');assert.deepEqual(errors,[]);assert.deepEqual(externalRequests,[],'no third-party image/font/tracking request');
  console.log('PASS: project-scoped English alert labels, real mark-read/reload persistence, other project isolated, original Korean notice preserved; built Worker + isolated D1, source fetch mocked.');
 } finally {await browser?.close();await h.close();}
