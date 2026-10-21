@@ -32,45 +32,47 @@ try{
 
  for(const width of [390,834,1440]){
   await p.setViewportSize({width,height:900});
-  await p.goto(origin+'/');await p.getByRole('heading',{name:'프로젝트 다음 행동',exact:true}).waitFor();
+  await p.goto(origin+'/');await p.getByRole('heading',{name:'Next actions',exact:true}).waitFor();
   const order=await p.locator('h1, h2').allInnerTexts();
-  // UX-08: 지금 할 일 and Lam 학습 left home. UX-09: 필수 확인 (was 이번 주 도착, heading carries a count) sits after 오늘 일정.
-  const want=['오늘 일정','필수 확인','프로젝트 다음 행동'];
-  assert.deepEqual(order.map(t=>t.trim().startsWith('필수 확인')?'필수 확인':t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
-  assert.ok(order.findIndex(t=>t.startsWith('이번 주 컨셉'))<order.indexOf('오늘 일정'));
+  // UX-08: 지금 할 일 and Lam 학습 left home. UX-09: Needs Attention (heading carries a count) sits after Today. UX-10: English labels.
+  const want=['Today','Needs Attention','Next actions'];
+  assert.deepEqual(order.map(t=>t.trim().startsWith('Needs Attention')?'Needs Attention':t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
+  assert.ok(order.findIndex(t=>t.startsWith('This week'))<order.indexOf('Today'));
   await p.getByText('종일 합성 일정').waitFor();
-  assert.ok(await p.getByRole('button',{name:'로그아웃',exact:true}).isVisible(),'logout reachable');
+  // UX-10: on phones/tablets Sign out sits in the header ⋯ menu; on desktop in the sidebar.
+  if(width<1024){await p.getByRole('button',{name:'More',exact:true}).click();assert.ok(await p.getByRole('menuitem',{name:'Sign out'}).isVisible(),'logout reachable '+width);await p.keyboard.press('Escape');}
+  else assert.ok(await p.getByRole('button',{name:'Sign out',exact:true}).isVisible(),'logout reachable '+width);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow home '+width);
   const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-pj-card button, .v2-pj-card summary, .v2-icon-btn, .v2-tab-btn, .v2-tab')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);
   assert.equal(small,0,'44px targets '+width);
   await p.screenshot({path:`${out}/home-${width}.png`,fullPage:true});
  }
 
- // 행동 완료 (단계): the step is done, the project stays active.
+ // Done (step): the step is done, the project stays active.
  await p.setViewportSize({width:390,height:900});await p.goto(origin+'/');
- await p.getByRole('button',{name:'완료: 첫 단계'}).click();
- await p.getByRole('status').filter({hasText:'‘첫 단계’ 완료. 프로젝트는 계속 진행 중입니다.'}).waitFor(); // survives the card leaving the list
+ await p.getByRole('button',{name:'Done: 첫 단계'}).click();
+ await p.getByRole('status').filter({hasText:'“첫 단계” done. The project stays in progress.'}).waitFor(); // survives the card leaving the list
  const after=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===stepProject.id);
  assert.equal(after.status,'active','project not completed by an action');
  const steps=await (await h.fetch('/api/projects/'+stepProject.id+'/steps')).json();
  assert.equal(steps.items[0].status,'done');
- // 행동 완료 (문장): next action cleared, project still active.
- await p.getByRole('button',{name:'완료: 문장으로 적은 다음 행동'}).click();
- await p.getByText('다음 행동을 완료로 비웠습니다. 프로젝트는 계속 진행 중입니다.').waitFor();
+ // Done (sentence): next action cleared, project still active.
+ await p.getByRole('button',{name:'Done: 문장으로 적은 다음 행동'}).click();
+ await p.getByText('Next action marked done. The project stays in progress.').waitFor();
  const after2=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===textProject.id);
  assert.equal(after2.status,'active');assert.equal(after2.nextAction,null);
 
- // The goal form link (/settings?new=goal, goals live in 설정 › 추가 관리) still opens the form directly.
- await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'새 목표'}).waitFor();
+ // The goal form link (/settings?new=goal, goals live in Settings › More) still opens the form directly.
+ await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'New goal'}).waitFor();
  assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('name')),'title','goal form opened and focused');
  // Calendar: event from home opens its detail; close returns focus; date/view survive back navigation.
  await p.goto(origin+'/');await p.getByRole('link',{name:'합성 회의'}).click();
  await p.waitForURL(/\/calendar\?/);await p.getByRole('heading',{name:'합성 회의'}).waitFor();
- await p.getByRole('button',{name:'상세 닫기'}).click();
+ await p.getByRole('button',{name:'Close details'}).click();
  await p.waitForFunction(()=>document.activeElement?.getAttribute('data-item-id')==='g-t1',null,{timeout:3000}); // focus returns on the next frame
  assert.match(p.url(),new RegExp(`date=${today}&view=day`));assert.ok(!p.url().includes('event='));
- assert.equal(await p.getByText('종일',{exact:true}).count()>=1,true);
- await p.getByText('종일 합성 일정').click();await p.getByText('자세히').click();await p.getByText('2명').waitFor();
+ assert.equal(await p.getByText('All day',{exact:true}).count()>=1,true);
+ await p.getByText('종일 합성 일정').click();await p.getByText('Details').click();await p.locator('dt',{hasText:'Guests'}).locator('xpath=following-sibling::dd[1]').filter({hasText:/^2$/}).waitFor();
  await p.goto(origin+'/projects');await p.goBack();await p.getByText('합성 회의').first().waitFor();assert.match(p.url(),/view=day/);
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
  console.log('PASS: home order 390/834/1440, logout, 44px targets, step/next-action completion keeps project active, empty-state goal form, calendar detail close/focus/back, no overflow');

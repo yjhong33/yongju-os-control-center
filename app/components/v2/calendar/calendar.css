@@ -3,7 +3,7 @@
 .v2-cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .v2-cal-head .v2-h1 { flex-basis: 100%; }
 .v2-cal-nav { display: flex; gap: 6px; }
-.v2-cal-icon { width: 44px; padding: 0; }
+.v2-cal-icon { width: 44px; min-width: 44px; flex: 0 0 44px; padding: 0; }
 .v2-cal-seg { display: inline-flex; padding: 3px; border-radius: var(--v2-r-sm); background: var(--v2-seg-bg); }
 .v2-cal-seg > button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 14px; }
 .v2-cal-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-primary); font-weight: 700; }

@@ -40,7 +40,7 @@ test('test-data route stays private and serves its owner-scoped read-only APIs',
     const page = await h.fetch('/test-data');
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-type') ?? '', /text\/html/);
-    assert.match(await page.text(), /테스트 자료 보기/);
+    assert.match(await page.text(), /<h1 class="v2-h1">Test data<\/h1>/);
 
     const testData = await h.fetch('/api/account/test-data');
     assert.equal(testData.status, 200);

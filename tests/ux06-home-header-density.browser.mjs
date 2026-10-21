@@ -39,54 +39,54 @@ try{
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
  // 1. Header (UX-08: YONGJU HONG) links home; accessible name contains the visible name.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG 홈'}).first();await brand.waitFor();
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG, Home'}).first();await brand.waitFor();
  assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
- const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'필수 확인'}).waitFor(); // UX-09 name (same arrival rule)
+ const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'Needs Attention'}).waitFor(); // UX-09 name (same arrival rule)
  await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();await arr.getByText('[합성] 오늘 쓴 지난 일 메모').waitFor();
  const arrText=await arr.innerText();
  for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
- assert.equal(await arr.getByRole('link',{name:'[합성] 이번 주에 도착한 자료 원문 열기'}).getAttribute('href'),'https://example.com/synthetic');
+ assert.equal(await arr.getByRole('link',{name:'Open the original of [합성] 이번 주에 도착한 자료'}).getAttribute('href'),'https://example.com/synthetic');
  // The library row itself (a memo written later today may sort above it, depending on the time of day).
- assert.match(await arr.locator('.v2-arrival').filter({hasText:'[합성] 이번 주에 도착한 자료'}).innerText(),/직접 저장 · 받음 \d+\. \d+\. \d{2}:\d{2}/,'title · source · actual arrival time');
+ assert.match(await arr.locator('.v2-arrival').filter({hasText:'[합성] 이번 주에 도착한 자료'}).innerText(),/Saved by you · Added [A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}/,'title · source · actual arrival time');
 
- // 3. Project cards: name · real next to-do · short due · one clear action; ⋯ apart from 완료.
+ // 3. Project cards: name · real next to-do · short due · one clear action; ⋯ apart from Done.
  const card=p.locator('[data-project-row="'+pat.id+'"]');await card.waitFor();
- assert.match(await card.innerText(),/기한 \d+\/\d+/);
+ assert.match(await card.innerText(),/Due \d+\/\d+/);
  const title=card.locator('.v2-pj-action');assert.equal(await title.getAttribute('data-clamp'),'2');
- await card.getByRole('button',{name:'전체 보기'}).click();
- assert.equal(await title.getAttribute('data-clamp'),null);assert.equal(await card.getByRole('button',{name:'접기'}).getAttribute('aria-expanded'),'true');
+ await card.getByRole('button',{name:'Show all'}).click();
+ assert.equal(await title.getAttribute('data-clamp'),null);assert.equal(await card.getByRole('button',{name:'Show less'}).getAttribute('aria-expanded'),'true');
  assert.ok(await title.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'full title visible');
- const done=card.getByRole('button',{name:'완료: '+LONG}),more=card.locator('summary[aria-label="프로젝트 동작 더보기"]');
- const [d,m]=[await done.boundingBox(),await more.boundingBox()];assert.ok(m.x-(d.x+d.width)>=48,'완료 and ⋯ apart: '+(m.x-(d.x+d.width)));
+ const done=card.getByRole('button',{name:'Done: '+LONG}),more=card.getByRole('button',{name:'Project actions'}); // UX-10: ⋯ opens a popover menu
+ const [d,m]=[await done.boundingBox(),await more.boundingBox()];assert.ok(m.x-(d.x+d.width)>=48,'Done and ⋯ apart: '+(m.x-(d.x+d.width)));
  const emptyCard=p.locator('[data-project-row="'+empty.id+'"]');
- assert.equal(await emptyCard.getByRole('link',{name:'다음 할 일 정하기'}).getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);
+ assert.equal(await emptyCard.getByRole('link',{name:'Set the next task'}).getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);
  const homeText=await p.locator('main').innerText();
- assert.ok(!/다음 행동 없음|메일로|행동 완료/.test(homeText),'no broken phrases');
- assert.equal(await p.getByRole('button',{name:'내일로',exact:true}).count(),0,'내일로 is in the ⋯ menu');
- await emptyCard.locator('summary').click();await emptyCard.getByRole('button',{name:'내일로 미루기'}).waitFor();await emptyCard.locator('summary').click();
+ assert.ok(!/다음 행동 없음|메일로|행동 완료|undefined|null/.test(homeText),'no broken phrases');
+ assert.equal(await p.getByRole('button',{name:'Push to tomorrow',exact:true}).count(),0,'Push to tomorrow is in the ⋯ menu');
+ {const t=emptyCard.getByRole('button',{name:'Project actions'});await t.click();await p.getByRole('menuitem',{name:'Push to tomorrow'}).waitFor();await p.keyboard.press('Escape');await p.getByRole('menu').waitFor({state:'detached'});assert.equal(await t.evaluate(e=>e===document.activeElement),true,'Escape returns focus to ⋯');}
  // Complete the short to-do: feedback stays although the card changes.
- await p.locator('[data-project-row="'+dev.id+'"]').getByRole('button',{name:'완료: 짧은 할 일'}).click();
- await p.getByRole('status').filter({hasText:'‘짧은 할 일’ 완료. 프로젝트는 계속 진행 중입니다.'}).waitFor();
+ await p.locator('[data-project-row="'+dev.id+'"]').getByRole('button',{name:'Done: 짧은 할 일'}).click();
+ await p.getByRole('status').filter({hasText:'“짧은 할 일” done. The project stays in progress.'}).waitFor();
  await p.screenshot({path:`${out}/home-390.png`,fullPage:true});
 
  // 4. Keyboard (emulation): text field + shrink hides the tabs; the save button stays visible; closing restores.
  const tabs=p.locator('nav.v2-tabs');
- await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);const field=p.getByRole('textbox',{name:'새 할 일'});await field.waitFor();
+ await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);const field=p.getByRole('textbox',{name:'New task'});await field.waitFor();
  await p.evaluate(()=>{window.__flips=0;new MutationObserver(r=>{window.__flips+=r.filter(x=>x.attributeName==='data-keyboard').length;}).observe(document.documentElement,{attributes:true});return 0;});
  await field.focus();await p.waitForTimeout(300);
  assert.ok(await tabs.isVisible(),'focus alone (external keyboard) keeps the tabs');
  await p.setViewportSize({width:390,height:470});await p.waitForTimeout(400);
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.keyboard),'open');assert.ok(!(await tabs.isVisible()),'tabs hidden with keyboard');
- const add=p.getByRole('button',{name:'추가',exact:true});await add.scrollIntoViewIfNeeded();
+ const add=p.getByRole('button',{name:'Add',exact:true});await add.scrollIntoViewIfNeeded();
  const box=await add.boundingBox();assert.ok(box.y+box.height<=470,'save button visible above the keyboard');
  await field.blur();await p.setViewportSize({width:390,height:844});await p.waitForTimeout(400);
  assert.ok(await tabs.isVisible(),'tabs back after keyboard closes');
  assert.ok(await p.evaluate(()=>window.__flips)<=2,'no repeated toggling');
  // Date picker: no on-screen keyboard → tabs stay even if the viewport changes.
- const date=p.getByLabel('기한 선택');await date.focus();await p.setViewportSize({width:390,height:470});await p.waitForTimeout(400);
+ const date=p.getByLabel('Choose due date');await date.focus();await p.setViewportSize({width:390,height:470});await p.waitForTimeout(400);
  assert.ok(await tabs.isVisible(),'date input keeps the tabs');await date.blur();await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
  // Rotation without a focused field: tabs stay; rotation with keyboard open resets the reference and never sticks hidden after blur.
  await p.setViewportSize({width:844,height:390});await p.waitForTimeout(300);assert.ok(await tabs.isVisible(),'landscape keeps tabs');
@@ -96,13 +96,13 @@ try{
  await c.close();
  // Desktop pointer (no touch): a shrinking window never hides anything.
  const dc=await ctx({viewport:{width:900,height:900}});const dp=await dc.newPage();await dp.goto(origin+`/projects?id=${pat.id}&pt=todo`);
- await dp.getByRole('textbox',{name:'새 할 일'}).focus();await dp.setViewportSize({width:900,height:500});await dp.waitForTimeout(400);
+ await dp.getByRole('textbox',{name:'New task'}).focus();await dp.setViewportSize({width:900,height:500});await dp.waitForTimeout(400);
  assert.equal(await dp.evaluate(()=>document.documentElement.dataset.keyboard??null),null,'fine pointer never counts as keyboard');await dc.close();
 
  // 5. Widths × themes: no sideways scroll, single-line buttons, no clipped headings, no white in dark.
  const v=await ctx({viewport:{width:390,height:900}});const vp=await v.newPage();
  for(const theme of ['light','dark']){await vp.goto(origin+'/');await vp.evaluate(t=>localStorage.setItem('yj-theme',t),theme);
-  for(const width of [390,834,1440]){await vp.setViewportSize({width,height:900});await vp.goto('about:blank');await vp.goto(origin+'/');await vp.getByRole('heading',{name:'필수 확인'}).waitFor();await vp.waitForTimeout(600);
+  for(const width of [390,834,1440]){await vp.setViewportSize({width,height:900});await vp.goto('about:blank');await vp.goto(origin+'/');await vp.getByRole('heading',{name:'Needs Attention'}).waitFor();await vp.waitForTimeout(600);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,
     wrapped:[...document.querySelectorAll('.v2-pj-card .v2-btn, .v2-pj-card .v2-todo-check, .v2-arrival-src, .v2-pj-due')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().height>48)).map(e=>e.textContent),
     // Clipped = a heading that hides overflow (fixed height / overflow) and is taller than its box. Glyph overhang is fine.
@@ -113,5 +113,5 @@ try{
   }}
  await v.close();
  assert.deepEqual(errors,[]);
- console.log('PASS: 홍용주 home link, 이번 주 도착 by arrival/creation (old mail collected today excluded), compact cards (name·to-do·due·one action), 전체 보기, ⋯ apart from 완료, completion notice survives refresh, keyboard emulation hides/restores tabs (focus-only, date picker, rotation, desktop excluded), 390/834/1440 light+dark');
+ console.log('PASS: YONGJU HONG home link, Needs Attention by arrival/creation (old mail collected today excluded), compact cards (name·to-do·due·one action), Show all, ⋯ popover apart from Done (Escape returns focus), completion notice survives refresh, keyboard emulation hides/restores tabs (focus-only, date picker, rotation, desktop excluded), 390/834/1440 light+dark');
 }finally{await browser?.close();await h.close();}

@@ -10,7 +10,7 @@ type Binding={labelId:string;labelName:string;projectId:string;category:string;a
 type State={state:string;configured:boolean;scope:string;failure:string|null;lastReadAt:number|null;lastAttemptAt?:number|null;lastSuccessAt?:number|null;syncFailure?:string|null;syncInProgress?:boolean;source:string};
 type LabelsRead={state:string;labels:Label[];source:string};
 type BindingsRead={bindings:Binding[];state:string};
-const CATEGORIES=[['lam_onboarding','Lam onboarding'],['lam_study','Lam Retouch'],['patent','Patent commercialization'],['general_requests','Requests']];
+const CATEGORIES=[['lam_onboarding','Lam onboarding'],['lam_study','RAM Retouch'],['patent','Patent commercialization'],['general_requests','Requests']];
 const categoryName=(id:string)=>CATEGORIES.find(x=>x[0]===id)?.[1]??id;
 
 export default function GmailSettings({projects}:{projects:Project[]}){
@@ -34,14 +34,14 @@ export default function GmailSettings({projects}:{projects:Project[]}){
   {!state&&statusRead.loading&&<p role="status" className="v2-meta">Checking the Gmail connection…</p>}
   {!state?.configured&&<details className="v2-details"><summary>Server setup needed</summary><p className="v2-meta" style={{margin:0}}>The server needs a Gmail-only OAuth client, gmail.readonly consent, a callback and an encryption key. These aren’t shared with sign-in or Calendar.</p></details>}
   {state?.configured&&state.state==='not_connected'&&<form action="/api/gmail/connect" method="get"><button type="submit" className="v2-btn v2-btn-primary">Connect Gmail (read-only)</button></form>}
-  {labels.length>0&&<div className="v2-section"><label className="v2-field"><span>Gmail label</span><select value={labelId} onChange={e=>setLabelId(e.target.value)}><option value="">Choose a label</option>{labels.map(l=><option key={l.id} value={l.id}>{l.name} · {l.messagesTotal} mails</option>)}</select></label>
+  {labels.length>0&&<div className="v2-section"><label className="v2-field"><span>Gmail label</span><select value={labelId} onChange={e=>setLabelId(e.target.value)}><option value="">Choose a label</option>{labels.map(l=><option key={l.id} value={l.id}>{l.name} · {l.messagesTotal} {l.messagesTotal===1?"mail":"mails"}</option>)}</select></label>
    <label className="v2-field"><span>Project</span><select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">Choose a project</option>{projects.filter(p=>p.status==='active'&&!p.archivedAt).map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
    <label className="v2-field"><span>Category</span><select value={category} onChange={e=>setCategory(e.target.value)}>{CATEGORIES.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
    <p className="v2-meta" style={{margin:0}}>Only the chosen label is read; older pages fill in up to 20 mails at a time. A mail in both Study and Daily is kept as one material with two sources. Only the known Lam lesson format counts as a lesson.</p>
    <button type="button" className="v2-btn" disabled={busy||!selectedLabel||!projectId} onClick={()=>void save()}>{busy?'Working…':existing?'Update link':'Save link'}</button>
   </div>}
   {!labelsRead.loading&&state?.state!=='not_connected'&&!labels.length&&!labelsRead.error&&<p className="v2-empty">No Gmail labels to choose.</p>}
-  {bindings.filter(b=>b.active).length>0&&<div className="v2-list" aria-label="Saved Gmail links">{bindings.filter(b=>b.active).map(b=><div className="v2-row" key={b.labelId}><span className="v2-row-main"><span className="v2-row-title">{b.labelName} → {projects.find(p=>p.id===b.projectId)?.title??'Project'}</span><span className="v2-meta">{categoryName(b.category)} · older mail {b.historyState==='complete'?'done':b.historyState==='more_available'?'more available':'not started'}</span></span><button type="button" className="v2-btn" disabled={busy||b.historyState==='complete'} onClick={()=>void sync(b)}>{b.historyState==='complete'?'Older mail done':'Fill in older mail'}</button></div>)}</div>}
+  {bindings.filter(b=>b.active).length>0&&<div className="v2-list" aria-label="Saved Gmail links">{bindings.filter(b=>b.active).map(b=><div className="v2-row v2-row-stack" key={b.labelId}><span className="v2-row-main"><span className="v2-row-title">{b.labelName} → {projects.find(p=>p.id===b.projectId)?.title??'Project'}</span><span className="v2-meta">{categoryName(b.category)} · older mail {b.historyState==='complete'?'done':b.historyState==='more_available'?'more available':'not started'}</span></span><button type="button" className="v2-btn" disabled={busy||b.historyState==='complete'} onClick={()=>void sync(b)}>{b.historyState==='complete'?'Older mail done':'Fill in older mail'}</button></div>)}</div>}
   {message&&<p role="status" className="v2-meta">{message}</p>}{error&&<p className="v2-meta" role="alert" data-code={error}>{gmailErrorText(error)} What you typed and saved links are kept.</p>}
  </section>;
 }

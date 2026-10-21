@@ -224,7 +224,7 @@ html[data-keyboard="open"] .v2-notice { bottom: 12px; }
 }
 /* Page background follows the theme set on <html> before first paint (see app/layout.tsx). */
 html, html body { background: #F5F7F6; }
-html[data-theme="dark"], html[data-theme="dark"] body { background: #0F1514; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #0B1124; } /* Midnight base, also the overscroll colour */
 .v2-root ::selection { background: var(--v2-selection); color: inherit; }
 
 /* Layout helpers */
@@ -796,7 +796,7 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
 .v2-carousel-slide > * { flex: 1; min-width: 0; }
 @media (min-width: 834px) { .v2-carousel-slide { flex-basis: calc(50% - 5px); } }
 .v2-dots { display: flex; justify-content: center; align-items: center; gap: 0; }
-.v2-dot-btn { display: inline-grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.v2-dot-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -6px -6px; padding: 0; border: 0; background: transparent; cursor: pointer; } /* 44px target; neighbours overlap 12px so dots sit 32px apart */
 .v2-dot-mark { display: block; width: 6px; height: 6px; border-radius: var(--v2-r-pill); background: var(--v2-text-3); opacity: .55; transition: width var(--v2-dur) var(--v2-ease), opacity var(--v2-dur) var(--v2-ease), background-color var(--v2-dur) var(--v2-ease); }
 .v2-dot-btn[aria-current="true"] .v2-dot-mark { width: 20px; opacity: 1; background: var(--v2-primary); }
 @media (prefers-reduced-motion: reduce) { .v2-dot-mark { transition: none; } .v2-carousel-track { scroll-behavior: auto; } }
@@ -816,3 +816,44 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
 .v2-pj-head .v2-pj-due { margin: 0; }
 .v2-pj-more { margin: -6px -8px 0 auto; flex: 0 0 auto; }
 .v2-carousel .v2-pj-step { margin-left: -10px; }
+
+/* Home header (UX-10): date · Note on the first row, the weather capsule on its own full-width row underneath, so the
+   capsule and "Choose a location" always share one centre line, even when the date wraps at 360px. */
+.v2-home-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; }
+.v2-home-head > .v2-weather { grid-column: 1 / -1; }
+/* Weather capsule: icon + one short line in a pill. The <summary> is a 44px transparent hit box around the 32px pill;
+   the details open below it. Wraps, never truncates. */
+.v2-weather { gap: 0 8px; margin: 2px 0 -4px; min-height: 44px; }
+.v2-weather-more > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border-radius: var(--v2-r-pill); }
+.v2-weather-pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 10px; border-radius: var(--v2-r-pill);
+  background: var(--v2-surface-2); border: 1px solid var(--v2-line); color: var(--v2-text); font-size: 14px; line-height: 20px; font-weight: 500;
+}
+.v2-weather-pill svg { flex: 0 0 auto; color: var(--v2-primary-ink); }
+.v2-weather-more > summary:hover .v2-weather-pill { border-color: var(--v2-input-line); }
+.v2-weather-more > .v2-meta { margin: 0 0 6px 4px; }
+.v2-weather-src { margin: 0; }
+/* Project card name inside the headline: exactly two lines, no padding the clipped third line could leak into. */
+.v2-pj-headline .v2-pj-name { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; padding: 0; overflow: visible; -webkit-line-clamp: unset; line-height: 18px; }
+.v2-pj-name-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+/* Carousel track room for the card shadow: overflow-x scrolling also clips vertically, so the track is padded and pulled
+   back with equal negative margins; snapping still starts at the content edge. */
+.v2-carousel-track { padding: 4px 8px 18px; margin: -4px -8px -12px; scroll-padding-inline: 8px; }
+@media (min-width: 480px) {
+  .v2-home-head { grid-template-rows: auto auto; }
+  .v2-home-head > .v2-capture-btn { grid-row: 1 / span 2; grid-column: 2; }
+  .v2-home-head > .v2-weather { grid-column: 1; }
+}
+/* Connections at a glance (UX-10): English badges are longer, so on phones the badge moves under the description
+   instead of squeezing it into a narrow column. */
+@media (max-width: 420px) {
+  .v2-conn-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; gap: 4px 10px; }
+  .v2-conn-list .v2-conn-icon { margin-top: 3px; }
+  .v2-conn-list .v2-badge { grid-column: 2; justify-self: start; margin-left: 0; }
+}
+/* Row whose action button moves under the text on phones, so long (often Korean) names keep a readable width. */
+@media (max-width: 480px) { .v2-row-stack { flex-wrap: wrap; } .v2-row-stack > .v2-row-main { flex: 1 1 100%; } }
+/* Home card density (UX-10 carousel): the "Show all" toggle keeps its 44px target but overlaps the title and card
+   padding, so a long two-line task stays within the UX-08 card height. */
+.v2-carousel .v2-pj-card { padding: 10px 14px 6px; }
+.v2-carousel .v2-pj-step .v2-clamp-toggle { margin: -14px 0 -16px; }

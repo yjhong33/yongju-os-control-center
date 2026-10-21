@@ -26,7 +26,7 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
 export const ALL_DAY = "All day";
 // Google events use the "personal" category; the chip names what it actually filters.
-const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "Lam Retouch" };
+const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "RAM Retouch" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
@@ -130,7 +130,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         </div>
         <p id={pendingId} className="v2-cal-status" role="note">
           {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · can’t add events <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></> : ""}</span>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. Lam Retouch dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. RAM Retouch dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
         </p>
       </div>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
@@ -233,7 +233,7 @@ function DayList({ items, date, selectedId, onSelect }: { items: AppDateItem[]; 
         {time !== null && <b className="v2-cal-day-time v2-num">{time}</b>}
         <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined}>
           <span className="v2-cal-item-title">{item.title}</span>
-          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : ""}` : item.kind === "lam_review" ? `Revisit${item.material ? "" : " · no material linked"}` : item.label}{item.done ? " · done" : ""}</span>}
+          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : ""}` : item.kind === "lam_review" ? `Revisit${item.material ? "" : " · materials not linked"}` : item.label}{item.done ? " · done" : ""}</span>}
         </span>
       </button>
     </li>
@@ -288,7 +288,7 @@ function DaySummary({ date, items }: { date: string; items: AppDateItem[] }) {
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>Nothing on this day.</p>
-      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `Lam Retouch ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
+      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `RAM Retouch ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
   </div>;
 }
 
@@ -312,7 +312,7 @@ function LearnDetail({ item }: { item: AppDateItem }) {
             {material.original ? <a href={material.original} className="v2-btn v2-btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="Open the lesson mail in Gmail (new tab)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
               : <span className="v2-meta">No mail link</span>}
           </div>
-        </> : <p className="v2-empty" style={{ padding: 12 }}>No material linked to this date.{item.kind === "lam_review" ? " Once the lesson with the same Day is saved, it opens here." : ""}</p>}
+        </> : <p className="v2-empty" style={{ padding: 12 }}>Materials not linked to this date.{item.kind === "lam_review" ? " Once the lesson with the same Day is saved, it opens here." : ""}</p>}
       </section>
       {lesson && <dl className="v2-lam-facts v2-num">
         <div><dt>Lesson</dt><dd>{formatShort(item.date)}</dd></div>

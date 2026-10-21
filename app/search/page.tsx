@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <AppShell active="none" maxWidth={900}>
       <header className="v2-page-head">
         <h1 className="v2-h1">Search</h1>
-        <p className="v2-meta" style={{ margin: 0 }}>Searches only your own goals, projects, notes, Lam Retouch log, library and past AI requests.</p>
+        <p className="v2-meta" style={{ margin: 0 }}>Searches only your own goals, projects, notes, RAM Retouch log, library and past AI requests.</p>
       </header>
 
       <form action="/search" method="GET" role="search" className="v2-search-form">
@@ -88,5 +88,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 function formatDate(value: string) {
   const parsed = new Date(value.length === 10 ? `${value}T00:00:00+09:00` : value);
   if (Number.isNaN(parsed.getTime())) return "Date unknown";
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "numeric" }).format(parsed);
+  return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "numeric" }).format(parsed);
 }

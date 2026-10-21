@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready — 사용자 요청(2026-10-21)으로 승인된 frontend 범위. 설계 검토 Pass(아래).
+- 상태: Review — 구현·검증 완료(2026-10-21), Codex 통합 대기. 결과: `docs/results/UX-10-design-system-english.md`. 설계 검토 Pass(아래).
 - 담당: Claude Code (frontend·디자인). Codex: backend·데이터·인증·연동·최종 통합·배포.
 - 기준: `origin/codex/mobile-deploy` 420c239 (Claude UX-05~09 + Codex UX-09 backend 통합본)
 - 브랜치/worktree: `claude/UX-10-design-system-english`, `../yongju-os-claude-ux10`

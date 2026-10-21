@@ -107,7 +107,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
             {(!caps.projects || !caps.retrospective) && <p className="v2-meta" style={{ margin: 0 }}>The save API stores only the title and text. Related projects and reflection aren’t saved, so their inputs are off; add a reflection at the end of the text if needed.</p>}
             <div className="v2-form-actions">
               <button type="submit" className="v2-btn v2-btn-primary" disabled={!live || busy} aria-describedby="weekly-save-note">{busy ? "Saving…" : live ? "Save" : `Save · ${WEEKLY_BACKEND.pendingLabel}`}</button>
-              <span id="weekly-save-note" className="v2-meta">{live ? (loaded.item ? `Last saved ${new Date(loaded.item.updatedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} · version ${loaded.item.version}` : "Not saved yet") : "Available once the save API is connected."}</span>
+              <span id="weekly-save-note" className="v2-meta">{live ? (loaded.item ? `Last saved ${new Date(loaded.item.updatedAt).toLocaleString("en-GB", { timeZone: "Asia/Seoul" })} · version ${loaded.item.version}` : "Not saved yet") : "Available once the save API is connected."}</span>
               {status?.tone === "conflict" && <button type="button" className="v2-btn" onClick={reload}>Load latest</button>}
             </div>
             <div aria-live="polite">{status && <p className={`v2-alert ${status.tone === "error" ? "v2-alert-danger" : "v2-alert-info"}`} role={status.tone === "error" || status.tone === "conflict" ? "alert" : "status"} style={{ margin: 0 }}>{status.text}</p>}</div>

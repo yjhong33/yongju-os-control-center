@@ -100,7 +100,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         <span className="v2-pj-head">
           <span className="v2-pj-headline">
             {pinned && <span className="v2-pj-pin" title="Pinned to Home"><Pin size={13} aria-hidden="true" /><span className="v2-sr-only">Pinned · </span></span>}
-            <Link href={href} className="v2-pj-name" title={name}>{keepDots(name)}</Link>
+            <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
           </span>
           {due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
         </span>

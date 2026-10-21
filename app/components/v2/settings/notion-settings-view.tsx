@@ -376,5 +376,5 @@ export function formatTime(value: string | null) {
   if (!value) return "None";
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return "Needs review";
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(parsed);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(parsed);
 }

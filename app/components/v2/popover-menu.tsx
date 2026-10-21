@@ -55,9 +55,12 @@ export default function PopoverMenu({ label, items, children, triggerClassName =
     if (!open) return;
     const outside = (e: PointerEvent) => { const n = e.target as Node; if (!menu.current?.contains(n) && !trigger.current?.contains(n)) close(false); };
     const relayout = () => place();
+    // Escape closes even before focus has moved into the menu (it moves one frame after opening).
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape" && !menu.current?.contains(document.activeElement)) { e.preventDefault(); close(true); } };
+    document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", outside, true);
     window.addEventListener("resize", relayout); window.addEventListener("scroll", relayout, true); window.visualViewport?.addEventListener("resize", relayout);
-    return () => { document.removeEventListener("pointerdown", outside, true); window.removeEventListener("resize", relayout); window.removeEventListener("scroll", relayout, true); window.visualViewport?.removeEventListener("resize", relayout); };
+    return () => { document.removeEventListener("keydown", escape); document.removeEventListener("pointerdown", outside, true); window.removeEventListener("resize", relayout); window.removeEventListener("scroll", relayout, true); window.visualViewport?.removeEventListener("resize", relayout); };
   }, [open, close, place]);
 
   const onMenuKey = (e: React.KeyboardEvent) => {

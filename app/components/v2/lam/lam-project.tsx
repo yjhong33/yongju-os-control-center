@@ -19,7 +19,7 @@ type Lesson = LibraryItem & { lessonDate: string | null; day: number | null; top
 type Detail = { item: { id: string; title: string; body: string | null; summary: string | null; receivedOn: string | null; sourceService: string }; original: { url: string | null } };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
-const longDay = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${iso}T00:00:00Z`));
+const longDay = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${iso}T00:00:00Z`));
 const DEPTH: Record<string, string> = { lighter: "Lighter", same: "Same depth", deeper: "Deeper" };
 const SCROLL_KEY = "yj-lam-list-scroll";
 const BACK_KEY = "yj-lam-detail-from-list";

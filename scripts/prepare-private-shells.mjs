@@ -9,7 +9,8 @@ export async function preparePrivateShells(){
    const text=bytes.toString();
    // These must be data-free client boundaries. Fail instead of shipping an
    // authenticated user's records or a live secret through a build artifact.
-   const hasDataFreeLoadingState=text.includes('화면 불러오는 중')||text.includes('저장된 내용을 불러오는 중');
+   // UX-10: the loaders carry a language-independent marker (English UI); the Korean texts stay accepted for older builds.
+   const hasDataFreeLoadingState=text.includes('data-private-shell-loading')||text.includes('화면 불러오는 중')||text.includes('저장된 내용을 불러오는 중');
    if(suffix==='html'&&!hasDataFreeLoadingState||/google:|@gmail\.com|__Host-yj_oidc_session|LOCAL ONLY|모바일 저장 확인|렌더링 CPU 표본/.test(text))throw Error('Unsafe private shell artifact');
    await writeFile(`${destination}/${name}.${ext}`,bytes);
   }

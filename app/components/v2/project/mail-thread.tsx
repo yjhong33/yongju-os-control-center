@@ -17,17 +17,17 @@ export type Detail = { bodyMayBeTruncated?: boolean; message: Partial<Mail> & { 
 export type Thread = { id: string; subject: string; latestAt: number; messages: Mail[]; hasAttachment: boolean };
 type Load = { phase: "loading" } | { phase: "ready"; data: Detail } | { phase: "failed"; code: string };
 
-export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "Lam onboarding", lam_study: "Lam Retouch", patent: "Patent", general_requests: "Requests" };
+export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "Lam onboarding", lam_study: "RAM Retouch", patent: "Patent", general_requests: "Requests" };
 const KST = { timeZone: "Asia/Seoul" } as const;
-/** Today → "14:05", this year → "10/21", older → "2025. 10. 21." */
+/** Today → "14:05", this year → "10/21", older → "Oct 21, 2025". */
 export function shortWhen(ms: number) {
   const d = new Date(ms), now = new Date();
   const ymd = (x: Date) => new Intl.DateTimeFormat("en-CA", KST).format(x);
-  if (ymd(d) === ymd(now)) return new Intl.DateTimeFormat("ko-KR", { ...KST, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  if (ymd(d) === ymd(now)) return new Intl.DateTimeFormat("en-GB", { ...KST, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
   if (ymd(d).slice(0, 4) === ymd(now).slice(0, 4)) return `${Number(ymd(d).slice(5, 7))}/${Number(ymd(d).slice(8, 10))}`;
-  return new Intl.DateTimeFormat("ko-KR", { ...KST, dateStyle: "medium" }).format(d);
+  return new Intl.DateTimeFormat("en-US", { ...KST, dateStyle: "medium" }).format(d);
 }
-const fullWhen = (ms: number) => new Intl.DateTimeFormat("ko-KR", { ...KST, dateStyle: "medium", timeStyle: "short" }).format(ms);
+const fullWhen = (ms: number) => new Intl.DateTimeFormat("en-GB", { ...KST, dateStyle: "medium", timeStyle: "short" }).format(ms);
 export const person = (p?: { name?: string | null; email?: string | null } | null) => p ? (p.name?.trim() || p.email || null) : null;
 /** Sent/received only when the server says so; never inferred from the subject or labels on the client. */
 export function Direction({ mail }: { mail: Mail }) {

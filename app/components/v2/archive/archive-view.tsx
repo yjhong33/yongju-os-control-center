@@ -185,7 +185,7 @@ function sortByArchived(list: ArchivedNote[]) {
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unknown";
-  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(date);
   const pick = (type: string) => parts.find(part => part.type === type)?.value ?? "";
   return `${pick("month")}/${pick("day")}`;
 }

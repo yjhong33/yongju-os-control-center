@@ -23,34 +23,34 @@ try{
   await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(([id,t])=>{try{localStorage.setItem('yj-project-module:'+id,'lam');localStorage.setItem('yj-theme',t);}catch{}},[lam.id,theme]);
   const p=await c.newPage();
-  // 날짜별: scroll down, open Day 2, come back with the on-screen button → same view and scroll.
+  // By date: scroll down, open Day 2, come back with the on-screen button → same view and scroll.
   await p.goto(origin+'/projects?id='+lam.id+'&pt=learning',{waitUntil:'networkidle'});
   const row=p.getByRole('button',{name:/합성 주제 2\b/});await row.scrollIntoViewIfNeeded();
   const y=await p.evaluate(()=>scrollY);assert.ok(y>200,'list scrolled');
   // Arrival is not study: Day 3 arrived without a record.
-  assert.match(await p.getByRole('button',{name:/합성 주제 3\b/}).innerText(),/학습 기록 없음/);
-  await row.click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
+  assert.match(await p.getByRole('button',{name:/합성 주제 3\b/}).innerText(),/Not studied yet/);
+  await row.click();await p.getByRole('heading',{name:'Lesson'}).waitFor();
   assert.equal(await p.locator('.v2-lam-table th').first().innerText(),'용어','markdown table rendered');
   assert.ok(!(await p.locator('.v2-lam-detail').innerText()).includes('|---|'),'no raw table syntax');
   assert.equal(await p.getByRole('link',{name:'NIST — Arrhenius'}).getAttribute('rel'),'noopener noreferrer nofollow');
   for(const tone of ['lesson','quiz','mine','record']) assert.equal(await p.locator(`.v2-lam-block[data-tone="${tone}"]`).count()>0,true,tone);
   await p.getByText('내 합성 답안').waitFor();
-  await p.getByRole('button',{name:'‹ 수업 목록'}).click();await p.getByRole('tab',{name:'날짜별',selected:true}).waitFor();
+  await p.getByRole('button',{name:'‹ Lessons'}).click();await p.getByRole('tab',{name:'By date',selected:true}).waitFor();
   await p.waitForFunction(v=>Math.abs(scrollY-v)<40,y,{timeout:3000});
-  // 콘텐츠별: search, open, browser back → query and position kept; same detail as the date view.
-  await p.getByRole('tab',{name:'콘텐츠별'}).click();await p.getByPlaceholder('수업 제목·주제로 찾기').fill('주제 2');
-  await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();
+  // By topic: search, open, browser back → query and position kept; same detail as the date view.
+  await p.getByRole('tab',{name:'By topic'}).click();await p.getByPlaceholder('Search lessons').fill('주제 2');
+  await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'Lesson'}).waitFor();
   assert.match(p.url(),/lv=content/);
-  await p.goBack();await p.getByPlaceholder('수업 제목·주제로 찾기').waitFor();
-  assert.equal(await p.getByPlaceholder('수업 제목·주제로 찾기').inputValue(),'주제 2');
+  await p.goBack();await p.getByPlaceholder('Search lessons').waitFor();
+  assert.equal(await p.getByPlaceholder('Search lessons').inputValue(),'주제 2');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${theme} ${width}`);
   // Source states: Gmail is shown as not connected; a failed load is an error, not "no materials".
-  await p.getByText('Gmail 미연결').waitFor();
+  await p.getByText('Gmail not connected').waitFor();
   await p.route('**/api/library',r=>r.fulfill({status:503,json:{error:'x'}}));await p.reload();
-  await p.getByText('수업 자료를 불러오지 못했습니다.').first().waitFor();
-  assert.equal(await p.getByText('아직 저장된 수업 자료가 없습니다.').count(),0);
+  await p.getByText('Couldn’t load lessons.').first().waitFor();
+  assert.equal(await p.getByText('No saved lessons yet.').count(),0);
   await p.unroute('**/api/library');
-  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&pt=learning&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'받은 수업 본문'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
+  if(width===390){await p.goto(origin+'/projects?id='+lam.id+'&pt=learning&lv=date',{waitUntil:'networkidle'});await p.getByRole('button',{name:/합성 주제 2\b/}).click();await p.getByRole('heading',{name:'Lesson'}).waitFor();await p.screenshot({path:`${out}/detail-${theme}-390.png`,fullPage:true});}
   await c.close();
  }
  console.log('PASS: date→detail→back keeps view+scroll, content search kept after back, arrival≠study, toned sections, safe markdown (table/link), Gmail not-connected vs load failure, 390/834/1440 light+dark no overflow');

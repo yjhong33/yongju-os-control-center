@@ -6,7 +6,7 @@ import { Children, useCallback, useEffect, useRef, useState, type ReactNode } fr
  * - Native scroll with snap points, so touch, trackpad, momentum and keyboard focus all work; nothing auto-advances.
  * - The next card peeks in at the edge so it is clear there is more.
  * - Page indicator: the current page is a long capsule, others are small dots. It follows the real scroll position, and
- *   each dot is a button (28×32px target) that moves to that page. Screen readers hear "Page 2 of 5".
+ *   each dot is a button (44×44px target, neighbours overlapping) that moves to that page. Screen readers hear "Page 2 of 5".
  * - One card → no indicator and the card takes the full width.
  * - Respects prefers-reduced-motion (jumps instead of smooth scrolling).
  */

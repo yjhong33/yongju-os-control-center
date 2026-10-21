@@ -33,7 +33,7 @@ test("calendar create omits blank optional text fields while preserving entered 
 test("real settings model holds stored values only and no targets/outbox", () => {
   const model = buildNotionSettingsModel({ configured: false, observed: { available: true, status: "empty", lastStoredAt: null, lastAttemptAt: "2026-10-06T00:00:00.000Z", lastFailure: "permission_error" } });
   assert.equal(model.connection.state, "not_configured");
-  assert.equal(model.connection.questRead.failure, "권한 부족");
+  assert.equal(model.connection.questRead.failure, "Insufficient permission");
   assert.deepEqual([model.targets, model.outbox, model.conflicts, model.schedule.enabled], [[], null, [], false]);
 });
 
@@ -59,7 +59,7 @@ function fakeFetch(routes) {
   return { fetchImpl, calls };
 }
 
-test("missing route keeps the page on 연동 준비 중 (load → null)", async () => {
+test("missing route keeps the page on \"integration not ready\" (load → null)", async () => {
   const { fetchImpl, calls } = fakeFetch({});
   assert.equal(await createNotionHttpSource({ fetchImpl }).load(), null);
   assert.deepEqual(calls.map(c => `${c.method} ${c.url}`), ["GET /api/notion/connection"]);
@@ -97,15 +97,15 @@ test("contract responses map to the view: mock is not shown as real, unknown/con
   const model = await createNotionHttpSource({ fetchImpl }).load();
   assert.deepEqual(model.links.t1, [{ id: "l1", projectId: "p1", pageId: "0f1e2d3c-0000-4000-8000-0000000000aa", version: 1, evidence: "local_fixture" }]);
   assert.equal(model.connection.transport, "mock");
-  assert.match(model.connection.capabilities, /모의 연결/);
+  assert.match(model.connection.capabilities, /Mock \(not real Notion\)/);
   assert.equal(model.targets[0].access, "read", "mock transport never grants limited write");
-  assert.match(model.targets[0].note, /모의 읽기/);
+  assert.match(model.targets[0].note, /mock read only/);
   assert.deepEqual(model.outbox.items.map(i => [i.state, i.before, i.after]), [["pending", "A", "B"], ["unknown", "A", "C"]]);
-  assert.match(OUTBOX_STATE.unknown.detail, /자동으로 다시 보내지 않고/);
-  assert.deepEqual([model.conflicts[0].app.value, model.conflicts[0].notion.value], ["일시 중지", "완료"]);
+  assert.match(OUTBOX_STATE.unknown.detail, /isn’t resent automatically/);
+  assert.deepEqual([model.conflicts[0].app.value, model.conflicts[0].notion.value], ["Paused", "Completed"]);
   const status = model.mappings.t1.find(m => m.field === "status");
   assert.equal(status.state, "ok", "partial option mapping is allowed; only unmapped values are not written");
-  assert.match(status.options, /1\/3 대응 · 대응 없는 상태값은 쓰지 않음/);
+  assert.match(status.options, /1\/3 mapped · unmapped statuses aren’t written/);
   assert.deepEqual(model.statusOptions.t1.map(o => o.notion), ["In progress", null, null]);
 });
 
@@ -128,7 +128,7 @@ test("action requests use contract URLs and bodies, never owner/permission field
     ["POST", "/api/notion/targets/t1/pull", { expectedVersion: 3 }],
   ]);
   assert.ok(calls.every(c => !c.body || !["ownerId", "userId", "permission", "transport", "mock"].some(k => k in c.body)));
-  assert.match(describeNotionError("live_approval_required"), /승인/);
+  assert.match(describeNotionError("live_approval_required"), /approved/);
 });
 
 test("mapping editor offers only server catalog properties of the right type; suggestions stay unconfirmed", async () => {
@@ -174,9 +174,9 @@ test("project links: contract body, lookup by project, URL and block reasons fro
   assert.equal(notionPageUrl("0f1e2d3c-0000-4000-8000-0000000000aa"), "https://www.notion.so/0f1e2d3c0000400080000000000000aa");
   assert.equal(notionPageUrl("javascript:alert(1)"), null);
   const target = { status: "active", objectType: "data_source", readState: "unverified" };
-  assert.match(linkBlockReason({ target, approval: { readApproved: false }, mappingCount: 0 }), /승인 후/);
-  assert.match(linkBlockReason({ target, approval: { readApproved: true }, mappingCount: 0 }), /읽기 확인/);
-  assert.match(linkBlockReason({ target: { ...target, readState: "live_verified" }, approval: { readApproved: true }, mappingCount: 0 }), /매핑/);
+  assert.match(linkBlockReason({ target, approval: { readApproved: false }, mappingCount: 0 }), /after the real connection is approved/);
+  assert.match(linkBlockReason({ target, approval: { readApproved: true }, mappingCount: 0 }), /read check/);
+  assert.match(linkBlockReason({ target: { ...target, readState: "live_verified" }, approval: { readApproved: true }, mappingCount: 0 }), /property mapping/);
   assert.equal(linkBlockReason({ target: { ...target, readState: "live_verified" }, approval: { readApproved: true }, mappingCount: 1 }), null);
-  assert.match(linkBlockReason({ target: { ...target, objectType: "page" }, approval: { readApproved: true }, mappingCount: 1 }), /읽기만/);
+  assert.match(linkBlockReason({ target: { ...target, objectType: "page" }, approval: { readApproved: true }, mappingCount: 1 }), /read only/);
 });
