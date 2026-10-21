@@ -1,10 +1,11 @@
-# YONGJU OS design system — Midnight (UX-10)
+# YONGJU OS design system — Midnight graphite (UX-10, UX-11)
 
 Source of truth for the app's look. Tokens live in `app/components/v2/v2.css`, scoped to `.v2-root`; every v2 screen uses
 them. Midnight (`html[data-theme="dark"]`) is the default. Light is the other choice (Settings › Display, stored per
 browser as `localStorage['yj-theme']`). `app/layout.tsx` sets the theme before first paint.
 
-Principles: calm deep-navy base, a few vivid accents kept to small areas (icon tiles, the active capsule, page dots),
+Principles: calm graphite base (UX-11; it was deep navy in UX-10) with three clear surface steps; teal is the single
+action colour and other hues appear only as small role accents (icon tiles, card tints, the active capsule, page dots),
 rounded surfaces, one soft gradient layer, English UI with Korean data shown as written. No web-font download, no
 third-party assets, no LLM calls.
 
@@ -14,18 +15,41 @@ third-party assets, no LLM calls.
 
 | Token | Midnight | Light | Use |
 |---|---|---|---|
-| `--v2-bg` | `#0B1124` | `#F5F7F6` | page base (also `html`/`body`, so overscroll matches) |
-| `--v2-surface` | `#141B33` | `#FFFFFF` | cards, lists, panels |
-| `--v2-surface-2` | `#1B2442` | `#F3F6F5` | inner surfaces, weather capsule |
-| `--v2-line` / `--v2-line-soft` | `#283253` / `#1F2844` | `#E2E8E5` / `#EEF2F0` | hairlines, row dividers |
-| `--v2-text` / `-2` / `-3` | `#EEF1FA` / `#C5CBE0` / `#98A2C3` | `#14201E` / `#3E4C49` / `#5B6966` | body / secondary / meta |
-| `--v2-primary` | `#2DD4BF` | `#0F766E` | links, primary buttons, focus ring |
-| `--v2-primary-soft` / `-ink` | `#133A47` / `#99F6E4` | `#E6F4F1` / `#0F5D57` | active capsule, soft buttons |
-| `--v2-deadline` · `--v2-danger` · `--v2-done` · `--v2-unverified` · `--v2-learn` · `--v2-waiting` | soft tints on dark (`*-bg` pairs) | as before | status badges only |
-| `--v2-pop-bg` | `rgb(23 31 58 / .94)` | `rgb(255 255 255 / .97)` | popover |
-| `--v2-tabbar-bg` | `rgb(20 27 51 / .88)` | `rgb(255 255 255 / .92)` | floating bottom bar (blurred where supported) |
-| `--v2-glow-1…3` | blue / violet / teal at 18–30% | teal / blue / violet at 6–10% | the background gradient layer |
-| `--v2-tile-1…5` | gradients: teal→cyan, indigo→blue, amber→orange, purple→violet, green→teal | same | icon tiles |
+| `--v2-bg` | `#0E0F11` | `#F2F2EF` | page base (also `html`/`body`, so overscroll matches) |
+| `--v2-surface` | `#17181B` | `#FFFFFF` | cards, lists, panels (with a `--v2-line` hairline and `--v2-shadow-card`) |
+| `--v2-surface-2` | `#1F2023` | `#F7F7F4` | inner surfaces, weather capsule, calendar items |
+| `--v2-elevated` | `#26272B` | `#FFFFFF` | dialogs; popover and bar use the translucent `--v2-pop-bg` / `--v2-tabbar-bg` |
+| `--v2-line` / `--v2-line-soft` / `--v2-input-line` | `#2C2D31` / `#222327` / `#3B3C41` | `#E2E2DD` / `#ECECE8` / `#D2D2CC` | hairlines, dividers, inputs |
+| `--v2-text` / `-2` / `-3` | `#ECECEE` / `#C4C5C9` / `#9C9EA3` | `#17181A` / `#424448` / `#5C5F64` | body / secondary / meta |
+| `--v2-primary` | `#3CC6B2` | `#0F766E` | links, primary buttons, focus ring (the only action colour) |
+| `--v2-primary-soft` / `-ink` | `#183230` / `#A2E8DC` | `#E6F4F1` / `#0F5D57` | active capsule, soft buttons |
+| `--v2-learn` / `-bg` | `#C1B0F4` / `#272235` | `#5B3FB8` / `#F1EDFB` | learning (LAM Research) — violet, not blue |
+| `--v2-deadline` · `--v2-danger` · `--v2-done` · `--v2-unverified` · `--v2-waiting` | soft tints on graphite (`*-bg` pairs) | as before | status badges only |
+| `--v2-pop-bg` | `rgb(38 39 43 / .97)` | `rgb(255 255 255 / .97)` | popover |
+| `--v2-tabbar-bg` | `rgb(30 31 34 / .94)` | `rgb(255 255 255 / .92)` | floating bottom bar (blur on a pseudo-element where supported) |
+| `--v2-glow-1…3` | white / teal / amber at 3.5–5.5% | teal / amber / warm grey at 5–6% | the background gradient layer (barely visible) |
+| `--v2-tile-1…5` | gradients: teal→cyan, violet, amber→orange, rose, green→teal | same | icon tiles (Lam = violet, Patent = amber, YONGJU OS = rose) |
+
+### Card roles (UX-11)
+
+Each kind of card keeps the neutral surface and adds its hue only as a soft top tint (8% → surface over 72px), a 1px top
+highlight and the section icon colour (`.v2-tinted` + `.v2-role-*`). Title, icon and status text say the same thing,
+so colour is never the only cue. Without `color-mix()` support, cards stay plain.
+
+| Role | Midnight | Light | Used on |
+|---|---|---|---|
+| `--v2-role-week` | `#E9B65C` | `#B07A12` | This week card |
+| `--v2-role-weather` | `#86C3DE` | `#2F7A9E` | weather capsule icon |
+| `--v2-role-attention` | `#EE8F82` | `#C2412F` | Needs Attention section + list |
+| `--v2-role-project` | `#3CC6B2` | `#0F766E` | Next actions section + project cards |
+| `--v2-role-learn` | `#B9A6F2` | `#6D4FC9` | Lam project cards, LAM Research calendar items |
+| `--v2-role-schedule` | `#8FB3EC` | `#3C66B8` | Today section, Google Calendar items (the only blue, kept small) |
+
+### Stacking order (UX-11)
+
+`--v2-z-fade 4` (top scroll fade) < `--v2-z-sticky 6` (project and Settings tab rows) < `--v2-z-bar 30` (bottom bar) <
+`--v2-z-notice 40` (notices and toasts) < `--v2-z-pop 60` (popover menus). Modal dialogs use the browser top layer above
+all of these. The on-screen keyboard moves the bar out of the way.
 
 Contrast: text tokens pass WCAG AA on `--v2-bg`, `--v2-surface` and `--v2-surface-2` in both themes
 (`AUDIT_STRICT=1 node tests/design-audit.browser.mjs`, which checks every rendered text node: ≥4.5:1, or ≥3:1 for large text).
@@ -84,7 +108,7 @@ Korean (grant status and summary). Time zone stays Asia/Seoul.
 | Korean (before) | English | Notes |
 |---|---|---|
 | 홈 · 캘린더 · 프로젝트 · 설정 | Home · Calendar · Projects · Settings | |
-| 할 일 | Tasks (tab), Task (field) | |
+| 할 일 | Tasks (dialog, list), Task (home button, field) | inside a project, the tab is shown in Korean (§3.1) |
 | 일정 | Schedule | project tab |
 | 특허·자료 | Patent Resources | |
 | 메일·자료함 / 요청 메일 · 원문 | Mail Library | Lam project: "Mail" |
@@ -98,7 +122,7 @@ Korean (grant status and summary). Time zone stays Asia/Seoul.
 | 예상 | Expected | |
 | 프로젝트 다음 행동 | Next actions | |
 | 이번 주 컨셉 | This week (card), Weekly theme | |
-| 램 리터치 | RAM Retouch | shared with Codex (`docs/contracts/ux-10-english.md`); enum `lam_study` unchanged |
+| 램 리터치 | LAM Research | user decision 2026-10-22 (was "RAM Retouch"); enum `lam_study` unchanged |
 | 복습 | Revisit | |
 | 내일로 미루기 / 홈에 고정 / 프로젝트 전체 완료 | Push to tomorrow / Pin to Home / Complete whole project… | |
 | 화면 · 연결 · 기록 관리 · 추가 관리 | Display · Connections · Records · More | Settings sections |
@@ -106,6 +130,33 @@ Korean (grant status and summary). Time zone stays Asia/Seoul.
 
 Dates: short `Oct 21` / `10/23` (en-US), long `Wednesday, October 21`, times `09:00` (24h, en-GB). All dates are computed in Asia/Seoul.
 Plurals follow the count ("1 mail", "2 mails"; "One earlier apply was…").
+
+### 3.1 Intended Korean: project detail tabs (UX-11)
+
+Inside a project, the top tabs are Korean: 할 일 · 일정 · 특허 자료 · 메일 자료함 · 지원사업 · 메모 · 진행 상황 · 학습 ·
+개발 기록, whichever the project has. The labels live in one file
+(`app/components/v2/project/project-tab-labels.ts`), and the tablist carries `lang="ko"`. Tab keys and `pt=` URL values
+are unchanged, and project names and source text are never translated. The rest of the app, including headings inside
+those tabs, stays English. `tests/ui-english.test.mjs` allows exactly that file.
+
+## 3.2 UX-11 components
+
+| Component | File | Behaviour |
+|---|---|---|
+| Bottom bar | `app-shell.tsx`, `.v2-tabs` | Pinned while scrolling on every screen. It has its own compositing layer, with the blur on `::before` (a WebKit-safe pattern). Same 5 + 48 + 5px size, 8px above the edge, safe area counted once, and content clears `--v2-tabbar-h`. |
+| Top scroll fade | `scroll-state.tsx`, `.v2-top-fade` | One fixed strip (34px + top safe area) fading into the page colour. Shown only after the page has scrolled 8px (`html[data-scrolled]`, a single passive listener read in an animation frame, no re-render). It never takes taps, sits below sticky tab rows, and has no transition under reduced motion. No card's own opacity changes. |
+| Tasks | `tasks/task-composer.tsx` | Opened from the home **Task** button, ⋯ › New task, the desktop sidebar, or `/#tasks`. Choose a project (the current one on a project page), enter title and details, then Save. The task is read back before success is shown. A failure keeps the input and offers Try again (idempotent). Closing with a draft asks first. **All tasks** lists tasks by project with a status badge and an Open link. Mounted from the root layout, so page refreshes can't close it. |
+| Notes (kept) | `notes-panel.tsx` | ⋯ › Notes and Settings › More › Notes. An unassigned note shows "No project · Link to a project". Edits keep the existing project and goal links. |
+| Settings tabs | `settings-screen.tsx`, `tab-swipe.ts` | Display · Connections · More (Records removed; its Notes and Export are in More, and old links land there). Swipe left/right on the content moves between them in order. It ignores vertical drags, the screen edges, text fields, sliders, switches and sideways-scrolling content. The URL hash follows, and a polite live region names the new tab. |
+| Month cells | `calendar-view.tsx`, `calendar.css` | Short titles at 12px with an ellipsis: 1 below 380px, 2 below 1024px, 3 on desktop, plus "+N". All-day items are filled chips, timed items have a dot, and multi-day all-day events continue as a thin bar. Full titles are in the cell's accessible name and the day view. |
+| LAM Research study record | `calendar-view.tsx` | Studied / Scheduled / No study record yet (lessons) and Revisit planned / today / passed (revisits), from saved data only. Offers Log a session (opens the lesson with its log form) and Open Lam Onboarding. Editing a saved record is not available yet. |
+| Calendar permission | `create-permission.ts` | The header says "Connected · can add events" or "Connected · read only". The form offers **Grant calendar access** / **Connect Google Calendar** (Google consent) when that is the fix. |
+
+### No accidental zoom
+
+`touch-action: manipulation` on `.v2-root` removes double-tap zoom while keeping panning, swipes and pinch-zoom. Every
+input, select and textarea is at least 16px on touch screens, so iOS never zooms on focus. The viewport has no
+`maximum-scale` or `user-scalable=no`, so the user can still pinch-zoom on purpose (an accessibility requirement).
 
 ## 4. Checks
 

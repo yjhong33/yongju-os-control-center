@@ -88,10 +88,10 @@ try{
  assert.equal(posted.title,created.title);assert.equal(posted.sendUpdates,'none');assert.equal(posted.timeZone,'Asia/Seoul');
  await p.unrouteAll({behavior:'wait'});
 
- // 3. Calendar: Google Calendar → RAM Retouch, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
+ // 3. Calendar: Google Calendar → LAM Research, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
  await p.goto(origin+`/calendar?date=${today}&view=day`);
  const chips=p.getByRole('group',{name:'Show'}).getByRole('button');
- assert.deepEqual(await chips.allInnerTexts(),['Google Calendar','RAM Retouch']); // UX-10 English names
+ assert.deepEqual(await chips.allInnerTexts(),['Google Calendar','LAM Research']); // UX-10 English names
  assert.deepEqual(await chips.evaluateAll(b=>b.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
  assert.ok(!(await p.locator('main').innerText()).includes(goal.title),'goal date not drawn');
  await chips.nth(1).click();await p.waitForURL(/show=google%2Clam|show=google,lam/);
@@ -113,8 +113,8 @@ try{
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
 
  // 4. Project: Lam tabs Tasks · Progress · Learning · Notes; no 전용 화면 연결 / 상태·실행 예정일 in the detail.
- await p.goto(origin+`/projects?id=${lam.id}`);await p.getByRole('tab',{name:'Progress'}).waitFor();await p.getByRole('textbox',{name:'New task'}).waitFor();
- assert.deepEqual(await p.getByRole('tablist',{name:'Project sections'}).getByRole('tab').allInnerTexts(),['Tasks','Progress','Learning','Notes']);
+ await p.goto(origin+`/projects?id=${lam.id}`);await p.getByRole('tab',{name:'진행 상황'}).waitFor();await p.getByRole('textbox',{name:'New task'}).waitFor();
+ assert.deepEqual(await p.getByRole('tablist',{name:'Project sections'}).getByRole('tab').allInnerTexts(),['할 일','진행 상황','학습','메모'] /* UX-11: project tabs in Korean */);
  const main=await p.locator('main').innerText();
  for(const gone of ['전용 화면 연결','프로젝트 상태·실행 예정일','자료·메일','Screen link','Project status'])assert.ok(!main.includes(gone),gone+' not in detail');
  // Date chip: icon → short date → clear; no "Due (optional)" box.
@@ -129,8 +129,8 @@ try{
  const addBox=await p.locator('.v2-todo-add').boundingBox();assert.ok(addBox.height<=48,'one-line add form: '+addBox.height);
  await p.screenshot({path:`${out}/project-todo-390.png`,fullPage:true});
  // Old Lam link to 자료·메일 opens Progress.
- await p.goto(origin+`/projects?id=${lam.id}&pt=materials`);await p.getByRole('tab',{name:'Progress'}).waitFor();
- assert.equal(await p.getByRole('tab',{selected:true}).innerText(),'Progress');
+ await p.goto(origin+`/projects?id=${lam.id}&pt=materials`);await p.getByRole('tab',{name:'진행 상황'}).waitFor();
+ assert.equal(await p.getByRole('tab',{selected:true}).innerText(),'진행 상황');
  // REAL merged API: save/reload/undo against the isolated D1, without request mocks.
  const firstCheck=p.locator('.v2-prog-check').first();await firstCheck.waitFor();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check')?.disabled);
  await firstCheck.click();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();
@@ -161,7 +161,7 @@ try{
  assert.equal(puts,2);await p.unrouteAll({behavior:'wait'});
  await p.screenshot({path:`${out}/lam-progress-390.png`,fullPage:true});
  // Notes tab: notes only, no internal link settings.
- await p.getByRole('tab',{name:'Notes'}).click();await p.getByRole('heading',{name:'Notes',exact:true}).waitFor();
+ await p.getByRole('tab',{name:'메모'}).click();await p.getByRole('heading',{name:'Notes',exact:true}).waitFor();
  assert.ok(!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('전용 화면')&&!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('Screen link'),'Notes has no internal settings');
 
  // 5. Settings: only the chosen area; hash link, refresh, back; old anchors; typed input survives a switch.
@@ -172,13 +172,17 @@ try{
  await p.getByRole('heading',{name:'Advanced project settings'}).waitFor();
  await p.locator('.v2-admin-row').filter({hasText:'[합성 테스트] Lam Research Onboarding'}).locator(':scope > summary').click();
  assert.equal(await p.locator('.v2-admin-row[open] .v2-admin-body > label select').inputValue(),'lam','link kept, now managed here');
- await tab('Records').click();await p.waitForURL(/#records$/);
- const memoTitle=p.locator('#records input').first();await memoTitle.fill('[합성] 전환해도 남는 입력');
- await tab('Connections').click();await tab('Records').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
+ // UX-11: no Records tab; its Notes and Export moved into More, and old #records links land there.
+ assert.equal(await tab('Records').count(),0,'Records tab removed');
+ assert.deepEqual((await p.getByRole('navigation',{name:'Settings sections'}).getByRole('link').allInnerTexts()).map(t=>t.trim()),['Display','Connections','More']);
+ const memoTitle=p.locator('section[aria-labelledby="memo-h"] input').first();await memoTitle.fill('[합성] 전환해도 남는 입력');
+ await p.getByRole('heading',{name:'Export my records'}).waitFor();
+ await tab('Connections').click();await tab('More').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
  await p.goBack();await p.waitForURL(/#connections$/);assert.ok(await p.locator('#connections').isVisible(),'back → previous area');
  await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('Connections').getAttribute('aria-current'),'page','refresh keeps area');
  await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('Connections').getAttribute('aria-current'),'page','old anchor opens its area');
  await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('More').getAttribute('aria-current'),'page');
+ await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('heading',{name:'Notes',exact:true}).first().waitFor();
  // The long Connections area scrolls inside the page; the tab row stays at the top.
  await p.goto(origin+'/settings#connections');await p.locator('#connections').waitFor({state:'visible'});await p.waitForTimeout(400);
  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);

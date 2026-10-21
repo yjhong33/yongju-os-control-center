@@ -94,7 +94,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   };
 
   return (
-    <article className="v2-pj-card" data-project-row={projectId} aria-busy={busy || undefined}>
+    <article className={`v2-pj-card v2-tinted ${module === "lam" ? "v2-role-learn" : "v2-role-project"}`} data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
         <IconTile icon={kind.icon} tone={kind.tone} size="sm" />
         <span className="v2-pj-head">

@@ -60,7 +60,7 @@ export default function LibraryDetail({ id }: { id: string }) {
         <dl className="v2-settings-facts">
           <div><dt>Original</dt><dd>{original.url ? <a href={original.url} target="_blank" rel="noopener noreferrer">Open original ↗</a> : "No original link"}</dd>{original.url && <dd className="v2-meta">Access not checked</dd>}</div>
           <div><dt>Project</dt><dd>{project ? <Link href={project.href ?? "/life#projects"}>{project.title}</Link> : projectReference === "unavailable" ? "Linked project not found" : "Not linked"}</dd></div>
-          <div><dt>RAM Retouch log</dt><dd>{lamLinks.length ? lamLinks.map(l => <Link key={l.lamId} href={l.href === "/lam-journal" ? `/lam-journal#lam-${encodeURIComponent(l.lamId)}` : l.href} style={{ display: "block" }}>{l.topic ?? "Lam record"}{l.studyDate ? ` · ${l.studyDate}` : ""}</Link>) : "Not linked"}</dd></div>
+          <div><dt>LAM Research log</dt><dd>{lamLinks.length ? lamLinks.map(l => <Link key={l.lamId} href={l.href === "/lam-journal" ? `/lam-journal#lam-${encodeURIComponent(l.lamId)}` : l.href} style={{ display: "block" }}>{l.topic ?? "Lam record"}{l.studyDate ? ` · ${l.studyDate}` : ""}</Link>) : "Not linked"}</dd></div>
 
         </dl>
       </section>

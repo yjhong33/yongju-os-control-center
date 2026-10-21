@@ -47,7 +47,7 @@ try{
  assert.ok(!/발자취로 남깁니다|목표를 앞으로 움직일|영역과 목표|다음 행동 미등록|진행 중|No next action|In progress|Areas and goals/.test(text),'no admin noise on the list');
  await p.getByRole('link',{name:/\[합성 테스트\] Lam 온보딩/}).click();
  await p.getByRole('heading',{name:'[합성 테스트] Lam 온보딩',level:1}).waitFor();
- await p.getByRole('tab',{name:'Notes'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
+ await p.getByRole('tab',{name:'메모'}).click();await p.getByText('보존되어야 하는 메모').waitFor();
  // Explicit link to the Lam screen (not by title): nothing until chosen.
  assert.equal(await p.getByText('Lessons and study log').count(),0);
  // UX-08: the link is chosen in Settings › More › project admin (no longer under every project detail).
@@ -55,8 +55,8 @@ try{
  await linkModule(lam.id,'[합성 테스트] Lam 온보딩','lam');
  await p.goto(origin+'/projects?id='+lam.id);
  // Saved through the real /api/project-modules; the Lam tabs appear only after the server link.
- await p.getByRole('tab',{name:'Progress'}).click();await p.getByRole('heading',{name:'Needs Review'}).waitFor();
- await p.getByRole('tab',{name:'Learning'}).click();await p.getByText('Lessons and study log').waitFor();
+ await p.getByRole('tab',{name:'진행 상황'}).click();await p.getByRole('heading',{name:'Needs Review'}).waitFor();
+ await p.getByRole('tab',{name:'학습'}).click();await p.getByText('Lessons and study log').waitFor();
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===lam.id)?.module,'lam','account link saved on the server');
  // By date → detail: received lesson, quiz, provided answers and my answer are separate; mail HTML is inert text.
  await p.getByRole('button',{name:/합성 온도와 반응속도/}).first().click();
@@ -100,7 +100,7 @@ try{
  await p.getByText('Midnight',{exact:true}).click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark');
  await p.reload();await p.getByRole('heading',{name:'Settings',level:1}).waitFor();
  assert.equal(await p.evaluate(()=>window.__firstTheme),'dark','Midnight before hydration');
- const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(bg,'rgb(11, 17, 36)','Midnight base #0B1124');
+ const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(bg,'rgb(14, 15, 17)','Midnight graphite base #0E0F11 (UX-11)');
 
  for(const theme of ['dark','light']){
   await p.evaluate(t=>localStorage.setItem('yj-theme',t),theme);

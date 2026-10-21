@@ -46,9 +46,9 @@ try{
  await w.locator('summary').click();assert.equal(await w.getByRole('link',{name:'Open-Meteo'}).getAttribute('href'),'https://open-meteo.com/');await p.unrouteAll({behavior:'wait'});
  await p.setViewportSize({width:390,height:664});
 
- // 3. Calendar: RAM Retouch; a lesson's detail shows date → title → Linked material → Open material / Gmail; no material ≠ nothing on the day.
+ // 3. Calendar: LAM Research; a lesson's detail shows date → title → Linked material → Open material / Gmail; no material ≠ nothing on the day.
  await p.goto(origin+`/calendar?date=${today}&view=day&show=google,lam`);
- assert.deepEqual(await p.getByRole('group',{name:'Show'}).getByRole('button').allInnerTexts(),['Google Calendar','RAM Retouch']);
+ assert.deepEqual(await p.getByRole('group',{name:'Show'}).getByRole('button').allInnerTexts(),['Google Calendar','LAM Research']);
  await p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/}).click();const det=p.getByRole('complementary',{name:'Selected item'});
  await det.getByRole('heading',{name:'Linked material'}).waitFor();
  assert.equal(await det.getByRole('link',{name:'Open material'}).getAttribute('href'),`/projects?module=lam&pt=learning&lesson=${encodeURIComponent(d5.id)}&from=calendar`);
@@ -136,17 +136,17 @@ try{
  // 7. Tab swipe (CDP touch emulation): left = next, right = previous; vertical, edge and in-table gestures do nothing;
  // the active tab scrolls into the header; open sections and scroll survive a round trip.
  await p.goto(origin+`/projects?id=${pat.id}&pt=patent`);await p.getByRole('button',{name:/^Documents/}).click();
- const sel=async()=>(await p.getByRole('tab',{selected:true}).innerText()).trim();assert.equal(await sel(),'Patent Resources');
- await swipe(300,420,120,430);assert.equal(await sel(),'Mail Library','swipe left → next');
- await swipe(120,420,300,410);assert.equal(await sel(),'Patent Resources','swipe right → previous');
+ const sel=async()=>(await p.getByRole('tab',{selected:true}).innerText()).trim();assert.equal(await sel(),'특허 자료');
+ await swipe(300,420,120,430);assert.equal(await sel(),'메일 자료함','swipe left → next');
+ await swipe(120,420,300,410);assert.equal(await sel(),'특허 자료','swipe right → previous');
  assert.equal(await p.getByRole('button',{name:/^Documents/}).getAttribute('aria-expanded'),'true','open section kept');
- await swipe(200,500,230,250);assert.equal(await sel(),'Patent Resources','vertical drag never switches');
- await swipe(10,420,250,420);assert.equal(await sel(),'Patent Resources','edge (back gesture) ignored');
- for(let k=0;k<3;k++)await swipe(300,420,100,420);assert.equal(await sel(),'Notes');
+ await swipe(200,500,230,250);assert.equal(await sel(),'특허 자료','vertical drag never switches');
+ await swipe(10,420,250,420);assert.equal(await sel(),'특허 자료','edge (back gesture) ignored');
+ for(let k=0;k<3;k++)await swipe(300,420,100,420);assert.equal(await sel(),'메모');
  const tabVis=await p.evaluate(()=>{const b=document.querySelector('.v2-project-tabs'),t=b.querySelector('[aria-selected="true"]').getBoundingClientRect(),r=b.getBoundingClientRect();return t.left>=r.left-1&&t.right<=r.right+1&&b.scrollLeft>0;});
  assert.ok(tabVis,'active tab scrolled into the header');
  await p.goto(origin+`/projects?id=${pat.id}&pt=materials`);await list.waitFor();await list.locator('.v2-mail-row').filter({hasText:'긴 본문'}).click();await p.locator('.v2-lam-table-wrap').waitFor();
- const tb=await p.locator('.v2-lam-table-wrap').boundingBox();await swipe(tb.x+tb.width-30,tb.y+tb.height/2,tb.x+30,tb.y+tb.height/2);assert.equal(await sel(),'Mail Library','swipe inside a wide table scrolls the table only');
+ const tb=await p.locator('.v2-lam-table-wrap').boundingBox();await swipe(tb.x+tb.width-30,tb.y+tb.height/2,tb.x+30,tb.y+tb.height/2);assert.equal(await sel(),'메일 자료함','swipe inside a wide table scrolls the table only');
 
  // 8. Long titles: name wraps/clamps; chevron, badge, ⋯ and header icons stay inside.
  await p.goto(origin+'/projects');const card=p.locator('.v2-project-card').filter({hasText:'아주 긴 프로젝트'});await card.waitFor();

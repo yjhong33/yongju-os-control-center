@@ -26,7 +26,7 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
 export const ALL_DAY = "All day";
 // Google events use the "personal" category; the chip names what it actually filters.
-const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "RAM Retouch" };
+const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "LAM Research" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
@@ -65,6 +65,18 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   const byDate = useMemo(() => {
     const map = new Map<string, AppDateItem[]>();
     for (const item of visible) map.set(item.date, [...(map.get(item.date) ?? []), item]);
+    return map;
+  }, [visible]);
+  // Month cells (UX-11): an all-day Google event that spans several days also appears, marked as a continuation, on each
+  // following day of its span (Google's all-day end date is exclusive). Timed events stay on their start day.
+  const monthByDate = useMemo(() => {
+    const map = new Map<string, Array<AppDateItem & { cont?: boolean }>>();
+    const put = (d: string, item: AppDateItem & { cont?: boolean }) => map.set(d, [...(map.get(d) ?? []), item]);
+    for (const item of visible) {
+      put(item.date, item);
+      const g = item.google;
+      if (g?.allDay && g.end.slice(0, 10) > addDays(item.date, 1)) for (let d = addDays(item.date, 1), n = 0; d < g.end.slice(0, 10) && n < 42; d = addDays(d, 1), n++) put(d, { ...item, cont: true });
+    }
     return map;
   }, [visible]);
   const week = weekDates(date);
@@ -129,8 +141,8 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
           {FILTERS.map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
         </div>
         <p id={pendingId} className="v2-cal-status" role="note">
-          {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · can’t add events <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></> : ""}</span>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. RAM Retouch dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
+          {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. LAM Research dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
         </p>
       </div>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
@@ -143,16 +155,18 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
               {monthGrid(date).map(weekRow => (
                 <div key={weekRow[0]} role="row" className="v2-cal-month-row">
                   {weekRow.map(iso => {
-                    const cellItems = byDate.get(iso) ?? [];
+                    const cellItems = monthByDate.get(iso) ?? [];
                     const inMonth = iso.slice(0, 7) === date.slice(0, 7);
                     return (
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
-                        aria-label={`${formatDay(iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined}
+                        aria-label={`${formatDay(iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined}
                         onClick={() => { select(iso); setView("day"); }}>
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
-                        {cellItems.slice(0, 2).map(item => <span key={item.id} className={`v2-cal-pill v2-cal-pill-${item.category}`} data-deadline={item.deadline || undefined}>{item.title}</span>)}
-                        {cellItems.length > 2 && <span className="v2-meta v2-cal-more">+{cellItems.length - 2}</span>}
-                        {cellItems.length > 0 && <span className="v2-cal-cell-dot" aria-hidden="true" />}
+                        {/* Up to three short titles; CSS shows 1 / 2 / 3 by width and the matching "+N" (UX-11). Full titles are in
+                            the day view and the cell's accessible name. */}
+                        {cellItems.slice(0, 3).map((item, k) => <span key={`${item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${item.category}`} data-n={k + 1}
+                          data-allday={isAllDay(item) || undefined} data-cont={item.cont || undefined} data-deadline={item.deadline || undefined}>{item.cont ? "" : item.lesson?.topic || item.title}</span>)}
+                        {[1, 2, 3].map(shown => cellItems.length > shown && <span key={shown} aria-hidden="true" className="v2-meta v2-cal-more" data-after={shown}>+{cellItems.length - shown}</span>)}
                       </button>
                     );
                   })}
@@ -283,17 +297,43 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
 }
 
 /** The chosen date with no item selected: what the day holds, or plainly that it holds nothing. */
+/**
+ * Study record status for a LAM Research item (UX-11). Planned and done are told apart from real data only: a lesson is
+ * "Studied" when a saved study record has the same Day, "Scheduled" when its lesson date is still ahead, otherwise "No study
+ * record yet". A revisit comes from a saved record; revisits are not marked done in this app, so none is claimed. Records can
+ * be written from the lesson in Lam Onboarding; editing a saved record isn't available yet (no edit API).
+ */
+function StudyRecord({ item, material }: { item: AppDateItem; material: Material | null }) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  const lesson = item.lesson;
+  const [tone, label]: [BadgeTone, string] = lesson
+    ? (lesson.studiedOn.length ? ["done", "Studied"] : item.date > today ? ["neutral", "Scheduled"] : ["unverified", "No study record yet"])
+    : [item.date > today ? "neutral" : "deadline", item.date > today ? "Revisit planned" : item.date === today ? "Revisit today" : "Revisit date passed"];
+  const logHref = material ? `${material.href}${material.href.includes("?") ? "&" : "?"}log=1#lesson-log` : null;
+  return <section className="v2-cal-material v2-cal-record" aria-labelledby={`rec-${item.id}`}>
+    <div className="v2-home-sec-head"><h3 id={`rec-${item.id}`} className="v2-section-label">Study record</h3><StatusBadge tone={tone}>{label}</StatusBadge></div>
+    <p className="v2-meta" style={{ margin: 0 }}>{lesson
+      ? (lesson.studiedOn.length ? `Saved for ${lesson.studiedOn.map(formatShort).join(", ")}.` : "No record is saved for this lesson’s Day.")
+      : "From your saved study record (revisit date)."}{" "}Editing a saved record isn’t available yet.</p>
+    <div className="v2-cal-actions">
+      {logHref && lesson && <Link href={logHref} className="v2-btn" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Log a session</Link>}
+      <Link href="/projects?module=lam&pt=learning" className="v2-btn v2-btn-ghost">Open Lam Onboarding</Link>
+    </div>
+  </section>;
+}
+
 function DaySummary({ date, items }: { date: string; items: AppDateItem[] }) {
   const google = items.filter(i => i.kind === "google").length, learn = items.filter(i => i.category === "learn").length;
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>Nothing on this day.</p>
-      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `RAM Retouch ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
+      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `LAM Research ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
   </div>;
 }
 
 /**
- * Lam 리터치 item (a class on its 수업 날짜, or a 복습 date from a study record). Hierarchy: date → title → 연결 자료 → open.
+ * LAM Research item (a class on its lesson date, or a revisit date from a study record). Hierarchy: date → title →
+ * linked material → open → study record.
  * The saved lesson opens in the app (primary); Gmail is a secondary link. No material is a distinct state, not an empty day.
  */
 function LearnDetail({ item }: { item: AppDateItem }) {
@@ -319,6 +359,7 @@ function LearnDetail({ item }: { item: AppDateItem }) {
         <div><dt>Arrived</dt><dd>{lesson.receivedOn ? formatShort(lesson.receivedOn) : "—"}</dd></div>
         <div><dt>Studied</dt><dd>{lesson.studiedOn.length ? lesson.studiedOn.map(formatShort).join(", ") : "Not yet"}</dd></div>
       </dl>}
+      <StudyRecord item={item} material={material} />
     </>
   );
 }

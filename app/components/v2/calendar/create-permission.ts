@@ -9,16 +9,25 @@ export type CalendarStatus = {
   manualCreateEnabled?: boolean; needsReauthorization?: boolean; lastSuccessAt?: string | null;
 };
 
-export function createPermission(status: CalendarStatus | null): { canCreate: boolean; canEdit: boolean; reason: string | null } {
-  if (!status) return { canCreate: false, canEdit: false, reason: "Checking Google Calendar…" };
+/** The one thing the user can do about a missing permission (UX-11): connect, or grant write access (Google consent). */
+export type PermissionAction = { href: string; label: string };
+const CONNECT = "/api/calendar/connect";
+
+export function createPermission(status: CalendarStatus | null): { canCreate: boolean; canEdit: boolean; reason: string | null; action: PermissionAction | null; access: "unknown" | "off" | "read" | "write" } {
+  if (!status) return { canCreate: false, canEdit: false, reason: "Checking Google Calendar…", action: null, access: "unknown" };
   const linked = ["connected", "cached", "configured"].includes(status.state);
   const canEdit = linked && Boolean(status.canWrite);
   const canCreate = linked && (typeof status.canCreate === "boolean" ? status.canCreate : Boolean(status.canWrite));
-  if (canCreate) return { canCreate, canEdit, reason: null };
+  if (canCreate) return { canCreate, canEdit, reason: null, action: null, access: "write" };
   const reason = status.configured === false ? "Google Calendar isn’t set up on the server, so events can’t be added."
     : !linked ? (status.state === "error" ? "Check the Google Calendar connection to add events." : "Connect Google Calendar to add events.")
-    : status.needsReauthorization ? "No permission to add events. Reconnect Google Calendar in Settings."
+    : status.needsReauthorization ? "Connected, but without permission to add events. Grant calendar access to add them."
     : status.manualCreateEnabled === false ? "Adding events isn’t switched on yet."
     : "Events can’t be added with the current connection.";
-  return { canCreate, canEdit, reason };
+  // Server not set up, or the feature switched off: nothing the user can do here. Otherwise connecting (or Google's consent
+  // screen for write access) is the fix. Cancelling consent leaves the connection as it was.
+  const action = status.configured === false || status.manualCreateEnabled === false ? null
+    : !linked ? { href: CONNECT, label: status.state === "error" ? "Reconnect Google Calendar" : "Connect Google Calendar" }
+    : { href: CONNECT, label: "Grant calendar access" };
+  return { canCreate, canEdit, reason, action, access: linked ? "read" : "off" };
 }
