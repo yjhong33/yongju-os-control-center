@@ -44,12 +44,13 @@ try{
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
- const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'이번 주 도착'}).waitFor();
+ const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'필수 확인'}).waitFor(); // UX-09 name (same arrival rule)
  await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();await arr.getByText('[합성] 오늘 쓴 지난 일 메모').waitFor();
  const arrText=await arr.innerText();
  for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
  assert.equal(await arr.getByRole('link',{name:'[합성] 이번 주에 도착한 자료 원문 열기'}).getAttribute('href'),'https://example.com/synthetic');
- assert.match(await arr.locator('.v2-arrival').first().innerText(),/직접 저장 · 받음 \d+\. \d+\. \d{2}:\d{2}/,'title · source · actual arrival time');
+ // The library row itself (a memo written later today may sort above it, depending on the time of day).
+ assert.match(await arr.locator('.v2-arrival').filter({hasText:'[합성] 이번 주에 도착한 자료'}).innerText(),/직접 저장 · 받음 \d+\. \d+\. \d{2}:\d{2}/,'title · source · actual arrival time');
 
  // 3. Project cards: name · real next to-do · short due · one clear action; ⋯ apart from 완료.
  const card=p.locator('[data-project-row="'+pat.id+'"]');await card.waitFor();
@@ -101,7 +102,7 @@ try{
  // 5. Widths × themes: no sideways scroll, single-line buttons, no clipped headings, no white in dark.
  const v=await ctx({viewport:{width:390,height:900}});const vp=await v.newPage();
  for(const theme of ['light','dark']){await vp.goto(origin+'/');await vp.evaluate(t=>localStorage.setItem('yj-theme',t),theme);
-  for(const width of [390,834,1440]){await vp.setViewportSize({width,height:900});await vp.goto('about:blank');await vp.goto(origin+'/');await vp.getByRole('heading',{name:'이번 주 도착'}).waitFor();await vp.waitForTimeout(600);
+  for(const width of [390,834,1440]){await vp.setViewportSize({width,height:900});await vp.goto('about:blank');await vp.goto(origin+'/');await vp.getByRole('heading',{name:'필수 확인'}).waitFor();await vp.waitForTimeout(600);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,
     wrapped:[...document.querySelectorAll('.v2-pj-card .v2-btn, .v2-pj-card .v2-todo-check, .v2-arrival-src, .v2-pj-due')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().height>48)).map(e=>e.textContent),
     // Clipped = a heading that hides overflow (fixed height / overflow) and is taller than its box. Glyph overhang is fine.

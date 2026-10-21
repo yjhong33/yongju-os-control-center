@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./components/v2/v2.css";
 
@@ -13,6 +13,9 @@ export const metadata: Metadata = {
     shortcut: "/favicon.svg",
   },
 };
+
+/** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). Pinch zoom stays allowed (no maximum-scale). */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const THEME_BOOT = "try{document.documentElement.dataset.theme=localStorage.getItem('yj-theme')==='dark'?'dark':'light'}catch(e){}";
 

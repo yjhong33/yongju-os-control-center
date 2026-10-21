@@ -9,7 +9,7 @@ import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
 
 type StudyRecord = { id: string; dayNumber: number | null; studyDate: string };
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
-type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null };
+type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null };
 type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topic: string | null; relation: string; records: StudyRecord[] };
 
 /**
@@ -17,11 +17,14 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
  * project's 학습 tab, so Day·topic and dates match. A class is placed only on its stated 수업 날짜 — never on the arrival or
  * study date — and opens the real lesson detail in the Lam project.
  */
-function lessonItems(rows: LibraryRow[], records: StudyRecord[]): AppDateItem[] {
-  const lessons = buildLessonIndex(rows.filter(row => row.kind === "learning_sheet"), records) as Lesson[];
+const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
+/** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
+const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: l.sourceRef && /^https:\/\//.test(l.sourceRef) ? l.sourceRef : null, receivedOn: l.receivedOn ?? null });
+function indexLessons(rows: LibraryRow[], records: StudyRecord[]) { return buildLessonIndex(rows.filter(row => row.kind === "learning_sheet"), records) as Lesson[]; }
+function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
-    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "Lam 학습", source: "수업 날짜", href: `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(l.id)}&from=calendar`, done: false, deadline: false,
+    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "Lam 리터치", source: "수업 날짜", href: lessonHref(l.id), done: false, deadline: false, material: materialOf(l),
       lesson: { day: l.day, topic, receivedOn: l.receivedOn ?? null, studiedOn: l.records.map(r => r.studyDate), supplement: l.relation === "supplement" } };
   });
 }
@@ -41,7 +44,7 @@ export default function CalendarLive(props: Props) {
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [status, setStatus] = useState<CalendarStatus | null>(null);
   const [google, setGoogle] = useState<AppDateItem[]>([]);
-  const [lessons, setLessons] = useState<AppDateItem[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [month, setMonth] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
@@ -56,7 +59,7 @@ export default function CalendarLive(props: Props) {
     let alive = true;
     fetch("/api/library", { cache: "no-store", credentials: "same-origin" }).then(async response => {
       const data = await response.json().catch(() => null) as { items?: LibraryRow[] } | null;
-      if (alive && response.ok && data) setLessons(lessonItems(data.items ?? [], props.studyRecords ?? []));
+      if (alive && response.ok && data) setLessons(indexLessons(data.items ?? [], props.studyRecords ?? []));
     }).catch(() => { /* Keep the last loaded Lam lesson dates. */ });
     return () => { alive = false; };
   }, [reload, props.studyRecords]);
@@ -83,14 +86,26 @@ export default function CalendarLive(props: Props) {
   const onMonthChange = useCallback((iso: string) => setMonth(iso), []);
   // Creating needs the server's create permission; editing an existing event still needs full write access (canWrite).
   const permission = createPermission(status);
+  // UX-09: "+ 일정" always opens the form; the form itself says whether it can save (permission / read-only), so the user
+  // sees the fields and the reason instead of a dead button. Nothing is shown as saved unless the server re-read it.
   const actions: CalendarActions = {
     onMonthChange,
     createReason: status && connected ? permission.reason : null,
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : {}),
-    ...(permission.canCreate || permission.canEdit ? {
-      renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close} />,
-    } : {}),
+    renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
+      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Google Calendar 상태를 확인하는 중입니다." : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "이 연결로는 일정을 수정할 수 없습니다." : permission.reason }} />,
   };
-  return <CalendarView {...props} items={[...lessons, ...props.items, ...google]} connection={connection} actions={actions} />;
+  // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".
+  const learnItems = useMemo(() => {
+    const dayOf = new Map((props.studyRecords ?? []).map(r => [`lam-${r.id}`, r.dayNumber]));
+    const byDay = new Map<number, Lesson>();
+    for (const l of lessons) if (l.day !== null && (!byDay.has(l.day) || l.relation !== "supplement")) byDay.set(l.day, l);
+    return props.items.map(item => {
+      if (item.kind !== "lam_review") return item;
+      const day = dayOf.get(item.id) ?? null, lesson = day !== null ? byDay.get(day) : undefined;
+      return { ...item, label: "Lam 리터치 · 복습", material: lesson ? materialOf(lesson) : null };
+    });
+  }, [props.items, props.studyRecords, lessons]);
+  return <CalendarView {...props} items={[...lessonItems(lessons), ...learnItems, ...google]} connection={connection} actions={actions} />;
 }

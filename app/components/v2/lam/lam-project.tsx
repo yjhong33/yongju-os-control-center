@@ -10,6 +10,7 @@ import LamInsightLinks from "./lam-insight-links";
 import ProjectMailWorkspace from "../project/project-mail-workspace";
 import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
 import RichText from "../rich-text";
+import { keepDots } from "../text";
 import { usePrivateRead, PrivateReadState } from "../private-read";
 import { buildLessonIndex, parseLessonBody } from "@/lib/lam/lesson-parse.mjs";
 import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
@@ -130,8 +131,6 @@ const REVIEW_ERR: Record<string, string> = {
   source_revision_conflict: "메일 정리 내용이 바뀌었습니다. 최신 내용을 다시 불러왔으니 한 번 더 확인해 주세요.",
   unauthenticated: "로그인이 끝났습니다. 다시 로그인한 뒤 확인해 주세요.",
 };
-/** Display only: an invisible word joiner around a tight "A·B" so a line never starts with "·" (text is unchanged). */
-const keepDots = (text: string) => text.replace(/(\S)·(?=\S)/g, "$1\u2060·\u2060");
 /** "2026-09-21 10:00" → "9/21 10:00"; free text such as "입사일 전" stays as written. */
 const dueText = (due: string | null) => !due ? null : /^\d{4}-\d{2}-\d{2}/.test(due) ? `${md(due.slice(0, 10))}${due.slice(10)}` : due;
 
@@ -164,7 +163,7 @@ function ProgressRow({ item, review, onToggle, busy, disabledReason }: { item: O
  * per item, then the ones written in the mail; then the project's mail (requests → 할 일) under one "메일" heading.
  * "확인" ≠ 확정: an unconfirmed date keeps its "날짜 미확인" badge after the owner checks it.
  */
-export function LamProgress({ projectId, library }: { projectId: string; library: LibraryItem[] }) {
+export function LamProgress({ projectId, library, refreshKey }: { projectId: string; library: LibraryItem[]; refreshKey?: number }) {
   const { read, save, retry } = useOnboardingReviews(projectId);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -195,7 +194,7 @@ export function LamProgress({ projectId, library }: { projectId: string; library
       <ul className="v2-list">{written.map(row)}</ul>
     </section>
     <div className="v2-section v2-prog-mail">
-      <ProjectMailWorkspace projectId={projectId} title="메일" />
+      <ProjectMailWorkspace projectId={projectId} title="메일" refreshKey={refreshKey} />
       <details className="v2-details">
         <summary>온보딩 메일 보기 <span className="v2-meta v2-num">{new Set(ONBOARDING_ITEMS.map(i => i.url)).size}</span></summary>
         <ul className="v2-list">{[...new Map(ONBOARDING_ITEMS.map(i => [i.url, i])).values()].sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={i.url}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title v2-break-any">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · Gmail 원문</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul>

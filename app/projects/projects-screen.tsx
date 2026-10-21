@@ -7,6 +7,8 @@ import { useProjects } from "@/app/components/v2/project/project-store";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { CreateForm, Field, SelectField } from "@/app/components/v2/life/life-forms";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
+import { keepDots } from "@/app/components/v2/text";
+import ProjectTitle from "@/app/components/v2/project/project-title";
 import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 
 export type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance: string };
@@ -106,7 +108,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card">
-    <span className="v2-project-card-top"><span className="v2-project-card-title">{project.title}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    <span className="v2-project-card-top"><span className="v2-project-card-title" title={project.title}>{keepDots(project.title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {linked ? <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span> : project.description && <span className="v2-project-card-desc">{project.description}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
@@ -138,7 +140,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
     <div>
       <NavLink to={{}} navigate={navigate} className="v2-back">‹ 프로젝트</NavLink>
       <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
-        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">프로젝트 이름</span><input aria-label="프로젝트 이름" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<h1 className="v2-h1">{project.title}</h1>}
+        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">프로젝트 이름</span><input aria-label="프로젝트 이름" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<ProjectTitle title={project.title} />}
         {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "보관됨" : STATUS[project.status]}</StatusBadge>}
         {!project.archivedAt&&<span className="v2-quick-row">{editingTitle?<><button type="button" className="v2-icon-btn" aria-label="이름 저장" disabled={savingProject||!titleDraft.trim()} onClick={()=>void updateProject({title:titleDraft.trim()})}><Check size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="이름 변경 취소" disabled={savingProject} onClick={()=>{setTitleDraft(project.title);setEditingTitle(false);}}><X size={16} aria-hidden="true" /></button></>:<><button type="button" className="v2-icon-btn" aria-label="프로젝트 이름 변경" onClick={()=>{setTitleDraft(project.title);setEditingTitle(true);}}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="프로젝트 보관" disabled={savingProject} onClick={()=>{if(window.confirm(`“${project.title}”을 보관할까요? 기록과 연결은 보존됩니다.`))void updateProject({archived:true});}}><Archive size={16} aria-hidden="true" /></button></>}</span>}
       </header>
@@ -157,7 +159,7 @@ function ModulePage({ moduleId, linkedProjectId, projects, journal, lamEntries, 
   const meta = PROJECT_MODULES[moduleId as keyof typeof PROJECT_MODULES];
   return <>
     <div>
-      <NavLink to={project ? { id: project.id } : {}} navigate={navigate} className="v2-back">‹ {project ? project.title : "프로젝트"}</NavLink>
+      <NavLink to={project ? { id: project.id } : {}} navigate={navigate} className="v2-back v2-back-title" label={project ? `${project.title}(으)로 돌아가기` : undefined}>‹ {project ? project.title : "프로젝트"}</NavLink>
       <h1 className="v2-h1" style={{ marginTop: 2 }}>{meta.label}</h1>
       {!project && <p className="v2-meta" style={{ margin: "4px 0 0" }}>아직 프로젝트와 연결되지 않았습니다. <a href="/settings#projects-admin">설정 › 추가 관리</a>에서 연결할 수 있습니다.</p>}
     </div>
