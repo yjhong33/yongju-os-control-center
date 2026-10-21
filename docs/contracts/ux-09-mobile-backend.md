@@ -21,3 +21,5 @@ GET /api/gmail/project-messages?projectId=... 기존 cursor 유지. items에 fro
 Codex는 lib/worker/API/DB/계약·backend tests, Claude는 app 표시·레이아웃·브라우저tests. Claude 브랜치와 인계 직접 읽어 최종 커밋만 통합하며 다른 대화 전송 없음. 외부 OAuth/실기기 확인은 미검증 구분.
 
 날씨 출처: Open-Meteo 공식 terms(https://open-meteo.com/en/terms, 2026-10-21 확인)의 CC BY 4.0 표시 유지. 홈에서 숨겨도 상세/설정의 링크와 라이선스는 보존한다.
+
+인증 callback 성공은 HttpOnly 세션을 저장한 뒤 /auth/complete?returnTo=...에서 세션 수락을 확인하고 원래 경로로 자동 복귀한다. 쿠키 차단 시 403 안내에서 멈추므로 Google 재진입 루프가 없다. 취소/실패의 명시적 재시도 링크도 검증한 원래 경로를 보존한다.
