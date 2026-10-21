@@ -24,7 +24,7 @@ try{
  const before=await(await h.fetch('/api/life?view=life')).json(),note=before.life.journal.find(x=>x.id===n.id);assert.equal(note.body,'한국어 원문\n\n보존');assert.equal(note.projectId,p.id);
  const entryInput={projectId:p.id,clientId:'built-lesson',studyDate:'2026-10-22',dayNumber:8,topic:'학습 주제',answer:'한국어 답변'};
  const saved=await post('/api/lam-journal',entryInput),replayed=await post('/api/lam-journal',entryInput);assert.equal(saved.entry.id,replayed.entry.id);
- await post('/api/lam-journal',{...entryInput,clientId:undefined,id:saved.entry.id,expectedVersion:saved.entry.version,answer:'수정한 답변'},'PATCH');
+ const single=await(await h.fetch('/api/lam-journal/'+saved.entry.id)).json();assert.equal(single.entry.provenance,'user_authored');await post('/api/lam-journal/'+saved.entry.id,{projectId:p.id,expectedVersion:single.entry.version,answer:'수정한 답변'},'PATCH');
  await h.reopen();const entries=await(await h.fetch('/api/lam-journal?projectId='+p.id+'&date=2026-10-22')).json();assert.equal(entries.entries[0].answer,'수정한 답변');
  assert.equal((await(await h.fetch('/api/life?view=life')).json()).lamEntries.find(x=>x.id===saved.entry.id).answer,'수정한 답변');assert.equal((await(await h.fetch('/api/tasks')).json()).items[0].projectTitle,p.title);
  const connect=await h.fetch('/api/calendar/connect?select=true'),auth=new URL(connect.headers.get('location')),state=auth.searchParams.get('state');assert.equal(auth.searchParams.get('scope'),selectionScope);

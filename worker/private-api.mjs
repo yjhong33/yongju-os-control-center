@@ -39,7 +39,7 @@ export async function privateApi(request,env,user) {
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
  if(path==='/api/patent-schedule'||path.startsWith('/api/patent-schedule/'))return createPatentReviewApi(deps)(request);
  if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
- if(path==='/api/lam-journal')return createLamJournalApi(deps)(request);
+ if(path==='/api/lam-journal'||path.startsWith('/api/lam-journal/'))return createLamJournalApi(deps)(request);
  if(path==='/api/tasks')return createTasksApi(deps)(request);
  if(path==='/api/life') return createLifeApi(deps)(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
