@@ -27,7 +27,7 @@ Investigate/contract → task aggregation+preservation → Calendar target/conse
 ## 11. 테스트 시나리오
 Notes byte-preservation/link/replay/isolation, tasks global/project equality/status; Calendar approved/unapproved/cancel/refresh/roles/target collision/duplicate/failure/unknown; KST/multiday/exclusive end; LAM dates/materials/edit/CAS/retry/isolation; intentional Korean project tabs only; regression and widths360/390/430/1440.
 ## 12. 완료조건
-- [ ] Contracts and real owner-scoped backend operations with preservation and negative tests.
+- [x] Contracts and real owner-scoped backend operations with preservation and negative tests.
 - [ ] Claude final reviewed commit integrated, real API wiring and language-exception tests.
 - [ ] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build and affected browser/strict design checks on final source.
 - [ ] CODEX_RESULT_TEMPLATE report, deployed source/version/traffic and explicit auth/live/device remainder.
@@ -39,3 +39,6 @@ CODEX_RESULT_TEMPLATE.md; distinguish implementation/isolated wire verification/
 Only human auth/consent or new unapproved impact; managed restrictions not bypassed. Independent work continues. Read Claude branches directly, no other-conversation messages/user relay.
 ## 설계 검토
 Pass — Codex 2026-10-22. Existing ledgers and additive APIs avoid migration, preserve raw content/legacy URLs and ownership; server validates selected target and persists retry target; bounded negative verification before deployment. UI ownership kept with Claude. Calendar list/role scope verified against official Google API auth/CalendarList docs (links in contract). No ready prior TASK covers this new request; this TASK maps all requested scope before implementation.
+
+## Backend checkpoint (2026-10-22)
+Source51e4b5d + shared integration checklist pushed; new12/12, built API/D1 synthetic Google, search/LAM14 and task/Gmail11 Pass. Full local integrated checks and deployment remain pending final committed Claude source. Existing frontend regression/unit process is running; not duplicated or copied. See docs/results/UX-11-project-tasks.md.
