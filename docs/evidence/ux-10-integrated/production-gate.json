@@ -1,0 +1,12 @@
+{
+  "homeStatus": 303,
+  "homePath": "/auth/login",
+  "loginStatus": 303,
+  "providerOrigin": "https://accounts.google.com",
+  "forcedAccountSelection": false,
+  "scope": "openid email",
+  "privateApiStatus": 401,
+  "blockedSessionStatus": 403,
+  "englishFallback": true,
+  "noAutoRetry": true
+}

@@ -1,0 +1,46 @@
+{
+  "releaseSource": "2e0ecf4a5c070b3db3afdc2b032ad60ce1001219",
+  "builtRuntimeSource": "cf781db0a5af2752c5c095ff12add52cbc9f4154",
+  "runtimeDiffSinceBuild": [],
+  "browserExitCodes": {
+    "ux10-project-alerts": 0,
+    "ux01-home-projects": 0,
+    "ux02-projects-settings": 0,
+    "ux03-lam-polish": 0,
+    "ux04-work-projects": 0,
+    "ux05-gmail-flows": 0,
+    "ux06-home-header-density": 0,
+    "ux08-backend-flows": 0,
+    "ux08-home-calendar-lam-settings": 0,
+    "ux09-auth-entry": 0,
+    "ux09-gmail-refresh": 0,
+    "ux09-mobile-density": 0,
+    "home-weekly-concept": 0,
+    "ux10-design-english": 0,
+    "design-audit": 0
+  },
+  "localFullUnitRun": {
+    "total": 441,
+    "pass": 439,
+    "fail": 2,
+    "cause": "Old Korean validation expectations in ai-request.test.mjs; corrected test only",
+    "affectedRerun": "8/8 PASS; CI full run required on release SHA"
+  },
+  "corrections": [
+    "ux10-project-alerts fixture uses only one dedicated patent project per owner",
+    "ux05 provenance requires full English prefix + exact Korean quote"
+  ],
+  "environmentRetries": [
+    "ux04 and ux08 initially had occupied ports from another worktree; other servers untouched",
+    "ux08 isolated login returned403 on alternate port; passed unchanged auth/source on original5258 after port became free. Cause not established, no auth guard weakened."
+  ],
+  "validation": {
+    "projectDocuments": "13 PASS",
+    "types": "0 errors",
+    "lint": "0 errors,31 existing warnings",
+    "build": "PASS;6 data-free shells",
+    "strictDesignAudit": "no findings",
+    "clientSecretNames": "0"
+  },
+  "scope": "All local browser captures use synthetic owner/isolated D1, some Google/weather/calendar UI wires mocked; no personal Calendar writes or live mailbox verification."
+}

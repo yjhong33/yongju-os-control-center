@@ -1,7 +1,7 @@
 # UX-10 — English UI data boundaries and backend integration
 
 ## 상태
-- 상태: In progress — backend and Claude7d11864 integrated; final-source validation/deployment in progress. Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
+- 상태: Completed — backend + Claude7d11864/5117cfa integrated, final checks and approved private Worker deployment verified; authenticated production screens separately unverified. Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
 - 담당: Codex backend/data/auth/contracts/integration; Claude frontend/design in claude/UX-10-design-system-english.
 - 기준: origin/main e6a7ef0 remains older than production420c239. Independent codex/ux-10-english-contract worktree reuses verified UX-09 a4df7b1 (documentation after420c239). No main overwrite.
 
@@ -29,8 +29,8 @@ Contract → backend string audit and implementation → affected tests → read
 English auth/error/validation; Korean raw data round-trip; enum/source revision stability; UX-09 regression, English omissions/key leakage, carousel/tab/popover state/accessibility, widths360/390/430/1440, performance/assets.
 ## 12. 완료조건
 - [x] Backend English boundary/tests and final Claude integration.
-- [ ] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build; affected browser checks and strict design audit on final source.
-- [ ] CODEX_RESULT_TEMPLATE report, TASK/provenance and explicit human-auth/unverified handoff. Production only with actual deployment evidence.
+- [x] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build; affected browser checks and strict design audit on final source.
+- [x] CODEX_RESULT_TEMPLATE report, TASK/provenance and explicit human-auth/unverified handoff. Production only with actual deployment evidence.
 ## 13. 범위 밖 항목
 User/source translation, enum/DB key rename, timezone/OAuth locale changes, AI APIs, new resources/paid services, original Sites/main migration.
 ## 14. 결과 보고 형식
@@ -40,5 +40,10 @@ Managed denials are not bypassed; only genuinely required human auth/credentials
 ## 설계 검토
 Pass — 2026-10-21 Codex. Presentation-only updates, original values/IDs/review hashes retained; no D1 migration; independent worktree and frontend ownership respected. Reference images not available as attachments to this conversation; direct visual review remains unverified until supplied or found in explicit handoff assets. UXUI Pro MAX installed path exists; Claude usage must be evidenced, not inferred.
 
-## Backend checkpoint
+## Historical backend checkpoint (superseded by final integration below)
 Backend pushed through0f62303; source-language boundary, English errors/auth HTML and project-alert scope/display checked. Existing Korean evidence/raw source preserved, same snapshot hash/dedup verified. Claude604c5f1 remains WIP with uncommitted changes and no final handoff; final integration and full checks are not complete. Production remains420c239 / version32a90b96-5dd6-40fa-a0ba-44752ab7fc6a at100%, latestActions39568863829 success; no UX-10 deploy started. Detailed evidence: docs/results/UX-10-english-contract.md.
+
+## Final integration — 2026-10-21
+- Backend cafb7b4; Claude code7d11864 + final handoff5117cfa merged through2e0ecf4. Conflict resolution retains Codex auth assertions and exact English-prefix/Korean-quote provenance assertion. No uncommitted Claude files copied.
+- Local final runtime build/types/lint/docs and15 browser scripts Pass; strict audit no findings. Full local441 initially439pass/2old-expectation failures, corrected affected8/8 pass; exact release SHA full CI required before deployment. App source unchanged since builtcf781db; post-build changes only test fixtures/expectations and handoff docs.
+- Same private Worker deployment run39617441479 deploy job119282025520 success, no duplicate dispatch. Source2e0ecf4; CI441/441 Pass. Versionba91b046-4fc5-4ec7-b4e7-899beade5285 at100%; actual unauthenticated gates Pass. Authenticated/live Google/native-device checks remain unverified. Aggregate run API status recorded separately. Final report/evidence: docs/results/UX-10-english-contract.md and docs/evidence/ux-10-integrated/.
