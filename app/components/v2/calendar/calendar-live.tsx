@@ -24,7 +24,7 @@ function indexLessons(rows: LibraryRow[], records: StudyRecord[]) { return build
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
-    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "RAM Retouch", source: "Lesson date", href: lessonHref(l.id), done: false, deadline: false, material: materialOf(l),
+    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "LAM Research", source: "Lesson date", href: lessonHref(l.id), done: false, deadline: false, material: materialOf(l),
       lesson: { day: l.day, topic, receivedOn: l.receivedOn ?? null, studiedOn: l.records.map(r => r.studyDate), supplement: l.relation === "supplement" } };
   });
 }
@@ -94,7 +94,7 @@ export default function CalendarLive(props: Props) {
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : {}),
     renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
-      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason }} />,
+      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: editor.mode === "edit" && !permission.canEdit ? null : permission.action }} />,
   };
   // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".
   const learnItems = useMemo(() => {
@@ -104,7 +104,7 @@ export default function CalendarLive(props: Props) {
     return props.items.map(item => {
       if (item.kind !== "lam_review") return item;
       const day = dayOf.get(item.id) ?? null, lesson = day !== null ? byDay.get(day) : undefined;
-      return { ...item, label: "RAM Retouch · revisit", material: lesson ? materialOf(lesson) : null };
+      return { ...item, label: "LAM Research · revisit", material: lesson ? materialOf(lesson) : null };
     });
   }, [props.items, props.studyRecords, lessons]);
   return <CalendarView {...props} items={[...lessonItems(lessons), ...learnItems, ...google]} connection={connection} actions={actions} />;

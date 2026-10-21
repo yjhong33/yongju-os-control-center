@@ -35,19 +35,19 @@ try{
  assert.ok(order.indexOf('[합성 테스트] YONGJU OS 개발')>order.indexOf('[합성 테스트] 특허 사업화'),'dev after work');
 
  // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
- await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'Tasks',selected:true}).waitFor();
- await p.getByRole('tab',{name:'Mail Library'}).click();await p.getByRole('heading',{name:'Mail Library'}).waitFor();
+ await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();
+ await p.getByRole('tab',{name:'메일 자료함'}).click();await p.getByRole('heading',{name:'Mail Library'}).waitFor();
  // UX-09: open the conversation row; Gmail is a secondary link; the candidate form is folded under the mail.
  await p.locator('.v2-mail-row').first().click();await p.getByRole('link',{name:'Open in Gmail (new tab)'}).first().waitFor();
  await p.getByRole('button',{name:/Turn a request into a task/}).click();
  await p.getByRole('textbox',{name:'Task',exact:true}).fill('초안 검토 여부 확인');await p.getByLabel('Exact quote of the request').fill('Please review the draft patent response.');
  await p.getByRole('button',{name:'Save candidate'}).click();
  const candidateRead=await h.fetch(`/api/project-mail-actions?projectId=${encodeURIComponent(pat.id)}`);assert.equal(candidateRead.status,200);assert.equal((await candidateRead.json()).items[0].title,'초안 검토 여부 확인','mail candidate persisted through the API');
- await p.reload();await p.getByRole('tab',{name:'Mail Library',selected:true}).waitFor();
+ await p.reload();await p.getByRole('tab',{name:'메일 자료함',selected:true}).waitFor();
  const candidateRow=p.locator('.v2-project-panel .v2-row').filter({hasText:'초안 검토 여부 확인'});await candidateRow.waitFor();
  await candidateRow.getByRole('button',{name:'Accept as task'}).click();await candidateRow.getByText(/ · Project task/).waitFor();
  assert.equal((await h.db().prepare("SELECT count(*) AS n FROM project_steps WHERE user_id='google:synthetic-google-owner' AND project_id=? AND client_id LIKE 'mail-action:%'").bind(pat.id).first()).n,1,'accepted mail action creates one project step');
- await p.getByRole('tab',{name:'Tasks'}).click();
+ await p.getByRole('tab',{name:'할 일'}).click();
  const todo=p.locator('.v2-todo-item').filter({hasText:'초안 검토 여부 확인'});await todo.waitFor();
  assert.match(await todo.getByRole('link',{name:'Mail original'}).getAttribute('href'),/^https:\/\/mail\.google\.com\//);
  await todo.getByRole('button',{name:/^Done:/}).click();await p.getByText(/^Completed “/).waitFor();
@@ -63,11 +63,11 @@ try{
  const proj=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.id===pat.id);assert.equal(proj.status,'active','to-do actions never complete the project');
  await p.screenshot({path:`${out}/patent-todo-390.png`,fullPage:true});
  // Tabs: schedule marks derived dates, patent docs, grants without submit/pay; back returns to the list.
- await p.getByRole('tab',{name:'Schedule'}).click();await p.getByText('심사 결과 예상 시작',{exact:false}).waitFor();
+ await p.getByRole('tab',{name:'일정'}).click();await p.getByText('심사 결과 예상 시작',{exact:false}).waitFor();
  assert.ok((await p.locator('.v2-onb-row').filter({hasText:'심사 결과 예상'}).innerText()).includes('Needs Review'));
- await p.getByRole('tab',{name:'Patent Resources'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
+ await p.getByRole('tab',{name:'특허 자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  await p.locator('[role=tabpanel]:not([hidden])').getByText('Gmail not connected',{exact:true}).waitFor(); // other tabs stay mounted (hidden) since UX-09
- await p.getByRole('tab',{name:'Grants'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
+ await p.getByRole('tab',{name:'지원사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
  assert.ok(await p.locator('[role=tabpanel]:not([hidden]) p[lang=ko]').filter({hasText:'공고 미발표'}).count()>0,'the original Korean status stays in the panel');
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0,'no submit/pay buttons');
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});
@@ -80,8 +80,8 @@ try{
  assert.equal(await p.locator('#dayNumber').inputValue(),'8');
  await p.locator('#answer').fill('합성 내 답안 저장');await p.getByRole('button',{name:'Save session'}).click();
  await p.locator('.v2-lam-answer').filter({hasText:'합성 내 답안 저장'}).waitFor();
- await p.getByRole('button',{name:'‹ Lessons'}).click();await p.getByRole('tab',{name:'Learning',selected:true}).waitFor();
- await p.getByRole('tab',{name:'Progress'}).click();await p.getByRole('heading',{name:'Needs Review'}).waitFor();
+ await p.getByRole('button',{name:'‹ Lessons'}).click();await p.getByRole('tab',{name:'학습',selected:true}).waitFor();
+ await p.getByRole('tab',{name:'진행 상황'}).click();await p.getByRole('heading',{name:'Needs Review'}).waitFor();
 
  // 4. Settings: login, Calendar and Gmail are told apart; Gmail is not shown as connected.
  await p.goto(origin+'/settings#connections');await p.getByText('Google sign-in',{exact:true}).waitFor();

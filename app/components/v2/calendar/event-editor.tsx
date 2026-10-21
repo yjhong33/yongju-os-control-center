@@ -16,7 +16,7 @@ const dateOf = (iso: string) => iso.slice(0, 10);
  * `closeOnSave` (home quick add): after the server re-reads the saved event, the form closes and a notice says so.
  */
 /** `permission`: whether this form may save (create needs canCreate, edit needs canWrite) and, if not, why — shown in the form. */
-export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, permission = { canSave: true, reason: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; permission?: { canSave: boolean; reason: string | null } }) {
+export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; permission?: { canSave: boolean; reason: string | null; action?: { href: string; label: string } | null } }) {
   const original: GoogleEvent | null = editor.mode === "edit" ? editor.event : null;
   const [form, setForm] = useState(() => ({
     title: original?.title ?? "", location: original?.location ?? "", description: original?.description ?? "",
@@ -69,7 +69,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   return (
     <form className="v2-weekly-form" aria-busy={busy || undefined} onSubmit={e => { e.preventDefault(); save(); }} noValidate>
       <h2 className="v2-h2">{original ? "Edit event" : "New event"}</h2>
-      {!permission.canSave && <p id="event-save-blocked" className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>{permission.reason ?? "Saving isn’t available right now."} <Link href="/settings#gcal-h">Manage Google Calendar</Link></p>}
+      {!permission.canSave && <p id="event-save-blocked" className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>{permission.reason ?? "Saving isn’t available right now."} {permission.action ? <a href={permission.action.href} className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a> : <Link href="/settings#gcal-h">Manage Google Calendar</Link>}</p>}
       {/* Target calendar: the contract allows only the owner's primary Google calendar (docs/contracts/calendar.md). */}
       <p className="v2-cal-target"><span className="v2-meta">Calendar</span><b>Google · Primary</b></p>
       <label className="v2-label">Title<input className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={busy} /></label>

@@ -27,7 +27,7 @@ try{
  await p.goto(origin+'/');await p.getByRole('heading',{name:/Needs Attention/}).waitFor();
  const doc=await p.evaluate(()=>({lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,
   glow:getComputedStyle(document.querySelector('.v2-root'),'::before').backgroundImage}));
- assert.equal(doc.lang,'en');assert.equal(doc.theme,'dark','Midnight by default');assert.equal(doc.bg,'rgb(11, 17, 36)');assert.match(doc.glow,/gradient/,'background gradient layer');
+ assert.equal(doc.lang,'en');assert.equal(doc.theme,'dark','Midnight by default');assert.equal(doc.bg,'rgb(14, 15, 17)','graphite base (UX-11)');assert.match(doc.glow,/gradient/,'background gradient layer');
 
  // 2. Home carousel: one card per slide, the next one peeks; capsule = current page; dots follow scroll and move pages.
  const car=p.locator('[aria-roledescription="carousel"]').first();await car.waitFor();
@@ -107,5 +107,5 @@ try{
  {const probe='화면표시검사용라벨';const data=norm(corpus.join('\n'));assert.ok((probe.match(RUN)??[]).some(r=>!data.includes(r)),'the missing-English rule can fail');}
  assert.ok(HANGUL.test(corpus.join('')),'the check really saw Korean data');
  assert.deepEqual(errors,[],'page errors');assert.deepEqual([...new Set(externalRequests)],[],'no third-party image, font or tracking requests across all screens');
- console.log('PASS: Midnight default (lang=en, #0B1124, gradient layer); carousel slides/peek, capsule+dots follow scroll and move pages, 44px dot targets, live "Page n of m"; colour icon tiles; popover menu keyboard (Enter/arrows/End/wrap/Escape focus return), outside tap, 12px margin; confirm dialog (Cancel first, Escape writes nothing, focus return); floating bar 8px gap + capsule tab; weather capsule centred with its link, not clipped; Needs Attention above the bar at 360/390/430; 16 screens × 360/390/430/1440 × Midnight/Light: no overflow, no white in Midnight, no Korean app labels (Korean data kept)');
+ console.log('PASS: Midnight default (lang=en, graphite #0E0F11, gradient layer); carousel slides/peek, capsule+dots follow scroll and move pages, 44px dot targets, live "Page n of m"; colour icon tiles; popover menu keyboard (Enter/arrows/End/wrap/Escape focus return), outside tap, 12px margin; confirm dialog (Cancel first, Escape writes nothing, focus return); floating bar 8px gap + capsule tab; weather capsule centred with its link, not clipped; Needs Attention above the bar at 360/390/430; 16 screens × 360/390/430/1440 × Midnight/Light: no overflow, no white in Midnight, no Korean app labels (Korean data kept)');
 }finally{await browser?.close();await h.close();}

@@ -1,14 +1,14 @@
 /* YONGJU OS v2 design system (REDESIGN-002, docs/redesign-v2/implementation-spec.md).
    Scoped to .v2-root so legacy dark pages keep their look until each page migrates. */
 .v2-root {
-  --v2-bg: #F5F7F6;
+  --v2-bg: #F2F2EF;
   --v2-surface: #FFFFFF;
-  --v2-line: #E2E8E5;
-  --v2-line-soft: #EEF2F0;
-  --v2-input-line: #D5DDD9;
-  --v2-text: #14201E;
-  --v2-text-2: #3E4C49;
-  --v2-text-3: #5B6966;
+  --v2-line: #E2E2DD;
+  --v2-line-soft: #ECECE8;
+  --v2-input-line: #D2D2CC;
+  --v2-text: #17181A;
+  --v2-text-2: #424448;
+  --v2-text-3: #5C5F64;
   --v2-primary: #0F766E;
   --v2-primary-hover: #115E59;
   --v2-primary-soft: #E6F4F1;
@@ -18,7 +18,7 @@
   --v2-waiting: #5B3FB8; --v2-waiting-bg: #F4F3FF;
   --v2-done: #15803D; --v2-done-bg: #ECFDF3;
   --v2-unverified: #9A6700; --v2-unverified-bg: #FFF8E1;
-  --v2-learn: #1D4ED8; --v2-learn-bg: #EAF1FD;
+  --v2-learn: #5B3FB8; --v2-learn-bg: #F1EDFB;
   --v2-neutral-bg: #EEF2F0;
   --v2-on-primary: #FFFFFF;
   --v2-hover: #F0F4F2; --v2-row-hover: #F7FAF9;
@@ -37,14 +37,17 @@
   --v2-space-1: 4px; --v2-space-2: 8px; --v2-space-3: 12px; --v2-space-4: 16px; --v2-space-5: 20px; --v2-space-6: 24px;
   --v2-fs-xs: 12px; --v2-fs-sm: 13px; --v2-fs-md: 15px; --v2-fs-lg: 17px; --v2-fs-xl: 22px; --v2-fs-2xl: 28px;
   --v2-ease: cubic-bezier(.2, .8, .2, 1); --v2-dur-fast: 150ms; --v2-dur: 220ms;
-  --v2-surface-2: #F3F6F5;
+  --v2-surface-2: #F7F7F4; --v2-elevated: #FFFFFF;
   --v2-pop-bg: rgb(255 255 255 / .97);
   --v2-tabbar-bg: rgb(255 255 255 / .92);
   --v2-shadow-card: 0 1px 2px rgb(16 40 36 / .05), 0 8px 24px rgb(16 40 36 / .05);
   --v2-shadow-pop: 0 16px 40px rgb(16 40 36 / .18), 0 2px 6px rgb(16 40 36 / .08);
-  --v2-glow-1: rgb(15 118 110 / .10); --v2-glow-2: rgb(59 91 255 / .07); --v2-glow-3: rgb(139 92 246 / .06);
-  --v2-tile-1: linear-gradient(135deg, #14B8A6, #0E7490); --v2-tile-2: linear-gradient(135deg, #6366F1, #3B5BFF);
-  --v2-tile-3: linear-gradient(135deg, #F59E0B, #EA580C); --v2-tile-4: linear-gradient(135deg, #A855F7, #6D28D9);
+  --v2-glow-1: rgb(15 118 110 / .06); --v2-glow-2: rgb(180 140 60 / .05); --v2-glow-3: rgb(120 120 110 / .05);
+  /* Card roles (UX-11): one hue per kind of card, used only for a tint at the top, a hairline highlight and the icon. */
+  --v2-role-week: #B07A12; --v2-role-weather: #2F7A9E; --v2-role-attention: #C2412F; --v2-role-project: #0F766E;
+  --v2-role-learn: #6D4FC9; --v2-role-schedule: #3C66B8;
+  --v2-tile-1: linear-gradient(135deg, #14B8A6, #0E7490); --v2-tile-2: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  --v2-tile-3: linear-gradient(135deg, #F59E0B, #EA580C); --v2-tile-4: linear-gradient(135deg, #F07AA8, #BE185D);
   --v2-tile-5: linear-gradient(135deg, #22C55E, #0F766E);
   min-height: 100dvh;
   background: var(--v2-bg);
@@ -65,26 +68,31 @@
 .v2-root :is(h1, h2, h3, .v2-h1, .v2-h2, .v2-section-label) { text-wrap: balance; }
 .v2-root :is(p, li, dd, .v2-meta, .v2-body, .v2-row-title) { text-wrap: pretty; }
 .v2-break-any { overflow-wrap: anywhere; word-break: normal; }
-/* Dark theme = "Midnight" (UX-10, default when no choice is stored): deep navy base, lighter navy cards, teal primary and
-   a few vivid accents kept to small areas. Chosen in Settings › Display, stored per browser, applied before first paint. */
+/* Dark theme = "Midnight" (default when no choice is stored). UX-11: graphite base — deep charcoal and smoky neutrals
+   instead of navy, with three clear surface steps (page → card → elevated popover/bar/dialog). Teal stays the single
+   action colour; other hues appear only as small role accents (see "Card roles" below). Chosen in Settings › Display,
+   stored per browser, applied before first paint. */
 html[data-theme="dark"] .v2-root {
-  --v2-bg: #0B1124; --v2-surface: #141B33; --v2-surface-2: #1B2442; --v2-line: #283253; --v2-line-soft: #1F2844; --v2-input-line: #364272;
-  --v2-text: #EEF1FA; --v2-text-2: #C5CBE0; --v2-text-3: #98A2C3;
-  --v2-primary: #2DD4BF; --v2-primary-hover: #5EEAD4; --v2-primary-soft: #133A47; --v2-primary-ink: #99F6E4; --v2-on-primary: #042F2E;
-  --v2-deadline: #FDBA74; --v2-deadline-bg: #3A2718; --v2-danger: #FCA5A5; --v2-danger-bg: #3B1C25;
-  --v2-waiting: #C4B5FD; --v2-waiting-bg: #2A2350; --v2-done: #6EE7A8; --v2-done-bg: #12332B;
-  --v2-unverified: #FCD34D; --v2-unverified-bg: #362C14; --v2-learn: #A5B4FC; --v2-learn-bg: #1E2550; --v2-neutral-bg: #1E2742;
-  --v2-hover: #1E2742; --v2-row-hover: #18213B;
-  --v2-danger-hover: #FECACA; --v2-danger-line: #6B2A38; --v2-unverified-line: #6B5A24; --v2-deadline-line: #6B4127;
+  --v2-bg: #0E0F11; --v2-surface: #17181B; --v2-surface-2: #1F2023; --v2-elevated: #26272B;
+  --v2-line: #2C2D31; --v2-line-soft: #222327; --v2-input-line: #3B3C41;
+  --v2-text: #ECECEE; --v2-text-2: #C4C5C9; --v2-text-3: #9C9EA3;
+  --v2-primary: #3CC6B2; --v2-primary-hover: #62D5C4; --v2-primary-soft: #183230; --v2-primary-ink: #A2E8DC; --v2-on-primary: #05231F;
+  --v2-deadline: #F5B97A; --v2-deadline-bg: #33261A; --v2-danger: #F4A3A0; --v2-danger-bg: #36201F;
+  --v2-waiting: #C9B8F5; --v2-waiting-bg: #2A2438; --v2-done: #7FDCA4; --v2-done-bg: #17301F;
+  --v2-unverified: #F0CF6A; --v2-unverified-bg: #322A15; --v2-learn: #C1B0F4; --v2-learn-bg: #272235; --v2-neutral-bg: #232428;
+  --v2-hover: #232428; --v2-row-hover: #1C1D20;
+  --v2-danger-hover: #FBD0CE; --v2-danger-line: #5E2C2B; --v2-unverified-line: #5E5023; --v2-deadline-line: #5E4126;
   --v2-sample-line: #D08A3C; --v2-sample-bg: #3A2A12; --v2-sample-ink: #F3C98B;
-  --v2-primary-line: #1F5560; --v2-primary-soft-hover: #18485A; --v2-spin-track: #1F5560;
-  --v2-placeholder: #7C86A6; --v2-seg-bg: #1B2442; --v2-dash: #3A4670; --v2-today-bg: #16304A;
-  --v2-toast-bg: #EEF1FA; --v2-toast-ink: #0B1124; --v2-toast-link: #0F766E;
-  --v2-selection: rgb(45 212 191 / 28%); --v2-shadow: rgb(2 6 23 / .55);
-  --v2-pop-bg: rgb(23 31 58 / .94); --v2-tabbar-bg: rgb(20 27 51 / .88);
-  --v2-shadow-card: 0 1px 0 rgb(255 255 255 / .04) inset, 0 10px 28px rgb(2 6 23 / .35);
-  --v2-shadow-pop: 0 18px 48px rgb(2 6 23 / .6), 0 0 0 1px rgb(255 255 255 / .06);
-  --v2-glow-1: rgb(59 91 255 / .30); --v2-glow-2: rgb(139 92 246 / .22); --v2-glow-3: rgb(20 184 166 / .18);
+  --v2-primary-line: #24504A; --v2-primary-soft-hover: #1E3B37; --v2-spin-track: #24504A;
+  --v2-placeholder: #7D7F85; --v2-seg-bg: #1F2023; --v2-dash: #3B3C41; --v2-today-bg: #1A2A28;
+  --v2-toast-bg: #ECECEE; --v2-toast-ink: #0E0F11; --v2-toast-link: #0F766E;
+  --v2-selection: rgb(60 198 178 / 28%); --v2-shadow: rgb(0 0 0 / .55);
+  --v2-pop-bg: rgb(38 39 43 / .97); --v2-tabbar-bg: rgb(30 31 34 / .94);
+  --v2-shadow-card: 0 1px 0 rgb(255 255 255 / .035) inset, 0 8px 24px rgb(0 0 0 / .32);
+  --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .06);
+  --v2-glow-1: rgb(255 255 255 / .035); --v2-glow-2: rgb(60 198 178 / .055); --v2-glow-3: rgb(240 180 90 / .035);
+  --v2-role-week: #E9B65C; --v2-role-weather: #86C3DE; --v2-role-attention: #EE8F82; --v2-role-project: #3CC6B2;
+  --v2-role-learn: #B9A6F2; --v2-role-schedule: #8FB3EC;
   color-scheme: dark;
 }
 /* One fixed background layer with soft multi-colour light (no repaint on scroll; no backdrop blur here). */
@@ -92,7 +100,7 @@ html[data-theme="dark"] .v2-root {
 .v2-root::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(120% 70% at 0% 0%, var(--v2-glow-1), transparent 60%), radial-gradient(90% 60% at 100% 8%, var(--v2-glow-2), transparent 62%),
     radial-gradient(110% 60% at 50% 100%, var(--v2-glow-3), transparent 65%), var(--v2-bg); }
-html[data-theme="dark"] { background: #0B1124; }
+html[data-theme="dark"] { background: #0E0F11; }
 
 .v2-root a { color: var(--v2-primary); text-decoration: none; }
 .v2-root a:hover { color: var(--v2-primary-hover); text-decoration: underline; }
@@ -223,8 +231,8 @@ html[data-keyboard="open"] .v2-notice { bottom: 12px; }
   --destructive: var(--v2-danger); --border: var(--v2-line); --input: var(--v2-input-line); --ring: var(--v2-primary);
 }
 /* Page background follows the theme set on <html> before first paint (see app/layout.tsx). */
-html, html body { background: #F5F7F6; }
-html[data-theme="dark"], html[data-theme="dark"] body { background: #0B1124; } /* Midnight base, also the overscroll colour */
+html, html body { background: #F2F2EF; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #0E0F11; } /* Midnight base, also the overscroll colour */
 .v2-root ::selection { background: var(--v2-selection); color: inherit; }
 
 /* Layout helpers */
@@ -739,8 +747,8 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-cal-seg { border-radius: var(--v2-r-pill) !important; }
 .v2-cal-seg > button { border-radius: var(--v2-r-pill) !important; }
 .v2-nav { border-radius: var(--v2-r-pill); }
-html[data-theme="dark"] .v2-sidebar { background: rgb(20 27 51 / .72); border-right-color: var(--v2-line-soft); }
-html[data-theme="dark"] .v2-root .v2-btn-primary { box-shadow: 0 6px 18px rgb(45 212 191 / .22); }
+html[data-theme="dark"] .v2-sidebar { background: rgb(23 24 27 / .86); border-right-color: var(--v2-line-soft); }
+html[data-theme="dark"] .v2-root .v2-btn-primary { box-shadow: 0 6px 18px rgb(60 198 178 / .18); }
 
 /* Floating, rounded bottom bar (UX-10): 5 + 48 + 5px tall, 8px above the home indicator, the active item is a capsule.
    --v2-tabbar-h is the space content must clear (bar + its 8px gap); the safe-area inset is added once, outside the bar. */
@@ -857,3 +865,76 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
    padding, so a long two-line task stays within the UX-08 card height. */
 .v2-carousel .v2-pj-card { padding: 10px 14px 6px; }
 .v2-carousel .v2-pj-step .v2-clamp-toggle { margin: -14px 0 -16px; }
+
+/* ===== UX-11 layer (docs/design/DESIGN_SYSTEM.md) ===== */
+/* Stacking order, low → high: top scroll fade < sticky tab rows < bottom bar < notices < popover menus. Modal dialogs use
+   the browser top layer above all of them. The on-screen keyboard hides the bar (UX-06). */
+.v2-root { --v2-z-fade: 4; --v2-z-sticky: 6; --v2-z-bar: 30; --v2-z-notice: 40; --v2-z-pop: 60; }
+.v2-project-tabs, .v2-settings-tabs { z-index: var(--v2-z-sticky); }
+
+/* Bottom bar pinned while scrolling. In WebKit a position:fixed element that also carries backdrop-filter, inside an
+   isolated root with a z-index:-1 fixed background, can drop out while the page scrolls. The bar now gets its own
+   compositing layer and the blur moves to a pseudo-element behind its content. Same size as before: 5 + 48 + 5px. */
+.v2-tabs { z-index: var(--v2-z-bar); transform: translate3d(0, 0, 0); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; }
+.v2-tabs::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .v2-tabs::before { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+}
+@media (prefers-reduced-transparency: reduce) { .v2-tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.v2-notice, .v2-toast { z-index: var(--v2-z-notice); }
+.v2-pop { z-index: var(--v2-z-pop); }
+
+/* Top scroll fade: one fixed strip at the top edge that appears only after the page has scrolled (html[data-scrolled],
+   set by scroll-state.tsx). Content leaving the top softens into the page colour. No card's own opacity changes, it
+   never takes clicks, and sticky tab rows (solid, higher) and the bar stay crisp. Reduced motion: no transition. */
+.v2-top-fade { position: fixed; z-index: var(--v2-z-fade); top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 34px);
+  pointer-events: none; opacity: 0; transition: opacity var(--v2-dur) var(--v2-ease);
+  background: linear-gradient(to bottom, var(--v2-bg) 0, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
+html[data-scrolled] .v2-top-fade { opacity: 1; }
+@media (min-width: 1024px) { .v2-top-fade { left: 220px; height: 28px; } }
+@media (prefers-reduced-motion: reduce) { .v2-top-fade { transition: none; } }
+
+/* Surfaces: page (--v2-bg) → card (--v2-surface, hairline) → elevated (dialogs, popovers, bar). */
+.v2-dialog-box { background: var(--v2-elevated); }
+html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-theme="dark"] .v2-pj-card { box-shadow: var(--v2-shadow-card); }
+
+/* Card roles: each kind of card keeps the neutral surface and adds its hue only as a soft top tint, a 1px top
+   highlight and the icon colour. The title, icon and status text say the same thing, so colour is never the only cue.
+   Without color-mix() the card stays plain. */
+.v2-role-week { --role: var(--v2-role-week); } .v2-role-weather { --role: var(--v2-role-weather); }
+.v2-role-attention { --role: var(--v2-role-attention); } .v2-role-project { --role: var(--v2-role-project); }
+.v2-role-learn { --role: var(--v2-role-learn); } .v2-role-schedule { --role: var(--v2-role-schedule); }
+@supports (background: color-mix(in srgb, red 10%, blue)) {
+  .v2-tinted { background: linear-gradient(180deg, color-mix(in srgb, var(--role) 8%, var(--v2-surface)) 0, var(--v2-surface) 72px);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--role) 36%, transparent), var(--v2-shadow-card); }
+  html[data-theme="light"] .v2-tinted { background: linear-gradient(180deg, color-mix(in srgb, var(--role) 6%, #FFFFFF) 0, #FFFFFF 72px); }
+}
+.v2-sec-icon { flex: 0 0 auto; color: var(--role, var(--v2-text-3)); }
+.v2-sec-title { display: inline-flex; align-items: center; gap: 8px; }
+
+/* No accidental zoom: double-tap zoom is removed (manipulation keeps panning and pinch-zoom for accessibility), and
+   every text field is at least 16px on touch screens so iOS never zooms on focus. Nothing blocks user scaling. */
+.v2-root { touch-action: manipulation; }
+@media (pointer: coarse) { .v2-root :is(input, select, textarea) { font-size: max(16px, 1em); } }
+
+/* Weekly theme hierarchy (UX-11): "This week · dates" is a small label; the theme itself is the headline; the note
+   reads as secondary text, clamped to three lines (the full text is one tap away in Weekly). Height stays compact so
+   Needs Attention remains on the first screen. */
+.v2-weekly-card { gap: 2px; padding: 10px 16px 14px; }
+.v2-weekly-card-head { margin: -6px -8px -6px 0; }
+.v2-weekly-card .v2-section-label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .02em; color: var(--v2-text-3); }
+.v2-weekly-card .v2-section-label .v2-meta { font-size: 12px; }
+.v2-weekly-title { font-size: 19px; line-height: 26px; font-weight: 750; letter-spacing: -.01em; color: var(--v2-text); overflow-wrap: anywhere; }
+.v2-weekly-body { font-size: 14px; line-height: 21px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.v2-weekly-card > .v2-meta { font-size: 14px; }
+.v2-weather-pill svg { color: var(--v2-role-weather); }
+/* Tasks dialog (UX-11). */
+.v2-tasks .v2-seg { align-self: stretch; } .v2-tasks .v2-seg-btn { flex: 1; }
+.v2-tasks-form { display: flex; flex-direction: column; gap: 12px; }
+.v2-tasks-error { color: var(--v2-danger); }
+.v2-tasks-all { display: flex; flex-direction: column; gap: 14px; }
+.v2-tasks-group .v2-list { margin-top: 4px; }
+/* Token-only wrapper for app-wide dialogs mounted from the root layout (Tasks). No page background or layout of its own. */
+.v2-root.v2-overlay-root { min-height: 0; background: transparent; position: static; isolation: auto; }
+.v2-root.v2-overlay-root::before { content: none; }

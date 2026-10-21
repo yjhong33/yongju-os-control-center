@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, FileText, Mail } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import TodoPanel from "./todo-panel";
@@ -14,6 +14,8 @@ import { usePrivateRead } from "../private-read";
 import type { LamEntry, LibraryItem, Params, Project } from "@/app/projects/projects-screen";
 import { ONBOARDING_ITEMS } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 import { GRANT_PROGRAMS, PATENT_CASE, PATENT_DOCUMENTS, PATENT_NOTION, PATENT_SURVEY } from "@/lib/projects/patent-snapshot.mjs";
+import { PROJECT_TAB_LABEL as L } from "./project-tab-labels";
+import { useTabSwipe } from "../tab-swipe";
 
 type Journal = { id: string; occurredAt: string; title: string; body: string; projectId: string | null; createdAt: string };
 type Step = { id: string; title: string; status: string; dueOn: string | null; archivedAt: string | null; evidence: { kind: string; ref: string | null } | null };
@@ -22,15 +24,17 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" })
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 
 /**
- * Tabs per kind of project. Common: 할 일 · 일정 · 자료·메일 · 메모; work projects add their own content.
+ * Tabs per kind of project (labels in Korean, UX-11: project-tab-labels.ts). Common: todo · schedule · materials · records;
+ * work projects add their own content.
  * UX-08 Lam: 온보딩 → 진행 상황 (same `onboarding` key so old links work); its 자료·메일 tab is folded into 진행 상황 (mail)
  * and 학습 (lesson originals), so an old `pt=materials` link opens 진행 상황.
  */
 function tabsFor(module: string | null): Tab[] {
-  if (module === "lam") return [{ key: "todo", label: "Tasks" }, { key: "onboarding", label: "Progress" }, { key: "learning", label: "Learning" }, { key: "records", label: "Notes" }];
-  if (module === "patent") return [{ key: "todo", label: "Tasks" }, { key: "schedule", label: "Schedule" }, { key: "patent", label: "Patent Resources" }, { key: "materials", label: "Mail Library" }, { key: "grants", label: "Grants" }, { key: "records", label: "Notes" }];
-  if (module === "yongju-os") return [{ key: "dev", label: "Dev Log" }, { key: "todo", label: "Tasks" }, { key: "records", label: "Notes" }];
-  return [{ key: "todo", label: "Tasks" }, { key: "schedule", label: "Schedule" }, { key: "materials", label: "Mail Library" }, { key: "records", label: "Notes" }];
+  const t = (key: keyof typeof L) => ({ key, label: L[key] });
+  if (module === "lam") return [t("todo"), t("onboarding"), t("learning"), t("records")];
+  if (module === "patent") return [t("todo"), t("schedule"), t("patent"), t("materials"), t("grants"), t("records")];
+  if (module === "yongju-os") return [t("dev"), t("todo"), t("records")];
+  return [t("todo"), t("schedule"), t("materials"), t("records")];
 }
 const TAB_ALIAS: Record<string, Record<string, string>> = { lam: { materials: "onboarding" } };
 
@@ -97,7 +101,7 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
     }
   };
   return <>
-    {!inLamDetail && <div ref={bar} className="v2-tabbar v2-project-tabs" role="tablist" aria-label="Project sections" onKeyDown={onKey}>
+    {!inLamDetail && <div ref={bar} className="v2-tabbar v2-project-tabs" role="tablist" aria-label="Project sections" lang="ko" onKeyDown={onKey}>
       {tabs.map(t => <button key={t.key} id={`pt-${t.key}`} type="button" role="tab" className="v2-tab-btn" aria-selected={tab === t.key} aria-controls={`pt-panel-${t.key}`} tabIndex={tab === t.key ? 0 : -1} onClick={() => choose(t.key)}>{t.label}</button>)}
     </div>}
     <span className="v2-sr-only" aria-live="polite">{said}</span>
@@ -105,40 +109,6 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
       {tabs.filter(t => visited.includes(t.key)).map(t => <div key={t.key} id={`pt-panel-${t.key}`} role="tabpanel" aria-labelledby={`pt-${t.key}`} hidden={t.key !== tab} className="v2-project-panel">{render(t.key)}</div>)}
     </div>
   </>;
-}
-
-/**
- * Left/right swipe on the tab content switches to the neighbouring tab (UX-09). It only counts a clearly horizontal,
- * quick gesture (≥56px, |dx| > 2|dy|, < 800ms) so vertical scrolling never changes the tab. Ignored when it starts within
- * 24px of the screen edge (the browser's back/forward gesture), in a text field, or inside anything that scrolls sideways
- * (wide tables, chip rows, the tab header). Taps, links and buttons are unaffected: nothing is prevented.
- */
-function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolean, go: (dir: 1 | -1) => void) {
-  const start = useRef<{ x: number; y: number; t: number } | null>(null);
-  const sideways = (el: Element | null) => {
-    for (let node = el; node && node !== area.current; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1) return true;
-    }
-    return false;
-  };
-  return {
-    onTouchStart: (event: TouchEvent<HTMLElement>) => {
-      start.current = null;
-      if (!enabled || event.touches.length !== 1) return;
-      const p = event.touches[0], target = event.target as Element;
-      if (p.clientX < 24 || p.clientX > window.innerWidth - 24) return;
-      if (target.closest("input, textarea, select, [contenteditable='true'], [data-no-swipe]") || sideways(target)) return;
-      start.current = { x: p.clientX, y: p.clientY, t: Date.now() };
-    },
-    onTouchEnd: (event: TouchEvent<HTMLElement>) => {
-      const s = start.current; start.current = null;
-      if (!s || event.changedTouches.length !== 1) return;
-      const p = event.changedTouches[0], dx = p.clientX - s.x, dy = p.clientY - s.y;
-      if (Math.abs(dx) >= 56 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - s.t < 800 && !window.getSelection()?.toString()) go(dx < 0 ? 1 : -1);
-    },
-    onTouchCancel: () => { start.current = null; },
-  };
 }
 
 function Section({ title, extra, children }: { title: string; extra?: ReactNode; children: ReactNode }) {

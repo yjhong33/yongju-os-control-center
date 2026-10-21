@@ -81,8 +81,8 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
 
         <div className="v2-home-main">
           <MustCheck arrivals={arrivals} />
-          <section className="v2-home-sec" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label">Next actions</h2><Link href="/projects">All projects</Link></div>
+          <section className="v2-home-sec v2-role-project" aria-labelledby="pj-h">
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
             {activeProjects.length === 0 ? (
               <EmptyState icon={FolderKanban} title="No active projects" action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />New project</Link>} />
@@ -115,9 +115,9 @@ function MustCheck({ arrivals }: { arrivals: Arrival[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? arrivals : arrivals.slice(0, MUST_FIRST);
   const unread = arrivals.filter(item => item.unread).length;
-  return <section className="v2-home-sec" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">Needs Attention{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `${unread} unread · ` : ""}{arrivals.length}</span>}</h2><Link href="/archive">Archive</Link></div>
-    {arrivals.length === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list" id="must-list">
+  return <section className="v2-home-sec v2-role-attention" aria-labelledby="new-h">
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `${unread} unread · ` : ""}{arrivals.length}</span>}</h2><Link href="/archive">Archive</Link></div>
+    {arrivals.length === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list v2-tinted" id="must-list">
       {shown.map(item => <div key={item.key} className="v2-row v2-arrival">
         <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
         <Link href={item.href} className="v2-row-main v2-arrival-main">

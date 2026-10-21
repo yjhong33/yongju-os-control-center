@@ -1,11 +1,13 @@
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
 import KeyboardAwareTabs from "./keyboard-tabs";
+import ScrollState from "./scroll-state";
 import Notice from "./notice";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, FolderKanban, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
 import HeaderMenu from "./header-menu";
+import SidebarTaskButton from "./tasks/sidebar-task-button";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "projects" | "archive" | "settings" | "none";
@@ -13,8 +15,9 @@ type NavItem = { key: string; label: string; href: string; available: boolean; i
 
 const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, projects: FolderKanban, settings: Settings };
 
-/** v2 app shell (UX-02): 220px left menu at ≥1024px, bottom four tabs (홈·캘린더·프로젝트·설정) below.
- * Search is a fixed icon in the mobile top bar and a menu row on desktop; logout sits beside it. 메모 보관함 highlights 설정. */
+/** v2 app shell (UX-02): 220px left menu at ≥1024px, bottom four tabs (Home · Calendar · Projects · Settings) below.
+ * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
+ * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled. */
 export default function AppShell({ active, children, maxWidth = 1100 }: { active: NavKey; children: ReactNode; maxWidth?: number }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
@@ -23,10 +26,13 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
       <CalendarAutoSync />
       <GmailAutoSync />
       <KeyboardAwareTabs />
+      <ScrollState />
+      <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
           <Link href="/" className="v2-brand" aria-label="YONGJU HONG, Home"><span className="v2-brand-mark" aria-hidden="true">YH</span>YONGJU HONG</Link>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
+          <SidebarTaskButton />
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
           <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" />Sign out</button></form>

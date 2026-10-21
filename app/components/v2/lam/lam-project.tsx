@@ -62,7 +62,7 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
     const lesson = lessons.find(l => l.id === params.lesson) ?? null;
     const entry = lamEntries.find(e => e.id === params.entry) ?? null;
     const records = lesson ? lesson.records : entry ? [entry] : [];
-    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} backLabel={params.from === "calendar" ? "‹ Calendar" : "‹ Lessons"} open={openDetail} />;
+    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} backLabel={params.from === "calendar" ? "‹ Calendar" : "‹ Lessons"} open={openDetail} logOpen={params.log === "1"} />;
   }
 
   return (
@@ -264,7 +264,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
   </div>;
 }
 
-function LamDetail({ lesson, entry, records, lessons, back, backLabel, open }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void }) {
+function LamDetail({ lesson, entry, records, lessons, back, backLabel, open, logOpen = false }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void; logOpen?: boolean }) {
   const [detail, setDetail] = useState<{ phase: "loading" | "ready" | "failed"; data?: Detail }>({ phase: lesson ? "loading" : "ready" });
   useEffect(() => {
     if (!lesson) return;
@@ -327,7 +327,7 @@ function LamDetail({ lesson, entry, records, lessons, back, backLabel, open }: {
         {r.hardestPart && <Text heading="Hardest part" text={r.hardestPart} />}
         <LamInsightLinks lamId={r.id} />
       </div>)}</Block>
-      <details className="v2-details v2-inline-panel">
+      <details className="v2-details v2-inline-panel" id="lesson-log" open={logOpen || undefined}>
         <summary>Log a session for this lesson</summary>
         <p className="v2-meta" style={{ margin: 0 }}>{day !== null ? `Saving it as Day ${day} links it to this lesson.` : "Enter a Day to link it to that Day’s lesson."}</p>
         <LamJournalForm defaultDate={today()} defaultDay={day} defaultTopic={title} />

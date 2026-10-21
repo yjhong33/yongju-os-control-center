@@ -7,9 +7,15 @@ import Link from "next/link";
 import { ArchiveNoteButton, useNoteArchive } from "./note-archive-actions";
 import { useHydrated } from "@/app/components/v2/use-hydrated";
 
-type Note = { id: string; occurredAt: string; title: string; body: string };
+type Note = { id: string; occurredAt: string; title: string; body: string; projectId?: string | null; goalId?: string | null };
+export type NoteProject = { id: string; title: string };
 
-export default function NotesPanel({ notes, today }: { notes: Note[]; today: string }) {
+/**
+ * Notes (journal) list and editor. UX-11: a note can be linked to a project (or unlinked) from its edit form, and an
+ * edit keeps the note's existing project and goal links (before, saving an edit sent neither and cleared them).
+ * `projects` is the owner's active projects; without it, the project picker is not shown and links are kept as they are.
+ */
+export default function NotesPanel({ notes, today, projects }: { notes: Note[]; today: string; projects?: NoteProject[] }) {
   const router = useRouter();
   const ready = useHydrated();
   const archiveState = useNoteArchive();
@@ -51,13 +57,13 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
       <Link href="/archive" className="v2-notes-archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>Note archive</Link>
       <div style={{ marginTop: 8 }}>
         {notes.length === 0 && <p className="v2-empty">No notes yet.</p>}
-        {notes.map((note) => <NoteRow key={note.id} note={note} archiveState={archiveState} />)}
+        {notes.map((note) => <NoteRow key={note.id} note={note} archiveState={archiveState} projects={projects} />)}
       </div>
     </div>
   );
 }
 
-function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<typeof useNoteArchive> }) {
+function NoteRow({ note, archiveState, projects }: { note: Note; archiveState: ReturnType<typeof useNoteArchive>; projects?: NoteProject[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<"save" | null>(null);
@@ -87,6 +93,9 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
         <label className="v2-label">Date<input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="v2-control" /></label>
         <label className="v2-label">Title<input name="title" defaultValue={note.title} required maxLength={160} className="v2-control" /></label>
         <label className="v2-label">Note<textarea name="body" defaultValue={note.body} required maxLength={5000} rows={3} className="v2-control" /></label>
+        {projects ? <label className="v2-label">Project<select name="projectId" defaultValue={note.projectId ?? ""} className="v2-control"><option value="">No project</option>{projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}{note.projectId && !projects.some(p => p.id === note.projectId) && <option value={note.projectId}>Current project</option>}</select></label>
+          : <input type="hidden" name="projectId" value={note.projectId ?? ""} />}
+        <input type="hidden" name="goalId" value={note.goalId ?? ""} />
         <div className="v2-form-actions">
           <button type="submit" disabled={pending !== null} className="v2-btn v2-btn-primary">{pending === "save" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}Save</button>
           <button type="button" className="v2-btn" onClick={() => setEditing(false)} disabled={pending !== null}><X size={16} aria-hidden="true" />Cancel</button>
@@ -102,6 +111,7 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
         <time className="v2-meta v2-num" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CalendarDays size={12} aria-hidden="true" />{note.occurredAt}</time>
         <p className="v2-text" style={{ fontWeight: 500 }}>{note.title}</p>
         <p className="v2-body" style={{ marginTop: 2 }}>{note.body}</p>
+        {projects && <p className="v2-meta" style={{ margin: "2px 0 0" }}>{note.projectId ? <Link href={`/projects?id=${encodeURIComponent(note.projectId)}&pt=records`}>{projects.find(p => p.id === note.projectId)?.title ?? "Linked project"}</Link> : <>No project · <button type="button" className="v2-link-btn" onClick={() => setEditing(true)}>Link to a project</button></>}</p>}
         {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
       </div>
       <div style={{ display: "flex", flexShrink: 0, gap: 4 }}>

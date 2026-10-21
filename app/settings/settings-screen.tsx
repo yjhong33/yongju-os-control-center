@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useTabSwipe } from "@/app/components/v2/tab-swipe";
 import { Archive, Download, FlaskConical, History, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -20,19 +21,21 @@ import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-re
 
 const initialModel = buildNotionSettingsModel({ configured: false, observed: null }) as NotionSettingsModel;
 const roadmapStatusLabels = { in_progress: "In progress", planned: "Planned", done: "Done" } as const;
-type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id: string; occurredAt: string; title: string; body: string }> } };
-const SECTIONS = [["display", "Display"], ["connections", "Connections"], ["records", "Records"], ["more", "More"]] as const;
+type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id: string; occurredAt: string; title: string; body: string; projectId?: string | null; goalId?: string | null }> } };
+// UX-11: the Records tab is gone; Notes and Export now sit in More (same components, same data, old links still land there).
+const SECTIONS = [["display", "Display"], ["connections", "Connections"], ["more", "More"]] as const;
 type SectionId = (typeof SECTIONS)[number][0];
 const isSection = (id: string): id is SectionId => SECTIONS.some(([key]) => key === id);
 /** Older in-page anchors (OAuth callbacks, guide links such as /settings#gcal-h) open the area that holds them. */
 const ANCHOR_SECTION: Record<string, SectionId> = {
   "display-h": "display", "gcal-h": "connections", "gcal-disc": "connections", "gmail-projects-h": "connections", "notion-h": "connections", "targets-h": "connections", "mapping-h": "connections",
-  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "memo-h": "records", "export-h": "records", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
+  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "records": "more", "memo-h": "more", "export-h": "more", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
 };
 function readLocation(): { section: SectionId; anchor: string | null } {
   const url = new URL(window.location.href);
   const hash = decodeURIComponent(url.hash.slice(1));
   if (isSection(hash)) return { section: hash, anchor: null };
+  if (hash === "records") return { section: "more", anchor: "memo-h" };
   if (ANCHOR_SECTION[hash]) return { section: ANCHOR_SECTION[hash], anchor: hash };
   if (url.searchParams.has("calendar") || url.searchParams.has("gmail") || url.searchParams.has("notion")) return { section: "connections", anchor: null };
   if (url.searchParams.get("new") === "goal") return { section: "more", anchor: "goals" };
@@ -40,7 +43,8 @@ function readLocation(): { section: SectionId; anchor: string | null } {
 }
 
 /**
- * 설정 (UX-08): 화면 · 연결 · 기록 관리 · 추가 관리 are tabs that show only the chosen area. The area is the URL hash
+ * Settings (UX-08, UX-11): Display · Connections · More are tabs that show only the chosen area; swipe left/right on the
+ * content moves between them (same rules as the project tabs). The area is the URL hash
  * (#connections …), so a direct link, refresh and back all land on it; old anchors (#gcal-h, #goals) open their area and
  * scroll to the item. Every area stays mounted and is only hidden, so switching never drops typed input or loaded state.
  * 미연결·오류·읽기 전용 are always shown as badges/alerts, never folded away.
@@ -63,12 +67,24 @@ export default function SettingsScreen() {
     if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
   }, [view]);
   const shown = (id: SectionId) => view.section === id;
+  const area = useRef<HTMLDivElement>(null);
+  const [said, setSaid] = useState("");
+  const swipe = useTabSwipe(area, true, dir => {
+    const i = SECTIONS.findIndex(([id]) => id === view.section), next = SECTIONS[i + dir];
+    if (!next) return;
+    window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${next[0]}`);
+    setView({ section: next[0], anchor: null }); setSaid(`${next[1]} tab`);
+    const tabs = document.getElementById("settings-tabs");
+    if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
+  });
   const projects = usePrivateRead<{ items: Array<{ id: string; title: string; status: string }> }>("/api/projects");
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   return <AppShell active="settings" maxWidth={960}>
     <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>
     <nav id="settings-tabs" className="v2-tabbar v2-settings-tabs" aria-label="Settings sections">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="v2-tab-btn" aria-current={shown(id) ? "page" : undefined} onClick={event => choose(event, id)}>{label}</a>)}</nav>
+    <span className="v2-sr-only" aria-live="polite">{said}</span>
+    <div ref={area} className="v2-settings-panels" {...swipe}>
 
     <section id="display" className="v2-settings-section" aria-labelledby="display-h" hidden={!shown("display")}>
       <h2 id="display-h" className="v2-settings-section-title">Display</h2>
@@ -84,11 +100,12 @@ export default function SettingsScreen() {
       <WeatherSettings />
     </section>
 
-    <section id="records" className="v2-settings-section" aria-labelledby="records-h" hidden={!shown("records")}>
-      <h2 id="records-h" className="v2-settings-section-title">Records</h2>
+    <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
+      <h2 id="more-h" className="v2-settings-section-title">More</h2>
+      <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
       <section className="v2-panel" aria-labelledby="memo-h">
         <div className="v2-settings-card-head"><h3 id="memo-h" className="v2-h2">Notes</h3><Link href="/archive" className="v2-btn v2-settings-head-action"><Archive size={16} aria-hidden="true" />Note archive</Link></div>
-        {life.data ? <NotesPanel notes={life.data.life.journal.slice(0, 20)} today={today} /> : <PrivateReadState read={life} />}
+        {life.data ? <NotesPanel notes={life.data.life.journal.slice(0, 20)} today={today} projects={(projects.data?.items ?? []).filter(p => p.status === "active")} /> : <PrivateReadState read={life} />}
       </section>
       <section className="v2-panel" aria-labelledby="export-h">
         <h3 id="export-h" className="v2-h2">Export my records</h3>
@@ -96,11 +113,7 @@ export default function SettingsScreen() {
         <details className="v2-details"><summary>What’s included</summary><p className="v2-meta" style={{ margin: 0 }}>Confirmed test data is included with its source label, relations and archive state; records with an unconfirmed source are included as unclassified. The file can’t be imported back into the app.</p></details>
         <a className="v2-btn" href="/api/account/export" style={{ alignSelf: "flex-start" }}><Download size={16} aria-hidden="true" />Download JSON</a>
       </section>
-    </section>
 
-    <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
-      <h2 id="more-h" className="v2-settings-section-title">More</h2>
-      <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
       {life.data ? <GoalsManager domains={life.data.life.domains} goals={life.data.life.goals} /> : <PrivateReadState read={life} />}
       <section className="v2-panel" aria-labelledby="extra-h">
         <h3 id="extra-h" className="v2-h2">Other tools</h3>
@@ -116,6 +129,7 @@ export default function SettingsScreen() {
         </details>
       </section>
     </section>
+    </div>
   </AppShell>;
 }
 

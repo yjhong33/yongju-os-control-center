@@ -72,7 +72,7 @@ try{
  await p.waitForFunction(()=>document.activeElement?.getAttribute('data-item-id')==='g-t1',null,{timeout:3000}); // focus returns on the next frame
  assert.match(p.url(),new RegExp(`date=${today}&view=day`));assert.ok(!p.url().includes('event='));
  assert.equal(await p.getByText('All day',{exact:true}).count()>=1,true);
- await p.getByText('종일 합성 일정').click();await p.getByText('Details').click();await p.locator('dt',{hasText:'Guests'}).locator('xpath=following-sibling::dd[1]').filter({hasText:/^2$/}).waitFor();
+ await p.getByText('종일 합성 일정').click();await p.getByText('Details',{exact:true}).click();await p.locator('dt',{hasText:'Guests'}).locator('xpath=following-sibling::dd[1]').filter({hasText:/^2$/}).waitFor();
  await p.goto(origin+'/projects');await p.goBack();await p.getByText('합성 회의').first().waitFor();assert.match(p.url(),/view=day/);
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
  console.log('PASS: home order 390/834/1440, logout, 44px targets, step/next-action completion keeps project active, empty-state goal form, calendar detail close/focus/back, no overflow');

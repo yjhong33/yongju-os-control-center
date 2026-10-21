@@ -121,3 +121,52 @@
 .v2-cal-material .v2-cal-actions { align-items: center; }
 .v2-cal-daysum { display: flex; flex-direction: column; gap: 4px; }
 .v2-cal-target { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-sm); background: var(--v2-bg); font-size: 14px; }
+
+/* UX-11 month cells: short titles instead of a bare dot. Each title is one line at 12px (never smaller) with an ellipsis;
+   all-day items are filled chips, timed items show a coloured dot, and a multi-day all-day event continues as a thin bar. Cells show 1 title below 380px, 2 up to desktop and 3 on desktop, with the matching "+N". The full titles are in
+   the cell's accessible name and in the day view. The date number, today and selected states are unchanged. */
+.v2-cal-cell { align-items: stretch; gap: 2px; min-height: 64px; padding: 4px 2px 6px; overflow: hidden; }
+.v2-cal-cell-n { align-self: center; }
+.v2-cal-cell-dot { display: none; }
+.v2-cal-pill { display: block; min-width: 0; padding: 0 3px; border-radius: 4px; border: 0; font-size: 12px; line-height: 16px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--v2-text); }
+.v2-cal-pill[data-allday] { background: var(--v2-surface-2); }
+.v2-cal-pill-learn[data-allday] { background: var(--v2-learn-bg); color: var(--v2-learn); }
+.v2-cal-pill-personal[data-allday] { background: color-mix(in srgb, var(--v2-role-schedule) 16%, var(--v2-surface)); }
+.v2-cal-pill:not([data-allday])::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 1px 0; border-radius: 50%; background: var(--v2-role-schedule); vertical-align: middle; }
+.v2-cal-pill-learn:not([data-allday])::before { background: var(--v2-role-learn); }
+/* A multi-day all-day event continues as a thin bar in its colour on the following days (the title is on its first day). */
+.v2-cal-pill[data-cont] { height: 6px; margin: 5px 0; padding: 0; border-radius: 3px; background: color-mix(in srgb, var(--v2-role-schedule) 55%, transparent); }
+.v2-cal-pill-learn[data-cont] { background: color-mix(in srgb, var(--v2-role-learn) 55%, transparent); }
+.v2-cal-pill[data-cont]::before { content: none; }
+.v2-cal-pill[data-deadline] { box-shadow: inset 2px 0 0 var(--v2-deadline); }
+.v2-cal-more { display: none; font-size: 12px; line-height: 14px; padding-left: 3px; color: var(--v2-text-3); }
+.v2-cal-pill[data-n="2"], .v2-cal-pill[data-n="3"] { display: none; }
+.v2-cal-more[data-after="1"] { display: block; }
+@media (min-width: 380px) {
+  .v2-cal-pill[data-n="2"] { display: block; }
+  .v2-cal-more[data-after="1"] { display: none; } .v2-cal-more[data-after="2"] { display: block; }
+}
+@media (min-width: 1024px) {
+  .v2-cal-cell { min-height: 104px; padding: 6px; }
+  .v2-cal-cell-n { align-self: flex-start; }
+  .v2-cal-pill { padding: 1px 6px; line-height: 18px; text-overflow: ellipsis; }
+  .v2-cal-pill[data-n="3"] { display: block; }
+  .v2-cal-more[data-after="2"] { display: none; } .v2-cal-more[data-after="3"] { display: block; }
+}
+.v2-cal-cell[data-out] .v2-cal-pill { opacity: .6; }
+
+/* UX-11 day/week items: neutral cards that stand off the calendar surface, with a 3px role accent on the left —
+   schedule (Google) or learning (LAM Research). The label text says the same, so colour is never the only cue. */
+.v2-cal-day-box, .v2-cal-item { border: 1px solid var(--v2-line); background: var(--v2-surface-2); box-shadow: inset 3px 0 0 var(--v2-role-schedule); padding-left: 12px; }
+.v2-cal-day-box.v2-cal-item-learn, .v2-cal-item.v2-cal-item-learn { box-shadow: inset 3px 0 0 var(--v2-role-learn); }
+.v2-cal-item[data-google], .v2-cal-day-box[data-google] { border-color: var(--v2-line); background: var(--v2-surface-2); }
+.v2-cal-day-box[data-deadline], .v2-cal-item[data-deadline] { border-color: var(--v2-deadline-line); }
+.v2-cal-record .v2-home-sec-head { margin-bottom: 4px; }
+.v2-perm-action { margin: 6px 0 0; padding: 0 14px; }
+/* UX-11: below 380px the ‹ Today › group and Month · Week · Day no longer fit on one row (the › button slid under the
+   view switch). The view switch takes its own full-width row there. */
+@media (max-width: 379px) {
+  .v2-cal-head .v2-cal-seg { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
+  .v2-cal-head .v2-cal-seg > button { flex: 1; }
+}

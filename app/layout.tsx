@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./components/v2/v2.css";
+import TaskComposer from "./components/v2/tasks/task-composer";
 
 export const metadata: Metadata = {
   title: "YONGJU OS",
@@ -29,7 +30,11 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       {/* Apply the per-browser theme before first paint so the page never flashes the other theme. Default: Midnight. */}
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">{children}
+        {/* UX-11: the Tasks dialog lives outside the page tree, so a data refresh (e.g. the 5-minute Gmail check) that
+            re-renders a screen can never close it or drop a typed draft. The wrapper only provides the design tokens. */}
+        <div className="v2-root v2-overlay-root"><TaskComposer /></div>
+      </body>
     </html>
   );
 }
