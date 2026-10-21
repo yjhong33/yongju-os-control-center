@@ -30,7 +30,7 @@ async function call(url: string, method: string, body?: unknown) {
  * completes the project. Mail/plan requests are only candidates until the user registers one; the registered to-do keeps
  * the original mail link as its evidence. Every change has undo; failures keep what was typed.
  */
-export default function TodoPanel({ projectId, candidates = [] }: { projectId: string; candidates?: TodoCandidate[] }) {
+export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }: { projectId: string; candidates?: TodoCandidate[]; refreshKey?: number }) {
   const endpoint = `/api/projects/${encodeURIComponent(projectId)}/steps`;
   const [items, setItems] = useState<Step[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -41,7 +41,8 @@ export default function TodoPanel({ projectId, candidates = [] }: { projectId: s
   const [draft, setDraft] = useState({ title: "", dueOn: "", clientId: "" });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const load = useCallback(() => call(endpoint, "GET").then(b => { setItems(b.items ?? []); setLoadError(false); return b.items ?? []; }, () => { setLoadError(true); return null; }), [endpoint]);
-  useEffect(() => { void load(); }, [load]);
+  // refreshKey: the tab was opened again (UX-09 keeps tabs mounted), so re-read without losing what is typed.
+  useEffect(() => { void load(); }, [load, refreshKey]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const offerUndo = (u: Undo) => { setUndo(u); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 6000); };

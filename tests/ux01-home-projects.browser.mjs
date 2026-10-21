@@ -34,9 +34,9 @@ try{
   await p.setViewportSize({width,height:900});
   await p.goto(origin+'/');await p.getByRole('heading',{name:'프로젝트 다음 행동',exact:true}).waitFor();
   const order=await p.locator('h1, h2').allInnerTexts();
-  // UX-08: 지금 할 일 and Lam 학습 left home (to-dos stay in projects, learning in the Lam project).
-  const want=['오늘 일정','프로젝트 다음 행동','이번 주 도착'];
-  assert.deepEqual(order.map(t=>t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
+  // UX-08: 지금 할 일 and Lam 학습 left home. UX-09: 필수 확인 (was 이번 주 도착, heading carries a count) sits after 오늘 일정.
+  const want=['오늘 일정','필수 확인','프로젝트 다음 행동'];
+  assert.deepEqual(order.map(t=>t.trim().startsWith('필수 확인')?'필수 확인':t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
   assert.ok(order.findIndex(t=>t.startsWith('이번 주 컨셉'))<order.indexOf('오늘 일정'));
   await p.getByText('종일 합성 일정').waitFor();
   assert.ok(await p.getByRole('button',{name:'로그아웃',exact:true}).isVisible(),'logout reachable');

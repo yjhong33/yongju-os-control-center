@@ -59,6 +59,6 @@ function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
   const Icon = ICONS[item.key];
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
-  if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={22} aria-hidden="true" />{item.label}<span className="v2-sr-only"> (준비 중)</span></span>;
-  return <Link className="v2-tab" href={href} aria-current={current}><Icon size={22} aria-hidden="true" />{item.label}</Link>;
+  if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}<span className="v2-sr-only"> (준비 중)</span></span>;
+  return <Link className="v2-tab" href={href} aria-current={current}><Icon size={20} aria-hidden="true" />{item.label}</Link>;
 }

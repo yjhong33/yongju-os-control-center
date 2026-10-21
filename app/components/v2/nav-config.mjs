@@ -1,13 +1,13 @@
-// v2 navigation (REDESIGN-002 D-2, D-3; UX-02). Four primary menus: 홈·캘린더·프로젝트·설정.
+// v2 navigation (REDESIGN-002 D-2, D-3; UX-02). Four primary menus, labelled in English since UX-09: Home·Calendar·Projects·Settings.
 // 보관함 lives inside 설정 (메모 보관함) and keeps its /archive URL.
 // `available: false` items render as non-links with "준비 중" until their screen exists.
 // `interimHref` keeps an existing page reachable until the v2 destination ships (D-3: never block old routes first).
 
 export const V2_PRIMARY_NAV = Object.freeze([
-  Object.freeze({ key: "home", label: "홈", href: "/", available: true }),
-  Object.freeze({ key: "calendar", label: "캘린더", href: "/calendar", available: true }),
-  Object.freeze({ key: "projects", label: "프로젝트", href: "/projects", available: true }),
-  Object.freeze({ key: "settings", label: "설정", href: "/settings", available: true }),
+  Object.freeze({ key: "home", label: "Home", href: "/", available: true }),
+  Object.freeze({ key: "calendar", label: "Calendar", href: "/calendar", available: true }),
+  Object.freeze({ key: "projects", label: "Projects", href: "/projects", available: true }),
+  Object.freeze({ key: "settings", label: "Settings", href: "/settings", available: true }),
 ]);
 
 export const V2_NAV_KEYS = Object.freeze(V2_PRIMARY_NAV.map(item => item.key));

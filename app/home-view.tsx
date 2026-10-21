@@ -7,6 +7,7 @@ import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import HomeProjectCard from "./components/v2/project/project-quick-actions";
 import { useProjects } from "./components/v2/project/project-store";
+import { useState } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
@@ -29,7 +30,9 @@ const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
 type Arrival = { key: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; unread: boolean; original: string | null };
 
 /**
- * Home (UX-08). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착.
+ * Home (UX-09). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 필수 확인 → 프로젝트 다음 행동.
+ * 필수 확인 (was 이번 주 도착, same rule: actual arrival this week, Asia/Seoul) moved up so its heading and first items are on
+ * the first mobile screen; it shows 3 and expands in place.
  * The separate "지금 할 일" and "Lam 학습" sections are gone from home (to-dos stay in their projects, learning in the Lam
  * project); no data or feature behind them is removed. Desktop puts 오늘 일정 in the right column without changing DOM order.
  */
@@ -72,6 +75,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
         <HomeSchedule today={today} read={calendar} />
 
         <div className="v2-home-main">
+          <MustCheck arrivals={arrivals} />
           <section className="v2-home-sec" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label">프로젝트 다음 행동</h2><Link href="/projects">전체</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>프로젝트 실행 요약을 불러오지 못했습니다. 저장된 프로젝트는 그대로 있습니다.</p>}
@@ -90,28 +94,36 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
             {activeProjects.length > 5 && <Link href="/projects" className="v2-text-link">진행 중 {activeProjects.length - 5}개 더 보기 ›</Link>}
             {heldProjects.length > 0 && <Link href="/projects" className="v2-meta v2-text-link">대기 중 {heldProjects.length}개</Link>}
           </section>
+          <LibraryCapture />
 
-          <section className="v2-home-sec" aria-labelledby="new-h">
-            <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">이번 주 도착</h2><Link href="/archive">보관함</Link></div>
-            {arrivals.length === 0 ? <p className="v2-empty">이번 주에 도착한 메일·자료·메모가 없습니다.</p> : <div className="v2-list">
-              {arrivals.slice(0, 5).map(item => <div key={item.key} className="v2-row v2-arrival">
-                <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
-                <Link href={item.href} className="v2-row-main v2-arrival-main">
-                  <span className="v2-row-title v2-clamp-2">{item.unread && <span className="v2-sr-only">안 읽음 · </span>}{item.title}</span>
-                  <span className="v2-meta v2-num">{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>
-                </Link>
-                {item.original && <a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`${item.title} 원문 열기`}>원문</a>}
-              </div>)}
-            </div>}
-            {arrivals.length > 5 && <Link href="/archive" className="v2-meta v2-text-link">이번 주 {arrivals.length - 5}건 더 보기 ›</Link>}
-            <LibraryCapture />
-          </section>
         </div>
       </div>
 
       {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">처음이시군요</h2><p className="v2-body">프로젝트를 하나 만들거나 메모로 오늘의 기록을 남겨 보세요.</p><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">프로젝트 추가</Link></span></section>}
     </AppShell>
   );
+}
+
+const MUST_FIRST = 3;
+/** 필수 확인: mail·materials that actually arrived this week and memos created this week. Unread first is not inferred; newest first. */
+function MustCheck({ arrivals }: { arrivals: Arrival[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? arrivals : arrivals.slice(0, MUST_FIRST);
+  const unread = arrivals.filter(item => item.unread).length;
+  return <section className="v2-home-sec" aria-labelledby="new-h">
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label">필수 확인{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `안 읽음 ${unread} · ` : ""}{arrivals.length}건</span>}</h2><Link href="/archive">보관함</Link></div>
+    {arrivals.length === 0 ? <p className="v2-empty">이번 주에 새로 확인할 메일·자료·메모가 없습니다.</p> : <div className="v2-list" id="must-list">
+      {shown.map(item => <div key={item.key} className="v2-row v2-arrival">
+        <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
+        <Link href={item.href} className="v2-row-main v2-arrival-main">
+          <span className="v2-row-title v2-clamp-2">{item.unread && <span className="v2-sr-only">안 읽음 · </span>}{item.title}</span>
+          <span className="v2-meta v2-num">{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>
+        </Link>
+        {item.original && <a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`${item.title} 원문 열기`}>원문</a>}
+      </div>)}
+    </div>}
+    {arrivals.length > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "접기" : `${arrivals.length - MUST_FIRST}건 더 보기`}</button>}
+  </section>;
 }
 
 function formatArrival(value: string | number | null | undefined) {

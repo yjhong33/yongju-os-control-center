@@ -44,9 +44,10 @@ try{
  assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: order 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착; no 지금 할 일 / Lam 학습 sections.
- await p.getByRole('heading',{name:'이번 주 도착'}).waitFor();
- const heads=await p.locator('main h2.v2-section-label').allInnerTexts();
- const order=['오늘 일정','프로젝트 다음 행동','이번 주 도착'].map(t=>heads.indexOf(t));
+ // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
+ await p.getByRole('heading',{name:'필수 확인'}).waitFor();
+ const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('필수 확인')?'필수 확인':t);
+ const order=['오늘 일정','필수 확인','프로젝트 다음 행동'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('오늘 복습할 기록이 없습니다'),'no Lam review filler');
@@ -89,7 +90,7 @@ try{
  // 3. Calendar: Google 일정 → Lam 학습, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
  await p.goto(origin+`/calendar?date=${today}&view=day`);
  const chips=p.getByRole('group',{name:'표시할 종류'}).getByRole('button');
- assert.deepEqual(await chips.allInnerTexts(),['Google 일정','Lam 학습']);
+ assert.deepEqual(await chips.allInnerTexts(),['Google 일정','Lam 리터치']); // UX-09 name
  assert.deepEqual(await chips.evaluateAll(b=>b.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
  assert.ok(!(await p.locator('main').innerText()).includes(goal.title),'goal date not drawn');
  await chips.nth(1).click();await p.waitForURL(/show=google%2Clam|show=google,lam/);
@@ -97,9 +98,9 @@ try{
  const detail=p.getByRole('complementary',{name:'선택한 항목'});
  await detail.getByRole('heading',{name:'합성 플라즈마 식각'}).waitFor();
  const facts=await detail.locator('.v2-lam-facts').innerText();
- assert.match(facts,/수업 날짜/);assert.match(facts,new RegExp(`도착\\s*${Number(shift(today,-1).slice(5,7))}월 ${Number(shift(today,-1).slice(8))}일`));assert.match(facts,/학습\s*\d+월 \d+일/);
+ assert.match(facts,/수업\s*\d+월 \d+일/);assert.match(facts,new RegExp(`도착\\s*${Number(shift(today,-1).slice(5,7))}월 ${Number(shift(today,-1).slice(8))}일`));assert.match(facts,/학습\s*\d+월 \d+일/);
  assert.ok(!(await p.getByRole('button',{name:/Day 6/}).count()),'Day 6 is on its own class date (tomorrow), not today');
- await detail.getByRole('link',{name:'수업 보기'}).click();
+ await detail.getByRole('link',{name:'자료 열기'}).click(); // UX-09: 연결 자료 → 자료 열기
  await p.waitForURL(new RegExp(`/projects\\?.*lesson=${d5.id}`));await p.locator('#lam-detail-h').waitFor();
  // Lesson text: the hard-wrapped line is joined, blank runs collapse, quiz options stay separate lines.
  const rich=p.locator('.v2-lam-block[data-tone="lesson"] .v2-lam-rich');
@@ -160,7 +161,7 @@ try{
  await p.screenshot({path:`${out}/lam-progress-390.png`,fullPage:true});
  // 메모 tab: memos only, no internal link settings.
  await p.getByRole('tab',{name:'메모'}).click();await p.getByRole('heading',{name:'메모',exact:true}).waitFor();
- assert.ok(!(await p.locator('#pt-panel').innerText()).includes('전용 화면'),'메모 has no internal settings');
+ assert.ok(!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('전용 화면'),'메모 has no internal settings');
 
  // 5. Settings: only the chosen area; hash link, refresh, back; old anchors; typed input survives a switch.
  await p.goto(origin+'/settings');
@@ -185,7 +186,7 @@ try{
  await c.close();
 
  // 6. Widths × themes on the changed screens: no sideways scroll, no letter-stacked buttons, no clipped headings, no white in dark.
- const pages=[['home','/','이번 주 도착'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'확인할 날짜·요청'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#more','프로젝트 고급 관리'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
+ const pages=[['home','/','필수 확인'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'확인할 날짜·요청'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#more','프로젝트 고급 관리'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
  for(const theme of ['light','dark']){const v=await ctx({viewport:{width:390,height:900}},theme);const vp=await v.newPage();vp.on('pageerror',e=>errors.push(e.message));
   for(const width of [390,834,1440])for(const [name,path,wait] of pages){await vp.setViewportSize({width,height:900});await vp.goto(origin+path);if(wait)await vp.getByRole('heading',{name:wait}).first().waitFor();await vp.waitForTimeout(500);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,

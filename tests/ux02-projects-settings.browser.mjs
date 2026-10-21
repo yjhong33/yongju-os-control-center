@@ -32,10 +32,10 @@ try{
  // Navigation: 홈·캘린더·프로젝트·설정, no separate settings icon; 보관함 under 설정 with its URL kept.
  await p.setViewportSize({width:390,height:844});await p.goto(origin+'/projects');
  const tabs=p.locator('nav.v2-tabs');await tabs.locator('.v2-tab').first().waitFor();
- assert.deepEqual((await tabs.locator('.v2-tab').allInnerTexts()).map(t=>t.trim()),['홈','캘린더','프로젝트','설정']);
+ assert.deepEqual((await tabs.locator('.v2-tab').allInnerTexts()).map(t=>t.trim()),['Home','Calendar','Projects','Settings'] /* UX-09 English labels */);
  assert.equal(await p.getByRole('link',{name:'설정 · 연결'}).count(),0,'no duplicate settings icon');
  await p.goto(origin+'/archive');await p.getByRole('heading',{name:'메모 보관함'}).waitFor();await tabs.locator('[aria-current="page"]').waitFor();
- assert.equal((await tabs.locator('[aria-current="page"]').innerText()).trim(),'설정');
+ assert.equal((await tabs.locator('[aria-current="page"]').innerText()).trim(),'Settings');
  // Old URLs forward.
  await p.goto(origin+'/life#goals');await p.waitForURL(/\/settings#goals/);
  await p.goto(origin+'/life?tab=projects&project='+lam.id);await p.waitForURL(new RegExp('/projects\\?id='+lam.id));

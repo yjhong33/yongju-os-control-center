@@ -126,10 +126,13 @@ try{
  // 6. Mail → candidate (confirmed due) → edit → accept → 할 일; second (uncertain due) → dismiss → restore.
  await p.goto(origin+'/projects?id='+pat.id+'&pt=materials');
  const mailSec=p.locator('section[aria-labelledby="project-mail-h"]');await mailSec.waitFor();
- assert.match(await p.locator('.v2-gmail-line').first().innerText(),/Gmail 동의 완료|Gmail 읽기 확인됨/);
- await mailSec.locator('.v2-row').filter({hasText:'[합성] 출원인변경 청구서 안내'}).getByRole('button',{name:'메일 보기'}).click();
+ await p.locator('.v2-gmail-line').filter({hasText:/Gmail 동의 완료|Gmail 읽기 확인됨/}).first().waitFor();
+ // UX-09: a conversation row opens the mail; the candidate form is the folded "이 메일에서 할 일 후보 만들기".
+ const backToList=async()=>{const b=mailSec.getByRole('button',{name:'‹ 메일 목록'});if(await b.count())await b.click();};
+ const openMail=async subject=>{await backToList();await mailSec.locator('.v2-mail-row').filter({hasText:subject}).click();await mailSec.getByRole('button',{name:/이 메일에서 할 일 후보 만들기/}).click();};
+ await openMail('[합성] 출원인변경 청구서 안내');
  await mailSec.getByText('합성 안내: 2026-11-05까지').waitFor();
- assert.equal(await mailSec.getByRole('link',{name:'Gmail 원문'}).getAttribute('href'),'https://mail.google.com/mail/u/0/#all/synthmail0001');
+ assert.equal(await mailSec.getByRole('link',{name:'Gmail에서 열기 (새 창)'}).getAttribute('href'),'https://mail.google.com/mail/u/0/#all/synthmail0001');
  await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 출원인변경 청구서 확인');
  await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('2026-11-05까지 출원인변경 청구서 내용을 확인해 주세요.');
  await mailSec.getByRole('combobox',{name:'기한 상태'}).selectOption('confirmed');
@@ -153,7 +156,7 @@ try{
  if(!/^https:\/\/mail\.google\.com\//.test(steps1[0].evidence?.ref??''))observed.push(`accepted step evidence.ref is "${steps1[0].evidence?.ref}" (message ID, not the Gmail URL) → no 메일 원문 link in 할 일`);
  assert.match(steps1[0].note??'',/^메일 요청 근거 · /,'accepted to-do uses concise Korean provenance');
  await p.getByRole('tab',{name:/메일·자료함/}).click();
- await mailSec.locator('.v2-row').filter({hasText:'[합성] 심사 진행 안내'}).getByRole('button',{name:'메일 보기'}).click();
+ await openMail('[합성] 심사 진행 안내');
  await mailSec.getByText('심사 결과는 추후 통지됩니다').first().waitFor();
  await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 심사 결과 확인');
  await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('심사 결과는 추후 통지됩니다.');
@@ -167,6 +170,7 @@ try{
  assert.equal((await api('/api/projects/'+pat.id+'/steps')).items.length,1,'dismiss/restore creates no to-do');
 
  // 7. The mail list follows the to-do: done / cancelled in 할 일 are shown, and a cancelled one can be restored here.
+ await backToList(); // all requests are listed in the conversation list view
  await a1e.getByRole('button',{name:'취소',exact:true}).click();await a1e.getByRole('button',{name:'할 일 복원'}).waitFor();
  await a1e.getByRole('button',{name:'할 일 복원'}).click();await a1e.getByText(/프로젝트 할 일/).waitFor();
  await p.getByRole('tab',{name:'할 일'}).click();
@@ -185,13 +189,15 @@ try{
  await p.getByRole('tab',{name:'특허·자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  const links=await p.locator('.v2-project-panel a[target=_blank]').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.rel]));
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
+ // UX-09: the add form and each tracked notice are folded sections.
+ await p.getByRole('button',{name:/^공식 공고 추적 추가/}).click();
  await p.getByRole('textbox',{name:'공고·지원사업 이름'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/공식 출처 URL/}).fill('https://www.k-startup.go.kr/synthetic');
  await p.getByRole('button',{name:'참고 항목 저장'}).click();
- const prog=p.locator('article').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();
+ const prog=p.locator('.v2-disc').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-disc-btn').click();
  assert.match(await prog.innerText(),/확인 전[\s\S]*예약 확인 대기/);assert.ok(await prog.getByRole('button',{name:'공식 원문 확인 후 날짜 저장'}).isDisabled());
  await p.screenshot({path:`${out}/05-patent-docs-390.png`,fullPage:true});
  await p.getByRole('tab',{name:'지원사업'}).click();await p.getByText('공고 미발표').waitFor();
- const grants=await p.locator('.v2-project-panel').innerText();
+ const grants=await p.locator('[role=tabpanel]:not([hidden])').innerText();
  assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록/.test(grants));
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제/}).count(),0);
 

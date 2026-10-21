@@ -21,8 +21,9 @@ function WeatherIcon({ code }: { code: number | null }) {
 }
 
 /**
- * Home header weather from GET /api/weather (server cache, Open-Meteo). One short line — "화성시 18° · 맑음" — with the
- * required source link kept small beside it; feels-like, precipitation and base time open on demand. Never a sample value.
+ * Home header weather from GET /api/weather (server cache, Open-Meteo). One short line — "화성시 18° · 맑음". UX-09: the
+ * provider link is no longer on that line; the CC BY 4.0 credit (docs/contracts/weather.md) sits in the details with
+ * feels-like, precipitation and base time, one tap away, and in 설정 › 날씨. Never a sample value.
  */
 export default function HomeWeather() {
   const [view, setView] = useState<Summary | null>(null);
@@ -40,11 +41,10 @@ export default function HomeWeather() {
       {view.detail ? (
         <details className="v2-weather-more">
           <summary style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span><span className="v2-sr-only"> · 자세히</span></summary>
-          <span className="v2-meta">{view.detail}</span>
+          <span className="v2-meta">{view.detail}{view.attribution && <> · 출처 <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
         </details>
       ) : <span className="v2-weather-now" style={{ color }}>{view.text}</span>}
-      {view.attribution ? <a className="v2-weather-src" href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a>
-        : view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">지역 선택</Link> : null}
+      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">지역 선택</Link> : null}
     </div>
   );
 }

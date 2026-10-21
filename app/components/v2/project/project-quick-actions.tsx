@@ -7,6 +7,7 @@ import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
 import ClampTitle from "../home/clamp-title";
+import { keepDots } from "../text";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
@@ -96,7 +97,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
     <article className="v2-pj-card" data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
         {pinned && <span className="v2-pj-pin" title="홈에 고정됨"><Pin size={14} aria-hidden="true" /><span className="v2-sr-only">고정됨 · </span></span>}
-        <Link href={href} className="v2-pj-name">{name}</Link>
+        <Link href={href} className="v2-pj-name" title={name}>{keepDots(name)}</Link>
         {due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
         {ready && !completed && <details ref={more} className="v2-more v2-pj-more">
           <summary className="v2-btn v2-btn-ghost v2-more-btn" aria-label="프로젝트 동작 더보기"><MoreHorizontal size={18} aria-hidden="true" /></summary>

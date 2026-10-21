@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
 import { LESSON_FROM_CALENDAR } from "./lesson-link";
@@ -11,7 +11,9 @@ import "./calendar.css";
 export type GoogleEvent = { eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
 /** `lesson`: a Lam class placed on its 수업 날짜 (never its arrival or study date), with Day·topic for the short detail. */
 export type LessonInfo = { day: number | null; topic: string; receivedOn: string | null; studiedOn: string[]; supplement: boolean };
-export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google" | "lesson"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent; lesson?: LessonInfo };
+/** UX-09: the material a Lam item opens — the saved lesson in the app (primary) and its Gmail original when stored. null = 자료 미연결. */
+export type Material = { title: string; href: string; original: string | null; receivedOn: string | null };
+export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google" | "lesson"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent; lesson?: LessonInfo; material?: Material | null };
 export type EditorState = { mode: "new"; date: string } | { mode: "edit"; date: string; event: GoogleEvent };
 export type CalendarConnection = { state: keyof typeof CALENDAR_STATE; canWrite: boolean; lastSuccessAt: string | null; configured?: boolean };
 type View = "month" | "week" | "day";
@@ -22,7 +24,7 @@ const FILTERS: Shown[] = ["personal", "learn"];
 
 const WD = ["월", "화", "수", "목", "금", "토", "일"];
 // Google events use the "personal" category; the chip names what it actually filters.
-const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google 일정", learn: "Lam 학습" };
+const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google 일정", learn: "Lam 리터치" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
@@ -88,6 +90,11 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
     setSelectedId(null); setEditor(null);
     requestAnimationFrame(() => { const row = id ? document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`) : null; row?.focus(); row?.scrollIntoView({ block: "nearest" }); });
   };
+  // On narrow screens the form sits under the list, so bring it into view when it opens.
+  const openEditor = (next: EditorState) => {
+    setSelectedId(null); setEditor(next);
+    requestAnimationFrame(() => { if (window.matchMedia("(max-width: 1023px)").matches) detailRef.current?.scrollIntoView({ block: "start" }); });
+  };
   const rangeLabel = view === "month" ? formatMonth(date) : view === "day" ? formatDay(date) : `${formatShort(week[0])} – ${formatShort(week[6])}`;
 
   const onMonthKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -112,7 +119,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         <div className="v2-cal-seg" role="group" aria-label="보기">
           {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{{ month: "월", week: "주", day: "일" }[key]}</button>)}
         </div>
-        <button type="button" className="v2-btn v2-btn-primary v2-cal-add" onClick={() => { setSelectedId(null); setEditor({ mode: "new", date }); }} {...(actions.createEvent ? {} : { disabled: true, "aria-describedby": pendingId })}><Plus size={16} aria-hidden="true" />일정</button>
+        <button type="button" className="v2-btn v2-btn-primary v2-cal-add" aria-label="일정 추가" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />일정</button>
       </header>
 
       <div className="v2-cal-bar">
@@ -121,7 +128,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         </div>
         <p id={pendingId} className="v2-cal-status" role="note">
           {googleShown && connection.state !== "configured" ? <span className="v2-meta v2-num">{connection.lastSuccessAt ? `${hhmm(connection.lastSuccessAt)} 동기화` : "동기화 기록 없음"}{connection.state === "cached" ? " · 오래된 기준" : ""}{actions.createReason ? <> · 일정 추가 불가 <Link href="/settings#gcal-h" className="v2-inline-target">설정</Link></> : ""}</span>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "Google 연결 전입니다. Lam 학습 날짜는 계속 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h" className="v2-inline-target">설정</Link></span></>}
+            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "서버에 Google Calendar 설정이 없어 연결할 수 없습니다." : "Google 연결 전입니다. Lam 리터치 날짜는 계속 표시합니다.") : connection.state === "error" ? "쓰기는 막혀 있습니다." : "첫 동기화 전입니다."} <Link href="/settings#gcal-h" className="v2-inline-target">설정</Link></span></>}
         </p>
       </div>
       {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>학습 날짜를 불러오지 못했습니다. 저장된 기록은 그대로 있습니다. 잠시 후 새로고침해 주세요.</p>}
@@ -185,7 +192,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
                 <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google 일정" : selected.label}</p>
                 <button type="button" className="v2-icon-btn" aria-label="상세 닫기" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
               </div>
-              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} onEdit={() => setEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : selected.lesson ? <LessonDetail item={selected} lesson={selected.lesson} /> : (
+              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
                 <>
                   <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
                   <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · 완료" : ""}</p>
@@ -194,7 +201,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
               )}
             </>
           ) : (
-            <p className="v2-meta" style={{ margin: 0 }}>{formatDay(date)} · {dayItems.length ? `${dayItems.length}건 · 항목을 고르면 자세히 보여 줍니다.` : "표시할 일정이 없습니다."}</p>
+            <DaySummary date={date} items={dayItems} />
           )}
         </aside>
       </div>
@@ -224,7 +231,7 @@ function DayList({ items, date, selectedId, onSelect }: { items: AppDateItem[]; 
         {time !== null && <b className="v2-cal-day-time v2-num">{time}</b>}
         <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined}>
           <span className="v2-cal-item-title">{item.title}</span>
-          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `수업${item.lesson?.supplement ? " · 보강" : ""}${item.lesson?.studiedOn.length ? " · 학습함" : ""}` : item.kind === "lam_review" ? "Lam 복습" : item.label}{item.done ? " · 완료" : ""}</span>}
+          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `수업${item.lesson?.supplement ? " · 보강" : ""}${item.lesson?.studiedOn.length ? " · 학습함" : ""}` : item.kind === "lam_review" ? `복습${item.material ? "" : " · 자료 미연결"}` : item.label}{item.done ? " · 완료" : ""}</span>}
         </span>
       </button>
     </li>
@@ -232,7 +239,7 @@ function DayList({ items, date, selectedId, onSelect }: { items: AppDateItem[]; 
   return (
     <div className="v2-cal-day">
       <h2 className="v2-section-label">{formatDay(date)}</h2>
-      {items.length === 0 ? <p className="v2-empty">이 날은 표시할 일정이 없습니다.</p> : <>
+      {items.length === 0 ? <p className="v2-empty">이 날은 일정이 없습니다.</p> : <>
         {allDay.length > 0 && <div className="v2-cal-group"><p className="v2-cal-group-label">종일</p><ul className="v2-cal-day-list">{allDay.map(item => row(item, null))}</ul></div>}
         {timed.length > 0 && <div className="v2-cal-group">{allDay.length > 0 && <p className="v2-cal-group-label">시간</p>}<ul className="v2-cal-day-list">{timed.map(item => row(item, item.time?.split("–")[0] ?? ""))}</ul></div>}
       </>}
@@ -272,19 +279,43 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
   );
 }
 
-/** Lam class on the calendar: Day·topic, its class date, arrival and study dates kept apart, and the real lesson detail. */
-function LessonDetail({ item, lesson }: { item: AppDateItem; lesson: LessonInfo }) {
+/** The chosen date with no item selected: what the day holds, or plainly that it holds nothing. */
+function DaySummary({ date, items }: { date: string; items: AppDateItem[] }) {
+  const google = items.filter(i => i.kind === "google").length, learn = items.filter(i => i.category === "learn").length;
+  return <div className="v2-cal-daysum">
+    <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
+    {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>이 날은 일정이 없습니다.</p>
+      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google 일정 ${google}` : null, learn ? `Lam 리터치 ${learn}` : null].filter(Boolean).join(" · ")} · 항목을 누르면 자료와 링크가 보입니다.</p>}
+  </div>;
+}
+
+/**
+ * Lam 리터치 item (a class on its 수업 날짜, or a 복습 date from a study record). Hierarchy: date → title → 연결 자료 → open.
+ * The saved lesson opens in the app (primary); Gmail is a secondary link. No material is a distinct state, not an empty day.
+ */
+function LearnDetail({ item }: { item: AppDateItem }) {
+  const lesson = item.lesson, material = item.material ?? null;
   return (
     <>
-      <p className="v2-meta v2-num" style={{ margin: 0 }}>{lesson.day !== null ? `Day ${lesson.day}` : "수업"}{lesson.supplement ? " · 보강 메일" : ""}</p>
-      <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{lesson.topic}</h2>
-      <dl className="v2-lam-facts v2-num">
-        <div><dt>수업 날짜</dt><dd>{formatDay(item.date)}</dd></div>
+      <p className="v2-cal-when v2-num"><b>{formatDay(item.date)}</b><span className="v2-meta">{lesson ? `수업 날짜${lesson.day !== null ? ` · Day ${lesson.day}` : ""}${lesson.supplement ? " · 보강 메일" : ""}` : "복습 예정일"}</span></p>
+      <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{lesson ? lesson.topic : item.title}</h2>
+      <section className="v2-cal-material" aria-labelledby={`mat-${item.id}`}>
+        <h3 id={`mat-${item.id}`} className="v2-section-label">연결 자료</h3>
+        {material ? <>
+          <p className="v2-cal-material-title"><BookOpen size={16} aria-hidden="true" /><span className="v2-break-any">{material.title}</span></p>
+          {material.receivedOn && <p className="v2-meta v2-num" style={{ margin: 0 }}>메일 도착 {formatShort(material.receivedOn)}</p>}
+          <div className="v2-cal-actions">
+            <Link href={material.href} className="v2-btn v2-btn-primary" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>자료 열기</Link>
+            {material.original ? <a href={material.original} className="v2-btn v2-btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="수업 메일 Gmail에서 열기 (새 창)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
+              : <span className="v2-meta">수업 메일 링크 없음</span>}
+          </div>
+        </> : <p className="v2-empty" style={{ padding: 12 }}>자료 미연결 · 이 날짜에 연결된 수업 자료가 없습니다.{item.kind === "lam_review" ? " 같은 Day의 수업이 저장되면 여기에서 열 수 있습니다." : ""}</p>}
+      </section>
+      {lesson && <dl className="v2-lam-facts v2-num">
+        <div><dt>수업</dt><dd>{formatShort(item.date)}</dd></div>
         <div><dt>도착</dt><dd>{lesson.receivedOn ? formatShort(lesson.receivedOn) : "—"}</dd></div>
         <div><dt>학습</dt><dd>{lesson.studiedOn.length ? lesson.studiedOn.map(formatShort).join(", ") : "기록 없음"}</dd></div>
-      </dl>
-      {/* Remember the calendar URL (date·view·filters) so the lesson's "‹ 캘린더" can go back to exactly this view. */}
-      <Link href={item.href} className="v2-btn v2-btn-primary" style={{ alignSelf: "flex-start" }} onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>수업 보기</Link>
+      </dl>}
     </>
   );
 }

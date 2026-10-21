@@ -37,8 +37,10 @@ try{
  // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
  await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();
  await p.getByRole('tab',{name:'메일·자료함'}).click();await p.getByText('요청 메일 · 원문').waitFor();
- await p.getByRole('button',{name:'메일 보기'}).click();await p.getByText('Gmail 원문').waitFor();
- await p.getByLabel('할 일').fill('초안 검토 여부 확인');await p.getByLabel('원문에서 정확히 인용한 요청 근거').fill('Please review the draft patent response.');
+ // UX-09: open the conversation row; Gmail is a secondary link; the candidate form is folded under the mail.
+ await p.locator('.v2-mail-row').first().click();await p.getByRole('link',{name:'Gmail에서 열기 (새 창)'}).first().waitFor();
+ await p.getByRole('button',{name:/이 메일에서 할 일 후보 만들기/}).click();
+ await p.getByRole('textbox',{name:'할 일',exact:true}).fill('초안 검토 여부 확인');await p.getByLabel('원문에서 정확히 인용한 요청 근거').fill('Please review the draft patent response.');
  await p.getByRole('button',{name:'할 일 후보 저장'}).click();
  const candidateRead=await h.fetch(`/api/project-mail-actions?projectId=${encodeURIComponent(pat.id)}`);assert.equal(candidateRead.status,200);assert.equal((await candidateRead.json()).items[0].title,'초안 검토 여부 확인','mail candidate persisted through the API');
  await p.reload();await p.getByRole('tab',{name:'메일·자료함',selected:true}).waitFor();
@@ -64,7 +66,7 @@ try{
  await p.getByRole('tab',{name:'일정'}).click();await p.getByText('심사 결과 예상 시작',{exact:false}).waitFor();
  assert.ok((await p.locator('.v2-onb-row').filter({hasText:'심사 결과 예상'}).innerText()).includes('확인 필요'));
  await p.getByRole('tab',{name:'특허·자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
- await p.getByText('Gmail 미연결',{exact:true}).waitFor();
+ await p.locator('[role=tabpanel]:not([hidden])').getByText('Gmail 미연결',{exact:true}).waitFor(); // other tabs stay mounted (hidden) since UX-09
  await p.getByRole('tab',{name:'지원사업'}).click();await p.getByText('공고 미발표').waitFor();
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제/}).count(),0,'no submit/pay buttons');
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});
