@@ -5,7 +5,7 @@ import { PrivateReadState, usePrivateRead } from "@/app/components/v2/private-re
 
 type TestRecord = { type: string; id: string; title: string; detail: string | null; occurredAt: string; archivedAt: string | null; related: string | null; evidence: string; readOnly: true };
 type Result = { ok: true; items: TestRecord[]; count: number };
-const labels: Record<string, string> = { project: "프로젝트", goal: "목표", journal: "메모", library: "자료", lam: "Lam 학습 기록", weekly: "주간 컨셉" };
+const labels: Record<string, string> = { project: "프로젝트", goal: "목표", journal: "메모", library: "자료", lam: "Lam 리터치 기록", weekly: "주간 컨셉" };
 
 export default function TestDataPage() {
   const read = usePrivateRead<Result>("/api/account/test-data");

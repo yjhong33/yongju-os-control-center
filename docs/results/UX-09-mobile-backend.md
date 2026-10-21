@@ -1,7 +1,7 @@
 # Codex Result Report — UX-09
 
 ## Outcome
-- 상태: Partial — backend 영향 검증 완료, Claude 최종 UI 통합·전체 검사·배포 대기. 새 D1 table은 백업·격리 복원 후 적용 완료.
+- 상태: Partial — Claude 최종 7e2f311을 통합했고 최종 UI 영향 검사를 통과했고 승인된 같은 Worker 배포 진행 중. 새 D1 table은 백업·격리 복원 후 적용 완료.
 - 기준 소스: origin/main e6a7ef0 → 검증된 기존 비공개 Worker 소스 6ac38cf fast-forward 재사용. main 정합성 불일치는 실제 존재하며 main을 임의 갱신하지 않는다.
 - 이전 UX-08 실제 배포: 6ac38cf, Actions 39495702718 success, 418/418, Worker ed738923-1439-4bb6-8712-0842300dd2ce. UX-08 TASK의 배포 대기는 이 실제 증거로 대체된다. Calendar 재동의/실제 쓰기 성공은 아직 확인하지 않았다.
 
@@ -33,11 +33,13 @@
 | 메일·지원사업 영향 검사 | Pass | 10/10: 정확한 주소/SENT, HTML inert text, 출처 변경 알림/실패 유지/주기 bound |
 | 기존 데이터 격리 복원·내보내기 | Pass | 9/9: 0022 과거 검사와 0023 신규 복원, 원문·관계·원장 보존 |
 | pnpm exec tsc --noEmit | Pass | backend 변경 시 타입 오류 없음 |
-| 최종 전체 검사/빌드/UI/외부 | Pending | Claude 최종 소스 후 실행 |
+| 최종 통합 타입/문서/빌드 | Pass | tsc 오류0, 문서13개, 데이터 없는 HTML/RSC shell6개 생성 |
+| 최종 전체 unit 검사 | 보정 후 CI 확인 예정 | 로컬432 중431 통과, metadata export 추가로 query count 기대값15→16 보정 후 해당3/3 통과 |
+| 로그인·Calendar·Lam 통합 브라우저 | Pass (격리/모의 외부) | 실제 Worker/API/D1, Google 제공자·Calendar wire만 합성. 실제 사용자 일정 생성 없음 |
 
 ## 완료조건 판정
 - [x] backend 데이터/액션 계약과 영향 검증
-- [ ] Claude 최종 UI/API 통합 및 필수 전체 검사
+- [x] Claude 최종 UI/API 통합 (전체 unit 최종 CI 판정은 배포 증거에 추가)
 - [x] migration 백업/격리 복원/실제 적용 (배포 증거는 최종 통합 후)
 - [ ] 실제 인증/기기 확인 또는 정확한 미검증 인계
 
@@ -56,7 +58,7 @@
 - 사용자 OAuth 동의는 직접 수행. 기존 동일 비공개 Worker 배포 승인만 재사용, main 병합/원본 Sites 변경은 별도 승인 경계.
 
 ## 후속 작업
-Claude UX-09 최종 커밋/인계 직접 확인 후 통합·검증·승인된 같은 Worker 배포. 다른 대화에 메시지 발송 없음.
+Claude UX-09 최종 커밋 `7e2f311`과 인계/계약을 직접 확인하고 merge `56c0569`로 충돌 없이 통합했다. 사용자 중계나 다른 대화 메시지 발송 없음. 같은 Worker의 최종 배포 증거를 후속 기록한다.
 
 ## 이번 실행의 배포·데이터 사전 증거
 - 실제 Cloudflare schedules API(2026-10-21): `0 1 * * 1`, `0 15 * * *` 등록 확인. 현재 배포 a26494ac-165e-402f-bae2-ea7908188edf → ed738923-1439-4bb6-8712-0842300dd2ce 100%.
@@ -74,3 +76,19 @@ Claude UX-09 최종 커밋/인계 직접 확인 후 통합·검증·승인된 �
 - `tests/ux09-worker-data.test.mjs` Pass: 빌드된 private Worker의 실제 인증/API/D1을 통해 특허 확인·취소·재조회, 메일 발신자 객체·방향·inert body·첨부 없음, 공식 출처 등록, 신규 공고 key 미설정, 비인증401을 확인했다. 외부 메일/실제 사용자 데이터는 사용하지 않았다.
 - 공식 신규 공고 RSS 수집은 구현·격리 mock2/2 완료. 실제 Worker의 secret 이름만 조회해 `BIZINFO_API_KEY`가 없음을 확인했고 값은 읽지 않았다. 서버키 설정 전 외부 호출 없음; 실제 신규 공고 수집 성공을 주장하지 않는다.
 - 사용자 직접 설정이 필요한 경우 기업마당 공식 API 신청 후 기존 Worker의 secret `BIZINFO_API_KEY`에 직접 입력한다(채팅 전송 금지). 실제 Google 재동의 필요 여부는 배포 후 설정에서 확인한 뒤 함께 안내한다.
+
+## Claude 최종 통합과 추가 원인 수정
+- 최종 UI 출처: `claude/UX-09-mobile-density` `7e2f311`; 인계 `docs/results/UX-09-mobile-density.md`, 계약 `docs/contracts/ux-09-frontend.md`. Claude 원본 worktree는 수정하지 않았다.
+- Home/Calendar/Projects/Settings, 필수 확인, Lam 리터치, 날짜별 실제 자료, 접힌 thread 메일 상세, 내부 표 스크롤·안전한 원문, 탭 스와이프를 통합했다. 기존 식별자·프로젝트 이름·원문은 보존했다.
+- 특허 확인은 실제 API save/undo/reload/revision/CAS에 연결했다. certainty가 confirmed가 되어도 재확인/취소 가능하다. source 변경409는 재조회한다.
+- 지원사업 탭에 기존 공식 출처 등록·실제 수집 상태·서버키 미설정 안내를 연결했다. 과거 정적 기한을 새 확정 일정으로 복사하지 않는다.
+- 기존 Gmail 5분 성공 이벤트는 캘린더만 수신하고 홈·학습·메일 공통 조회에는 빠져 있었다. 같은 이벤트를 필요한 조회에 연결하고 이미 렌더한 자료를 갱신 중 유지했다. 새 타이머는 없다.
+- 등록 후 전역 refresh가 프로젝트 상세를 unmount해 저장 메시지를 없애던 문제를 해당 지원사업/알림 조회만 갱신하도록 수정했다.
+- 세션 만료 재로그인 경로에 project/tab/mail query와 hash를 보존한다. Gmail 보조 링크는 owner authuser와 실제 thread를 사용하며 저장 sourceRef는 유지한다.
+- 사용자 데이터 보존: 원문 메일·첨부·수업·메모·Notion 링크·프로젝트 날짜/이름·Lam 연결 ID를 삭제/재작성하지 않았다. 확인은 별도 사용자 원장이다.
+
+## 최종 통합 UI 영향 검사
+- `ux09-mobile-density.browser.mjs` Pass: 360/390/430/1440, 밝음/어두움, 125% 확대, 하단44px+버튼/안전영역, 필수 확인 첫 화면, 날짜별 자료/미연결/일정 없음, 실제 특허 save/reload/undo/revision·강제503 복구, thread·실제 저장 메타·폭·표 내부 스크롤, 뒤로 이동/탭 스와이프/상태 보존. 날씨·Calendar UI 성공 단계는 MOCK이며 별도 UX08 실제 앱API+모의 Google wire 검사와 구분한다.
+- `ux09-gmail-refresh.browser.mjs` Pass: 기존 5분 타이머 최대1개, 실제 앱API/격리D1에 추가한 홈 자료·Lam 수업·새 thread 반영, 읽던 메일 펼침 상태 유지. 5분 대기 대신 같은 성공 이벤트를 주입했다. 실제 외부 Gmail 수집 검증은 아님.
+- `ux05-gmail-flows.browser.mjs` Pass: 기존 readonly 동의/라벨/바인딩/429/과거보충/메일후보/수정/처리/복원·자료 보존, 새 계정별 Gmail 링크. 외부Google만 모의.
+- strict design audit: no findings. 대표390 홈·긴 메일 및1440 캡처 직접 시각 확인. `dist/client`에 서비스 secret 환경변수 이름 노출0. lint 오류0/기존 경고31, 타입 오류0, 문서13개 Pass, diff-check Pass.

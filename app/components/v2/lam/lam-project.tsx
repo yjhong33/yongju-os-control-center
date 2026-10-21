@@ -46,7 +46,7 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
     go({ lv: view, lq: params.lq ?? "", ...next }, inDetail);
   };
   const backToList = () => {
-    // Opened from the calendar's Lam 학습 view: return there (history), or to /calendar on a fresh tab.
+    // Opened from the calendar's Lam 리터치 view: return there (history), or to /calendar on a fresh tab.
     if (params.from === "calendar") {
       let from: string | null = null;
       try { from = sessionStorage.getItem(LESSON_FROM_CALENDAR); sessionStorage.removeItem(LESSON_FROM_CALENDAR); } catch { /* ignore */ }

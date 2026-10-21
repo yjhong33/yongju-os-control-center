@@ -9,7 +9,7 @@ import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
 
 type StudyRecord = { id: string; dayNumber: number | null; studyDate: string };
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
-type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null };
+type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null; originalUrl?: string | null };
 type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topic: string | null; relation: string; records: StudyRecord[] };
 
 /**
@@ -19,7 +19,7 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
  */
 const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
 /** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
-const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: l.sourceRef && /^https:\/\//.test(l.sourceRef) ? l.sourceRef : null, receivedOn: l.receivedOn ?? null });
+const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
 function indexLessons(rows: LibraryRow[], records: StudyRecord[]) { return buildLessonIndex(rows.filter(row => row.kind === "learning_sheet"), records) as Lesson[]; }
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {

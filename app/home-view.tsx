@@ -33,7 +33,7 @@ type Arrival = { key: string; title: string; href: string; meta: string; on: str
  * Home (UX-09). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 필수 확인 → 프로젝트 다음 행동.
  * 필수 확인 (was 이번 주 도착, same rule: actual arrival this week, Asia/Seoul) moved up so its heading and first items are on
  * the first mobile screen; it shows 3 and expands in place.
- * The separate "지금 할 일" and "Lam 학습" sections are gone from home (to-dos stay in their projects, learning in the Lam
+ * The separate "지금 할 일" and "Lam 리터치" sections are gone from home (to-dos stay in their projects, learning in the Lam
  * project); no data or feature behind them is removed. Desktop puts 오늘 일정 in the right column without changing DOM order.
  */
 export default function HomeView({ life, lamEntries, library }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[] }) {

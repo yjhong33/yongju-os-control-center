@@ -37,3 +37,7 @@ Gmail 보조 링크의 계정 지정은 프로젝트 메일뿐 아니라 library
 신규 공고에 대상 연도 근거가 없으면 현재 연도를 임의로 채우지 않는다. 공개된 게시 연도는 별도 publishedYear로 취급하며, 대상 연도 미연결 항목은 unlinked[{sourceId,title,sourceUrl,reason:target_year_missing}]로 반환해 공식 원문 확인 경로를 제공한다. 실제 접수일을 사용자 확정 없이 채우지 않는다.
 
 신규 수집의 내부 feed 상태 행은 사업 공고 목록에 노출하지 않고 reminders.discovery의 verificationState/lastCheckedAt/lastSuccessAt/lastErrorCode로 제공한다. 보관한 프로젝트의 출처·기한 값은 삭제하지 않으며 보관 중에는 출처 조회·새 기한 알림을 실행하지 않는다.
+
+## 최종 UI 연결 보강
+Claude 최종 `7e2f311`을 통합했다. 특허 확인 UI는 위 실제 API에 연결하며 certainty와 독립된 needsReview/undo를 유지한다. 지원사업 탭의 출처 갱신 관리는 기존3개 공식 참고 URL의 명시적 등록과 서버키 미설정을 표시한다. 원문/연도 근거 없는 신규 공고는 미연결로 남긴다.
+기존 단일 5분 Gmail producer의 `yongju-gmail-refresh` 이벤트를 home library·Lam lessons/library·project messages에 전달한다. 공통 read hook은 같은 URL의 기존 데이터만 갱신 중 유지하고 오류/계정 만료 시 지운다. 새 타이머·완료 데이터 전역 cache는 만들지 않는다. 로그인 재시도는 pathname+query+hash를 안전한 returnTo로 전달한다.

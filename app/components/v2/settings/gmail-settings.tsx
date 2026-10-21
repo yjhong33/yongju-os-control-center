@@ -10,7 +10,7 @@ type Binding={labelId:string;labelName:string;projectId:string;category:string;a
 type State={state:string;configured:boolean;scope:string;failure:string|null;lastReadAt:number|null;lastAttemptAt?:number|null;lastSuccessAt?:number|null;syncFailure?:string|null;syncInProgress?:boolean;source:string};
 type LabelsRead={state:string;labels:Label[];source:string};
 type BindingsRead={bindings:Binding[];state:string};
-const CATEGORIES=[['lam_onboarding','Lam 온보딩'],['lam_study','Lam 학습'],['patent','특허 사업화'],['general_requests','일반 요청']];
+const CATEGORIES=[['lam_onboarding','Lam 온보딩'],['lam_study','Lam 리터치'],['patent','특허 사업화'],['general_requests','일반 요청']];
 const categoryName=(id:string)=>CATEGORIES.find(x=>x[0]===id)?.[1]??id;
 
 export default function GmailSettings({projects}:{projects:Project[]}){

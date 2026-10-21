@@ -132,7 +132,7 @@ try{
  const openMail=async subject=>{await backToList();await mailSec.locator('.v2-mail-row').filter({hasText:subject}).click();await mailSec.getByRole('button',{name:/이 메일에서 할 일 후보 만들기/}).click();};
  await openMail('[합성] 출원인변경 청구서 안내');
  await mailSec.getByText('합성 안내: 2026-11-05까지').waitFor();
- assert.equal(await mailSec.getByRole('link',{name:'Gmail에서 열기 (새 창)'}).getAttribute('href'),'https://mail.google.com/mail/u/0/#all/synthmail0001');
+ assert.equal(await mailSec.getByRole('link',{name:'Gmail에서 열기 (새 창)'}).getAttribute('href'),'https://mail.google.com/mail/?authuser=owner%40gmail.com#all/thrsynthmail0001');
  await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 출원인변경 청구서 확인');
  await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('2026-11-05까지 출원인변경 청구서 내용을 확인해 주세요.');
  await mailSec.getByRole('combobox',{name:'기한 상태'}).selectOption('confirmed');
@@ -189,6 +189,7 @@ try{
  await p.getByRole('tab',{name:'특허·자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  const links=await p.locator('.v2-project-panel a[target=_blank]').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.rel]));
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
+ await p.getByRole('tab',{name:'지원사업'}).click();
  // UX-09: the add form and each tracked notice are folded sections.
  await p.getByRole('button',{name:/^공식 공고 추적 추가/}).click();
  await p.getByRole('textbox',{name:'공고·지원사업 이름'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/공식 출처 URL/}).fill('https://www.k-startup.go.kr/synthetic');

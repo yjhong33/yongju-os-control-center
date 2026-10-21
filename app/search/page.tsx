@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <AppShell active="none" maxWidth={900}>
       <header className="v2-page-head">
         <h1 className="v2-h1">검색</h1>
-        <p className="v2-meta" style={{ margin: 0 }}>목표·프로젝트·발자취·Lam 학습일지·자료함·이전 AI 요청에서 내 계정의 기록만 찾습니다.</p>
+        <p className="v2-meta" style={{ margin: 0 }}>목표·프로젝트·발자취·Lam 리터치일지·자료함·이전 AI 요청에서 내 계정의 기록만 찾습니다.</p>
       </header>
 
       <form action="/search" method="GET" role="search" className="v2-search-form">

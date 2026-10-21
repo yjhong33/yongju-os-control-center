@@ -89,8 +89,8 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
       case "onboarding": return <LamProgress projectId={project.id} library={library} refreshKey={reopened.onboarding} />;
       case "learning": return <LamProject projectId={project.id} lamEntries={lamEntries} library={library} params={params} navigate={navigate} base={{ id: project.id, pt: "learning" }} />;
       case "materials": return <><ProjectMailWorkspace projectId={project.id} refreshKey={reopened.materials} /><Materials projectId={project.id} library={library} module={module} /></>;
-      case "patent": return <><PatentDocs projectId={project.id} library={library} /><PatentProjectWorkspace projectId={project.id} /></>;
-      case "grants": return <Grants />;
+      case "patent": return <PatentDocs projectId={project.id} library={library} />;
+      case "grants": return <><PatentProjectWorkspace projectId={project.id}/><Grants /></>;
       case "dev": return <DevHistory />;
       case "records": return <Records project={project} journal={journal} />;
       default: return null;
@@ -145,7 +145,7 @@ function Section({ title, extra, children }: { title: string; extra?: ReactNode;
   return <section className="v2-section"><div className="v2-home-sec-head"><h2 className="v2-section-label">{title}</h2>{extra}</div>{children}</section>;
 }
 
-type SourceReview = { sourceId: string; sourceRevision: string; reviewed: boolean; reviewedAt: string | null; version: number };
+type SourceReview = { sourceId: string; sourceRevision: string; reviewed: boolean; reviewedAt: string | null; needsReview?: boolean; version: number };
 type TimelineItem = (typeof PATENT_CASE.timeline)[number] & Partial<SourceReview>;
 type ReviewRead = { phase: "loading" } | { phase: "ready"; items: Array<TimelineItem & SourceReview> } | { phase: "missing" | "failed" };
 const REVIEW_ERR: Record<string, string> = { version_conflict: "다른 곳에서 먼저 바뀌었습니다. 최신 상태로 되돌렸습니다.", source_revision_conflict: "일정 정리 내용이 바뀌었습니다. 다시 확인해 주세요.", unauthenticated: "로그인이 끝났습니다. 다시 로그인한 뒤 확인해 주세요." };
@@ -174,7 +174,7 @@ function usePatentReviews(projectId: string, enabled: boolean) {
   const save = async (item: TimelineItem & SourceReview, reviewed: boolean) => {
     setRead(c => c.phase === "ready" ? { phase: "ready", items: c.items.map(i => i.sourceId === item.sourceId ? { ...i, reviewed } : i) } : c);
     try { const saved = await put(item, reviewed); setRead(c => c.phase === "ready" ? { phase: "ready", items: c.items.map(i => i.sourceId === saved.sourceId ? saved : i) } : c); return saved; }
-    catch (e) { setRead(c => c.phase === "ready" ? { phase: "ready", items: c.items.map(i => i.sourceId === item.sourceId ? item : i) } : c); if (e instanceof Error && e.message === "version_conflict") setTick(n => n + 1); throw e; }
+    catch (e) { setRead(c => c.phase === "ready" ? { phase: "ready", items: c.items.map(i => i.sourceId === item.sourceId ? item : i) } : c); if (e instanceof Error && ["version_conflict","source_revision_conflict"].includes(e.message)) setTick(n => n + 1); throw e; }
   };
   return { read, save, retry: () => setTick(n => n + 1) };
 }
@@ -197,23 +197,23 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
     ...timeline.map((e, i) => ({ key: e.sourceId ?? `p-${i}`, date: e.date, title: e.text, note: e.certainty === "expected" ? "안내 기준 예상일 · 확정 아님" : "특허법인 메일에 적힌 날짜", certainty: e.certainty as "confirmed" | "expected", url: e.url, review: read.phase === "ready" ? e as TimelineItem & SourceReview : undefined })),
     ...(module === "lam" ? ONBOARDING_ITEMS.map((i, k) => ({ key: `l-${k}`, date: i.date, title: i.title, note: i.status, certainty: (i.certainty === "confirmed" ? "confirmed" : "expected") as "confirmed" | "expected", url: i.url })) : []),
   ];
-  const toCheck = rows.filter(r => r.certainty === "expected" && !r.review?.reviewed).sort((a, b) => a.date.localeCompare(b.date));
-  const checked = rows.filter(r => r.certainty === "expected" && r.review?.reviewed).sort((a, b) => a.date.localeCompare(b.date));
-  const rest = rows.filter(r => r.certainty !== "expected");
-  const upcoming = rest.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+  const toCheck = rows.filter(r => (r.certainty === "expected" || r.review?.needsReview) && !r.review?.reviewed).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
+  const checked = rows.filter(r => r.review?.reviewed).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
+  const rest = rows.filter(r => r.certainty !== "expected" && !r.review?.reviewed && !r.review?.needsReview);
+  const upcoming = rest.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
   const past = rest.filter(r => r.date < t).sort((a, b) => b.date.localeCompare(a.date));
   const blocked = module === "patent" && read.phase !== "ready" ? (read.phase === "loading" ? "확인 상태를 불러오는 중입니다." : read.phase === "missing" ? "확인 저장은 서버 연결 후 사용할 수 있습니다." : "확인 상태를 불러오지 못했습니다.") : null;
   const toggle = (row: Row, reviewed: boolean) => {
     const item = row.review; if (!item) return;
     setBusy(item.sourceId); setNote(null);
     save(item, reviewed).then(saved => setNote(reviewed
-      ? { text: `‘${row.title}’을 확인했습니다. 아래 ‘확인한 일정’으로 옮겼습니다. 날짜는 여전히 예상일입니다.`, undo: () => toggle({ ...row, review: saved }, false) }
+      ? { text: `‘${row.title}’을 확인했습니다. 아래 ‘확인한 일정’으로 옮겼습니다. ${row.certainty === "expected" ? "날짜는 여전히 예상일입니다." : "날짜의 확정 여부는 바뀌지 않았습니다."}`, undo: () => toggle({ ...row, review: saved }, false) }
       : { text: `‘${row.title}’의 확인을 취소했습니다. 다시 ‘확인 필요’에 있습니다.` }))
       .catch((e: Error) => setNote({ text: `${REVIEW_ERR[e.message] ?? "확인을 저장하지 못했습니다."} 원래 상태로 되돌렸습니다.`, error: true }))
       .finally(() => setBusy(null));
   };
   const date = (r: Row) => <span className="v2-onb-date v2-num">{md(r.date)}</span>;
-  const main = (r: Row) => <span className="v2-row-main"><span className="v2-row-title">{r.title}</span><span className="v2-meta">{r.note}{r.date < t ? " · 지난 날짜" : ""}{r.url && <> · <a href={r.url} target="_blank" rel="noopener noreferrer">원문</a></>}</span></span>;
+  const main = (r: Row) => <span className="v2-row-main"><span className="v2-row-title">{r.title}</span>{r.review?.needsReview && <span className="v2-meta">원문 정리 변경 · 다시 확인</span>}<span className="v2-meta">{r.note}{r.date < t ? " · 지난 날짜" : ""}{r.url && <> · <a href={r.url} target="_blank" rel="noopener noreferrer">원문</a></>}</span></span>;
   const plain = (items: Row[]) => <ul className="v2-list">{items.map(r => <li key={r.key} className="v2-row v2-onb-row">{date(r)}{main(r)}{r.certainty === "todo" ? <StatusBadge tone="primary">할 일</StatusBadge> : <StatusBadge tone="done">메일 기재</StatusBadge>}</li>)}</ul>;
   return <>
     {steps.error && <div className="v2-alert v2-alert-danger" role="alert">할 일 기한을 불러오지 못했습니다. <button type="button" className="v2-link-btn" onClick={steps.retry}>다시 시도</button></div>}

@@ -7,17 +7,17 @@ import { StatusBadge } from "../ui";
 import { gmailErrorText } from "../settings/gmail-errors";
 
 /**
- * Stored project mail (GET /api/gmail/project-messages). `from`, `to`, `direction` and `snippet` are NOT in today's API;
+ * Stored project mail (GET /api/gmail/project-messages). Optional metadata is supplied by the backend;
  * they are typed as optional and shown only when the server sends them (docs/contracts/ux-09-frontend.md), so nothing about
  * who sent a mail or what it says is guessed on screen.
  */
 export type Mail = { messageId: string; threadId: string; category: string; receivedAt: number; subject: string; originalUrl: string; libraryId: string; hasAttachment: number;
-  from?: { name?: string | null; email?: string | null } | null; to?: Array<{ name?: string | null; email?: string | null }> | null; direction?: "received" | "sent" | null; snippet?: string | null };
-export type Detail = { message: { messageId: string; libraryId: string; subject: string; body: string; originalUrl: string }; attachments: Array<{ id: string; filename: string; mimeType: string; byteSize: number; importedAt: number | null }> };
+  from?: { name?: string | null; email?: string | null } | null; to?: Array<{ name?: string | null; email?: string | null }> | null; direction?: "received" | "sent" | "other" | "unknown" | null; snippet?: string | null; metadataState?: string };
+export type Detail = { bodyMayBeTruncated?: boolean; message: Partial<Mail> & { messageId: string; libraryId: string; subject: string; body: string; originalUrl: string }; attachments: Array<{ id: string; filename: string; mimeType: string; byteSize: number; importedAt: number | null }> };
 export type Thread = { id: string; subject: string; latestAt: number; messages: Mail[]; hasAttachment: boolean };
 type Load = { phase: "loading" } | { phase: "ready"; data: Detail } | { phase: "failed"; code: string };
 
-export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "Lam 온보딩", lam_study: "Lam 학습", patent: "특허", general_requests: "일반 요청" };
+export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "Lam 온보딩", lam_study: "Lam 리터치", patent: "특허", general_requests: "일반 요청" };
 const KST = { timeZone: "Asia/Seoul" } as const;
 /** Today → "14:05", this year → "10/21", older → "2025. 10. 21." */
 export function shortWhen(ms: number) {
@@ -33,7 +33,7 @@ export const person = (p?: { name?: string | null; email?: string | null } | nul
 export function Direction({ mail }: { mail: Mail }) {
   if (mail.direction === "sent") return <StatusBadge tone="primary">보낸 메일</StatusBadge>;
   if (mail.direction === "received") return <StatusBadge tone="neutral">받은 메일</StatusBadge>;
-  return null;
+  return <StatusBadge tone="neutral">{mail.direction === "other" ? "기타" : "방향 확인 전"}</StatusBadge>;
 }
 
 /**
@@ -62,10 +62,11 @@ export default function MailThread({ thread, onBack, renderAttachments, renderCo
     </header>
     <ol className="v2-mail-msgs">{thread.messages.map((m, i) => {
       const isOpen = open.has(m.messageId), state = loads[m.messageId];
-      const who = person(m.direction === "sent" ? m.to?.[0] : m.from);
+      const shown = state?.phase === "ready" ? {...m,...state.data.message} : m;
+      const who = person(shown.direction === "sent" ? shown.to?.[0] : shown.from);
       return <li key={m.messageId} className="v2-mail-msg" data-open={isOpen || undefined}>
         <button type="button" className="v2-mail-msg-head" aria-expanded={isOpen} aria-controls={`msg-${m.messageId}`} onClick={() => toggle(m.messageId)}>
-          <span className="v2-mail-msg-who"><Direction mail={m} />{who ? <b className="v2-break-any">{m.direction === "sent" ? `받는 사람 ${who}` : who}</b> : <span className="v2-meta">{thread.messages.length > 1 ? `${i + 1}번째 메일` : "메일"}</span>}</span>
+          <span className="v2-mail-msg-who"><Direction mail={shown} />{who ? <b className="v2-break-any">{shown.direction === "sent" ? `받는 사람 ${who}` : who}</b> : <span className="v2-meta">{thread.messages.length > 1 ? `${i + 1}번째 메일` : "메일"}</span>}</span>
           <span className="v2-meta v2-num">{fullWhen(m.receivedAt)}{m.hasAttachment ? " · 첨부" : ""}</span>
           {!isOpen && m.snippet && <span className="v2-meta v2-clamp-2 v2-mail-snippet">{m.snippet}</span>}
         </button>
@@ -74,6 +75,7 @@ export default function MailThread({ thread, onBack, renderAttachments, renderCo
             : state.phase === "failed" ? <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>{gmailErrorText(state.code)} <button type="button" className="v2-link-btn" onClick={() => load(m.messageId)}>다시 시도</button> <a href={m.originalUrl} target="_blank" rel="noopener noreferrer">Gmail에서 열기</a></p>
             : <>
               <div className="v2-mail-body">{state.data.message.body?.trim() ? <RichText text={state.data.message.body} /> : <p className="v2-meta" style={{ margin: 0 }}>저장된 본문이 없습니다. Gmail 원문에서 확인해 주세요.</p>}</div>
+              {state.data.bodyMayBeTruncated && <p className="v2-meta">앱에 저장된 본문은 일부일 수 있습니다. 전체 내용은 아래 Gmail 원문에서 확인해 주세요.</p>}
               <section className="v2-mail-attach" aria-label="첨부">
                 {state.data.attachments.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}><Paperclip size={13} aria-hidden="true" /> 첨부 없음</p>
                   : renderAttachments(m, state.data, () => load(m.messageId))}

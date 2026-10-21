@@ -60,7 +60,7 @@ export default function LibraryDetail({ id }: { id: string }) {
         <dl className="v2-settings-facts">
           <div><dt>원문</dt><dd>{original.url ? <a href={original.url} target="_blank" rel="noopener noreferrer">원문 열기 ↗</a> : "원문 링크 없음"}</dd>{original.url && <dd className="v2-meta">접근 가능 여부는 확인하지 않았습니다</dd>}</div>
           <div><dt>프로젝트</dt><dd>{project ? <Link href={project.href ?? "/life#projects"}>{project.title}</Link> : projectReference === "unavailable" ? "연결된 프로젝트를 찾을 수 없음" : "연결 안 됨"}</dd></div>
-          <div><dt>Lam 학습일지</dt><dd>{lamLinks.length ? lamLinks.map(l => <Link key={l.lamId} href={l.href === "/lam-journal" ? `/lam-journal#lam-${encodeURIComponent(l.lamId)}` : l.href} style={{ display: "block" }}>{l.topic ?? "Lam 기록"}{l.studyDate ? ` · ${l.studyDate}` : ""}</Link>) : "연결 안 됨"}</dd></div>
+          <div><dt>Lam 리터치일지</dt><dd>{lamLinks.length ? lamLinks.map(l => <Link key={l.lamId} href={l.href === "/lam-journal" ? `/lam-journal#lam-${encodeURIComponent(l.lamId)}` : l.href} style={{ display: "block" }}>{l.topic ?? "Lam 기록"}{l.studyDate ? ` · ${l.studyDate}` : ""}</Link>) : "연결 안 됨"}</dd></div>
 
         </dl>
       </section>

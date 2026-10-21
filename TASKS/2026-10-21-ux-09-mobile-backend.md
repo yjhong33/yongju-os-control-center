@@ -1,7 +1,7 @@
 # UX-09 — 모바일 진입·자료·사용자 확인 backend
 
 ## 상태
-- 상태: In progress — Ready 설계 검토 후 backend 구현·영향 검증, 새 D1 table 적용 완료·Claude 최종 커밋 대기
+- 상태: In progress — Ready 설계 검토 후 backend 구현·영향 검증, 새 D1 table 적용 완료·Claude 7e2f311 통합·최종 UI 검증 중
 - 담당: Codex backend·데이터·인증·통합, Claude frontend·디자인
 - 기준: origin/main e6a7ef0에서 독립 worktree 생성 후 검증된 배포 소스 6ac38cf fast-forward 재사용. main과 실제 Worker 소스는 현재 불일치하며 임의 main 병합하지 않는다.
 
@@ -28,7 +28,7 @@ OIDC 오류는 자동 시작 안 함, 명시적 재시도만. 확인 CAS409 재�
 ## 11. 테스트 시나리오
 OIDC 세션/취소/실패/returnTo/CSRF, 특허 저장/undo/reload/격리/revision, 날짜/KST/미연결, Calendar 기존 최소권한/중복, 메일 헤더/thread/HTML/폭, 지원사업 중복/실패/마감, 기존 데이터 보존. 모바일 브라우저와 standalone 모의 구분, 실제 기기 미검증 명시.
 ## 12. 완료조건
-- [ ] backend API와 Claude UI 연결
+- [x] backend API와 Claude UI 연결
 - [ ] pnpm validate:project, node --test --test-concurrency=2 tests/*.test.mjs, lint, tsc --noEmit, pnpm build 및 영향 UI 브라우저 검사
 - [ ] CODEX_RESULT_TEMPLATE 결과·TASK·인계, 소스/배포 provenance, 미확인 구분
 ## 13. 범위 밖 항목

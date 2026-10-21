@@ -47,7 +47,7 @@ try{
  const operation=await api('/api/calendar/operations/'+op);assert.equal(operation.operation.state,'succeeded');assert.equal(events.size,1);
  await page.screenshot({path:out+'/home-created-390.png',fullPage:true});
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
- await page.goto(origin+'/calendar?date='+today+'&view=day');await page.getByRole('button',{name:'일정',exact:true}).click();
+ await page.goto(origin+'/calendar?date='+today+'&view=day');await page.getByRole('button',{name:'일정 추가',exact:true}).click();
  editor=page.locator('form').filter({has:page.getByRole('heading',{name:'새 일정',exact:true})});await editor.getByLabel('제목',{exact:true}).fill('[합성 테스트] 캘린더에서 수동 일정');await editor.getByRole('button',{name:'저장',exact:true}).click();
  await page.getByText('[합성 테스트] 캘린더에서 수동 일정',{exact:true}).first().waitFor();assert.equal(sent.length,2);assert.equal(events.size,2);
  await page.goto(origin+'/projects?id='+project.id+'&pt=onboarding');
