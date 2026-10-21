@@ -1,7 +1,7 @@
 # Codex Result Report — UX-09
 
 ## Outcome
-- 상태: Partial — Claude 최종 7e2f311을 통합했고 최종 UI 영향 검사를 통과했고 승인된 같은 Worker 배포 진행 중. 새 D1 table은 백업·격리 복원 후 적용 완료.
+- 상태: Partial — 구현·Claude 최종 통합·최종 검사·동일 비공개 Worker 배포 완료. 실제 인증 복귀/Google 쓰기·실기기 확인은 보류.
 - 기준 소스: origin/main e6a7ef0 → 검증된 기존 비공개 Worker 소스 6ac38cf fast-forward 재사용. main 정합성 불일치는 실제 존재하며 main을 임의 갱신하지 않는다.
 - 이전 UX-08 실제 배포: 6ac38cf, Actions 39495702718 success, 418/418, Worker ed738923-1439-4bb6-8712-0842300dd2ce. UX-08 TASK의 배포 대기는 이 실제 증거로 대체된다. Calendar 재동의/실제 쓰기 성공은 아직 확인하지 않았다.
 
@@ -39,9 +39,9 @@
 
 ## 완료조건 판정
 - [x] backend 데이터/액션 계약과 영향 검증
-- [x] Claude 최종 UI/API 통합 (전체 unit 최종 CI 판정은 배포 증거에 추가)
+- [x] Claude 최종 UI/API 통합 및 필수 전체 검사 (최종432/432)
 - [x] migration 백업/격리 복원/실제 적용 (배포 증거는 최종 통합 후)
-- [ ] 실제 인증/기기 확인 또는 정확한 미검증 인계
+- [x] 정확한 미검증 인계 (실제 인증/기기 확인 자체는 아래 보류)
 
 ## 가정
 - Calendar 대상은 승인된 본인 기본 캘린더로 유지한다. 읽기 전용/secondary 쓰기 권한 확대 없음.
@@ -98,3 +98,20 @@ Claude UX-09 최종 커밋 `7e2f311`과 인계/계약을 직접 확인하고 mer
 - 후속 조사에서 서버의 5분 지난 정상 상태 `cached`가 기존 GmailAutoSync 허용 목록에서 빠져 실제 갱신을 건너뛰는 원인을 확인했다. 기존 타이머에 cached를 포함하고 설정의 수동 새 메일 확인도 같은 정상 상태에서 허용했다.
 - 후속 영향 검사 Pass: 실제 기존 타이머 callback → mocked cached status/sync wire → 실제 성공 이벤트 → 격리 D1 원장 재조회/화면 반영. cooldown/오류에서는 새 sync0. 기존 한 타이머/확장 메일 상태 보존도 재통과. 타입/빌드 Pass. 외부 Gmail 실수집으로 표현하지 않는다.
 - 실제 브라우저는 기존 로그인 세션을 종료하지 않고 설정을 확인했으며 Calendar 재동의 안내가 보였다. 배포 후 reload 과정의 Calendar callback은 Chrome `ERR_BLOCKED_BY_CLIENT`로 차단됐다. 코드/토큰을 복사하거나 차단을 우회하지 않았다. 실제 Google 동의·쓰기 성공/새 소스의 인증 화면 검증은 아직 미완료다.
+
+## 최종 배포·재개 확인 증거
+- 배포 주소: https://yongju-os-private-trial.yongju5138.workers.dev/
+- 최종 production source: `420c2395f9dd5e751621ee45ac7c38b7cb9860e3`. Claude 최종 `7e2f311` 포함. origin/codex/mobile-deploy도 동일 SHA임을 재개 후 fetch로 확인했다.
+- 기존 진행 실행 [Actions 39568863829](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39568863829) **success**를 직접 확인했다. 재개 때문에 새 배포/재실행을 시작하지 않았다. 문서·타입·빌드·전체432/432·기존24 migration 이력 사전검사·비인증 차단 모두 Pass. 로컬 lint 오류0/기존 경고31.
+- Actions 출력 Worker version `32a90b96-5dd6-40fa-a0ba-44752ab7fc6a`; 배포 후 Cloudflare deployments read로 같은 버전 100% 제공을 확인했다. 기존 동일 Worker/D1 바인딩, 추가 migration 실행 없음.
+- 실제 배포 비인증 확인: `/`303→`/auth/login`, `/auth/login`303→기존 accounts.google.com 제공자, scope `openid email`, 강제 select_account 없음; `/api/projects`401. OAuth state/code/token/cookie 값은 보고하지 않았다.
+- 비인증 클라이언트 chunk 조회403으로 보호된다. 로그인 없이 minified client 파일과 로컬 파일의 hash 일치를 확인하지 못했으며 이를 Pass로 취급하지 않았다. 배포 소스 정합성은 정확한 SHA의 Actions 성공과 출력 버전/실제100% 버전으로 확인했다.
+- origin/main은 여전히 `e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82`로 production source와 **불일치**한다. 임의 main 병합·과거 main으로 덮어쓰기·원본 Sites 이전 없음.
+- 사용자 인증 복귀용 기존 탭 `1393053840`을 handoff로 보존했다. 재개 후 경로가 Calendar callback인 것만 확인했고 재로드·로그아웃·쿠키 추출·차단 우회는 하지 않았다.
+
+## 남은 사용자 직접 동작과 미확인 범위
+1. 기존 브라우저의 인증 복귀가 `ERR_BLOCKED_BY_CLIENT`에서 멈췄다. 사용자가 정상 인증 복귀를 완료한 뒤 앱 설정 → 연결 → Google Calendar에서 안내되는 같은 계정의 재연결/동의를 직접 완료해야 한다. 보안 차단을 해제하거나 우회하도록 요구하지 않는다. Calendar 실제 생성 성공, 현재 소스의 인증 화면과 실제 Gmail 재조회는 아직 미검증이다. 테스트를 위해 사용자의 실제 일정이나 확인 원장을 변경하지 않았다.
+2. 기업마당 **신규 공고** 실제 수집은 `BIZINFO_API_KEY`가 없어 비활성이다. 공식 API 신청과 기존 Worker Secret 직접 입력은 RUNBOOK 절차를 따른다. 비밀값은 채팅으로 받지 않는다. 등록 공식 페이지 변경/마감 Cron은 실제 존재하지만 원격 추적 출처0에서 등록 버튼 실행·첫 성공 확인은 남았다. 자동 추적 중이라고 보고하지 않는다.
+3. 실제 휴대전화 일반 브라우저/홈 화면 바로가기의 복귀·safe-area 확인은 남았다. Chromium390 및 standalone media 모의 통과와 구분한다.
+
+인증이 필요한 후속 확인은 홈/캘린더·수업 연결·메일 상세/원문·설정/출처 관리를 한 세션에 모은다. 이미 통과한 동일 소스 검사는 재실행하지 않고, 새로운 실제 쓰기는 승인된 합성 범위만 사용한다.

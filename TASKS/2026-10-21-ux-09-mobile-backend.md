@@ -1,7 +1,7 @@
 # UX-09 — 모바일 진입·자료·사용자 확인 backend
 
 ## 상태
-- 상태: In progress — Ready 설계 검토 후 backend 구현·영향 검증, 새 D1 table 적용 완료·Claude 7e2f311 통합·최종 UI 검증 중
+- 상태: In progress — 구현·Claude 최종 통합·검증·420c239 동일 Worker 배포 완료, 사용자 인증 복귀/실기기 확인 보류
 - 담당: Codex backend·데이터·인증·통합, Claude frontend·디자인
 - 기준: origin/main e6a7ef0에서 독립 worktree 생성 후 검증된 배포 소스 6ac38cf fast-forward 재사용. main과 실제 Worker 소스는 현재 불일치하며 임의 main 병합하지 않는다.
 
@@ -29,8 +29,8 @@ OIDC 오류는 자동 시작 안 함, 명시적 재시도만. 확인 CAS409 재�
 OIDC 세션/취소/실패/returnTo/CSRF, 특허 저장/undo/reload/격리/revision, 날짜/KST/미연결, Calendar 기존 최소권한/중복, 메일 헤더/thread/HTML/폭, 지원사업 중복/실패/마감, 기존 데이터 보존. 모바일 브라우저와 standalone 모의 구분, 실제 기기 미검증 명시.
 ## 12. 완료조건
 - [x] backend API와 Claude UI 연결
-- [ ] pnpm validate:project, node --test --test-concurrency=2 tests/*.test.mjs, lint, tsc --noEmit, pnpm build 및 영향 UI 브라우저 검사
-- [ ] CODEX_RESULT_TEMPLATE 결과·TASK·인계, 소스/배포 provenance, 미확인 구분
+- [x] pnpm validate:project, node --test --test-concurrency=2 tests/*.test.mjs, lint, tsc --noEmit, pnpm build 및 영향 UI 브라우저 검사
+- [x] CODEX_RESULT_TEMPLATE 결과·TASK·인계, 소스/배포 provenance, 미확인 구분
 ## 13. 범위 밖 항목
 사이트 AI API, 자동 Calendar 쓰기, 메일 발송/삭제/공유, 새 유료 자동화, 임의 main 병합/원본 Sites 이전.
 ## 14. 결과 보고 형식
@@ -39,3 +39,8 @@ CODEX_RESULT_TEMPLATE.md.
 새 비용/권한/영구 삭제/공개 확대/관리형 거절은 해당 단계 중단. 로그인 부재는 독립 구현 중단 사유 아님.
 ## 설계 검토
 Pass — 2026-10-21 Codex. 기존 출처와 사용자 확인 분리, 원장 보존, 최소권한, bounded 읽기와 실패 표시, 복구 가능한 additive migration 및 백업/격리 복원 필요. 실제 PWA/외부 인증은 로컬 모의와 구분한다.
+
+## 최종 인계
+- 최종 source420c239, Actions39568863829 success, 전체432/432·타입·문서·빌드·24 migration 사전검사 Pass. 실제 Worker32a90b96-5dd6-40fa-a0ba-44752ab7fc6a 100%. 재개 후 새 배포를 시작하지 않았다.
+- Claude7e2f311 통합, 원문/메일/수업/메모/Notion 및 날짜·ID 보존. 상세 `docs/results/UX-09-mobile-backend.md`.
+- 사용자 인증 callback의 Chrome차단을 우회하지 않고 기존 탭/로그인 세션 보존. Google 동의·실제 외부 쓰기·실기기, 신규 공고 서버키 및 실제 출처 등록/첫수집은 미확인. 이미 통과한 검사는 재사용한다.

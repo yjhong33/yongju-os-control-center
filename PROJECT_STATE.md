@@ -171,3 +171,8 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 - 원격 0023 메일 metadata 추가 table 적용 완료, 24개 migration 이력 확인. 백업의 기존60개 table/393개 row 독립 복원·동일성·integrity·FK Pass. 기존 원문·학습·메모·외부 연결 삭제 없음. 세부 해시와 범위는 `docs/results/UX-09-mobile-backend.md`.
 - 실제 현재 Worker는 UX-08 `6ac38cf`, Actions `39495702718` 성공, version `ed738923-1439-4bb6-8712-0842300dd2ce` 100%. GitHub main `e6a7ef0`와 소스가 다름을 확인했으며 임의 main 병합이나 원본 Sites 이전은 하지 않았다.
 - UX-09 최종 통합 검사/배포와 실제 Google/OAuth·모바일 기기 확인은 남아 있다. 신규 공고 수집 서비스키는 현재 없으므로 구현·격리 mock과 실제 수집 성공을 구분한다. 본인 credential 입력은 `RUNBOOK.md`의 절차로만 수행한다.
+
+## UX-09 최종 통합 배포 확인 (2026-10-21)
+- Claude7e2f311 포함 production source420c239, 기존 Actions39568863829 success. 재개 시 중복 배포 없이 결과를 직접 확인했다. 전체432/432, 타입·문서·빌드·24 migration 사전검사·비인증 차단 Pass. Worker32a90b96-5dd6-40fa-a0ba-44752ab7fc6a 100%.
+- 로그인 자동진입, 날짜별 수업 자료, 특허 확인/취소/revision, 헤더 기반 메일/thread/안전한 상세, 기존5분 Gmail cached 갱신, 지원사업 출처 상태/등록 계약을 최종 UI에 연결했다. 사용자 원문/원장/날짜/연결 보존.
+- 실제 인증 복귀는 Chrome ERR_BLOCKED_BY_CLIENT로 보류, 기존 탭/세션 유지. 실제 Google 쓰기·Gmail 재조회·실기기와 신규 공고 키/실수집은 미검증. 자세한 증거·사용자 동작은 docs/results/UX-09-mobile-backend.md. main e6a7ef0은 production source와 다르며 임의 갱신하지 않았다.
