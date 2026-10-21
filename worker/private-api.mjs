@@ -1,3 +1,5 @@
+import {createLamJournalApi} from '../lib/lam/journal-api.mjs';
+import {createTasksApi} from '../lib/life/tasks-api.mjs';
 import {createPatentReviewApi} from '../lib/projects/patent-review-api.mjs';
 // This module imports business APIs only: no next/*, React, UI or render handler.
 import {createLamReviewApi} from '../lib/projects/lam-review-api.mjs';
@@ -37,6 +39,8 @@ export async function privateApi(request,env,user) {
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
  if(path==='/api/patent-schedule'||path.startsWith('/api/patent-schedule/'))return createPatentReviewApi(deps)(request);
  if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
+ if(path==='/api/lam-journal')return createLamJournalApi(deps)(request);
+ if(path==='/api/tasks')return createTasksApi(deps)(request);
  if(path==='/api/life') return createLifeApi(deps)(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
