@@ -58,6 +58,10 @@ test("persists only normalized core fields and survives a store restart", async 
     "id", "name", "status", "priority", "owner", "nextAction", "evidence", "updatedAt",
   ]);
   assert.equal(JSON.parse(raw)[0].evidence, true);
+  await firstStore.recordSuccess(snapshot(successAt, [project({ evidence: "Registered" })]));
+  assert.equal(binding.lastBatchResults[0].changes, 0, "a different display-language label serializes to the same boolean and hash");
+  assert.equal(sqlite.prepare("SELECT snapshot_json FROM notion_snapshot").get().snapshot_json, raw);
+
 
   const restartedStore = createD1NotionSnapshotStore(binding);
   const restored = await restartedStore.load();
