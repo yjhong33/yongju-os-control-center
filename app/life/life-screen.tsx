@@ -15,5 +15,5 @@ export function lifeTarget(href: string) {
 
 export default function LifeScreen() {
   useEffect(() => { window.location.replace(lifeTarget(window.location.href)); }, []);
-  return <AppShell active="projects"><p role="status">프로젝트 화면으로 이동하는 중…</p></AppShell>;
+  return <AppShell active="projects"><p role="status">Opening Projects…</p></AppShell>;
 }

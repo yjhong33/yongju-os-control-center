@@ -34,16 +34,16 @@ export function LamJournalForm({ defaultDate, defaultDay, defaultTopic }: { defa
       });
       const payload = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) {
-        throw new Error(payload.error || "저장하지 못했습니다. 다시 시도해 주세요.");
+        throw new Error(payload.error || "Couldn’t save. Please try again.");
       }
 
       form.reset();
-      setState({ tone: "success", message: "학습일지를 저장했습니다. 히스토리에 바로 반영됩니다." });
+      setState({ tone: "success", message: "Study session saved. It shows in the history right away." });
       router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch (error) {
       setState({
         tone: "error",
-        message: error instanceof Error ? error.message : "저장하지 못했습니다. 다시 시도해 주세요.",
+        message: error instanceof Error ? error.message : "Couldn’t save. Please try again.",
       });
     } finally {
       setSaving(false);
@@ -53,70 +53,70 @@ export function LamJournalForm({ defaultDate, defaultDay, defaultTopic }: { defa
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
-        <Field label="학습 날짜" htmlFor="studyDate" required>
+        <Field label="Study date" htmlFor="studyDate" required>
           <Input id="studyDate" name="studyDate" type="date" defaultValue={defaultDate} required />
         </Field>
-        <Field label="학습 Day" htmlFor="dayNumber">
-          <Input id="dayNumber" name="dayNumber" type="number" min={1} max={999} placeholder="예: 12" defaultValue={defaultDay ?? undefined} />
+        <Field label="Lesson Day" htmlFor="dayNumber">
+          <Input id="dayNumber" name="dayNumber" type="number" min={1} max={999} placeholder="e.g. 12" defaultValue={defaultDay ?? undefined} />
         </Field>
       </div>
 
-      <Field label="오늘의 주제" htmlFor="topic" required hint="120자 이내">
-        <Input id="topic" name="topic" maxLength={120} required placeholder="예: PECVD에서 플라즈마가 필요한 이유" defaultValue={defaultTopic ?? undefined} />
+      <Field label="Topic" htmlFor="topic" required hint="Up to 120 characters">
+        <Input id="topic" name="topic" maxLength={120} required placeholder="e.g. Why PECVD needs plasma" defaultValue={defaultTopic ?? undefined} />
       </Field>
 
-      <Field label="내 답변" htmlFor="answer" required hint="배운 내용을 내 말로 설명해 보세요.">
-        <Textarea id="answer" name="answer" maxLength={5000} required placeholder="질문에 대한 답, 장비 흐름, 공정 원리를 자유롭게 기록합니다." className="min-h-40 resize-y leading-6" />
+      <Field label="My answer" htmlFor="answer" required hint="Explain what you learned in your own words.">
+        <Textarea id="answer" name="answer" maxLength={5000} required placeholder="Answers, equipment flow, process principles — in your own words." className="min-h-40 resize-y leading-6" />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="퀴즈 점수" htmlFor="quizScore">
+        <Field label="Quiz score" htmlFor="quizScore">
           <NativeSelect id="quizScore" name="quizScore" className="w-full">
-            <NativeSelectOption value="">선택 안 함</NativeSelectOption>
+            <NativeSelectOption value="">Not set</NativeSelectOption>
             {[0, 1, 2, 3, 4, 5, 6].map((score) => <NativeSelectOption key={score} value={score}>{score} / 6</NativeSelectOption>)}
           </NativeSelect>
         </Field>
-        <Field label="이해도" htmlFor="understanding">
+        <Field label="Understanding" htmlFor="understanding">
           <NativeSelect id="understanding" name="understanding" className="w-full">
-            <NativeSelectOption value="">선택 안 함</NativeSelectOption>
+            <NativeSelectOption value="">Not set</NativeSelectOption>
             {[1, 2, 3, 4, 5].map((level) => <NativeSelectOption key={level} value={level}>{level} / 5</NativeSelectOption>)}
           </NativeSelect>
         </Field>
-        <Field label="실제 학습 시간" htmlFor="studyMinutes" hint="분">
-          <Input id="studyMinutes" name="studyMinutes" type="number" min={1} max={600} placeholder="예: 30" />
+        <Field label="Time studied" htmlFor="studyMinutes" hint="Minutes">
+          <Input id="studyMinutes" name="studyMinutes" type="number" min={1} max={600} placeholder="e.g. 30" />
         </Field>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Field label="핵심 오답·교정" htmlFor="keyMistake" hint="2,000자 이내">
-          <Textarea id="keyMistake" name="keyMistake" maxLength={2000} placeholder="틀린 답과 왜 틀렸는지, 올바른 개념을 함께 적습니다." className="min-h-28 resize-y leading-6" />
+        <Field label="Key mistakes & corrections" htmlFor="keyMistake" hint="Up to 2,000 characters">
+          <Textarea id="keyMistake" name="keyMistake" maxLength={2000} placeholder="What you got wrong, why, and the right concept." className="min-h-28 resize-y leading-6" />
         </Field>
-        <Field label="가장 어려웠던 점" htmlFor="hardestPart" hint="1,000자 이내">
-          <Textarea id="hardestPart" name="hardestPart" maxLength={1000} placeholder="막힌 개념이나 다음에 다시 확인할 질문을 적습니다." className="min-h-28 resize-y leading-6" />
+        <Field label="Hardest part" htmlFor="hardestPart" hint="Up to 1,000 characters">
+          <Textarea id="hardestPart" name="hardestPart" maxLength={1000} placeholder="Where you got stuck, or a question to check next time." className="min-h-28 resize-y leading-6" />
         </Field>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="복습 예정일" htmlFor="reviewDate">
+        <Field label="Revisit on" htmlFor="reviewDate">
           <Input id="reviewDate" name="reviewDate" type="date" />
         </Field>
-        <Field label="다음 학습 깊이" htmlFor="nextDepth">
+        <Field label="Next depth" htmlFor="nextDepth">
           <NativeSelect id="nextDepth" name="nextDepth" className="w-full">
-            <NativeSelectOption value="">선택 안 함</NativeSelectOption>
-            <NativeSelectOption value="lighter">조금 더 쉽게</NativeSelectOption>
-            <NativeSelectOption value="same">같은 깊이로</NativeSelectOption>
-            <NativeSelectOption value="deeper">더 깊게</NativeSelectOption>
+            <NativeSelectOption value="">Not set</NativeSelectOption>
+            <NativeSelectOption value="lighter">A bit lighter</NativeSelectOption>
+            <NativeSelectOption value="same">Same depth</NativeSelectOption>
+            <NativeSelectOption value="deeper">Deeper</NativeSelectOption>
           </NativeSelect>
         </Field>
       </div>
 
       <div className="flex flex-col gap-3 border-t border-[var(--v2-line-soft)] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className={`v2-status ${state.tone === "success" ? "v2-status-ok" : state.tone === "error" ? "v2-status-error" : ""}`} role="status" aria-live="polite">
-          {state.message || "기록은 본인 계정에만 저장되고 외부로 보내지 않습니다."}
+          {state.message || "Saved to your account only; never sent anywhere else."}
         </p>
         <Button type="submit" disabled={saving} className="min-h-11 px-5">
           {saving ? <LoaderCircle className="animate-spin" /> : <Save />}
-          {saving ? "저장 중" : "오늘 기록 저장"}
+          {saving ? "Saving" : "Save session"}
         </Button>
       </div>
     </form>

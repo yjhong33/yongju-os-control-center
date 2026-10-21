@@ -2,28 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, MoreHorizontal, Pin, PinOff, Plus } from "lucide-react";
+import { CalendarClock, Check, CheckCheck, MoreHorizontal, Pin, PinOff, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
 import ClampTitle from "../home/clamp-title";
 import { keepDots } from "../text";
+import IconTile, { projectKind } from "../icon-tile";
+import PopoverMenu from "../popover-menu";
+import ConfirmDialog from "../confirm-dialog";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
 
 /**
- * 홈 프로젝트 카드 (UX-08). Two rows: project name · short date · ⋯ on top, then the real next to-do with a small check.
- * "완료" finishes that one action only:
- *  - 다음 단계가 있으면 그 단계를 done으로 (PATCH /api/projects/:id/steps/:stepId) — 서버가 다음 행동 칸을 비운다.
- *  - 단계 없이 다음 행동 문장만 있으면 그 문장을 비운다 (PATCH /api/projects/:id nextAction:null).
- * 프로젝트 상태는 바꾸지 않는다. 프로젝트 전체 완료는 ⋯ 안에서 별도 확인을 거친다.
- * 내일로는 실행 예정일만, 고정은 고정만 바꾼다. 목표 날짜·Notion Due·Google 일정은 그대로다.
- * The check sits at the start of the to-do and ⋯ at the far end of the name row, so they are never side by side.
- * A pinned project shows a line pin icon with a text name (not color alone) and is listed first on home.
+ * Home project card (UX-10, a carousel slide). Header: kind icon · project name · short date · ⋯ (popover). Body: a check
+ * and the real next task. "Done" finishes that one action only:
+ *  - with a next step, that step becomes done (PATCH /api/projects/:id/steps/:stepId) and the server clears the next action;
+ *  - with only a next-action sentence, the sentence is cleared (PATCH /api/projects/:id nextAction:null).
+ * The project status never changes here; completing the whole project is a separate confirmed action in ⋯.
+ * Push to tomorrow changes the planned date only; Pin changes pinning only. Goal dates, Notion and Google stay as they are.
  */
-export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue }: {
-  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean;
+export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue, module }: {
+  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean; module?: string | null;
 }) {
   const { state, items } = useProjects();
   const item = items[projectId];
@@ -32,11 +33,11 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [undo, setUndo] = useState<ExecutionItem | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const more = useRef<HTMLDetailsElement>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
   const pinned = Boolean(item?.pinned);
   const completed = item?.status === "completed";
+  const kind = projectKind(module);
 
   const fail = (error: unknown) => {
     const code = error instanceof NotionApiError ? error.code : error instanceof Error ? error.message : "storage_unavailable";
@@ -44,7 +45,6 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
     void refreshProjects();
   };
   const refreshAll = () => { void refreshProjects(); window.dispatchEvent(new Event("yongju-private-refresh")); };
-  const closeMore = () => { if (more.current) more.current.open = false; };
 
   const completeAction = async () => {
     if (!item) return;
@@ -58,10 +58,10 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         const r = await fetch(`${endpoint}/${encodeURIComponent(step.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedUpdatedAt: step.version, status: "done" }) });
         const body = await r.json() as { code?: string };
         if (!r.ok) throw new Error(body.code ?? "storage_unavailable");
-        notify(`‘${step.title}’ 완료. 프로젝트는 계속 진행 중입니다.`);
+        notify(`“${step.title}” done. The project stays in progress.`);
       } else {
         await source.update(projectId, { expectedVersion: item.version, nextAction: null });
-        notify("다음 행동을 완료로 비웠습니다. 프로젝트는 계속 진행 중입니다.");
+        notify("Next action marked done. The project stays in progress.");
       }
       refreshAll();
     } catch (error) { fail(error); }
@@ -70,12 +70,12 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
 
   const run = (action: "complete" | "tomorrow" | "pin") => {
     if (!item) return;
-    setBusy(true); setConfirming(false); setNote(null); closeMore();
+    setBusy(true); setConfirming(false); setNote(null);
     const before = item;
     source.action(projectId, { expectedVersion: item.version, action, pinned: action === "pin" ? !item.pinned : undefined })
       .then(() => refreshAll())
       .then(() => {
-        setNote({ text: action === "complete" ? "프로젝트 전체를 완료로 바꿨습니다(사이트)." : action === "tomorrow" ? "실행 예정일을 내일로 바꿨습니다(사이트)." : before.pinned ? "고정을 해제했습니다." : "홈 맨 위에 고정했습니다." });
+        setNote({ text: action === "complete" ? "Whole project marked complete." : action === "tomorrow" ? "Planned for tomorrow." : before.pinned ? "Unpinned." : "Pinned to the top of Home." });
         if (action !== "pin") { setUndo(before); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 5000); }
       })
       .catch(fail)
@@ -88,42 +88,38 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
     const current = items[projectId];
     source.update(projectId, { expectedVersion: current.version, status: previous.status, plannedOn: previous.plannedOn })
       .then(() => refreshAll())
-      .then(() => setNote({ text: "되돌렸습니다(사이트)." }))
-      .catch(() => setNote({ text: "되돌리지 못했습니다. 프로젝트에서 직접 확인해 주세요.", error: true }))
+      .then(() => setNote({ text: "Undone." }))
+      .catch(() => setNote({ text: "Couldn’t undo. Please check the project.", error: true }))
       .finally(() => setBusy(false));
   };
 
   return (
     <article className="v2-pj-card" data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
-        {pinned && <span className="v2-pj-pin" title="홈에 고정됨"><Pin size={14} aria-hidden="true" /><span className="v2-sr-only">고정됨 · </span></span>}
-        <Link href={href} className="v2-pj-name" title={name}>{keepDots(name)}</Link>
-        {due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
-        {ready && !completed && <details ref={more} className="v2-more v2-pj-more">
-          <summary className="v2-btn v2-btn-ghost v2-more-btn" aria-label="프로젝트 동작 더보기"><MoreHorizontal size={18} aria-hidden="true" /></summary>
-          <div className="v2-more-menu" role="group" aria-label="프로젝트 동작">
-            <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => run("tomorrow")}>내일로 미루기</button>
-            <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} aria-pressed={pinned} onClick={() => run("pin")}>{pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{pinned ? "고정 해제" : "홈에 고정"}</button>
-            <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => { setConfirming(true); closeMore(); }}>프로젝트 전체 완료…</button>
-          </div>
-        </details>}
+        <IconTile icon={kind.icon} tone={kind.tone} size="sm" />
+        <span className="v2-pj-head">
+          <span className="v2-pj-headline">
+            {pinned && <span className="v2-pj-pin" title="Pinned to Home"><Pin size={13} aria-hidden="true" /><span className="v2-sr-only">Pinned · </span></span>}
+            <Link href={href} className="v2-pj-name" title={name}>{keepDots(name)}</Link>
+          </span>
+          {due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
+        </span>
+        {ready && !completed && <PopoverMenu label="Project actions" triggerClassName="v2-icon-btn v2-pj-more" items={[
+          { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
+          { key: "pin", label: pinned ? "Unpin from Home" : "Pin to Home", icon: pinned ? PinOff : Pin, checked: pinned, onSelect: () => run("pin"), disabled: busy },
+          { key: "complete", label: "Complete whole project…", icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
+        ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}
       </div>
-      {completed ? <p className="v2-meta" style={{ margin: 0 }}>완료된 프로젝트입니다.</p>
+      {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
         : actionTitle ? <div className="v2-pj-step">
-          <button type="button" className="v2-todo-check" disabled={busy || !ready} onClick={() => void completeAction()} aria-label={`완료: ${actionTitle}`} title="완료"><Check size={16} aria-hidden="true" /></button>
+          <button type="button" className="v2-todo-check" disabled={busy || !ready} onClick={() => void completeAction()} aria-label={`Done: ${actionTitle}`} title="Done"><Check size={16} aria-hidden="true" /></button>
           <ClampTitle text={actionTitle} className="v2-pj-action" />
         </div>
-        : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />다음 할 일 정하기</Link>}
-      {confirming && (
-        <div role="group" aria-label="프로젝트 전체 완료 확인" className="v2-quick-confirm">
-          <span className="v2-meta">프로젝트 전체를 완료로 바꿀까요? 다음 행동 하나의 완료가 아닙니다.</span>
-          <span className="v2-quick-row">
-            <button type="button" className="v2-btn" autoFocus onClick={() => setConfirming(false)}>취소</button>
-            <button type="button" className="v2-btn v2-btn-primary" onClick={() => run("complete")}>프로젝트 완료</button>
-          </span>
-        </div>
-      )}
-      {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>되돌리기</button></>}</p>}
+        : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />Set the next task</Link>}
+      {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
+      <ConfirmDialog open={confirming} title="Complete the whole project?" confirmLabel="Complete project" busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
+        “{name}” will be marked complete. This is not the same as finishing one task. You can undo it right after.
+      </ConfirmDialog>
     </article>
   );
 }

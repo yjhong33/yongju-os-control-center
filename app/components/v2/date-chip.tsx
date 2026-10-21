@@ -15,14 +15,14 @@ export default function DateChip({ label, value, onChange, disabled = false, min
   const hint = useId();
   const open = () => { try { input.current?.showPicker?.(); } catch { /* not allowed here; the native input still opens on tap */ } };
   return (
-    <span className="v2-date-chip" data-set={value ? "" : undefined} title={value ? `${label} ${value}` : `${label} 선택`}>
+    <span className="v2-date-chip" data-set={value ? "" : undefined} title={value ? `${label} ${value}` : `Choose ${label.toLowerCase()}`}>
       <span className="v2-date-chip-hit">
         <span className="v2-date-chip-face" aria-hidden="true"><CalendarDays size={16} />{value && <span className="v2-num">{md(value)}</span>}</span>
-        <input ref={input} type="date" className="v2-date-chip-input" aria-label={value ? `${label} ${md(value)}, 바꾸기` : `${label} 선택`} aria-describedby={hint}
+        <input ref={input} type="date" className="v2-date-chip-input" aria-label={value ? `${label} ${md(value)}, change` : `Choose ${label.toLowerCase()}`} aria-describedby={hint}
           value={value} min={min} disabled={disabled} onClick={open} onChange={event => onChange(event.target.value)} />
       </span>
-      <span id={hint} className="v2-sr-only">{value ? `${label}: ${value}` : `${label} 없음`}</span>
-      {value && <button type="button" className="v2-date-chip-clear" aria-label={`${label} 해제`} disabled={disabled} onClick={() => onChange("")}><X size={14} aria-hidden="true" /></button>}
+      <span id={hint} className="v2-sr-only">{value ? `${label}: ${value}` : `No ${label.toLowerCase()}`}</span>
+      {value && <button type="button" className="v2-date-chip-clear" aria-label={`Clear ${label.toLowerCase()}`} disabled={disabled} onClick={() => onChange("")}><X size={14} aria-hidden="true" /></button>}
     </span>
   );
 }

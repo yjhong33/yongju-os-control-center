@@ -35,11 +35,11 @@ export function useNoteArchive() {
         method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ archived }),
       });
       if (!response.ok) throw new Error("REQUEST_FAILED");
-      setNotice(archived ? `「${title}」를 보관했습니다.` : `「${title}」를 복원했습니다.`);
+      setNotice(archived ? `Archived “${title}”.` : `Restored “${title}”.`);
       setUndo(archived ? { id, title } : null);
       router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
-      setError(archived ? "보관하지 못했습니다. 메모는 목록에 그대로 두었습니다. 연결을 확인하고 보관 버튼으로 다시 시도해 주세요." : "복원하지 못했습니다. 보관함에서 상태를 확인하고 다시 시도해 주세요.");
+      setError(archived ? "Couldn’t archive. The note stays in the list; check the connection and try Archive again." : "Couldn’t restore. Check it in the Archive and try again.");
     } finally {
       lock.current = false;
       setPendingId(null);
@@ -49,15 +49,15 @@ export function useNoteArchive() {
     {error && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: "8px 0 0" }}>{error}</p>}
     {notice && <div role="status" className="v2-inline-notice">
       <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{notice}</span>
-      {undo && <button type="button" disabled={pendingId !== null} onClick={() => void change(undo.id, undo.title, false)}><Undo2 size={16} aria-hidden="true" />되돌리기</button>}
-      <Link href="/archive">보관함 보기</Link>
+      {undo && <button type="button" disabled={pendingId !== null} onClick={() => void change(undo.id, undo.title, false)}><Undo2 size={16} aria-hidden="true" />Undo</button>}
+      <Link href="/archive">View archive</Link>
     </div>}
   </div>;
   return { ready, archive: (id: string, title: string) => change(id, title, true), pendingId, feedback };
 }
 
 export function ArchiveNoteButton({ id, title, pendingId, archive, ready }: { id: string; title: string; ready: boolean; pendingId: string | null; archive: (id: string, title: string) => Promise<void> }) {
-  return <button type="button" className="v2-btn v2-btn-ghost" disabled={!ready || pendingId !== null} onClick={() => void archive(id, title)} aria-label={`${title} 메모 보관`}>
-    {pendingId === id ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />}<span>보관</span>
+  return <button type="button" className="v2-btn v2-btn-ghost" disabled={!ready || pendingId !== null} onClick={() => void archive(id, title)} aria-label={`Archive note ${title}`}>
+    {pendingId === id ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Archive size={16} aria-hidden="true" />}<span>Archive</span>
   </button>;
 }

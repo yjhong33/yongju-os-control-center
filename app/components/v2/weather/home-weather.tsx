@@ -31,20 +31,20 @@ export default function HomeWeather() {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
       .then(r => (r.status === 404 ? null : r.json()))
-      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "날씨를 불러오지 못함", detail: "잠시 후 다시 확인해 주세요.", code: null, attribution: null, tone: "danger" }); });
+      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "Weather unavailable", detail: "Please check again in a moment.", code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
   }, []);
-  if (!view) return <p className="v2-weather v2-meta">날씨 확인 중…</p>;
+  if (!view) return <p className="v2-weather v2-meta">Checking weather…</p>;
   const color = view.tone === "danger" ? "var(--v2-danger)" : view.tone === "unverified" ? "var(--v2-unverified)" : undefined;
   return (
     <div className="v2-weather">
       {view.detail ? (
         <details className="v2-weather-more">
-          <summary style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span><span className="v2-sr-only"> · 자세히</span></summary>
-          <span className="v2-meta">{view.detail}{view.attribution && <> · 출처 <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
+          <summary style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span><span className="v2-sr-only"> · details</span></summary>
+          <span className="v2-meta">{view.detail}{view.attribution && <> · Source <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
         </details>
       ) : <span className="v2-weather-now" style={{ color }}>{view.text}</span>}
-      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">지역 선택</Link> : null}
+      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">Choose a location</Link> : null}
     </div>
   );
 }

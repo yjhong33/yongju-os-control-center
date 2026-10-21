@@ -18,11 +18,11 @@ type Goal = { id: string; title: string; archivedAt: string | null };
 export default function ProjectAdmin({ projects, goals }: { projects: { data: { items: Project[] } | null; error: number | null; loading: boolean; retry: () => void }; goals: Goal[] }) {
   const links = usePrivateRead<{ ok: boolean; links: ModuleLink[] }>("/api/project-modules");
   return <section className="v2-panel" id="projects-admin" aria-labelledby="projects-admin-h">
-    <h3 id="projects-admin-h" className="v2-h2">프로젝트 고급 관리</h3>
-    <p className="v2-meta" style={{ margin: 0 }}>전용 화면 연결과 상태·실행 예정일입니다. 일반 프로젝트 화면에는 보이지 않습니다.</p>
+    <h3 id="projects-admin-h" className="v2-h2">Advanced project settings</h3>
+    <p className="v2-meta" style={{ margin: 0 }}>Dedicated screens, status and planned dates. These don’t appear on the regular project screens.</p>
     <PrivateReadState read={projects} />
-    {links.error !== null && <p className="v2-meta" role="alert" style={{ margin: 0 }}>전용 화면 연결을 불러오지 못했습니다. 새 연결은 저장하지 않습니다. <button type="button" className="v2-link-btn" onClick={links.retry}>다시 시도</button></p>}
-    {projects.data && (projects.data.items.length === 0 ? <p className="v2-empty">프로젝트가 없습니다.</p> : <ul className="v2-admin-list">
+    {links.error !== null && <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t load screen links. No new link will be saved. <button type="button" className="v2-link-btn" onClick={links.retry}>Try again</button></p>}
+    {projects.data && (projects.data.items.length === 0 ? <p className="v2-empty">No projects.</p> : <ul className="v2-admin-list">
       {projects.data.items.map(project => <ProjectAdminRow key={project.id} project={project} goals={goals} link={links.data?.links.find(l => l.projectId === project.id) ?? null} linksReady={Boolean(links.data)} onSaved={links.retry} />)}
     </ul>)}
   </section>;
@@ -48,17 +48,17 @@ function ProjectAdminRow({ project, goals, link, linksReady, onSaved }: { projec
     <details className="v2-details v2-admin-row">
       <summary><span className="v2-admin-title">{project.title}</span>{current && <span className="v2-meta">{PROJECT_MODULES[current].label}</span>}</summary>
       <div className="v2-admin-body">
-        <label className="v2-field"><span>전용 화면</span>
+        <label className="v2-field"><span>Dedicated screen</span>
           <select value={current ?? ""} disabled={saving || !linksReady} onChange={event => void choose((event.target.value || null) as ModuleKind | null)}>
-            <option value="">없음 · 일반 프로젝트</option>
+            <option value="">None · regular project</option>
             {Object.values(PROJECT_MODULES).map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
         </label>
-        {saving && <p role="status" className="v2-meta" style={{ margin: 0 }}>저장 중…</p>}
-        {error && <p className="v2-meta" role="alert" style={{ margin: 0, color: "var(--v2-danger)" }}>연결을 저장하지 못했습니다 ({error}). 새로고침 후 다시 확인해 주세요.</p>}
-        {legacy && !link && <p className="v2-meta" style={{ margin: 0 }}>이 브라우저에만 저장된 기존 선택: {PROJECT_MODULES[legacy].label} <button type="button" className="v2-link-btn" disabled={saving || !linksReady} onClick={() => void choose(legacy)}>계정에 저장</button></p>}
-        <ExecutionPanel project={project} goals={goals} hideSteps summary="상태·실행 예정일" />
-        <p className="v2-meta v2-num v2-break-any" style={{ margin: 0 }}>프로젝트 ID {project.id} · <Link href={`/projects?id=${encodeURIComponent(project.id)}`}>프로젝트 열기</Link></p>
+        {saving && <p role="status" className="v2-meta" style={{ margin: 0 }}>Saving…</p>}
+        {error && <p className="v2-meta" role="alert" style={{ margin: 0, color: "var(--v2-danger)" }}>Couldn’t save the link ({error}). Refresh and check again.</p>}
+        {legacy && !link && <p className="v2-meta" style={{ margin: 0 }}>Earlier choice saved only in this browser: {PROJECT_MODULES[legacy].label} <button type="button" className="v2-link-btn" disabled={saving || !linksReady} onClick={() => void choose(legacy)}>Save to account</button></p>}
+        <ExecutionPanel project={project} goals={goals} hideSteps summary="Status and planned date" />
+        <p className="v2-meta v2-num v2-break-any" style={{ margin: 0 }}>Project ID {project.id} · <Link href={`/projects?id=${encodeURIComponent(project.id)}`}>Open project</Link></p>
       </div>
     </details>
   </li>;

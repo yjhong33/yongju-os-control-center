@@ -35,8 +35,8 @@ export function usePrivateRead<T>(url:string, refreshKey?:number) {
  return {data:current||gmailData&&state.url===url?state.data:null,error:current?state.error:null,loading:!current,retry};
 }
 export function PrivateReadState({read}:{read:{data:unknown;error:number|null;loading:boolean;retry:()=>void}}) {
- if (read.loading) return <p role="status">저장된 내용을 불러오는 중…</p>;
- if (read.error === 401) return <p role="alert">로그인이 만료됐습니다. <a href={"/auth/login?returnTo="+encodeURIComponent(typeof window !== "undefined" ? window.location.pathname+window.location.search+window.location.hash : "/")}>다시 로그인</a></p>;
- if (read.error) return <div role="alert"><p>저장된 내용을 불러오지 못했습니다. 기존 기록은 보존됩니다.</p><button type="button" className="v2-btn" onClick={read.retry}>다시 시도</button></div>;
+ if (read.loading) return <p role="status">Loading…</p>;
+ if (read.error === 401) return <p role="alert">Your session has ended. <a href={"/auth/login?returnTo="+encodeURIComponent(typeof window !== "undefined" ? window.location.pathname+window.location.search+window.location.hash : "/")}>Sign in again</a></p>;
+ if (read.error) return <div role="alert"><p>Couldn’t load this. Your saved records are safe.</p><button type="button" className="v2-btn" onClick={read.retry}>Try again</button></div>;
  return null;
 }

@@ -20,6 +20,6 @@ export default function ClampTitle({ text, className }: { text: string; classNam
   }, [text, open]);
   return <div className="v2-clamp">
     <p ref={ref} className={className} data-clamp={open ? undefined : "2"}>{text}</p>
-    {(overflow || open) && <button type="button" className="v2-link-btn v2-clamp-toggle" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "접기" : "전체 보기"}</button>}
+    {(overflow || open) && <button type="button" className="v2-link-btn v2-clamp-toggle" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "Show less" : "Show all"}</button>}
   </div>;
 }

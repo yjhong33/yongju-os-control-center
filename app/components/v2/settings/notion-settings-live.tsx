@@ -56,11 +56,11 @@ export default function NotionSettingsLive({ initialModel, projects }: { initial
   }, [reload]);
 
   const run = useCallback((task: () => Promise<unknown>, done?: string) => {
-    setMessage({ tone: "busy", text: "처리 중… 서버 응답을 기다립니다." });
+    setMessage({ tone: "busy", text: "Working… waiting for the server." });
     return task().then(() => reload()).then(() => { setMessage(done ? { tone: "ok", text: done } : null); })
       .catch(error => {
         const code = error instanceof NotionApiError ? error.code : "request_failed";
-        setMessage({ tone: "error", text: code === "version_conflict" ? `${describeNotionError(code)} 최신 상태를 다시 불러왔습니다.` : describeNotionError(code) });
+        setMessage({ tone: "error", text: code === "version_conflict" ? `${describeNotionError(code)} Reloaded the latest state.` : describeNotionError(code) });
         return reload().then(() => undefined, () => undefined);
       });
   }, [reload]);
@@ -70,18 +70,18 @@ export default function NotionSettingsLive({ initialModel, projects }: { initial
     const targetVersion = (id: string) => model.targets.find(t => t.id === id)?.version ?? 0;
     const itemVersion = (id: string) => model.outbox?.items.find(i => i.id === id)?.version ?? model.conflicts.find(c => c.id === id)?.version ?? 0;
     const wired: NotionSettingsActions = {
-      addTarget: (objectId, objectType) => { void run(() => source.registerTarget(objectId, objectType), "대상을 등록했습니다 · 상태: 확인 전(읽기 확인 전에는 연결됨으로 표시하지 않습니다)"); },
-      removeTarget: id => { void run(() => source.removeTarget(id, targetVersion(id)), "연결을 해제했습니다 · 기록은 보존했습니다"); },
+      addTarget: (objectId, objectType) => { void run(() => source.registerTarget(objectId, objectType), "Target registered · status: unchecked (it isn’t shown as connected until a read check passes)"); },
+      removeTarget: id => { void run(() => source.removeTarget(id, targetVersion(id)), "Disconnected · records kept"); },
       listItems: (id, cursor) => source.listItems(id, cursor) as ReturnType<NonNullable<NotionSettingsActions["listItems"]>>,
-      linkProject: (id, input) => run(() => source.linkProject(id, { expectedVersion: targetVersion(id), ...input }), "프로젝트 연결을 저장했습니다 · 서버가 페이지를 확인했습니다(Notion 값 전송은 하지 않았습니다)"),
-      saveMapping: (id, input) => run(() => source.setMapping(id, { expectedVersion: model.editors?.[id]?.targetVersion ?? targetVersion(id), ...input }), "매핑을 저장하고 다시 불러와 반영을 확인했습니다"),
-      recheckPermission: id => void run(() => source.verifyTarget(id, targetVersion(id)), "읽기 확인을 마쳤습니다"),
+      linkProject: (id, input) => run(() => source.linkProject(id, { expectedVersion: targetVersion(id), ...input }), "Project link saved · the server checked the page (no values were sent to Notion)"),
+      saveMapping: (id, input) => run(() => source.setMapping(id, { expectedVersion: model.editors?.[id]?.targetVersion ?? targetVersion(id), ...input }), "Mapping saved and confirmed after reloading"),
+      recheckPermission: id => void run(() => source.verifyTarget(id, targetVersion(id)), "Read check done"),
       readNow: () => void run(async () => {
         for (const target of model.targets.filter(t => t.status !== "removed" && t.status !== "unverified")) await source.pull(target.id, targetVersion(target.id));
-      }, "읽기를 마쳤습니다 · 보낼 변경은 보내지 않았습니다"),
+      }, "Read done · pending changes weren’t sent"),
       preview: () => {
         const ids = (model.outbox?.items ?? []).filter(i => i.state === "pending").map(i => i.id);
-        if (!ids.length) { setMessage({ tone: "error", text: "미리볼 수동 적용 대기 항목이 없습니다." }); return; }
+        if (!ids.length) { setMessage({ tone: "error", text: "Nothing waiting for manual apply to preview." }); return; }
         setMessage(null);
         source.preview(ids, Object.fromEntries(ids.map(id => [id, itemVersion(id)]))).then(result => {
           const items = result.items as Array<{ id: string; version: number; state: string }>;
@@ -95,13 +95,13 @@ export default function NotionSettingsLive({ initialModel, projects }: { initial
           const selected = ids.filter(id => preview.ids.includes(id));
           await source.apply({ previewId: preview.previewId, previewVersion: preview.previewVersion, ids: selected, expectedVersions: Object.fromEntries(selected.map(id => [id, preview.versions[id]])), requestKey: preview.requestKey });
           setPreview(null);
-        }, "적용 요청을 마쳤습니다 · 항목별 결과를 확인하세요"),
+        }, "Apply requested · check each item’s result"),
         cancel: () => { setPreview(null); void reload(); },
     } satisfies NotionSettingsActions);
     Object.assign(wired, {
-      retry: id => void run(() => source.retry(id, itemVersion(id)), "다시 시도했습니다 · 결과를 확인하세요"),
-      verify: id => void run(() => source.retry(id, itemVersion(id)), "다시 읽어 확인했습니다 · 자동으로 다시 보내지 않았습니다"),
-      resolveConflict: (id, choice) => void run(() => source.resolve(id, itemVersion(id), choice === "later" ? "deferred" : choice), choice === "later" ? "보류했습니다 · 양쪽 값 그대로" : "새 변경을 만들었습니다 · 미리보기 후 적용하세요"),
+      retry: id => void run(() => source.retry(id, itemVersion(id)), "Retried · check the result"),
+      verify: id => void run(() => source.retry(id, itemVersion(id)), "Re-read to confirm · nothing was resent automatically"),
+      resolveConflict: (id, choice) => void run(() => source.resolve(id, itemVersion(id), choice === "later" ? "deferred" : choice), choice === "later" ? "On hold · both values unchanged" : "New change created · preview, then apply"),
     } satisfies NotionSettingsActions);
     return wired;
   }, [available, model, preview, reload, run, source]);
