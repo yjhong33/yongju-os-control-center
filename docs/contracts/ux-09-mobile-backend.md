@@ -35,3 +35,5 @@ POST /api/project-programs/discover {projectId}: 본인 patent profile만, Cron 
 Gmail 보조 링크의 계정 지정은 프로젝트 메일뿐 아니라 library 상세의 original.url·Lam insight originalUrl에도 적용한다. `/api/library` 목록은 Gmail sourceRef가 있는 경우 표시용 originalUrl을 추가하며 원래 sourceRef와 DB 원문은 그대로 유지한다. 수업·캘린더는 originalUrl이 있으면 그것을 사용한다. 기존 `/mail/u/N` 및 표시용 `/mail/?authuser=...` 링크는 같은 실제 Gmail 메시지 ID로 중복 판별한다. 계정 변경은 원본 source revision 변경으로 취급하지 않는다.
 
 신규 공고에 대상 연도 근거가 없으면 현재 연도를 임의로 채우지 않는다. 공개된 게시 연도는 별도 publishedYear로 취급하며, 대상 연도 미연결 항목은 unlinked[{sourceId,title,sourceUrl,reason:target_year_missing}]로 반환해 공식 원문 확인 경로를 제공한다. 실제 접수일을 사용자 확정 없이 채우지 않는다.
+
+신규 수집의 내부 feed 상태 행은 사업 공고 목록에 노출하지 않고 reminders.discovery의 verificationState/lastCheckedAt/lastSuccessAt/lastErrorCode로 제공한다. 보관한 프로젝트의 출처·기한 값은 삭제하지 않으며 보관 중에는 출처 조회·새 기한 알림을 실행하지 않는다.

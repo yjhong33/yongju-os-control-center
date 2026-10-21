@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {parseBizinfoNotices,runBizinfoDiscovery} from '../lib/projects/bizinfo-discovery.mjs';
+import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
 import {harness} from './notion-http-fixture.mjs';
 const notice=(title='2027년 예비창업패키지 공고',period='20270101 ~ 20270131')=>`<rss><channel><item><title><![CDATA[${title}]]></title><seq>PBLN_000000001234567</seq><link>https://www.bizinfo.go.kr/web/view.do?pblancId=PBLN_000000001234567</link><reqstDt>${period}</reqstDt></item></channel></rss>`;
 test('official RSS parser only accepts matching actual notice IDs and official URLs; no inferred deadlines',()=>{
@@ -11,7 +12,7 @@ test('optional discovery is disabled without a key; idempotent additions preserv
  assert.equal((await runBizinfoDiscovery({db:h.db(),fetchImpl:async()=>{throw Error('must not fetch');}})).state,'not_configured');assert.equal((await h.db().prepare('SELECT count(*) n FROM project_programs').first()).n,0);
  const fetchImpl=async(url,opts)=>{calls++;assert.equal(new URL(url).hostname,'www.bizinfo.go.kr');assert.equal(new URL(url).searchParams.get('searchCnt'),'20');assert.equal(opts.redirect,'error');return new Response(notice());};
  assert.equal((await runBizinfoDiscovery({db:h.db(),key:'fixture-only-not-real',now,fetchImpl})).state,'no_due_targets','scheduled discovery never enrolls an unregistered project');
- const first=await runBizinfoDiscovery({db:h.db(),owner:'u',projectId:'project',key:'fixture-only-not-real',now,fetchImpl});assert.equal(first.state,'checked');assert.equal(first.imported,1);assert.equal(calls,1);
+ const first=await runBizinfoDiscovery({db:h.db(),owner:'u',projectId:'project',key:'fixture-only-not-real',now,fetchImpl});assert.equal(first.state,'checked');assert.equal(first.imported,1);assert.equal(calls,1);const api=createProjectProgramApi({getUser:async()=>({userId:'u'}),getDb:()=>h.db(),getDiscoveryConfig:()=>({key:'fixture-only'})});const visible=await (await api(new Request('https://app.local/api/project-programs?projectId=project'))).json();assert.equal(visible.items.length,1,'internal source tracker is not a user-facing grant');const summary=await (await api(new Request('https://app.local/api/project-programs/reminders'))).json();assert.equal(summary.discovery.lastSuccessAt,now);
  const row=await h.db().prepare("SELECT * FROM project_programs WHERE title='2027년 예비창업패키지 공고'").first();assert.equal(row.dates_confirmed,0);assert.equal(row.application_closes_on,null);
  await h.db().prepare("UPDATE project_programs SET title='my title',application_closes_on='2027-02-01',dates_confirmed=1 WHERE id=?").bind(row.id).run();
  const again=await runBizinfoDiscovery({db:h.db(),key:'fixture-only-not-real',now:now+8*86400000,fetchImpl});assert.equal(again.imported,0);assert.equal((await h.db().prepare("SELECT count(*) n FROM project_program_events").first()).n,1);
