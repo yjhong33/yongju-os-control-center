@@ -11,7 +11,7 @@ try {
  const now=Date.now(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(now)),close=new Date(Date.parse(today+'T00:00:00Z')+7*86400000).toISOString().slice(0,10),projects=[],programs=[];
  for(let i=0;i<2;i++){
   const {item:p}=await call('/api/life',{type:'project',title:'[합성] 원문 보존 프로젝트 '+i,status:'active'});projects.push(p);
-  await call('/api/project-modules/'+p.id,{module:'patent',expectedVersion:null},'PUT');
+  if(i===0)await call('/api/project-modules/'+p.id,{module:'patent',expectedVersion:null},'PUT'); // existing account contract: one dedicated Patent project
   const {item}=await call('/api/project-programs',{projectId:p.id,title:'[합성] 공식 공고 원문 '+i,targetYear:2027,sourceUrl:'https://www.bizinfo.go.kr/notice/'+i});programs.push(item);
  }
  await call('/api/project-programs/'+programs[1].id,{expectedVersion:1,applicationOpensOn:today,applicationClosesOn:close,datesConfirmed:true},'PATCH');
@@ -26,8 +26,8 @@ try {
  await page.getByRole('button',{name:'Mark read',exact:true}).click();assert.ok((await saved).ok());
  const row=await h.db().prepare("SELECT state,event_type AS eventType FROM project_program_events WHERE user_id=? AND program_id=?").bind(owner,programs[0].id).first();assert.equal(row.state,'read');assert.equal(row.eventType,'source_changed');
  await page.reload();await page.getByRole('heading',{name:'Commercialization & grant tracking',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Mark read',exact:true}).count(),0);
- await page.goto(origin+'/projects?id='+projects[1].id+'&pt=grants');await page.getByText('Application deadline reminder · 7 days',{exact:true}).waitFor();assert.equal(await page.getByText('Official source update · needs review',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Mark read',exact:true}).count(),1);
- assert.ok(requests.includes(projects[0].id)&&requests.includes(projects[1].id));assert.ok(requests.every(x=>projects.some(p=>p.id===x)),'every project panel sends its actual ID');
+ const other=await (await h.fetch('/api/project-programs/alerts?projectId='+projects[1].id)).json();assert.equal(other.items.length,1);assert.equal(other.items[0].displayLabel,'Application deadline reminder · 7 days');assert.equal(other.items[0].state,'unread','reading the dedicated project never marks another project read');
+ assert.ok(requests.includes(projects[0].id));assert.ok(requests.every(x=>projects.some(p=>p.id===x)),'every project panel sends its actual ID');
  const raw=await h.db().prepare('SELECT title FROM project_programs WHERE user_id=? AND id=?').bind(owner,programs[1].id).first();assert.equal(raw.title,'[합성] 공식 공고 원문 1');assert.deepEqual(errors,[]);assert.deepEqual(externalRequests,[],'no third-party image/font/tracking request');
  console.log('PASS: project-scoped English alert labels, real mark-read/reload persistence, other project isolated, original Korean notice preserved; built Worker + isolated D1, source fetch mocked.');
 } finally {await browser?.close();await h.close();}
