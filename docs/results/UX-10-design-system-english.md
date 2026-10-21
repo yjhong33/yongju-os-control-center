@@ -79,6 +79,8 @@ locally in `.sites-runtime/ux10-peek`, `ux10-before`, `ux10-after` and `ux10-des
 - Worktree: `/Users/ray/Documents/ClaudeProjects/yongju-os-claude-ux10`. Branch: `claude/UX-10-design-system-english`
   (pushed to origin). Range to integrate: `420c239..<final SHA below>`. It has no prerequisite on Codex's branch: the
   frontend works against 420c239 and uses Codex's additive alert fields only when present.
+- Codex follow-ups: update `tests/ai-request.test.mjs` for the English field messages (fails on cafb7b4 alone), and
+  the Bizinfo discovery title (contract §2.1).
 - Integrating with `codex/ux-10-english-contract` (cafb7b4): both branches edit `tests/ux09-auth-entry.browser.mjs`.
   Codex's version already contains this branch's two heading changes (`Projects`, `Today`) plus the English sign-in
   pages, so **take Codex's side** for that file. `lib/projects/dev-history.generated.json` is a build output and is not
@@ -86,3 +88,23 @@ locally in `.sites-runtime/ux10-peek`, `ux10-before`, `ux10-after` and `ux10-des
 - A trial merge of the two branches was built and checked locally (see "Trial merge" below).
 - After integration: run `pnpm build`, then `ux09-auth-entry`, `ux10-design-english`, `node --test tests/*.test.mjs`
   (one file at a time on a Mac) and the strict design audit.
+
+### Trial merge (local only, not pushed)
+
+`7d11864` merged with Codex `cafb7b4` in a throwaway worktree (`../yongju-os-claude-ux10-int`, merge `14ffd23`), with
+Codex's side taken for `tests/ux09-auth-entry.browser.mjs`. Then `pnpm build`:
+
+| Check on the merged source | Result |
+|---|---|
+| `tsc --noEmit` · `pnpm build` · `AUDIT_STRICT=1` design audit | pass · pass · no findings |
+| `ux09-auth-entry` (Codex's English sign-in pages) · `ux10-design-english` (now also sees Codex's English server text) · `ux02` · `ux04` · `ux08-home-calendar-lam-settings` | all PASS |
+| `ux05-gmail-flows` | failed first on its own provenance assertion, which expected the server's Korean prefix "메일 요청 근거 · ". The test now accepts either server prefix and also requires the quoted mail text to be verbatim (fix in the docs commit below); see the rerun line |
+| `ux09-mobile-density` | first attempt hit `ADDRESS_IN_USE` because the Codex session was running tests on the same port at the same time (not a failure); see the rerun line |
+| `node --test tests/*.test.mjs` (61 files incl. Codex's) | 60/61. **`tests/ai-request.test.mjs` fails 2 of 8 on Codex `cafb7b4` alone too.** `lib/ai/ai-request-store.mjs` now returns English field messages ("This field is required.", "Enter no more than 2,000 characters.", "Enter at least one character describing the changes."), but the test still expects the old Korean. That is Codex's file; Claude did not change it. |
+| Rerun after the fixes (ports free) | merged: `ux09-mobile-density` PASS, `ux05-gmail-flows` PASS · this branch alone: `ux05-gmail-flows` PASS |
+
+### Commits on this branch
+
+`420c239` (base) → `604c5f1` WIP → `7d11864` completion (all code; verified above) → the docs/test commit that adds
+this handoff and the language-agnostic ux05 provenance check (branch head). Integrate the whole range
+`420c239..claude/UX-10-design-system-english`.
