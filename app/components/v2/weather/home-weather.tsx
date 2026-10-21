@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun } from "lucide-react";
+import { Cloud, CloudOff, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun } from "lucide-react";
 import { summarizeWeather } from "@/lib/integrations/weather.mjs";
 
 type Summary = { state: string; text: string; detail: string | null; code: number | null; attribution: { name: string; url: string } | null; tone: string };
 
 function WeatherIcon({ code }: { code: number | null }) {
-  if (code === null) return null;
   const props = { size: 16, "aria-hidden": true } as const;
+  if (code === null) return <CloudOff {...props} />;
   if (code === 0) return <Sun {...props} />;
   if (code <= 2) return <CloudSun {...props} />;
   if (code === 45 || code === 48) return <CloudFog {...props} />;
@@ -21,9 +21,10 @@ function WeatherIcon({ code }: { code: number | null }) {
 }
 
 /**
- * Home header weather from GET /api/weather (server cache, Open-Meteo). One short line — "화성시 18° · 맑음". UX-09: the
- * provider link is no longer on that line; the CC BY 4.0 credit (docs/contracts/weather.md) sits in the details with
- * feels-like, precipitation and base time, one tap away, and in 설정 › 날씨. Never a sample value.
+ * Home header weather from GET /api/weather (server cache, Open-Meteo), shown as one capsule under the date — e.g.
+ * "Hwaseong 18° · Clear" (the place name is the user's saved label, kept as written). The CC BY 4.0 credit
+ * (docs/contracts/weather.md) sits in the details with feels-like, precipitation and base time, one tap away, and in
+ * Settings › Weather. Never a sample value. UX-10: every state has an icon, so the capsule keeps one shape.
  */
 export default function HomeWeather() {
   const [view, setView] = useState<Summary | null>(null);
@@ -31,20 +32,20 @@ export default function HomeWeather() {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
       .then(r => (r.status === 404 ? null : r.json()))
-      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "날씨를 불러오지 못함", detail: "잠시 후 다시 확인해 주세요.", code: null, attribution: null, tone: "danger" }); });
+      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "Weather unavailable", detail: "Please check again in a moment.", code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
   }, []);
-  if (!view) return <p className="v2-weather v2-meta">날씨 확인 중…</p>;
+  if (!view) return <div className="v2-weather"><span className="v2-weather-pill v2-weather-now"><Cloud size={16} aria-hidden="true" /><span>Checking weather…</span></span></div>;
   const color = view.tone === "danger" ? "var(--v2-danger)" : view.tone === "unverified" ? "var(--v2-unverified)" : undefined;
   return (
     <div className="v2-weather">
       {view.detail ? (
         <details className="v2-weather-more">
-          <summary style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span><span className="v2-sr-only"> · 자세히</span></summary>
-          <span className="v2-meta">{view.detail}{view.attribution && <> · 출처 <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
+          <summary><span className="v2-weather-pill" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span></span><span className="v2-sr-only"> · details</span></summary>
+          <span className="v2-meta">{view.detail}{view.attribution && <> · Source <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
         </details>
-      ) : <span className="v2-weather-now" style={{ color }}>{view.text}</span>}
-      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">지역 선택</Link> : null}
+      ) : <span className="v2-weather-pill v2-weather-now" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span></span>}
+      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">Choose a location</Link> : null}
     </div>
   );
 }

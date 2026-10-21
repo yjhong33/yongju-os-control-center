@@ -13,14 +13,14 @@ export default function HomeWeeklyConcept({today}:{today:string}) {
   const empty = !read.loading && !read.error && read.data && !item;
   return <section className="v2-panel v2-weekly-card" aria-labelledby="home-weekly-heading">
     <div className="v2-weekly-card-head">
-      <h2 id="home-weekly-heading" className="v2-section-label">이번 주 컨셉 <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
-      <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="이번 주 컨셉 열기" title={item?'컨셉 수정':'컨셉 작성'}><Pencil size={16} aria-hidden="true" /></Link>
+      <h2 id="home-weekly-heading" className="v2-section-label">This week <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
+      <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="Open this week’s theme" title={item?'Edit theme':'Write a theme'}><Pencil size={16} aria-hidden="true" /></Link>
     </div>
     <PrivateReadState read={read} />
     {item && <>
       <p className="v2-weekly-title">{item.title}</p>
       {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
-    {empty && <p className="v2-meta" style={{margin:0}}>이번 주에 기억하고 싶은 컨셉을 정해 보세요.</p>}
+    {empty && <p className="v2-meta" style={{margin:0}}>Set a theme to keep in mind this week.</p>}
   </section>;
 }

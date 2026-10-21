@@ -13,6 +13,6 @@ export default function ProjectTitle({ title }: { title: string }) {
   }, [title, open]);
   return <div className="v2-project-title">
     <h1 ref={ref} className="v2-h1" data-clamp={open ? undefined : ""} title={title} aria-label={title}>{keepDots(title)}</h1>
-    {(overflow || open) && <button type="button" className="v2-link-btn" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "접기" : "전체 이름"}</button>}
+    {(overflow || open) && <button type="button" className="v2-link-btn" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "Show less" : "Full name"}</button>}
   </div>;
 }

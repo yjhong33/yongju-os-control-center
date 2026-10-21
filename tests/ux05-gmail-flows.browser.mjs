@@ -51,7 +51,7 @@ async function wire(context){
 }
 const gmailPanel=p=>p.locator('section[aria-labelledby="gmail-projects-h"]');
 const observed=[];// Server-side behaviour noted for Codex; not asserted so the test keeps passing once it is fixed.
-const actionRow=(p,text)=>p.locator('[aria-label="메일에서 정리한 할 일"] .v2-row').filter({hasText:text});
+const actionRow=(p,text)=>p.locator('[aria-label="Requests from mail"] .v2-row').filter({hasText:text});
 try{
  assert.equal((await h.login()).status,303);
  const pat=(await post('/api/life',{type:'project',title:'[합성 테스트] 특허 사업화',status:'active'})).item;
@@ -67,140 +67,140 @@ try{
 
  // 1. Not connected: nothing reads as connected; the connect action is offered. Summary rows are told apart.
  await p.goto(origin+'/settings#connections');const g=gmailPanel(p);await g.waitFor();
- await g.getByText('미연결',{exact:true}).waitFor();
- assert.equal(await p.getByText(/읽기 확인됨|최근 앱 읽기 성공/).count(),0);
- const summary=p.locator('[aria-label="연결 한눈에"]');
- await summary.locator('li').filter({hasText:'알림'}).getByText('예약 확인 실행 전').waitFor();// schedule not shown as running
+ await g.getByText('Not connected',{exact:true}).waitFor();
+ assert.equal(await p.getByText(/읽기 확인됨|최근 앱 읽기 성공|Read recently|Read confirmed/).count(),0);
+ const summary=p.locator('[aria-label="Connections at a glance"]');
+ await summary.locator('li').filter({hasText:'Alerts'}).getByText('Not run yet').waitFor();// schedule not shown as running
  assert.equal(await summary.getByRole('link',{name:'Gmail'}).getAttribute('href'),'#gmail-projects-h');
  assert.equal(await p.locator('#gmail-projects-h').count(),1,'summary anchor exists');
  assert.equal(gmailRequests.length,0,'no OAuth state is created before the user clicks');
  await p.screenshot({path:`${out}/01-settings-not-connected-390.png`,fullPage:true});
 
  // 2. Consent (local fake Google) → back in settings: consent done, labels offered (user labels only).
- await g.getByRole('button',{name:'Gmail 읽기 연결'}).click();
- await p.waitForURL(/\/settings\?gmail=authorized/);await gmailPanel(p).getByText('동의 완료',{exact:true}).waitFor();
+ await g.getByRole('button',{name:'Connect Gmail (read-only)'}).click();
+ await p.waitForURL(/\/settings\?gmail=authorized/);await gmailPanel(p).getByText('Authorized',{exact:true}).waitFor();
  assert.equal(fake.consented,1);assert.equal(fake.consentScope,SCOPE,'only gmail.readonly is requested');assert.equal(fake.consentClient,GMAIL_CLIENT);
  assert.equal(gmailRequests.length,1,'one connect request (no router prefetch/RSC fetch)');
- const labelSelect=gmailPanel(p).getByRole('combobox',{name:'Gmail 사용자 라벨'});await labelSelect.waitFor();
+ const labelSelect=gmailPanel(p).getByRole('combobox',{name:'Gmail label'});await labelSelect.waitFor();
  const opts=await labelSelect.locator('option').allInnerTexts();
- assert.deepEqual(opts,['라벨 선택','합성 특허 · 메일 2','합성 빈 라벨 · 메일 0']);
+ assert.deepEqual(opts,['Choose a label','합성 특허 · 2 mails','합성 빈 라벨 · 0 mails']);
  // Form fields are real fields: bordered, at least 44px tall, label above the control.
  const fields=await gmailPanel(p).locator('.v2-field').evaluateAll(ls=>ls.map(l=>{const c=l.querySelector('select,input,textarea'),s=getComputedStyle(c),lr=l.querySelector('span').getBoundingClientRect(),cr=c.getBoundingClientRect();return[s.borderTopWidth,cr.height>=44,cr.top>=lr.bottom-1];}));
  assert.ok(fields.length===3&&fields.every(([b,h,below])=>b!=='0px'&&h&&below),JSON.stringify(fields));
  await p.screenshot({path:`${out}/02-settings-authorized-390.png`,fullPage:true});
 
  // 3. Explicit label → project binding.
- await labelSelect.selectOption({label:'합성 특허 · 메일 2'});
- await gmailPanel(p).getByRole('combobox',{name:'연결 프로젝트'}).selectOption({label:'[합성 테스트] 특허 사업화'});
- await gmailPanel(p).getByRole('combobox',{name:'자료 구분'}).selectOption('patent');
- await gmailPanel(p).getByRole('button',{name:'연결 저장'}).click();
- await gmailPanel(p).getByText(/계정에 저장했습니다. 자동 가져오기는 시작되지 않았습니다/).waitFor();
+ await labelSelect.selectOption({label:'합성 특허 · 2 mails'});
+ await gmailPanel(p).getByRole('combobox',{name:'Project'}).selectOption({label:'[합성 테스트] 특허 사업화'});
+ await gmailPanel(p).getByRole('combobox',{name:'Category'}).selectOption('patent');
+ await gmailPanel(p).getByRole('button',{name:'Save link'}).click();
+ await gmailPanel(p).getByText(/Saved the Gmail label and project to your account. Automatic import hasn’t started/).waitFor();
  const row=gmailPanel(p).locator('.v2-row').filter({hasText:'합성 특허 →'});await row.waitFor();
  assert.equal((await api('/api/gmail/bindings')).bindings[0].projectId,pat.id);
  assert.equal((await api('/api/library')).items.filter(x=>x.title?.startsWith('[합성]')).length,0,'binding alone imports nothing');
 
  // 4. The foreground latest-page refresh stores messages and advances status only after success.
- await gmailPanel(p).getByRole('button',{name:'새 메일 확인'}).click();
- await gmailPanel(p).getByRole('status').filter({hasText:'이번 페이지: 새 자료 2건, 중복 0건, 건너뜀 0건.'}).waitFor();
- await gmailPanel(p).getByRole('button',{name:'새 메일 확인'}).click();await gmailPanel(p).getByText(/최근 확인이 완료되어 5분 간격 제한 중입니다/).waitFor();
+ await gmailPanel(p).getByRole('button',{name:'Check new mail'}).click();
+ await gmailPanel(p).getByRole('status').filter({hasText:'This page: 2 new, 0 duplicates, 0 skipped.'}).waitFor();
+ await gmailPanel(p).getByRole('button',{name:'Check new mail'}).click();await gmailPanel(p).getByText(/Checked recently; waiting for the 5-minute interval/).waitFor();
  const st=await api('/api/gmail/status');if(st.state!=='connected')observed.push(`status after successful recent refresh: ${st.state}`);
  await p.reload();await gmailPanel(p).waitFor();await p.waitForTimeout(600);
- assert.ok(!/첫 읽기 전|아직 가져/.test(await p.locator('main').innerText()),'no "not read yet" claim after a read');
+ assert.ok(!/첫 읽기 전|아직 가져|not read yet|Not read yet/.test(await p.locator('main').innerText()),'no "not read yet" claim after a read');
  await p.screenshot({path:`${out}/03-settings-after-read-390.png`,fullPage:true});
 
  // 5. Empty label.
- await gmailPanel(p).getByRole('combobox',{name:'Gmail 사용자 라벨'}).selectOption({label:'합성 빈 라벨 · 메일 0'});
- await gmailPanel(p).getByRole('combobox',{name:'연결 프로젝트'}).selectOption({label:'[합성 테스트] Lam Research 온보딩'});
- await gmailPanel(p).getByRole('combobox',{name:'자료 구분'}).selectOption('lam_onboarding');
- await gmailPanel(p).getByRole('button',{name:'연결 저장'}).click();
+ await gmailPanel(p).getByRole('combobox',{name:'Gmail label'}).selectOption({label:'합성 빈 라벨 · 0 mails'});
+ await gmailPanel(p).getByRole('combobox',{name:'Project'}).selectOption({label:'[합성 테스트] Lam Research 온보딩'});
+ await gmailPanel(p).getByRole('combobox',{name:'Category'}).selectOption('lam_onboarding');
+ await gmailPanel(p).getByRole('button',{name:'Save link'}).click();
  const emptyRow=gmailPanel(p).locator('.v2-row').filter({hasText:'합성 빈 라벨 →'});await emptyRow.waitFor();
- fake.fail=429;await emptyRow.getByRole('button',{name:'과거 페이지 보충'}).click();
+ fake.fail=429;await emptyRow.getByRole('button',{name:'Fill in older mail'}).click();
  const alert=gmailPanel(p).getByRole('alert');await alert.waitFor();
- assert.equal(await alert.innerText(),'Gmail 요청이 잠시 많습니다. 몇 분 뒤 다시 눌러 주세요. 입력과 저장된 연결은 유지됩니다.');
+ assert.equal(await alert.innerText(),'Too many Gmail requests right now. Try again in a few minutes. What you typed and saved links are kept.');
  assert.equal(await alert.getAttribute('data-code'),'gmail_rate_limited');fake.fail=0;
- await emptyRow.getByRole('button',{name:'과거 페이지 보충'}).click();
- const historyStatus=gmailPanel(p).getByText('이 라벨의 과거 페이지를 모두 확인했습니다.');
+ await emptyRow.getByRole('button',{name:'Fill in older mail'}).click();
+ const historyStatus=gmailPanel(p).getByText('All older pages of this label are checked.');
  try{await historyStatus.waitFor({timeout:5000});}catch{throw Error(`history retry feedback missing; responses=${JSON.stringify(historyResponses)} feedback=${JSON.stringify(await gmailPanel(p).locator('[role=status],[role=alert]').allTextContents())}`);}
  assert.ok(['complete','more_available'].includes((await api('/api/gmail/bindings')).bindings.find(b=>b.labelName==='합성 빈 라벨').historyState),'empty-label history has an explicit cursor state');
 
- // 6. Mail → candidate (confirmed due) → edit → accept → 할 일; second (uncertain due) → dismiss → restore.
+ // 6. Mail → candidate (confirmed due) → edit → accept → Tasks; second (uncertain due) → dismiss → restore.
  await p.goto(origin+'/projects?id='+pat.id+'&pt=materials');
  const mailSec=p.locator('section[aria-labelledby="project-mail-h"]');await mailSec.waitFor();
- await p.locator('.v2-gmail-line').filter({hasText:/Gmail 동의 완료|Gmail 읽기 확인됨/}).first().waitFor();
- // UX-09: a conversation row opens the mail; the candidate form is the folded "이 메일에서 할 일 후보 만들기".
- const backToList=async()=>{const b=mailSec.getByRole('button',{name:'‹ 메일 목록'});if(await b.count())await b.click();};
- const openMail=async subject=>{await backToList();await mailSec.locator('.v2-mail-row').filter({hasText:subject}).click();await mailSec.getByRole('button',{name:/이 메일에서 할 일 후보 만들기/}).click();};
+ await p.locator('.v2-gmail-line').filter({hasText:/Gmail authorized|Gmail connected/}).first().waitFor();
+ // UX-09: a conversation row opens the mail; the candidate form is the folded "Turn a request into a task".
+ const backToList=async()=>{const b=mailSec.getByRole('button',{name:'‹ Mail list'});if(await b.count())await b.click();};
+ const openMail=async subject=>{await backToList();await mailSec.locator('.v2-mail-row').filter({hasText:subject}).click();await mailSec.getByRole('button',{name:/Turn a request into a task/}).click();};
  await openMail('[합성] 출원인변경 청구서 안내');
  await mailSec.getByText('합성 안내: 2026-11-05까지').waitFor();
- assert.equal(await mailSec.getByRole('link',{name:'Gmail에서 열기 (새 창)'}).getAttribute('href'),'https://mail.google.com/mail/?authuser=owner%40gmail.com#all/thrsynthmail0001');
- await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 출원인변경 청구서 확인');
- await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('2026-11-05까지 출원인변경 청구서 내용을 확인해 주세요.');
- await mailSec.getByRole('combobox',{name:'기한 상태'}).selectOption('confirmed');
+ assert.equal(await mailSec.getByRole('link',{name:'Open in Gmail (new tab)'}).getAttribute('href'),'https://mail.google.com/mail/?authuser=owner%40gmail.com#all/thrsynthmail0001');
+ await mailSec.getByRole('textbox',{name:'Task',exact:true}).fill('합성 출원인변경 청구서 확인');
+ await mailSec.getByRole('textbox',{name:'Exact quote of the request'}).fill('2026-11-05까지 출원인변경 청구서 내용을 확인해 주세요.');
+ await mailSec.getByRole('combobox',{name:'Due date'}).selectOption('confirmed');
  await mailSec.locator('input[type=date]').first().fill('2026-11-05');
- await mailSec.getByRole('textbox',{name:'기한이 적힌 원문 인용'}).fill('11월 5일까지');
- await mailSec.getByText(/2026-11-05 형식으로 있어야 저장됩니다/).waitFor();
- assert.ok(await mailSec.getByRole('button',{name:'할 일 후보 저장'}).isDisabled(),'disabled with the reason shown');
- await mailSec.getByRole('textbox',{name:'기한이 적힌 원문 인용'}).fill('2026-11-05까지');
- assert.equal(await mailSec.getByText(/형식으로 있어야 저장됩니다/).count(),0);
- await mailSec.getByRole('button',{name:'할 일 후보 저장'}).click();
- const a1=actionRow(p,'합성 출원인변경 청구서 확인');await a1.waitFor();assert.match(await a1.innerText(),/후보 · 기한 2026-11-05/);
+ await mailSec.getByRole('textbox',{name:'Quote showing the due date'}).fill('11월 5일까지');
+ await mailSec.getByText(/same date written as 2026-11-05/).waitFor();
+ assert.ok(await mailSec.getByRole('button',{name:'Save candidate'}).isDisabled(),'disabled with the reason shown');
+ await mailSec.getByRole('textbox',{name:'Quote showing the due date'}).fill('2026-11-05까지');
+ assert.equal(await mailSec.getByText(/same date written as 2026-11-05/).count(),0);
+ await mailSec.getByRole('button',{name:'Save candidate'}).click();
+ const a1=actionRow(p,'합성 출원인변경 청구서 확인');await a1.waitFor();assert.match(await a1.innerText(),/Candidate · Due 2026-11-05/);
  assert.equal((await api('/api/projects/'+pat.id+'/steps')).items.length,0,'a candidate is not a to-do yet');
- await a1.getByRole('button',{name:'후보 수정'}).click();await a1.getByRole('textbox',{name:'후보 할 일'}).fill('합성 출원인변경 청구서 확인 (수정)');
- await a1.getByRole('button',{name:'후보 수정 저장'}).click();
+ await a1.getByRole('button',{name:'Edit candidate'}).click();await a1.getByRole('textbox',{name:'Candidate task'}).fill('합성 출원인변경 청구서 확인 (수정)');
+ await a1.getByRole('button',{name:'Save candidate'}).click();
  const a1e=actionRow(p,'(수정)');await a1e.waitFor();
- await a1e.getByRole('button',{name:'수락 · 할 일 등록'}).click();await a1e.getByText(/프로젝트 할 일 · 기한 2026-11-05/).waitFor();
+ await a1e.getByRole('button',{name:'Accept as task'}).click();await a1e.getByText(/Project task · Due 2026-11-05/).waitFor();
  await p.screenshot({path:`${out}/04-patent-mail-390.png`,fullPage:true});
- await p.getByRole('tab',{name:'할 일'}).click();const td=p.locator('.v2-todo-item').filter({hasText:'(수정)'});await td.waitFor();
+ await p.getByRole('tab',{name:'Tasks'}).click();const td=p.locator('.v2-todo-item').filter({hasText:'(수정)'});await td.waitFor();
  assert.match(await td.innerText(),/11\/5/);
  const steps1=(await api('/api/projects/'+pat.id+'/steps')).items;assert.equal(steps1.length,1);
- if(!/^https:\/\/mail\.google\.com\//.test(steps1[0].evidence?.ref??''))observed.push(`accepted step evidence.ref is "${steps1[0].evidence?.ref}" (message ID, not the Gmail URL) → no 메일 원문 link in 할 일`);
+ if(!/^https:\/\/mail\.google\.com\//.test(steps1[0].evidence?.ref??''))observed.push(`accepted step evidence.ref is "${steps1[0].evidence?.ref}" (message ID, not the Gmail URL) → no Mail original link in Tasks`);
  assert.match(steps1[0].note??'',/^메일 요청 근거 · /,'accepted to-do uses concise Korean provenance');
- await p.getByRole('tab',{name:/메일·자료함/}).click();
+ await p.getByRole('tab',{name:/Mail Library/}).click();
  await openMail('[합성] 심사 진행 안내');
  await mailSec.getByText('심사 결과는 추후 통지됩니다').first().waitFor();
- await mailSec.getByRole('textbox',{name:'할 일',exact:true}).fill('합성 심사 결과 확인');
- await mailSec.getByRole('textbox',{name:'원문에서 정확히 인용한 요청 근거'}).fill('심사 결과는 추후 통지됩니다.');
- await mailSec.getByRole('combobox',{name:'기한 상태'}).selectOption('uncertain');
- await mailSec.getByRole('textbox',{name:'기한이 적힌 원문 인용'}).fill('추후 통지');
- await mailSec.getByRole('button',{name:'할 일 후보 저장'}).click();
- const a2=actionRow(p,'합성 심사 결과 확인');await a2.waitFor();assert.match(await a2.innerText(),/후보 · 날짜 확인 필요/);
- await a2.getByRole('button',{name:'후보 제외'}).click();await a2.getByRole('button',{name:'후보 복원'}).waitFor();assert.match(await a2.innerText(),/ · 제외/);
- await p.reload();await a2.getByRole('button',{name:'후보 복원'}).waitFor();
- await a2.getByRole('button',{name:'후보 복원'}).click();await a2.getByRole('button',{name:'수락 · 할 일 등록'}).waitFor();
+ await mailSec.getByRole('textbox',{name:'Task',exact:true}).fill('합성 심사 결과 확인');
+ await mailSec.getByRole('textbox',{name:'Exact quote of the request'}).fill('심사 결과는 추후 통지됩니다.');
+ await mailSec.getByRole('combobox',{name:'Due date'}).selectOption('uncertain');
+ await mailSec.getByRole('textbox',{name:'Quote showing the due date'}).fill('추후 통지');
+ await mailSec.getByRole('button',{name:'Save candidate'}).click();
+ const a2=actionRow(p,'합성 심사 결과 확인');await a2.waitFor();assert.match(await a2.innerText(),/Candidate · date needs checking/);
+ await a2.getByRole('button',{name:'Dismiss'}).click();await a2.getByRole('button',{name:'Restore candidate'}).waitFor();assert.match(await a2.innerText(),/ · Dismissed/);
+ await p.reload();await a2.getByRole('button',{name:'Restore candidate'}).waitFor();
+ await a2.getByRole('button',{name:'Restore candidate'}).click();await a2.getByRole('button',{name:'Accept as task'}).waitFor();
  assert.equal((await api('/api/projects/'+pat.id+'/steps')).items.length,1,'dismiss/restore creates no to-do');
 
- // 7. The mail list follows the to-do: done / cancelled in 할 일 are shown, and a cancelled one can be restored here.
+ // 7. The mail list follows the to-do: done / cancelled in Tasks are shown, and a cancelled one can be restored here.
  await backToList(); // all requests are listed in the conversation list view
- await a1e.getByRole('button',{name:'취소',exact:true}).click();await a1e.getByRole('button',{name:'할 일 복원'}).waitFor();
- await a1e.getByRole('button',{name:'할 일 복원'}).click();await a1e.getByText(/프로젝트 할 일/).waitFor();
- await p.getByRole('tab',{name:'할 일'}).click();
- await p.locator('.v2-todo-item').filter({hasText:'(수정)'}).getByRole('button',{name:/^취소:/}).click();await p.getByText(/을 취소했습니다/).waitFor();
- await p.getByRole('tab',{name:/메일·자료함/}).click();await a1e.getByText(/ · 취소 · /).waitFor();
- await a1e.getByRole('button',{name:'할 일 복원'}).click();await a1e.getByText(/프로젝트 할 일/).waitFor();
- await p.getByRole('tab',{name:'할 일'}).click();
- await p.locator('.v2-todo-item').filter({hasText:'(수정)'}).getByRole('button',{name:/^완료:/}).click();await p.getByText(/을 완료했습니다/).waitFor();
- await p.getByRole('tab',{name:/메일·자료함/}).click();await a1e.getByText(/ · 완료 · /).waitFor();
- assert.equal(await a1e.getByRole('button').count(),0,'no stale 완료/취소 on a finished to-do');
+ await a1e.getByRole('button',{name:'Cancel',exact:true}).click();await a1e.getByRole('button',{name:'Restore task'}).waitFor();
+ await a1e.getByRole('button',{name:'Restore task'}).click();await a1e.getByText(/Project task/).waitFor();
+ await p.getByRole('tab',{name:'Tasks'}).click();
+ await p.locator('.v2-todo-item').filter({hasText:'(수정)'}).getByRole('button',{name:/^Cancel:/}).click();await p.getByText(/^Cancelled “/).waitFor();
+ await p.getByRole('tab',{name:/Mail Library/}).click();await a1e.getByText(/ · Cancelled · /).waitFor();
+ await a1e.getByRole('button',{name:'Restore task'}).click();await a1e.getByText(/Project task/).waitFor();
+ await p.getByRole('tab',{name:'Tasks'}).click();
+ await p.locator('.v2-todo-item').filter({hasText:'(수정)'}).getByRole('button',{name:/^Done:/}).click();await p.getByText(/^Completed “/).waitFor();
+ await p.getByRole('tab',{name:/Mail Library/}).click();await a1e.getByText(/ · Done · /).waitFor();
+ assert.equal(await a1e.getByRole('button').count(),0,'no stale Done/Cancel on a finished to-do');
  const acts=(await api('/api/project-mail-actions?projectId='+pat.id)).items;const a1api=acts.find(a=>a.title.includes('(수정)'));
- if(a1api.state!=='done')observed.push(`mail action stays "${a1api.state}" after its step is completed in 할 일 (server does not sync action state)`);
+ if(a1api.state!=='done')observed.push(`mail action stays "${a1api.state}" after its step is completed in Tasks (server does not sync action state)`);
  const steps2=(await api('/api/projects/'+pat.id+'/steps')).items;assert.equal(steps2.length,1);assert.equal(steps2[0].status,'done');
 
- // 8. 특허·자료: originals open in a new tab without referrer; program tracking stays unconfirmed; 지원사업 copy.
- await p.getByRole('tab',{name:'특허·자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
+ // 8. Patent Resources: originals open in a new tab without referrer; program tracking stays unconfirmed; Grants copy.
+ await p.getByRole('tab',{name:'Patent Resources'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  const links=await p.locator('.v2-project-panel a[target=_blank]').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.rel]));
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
- await p.getByRole('tab',{name:'지원사업'}).click();
+ await p.getByRole('tab',{name:'Grants'}).click();
  // UX-09: the add form and each tracked notice are folded sections.
- await p.getByRole('button',{name:/^공식 공고 추적 추가/}).click();
- await p.getByRole('textbox',{name:'공고·지원사업 이름'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/공식 출처 URL/}).fill('https://www.k-startup.go.kr/synthetic');
- await p.getByRole('button',{name:'참고 항목 저장'}).click();
+ await p.getByRole('button',{name:/^Track an official notice/}).click();
+ await p.getByRole('textbox',{name:'Notice or program name'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/Official URL/}).fill('https://www.k-startup.go.kr/synthetic');
+ await p.getByRole('button',{name:'Save for reference'}).click();
  const prog=p.locator('.v2-disc').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-disc-btn').click();
- assert.match(await prog.innerText(),/확인 전[\s\S]*예약 확인 대기/);assert.ok(await prog.getByRole('button',{name:'공식 원문 확인 후 날짜 저장'}).isDisabled());
+ assert.match(await prog.innerText(),/Unchecked[\s\S]*Check scheduled/);assert.ok(await prog.getByRole('button',{name:'Save dates checked on the official page'}).isDisabled());
  await p.screenshot({path:`${out}/05-patent-docs-390.png`,fullPage:true});
- await p.getByRole('tab',{name:'지원사업'}).click();await p.getByText('공고 미발표').waitFor();
- const grants=await p.locator('[role=tabpanel]:not([hidden])').innerText();
- assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록/.test(grants));
- assert.equal(await p.getByRole('button',{name:/신청|제출|결제/}).count(),0);
+ await p.getByRole('tab',{name:'Grants'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
+ const grants=await p.locator('[role=tabpanel]:not([hidden])').textContent(); // folded panels included: the Korean notice status stays as written
+ assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록|Add from candidates/.test(grants));
+ assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0);
 
  // 9. Widths × themes on the screens touched above.
  for(const theme of ['light','dark']){await p.evaluate(t=>localStorage.setItem('yj-theme',t),theme);
@@ -218,5 +218,5 @@ try{
   }}
  assert.deepEqual(errors,[],'no page errors');
  console.log('OBSERVED (server, for Codex):\n - '+(observed.join('\n - ')||'none'));
- console.log('PASS: Gmail not-connected → consent (gmail.readonly only, one request) → user labels → explicit binding → 429 plain message → retry → idempotent re-read; empty label; mail → candidate (date-format hint) → edit → accept → 할 일; dismiss/restore; mail list follows to-do done/cancel/restore; patent originals noopener; program stays unconfirmed; grants reference year; summary schedule not shown as running; 390/834/1440 light+dark');
+ console.log('PASS: Gmail not-connected → consent (gmail.readonly only, one request) → user labels → explicit binding → 429 plain message → retry → idempotent re-read; empty label; mail → candidate (date-format hint) → edit → accept → Tasks; dismiss/restore; mail list follows to-do done/cancel/restore; patent originals noopener; program stays unconfirmed; grants reference year; summary schedule not shown as running; 390/834/1440 light+dark');
 }finally{await browser?.close();await h.close();}

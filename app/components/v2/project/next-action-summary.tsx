@@ -6,7 +6,7 @@ import { useProjects } from "./project-store";
 export default function NextActionSummary({ projectId }: { projectId: string }) {
   const { state, items } = useProjects();
   const item = items[projectId];
-  if (state !== "ready" || !item) return <>다음 행동 미등록</>;
-  if (!item.nextAction) return <>다음 행동 미등록{item.plannedOn ? ` · 실행 예정 ${item.plannedOn}` : ""}</>;
-  return <>다음 행동: {item.nextAction}{item.plannedOn ? ` · 실행 예정 ${item.plannedOn}` : ""}</>;
+  if (state !== "ready" || !item) return <>No next action</>;
+  if (!item.nextAction) return <>No next action{item.plannedOn ? ` · planned ${item.plannedOn}` : ""}</>;
+  return <>Next: {item.nextAction}{item.plannedOn ? ` · planned ${item.plannedOn}` : ""}</>;
 }

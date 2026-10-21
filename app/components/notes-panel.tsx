@@ -25,11 +25,11 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
     try {
       const response = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...values, type: "journal" }) });
       const result = await response.json() as { error?: string };
-      if (!response.ok) { setMessage(result.error ?? "저장하지 못했습니다."); return; }
+      if (!response.ok) { setMessage(result.error ?? "Couldn’t save."); return; }
       form.reset();
       router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
-      setMessage("연결을 확인하고 다시 시도해 주세요.");
+      setMessage("Check the connection and try again.");
     } finally {
       setPending(false);
     }
@@ -38,19 +38,19 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
   return (
     <div>
       <form onSubmit={create} className="v2-form">
-        <label className="v2-label">제목<input name="title" required maxLength={160} placeholder="오늘 남길 제목" className="v2-control" /></label>
-        <label className="v2-label">내용<textarea name="body" required maxLength={5000} rows={3} placeholder="무엇을 했나요? 자유롭게 남겨 보세요." className="v2-control" /></label>
+        <label className="v2-label">Title<input name="title" required maxLength={160} placeholder="Title for today" className="v2-control" /></label>
+        <label className="v2-label">Note<textarea name="body" required maxLength={5000} rows={3} placeholder="What did you do? Write freely." className="v2-control" /></label>
         <input type="hidden" name="occurredAt" value={today} />
         <div className="v2-form-actions">
-          <button type="submit" disabled={!ready || pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}오늘 날짜로 남기기</button>
+          <button type="submit" disabled={!ready || pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}Save for today</button>
           {message && <p role="status" aria-live="polite" className="v2-status v2-status-error">{message}</p>}
         </div>
       </form>
 
       {archiveState.feedback}
-      <Link href="/archive" className="v2-notes-archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>메모 보관함</Link>
+      <Link href="/archive" className="v2-notes-archive" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 14 }}>Note archive</Link>
       <div style={{ marginTop: 8 }}>
-        {notes.length === 0 && <p className="v2-empty">아직 남긴 메모가 없습니다.</p>}
+        {notes.length === 0 && <p className="v2-empty">No notes yet.</p>}
         {notes.map((note) => <NoteRow key={note.id} note={note} archiveState={archiveState} />)}
       </div>
     </div>
@@ -71,11 +71,11 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
     try {
       const response = await fetch(`/api/life/journal/${encodeURIComponent(note.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(values) });
       const result = await response.json() as { error?: string };
-      if (!response.ok) { setMessage(result.error ?? "수정하지 못했습니다."); return; }
+      if (!response.ok) { setMessage(result.error ?? "Couldn’t update."); return; }
       setEditing(false);
       router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch {
-      setMessage("연결을 확인하고 다시 시도해 주세요.");
+      setMessage("Check the connection and try again.");
     } finally {
       setPending(null);
     }
@@ -84,12 +84,12 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
   if (editing) {
     return (
       <form onSubmit={save} className="v2-form v2-row" style={{ alignItems: "stretch", flexDirection: "column", gap: 8 }}>
-        <label className="v2-label">날짜<input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="v2-control" /></label>
-        <label className="v2-label">제목<input name="title" defaultValue={note.title} required maxLength={160} className="v2-control" /></label>
-        <label className="v2-label">내용<textarea name="body" defaultValue={note.body} required maxLength={5000} rows={3} className="v2-control" /></label>
+        <label className="v2-label">Date<input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="v2-control" /></label>
+        <label className="v2-label">Title<input name="title" defaultValue={note.title} required maxLength={160} className="v2-control" /></label>
+        <label className="v2-label">Note<textarea name="body" defaultValue={note.body} required maxLength={5000} rows={3} className="v2-control" /></label>
         <div className="v2-form-actions">
-          <button type="submit" disabled={pending !== null} className="v2-btn v2-btn-primary">{pending === "save" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}저장</button>
-          <button type="button" className="v2-btn" onClick={() => setEditing(false)} disabled={pending !== null}><X size={16} aria-hidden="true" />취소</button>
+          <button type="submit" disabled={pending !== null} className="v2-btn v2-btn-primary">{pending === "save" && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}Save</button>
+          <button type="button" className="v2-btn" onClick={() => setEditing(false)} disabled={pending !== null}><X size={16} aria-hidden="true" />Cancel</button>
           {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
         </div>
       </form>
@@ -105,7 +105,7 @@ function NoteRow({ note, archiveState }: { note: Note; archiveState: ReturnType<
         {message && <p role="status" className="v2-status v2-status-error">{message}</p>}
       </div>
       <div style={{ display: "flex", flexShrink: 0, gap: 4 }}>
-        <button type="button" className="v2-icon-btn" onClick={() => setEditing(true)} disabled={pending !== null || archiveState.pendingId !== null} aria-label={`${note.title} 메모 수정`}><Pencil size={16} aria-hidden="true" /></button>
+        <button type="button" className="v2-icon-btn" onClick={() => setEditing(true)} disabled={pending !== null || archiveState.pendingId !== null} aria-label={`${note.title} Edit note`}><Pencil size={16} aria-hidden="true" /></button>
         <ArchiveNoteButton id={note.id} title={note.title} {...archiveState} />
       </div>
     </div>

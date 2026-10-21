@@ -15,6 +15,7 @@ const out=process.env.UX08_OUT??'.sites-runtime/ux08-test';mkdirSync(out,{recurs
 const kst=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(d);
 const today=kst(new Date()),shift=(iso,n)=>kst(new Date(Date.parse(`${iso}T12:00:00+09:00`)+n*864e5));
 const md=iso=>`${Number(iso.slice(5,7))}/${Number(iso.slice(8,10))}`;
+const mon=iso=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z')); // UX-10 English short date
 const LONG='출원인변경 청구서 내용을 확인하고 특허법인에 회신 여부를 정리한 뒤 비용 납부 일정을 캘린더에 남기고 관련 서류를 한곳에 모으기';
 const WRAPPED='플라즈마 식각에서 이온 에너지는 바이어스 전력으로 조절하며 라디칼 밀도는\n소스 전력과 압력에 크게 좌우됩니다.\n\n\n\n## 8. 퀴즈\nQ1. 등방성 식각에 가까운 것은?\nA) 습식 식각\nB) 반응성 이온 식각\n## 정답·해설\n정답: A';
 try{
@@ -40,35 +41,35 @@ try{
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
  // 1. Header: YONGJU HONG, still the home link.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG 홈'}).first();await brand.waitFor();
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG, Home'}).first();await brand.waitFor();
  assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: order 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착; no 지금 할 일 / Lam 학습 sections.
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
- await p.getByRole('heading',{name:'필수 확인'}).waitFor();
- const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('필수 확인')?'필수 확인':t);
- const order=['오늘 일정','필수 확인','프로젝트 다음 행동'].map(t=>heads.indexOf(t));
+ await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
+ const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
+ const order=['Today','Needs Attention','Next actions'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
- for(const gone of ['지금 할 일','Lam 학습'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
- assert.ok(!(await p.locator('main').innerText()).includes('오늘 복습할 기록이 없습니다'),'no Lam review filler');
+ for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
+ assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
  // Cards: pinned project first with a text-named line pin; overdue short date; check + to-do; ⋯ on the name row.
  const cards=p.locator('[data-project-row]');assert.equal(await cards.first().getAttribute('data-project-row'),pinned.id,'pinned first');
- const pin=cards.first().locator('.v2-pj-pin');assert.equal(await pin.getAttribute('title'),'홈에 고정됨');assert.equal((await pin.locator('.v2-sr-only').innerText()).trim(),'고정됨 ·');
+ const pin=cards.first().locator('.v2-pj-pin');assert.equal(await pin.getAttribute('title'),'Pinned to Home');assert.equal((await pin.locator('.v2-sr-only').textContent()).trim(),'Pinned ·');
  const pc=p.locator(`[data-project-row="${pat.id}"]`);
- assert.equal((await pc.locator('.v2-pj-due').innerText()).trim(),`기한 지남 ${md(shift(today,-2))}`);
- const check=pc.getByRole('button',{name:'완료: '+LONG}),more=pc.locator('summary[aria-label="프로젝트 동작 더보기"]');
+ assert.equal((await pc.locator('.v2-pj-due').innerText()).trim(),`Overdue ${md(shift(today,-2))}`);
+ const check=pc.getByRole('button',{name:'Done: '+LONG}),more=pc.getByRole('button',{name:'Project actions'});
  const [cb,mb,nb]=[await check.boundingBox(),await more.boundingBox(),await pc.locator('.v2-pj-name').boundingBox()];
  assert.ok(Math.abs(mb.y-nb.y)<24&&mb.x-(cb.x+cb.width)>=150,'⋯ on the name row, far from the check');
  assert.ok(cb.width>=44&&cb.height>=44&&mb.width>=44&&mb.height>=44,'44px targets');
- const ec=p.locator(`[data-project-row="${empty.id}"]`),set=ec.getByRole('link',{name:'다음 할 일 정하기'});
+ const ec=p.locator(`[data-project-row="${empty.id}"]`),set=ec.getByRole('link',{name:'Set the next task'});
  assert.equal(await set.getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);assert.ok(!(await set.getAttribute('class')).includes('v2-btn'),'text link, not a box button');
  const h1=await pc.boundingBox();assert.ok(h1.height<=150,'card height '+h1.height);
- await more.click();await pc.getByRole('button',{name:'홈에 고정'}).waitFor();await more.click();
- // 오늘 일정 "+": REAL — Calendar isn't configured on this Worker, so it explains instead of pretending to save.
- const add=p.getByRole('button',{name:'일정 추가',exact:true});await add.click();
- await p.getByText('서버에 Google Calendar 연결 설정이 없어 일정을 추가할 수 없습니다.').waitFor();
- assert.equal(await p.getByRole('textbox',{name:'제목'}).count(),0,'no form without create permission');
- await p.getByRole('button',{name:'일정 추가 닫기'}).click();
+ await more.click();await p.getByRole('menuitemcheckbox',{name:'Pin to Home'}).waitFor();await more.click();await p.getByRole('menu').waitFor({state:'detached'});
+ // Today "+": REAL — Calendar isn't configured on this Worker, so it explains instead of pretending to save.
+ const add=p.getByRole('button',{name:'Add event',exact:true});await add.click();
+ await p.getByText('Google Calendar isn’t set up on the server, so events can’t be added.').waitFor();
+ assert.equal(await p.getByRole('textbox',{name:'Title'}).count(),0,'no form without create permission');
+ await p.getByRole('button',{name:'Close new event'}).click();
  await p.screenshot({path:`${out}/home-390.png`,fullPage:true});
 
  // 2b. MOCK (contract: canCreate + POST /api/calendar/events): the existing form opens, saves, closes, today's list re-reads.
@@ -77,59 +78,59 @@ try{
  await p.route('**/api/calendar/status',r=>r.fulfill({json:{ok:true,state:'connected',configured:true,canWrite:false,canCreate:true,manualCreateEnabled:true,needsReauthorization:false,lastSuccessAt:new Date().toISOString()}}));
  await p.route('**/api/calendar/events?*',r=>r.fulfill({json:{ok:true,connection:{state:'connected',configured:true,lastSuccessAt:new Date().toISOString(),source:'local_fixture'},events}}));
  await p.route('**/api/calendar/events',async r=>{if(r.request().method()!=='POST')return r.fallback();posted=r.request().postDataJSON();events=[created];await r.fulfill({status:201,json:{ok:true,state:'succeeded',event:created,source:'local_fixture'}});});
- await p.reload();await p.getByRole('button',{name:'일정 추가',exact:true}).click();
- const title=p.getByRole('textbox',{name:'제목'});await title.waitFor();
- assert.ok(!(await p.locator('.v2-home-add').innerText()).includes('저장을 누를 때만'),'no long write notice');
- await p.getByRole('button',{name:'저장'}).click();await p.getByRole('alert').filter({hasText:'제목을 입력해 주세요.'}).waitFor();
- await title.fill(created.title);await p.getByRole('button',{name:'저장'}).click();
- await p.getByRole('status').filter({hasText:'일정을 Google Calendar에 추가했습니다.'}).waitFor();
+ await p.reload();await p.getByRole('button',{name:'Add event',exact:true}).click();
+ const title=p.getByRole('textbox',{name:'Title'});await title.waitFor();
+ assert.ok(!(await p.locator('.v2-home-add').innerText()).includes('only when you press Save'),'no long write notice');
+ await p.getByRole('button',{name:'Save'}).click();await p.getByRole('alert').filter({hasText:'Enter a title.'}).waitFor();
+ await title.fill(created.title);await p.getByRole('button',{name:'Save'}).click();
+ await p.getByRole('status').filter({hasText:'to Google Calendar.'}).waitFor();
  await p.locator('.v2-today-list').getByText(created.title).waitFor();
  assert.equal(posted.title,created.title);assert.equal(posted.sendUpdates,'none');assert.equal(posted.timeZone,'Asia/Seoul');
  await p.unrouteAll({behavior:'wait'});
 
- // 3. Calendar: Google 일정 → Lam 학습, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
+ // 3. Calendar: Google Calendar → RAM Retouch, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
  await p.goto(origin+`/calendar?date=${today}&view=day`);
- const chips=p.getByRole('group',{name:'표시할 종류'}).getByRole('button');
- assert.deepEqual(await chips.allInnerTexts(),['Google 일정','Lam 리터치']); // UX-09 name
+ const chips=p.getByRole('group',{name:'Show'}).getByRole('button');
+ assert.deepEqual(await chips.allInnerTexts(),['Google Calendar','RAM Retouch']); // UX-10 English names
  assert.deepEqual(await chips.evaluateAll(b=>b.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
  assert.ok(!(await p.locator('main').innerText()).includes(goal.title),'goal date not drawn');
  await chips.nth(1).click();await p.waitForURL(/show=google%2Clam|show=google,lam/);
  const lesson=p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/});await lesson.click();
- const detail=p.getByRole('complementary',{name:'선택한 항목'});
+ const detail=p.getByRole('complementary',{name:'Selected item'});
  await detail.getByRole('heading',{name:'합성 플라즈마 식각'}).waitFor();
  const facts=await detail.locator('.v2-lam-facts').innerText();
- assert.match(facts,/수업\s*\d+월 \d+일/);assert.match(facts,new RegExp(`도착\\s*${Number(shift(today,-1).slice(5,7))}월 ${Number(shift(today,-1).slice(8))}일`));assert.match(facts,/학습\s*\d+월 \d+일/);
+ assert.match(facts,/Lesson\s*[A-Z][a-z]{2} \d+/);assert.match(facts,new RegExp(`Arrived\\s*${mon(shift(today,-1))}`));assert.match(facts,/Studied\s*[A-Z][a-z]{2} \d+/);
  assert.ok(!(await p.getByRole('button',{name:/Day 6/}).count()),'Day 6 is on its own class date (tomorrow), not today');
- await detail.getByRole('link',{name:'자료 열기'}).click(); // UX-09: 연결 자료 → 자료 열기
+ await detail.getByRole('link',{name:'Open material'}).click(); // UX-09: 연결 자료 → 자료 열기 (UX-10: Open material)
  await p.waitForURL(new RegExp(`/projects\\?.*lesson=${d5.id}`));await p.locator('#lam-detail-h').waitFor();
  // Lesson text: the hard-wrapped line is joined, blank runs collapse, quiz options stay separate lines.
  const rich=p.locator('.v2-lam-block[data-tone="lesson"] .v2-lam-rich');
  assert.ok((await rich.innerText()).includes('라디칼 밀도는 소스 전력과'),'hard wrap joined');
  assert.equal(await p.locator('.v2-lam-block[data-tone="quiz"] .v2-lam-line').filter({hasText:/^[AB]\)/}).count(),2,'options kept');
- await p.getByRole('link',{name:'Gmail 원문'}).count();
- await p.getByRole('button',{name:'‹ 캘린더'}).click();await p.waitForURL(/\/calendar\?/);
+ await p.getByRole('link',{name:/open in Gmail/}).count();
+ await p.getByRole('button',{name:'‹ Calendar'}).click();await p.waitForURL(/\/calendar\?/);
  assert.match(p.url(),/show=google%2Clam|show=google,lam/,'filters kept after back');
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
 
- // 4. Project: Lam tabs 할 일 · 진행 상황 · 학습 · 메모; no 전용 화면 연결 / 상태·실행 예정일 in the detail.
- await p.goto(origin+`/projects?id=${lam.id}`);await p.getByRole('tab',{name:'진행 상황'}).waitFor();await p.getByRole('textbox',{name:'새 할 일'}).waitFor();
- assert.deepEqual(await p.getByRole('tablist',{name:'프로젝트 내용'}).getByRole('tab').allInnerTexts(),['할 일','진행 상황','학습','메모']);
+ // 4. Project: Lam tabs Tasks · Progress · Learning · Notes; no 전용 화면 연결 / 상태·실행 예정일 in the detail.
+ await p.goto(origin+`/projects?id=${lam.id}`);await p.getByRole('tab',{name:'Progress'}).waitFor();await p.getByRole('textbox',{name:'New task'}).waitFor();
+ assert.deepEqual(await p.getByRole('tablist',{name:'Project sections'}).getByRole('tab').allInnerTexts(),['Tasks','Progress','Learning','Notes']);
  const main=await p.locator('main').innerText();
- for(const gone of ['전용 화면 연결','프로젝트 상태·실행 예정일','자료·메일'])assert.ok(!main.includes(gone),gone+' not in detail');
- // Date chip: icon → short date → clear; no "기한 (선택)" box.
- assert.equal(await p.getByText('기한 (선택)').count(),0);
- const due=p.getByLabel('기한 선택');await due.fill(shift(today,3));
- const chipLabel=`기한 ${md(shift(today,3))}, 바꾸기`;await p.getByLabel(chipLabel).waitFor();
+ for(const gone of ['전용 화면 연결','프로젝트 상태·실행 예정일','자료·메일','Screen link','Project status'])assert.ok(!main.includes(gone),gone+' not in detail');
+ // Date chip: icon → short date → clear; no "Due (optional)" box.
+ assert.equal(await p.getByText(/기한 \(선택\)|Due \(optional\)/).count(),0);
+ const due=p.getByLabel('Choose due date');await due.fill(shift(today,3));
+ const chipLabel=`Due date ${md(shift(today,3))}, change`;await p.getByLabel(chipLabel).waitFor();
  assert.equal((await p.locator('.v2-todo-add .v2-date-chip-face').innerText()).trim(),md(shift(today,3)));
- await p.getByRole('button',{name:'기한 해제'}).click();await p.getByLabel('기한 선택').waitFor();
- await p.getByLabel('기한 선택').fill(shift(today,3));await p.getByRole('textbox',{name:'새 할 일'}).fill('[합성] 날짜 칩 할 일');await p.getByRole('button',{name:'추가',exact:true}).click();
- await p.getByText('할 일을 추가했습니다.').waitFor();
+ await p.getByRole('button',{name:'Clear due date'}).click();await p.getByLabel('Choose due date').waitFor();
+ await p.getByLabel('Choose due date').fill(shift(today,3));await p.getByRole('textbox',{name:'New task'}).fill('[합성] 날짜 칩 할 일');await p.getByRole('button',{name:'Add',exact:true}).click();
+ await p.getByText('Task added.').waitFor();
  assert.match(await p.locator('.v2-todo-item').filter({hasText:'[합성] 날짜 칩 할 일'}).innerText(),new RegExp(md(shift(today,3))));
  const addBox=await p.locator('.v2-todo-add').boundingBox();assert.ok(addBox.height<=48,'one-line add form: '+addBox.height);
  await p.screenshot({path:`${out}/project-todo-390.png`,fullPage:true});
- // Old Lam link to 자료·메일 opens 진행 상황.
- await p.goto(origin+`/projects?id=${lam.id}&pt=materials`);await p.getByRole('tab',{name:'진행 상황'}).waitFor();
- assert.equal(await p.getByRole('tab',{selected:true}).innerText(),'진행 상황');
+ // Old Lam link to 자료·메일 opens Progress.
+ await p.goto(origin+`/projects?id=${lam.id}&pt=materials`);await p.getByRole('tab',{name:'Progress'}).waitFor();
+ assert.equal(await p.getByRole('tab',{selected:true}).innerText(),'Progress');
  // REAL merged API: save/reload/undo against the isolated D1, without request mocks.
  const firstCheck=p.locator('.v2-prog-check').first();await firstCheck.waitFor();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check')?.disabled);
  await firstCheck.click();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();
@@ -137,13 +138,13 @@ try{
  await p.reload();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();await p.locator('.v2-prog-check[aria-pressed="true"]').first().click();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check[aria-pressed="true"]'));
  actual=(await (await h.fetch('/api/lam-onboarding?projectId='+lam.id)).json()).items;assert.equal(actual.filter(i=>i.reviewed).length,0);
  const prog=await p.locator('.v2-prog').innerText();
- for(const gone of ['자동으로 갱신되지 않습니다','줄을 누르면','기한·일시'])assert.ok(!prog.includes(gone),'removed: '+gone);
- // Status wording says 확인, not 확정 (item titles quoted from the mail are data and stay as written).
+ for(const gone of ['자동으로 갱신되지 않습니다','줄을 누르면','기한·일시','not refreshed automatically','Tap a row'])assert.ok(!prog.includes(gone),'removed: '+gone);
+ // Status wording says Reviewed (확인), never Confirmed (확정) (item titles quoted from the mail are data and stay as written).
  const labels=await p.locator('.v2-prog .v2-badge, .v2-prog .v2-prog-check, .v2-prog h2').allInnerTexts();
- assert.ok(labels.length>0&&labels.every(t=>!t.includes('확정')),'status labels: '+labels.join('|'));
- await p.getByRole('heading',{name:'메일',exact:true}).waitFor();
- assert.equal(await p.getByRole('button',{name:'내용·요청 확인'}).count(),0);
- // MOCK (contract: GET/PUT /api/lam-onboarding): 확인 → 확인됨 kept after reload, and reversible.
+ assert.ok(labels.length>0&&labels.every(t=>!t.includes('확정')&&!/\bConfirmed\b/.test(t)),'status labels: '+labels.join('|'));
+ await p.getByRole('heading',{name:'Mail',exact:true}).waitFor();
+ assert.equal(await p.getByRole('button',{name:/내용·요청 확인|Review content/}).count(),0);
+ // MOCK (contract: GET/PUT /api/lam-onboarding): Review → Reviewed kept after reload, and reversible.
  const reviews=new Map();let puts=0;
  await p.route('**/api/lam-onboarding?*',async r=>{const base=await (await import('../lib/projects/lam-onboarding-snapshot.mjs')).ONBOARDING_ITEMS;
   await r.fulfill({json:{ok:true,source:'dated_mail_survey',automaticallyRefreshed:false,items:base.map((it,k)=>({...it,sourceId:`s${k}`,sourceRevision:`r${k}`,...(reviews.get(`s${k}`)??{reviewed:false,reviewedAt:null,needsReview:false,version:0})}))}});});
@@ -153,32 +154,32 @@ try{
   const base=(await import('../lib/projects/lam-onboarding-snapshot.mjs')).ONBOARDING_ITEMS[Number(id.slice(1))];await r.fulfill({json:{ok:true,item:{...base,sourceId:id,sourceRevision:'r'+id.slice(1),...next},externalWrites:0}});});
  await p.reload();const ck1=p.locator('.v2-prog-check').first();await ck1.waitFor();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check')?.disabled);
  await ck1.click();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();
- assert.equal((await p.locator('.v2-prog-check[aria-pressed="true"]').first().innerText()).trim(),'확인됨');
- assert.ok((await p.locator('.v2-prog-row[data-reviewed]').first().innerText()).includes('날짜 미확인'),'확인 ≠ 확정: the date badge stays');
+ assert.equal((await p.locator('.v2-prog-check[aria-pressed="true"]').first().innerText()).trim(),'Reviewed');
+ assert.ok((await p.locator('.v2-prog-row[data-reviewed]').first().innerText()).includes('Date not confirmed'),'Reviewed ≠ Confirmed: the date badge stays');
  await p.reload();await p.locator('.v2-prog-check[aria-pressed="true"]').first().waitFor();
  await p.locator('.v2-prog-check[aria-pressed="true"]').first().click();await p.waitForFunction(()=>!document.querySelector('.v2-prog-check[aria-pressed="true"]'));
  assert.equal(puts,2);await p.unrouteAll({behavior:'wait'});
  await p.screenshot({path:`${out}/lam-progress-390.png`,fullPage:true});
- // 메모 tab: memos only, no internal link settings.
- await p.getByRole('tab',{name:'메모'}).click();await p.getByRole('heading',{name:'메모',exact:true}).waitFor();
- assert.ok(!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('전용 화면'),'메모 has no internal settings');
+ // Notes tab: notes only, no internal link settings.
+ await p.getByRole('tab',{name:'Notes'}).click();await p.getByRole('heading',{name:'Notes',exact:true}).waitFor();
+ assert.ok(!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('전용 화면')&&!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('Screen link'),'Notes has no internal settings');
 
  // 5. Settings: only the chosen area; hash link, refresh, back; old anchors; typed input survives a switch.
  await p.goto(origin+'/settings');
- const tab=n=>p.getByRole('navigation',{name:'설정 영역'}).getByRole('link',{name:n,exact:true});
- assert.equal(await tab('화면').getAttribute('aria-current'),'page');assert.ok(!(await p.locator('#connections').isVisible()));
- await tab('추가 관리').click();await p.waitForURL(/#more$/);assert.ok(await p.locator('#more').isVisible());assert.ok(!(await p.locator('#display').isVisible()));
- await p.getByRole('heading',{name:'프로젝트 고급 관리'}).waitFor();
+ const tab=n=>p.getByRole('navigation',{name:'Settings sections'}).getByRole('link',{name:n,exact:true});
+ assert.equal(await tab('Display').getAttribute('aria-current'),'page');assert.ok(!(await p.locator('#connections').isVisible()));
+ await tab('More').click();await p.waitForURL(/#more$/);assert.ok(await p.locator('#more').isVisible());assert.ok(!(await p.locator('#display').isVisible()));
+ await p.getByRole('heading',{name:'Advanced project settings'}).waitFor();
  await p.locator('.v2-admin-row').filter({hasText:'[합성 테스트] Lam Research Onboarding'}).locator(':scope > summary').click();
  assert.equal(await p.locator('.v2-admin-row[open] .v2-admin-body > label select').inputValue(),'lam','link kept, now managed here');
- await tab('기록 관리').click();await p.waitForURL(/#records$/);
+ await tab('Records').click();await p.waitForURL(/#records$/);
  const memoTitle=p.locator('#records input').first();await memoTitle.fill('[합성] 전환해도 남는 입력');
- await tab('연결').click();await tab('기록 관리').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
+ await tab('Connections').click();await tab('Records').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
  await p.goBack();await p.waitForURL(/#connections$/);assert.ok(await p.locator('#connections').isVisible(),'back → previous area');
- await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('연결').getAttribute('aria-current'),'page','refresh keeps area');
- await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('연결').getAttribute('aria-current'),'page','old anchor opens its area');
- await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('추가 관리').getAttribute('aria-current'),'page');
- // The long 연결 area scrolls inside the page; the tab row stays at the top.
+ await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('Connections').getAttribute('aria-current'),'page','refresh keeps area');
+ await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('Connections').getAttribute('aria-current'),'page','old anchor opens its area');
+ await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('More').getAttribute('aria-current'),'page');
+ // The long Connections area scrolls inside the page; the tab row stays at the top.
  await p.goto(origin+'/settings#connections');await p.locator('#connections').waitFor({state:'visible'});await p.waitForTimeout(400);
  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);
  const nav=await p.locator('#settings-tabs').boundingBox();assert.ok(await p.evaluate(()=>scrollY)>300&&nav.y>=-1&&nav.y<=4,'tab row sticks at the top: '+nav.y);
@@ -186,7 +187,7 @@ try{
  await c.close();
 
  // 6. Widths × themes on the changed screens: no sideways scroll, no letter-stacked buttons, no clipped headings, no white in dark.
- const pages=[['home','/','필수 확인'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'확인할 날짜·요청'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#more','프로젝트 고급 관리'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
+ const pages=[['home','/','Needs Attention'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'Needs Review'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#more','Advanced project settings'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
  for(const theme of ['light','dark']){const v=await ctx({viewport:{width:390,height:900}},theme);const vp=await v.newPage();vp.on('pageerror',e=>errors.push(e.message));
   for(const width of [390,834,1440])for(const [name,path,wait] of pages){await vp.setViewportSize({width,height:900});await vp.goto(origin+path);if(wait)await vp.getByRole('heading',{name:wait}).first().waitFor();await vp.waitForTimeout(500);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,

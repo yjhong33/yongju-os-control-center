@@ -10,15 +10,15 @@ export type CalendarStatus = {
 };
 
 export function createPermission(status: CalendarStatus | null): { canCreate: boolean; canEdit: boolean; reason: string | null } {
-  if (!status) return { canCreate: false, canEdit: false, reason: "Google Calendar 상태를 확인하는 중입니다." };
+  if (!status) return { canCreate: false, canEdit: false, reason: "Checking Google Calendar…" };
   const linked = ["connected", "cached", "configured"].includes(status.state);
   const canEdit = linked && Boolean(status.canWrite);
   const canCreate = linked && (typeof status.canCreate === "boolean" ? status.canCreate : Boolean(status.canWrite));
   if (canCreate) return { canCreate, canEdit, reason: null };
-  const reason = status.configured === false ? "서버에 Google Calendar 연결 설정이 없어 일정을 추가할 수 없습니다."
-    : !linked ? (status.state === "error" ? "Google Calendar 연결을 확인해야 일정을 추가할 수 있습니다." : "Google Calendar를 연결하면 일정을 추가할 수 있습니다.")
-    : status.needsReauthorization ? "일정 추가 권한이 없습니다. 설정에서 Google Calendar를 다시 연결해 주세요."
-    : status.manualCreateEnabled === false ? "일정 추가가 아직 켜져 있지 않습니다."
-    : "지금 연결 상태로는 일정을 추가할 수 없습니다.";
+  const reason = status.configured === false ? "Google Calendar isn’t set up on the server, so events can’t be added."
+    : !linked ? (status.state === "error" ? "Check the Google Calendar connection to add events." : "Connect Google Calendar to add events.")
+    : status.needsReauthorization ? "No permission to add events. Reconnect Google Calendar in Settings."
+    : status.manualCreateEnabled === false ? "Adding events isn’t switched on yet."
+    : "Events can’t be added with the current connection.";
   return { canCreate, canEdit, reason };
 }

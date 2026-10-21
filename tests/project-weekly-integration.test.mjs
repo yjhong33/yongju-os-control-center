@@ -6,17 +6,17 @@ import { WEEKLY_BACKEND, resolveWeek, validateConcept, weekRangeLabel, weekStart
 
 test("site save and Notion sync are reported separately; a site save is never a Notion success", () => {
   assert.equal(PROJECT_EXECUTION_BACKEND.available, false);
-  assert.match(SITE_SAVE.saved.label, /사이트/);
+  assert.match(SITE_SAVE.saved.label, /^Saved$/);
   assert.doesNotMatch(SITE_SAVE.saved.label, /Notion/);
-  assert.match(describeNotionSync({ link: null }).label, /미연결 · 사이트에만 저장/);
-  assert.match(describeNotionSync({ link: undefined }).label, /확인 불가/);
+  assert.match(describeNotionSync({ link: null }).label, /No Notion link · saved on site only/);
+  assert.match(describeNotionSync({ link: undefined }).label, /Notion link unknown/);
   const link = { pageId: "p", readState: "live_verified", evidence: "notion_remote" };
-  assert.match(describeNotionSync({ link: { ...link, readState: "unverified" } }).label, /읽기 확인 전/);
-  assert.match(describeNotionSync({ link, approval: { liveApproved: false } }).label, /실제 전송 승인 전/);
-  assert.match(describeNotionSync({ link, approval: { liveApproved: true }, outbox: { state: "pending" } }).label, /전송 대기 · 미리보기 필요/);
-  assert.match(describeNotionSync({ link, outbox: { state: "applied", verificationBasis: "mock_requery" } }).label, /모의 반영 · 실제 아님/);
-  assert.match(describeNotionSync({ link, outbox: { state: "applied", verificationBasis: "notion_requery" } }).label, /Notion 반영 확인/);
-  assert.match(describeNotionSync({ link, outbox: { state: "unknown" } }).detail, /자동으로 다시 보내지 않고/);
+  assert.match(describeNotionSync({ link: { ...link, readState: "unverified" } }).label, /read check pending/);
+  assert.match(describeNotionSync({ link, approval: { liveApproved: false } }).label, /sending not approved/);
+  assert.match(describeNotionSync({ link, approval: { liveApproved: true }, outbox: { state: "pending" } }).label, /Queued for Notion · preview needed/);
+  assert.match(describeNotionSync({ link, outbox: { state: "applied", verificationBasis: "mock_requery" } }).label, /Mock sync · not real/);
+  assert.match(describeNotionSync({ link, outbox: { state: "applied", verificationBasis: "notion_requery" } }).label, /Confirmed in Notion/);
+  assert.match(describeNotionSync({ link, outbox: { state: "unknown" } }).detail, /isn’t resent automatically/);
 });
 
 test("outbox rows are not ordered by version: an old applied row never reads as the current change", () => {
@@ -25,15 +25,15 @@ test("outbox rows are not ordered by version: an old applied row never reads as 
   const show = rows => { const r = outboxForLink(rows, "L"); return describeNotionSync({ link, approval, outbox: r.active, history: r.applied }); };
   // Old applied (row version 5) + new pending (row version 1): the pending change wins, the apply stays history.
   assert.deepEqual(outboxForLink([{ itemId: "L", state: "applied", version: 5, ...real }, { itemId: "L", state: "pending", version: 1 }], "L"), { active: { state: "pending", verificationBasis: null }, applied: 1 });
-  assert.match(show([{ itemId: "L", state: "applied", version: 5, ...real }, { itemId: "L", state: "pending", version: 1 }]).label, /전송 대기 · 미리보기 필요/);
-  assert.match(show([{ itemId: "L", state: "applied", version: 9, ...real }, { itemId: "L", state: "conflict", version: 1 }]).label, /충돌/);
-  assert.match(show([{ itemId: "L", state: "applied", version: 9, ...real }, { itemId: "L", state: "unknown", version: 2 }]).label, /결과 확인 필요/);
+  assert.match(show([{ itemId: "L", state: "applied", version: 5, ...real }, { itemId: "L", state: "pending", version: 1 }]).label, /Queued for Notion · preview needed/);
+  assert.match(show([{ itemId: "L", state: "applied", version: 9, ...real }, { itemId: "L", state: "conflict", version: 1 }]).label, /^Notion: conflict/);
+  assert.match(show([{ itemId: "L", state: "applied", version: 9, ...real }, { itemId: "L", state: "unknown", version: 2 }]).label, /^Notion: result unknown/);
   const history = show([{ itemId: "L", state: "applied", version: 5, ...real }, { itemId: "other", state: "pending", version: 1 }]);
-  assert.match(history.label, /전송 대기 없음 · 과거 적용 이력 있음/);
-  assert.doesNotMatch(history.label + history.detail, /반영 확인|반영 완료했|적용 완료/);
+  assert.match(history.label, /Nothing queued · earlier applies exist/);
+  assert.doesNotMatch(history.label + history.detail, /Confirmed in Notion|(?<!shown as )synced|applied successfully/);
   assert.equal(outboxForLink([{ itemId: "L", state: "applied", verificationBasis: "mock_requery", source: "local_fixture" }], "L").applied, 0, "mock applies are not history");
-  assert.match(describeNotionSync({ link, approval, outboxRead: false }).label, /확인 불가/);
-  assert.match(describeNotionSync({ link: null, history: 3 }).label, /미연결/);
+  assert.match(describeNotionSync({ link, approval, outboxRead: false }).label, /Notion queue unknown/);
+  assert.match(describeNotionSync({ link: null, history: 3 }).label, /No Notion link/);
 });
 
 test("weekly concept: KST Monday weeks, labels, validation; no backend yet", () => {
@@ -42,8 +42,8 @@ test("weekly concept: KST Monday weeks, labels, validation; no backend yet", () 
   assert.equal(weekStartOf("2026-10-11"), "2026-10-05", "Sunday belongs to the week starting Monday");
   assert.equal(resolveWeek("2026-09-30", "2026-10-08"), "2026-09-28");
   assert.equal(resolveWeek("bad", "2026-10-08"), "2026-10-05");
-  assert.equal(weekRangeLabel("2026-10-05"), "10월 5일 – 10월 11일");
-  assert.deepEqual(validateConcept({ title: " ", body: "" }), { title: "제목을 입력해 주세요." });
+  assert.equal(weekRangeLabel("2026-10-05"), "October 5 – October 11");
+  assert.deepEqual(validateConcept({ title: " ", body: "" }), { title: "Enter a title." });
   assert.deepEqual(Object.keys(validateConcept({ title: "x".repeat(201), body: "", projectIds: Array(11).fill("p") })).sort(), ["projectIds", "title"]);
   assert.deepEqual(validateConcept({ title: "집중", body: "내용", projectIds: ["p1"], retrospective: "" }), {});
 });
@@ -98,10 +98,10 @@ test("weekly source: projects/retrospective saved per contract, history filtered
 
 test("weather line: real value with basis, skipped lookup is not a failure, error stays an error", async () => {
   const { describeWeather } = await import("../lib/integrations/weather.mjs");
-  assert.equal(describeWeather({ state: "not_connected", location: null }).text, "날씨 미연결");
-  assert.match(describeWeather({ state: "unavailable", location: { label: "서울" }, data: null, code: null }).text, /확인 대기/);
-  assert.match(describeWeather({ state: "unavailable", location: { label: "서울" }, data: null, code: "weather_unavailable" }).text, /불러오지 못함/);
+  assert.equal(describeWeather({ state: "not_connected", location: null }).text, "Weather off");
+  assert.match(describeWeather({ state: "unavailable", location: { label: "서울" }, data: null, code: null }).text, /^Waiting for 서울 weather$/);
+  assert.match(describeWeather({ state: "unavailable", location: { label: "서울" }, data: null, code: "weather_unavailable" }).text, /^서울 weather unavailable$/);
   const live = describeWeather({ state: "current", location: { label: "서울" }, data: { temperature: 12.4, feelsLike: 11.2, precipitation: 0, weatherCode: 0, basisAt: "2026-10-15T16:45:00+09:00", source: "open_meteo", attribution: { name: "Open-Meteo", url: "https://open-meteo.com/" } } });
-  assert.equal(live.text, "서울 12° 맑음");
-  assert.match(live.detail, /16:45 기준/);
+  assert.equal(live.text, "서울 12° Clear", "the saved place name stays as written");
+  assert.match(live.detail, /as of 16:45/);
 });

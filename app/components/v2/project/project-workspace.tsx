@@ -27,10 +27,10 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
  * and 학습 (lesson originals), so an old `pt=materials` link opens 진행 상황.
  */
 function tabsFor(module: string | null): Tab[] {
-  if (module === "lam") return [{ key: "todo", label: "할 일" }, { key: "onboarding", label: "진행 상황" }, { key: "learning", label: "학습" }, { key: "records", label: "메모" }];
-  if (module === "patent") return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "patent", label: "특허·자료" }, { key: "materials", label: "메일·자료함" }, { key: "grants", label: "지원사업" }, { key: "records", label: "메모" }];
-  if (module === "yongju-os") return [{ key: "dev", label: "개발 기록" }, { key: "todo", label: "할 일" }, { key: "records", label: "메모" }];
-  return [{ key: "todo", label: "할 일" }, { key: "schedule", label: "일정" }, { key: "materials", label: "자료·메일" }, { key: "records", label: "메모" }];
+  if (module === "lam") return [{ key: "todo", label: "Tasks" }, { key: "onboarding", label: "Progress" }, { key: "learning", label: "Learning" }, { key: "records", label: "Notes" }];
+  if (module === "patent") return [{ key: "todo", label: "Tasks" }, { key: "schedule", label: "Schedule" }, { key: "patent", label: "Patent Resources" }, { key: "materials", label: "Mail Library" }, { key: "grants", label: "Grants" }, { key: "records", label: "Notes" }];
+  if (module === "yongju-os") return [{ key: "dev", label: "Dev Log" }, { key: "todo", label: "Tasks" }, { key: "records", label: "Notes" }];
+  return [{ key: "todo", label: "Tasks" }, { key: "schedule", label: "Schedule" }, { key: "materials", label: "Mail Library" }, { key: "records", label: "Notes" }];
 }
 const TAB_ALIAS: Record<string, Record<string, string>> = { lam: { materials: "onboarding" } };
 
@@ -60,7 +60,7 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
     // An open mail conversation (?mail=) belongs to its tab's state; keep it so returning shows the same view.
     const mail = new URL(window.location.href).searchParams.get("mail");
     navigate({ id: project.id, pt: key, ...(mail ? { mail } : {}) }, true);
-    if (viaSwipe) setSaid(`${tabs.find(t => t.key === key)?.label ?? ""} 탭`);
+    if (viaSwipe) setSaid(`${tabs.find(t => t.key === key)?.label ?? ""} tab`);
   };
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -97,7 +97,7 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
     }
   };
   return <>
-    {!inLamDetail && <div ref={bar} className="v2-tabbar v2-project-tabs" role="tablist" aria-label="프로젝트 내용" onKeyDown={onKey}>
+    {!inLamDetail && <div ref={bar} className="v2-tabbar v2-project-tabs" role="tablist" aria-label="Project sections" onKeyDown={onKey}>
       {tabs.map(t => <button key={t.key} id={`pt-${t.key}`} type="button" role="tab" className="v2-tab-btn" aria-selected={tab === t.key} aria-controls={`pt-panel-${t.key}`} tabIndex={tab === t.key ? 0 : -1} onClick={() => choose(t.key)}>{t.label}</button>)}
     </div>}
     <span className="v2-sr-only" aria-live="polite">{said}</span>
@@ -148,7 +148,7 @@ function Section({ title, extra, children }: { title: string; extra?: ReactNode;
 type SourceReview = { sourceId: string; sourceRevision: string; reviewed: boolean; reviewedAt: string | null; needsReview?: boolean; version: number };
 type TimelineItem = (typeof PATENT_CASE.timeline)[number] & Partial<SourceReview>;
 type ReviewRead = { phase: "loading" } | { phase: "ready"; items: Array<TimelineItem & SourceReview> } | { phase: "missing" | "failed" };
-const REVIEW_ERR: Record<string, string> = { version_conflict: "다른 곳에서 먼저 바뀌었습니다. 최신 상태로 되돌렸습니다.", source_revision_conflict: "일정 정리 내용이 바뀌었습니다. 다시 확인해 주세요.", unauthenticated: "로그인이 끝났습니다. 다시 로그인한 뒤 확인해 주세요." };
+const REVIEW_ERR: Record<string, string> = { version_conflict: "It changed elsewhere first.", source_revision_conflict: "The source summary changed. Please review it again.", unauthenticated: "Your session ended. Sign in again, then review." };
 
 /**
  * Patent schedule "확인" (UX-09), proposed contract docs/contracts/ux-09-frontend.md — same shape as Lam's
@@ -193,8 +193,8 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
   type Row = { key: string; date: string; title: string; note: string; certainty: "confirmed" | "expected" | "todo"; url?: string; review?: TimelineItem & SourceReview };
   const timeline: TimelineItem[] = module === "patent" ? (read.phase === "ready" ? read.items : [...PATENT_CASE.timeline]) : [];
   const rows: Row[] = [
-    ...(steps.data?.items ?? []).filter(s => !s.archivedAt && s.status !== "done" && s.dueOn).map(s => ({ key: `s-${s.id}`, date: s.dueOn!, title: s.title, note: "할 일 기한", certainty: "todo" as const })),
-    ...timeline.map((e, i) => ({ key: e.sourceId ?? `p-${i}`, date: e.date, title: e.text, note: e.certainty === "expected" ? "안내 기준 예상일 · 확정 아님" : "특허법인 메일에 적힌 날짜", certainty: e.certainty as "confirmed" | "expected", url: e.url, review: read.phase === "ready" ? e as TimelineItem & SourceReview : undefined })),
+    ...(steps.data?.items ?? []).filter(s => !s.archivedAt && s.status !== "done" && s.dueOn).map(s => ({ key: `s-${s.id}`, date: s.dueOn!, title: s.title, note: "Task due date", certainty: "todo" as const })),
+    ...timeline.map((e, i) => ({ key: e.sourceId ?? `p-${i}`, date: e.date, title: e.text, note: e.certainty === "expected" ? "Expected from the notice · not confirmed" : "Date stated in the firm’s mail", certainty: e.certainty as "confirmed" | "expected", url: e.url, review: read.phase === "ready" ? e as TimelineItem & SourceReview : undefined })),
     ...(module === "lam" ? ONBOARDING_ITEMS.map((i, k) => ({ key: `l-${k}`, date: i.date, title: i.title, note: i.status, certainty: (i.certainty === "confirmed" ? "confirmed" : "expected") as "confirmed" | "expected", url: i.url })) : []),
   ];
   const toCheck = rows.filter(r => (r.certainty === "expected" || r.review?.needsReview) && !r.review?.reviewed).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
@@ -202,36 +202,36 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
   const rest = rows.filter(r => r.certainty !== "expected" && !r.review?.reviewed && !r.review?.needsReview);
   const upcoming = rest.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
   const past = rest.filter(r => r.date < t).sort((a, b) => b.date.localeCompare(a.date));
-  const blocked = module === "patent" && read.phase !== "ready" ? (read.phase === "loading" ? "확인 상태를 불러오는 중입니다." : read.phase === "missing" ? "확인 저장은 서버 연결 후 사용할 수 있습니다." : "확인 상태를 불러오지 못했습니다.") : null;
+  const blocked = module === "patent" && read.phase !== "ready" ? (read.phase === "loading" ? "Loading review status…" : read.phase === "missing" ? "Saving reviews becomes available once the server supports it." : "Couldn’t load review status.") : null;
   const toggle = (row: Row, reviewed: boolean) => {
     const item = row.review; if (!item) return;
     setBusy(item.sourceId); setNote(null);
     save(item, reviewed).then(saved => setNote(reviewed
-      ? { text: `‘${row.title}’을 확인했습니다. 아래 ‘확인한 일정’으로 옮겼습니다. ${row.certainty === "expected" ? "날짜는 여전히 예상일입니다." : "날짜의 확정 여부는 바뀌지 않았습니다."}`, undo: () => toggle({ ...row, review: saved }, false) }
-      : { text: `‘${row.title}’의 확인을 취소했습니다. 다시 ‘확인 필요’에 있습니다.` }))
-      .catch((e: Error) => setNote({ text: `${REVIEW_ERR[e.message] ?? "확인을 저장하지 못했습니다."} 원래 상태로 되돌렸습니다.`, error: true }))
+      ? { text: `Marked “${row.title}” as reviewed and moved it to Reviewed below. ${row.certainty === "expected" ? "The date is still expected, not confirmed." : "Whether the date is confirmed hasn’t changed."}`, undo: () => toggle({ ...row, review: saved }, false) }
+      : { text: `“${row.title}” is back in Needs Review.` }))
+      .catch((e: Error) => setNote({ text: `${REVIEW_ERR[e.message] ?? "Couldn’t save the review."} It was put back as it was.`, error: true }))
       .finally(() => setBusy(null));
   };
   const date = (r: Row) => <span className="v2-onb-date v2-num">{md(r.date)}</span>;
-  const main = (r: Row) => <span className="v2-row-main"><span className="v2-row-title">{r.title}</span>{r.review?.needsReview && <span className="v2-meta">원문 정리 변경 · 다시 확인</span>}<span className="v2-meta">{r.note}{r.date < t ? " · 지난 날짜" : ""}{r.url && <> · <a href={r.url} target="_blank" rel="noopener noreferrer">원문</a></>}</span></span>;
-  const plain = (items: Row[]) => <ul className="v2-list">{items.map(r => <li key={r.key} className="v2-row v2-onb-row">{date(r)}{main(r)}{r.certainty === "todo" ? <StatusBadge tone="primary">할 일</StatusBadge> : <StatusBadge tone="done">메일 기재</StatusBadge>}</li>)}</ul>;
+  const main = (r: Row) => <span className="v2-row-main"><span className="v2-row-title">{r.title}</span>{r.review?.needsReview && <span className="v2-meta">Source changed · review again</span>}<span className="v2-meta">{r.note}{r.date < t ? " · past" : ""}{r.url && <> · <a href={r.url} target="_blank" rel="noopener noreferrer">Original</a></>}</span></span>;
+  const plain = (items: Row[]) => <ul className="v2-list">{items.map(r => <li key={r.key} className="v2-row v2-onb-row">{date(r)}{main(r)}{r.certainty === "todo" ? <StatusBadge tone="primary">Task</StatusBadge> : <StatusBadge tone="done">In mail</StatusBadge>}</li>)}</ul>;
   return <>
-    {steps.error && <div className="v2-alert v2-alert-danger" role="alert">할 일 기한을 불러오지 못했습니다. <button type="button" className="v2-link-btn" onClick={steps.retry}>다시 시도</button></div>}
-    {note && <p className="v2-meta v2-sched-note" role={note.error ? "alert" : "status"} style={{ color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" onClick={note.undo}>되돌리기</button></>}</p>}
-    {toCheck.length > 0 && <Section title="확인 필요" extra={<span className="v2-meta v2-num">{toCheck.length}</span>}>
-      {blocked && <p className="v2-meta" role={read.phase === "failed" ? "alert" : "note"} style={{ margin: 0 }}>{blocked}{read.phase === "failed" && <> <button type="button" className="v2-link-btn" onClick={retry}>다시 시도</button></>}</p>}
+    {steps.error && <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load task due dates. <button type="button" className="v2-link-btn" onClick={steps.retry}>Try again</button></div>}
+    {note && <p className="v2-meta v2-sched-note" role={note.error ? "alert" : "status"} style={{ color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" onClick={note.undo}>Undo</button></>}</p>}
+    {toCheck.length > 0 && <Section title="Needs Review" extra={<span className="v2-meta v2-num">{toCheck.length}</span>}>
+      {blocked && <p className="v2-meta" role={read.phase === "failed" ? "alert" : "note"} style={{ margin: 0 }}>{blocked}{read.phase === "failed" && <> <button type="button" className="v2-link-btn" onClick={retry}>Try again</button></>}</p>}
       <ul className="v2-list">{toCheck.map(r => <li key={r.key} className="v2-row v2-onb-row" data-row={r.key}>{date(r)}{main(r)}
-        <button type="button" className="v2-btn v2-sched-check" disabled={!r.review || busy !== null} title={blocked ?? undefined} aria-label={`${r.title} — 확인 필요. 누르면 확인 처리`} onClick={() => toggle(r, true)}>확인 필요</button>
+        <button type="button" className="v2-btn v2-sched-check" disabled={!r.review || busy !== null} title={blocked ?? undefined} aria-label={`${r.title} — needs review. Mark as reviewed`} onClick={() => toggle(r, true)}>Needs Review</button>
       </li>)}</ul>
     </Section>}
-    <Section title="다가오는 날짜" extra={<Link href="/calendar">캘린더</Link>}>{upcoming.length ? plain(upcoming) : <p className="v2-empty">다가오는 날짜가 없습니다. 할 일에 기한을 넣으면 여기에 모입니다.</p>}</Section>
-    {checked.length > 0 && <Section title="확인한 일정" extra={<span className="v2-meta v2-num">{checked.length}</span>}>
+    <Section title="Upcoming" extra={<Link href="/calendar">Calendar</Link>}>{upcoming.length ? plain(upcoming) : <p className="v2-empty">No upcoming dates. Task due dates show up here.</p>}</Section>
+    {checked.length > 0 && <Section title="Reviewed" extra={<span className="v2-meta v2-num">{checked.length}</span>}>
       <ul className="v2-list">{checked.map(r => <li key={r.key} className="v2-row v2-onb-row" data-row={r.key} data-checked="">{date(r)}{main(r)}
-        <span className="v2-sched-done"><StatusBadge tone="done">확인</StatusBadge><button type="button" className="v2-link-btn" disabled={busy !== null} aria-label={`${r.title} 확인 취소`} onClick={() => toggle(r, false)}>취소</button></span>
+        <span className="v2-sched-done"><StatusBadge tone="done">Reviewed</StatusBadge><button type="button" className="v2-link-btn" disabled={busy !== null} aria-label={`Undo review of ${r.title}`} onClick={() => toggle(r, false)}>Undo</button></span>
       </li>)}</ul>
     </Section>}
-    {past.length > 0 && <details className="v2-details"><summary>지난 날짜 {past.length}</summary>{plain(past)}</details>}
-    <p className="v2-meta" style={{ margin: 0 }}>‘확인’은 내가 봤다는 표시입니다. 날짜를 확정하거나 Google Calendar에 만들지 않습니다.</p>
+    {past.length > 0 && <details className="v2-details"><summary>Past · {past.length}</summary>{plain(past)}</details>}
+    <p className="v2-meta" style={{ margin: 0 }}>“Reviewed” means you’ve checked it. It doesn’t confirm the date or add it to Google Calendar.</p>
   </>;
 }
 
@@ -249,23 +249,23 @@ function useGmailStatus() {
 
 function GmailLine({ scope }: { scope: string }) {
   const g = useGmailStatus();
-  const [tone, label]: [BadgeTone, string] = g.phase === "loading" ? ["neutral", "확인 중"] : g.phase === "missing" ? ["unverified", "사이트 Gmail 미연결 · 서버 준비 전"] : g.phase === "error" ? ["danger", "상태 확인 실패"] : g.data!.state === "not_connected" ? ["unverified", "Gmail 미연결"] : g.data!.state === "error" ? ["danger", "Gmail 연결 확인 필요"] : g.data!.state === "authorized_read_pending" ? ["unverified", "Gmail 동의 완료"] : ["done", "Gmail 읽기 확인됨"];
-  return <p className="v2-meta v2-gmail-line"><Mail size={14} aria-hidden="true" /><StatusBadge tone={tone}>{label}</StatusBadge><span>{scope}</span><Link href="/settings#connections">선택 라벨·프로젝트 관리</Link></p>;
+  const [tone, label]: [BadgeTone, string] = g.phase === "loading" ? ["neutral", "Checking"] : g.phase === "missing" ? ["unverified", "Gmail not available yet"] : g.phase === "error" ? ["danger", "Status unavailable"] : g.data!.state === "not_connected" ? ["unverified", "Gmail not connected"] : g.data!.state === "error" ? ["danger", "Check Gmail connection"] : g.data!.state === "authorized_read_pending" ? ["unverified", "Gmail authorized"] : ["done", "Gmail connected"];
+  return <p className="v2-meta v2-gmail-line"><Mail size={14} aria-hidden="true" /><StatusBadge tone={tone}>{label}</StatusBadge><span>{scope}</span><Link href="/settings#connections">Manage labels</Link></p>;
 }
 
 function LibraryList({ items, empty }: { items: LibraryItem[]; empty: string }) {
   if (!items.length) return <p className="v2-empty">{empty}</p>;
-  return <ul className="v2-list">{items.map(item => <li key={item.id}><Link href={`/library/${encodeURIComponent(item.id)}`} className="v2-row"><FileText size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{item.title}</span><span className="v2-meta v2-num">{item.receivedOn} 도착{item.readAt ? "" : " · 안 읽음"}{item.sourceService === "gmail" ? " · Gmail" : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link></li>)}</ul>;
+  return <ul className="v2-list">{items.map(item => <li key={item.id}><Link href={`/library/${encodeURIComponent(item.id)}`} className="v2-row"><FileText size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{item.title}</span><span className="v2-meta v2-num">Arrived {item.receivedOn}{item.readAt ? "" : " · unread"}{item.sourceService === "gmail" ? " · Gmail" : ""}</span></span><ChevronRight size={16} aria-hidden="true" className="v2-row-chevron" /></Link></li>)}</ul>;
 }
 
 function Materials({ projectId, library, module }: { projectId: string; library: LibraryItem[]; module: string | null }) {
   const linked = library.filter(l => l.projectId === projectId);
   const lessons = module === "lam" ? library.filter(l => l.kind === "learning_sheet") : [];
   return <>
-    <GmailLine scope="프로젝트에 연결된 사용자 선택 라벨" />
-    <Section title="이 프로젝트 자료" extra={<span className="v2-meta v2-num">{linked.length}</span>}><LibraryList items={linked} empty="이 프로젝트에 연결된 자료가 없습니다. 자료 상세에서 프로젝트를 연결하거나 홈 '자료 직접 저장'으로 남길 수 있습니다." /></Section>
-    {module === "lam" && <Section title="수업 자료" extra={<span className="v2-meta v2-num">{lessons.length}</span>}><LibraryList items={lessons.slice(0, 8)} empty="저장된 수업 자료가 없습니다." /></Section>}
-    {module === "lam" && <Section title="온보딩 메일 원문"><ul className="v2-list">{ONBOARDING_ITEMS.slice().sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={`${i.date}-${i.title}`}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · {i.title}</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul></Section>}
+    <GmailLine scope="Labels linked to this project" />
+    <Section title="Project materials" extra={<span className="v2-meta v2-num">{linked.length}</span>}><LibraryList items={linked} empty="No materials linked yet. Link one from a material’s page, or use “Save a material” on Home." /></Section>
+    {module === "lam" && <Section title="Lessons" extra={<span className="v2-meta v2-num">{lessons.length}</span>}><LibraryList items={lessons.slice(0, 8)} empty="No saved lessons." /></Section>}
+    {module === "lam" && <Section title="Onboarding mail"><ul className="v2-list">{ONBOARDING_ITEMS.slice().sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={`${i.date}-${i.title}`}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · {i.title}</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul></Section>}
   </>;
 }
 
@@ -276,47 +276,48 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
   const done = PATENT_CASE.timeline.filter(e => e.certainty === "confirmed").at(-1);
   return <>
     <section className="v2-panel v2-patent-case" aria-labelledby="patent-case-h">
-      <p className="v2-meta v2-num" style={{ margin: 0 }}>특허출원 {PATENT_CASE.number} · {PATENT_CASE.ref}</p>
+      <p className="v2-meta v2-num" style={{ margin: 0 }}>Patent application {PATENT_CASE.number} · {PATENT_CASE.ref}</p>
       <h2 id="patent-case-h" className="v2-h2">{PATENT_CASE.title}</h2>
-      <p className="v2-meta" style={{ margin: 0 }}>최근 확인: {done ? `${md(done.date)} ${done.text}` : "없음"}</p>
-      <details className="v2-details"><summary>진행 기록 {PATENT_CASE.timeline.length}</summary>
-        <ol className="v2-patent-timeline">{PATENT_CASE.timeline.map(e => <li key={e.date + e.text} data-expected={e.certainty === "expected" || undefined}><span className="v2-num">{md(e.date)}</span><span>{e.text} {e.certainty === "expected" ? <StatusBadge tone="unverified">예상</StatusBadge> : null} <a href={e.url} target="_blank" rel="noopener noreferrer">원문</a></span></li>)}</ol>
+      <p className="v2-meta" style={{ margin: 0 }}>Latest: {done ? `${md(done.date)} ${done.text}` : "None"}</p>
+      <details className="v2-details"><summary>History · {PATENT_CASE.timeline.length}</summary>
+        <ol className="v2-patent-timeline">{PATENT_CASE.timeline.map(e => <li key={e.date + e.text} data-expected={e.certainty === "expected" || undefined}><span className="v2-num">{md(e.date)}</span><span>{e.text} {e.certainty === "expected" ? <StatusBadge tone="unverified">Expected</StatusBadge> : null} <a href={e.url} target="_blank" rel="noopener noreferrer">Original</a></span></li>)}</ol>
       </details>
     </section>
-    <GmailLine scope="프로젝트에 연결된 사용자 선택 라벨" />
+    <GmailLine scope="Labels linked to this project" />
     <div className="v2-disc-stack">
-      <Disclosure title="문서" meta={`${docs.length}건${docs[0] ? ` · 최근 ${md(docs[0].date)}` : ""}`}>
+      <Disclosure title="Documents" meta={`${docs.length}${docs[0] ? ` · latest ${md(docs[0].date)}` : ""}`}>
         <ul className="v2-list">{docs.map(d => <li key={d.date + d.title}><a href={d.url} target="_blank" rel="noopener noreferrer" className="v2-row">
           <StatusBadge tone="neutral">{d.kind}</StatusBadge>
           <span className="v2-row-main"><span className="v2-row-title">{d.title}</span><span className="v2-meta v2-num">{md(d.date)} · {d.version}</span></span>
           <ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" />
         </a></li>)}</ul>
-        <p className="v2-meta" style={{ margin: 0 }}>파일은 Gmail에 있고 이 사이트로 복사하지 않았습니다. 문서명·날짜·버전은 메일({PATENT_SURVEY.surveyedAt} 조사)에서 확인한 내용입니다.</p>
+        <p className="v2-meta" style={{ margin: 0 }}>Files stay in Gmail and aren’t copied here. Names, dates and versions come from the mail (surveyed {PATENT_SURVEY.surveyedAt}).</p>
       </Disclosure>
-      {linked.length > 0 ? <Disclosure title="이 프로젝트에 저장한 자료" meta={`${linked.length}건`}><LibraryList items={linked} empty="" /></Disclosure>
-        : <p className="v2-meta" style={{ margin: 0 }}>저장한 자료 없음 · 홈 &lsquo;자료 직접 저장&rsquo;에서 남긴 뒤 자료 상세에서 이 프로젝트를 연결할 수 있습니다.</p>}
-      <Disclosure title="Notion 계획 문서" meta={`${PATENT_NOTION.length}건`}><ul className="v2-dev-links">{PATENT_NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="v2-nowrap">{" "}↗</span></a></li>)}</ul></Disclosure>
+      {linked.length > 0 ? <Disclosure title="Saved materials" meta={`${linked.length}`}><LibraryList items={linked} empty="" /></Disclosure>
+        : <p className="v2-meta" style={{ margin: 0 }}>No saved materials · Save one on Home, then link this project from its page.</p>}
+      <Disclosure title="Notion plans" meta={`${PATENT_NOTION.length}`}><ul className="v2-dev-links">{PATENT_NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="v2-nowrap">{" "}↗</span></a></li>)}</ul></Disclosure>
     </div>
   </>;
 }
 
-const GRANT_TONE: Record<string, [BadgeTone, string]> = { reference: ["neutral", "참고"], unannounced: ["unverified", "미발표"], open: ["done", "접수 중"] };
+const GRANT_TONE: Record<string, [BadgeTone, string]> = { reference: ["neutral", "Reference"], unannounced: ["unverified", "Not announced"], open: ["done", "Open"] };
 /** 지원사업 준비: official notices only. Past-year notices are reference; nothing is invented for an unannounced year. No submit/pay buttons. */
 function Grants() {
   return <>
-    <p className="v2-meta" style={{ margin: 0 }}>공식 공고 페이지에서 확인한 내용입니다(확인 {PATENT_SURVEY.surveyedAt}). 신청·제출·결제는 하지 않습니다. 자격 확인은 &lsquo;할 일&rsquo;에 추가해 관리합니다.</p>
-    <div className="v2-disc-stack">{GRANT_PROGRAMS.map(g => <Disclosure key={g.key} level={2} title={g.name} badge={<StatusBadge tone={GRANT_TONE[g.status][0]}>{g.statusLabel}</StatusBadge>}
-      meta={[g.period && g.period.length <= 24 ? `접수 ${g.period}` : null, g.eligibility.length ? `자격 ${g.eligibility.length}` : null, g.documents.length ? `자료 ${g.documents.length}` : null].filter(Boolean).join(" · ") || undefined}>
-      <p className="v2-body">{g.summary}</p>
+    <p className="v2-meta" style={{ margin: 0 }}>From the official notice pages (checked {PATENT_SURVEY.surveyedAt}). Nothing is applied for, submitted or paid from here. Track eligibility checks as Tasks.</p>
+    <div className="v2-disc-stack">{GRANT_PROGRAMS.map(g => <Disclosure key={g.key} level={2} title={g.name} badge={<StatusBadge tone={GRANT_TONE[g.status][0]}>{GRANT_TONE[g.status][1]}</StatusBadge>}
+      meta={[g.period && g.period.length <= 24 ? `Apply ${g.period}` : null, g.eligibility.length ? `${g.eligibility.length} checks` : null, g.documents.length ? `${g.documents.length} documents` : null].filter(Boolean).join(" · ") || undefined}>
+      <p className="v2-meta" lang="ko" style={{ margin: 0 }}>{g.statusLabel}</p>
+      <p className="v2-body" lang="ko">{g.summary}</p>
       {(g.notice || g.period) && <dl className="v2-grant-facts">
-        {g.notice && <div><dt>공고</dt><dd>{g.notice}</dd></div>}
-        {g.period && <div><dt>접수</dt><dd className="v2-num">{g.period}</dd></div>}
+        {g.notice && <div><dt>Notice</dt><dd>{g.notice}</dd></div>}
+        {g.period && <div><dt>Applications</dt><dd className="v2-num">{g.period}</dd></div>}
       </dl>}
-      {g.eligibility.length > 0 && <div><p className="v2-section-label">자격 확인 항목</p><ul className="v2-grant-check">{g.eligibility.map(e => <li key={e}>{e}</li>)}</ul></div>}
-      {g.documents.length > 0 && <div><p className="v2-section-label">필요한 자료</p><ul className="v2-grant-check">{g.documents.map(e => <li key={e}>{e}</li>)}</ul></div>}
+      {g.eligibility.length > 0 && <div><p className="v2-section-label">Eligibility checks</p><ul className="v2-grant-check">{g.eligibility.map(e => <li key={e}>{e}</li>)}</ul></div>}
+      {g.documents.length > 0 && <div><p className="v2-section-label">Required documents</p><ul className="v2-grant-check">{g.documents.map(e => <li key={e}>{e}</li>)}</ul></div>}
       <div className="v2-settings-links">{g.links.map(l => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="v2-btn"><ExternalLink size={15} aria-hidden="true" />{l.title}</a>)}</div>
     </Disclosure>)}</div>
-    <p className="v2-meta" style={{ margin: 0 }}>작성한 사업계획서 등은 &lsquo;특허·자료&rsquo;의 저장한 자료로, 다음 행동은 &lsquo;할 일&rsquo;로 관리합니다.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>Keep drafts such as business plans as saved materials under Patent Resources, and next steps as Tasks.</p>
   </>;
 }
 
@@ -324,15 +325,15 @@ function Grants() {
 function Records({ project, journal }: { project: Project; journal: Journal[] }) {
   const [writing, setWriting] = useState(false);
   const memos = journal.filter(j => j.projectId === project.id);
-  return <Section title="메모" extra={<button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "닫기" : "메모 쓰기"}</button>}>
-    {writing && <CreateForm type="journal" label="이 프로젝트 메모" button="메모 저장" onDone={() => setWriting(false)}>
+  return <Section title="Notes" extra={<button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "Close" : "Write a note"}</button>}>
+    {writing && <CreateForm type="journal" label="Project note" button="Save note" onDone={() => setWriting(false)}>
       <input type="hidden" name="projectId" value={project.id} />
-      <Field name="title" label="제목" required autoFocus />
-      <Field name="occurredAt" label="날짜" type="date" defaultValue={today()} required />
-      <TextAreaField name="body" label="내용" required />
+      <Field name="title" label="Title" required autoFocus />
+      <Field name="occurredAt" label="Date" type="date" defaultValue={today()} required />
+      <TextAreaField name="body" label="Note" required />
     </CreateForm>}
-    {memos.length === 0 ? <p className="v2-empty">이 프로젝트에 연결된 메모가 없습니다.</p>
+    {memos.length === 0 ? <p className="v2-empty">No notes for this project yet.</p>
       : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 2 }}><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></li>)}</ul>}
-    <Link href="/settings#records" className="v2-text-link">전체 메모·메모 보관함</Link>
+    <Link href="/settings#records" className="v2-text-link">All notes and note archive</Link>
   </Section>;
 }

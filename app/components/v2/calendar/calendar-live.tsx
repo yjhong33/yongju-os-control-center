@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import CalendarView, { type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
+import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, monthGrid } from "@/lib/integrations/calendar.mjs";
@@ -24,7 +24,7 @@ function indexLessons(rows: LibraryRow[], records: StudyRecord[]) { return build
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
-    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "Lam 리터치", source: "수업 날짜", href: lessonHref(l.id), done: false, deadline: false, material: materialOf(l),
+    return { id: `lesson-${l.id}`, date: l.lessonDate!, title: `${l.day !== null ? `Day ${l.day} · ` : ""}${topic}`, kind: "lesson", category: "learn", label: "RAM Retouch", source: "Lesson date", href: lessonHref(l.id), done: false, deadline: false, material: materialOf(l),
       lesson: { day: l.day, topic, receivedOn: l.receivedOn ?? null, studiedOn: l.records.map(r => r.studyDate), supplement: l.relation === "supplement" } };
   });
 }
@@ -34,8 +34,8 @@ function toItem(e: GoogleEvent): AppDateItem {
   const date = e.allDay ? e.start : KST(e.start).slice(0, 10);
   const end = e.allDay ? "" : KST(e.end);
   // An end on another day (e.g. 00:00 → next day 00:00) keeps its date so it never reads as "00:00–00:00".
-  const time = e.allDay ? "종일" : `${KST(e.start).slice(11, 16)}–${end.slice(0, 10) === date ? "" : `${Number(end.slice(5, 7))}/${Number(end.slice(8, 10))} `}${end.slice(11, 16)}`;
-  return { id: `g-${e.eventId}`, date, title: e.title || "(제목 없음)", kind: "google", category: "personal", label: "Google 일정", source: "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
+  const time = e.allDay ? ALL_DAY : `${KST(e.start).slice(11, 16)}–${end.slice(0, 10) === date ? "" : `${Number(end.slice(5, 7))}/${Number(end.slice(8, 10))} `}${end.slice(11, 16)}`;
+  return { id: `g-${e.eventId}`, date, title: e.title || "(No title)", kind: "google", category: "personal", label: "Google Calendar", source: "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
 }
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
@@ -94,7 +94,7 @@ export default function CalendarLive(props: Props) {
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : {}),
     renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
-      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Google Calendar 상태를 확인하는 중입니다." : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "이 연결로는 일정을 수정할 수 없습니다." : permission.reason }} />,
+      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason }} />,
   };
   // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".
   const learnItems = useMemo(() => {
@@ -104,7 +104,7 @@ export default function CalendarLive(props: Props) {
     return props.items.map(item => {
       if (item.kind !== "lam_review") return item;
       const day = dayOf.get(item.id) ?? null, lesson = day !== null ? byDay.get(day) : undefined;
-      return { ...item, label: "Lam 리터치 · 복습", material: lesson ? materialOf(lesson) : null };
+      return { ...item, label: "RAM Retouch · revisit", material: lesson ? materialOf(lesson) : null };
     });
   }, [props.items, props.studyRecords, lessons]);
   return <CalendarView {...props} items={[...lessonItems(lessons), ...learnItems, ...google]} connection={connection} actions={actions} />;
