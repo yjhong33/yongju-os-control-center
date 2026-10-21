@@ -20,6 +20,7 @@ try{
  const input={projectId:p.id,sourceNoteId:n.id,title:'실행할 일',note:'별도 태스크 내용'};
  const made=await post('/api/tasks',input),again=await post('/api/tasks',input);assert.equal(made.item.id,again.item.id);
  assert.equal((await(await h.fetch('/api/projects/'+p.id+'/steps')).json()).items[0].id,made.item.id);
+ const race=await Promise.all([post('/api/tasks',{projectId:p.id,clientId:'built-race',title:'동시 태스크'}),post('/api/tasks',{projectId:p.id,clientId:'built-race',title:'동시 태스크'})]);assert.equal(race[0].item.id,race[1].item.id);
  const before=await(await h.fetch('/api/life?view=life')).json(),note=before.life.journal.find(x=>x.id===n.id);assert.equal(note.body,'한국어 원문\n\n보존');assert.equal(note.projectId,p.id);
  const entryInput={projectId:p.id,clientId:'built-lesson',studyDate:'2026-10-22',dayNumber:8,topic:'학습 주제',answer:'한국어 답변'};
  const saved=await post('/api/lam-journal',entryInput),replayed=await post('/api/lam-journal',entryInput);assert.equal(saved.entry.id,replayed.entry.id);

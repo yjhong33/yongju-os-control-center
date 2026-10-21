@@ -21,6 +21,11 @@ test('global Tasks reuse project steps, durable completion and isolated project 
  assert.equal((await call(api,'/api/tasks','POST',{...input,projectId:'missing'})).status,404);assert.equal((await call(api,'/api/tasks','POST',{...input,projectId:'other'})).status,404);assert.equal((await call(api,'/api/tasks','POST',{...input,projectId:'q'})).status,409);assert.equal((await call(api,'/api/tasks','POST',input,{'origin':'https://evil.test'})).status,403);
  h.user({userId:'v'});assert.equal((await call(api,'/api/tasks')).items.length,0);assert.equal((await call(api,'/api/tasks?projectId=p')).status,404);h.user(null);assert.equal((await call(api,'/api/tasks')).status,401);
 }finally{h.close();}});
+test('concurrent identical task submissions converge to one persisted step without losing note text',async()=>{const h=fixture();try{
+ const api=createTasksApi(h.deps),input={projectId:'p',clientId:'race-draft',title:'동시 저장',note:'원문 태스크 내용'};
+ const pair=await Promise.all([call(api,'/api/tasks','POST',input),call(api,'/api/tasks','POST',input)]);
+ assert.deepEqual(pair.map(r=>r.status).sort(),[200,201]);assert.equal(pair[0].item.id,pair[1].item.id);assert.equal(h.sqlite.prepare('SELECT count(*) n FROM project_steps').get().n,1);assert.equal((await call(api,'/api/tasks')).items[0].note,input.note);
+}finally{h.close();}});
 test('explicit legacy Note conversion links once and preserves the full original, archive and other notes',async()=>{const h=fixture();try{
  const raw='한국어 원문\n\n'+('긴 본문 '.repeat(500));h.sqlite.prepare("INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,source_type,created_at) VALUES('n','u','2026-10-22','원래 제목',?,'user_entry','unchanged'),('n2','v','2026-10-22','비공개','비공개','user_entry','1')").run(raw);
  const api=createTasksApi(h.deps),input={projectId:'p',sourceNoteId:'n',title:'사용자가 정한 태스크',note:'요약은 별도 내용'};
