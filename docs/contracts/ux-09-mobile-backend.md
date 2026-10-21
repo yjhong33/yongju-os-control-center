@@ -1,0 +1,23 @@
+# UX-09 모바일 API 계약 — Codex 소유
+
+기준 6ac38cf. Claude 화면은 기존 API를 재사용하고 아래 backend 확장에 연결한다. 기존 lam_study/module/lesson 식별자 유지, 표시명만 램 리터치.
+
+## 인증
+GET /auth/login?returnTo=/... 는 유효 세션이면 복귀, 아니면 현재 Google OIDC+state/nonce/PKCE 시작. prompt 강제 선택 제거. callback 실패/취소는 403 재시도 화면에 머무르며 자동 리다이렉트하지 않는다. POST 재시도 유지. API 무인증401 유지. 사용자 세션 임의 종료 금지.
+
+## 특허 사용자 확인
+GET /api/patent-review?projectId=... → {ok,items,source,automaticallyRefreshed:false}. items는 PATENT_CASE.timeline과 동일 내용에 sourceId/sourceRevision/reviewed/reviewedAt/needsReview/version 추가. certainty=confirmed는 출처의 날짜 확정, reviewed는 읽음 확인으로 별도. 고정 source ID, 날짜/본문/출처 변경은 재확인 필요. PUT /api/patent-review/:sourceId {projectId,sourceRevision,reviewed:boolean,expectedVersion}. Lam과 동일 오류400/401/403/404/409/503. 프로젝트 project_workspace_profiles.workspace_kind=patent 실제 연결 소유자만. 확인 해제 지원, 서버 성공 후 미확인→확인 영역 이동. 정렬은 각 영역 날짜·sourceId 안정순, 과거 날짜 자동확인 없음.
+
+## 수업·Calendar
+기존 /api/library와 buildLessonIndex의 실제 lessonDate/day/id 사용, 수업 도착일·완료일 별도. 날짜 자료 없음은 자료 미연결, Google 일정 없음과 구분. href는 실제 library ID에서 생성. EventEditor/API는 UX-08 owned primary 수동생성·최소권한·intent/opId/unknown 재조회 유지. GET calendar metadata의 canCreate/needsReauthorization로 판단, 현재 허용 대상은 본인 기본 캘린더 하나이며 대상 선택에 명시한다. 임의 secondary/공유 캘린더 쓰기 확대 없음.
+
+## 메일
+GET /api/gmail/project-messages?projectId=... 기존 cursor 유지. items에 from/to/cc/direction(inbound|outbound|other|unknown)/counterparty/snippet/metadataState 추가. threadId가 있는 경우만 같은 대화로 묶고 빈 threadId는 messageId별. 페이지 경계의 대화는 숨기지 않는다. 제목 유사성 합치기 금지. 헤더 보충 전 unknown, alias 추측 금지(SENT 라벨 또는 실제 계정 헤더만 근거). GET /api/gmail/project-messages/:messageId는 저장된 inert text body와 첨부 메타. POST 같은 경로 /metadata {}는 연결된 본인 계정의 기존 readonly scope로 해당 저장 메시지 헤더만 보충, 원문/자료/연결 보존. 외부 Gmail URL은 연결 계정 authuser를 명시하고 thread/message 원본 사용. body는 React text로 렌더링; HTML 실행/원격이미지 없음. overflow-wrap:anywhere/min-width:0/max-width:100%, 전체본문 경로 제공. 첨부 조회/가져오기 기존 계약 유지.
+
+## 지원사업
+기존 project-programs 및 주간 월요일10시KST 출처·매일00시KST 마감 Cron 재사용. lastRunAt/lastSuccessAt/lastFailureCode 및 실제 배포 Cron을 구분. 출처 content hash 변화는 알림만 생성하고 사용자 확정 날짜·자격·원문 값 덮어쓰기 금지. 같은 sourceURL+project 중복 방지. 등록한 공식 출처 추적과 미발표 신규 공고 발견은 다르며 후자를 완료로 표시하지 않는다. 기존 실패를 성공/자동추적 정상으로 표시하지 않는다.
+
+## Claude 통합 순서
+Codex는 lib/worker/API/DB/계약·backend tests, Claude는 app 표시·레이아웃·브라우저tests. Claude 브랜치와 인계 직접 읽어 최종 커밋만 통합하며 다른 대화 전송 없음. 외부 OAuth/실기기 확인은 미검증 구분.
+
+날씨 출처: Open-Meteo 공식 terms(https://open-meteo.com/en/terms, 2026-10-21 확인)의 CC BY 4.0 표시 유지. 홈에서 숨겨도 상세/설정의 링크와 라이선스는 보존한다.

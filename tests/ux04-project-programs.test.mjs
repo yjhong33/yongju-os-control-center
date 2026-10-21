@@ -38,3 +38,18 @@ test('weekly source checks process at most two due URLs and resume from the rema
   assert.equal(calls,4);assert.equal(second.checked,2);
  }finally{await h.close();}
 });
+
+test('changed sources save one alert; failed source status survives daily and no-op runs',async()=>{
+ const h=await harness();try{
+ await h.db().prepare("INSERT INTO project_programs(user_id,id,project_id,title,target_year,source_url,created_at,updated_at) VALUES('u','p','project','Source',2027,'https://kised.or.kr/',1,1)").run();
+ await h.db().prepare("INSERT INTO project_program_sources(user_id,id,program_id,source_url,state,failure_count,content_hash) VALUES('u','s','p','https://kised.or.kr/','ok',0,'old')").run();
+ let stamp=1792500000000;
+ const success=await runProjectProgramSchedule({db:h.db(),now:stamp,includeDeadlines:false,fetchImpl:async()=>new Response('changed source')});assert.equal(success.checked,1);assert.equal(success.failed,0);
+ assert.equal((await h.db().prepare("SELECT count(*) n FROM project_program_events WHERE event_type='source_changed'").first()).n,1);
+ stamp+=8*86400000;await runProjectProgramSchedule({db:h.db(),now:stamp,includeDeadlines:false,fetchImpl:async()=>new Response('failed',{status:503})});
+ const before=await h.db().prepare("SELECT * FROM project_reminder_settings WHERE user_id='u'").first();assert.equal(before.last_failure_code,'source_unavailable');
+ await runProjectProgramSchedule({db:h.db(),now:stamp+1000,includeSources:false});
+ await runProjectProgramSchedule({db:h.db(),now:stamp+2000,includeDeadlines:false});
+ const after=await h.db().prepare("SELECT * FROM project_reminder_settings WHERE user_id='u'").first();assert.deepEqual(after,before);
+ }finally{await h.close();}
+});

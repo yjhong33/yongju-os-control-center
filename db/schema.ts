@@ -450,3 +450,8 @@ export const lamSourceReviews = sqliteTable('lam_source_reviews', {
 },t=>[primaryKey({columns:[t.userId,t.projectId,t.sourceId]}),
   foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
   check('lam_source_reviews_reviewed',sql`${t.reviewed} IN (0,1)`)]);
+
+// UX-09: metadata only, independent of immutable imported body.
+export const gmailMessageMetadata=sqliteTable('gmail_message_metadata',{
+ userId:text('user_id').notNull(),messageId:text('message_id').notNull(),metadataJson:text('metadata_json').notNull(),checkedAt:integer('checked_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]})]);

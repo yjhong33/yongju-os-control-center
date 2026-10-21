@@ -8,7 +8,7 @@ import {applySqlFile} from './d1-test-helper.mjs';
 const journal=JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json',import.meta.url)));
 test('0022 isolated restore and append preserve all existing rows and relationships',()=>{
  const root=mkdtempSync(join(tmpdir(),'ux08-restore-')),before=new DatabaseSync(join(root,'before.sqlite'));
- for(const {tag} of journal.entries.slice(0,-1))applySqlFile(before,new URL('../drizzle/'+tag+'.sql',import.meta.url));
+ for(const {tag} of journal.entries.filter(x=>x.idx<22))applySqlFile(before,new URL('../drizzle/'+tag+'.sql',import.meta.url));
  before.exec(`INSERT INTO life_projects(id,user_id,title,status,planned_on,target_date,pinned,created_at,updated_at) VALUES('p','u','preserved','active','2026-10-30','2026-11-01',1,'t0','t1');
  INSERT INTO project_module_links(user_id,project_id,module_id,version,updated_at) VALUES('u','p','lam',1,'t0');
  INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,project_id,source_type,created_at) VALUES('memo','u','2026-10-21','memo','original','p','manual','t0');

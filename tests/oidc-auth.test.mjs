@@ -3,7 +3,7 @@ import {createGoogleGateway,sessionUser,SESSION_COOKIE,FLOW_COOKIE} from '../lib
 import {oidcFixture,responseCookies} from './oidc-fixture.mjs';
 async function harness(){const f=await oidcFixture();let dispatched=0;const gate=createGoogleGateway({fetchImpl:f.fetchImpl,appFetch:async(r,e,c,u)=>{dispatched++;assert.equal(r.headers.get('oai-authenticated-user-id'),null);return Response.json({userId:u.userId});}});const call=(path,{method='GET',cookie,body,origin=f.env.PUBLIC_ORIGIN,headers={},env=f.env}={})=>gate(new Request(new URL(path,f.env.PUBLIC_ORIGIN),{method,headers:{...(cookie?{cookie}:{}),origin,...headers},...(body?{body}: {})}),env);const start=()=>call('/auth/login',{method:'POST',body:'returnTo=%2Flife%23projects'});return {...f,call,start,dispatched:()=>dispatched};}
 test('OIDC owner login validates code+state+nonce+PKCE+signature; encrypted session, private paths, logout',async()=>{
- const h=await harness();assert.equal((await h.call('/api/projects')).status,401);assert.equal((await h.call('/favicon.svg')).status,403);assert.equal((await h.call('/')).status,303);const loginPage=await h.call('/auth/login');assert.equal(loginPage.status,200);const loginHtml=await loginPage.text();assert.match(loginHtml,/합성 출처가 확인된 예시만 합성으로 표시/);assert.match(loginHtml,/출처 미확인 기록은 미분류/);assert.doesNotMatch(loginHtml,/기존 기록은 합성 예시/);
+ const h=await harness();assert.equal((await h.call('/api/projects')).status,401);assert.equal((await h.call('/favicon.svg')).status,403);assert.equal((await h.call('/')).status,303);const loginPage=await h.call('/auth/login');assert.equal(loginPage.status,303);assert.equal(new URL(loginPage.headers.get('location')).origin,'https://accounts.google.com');assert.equal(new URL(loginPage.headers.get('location')).searchParams.has('prompt'),false);
  const s=await h.start(),auth=new URL(s.headers.get('location'));assert.equal(auth.searchParams.get('scope'),'openid email');assert.equal(auth.searchParams.get('access_type'),'online');assert.equal(auth.searchParams.get('code_challenge_method'),'S256');assert.equal(auth.searchParams.get('redirect_uri'),h.env.PUBLIC_ORIGIN+'/auth/google/callback');assert.match(s.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Lax/);
  const callback=await h.issue(auth),r=await h.call(callback,{cookie:responseCookies(s)});assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/life#projects');const session=responseCookies(r);assert.ok(session.includes(SESSION_COOKIE));assert.ok(!session.includes('synthetic-google-owner'));const user=await sessionUser(new Headers({cookie:session}),h.env);assert.equal(user.userId,'google:synthetic-google-owner');
  for(const path of ['/life','/api/projects','/favicon.svg','/_next/static/chunk.js','/private/user-file'])assert.equal((await h.call(path,{cookie:session,headers:{'oai-authenticated-user-id':'attacker'}})).status,200);
@@ -19,10 +19,10 @@ test('invalid state/nonce/issuer/aud/expiry/signature/unverified email/other own
  assert.equal((await h.call('/api/projects',{env:{...h.env,GOOGLE_OIDC_CLIENT_SECRET:''}})).status,503);assert.equal((await h.call('/',{env:{...h.env,GOOGLE_CALENDAR_CLIENT_ID:'not-allowed'}})).status,503);
  assert.equal((await h.call('/api/calendar/status',{env:{...h.env,TRIAL_EXTERNAL_MODE:'read_only',GOOGLE_CALENDAR_CLIENT_ID:'fixture'}})).status,401,'external mode never bypasses login');
  const synthetic={...h.env,TRIAL_EXTERNAL_MODE:'synthetic_write',NOTION_API_TOKEN:'fixture-only',GOOGLE_CALENDAR_CLIENT_ID:'fixture-only',GOOGLE_CALENDAR_CLIENT_SECRET:'fixture-only',CALENDAR_TOKEN_KEY:'fixture-only'};
- assert.equal((await h.call('/auth/login',{env:synthetic})).status,200,'server-selected synthetic mode may reach the login screen while credentials stay server-only');
+ assert.equal((await h.call('/auth/login',{env:synthetic})).status,303,'server-selected synthetic mode may reach the login screen while credentials stay server-only');
  assert.equal((await h.call('/api/projects',{env:synthetic})).status,401,'synthetic mode never bypasses owner authentication');
  const manualNotion={...synthetic,TRIAL_EXTERNAL_MODE:'manual_notion_write'};
- assert.equal((await h.call('/auth/login',{env:manualNotion})).status,200,'approved manual Notion mode keeps the private login shell reachable');
+ assert.equal((await h.call('/auth/login',{env:manualNotion})).status,303,'approved manual Notion mode keeps the private login shell reachable');
  assert.equal((await h.call('/api/projects',{env:manualNotion})).status,401,'manual Notion mode never bypasses owner authentication');
  assert.equal((await h.call('/api/projects',{env:{...synthetic,TRIAL_EXTERNAL_MODE:'unexpected'}})).status,503,'unknown external mode fails closed');
  assert.equal((await h.call('/api/projects',{headers:{'cf-access-authenticated-user-email':h.env.OIDC_OWNER_EMAIL,'oai-authenticated-user-id':'fixture'}})).status,401);
@@ -37,4 +37,13 @@ test('session/flow expiration, cookie tampering, wrong purpose/client/origin and
  const session=SESSION_COOKIE+'='+await encrypted('session',p);assert.ok(await sessionUser(new Headers({cookie:session}),h.env));for(const patch of [{OIDC_SESSION_KEY:base64url.encode(crypto.getRandomValues(new Uint8Array(32)))},{PUBLIC_ORIGIN:'https://other.test'},{GOOGLE_OIDC_CLIENT_ID:'other.apps.googleusercontent.com'}])assert.equal(await sessionUser(new Headers({cookie:session}),{...h.env,...patch}),null);
  assert.equal(await sessionUser(new Headers({cookie:SESSION_COOKIE+'='+await encrypted('flow',p)}),h.env),null);
  assert.equal((await h.call('/auth/login',{method:'POST',body:'x'.repeat(5000)})).status,400);
+});
+
+test('automatic entry preserves return path; cancelled flow stops, explicit retry creates a new flow without clearing app session',async()=>{
+ const h=await harness(),start=await h.call('/auth/login?returnTo=%2Fcalendar%3Fday%3D2026-10-21'),auth=new URL(start.headers.get('location'));
+ const cancel=await h.call('/auth/google/callback?error=access_denied&state='+auth.searchParams.get('state'),{cookie:responseCookies(start)});
+ assert.equal(cancel.status,403);assert.equal(cancel.headers.get('location'),null);assert.match(await cancel.text(),/다시 로그인/);assert.ok(!cancel.headers.getSetCookie().some(v=>v.startsWith(SESSION_COOKIE+'=')));
+ const retry=await h.call('/auth/login?returnTo=%2Fcalendar%3Fday%3D2026-10-21');assert.equal(retry.status,303);assert.notEqual(new URL(retry.headers.get('location')).searchParams.get('state'),auth.searchParams.get('state'));
+ const cb=await h.issue(retry.headers.get('location')),done=await h.call(cb,{cookie:responseCookies(retry)});assert.equal(done.headers.get('location'),'/calendar?day=2026-10-21',String(done.status)+' '+await done.text());
+ const session=responseCookies(done);const entry=await h.call('/auth/login?returnTo=%2F',{cookie:session});assert.equal(entry.headers.get('location'),'/');
 });
