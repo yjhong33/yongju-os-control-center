@@ -53,3 +53,11 @@ test('changed sources save one alert; failed source status survives daily and no
  const after=await h.db().prepare("SELECT * FROM project_reminder_settings WHERE user_id='u'").first();assert.deepEqual(after,before);
  }finally{await h.close();}
 });
+
+test('existing official references register idempotently only for the owned patent profile; never invent dates',async()=>{
+ const h=await harness();try{let user='u';const api=createProjectProgramApi({getUser:async()=>({userId:user}),getDb:()=>h.db()});const call=()=>api(new Request('https://app.local/api/project-programs/register-references',{method:'POST',headers:{origin:'https://app.local','content-type':'application/json'},body:JSON.stringify({projectId:'project'})}));
+ assert.equal((await call()).status,404);await h.db().prepare("INSERT INTO project_workspace_profiles(user_id,project_id,workspace_kind,version,updated_at) VALUES('u','project','patent',1,'t')").run();
+ const first=await call();assert.equal(first.status,200);assert.equal((await first.json()).items.length,3);assert.equal((await call()).status,200);assert.equal((await h.db().prepare('SELECT count(*) n FROM project_programs').first()).n,3);assert.equal((await h.db().prepare('SELECT count(*) n FROM project_programs WHERE dates_confirmed=1 OR application_closes_on IS NOT NULL').first()).n,0);
+ user='other';assert.equal((await call()).status,404);
+ }finally{await h.close();}
+});

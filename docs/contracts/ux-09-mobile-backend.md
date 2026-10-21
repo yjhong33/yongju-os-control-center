@@ -12,7 +12,7 @@ GET /api/patent-review?projectId=... → {ok,items,source,automaticallyRefreshed
 기존 /api/library와 buildLessonIndex의 실제 lessonDate/day/id 사용, 수업 도착일·완료일 별도. 날짜 자료 없음은 자료 미연결, Google 일정 없음과 구분. href는 실제 library ID에서 생성. EventEditor/API는 UX-08 owned primary 수동생성·최소권한·intent/opId/unknown 재조회 유지. GET calendar metadata의 canCreate/needsReauthorization로 판단, 현재 허용 대상은 본인 기본 캘린더 하나이며 대상 선택에 명시한다. 임의 secondary/공유 캘린더 쓰기 확대 없음.
 
 ## 메일
-GET /api/gmail/project-messages?projectId=... 기존 cursor 유지. items에 from/to/cc/direction(inbound|outbound|other|unknown)/counterparty/snippet/metadataState 추가. threadId가 있는 경우만 같은 대화로 묶고 빈 threadId는 messageId별. 페이지 경계의 대화는 숨기지 않는다. 제목 유사성 합치기 금지. 헤더 보충 전 unknown, alias 추측 금지(SENT 라벨 또는 실제 계정 헤더만 근거). GET /api/gmail/project-messages/:messageId는 저장된 inert text body와 첨부 메타. POST 같은 경로 /metadata {}는 연결된 본인 계정의 기존 readonly scope로 해당 저장 메시지 헤더만 보충, 원문/자료/연결 보존. 외부 Gmail URL은 연결 계정 authuser를 명시하고 thread/message 원본 사용. body는 React text로 렌더링; HTML 실행/원격이미지 없음. overflow-wrap:anywhere/min-width:0/max-width:100%, 전체본문 경로 제공. 첨부 조회/가져오기 기존 계약 유지.
+GET /api/gmail/project-messages?projectId=... 기존 cursor 유지. items에 from({name,email}|null)/to·cc([{name,email}])/fromHeader·toHeader·ccHeader(원래 헤더)/direction(received|sent|other|unknown)/counterparty/snippet/metadataState 추가. threadId가 있는 경우만 같은 대화로 묶고 빈 threadId는 messageId별. 페이지 경계의 대화는 숨기지 않는다. 제목 유사성 합치기 금지. 헤더 보충 전 unknown, alias 추측 금지(SENT 라벨 또는 실제 계정 헤더만 근거). GET /api/gmail/project-messages/:messageId는 저장된 inert text body와 첨부 메타. POST 같은 경로 /metadata {}는 연결된 본인 계정의 기존 readonly scope로 해당 저장 메시지 헤더만 보충, 원문/자료/연결 보존. 외부 Gmail URL은 연결 계정 authuser를 명시하고 thread/message 원본 사용. body는 React text로 렌더링; HTML 실행/원격이미지 없음. overflow-wrap:anywhere/min-width:0/max-width:100%, 전체본문 경로 제공. 첨부 조회/가져오기 기존 계약 유지.
 
 ## 지원사업
 기존 project-programs 및 주간 월요일10시KST 출처·매일00시KST 마감 Cron 재사용. lastRunAt/lastSuccessAt/lastFailureCode 및 실제 배포 Cron을 구분. 출처 content hash 변화는 알림만 생성하고 사용자 확정 날짜·자격·원문 값 덮어쓰기 금지. 같은 sourceURL+project 중복 방지. 등록한 공식 출처 추적과 미발표 신규 공고 발견은 다르며 후자를 완료로 표시하지 않는다. 기존 실패를 성공/자동추적 정상으로 표시하지 않는다.
@@ -23,3 +23,7 @@ Codex는 lib/worker/API/DB/계약·backend tests, Claude는 app 표시·레이�
 날씨 출처: Open-Meteo 공식 terms(https://open-meteo.com/en/terms, 2026-10-21 확인)의 CC BY 4.0 표시 유지. 홈에서 숨겨도 상세/설정의 링크와 라이선스는 보존한다.
 
 인증 callback 성공은 HttpOnly 세션을 저장한 뒤 /auth/complete?returnTo=...에서 세션 수락을 확인하고 원래 경로로 자동 복귀한다. 쿠키 차단 시 403 안내에서 멈추므로 Google 재진입 루프가 없다. 취소/실패의 명시적 재시도 링크도 검증한 원래 경로를 보존한다.
+
+지원사업 등록: POST /api/project-programs/register-references {projectId}는 본인 patent profile의 기존 GRANT_PROGRAMS 공식 출처 3개만 idempotent 등록한다. 날짜는 미확정/비어 있음, 원문 인용 날짜를 접수 확정값으로 복사하지 않는다. 기존 URL은 보존하며 새 Cron/서비스/유료 검색을 추가하지 않는다. 기존 Cron은 실제 CF schedules API에서 2026-10-21 확인(두 주기 일치), 현재 원격 추적 자료0건인 것을 백업 count로 확인했으므로 등록 전 자동 추적 중이라 표시하지 않는다. 각 source의 실제 성공/실패/다음확인 값을 반환한다. GET 목록 deadlineState는 Asia/Seoul 확정마감 기반 파생값이며 사용자 status/날짜 원장은 덮어쓰지 않는다.
+
+메일 상세 bodyMayBeTruncated는 저장된 본문이 기존 40,000자 경계에 도달한 경우 true. 앱 내 저장 원문 경로와 외부 Gmail 전체 원문 경로를 함께 제공하고 전체를 저장했다고 주장하지 않는다.

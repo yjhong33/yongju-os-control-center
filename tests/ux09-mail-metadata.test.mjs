@@ -4,9 +4,9 @@ import {messageMetadata,withMetadata,gmailOriginalUrl} from '../lib/gmail/messag
 import {htmlToSafeText} from '../lib/gmail/content.mjs';
 const mail=(from,to,labels=[])=>({labelIds:labels,payload:{headers:[{name:'From',value:from},{name:'To',value:to}]},snippet:'safe summary'});
 test('mail directions require exact account headers or actual SENT evidence; aliases and titles are not inferred',()=>{
- assert.equal(messageMetadata(mail('Client <client@example.com>','Owner <owner@gmail.com>'),'owner@gmail.com').direction,'inbound');
- assert.equal(messageMetadata(mail('Owner <owner@gmail.com>','Client <client@example.com>'),'owner@gmail.com').direction,'outbound');
- assert.equal(messageMetadata(mail('Alias <alias@example.com>','client@example.com',['SENT']),'owner@gmail.com').direction,'outbound');
+ assert.equal(messageMetadata(mail('Client <client@example.com>','Owner <owner@gmail.com>'),'owner@gmail.com').direction,'received');
+ assert.equal(messageMetadata(mail('Owner <owner@gmail.com>','Client <client@example.com>'),'owner@gmail.com').direction,'sent');
+ assert.equal(messageMetadata(mail('Alias <alias@example.com>','client@example.com',['SENT']),'owner@gmail.com').direction,'sent');
  assert.equal(messageMetadata(mail('owner+alias@gmail.com','client@example.com'),'owner@gmail.com').direction,'other');
  assert.equal(messageMetadata({},'owner@gmail.com').direction,'unknown');
  assert.equal(withMetadata({messageId:'message1',threadId:'thread1'},'owner@gmail.com').metadataState,'missing');
