@@ -27,3 +27,7 @@ Codex는 lib/worker/API/DB/계약·backend tests, Claude는 app 표시·레이�
 지원사업 등록: POST /api/project-programs/register-references {projectId}는 본인 patent profile의 기존 GRANT_PROGRAMS 공식 출처 3개만 idempotent 등록한다. 날짜는 미확정/비어 있음, 원문 인용 날짜를 접수 확정값으로 복사하지 않는다. 기존 URL은 보존하며 새 Cron/서비스/유료 검색을 추가하지 않는다. 기존 Cron은 실제 CF schedules API에서 2026-10-21 확인(두 주기 일치), 현재 원격 추적 자료0건인 것을 백업 count로 확인했으므로 등록 전 자동 추적 중이라 표시하지 않는다. 각 source의 실제 성공/실패/다음확인 값을 반환한다. GET 목록 deadlineState는 Asia/Seoul 확정마감 기반 파생값이며 사용자 status/날짜 원장은 덮어쓰지 않는다.
 
 메일 상세 bodyMayBeTruncated는 저장된 본문이 기존 40,000자 경계에 도달한 경우 true. 앱 내 저장 원문 경로와 외부 Gmail 전체 원문 경로를 함께 제공하고 전체를 저장했다고 주장하지 않는다.
+
+## 공식 신규 공고 수집(키가 있을 때만)
+기업마당 공식 지원사업 RSS API(https://bizinfo.go.kr/apiDetail.do?id=bizinfoApi, 2026-10-21 확인)의 고정 endpoint를 사용한다. `BIZINFO_API_KEY`는 서버 secret으로만 설정하고 채팅/코드/로그/클라이언트에 넣지 않는다. 키가 없으면 외부 호출·신규 데이터 생성 없이 discovery.state=not_configured. 별도 자원/주기/유료 자동화 없음. 기존 주간 Cron에서 키가 설정된 경우에만 최근20건을 최대1회 읽고, 실제 title에 예비창업/IP디딤돌/지식재산창업 근거가 있는 공식 pblancId+공식URL 일치 항목만 미확정 후보로 추가한다. 전체 공고 전수 추적을 뜻하지 않는다.
+POST /api/project-programs/discover {projectId}: 본인 patent profile만, 7일 중복 억제, 실패503+feed_unavailable. GET reminders discovery는 configured_unverified/not_configured, 실제 조회 성공은 source 행의 lastSuccessAt/state로 별도 확인. 날짜/자격/사용자 title은 수집이 덮어쓰지 않고 source revision 변화는 알림 후보만 추가한다. 새 공고 ID/URL로 중복 억제, 서버 값이나 원문 변화와 사용자 확정값이 다르면 원문 검토를 요구한다. 실패는 마지막 성공을 보존하고 현재 실패로 기록한다. 실제 서비스키·외부 성공은 미검증이다.

@@ -42,7 +42,7 @@ export async function privateApi(request,env,user) {
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
  if(path==='/api/project-modules'||path.startsWith('/api/project-modules/'))return createProjectModuleApi(deps)(request);
  if(path==='/api/project-mail-actions'||path.startsWith('/api/project-mail-actions/'))return createProjectMailActionsApi(deps)(request);
- if(path==='/api/project-programs'||path.startsWith('/api/project-programs/'))return createProjectProgramApi(deps)(request);
+ if(path==='/api/project-programs'||path.startsWith('/api/project-programs/'))return createProjectProgramApi({...deps,getDiscoveryConfig:()=>({key:env.BIZINFO_API_KEY})})(request);
  if(path==='/api/gmail'||path.startsWith('/api/gmail/'))return createGmailApi({...deps,getTransport:()=>runtimeGmail(env),getSource:()=>"google_remote",getConfig:()=>({clientId:env.GMAIL_CLIENT_ID,clientSecret:env.GMAIL_CLIENT_SECRET,tokenKey:env.GMAIL_TOKEN_KEY,redirectUri:env.GMAIL_REDIRECT_URI})})(request);
  if(path.startsWith('/api/goals/'))return createGoalsApi(deps)(request);
  if(path==='/api/weekly-concepts')return createWeeklyConceptApi(deps)(request);
