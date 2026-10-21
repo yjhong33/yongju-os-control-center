@@ -3,7 +3,7 @@ import {parseBizinfoNotices,runBizinfoDiscovery} from '../lib/projects/bizinfo-d
 import {harness} from './notion-http-fixture.mjs';
 const notice=(title='2027년 예비창업패키지 공고',period='20270101 ~ 20270131')=>`<rss><channel><item><title><![CDATA[${title}]]></title><seq>PBLN_000000001234567</seq><link>https://www.bizinfo.go.kr/web/view.do?pblancId=PBLN_000000001234567</link><reqstDt>${period}</reqstDt></item></channel></rss>`;
 test('official RSS parser only accepts matching actual notice IDs and official URLs; no inferred deadlines',()=>{
- const row=parseBizinfoNotices(notice())[0];assert.equal(row.year,2027);assert.equal(row.sourceId,'PBLN_000000001234567');assert.equal(row.period,'20270101 ~ 20270131');assert.equal(row.applicationClosesOn,undefined);
+ const row=parseBizinfoNotices(notice())[0];assert.equal(row.year,2027);assert.equal(row.sourceId,'PBLN_000000001234567');assert.equal(row.period,'20270101 ~ 20270131');assert.equal(row.applicationClosesOn,undefined);assert.equal(parseBizinfoNotices(notice('예비창업패키지 공고'))[0].year,null);assert.equal(parseBizinfoNotices(notice('예비창업패키지 공고').replace('</item>','<pubDate>2026-10-21 09:00:00</pubDate></item>'))[0].publishedYear,'2026');
  assert.equal(parseBizinfoNotices(notice('다른 분야 지원사업')).length,0);assert.equal(parseBizinfoNotices(notice().replace('https://www.bizinfo.go.kr/web','https://evil.invalid/web')).length,0);assert.throws(()=>parseBizinfoNotices('<!DOCTYPE rss [<!ENTITY x SYSTEM "file:///secret">]>'+notice()));assert.throws(()=>parseBizinfoNotices('<error>invalid key</error>'));
 });
 test('optional discovery is disabled without a key; idempotent additions preserve user dates/title and report failures separately',async()=>{

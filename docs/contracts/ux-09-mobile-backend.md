@@ -33,3 +33,5 @@ Codex는 lib/worker/API/DB/계약·backend tests, Claude는 app 표시·레이�
 POST /api/project-programs/discover {projectId}: 본인 patent profile만, Cron 7일 중복 억제·명시적 수동 재확인 최소2분 간격, 실패503+feed_unavailable. GET reminders discovery는 configured_unverified/not_configured, 실제 조회 성공은 source 행의 lastSuccessAt/state로 별도 확인. 날짜/자격/사용자 title은 수집이 덮어쓰지 않고 source revision 변화는 알림 후보만 추가한다. 새 공고 ID/URL로 중복 억제, 서버 값이나 원문 변화와 사용자 확정값이 다르면 원문 검토를 요구한다. 실패는 마지막 성공을 보존하고 현재 실패로 기록한다. 실제 서비스키·외부 성공은 미검증이다.
 
 Gmail 보조 링크의 계정 지정은 프로젝트 메일뿐 아니라 library 상세의 original.url·Lam insight originalUrl에도 적용한다. `/api/library` 목록은 Gmail sourceRef가 있는 경우 표시용 originalUrl을 추가하며 원래 sourceRef와 DB 원문은 그대로 유지한다. 수업·캘린더는 originalUrl이 있으면 그것을 사용한다. 기존 `/mail/u/N` 및 표시용 `/mail/?authuser=...` 링크는 같은 실제 Gmail 메시지 ID로 중복 판별한다. 계정 변경은 원본 source revision 변경으로 취급하지 않는다.
+
+신규 공고에 대상 연도 근거가 없으면 현재 연도를 임의로 채우지 않는다. 공개된 게시 연도는 별도 publishedYear로 취급하며, 대상 연도 미연결 항목은 unlinked[{sourceId,title,sourceUrl,reason:target_year_missing}]로 반환해 공식 원문 확인 경로를 제공한다. 실제 접수일을 사용자 확정 없이 채우지 않는다.
