@@ -21,14 +21,14 @@ test("defaults the role to a single internal assistant since the UI has no role 
 
 test("requires request text and bounds its length and the desired-output length", () => {
   assert.deepEqual(validateAiRequestInput({ requestText: " ", desiredOutput: "x".repeat(2001) }).errors, {
-    requestText: "필수 항목입니다.",
-    desiredOutput: "2,000자 이하로 작성해 주세요.",
+    requestText: "This field is required.",
+    desiredOutput: "Enter no more than 2,000 characters.",
   });
   assert.equal(validateAiRequestInput({ requestText: "x".repeat(12001) }).ok, false);
 });
 
 test("validates review decisions and requires a revision note", () => {
-  assert.deepEqual(validateAiReviewInput({ decision: "revise", note: " " }).errors, { note: "수정할 내용을 1자 이상 적어 주세요." });
+  assert.deepEqual(validateAiReviewInput({ decision: "revise", note: " " }).errors, { note: "Enter at least one character describing the changes." });
   assert.equal(validateAiReviewInput({ decision: "approve" }).ok, true);
   assert.equal(validateAiReviewInput({ decision: "revise", note: "마감일을 추가해줘" }).ok, true);
   assert.equal(validateAiReviewInput({ decision: "unknown" }).ok, false);
