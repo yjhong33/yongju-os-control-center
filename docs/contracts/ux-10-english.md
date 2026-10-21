@@ -33,3 +33,6 @@ Use existing fixtures for English server messages, source round-trip and regress
 
 ## Evidence boundary verified during implementation
 The legacy Notion snapshot contract persists evidence presence as a boolean. Its API string `Registered` replaces the previous app-generated label only during normalization/deserialization. No translated string is written back on read. Tests retain Korean input and check exact stored JSON/hash before/after reading, including a historical string-valued row. User-owned title/priority/owner/nextAction remain verbatim. Existing enum/error code comparisons are unchanged.
+
+## Additive programme alert display/scope
+`GET /api/project-programs/alerts?projectId=<actual id>` limits unread events to that owned project's programmes. Omitting projectId retains the existing owner-wide feed; empty/overlong IDs return400 invalid_contract. Responses retain every existing field/code and add `displayLabel` in English. Source updates use a neutral needs-review label; deadline event labels do not assert a current Confirmed state. Unknown types use Program update. No data is mutated by this query. Frontend project panels should send their current projectId and display displayLabel, preserving source titles verbatim.
