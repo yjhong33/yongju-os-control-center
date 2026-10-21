@@ -2,8 +2,9 @@
 
 - Author: Claude Code, 2026-10-22. TASK: [`TASKS/2026-10-22-ux-11-mobile-polish.md`](../../TASKS/2026-10-22-ux-11-mobile-polish.md).
   Worktree `/Users/ray/Documents/ClaudeProjects/yongju-os-claude-ux11`, branch `claude/UX-11-mobile-polish`, based on
-  `origin/codex/mobile-deploy` **2e0ecf4** (UX-10 integrated). Integrate `2e0ecf4..claude/UX-11-mobile-polish`. There is
-  no prerequisite on a Codex branch.
+  `origin/codex/mobile-deploy` **2e0ecf4** (UX-10 integrated). Commits: **845f1b0** (all code, tests, evidence; verified
+  below), then the docs commit that records this SHA (branch head). Integrate `2e0ecf4..claude/UX-11-mobile-polish`.
+  There is no prerequisite on a Codex branch.
 - **Not deployed, not pushed to `codex/mobile-deploy`, not merged.** No server route, schema, migration, auth or secret
   changed. Synthetic data only; Google Calendar responses are mocked in tests. No LLM calls.
 - Contract: [`docs/contracts/ux-11-frontend.md`](../contracts/ux-11-frontend.md) (LAM Research label on the server, calendar
