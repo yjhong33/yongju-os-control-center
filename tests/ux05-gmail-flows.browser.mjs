@@ -154,7 +154,7 @@ try{
  assert.match(await td.innerText(),/11\/5/);
  const steps1=(await api('/api/projects/'+pat.id+'/steps')).items;assert.equal(steps1.length,1);
  if(!/^https:\/\/mail\.google\.com\//.test(steps1[0].evidence?.ref??''))observed.push(`accepted step evidence.ref is "${steps1[0].evidence?.ref}" (message ID, not the Gmail URL) → no Mail original link in Tasks`);
- assert.match(steps1[0].note??'',/^메일 요청 근거 · /,'accepted to-do uses concise Korean provenance');
+ assert.equal(steps1[0].note,'Mail request evidence · 2026-11-05까지 출원인변경 청구서 내용을 확인해 주세요.','English provenance prefix preserves the exact Korean mail excerpt');
  await p.getByRole('tab',{name:/Mail Library/}).click();
  await openMail('[합성] 심사 진행 안내');
  await mailSec.getByText('심사 결과는 추후 통지됩니다').first().waitFor();
