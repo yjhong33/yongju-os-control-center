@@ -1,7 +1,7 @@
 # UX-10 — English UI data boundaries and backend integration
 
 ## 상태
-- 상태: In progress — Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
+- 상태: In progress — backend implemented and checked; Claude final integration/full validation/deployment pending. Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
 - 담당: Codex backend/data/auth/contracts/integration; Claude frontend/design in claude/UX-10-design-system-english.
 - 기준: origin/main e6a7ef0 remains older than production420c239. Independent codex/ux-10-english-contract worktree reuses verified UX-09 a4df7b1 (documentation after420c239). No main overwrite.
 
@@ -39,3 +39,6 @@ CODEX_RESULT_TEMPLATE.md; distinguish implementation, isolated/mock validation a
 Managed denials are not bypassed; only genuinely required human auth/credentials/new impact is escalated together after independent work.
 ## 설계 검토
 Pass — 2026-10-21 Codex. Presentation-only updates, original values/IDs/review hashes retained; no D1 migration; independent worktree and frontend ownership respected. Reference images not available as attachments to this conversation; direct visual review remains unverified until supplied or found in explicit handoff assets. UXUI Pro MAX installed path exists; Claude usage must be evidenced, not inferred.
+
+## Backend checkpoint
+Backend pushed through0f62303; source-language boundary, English errors/auth HTML and project-alert scope/display checked. Existing Korean evidence/raw source preserved, same snapshot hash/dedup verified. Claude604c5f1 remains WIP with uncommitted changes and no final handoff; final integration and full checks are not complete. Production remains420c239 / version32a90b96-5dd6-40fa-a0ba-44752ab7fc6a at100%, latestActions39568863829 success; no UX-10 deploy started. Detailed evidence: docs/results/UX-10-english-contract.md.

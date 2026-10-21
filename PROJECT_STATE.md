@@ -176,3 +176,8 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 - Claude7e2f311 포함 production source420c239, 기존 Actions39568863829 success. 재개 시 중복 배포 없이 결과를 직접 확인했다. 전체432/432, 타입·문서·빌드·24 migration 사전검사·비인증 차단 Pass. Worker32a90b96-5dd6-40fa-a0ba-44752ab7fc6a 100%.
 - 로그인 자동진입, 날짜별 수업 자료, 특허 확인/취소/revision, 헤더 기반 메일/thread/안전한 상세, 기존5분 Gmail cached 갱신, 지원사업 출처 상태/등록 계약을 최종 UI에 연결했다. 사용자 원문/원장/날짜/연결 보존.
 - 실제 인증 복귀는 Chrome ERR_BLOCKED_BY_CLIENT로 보류, 기존 탭/세션 유지. 실제 Google 쓰기·Gmail 재조회·실기기와 신규 공고 키/실수집은 미검증. 자세한 증거·사용자 동작은 docs/results/UX-09-mobile-backend.md. main e6a7ef0은 production source와 다르며 임의 갱신하지 않았다.
+
+## UX-10 English backend checkpoint (2026-10-21)
+- Independent codex/ux-10-english-contract: English generated API/auth/validation text, unchanged codes/IDs/KST/scopes and source text; project-alert query scope and additive displayLabel. Backend through0f62303 pushed; no schema/migration/dependency or original-content translation.
+- Korean evidence/raw JSON preservation and identical boolean/hash dedup verified (new10/10, boundary36/36; other affected39/33 and programme/mail13 separate overlapping runs). Type/docs/targeted lint pass.
+- Claude604c5f1 is still WIP with further uncommitted changes and no final handoff; not merged/deployed. Final integrated full suite/build/browser checks pending. Production read confirms32a90b96-5dd6-40fa-a0ba-44752ab7fc6a100% / source420c239 / Actions39568863829 success; no UX-10 deployment or duplicate run. Browser tool unavailable; no user session logout/closure, actual auth checks unverified. Report: docs/results/UX-10-english-contract.md.
