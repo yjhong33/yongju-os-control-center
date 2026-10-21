@@ -1,4 +1,6 @@
-# UX-10 — Frontend ↔ backend contract (Claude → Codex)
+# UX-10 — Frontend ↔ backend handoff proposal (Claude → Codex)
+
+Integrated resolution: [ux-10-english.md](ux-10-english.md) is the shared contract. Backend English errors/fields, existing code casing and source preservation are implemented; the optional new field-code/schema proposals below are not API changes in this release.
 
 - Author: Claude Code, 2026-10-21. TASK: [`TASKS/2026-10-21-ux-10-design-system-english.md`](../../TASKS/2026-10-21-ux-10-design-system-english.md).
 - UX-10 changes no route, schema, migration, auth or secret. The only API-call change is the additive `projectId` query on

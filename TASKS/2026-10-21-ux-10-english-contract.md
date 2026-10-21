@@ -1,7 +1,7 @@
 # UX-10 — English UI data boundaries and backend integration
 
 ## 상태
-- 상태: In progress — backend implemented and checked; Claude final integration/full validation/deployment pending. Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
+- 상태: In progress — backend and Claude7d11864 integrated; final-source validation/deployment in progress. Ready design review Pass, 2026-10-21. User-authorized English/design extension of UX-09; existing functionality retained.
 - 담당: Codex backend/data/auth/contracts/integration; Claude frontend/design in claude/UX-10-design-system-english.
 - 기준: origin/main e6a7ef0 remains older than production420c239. Independent codex/ux-10-english-contract worktree reuses verified UX-09 a4df7b1 (documentation after420c239). No main overwrite.
 
@@ -28,7 +28,7 @@ Contract → backend string audit and implementation → affected tests → read
 ## 11. 테스트 시나리오
 English auth/error/validation; Korean raw data round-trip; enum/source revision stability; UX-09 regression, English omissions/key leakage, carousel/tab/popover state/accessibility, widths360/390/430/1440, performance/assets.
 ## 12. 완료조건
-- [ ] Backend English boundary/tests and final Claude integration.
+- [x] Backend English boundary/tests and final Claude integration.
 - [ ] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build; affected browser checks and strict design audit on final source.
 - [ ] CODEX_RESULT_TEMPLATE report, TASK/provenance and explicit human-auth/unverified handoff. Production only with actual deployment evidence.
 ## 13. 범위 밖 항목

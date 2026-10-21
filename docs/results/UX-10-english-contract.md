@@ -1,7 +1,7 @@
 # Codex Result Report — UX-10
 
 ## Outcome
-- 상태: Partial — backend English implementation and affected checks complete; Claude final integration, final full checks and UX-10 deployment not yet completed.
+- 상태: In progress — Claude final frontend integrated; final integrated-source checks and approved deployment prepared.
 - Worktree: `.sites-runtime/ux-10-english-contract`, branch `codex/ux-10-english-contract`. Existing changes resumed, not recreated. Base a4df7b1 includes verified production420c239 and subsequent UX-09 documentation.
 - Latest observed deployment remains UX-09 source420c239, Actions39568863829 success. No UX-10 deployment has been started or claimed.
 
@@ -64,3 +64,12 @@ Read Claude final branch/contracts/results directly, integrate only reviewable f
 - Existing authentication tab was not navigated/reloaded/logged out/closed during this resume. Attempt to renew its handoff mark reported browser1 unavailable; current tab/session presence cannot be independently confirmed. No cookie/credential extraction or repeat login request. Actual authenticated UI verification remains separate.
 - Remaining integration data wiring: programme panel requests alerts with its actual projectId and displays displayLabel; verify dynamic carousel counts, current-tab action targets and source-preserving English audit on final UI.
 - No new user action is required for the completed backend work. Final UI source/handoff is the integration dependency. When authenticated verification is possible, bundle the existing Google/Calendar and screen checks in one session; do not ask the user to relay agent code or progress.
+
+## Final frontend integration — source frozen for validation
+- Backend checkpoint: cafb7b4 (implementation/evidence through0f62303). Additional contract resolution cfc56b6 and integration-alert browser test b08530b/66d4b08.
+- Frontend: `7d118644cf9a40af741066841d3a50ef3674ede3`, clean/pushed, final handoff read directly. Merge `ef487c2` retains both histories. Only conflict: auth browser expectations; kept Codex's English server assertions, including lang=en/cancel/retry/return/session behavior. No frontend uncommitted file copied or modified.
+- Claude final2 affected browser checks and strict design audit Pass; sequential full60 files failed0 (436 tests in handoff). These are pre-integration evidence; final-source checks below are still pending and will be recorded separately.
+- Shared terms RAM Retouch/Needs Review/Reviewed/Confirmed and actual project-scoped alert displayLabel already wired in final frontend. Retained canonical date-only weekly handling and Asia/Seoul instants.
+- weekly-concept locale and language-independent private loading-shell marker reviewed/preserved. Temporary peek script was Claude's visual-only file, removed by Claude before final commit; absent in both final source and this worktree. Prior exit1 from rg/no-match or zsh unmatched file glob did not mean a test failure.
+- No package/lock/schema/migration changes. Existing Lucide1.31.0 ISC icons and inline graphics; system fonts replace Google Font import. Added final browser assertions for no third-party image/font/tracking requests, plus real UI/API project-alert persistence/isolation test.
+- UI UX Pro Max installed path verified; Claude final handoff explicitly records design-system/typography/style searches and applied audit rules. This is Claude usage evidence, not a claim Codex ran the design skill. Three original reference images remain outside the repo and were not directly available to Codex; final implemented screenshots are separately reviewed.

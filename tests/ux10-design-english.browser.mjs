@@ -17,8 +17,8 @@ const norm=t=>t.replace(/\s+/g,' ').trim();
 try{
  await h.login();const {pat,lam}=await seed(h);
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
- const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const ctx=async(opts,theme)=>{const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,...opts});await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);if(theme)await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);return c;};
+ const ck=h.session().split(';')[0],i=ck.indexOf('='),externalRequests=[];
+ const ctx=async(opts,theme)=>{const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,...opts});await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);c.on('request',r=>{const u=new URL(r.url());if(u.origin!==origin)externalRequests.push(u.origin);});if(theme)await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);return c;};
  const errors=[];
 
  // 1. Midnight is the default; English document; the gradient layer and token surfaces exist.
@@ -106,6 +106,6 @@ try{
  // data can slip through this page-level check; tests/ui-english.test.mjs scans the source for those.)
  {const probe='화면표시검사용라벨';const data=norm(corpus.join('\n'));assert.ok((probe.match(RUN)??[]).some(r=>!data.includes(r)),'the missing-English rule can fail');}
  assert.ok(HANGUL.test(corpus.join('')),'the check really saw Korean data');
- assert.deepEqual(errors,[],'page errors');
+ assert.deepEqual(errors,[],'page errors');assert.deepEqual([...new Set(externalRequests)],[],'no third-party image, font or tracking requests across all screens');
  console.log('PASS: Midnight default (lang=en, #0B1124, gradient layer); carousel slides/peek, capsule+dots follow scroll and move pages, 44px dot targets, live "Page n of m"; colour icon tiles; popover menu keyboard (Enter/arrows/End/wrap/Escape focus return), outside tap, 12px margin; confirm dialog (Cancel first, Escape writes nothing, focus return); floating bar 8px gap + capsule tab; weather capsule centred with its link, not clipped; Needs Attention above the bar at 360/390/430; 16 screens × 360/390/430/1440 × Midnight/Light: no overflow, no white in Midnight, no Korean app labels (Korean data kept)');
 }finally{await browser?.close();await h.close();}

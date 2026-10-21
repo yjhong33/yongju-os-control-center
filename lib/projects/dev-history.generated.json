@@ -501,10 +501,19 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-21-ux-10-design-system-english.md",
+   "title": "UX-10 디자인 시스템(Midnight)·영어 UI·캐러셀·팝오버 (frontend)",
+   "date": "2026-10-21",
+   "status": "Review — 구현·검증 완료(2026-10-21), Codex 통합 대기. 결과: `docs/results/UX-10-design-system-english.md`. 설계 검토 Pass(아래).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-10-design-system-english.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-21-ux-10-english-contract.md",
    "title": "UX-10 — English UI data boundaries and backend integration",
    "date": "2026-10-21",
-   "status": "In progress — backend implemented and checked; Claude final integration/full validation/deployment pending. Ready design review Pass, 2026-…",
+   "status": "In progress — backend and Claude7d11864 integrated; final-source validation/deployment in progress. Ready design review Pass, 2026-10-21. U…",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-10-english-contract.md"
   },
@@ -755,10 +764,19 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-10-design-system-english.md",
+   "title": "UX-10 — Midnight design system, English UI, carousel and popovers (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-10-design-system-english.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/UX-10-english-contract.md",
    "title": "UX-10",
    "date": null,
-   "status": "Partial — backend English implementation and affected checks complete; Claude final integration, final full checks and UX-10 deployment not…",
+   "status": "In progress — Claude final frontend integrated; final integrated-source checks and approved deployment prepared.",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-10-english-contract.md"
   },
