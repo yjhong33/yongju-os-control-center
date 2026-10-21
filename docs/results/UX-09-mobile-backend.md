@@ -5,6 +5,18 @@
 - 기준 소스: origin/main e6a7ef0 → 검증된 기존 비공개 Worker 소스 6ac38cf fast-forward 재사용. main 정합성 불일치는 실제 존재하며 main을 임의 갱신하지 않는다.
 - 이전 UX-08 실제 배포: 6ac38cf, Actions 39495702718 success, 418/418, Worker ed738923-1439-4bb6-8712-0842300dd2ce. UX-08 TASK의 배포 대기는 이 실제 증거로 대체된다. Calendar 재동의/실제 쓰기 성공은 아직 확인하지 않았다.
 
+## 원인 조사와 설계 판정
+| 사용자 문제 | 확인한 원인·경계 | 구현/통합 방향 |
+|---|---|---|
+| 앱 진입 중간 로그인 | Worker gateway GET이 버튼 폼을 반환하고 POST가 매번 select_account 요청 | 기존 OIDC를 자동 시작, 계정 선택은 제공자가 결정, 취소·오류·쿠키 저장 실패에서 자동 재진입 중단 |
+| 날짜별 수업 연결 | 원장은 자료 library/수업 제목의 lessonDate·Day, 도착일/학습 완료일은 다른 값 | 실제 수업일·실제 library ID 유지, 잘못된 날짜는 미연결, UI는 자료 패널에 원문과 수업 연결 |
+| 특허 일정 확인 불가 | 정적 survey certainty는 메일에 날짜가 적혔다는 의미, 개인 확인 상태가 아님 | 날짜 확정과 별도인 owner/project/source ID+revision 확인 원장, CAS·취소·재조회 |
+| 메일 방향·대화·원문 | thread ID·보관 본문 API는 존재하나 From/To/SENT 메타 저장 없음. Gmail u/0 링크는 다중 계정에서 다른 계정을 여는 원인 후보이며 실제 외부 열기는 미검증 | 원본 메타 기반 분류, thread 단위 UI, 앱 내 inert text 우선, 계정 authuser 지정 보조 링크 |
+| 모바일 본문 폭 | 긴 문자열·표를 담는 콘텐츠의 폭/축소/내부 스크롤 경계 검증 필요 | Claude CSS·상세 구조 통합 후 360/390/430/1440·확대에서 실제 폭 검사, HTML 실행 금지 유지 |
+| 지원사업 갱신 과장 가능성 | 실제 Cron은 있으나 원격 추적 source0. daily/no-op가 source 성공을 기록하고 변경 이벤트 bind가 하나 많음 | 실제 시도/성공/실패 분리, 등록 API, 기존 Cron 재사용, 공식 신규 RSS는 서버 자격증명 설정 전 명시적 비활성 |
+
+설계는 새 서비스·유료 전환·AI API·일정 자동 생성 없이 기존 원장과 승인된 실행 환경을 재사용한다. 일반 브라우저 fixture와 standalone media 모의는 실제 iOS/Android 홈 화면 실행 검증과 구분한다.
+
 ## 변경 파일
 | 파일 | 목적 |
 |---|---|
