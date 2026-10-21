@@ -16,3 +16,10 @@ test('HTML remains inert text, preserves table/quiz boundaries and never loads r
  const text=htmlToSafeText('<script>alert(1)</script><p onclick="evil()">Question</p><table><tr><td>A</td><td>B</td></tr></table><p>Answer</p><img src="https://tracker.invalid">');
  assert.doesNotMatch(text,/alert|onclick|tracker|<script/);assert.match(text,/Question\n/);assert.match(text,/A.*B\n/);assert.match(text,/Answer/);
 });
+
+test('account-aware Gmail links keep stored message identity across mail, lesson and library views',async()=>{
+ const {gmailAccountLink}=await import('../lib/gmail/links.mjs');const {libraryDedupeKey}=await import('../lib/library/library-store.mjs');
+ const raw='https://mail.google.com/mail/u/0/#all/message000001',shown=gmailAccountLink(raw,'owner@gmail.com');assert.match(shown,/authuser=owner%40gmail.com/);assert.match(shown,/#all\/message000001$/);assert.equal(raw,'https://mail.google.com/mail/u/0/#all/message000001');
+ assert.equal(libraryDedupeKey({sourceRef:raw}),libraryDedupeKey({sourceRef:shown}));assert.notEqual(libraryDedupeKey({sourceRef:shown}),libraryDedupeKey({sourceRef:shown.replace('message000001','message000002')}));
+ assert.equal(gmailAccountLink('https://evil.invalid/mail/u/0/#all/message000001','owner@gmail.com'),'https://evil.invalid/mail/u/0/#all/message000001');
+});
