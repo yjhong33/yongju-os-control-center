@@ -122,36 +122,39 @@
 .v2-cal-daysum { display: flex; flex-direction: column; gap: 4px; }
 .v2-cal-target { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-sm); background: var(--v2-bg); font-size: 14px; }
 
-/* UX-11 month cells: short titles instead of a bare dot. Each title is one line at 12px (never smaller) with an ellipsis;
+/* UX-11 month cells: short titles instead of a bare dot. UX-13: titles are 10px and wrap to at most 2 lines on mobile, and
+   11px on one line on desktop, each ending in an ellipsis, so more of each title fits. These previews are aria-hidden and are
+   the only text allowed below 12px;
    all-day items are filled chips, timed items show a coloured dot, and a multi-day all-day event continues as a thin bar. Cells show 1 title below 380px, 2 up to desktop and 3 on desktop, with the matching "+N". The full titles are in
    the cell's accessible name and in the day view. The date number, today and selected states are unchanged. */
 .v2-cal-cell { align-items: stretch; gap: 2px; min-height: 64px; padding: 4px 2px 6px; overflow: hidden; }
 .v2-cal-cell-n { align-self: center; }
 .v2-cal-cell-dot { display: none; }
-.v2-cal-pill { display: block; min-width: 0; padding: 0 3px; border-radius: 4px; border: 0; font-size: 12px; line-height: 16px; font-weight: 500;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--v2-text); }
+.v2-cal-pill { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; padding: 0 2px; border-radius: 4px; border: 0;
+  font-size: 10px; line-height: 13px; font-weight: 500; letter-spacing: -.01em; white-space: normal; overflow-wrap: anywhere; overflow: hidden; text-overflow: ellipsis; color: var(--v2-text); }
 .v2-cal-pill[data-allday] { background: var(--v2-surface-2); }
 .v2-cal-pill-learn[data-allday] { background: var(--v2-learn-bg); color: var(--v2-learn); }
 .v2-cal-pill-personal[data-allday] { background: color-mix(in srgb, var(--v2-role-schedule) 16%, var(--v2-surface)); }
-.v2-cal-pill:not([data-allday])::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 1px 0; border-radius: 50%; background: var(--v2-role-schedule); vertical-align: middle; }
+.v2-cal-pill:not([data-allday])::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 2px 1px 0; border-radius: 50%; background: var(--v2-role-schedule); vertical-align: middle; }
 .v2-cal-pill-learn:not([data-allday])::before { background: var(--v2-role-learn); }
 /* A multi-day all-day event continues as a thin bar in its colour on the following days (the title is on its first day). */
 .v2-cal-pill[data-cont] { height: 6px; margin: 5px 0; padding: 0; border-radius: 3px; background: color-mix(in srgb, var(--v2-role-schedule) 55%, transparent); }
 .v2-cal-pill-learn[data-cont] { background: color-mix(in srgb, var(--v2-role-learn) 55%, transparent); }
 .v2-cal-pill[data-cont]::before { content: none; }
 .v2-cal-pill[data-deadline] { box-shadow: inset 2px 0 0 var(--v2-deadline); }
-.v2-cal-more { display: none; font-size: 12px; line-height: 14px; padding-left: 3px; color: var(--v2-text-3); }
+.v2-cal-more { display: none; font-size: 10px; line-height: 13px; padding-left: 2px; color: var(--v2-text-3); }
 .v2-cal-pill[data-n="2"], .v2-cal-pill[data-n="3"] { display: none; }
 .v2-cal-more[data-after="1"] { display: block; }
 @media (min-width: 380px) {
-  .v2-cal-pill[data-n="2"] { display: block; }
+  .v2-cal-pill[data-n="2"] { display: -webkit-box; }
   .v2-cal-more[data-after="1"] { display: none; } .v2-cal-more[data-after="2"] { display: block; }
 }
 @media (min-width: 1024px) {
   .v2-cal-cell { min-height: 104px; padding: 6px; }
   .v2-cal-cell-n { align-self: flex-start; }
-  .v2-cal-pill { padding: 1px 6px; line-height: 18px; text-overflow: ellipsis; }
-  .v2-cal-pill[data-n="3"] { display: block; }
+  .v2-cal-pill { -webkit-line-clamp: 1; padding: 1px 4px; font-size: 11px; line-height: 16px; }
+  .v2-cal-more { font-size: 11px; }
+  .v2-cal-pill[data-n="3"] { display: -webkit-box; }
   .v2-cal-more[data-after="2"] { display: none; } .v2-cal-more[data-after="3"] { display: block; }
 }
 .v2-cal-cell[data-out] .v2-cal-pill { opacity: .6; }
