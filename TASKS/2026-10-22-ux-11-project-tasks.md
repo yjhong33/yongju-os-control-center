@@ -1,7 +1,7 @@
 # UX-11 — Project Tasks, selectable Calendar and LAM learning contracts
 
 ## 상태
-- 상태: Ready — design review Pass, 2026-10-22. User-authorized next improvements.
+- 상태: In review — Ready design review Pass retained; backend and final Claude 845f1b0/0670d4a integrated, real API wiring verified; final browser regressions in progress.
 - 담당: Codex backend/data/auth/integration; Claude frontend/design.
 - Base: dc2195c (release2e0ecf4 + proof); independent codex/ux-11-project-tasks. Older main intentionally not used: approved private Worker source differs, preserve existing user worktrees.
 ## 1. 목표
@@ -28,7 +28,7 @@ Investigate/contract → task aggregation+preservation → Calendar target/conse
 Notes byte-preservation/link/replay/isolation, tasks global/project equality/status; Calendar approved/unapproved/cancel/refresh/roles/target collision/duplicate/failure/unknown; KST/multiday/exclusive end; LAM dates/materials/edit/CAS/retry/isolation; intentional Korean project tabs only; regression and widths360/390/430/1440.
 ## 12. 완료조건
 - [x] Contracts and real owner-scoped backend operations with preservation and negative tests.
-- [ ] Claude final reviewed commit integrated, real API wiring and language-exception tests.
+- [x] Claude final reviewed commit integrated, real API wiring and language-exception tests.
 - [ ] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build and affected browser/strict design checks on final source.
 - [ ] CODEX_RESULT_TEMPLATE report, deployed source/version/traffic and explicit auth/live/device remainder.
 ## 13. 범위 밖 항목

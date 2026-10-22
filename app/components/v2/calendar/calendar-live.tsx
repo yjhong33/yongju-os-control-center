@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
-import { CALENDAR_STATE, addDays, createCalendarHttpSource, monthGrid } from "@/lib/integrations/calendar.mjs";
-import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
+import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, buildAppDateItems, monthGrid } from "@/lib/integrations/calendar.mjs";
+import {usePrivateRead,PrivateReadState} from "../private-read";
 
-type StudyRecord = { id: string; dayNumber: number | null; studyDate: string };
-type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
+type StudyRecord = { topic?:string;reviewDate?:string|null; id: string; dayNumber: number | null; studyDate: string };
+type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
 type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null; originalUrl?: string | null };
 type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topic: string | null; relation: string; records: StudyRecord[] };
 
@@ -20,7 +20,6 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
 const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
 /** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
 const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
-function indexLessons(rows: LibraryRow[], records: StudyRecord[]) { return buildLessonIndex(rows.filter(row => row.kind === "learning_sheet"), records) as Lesson[]; }
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
@@ -35,34 +34,29 @@ function toItem(e: GoogleEvent): AppDateItem {
   const end = e.allDay ? "" : KST(e.end);
   // An end on another day (e.g. 00:00 → next day 00:00) keeps its date so it never reads as "00:00–00:00".
   const time = e.allDay ? ALL_DAY : `${KST(e.start).slice(11, 16)}–${end.slice(0, 10) === date ? "" : `${Number(end.slice(5, 7))}/${Number(end.slice(8, 10))} `}${end.slice(11, 16)}`;
-  return { id: `g-${e.eventId}`, date, title: e.title || "(No title)", kind: "google", category: "personal", label: "Google Calendar", source: "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
+  return { id: googleEventKey(e.eventId,e.calendarId??"primary"), date, title: e.title || "(No title)", kind: "google", category: "personal", label: "Google Calendar", source: "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
 }
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
+  const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];projectId:string|null}>("/api/lam-journal");
+  const records=useMemo(()=>learning.data?.entries??props.studyRecords??[],[learning.data,props.studyRecords]);
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [status, setStatus] = useState<CalendarStatus | null>(null);
   const [google, setGoogle] = useState<AppDateItem[]>([]);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const lessons=useMemo(()=>learning.data?.lessons??[],[learning.data]);
   const [month, setMonth] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const refresh = () => setReload(n => n + 1);
-    window.addEventListener('yongju-calendar-refresh', refresh);
+    window.addEventListener('focus', refresh); window.addEventListener('yongju-calendar-refresh', refresh);
     window.addEventListener('yongju-gmail-refresh', refresh);
-    return () => { window.removeEventListener('yongju-calendar-refresh', refresh); window.removeEventListener('yongju-gmail-refresh', refresh); };
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('yongju-calendar-refresh', refresh); window.removeEventListener('yongju-gmail-refresh', refresh); };
   }, []);
 
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/library", { cache: "no-store", credentials: "same-origin" }).then(async response => {
-      const data = await response.json().catch(() => null) as { items?: LibraryRow[] } | null;
-      if (alive && response.ok && data) setLessons(indexLessons(data.items ?? [], props.studyRecords ?? []));
-    }).catch(() => { /* Keep the last loaded Lam lesson dates. */ });
-    return () => { alive = false; };
-  }, [reload, props.studyRecords]);
+
 
   useEffect(() => {
     let alive = true;
@@ -94,18 +88,19 @@ export default function CalendarLive(props: Props) {
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : {}),
     renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
-      permission={{ canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: editor.mode === "edit" && !permission.canEdit ? null : permission.action }} />,
+      permission={{ canSelectCalendar: status?.canSelectCalendar, needsSelectionAuthorization: status?.needsCalendarSelectionAuthorization, canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: editor.mode === "edit" && !permission.canEdit ? null : permission.action }} />,
   };
   // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".
   const learnItems = useMemo(() => {
-    const dayOf = new Map((props.studyRecords ?? []).map(r => [`lam-${r.id}`, r.dayNumber]));
+    const dayOf = new Map(records.map(r => [`lam-${r.id}`, r.dayNumber]));
     const byDay = new Map<number, Lesson>();
     for (const l of lessons) if (l.day !== null && (!byDay.has(l.day) || l.relation !== "supplement")) byDay.set(l.day, l);
-    return props.items.map(item => {
+    const appItems=learning.data?buildAppDateItems({goals:[],lamEntries:learning.data.entries.map(e=>({...e,topic:e.topic??"",reviewDate:e.reviewDate??null}))}):props.items;
+    return (appItems as AppDateItem[]).map((item) => {
       if (item.kind !== "lam_review") return item;
       const day = dayOf.get(item.id) ?? null, lesson = day !== null ? byDay.get(day) : undefined;
       return { ...item, label: "LAM Research · revisit", material: lesson ? materialOf(lesson) : null };
     });
-  }, [props.items, props.studyRecords, lessons]);
-  return <CalendarView {...props} items={[...lessonItems(lessons), ...learnItems, ...google]} connection={connection} actions={actions} />;
+  }, [props.items, learning.data, records, lessons]);
+  return <><PrivateReadState read={learning}/><CalendarView {...props} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
 }

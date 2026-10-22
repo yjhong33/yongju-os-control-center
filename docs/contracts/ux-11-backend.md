@@ -46,3 +46,10 @@ TASK UX-11: raw Notes link/replay/isolation, existing task state, selected Calen
 - Calendar editor must use calendars() and canCreate per target; old-primary fallback remains usable, selected-calendar upgrade is an explicit human consent action. Use persisted original operation target for unknown-result UI. Month/day items must have per-calendar IDs and exclusive-end expansion, not only the first event day.
 
 Browser-safe LAM adapter: `createLamJournalSource` / `newLamJournalClientId` in lib/integrations/lam-journal.mjs. list/get read the existing owner routes, create requires the caller’s stable per-draft key, update forwards the actual server version and only changed fields. No local revision/completion or optimistic success is invented; stale/auth/non-JSON errors retain input.
+
+## Final frontend integration (2026-10-22)
+Claude code 845f1b0 and handoff 0670d4a are merged by f1a4448. Global list and strict create/retry use /api/tasks; read-back uses the same project steps ledger. Legacy Notes remain accessible via More and Settings/More with explicit project linkage, without deletion or automatic conversion.
+
+Both event composers use the verified CalendarList picker after selection consent. Read-only targets are disabled; loading/failure blocks submission. Old primary-only grants remain usable with a separate selection-consent link. Consent opens separately and focus re-reads status without discarding drafts. Start/end dates produce KST timed bounds or inclusive last-day to exclusive API end. Selected-calendar deep links and UI keys include target identity, without changing provider IDs. Month/week/day use identical occupied-date expansion, including timed overnight events; Home uses overlap.
+
+Calendar and Lam project read /api/lam-journal and react to existing Gmail refresh events without a new timer. Undated materials remain accessible as Class date not linked. Existing record editors GET the real revision and PATCH only changed fields; stale input is retained until explicit reload/discard. Omitted raw fields keep exact stored bytes. The exact Korean project-tab exception remains; source originals are not translated.

@@ -79,10 +79,10 @@ try{
  await projSelect.selectOption(pat.id);
  await dlg.getByRole('textbox',{name:'Title'}).fill('[합성] 상단 Tasks에서 만든 할 일');await dlg.getByRole('textbox',{name:'Details (optional)'}).fill('[합성] 세부 내용은 단계 메모로 저장');
  // Failure first (injected 503): the input stays and the button offers a retry; nothing is shown as saved.
- await p.route(`**/api/projects/${pat.id}/steps`,r=>r.request().method()==='POST'?r.fulfill({status:503,json:{ok:false,code:'storage_unavailable'}}):r.fallback());
+ await p.route('**/api/tasks',r=>r.request().method()==='POST'?r.fulfill({status:503,json:{ok:false,code:'storage_unavailable'}}):r.fallback());
  await dlg.getByRole('button',{name:'Save task'}).click();await dlg.getByRole('button',{name:'Try again'}).waitFor();
  assert.match(await dlg.getByRole('alert').innerText(),/Couldn’t save/);assert.equal(await dlg.getByRole('textbox',{name:'Title'}).inputValue(),'[합성] 상단 Tasks에서 만든 할 일','input kept on failure');
- await p.unroute(`**/api/projects/${pat.id}/steps`);
+ await p.unroute('**/api/tasks');
  await dlg.getByRole('button',{name:'Try again'}).click();await dlg.getByText(/^Saved to /).waitFor();
  let steps=(await api(`/api/projects/${pat.id}/steps`)).items.filter(s=>s.title==='[합성] 상단 Tasks에서 만든 할 일');
  assert.equal(steps.length,1,'saved once (retry is idempotent)');assert.equal(steps[0].note,'[합성] 세부 내용은 단계 메모로 저장');assert.equal(steps[0].status,'todo');

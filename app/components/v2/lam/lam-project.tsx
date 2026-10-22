@@ -6,6 +6,7 @@ import { BookOpen, CalendarCheck2, CheckCircle2, ExternalLink, FileText, HelpCir
 import { StatusBadge } from "../ui";
 import type { LamEntry, LibraryItem, Params } from "@/app/projects/projects-screen";
 import { LamJournalForm } from "@/app/lam-journal/lam-journal-form";
+import LamJournalEditor from "./lam-journal-editor";
 import LamInsightLinks from "./lam-insight-links";
 import ProjectMailWorkspace from "../project/project-mail-workspace";
 import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
@@ -29,12 +30,14 @@ const BACK_KEY = "yj-lam-detail-from-list";
  * and one detail screen. Lessons are saved learning materials (library); records are the existing Lam journal. They are
  * joined only by the Day number written in both. Arrival ≠ study: a lesson is "studied" only when a record exists.
  */
-export default function LamProject({ projectId, lamEntries, library, params, navigate, base: baseParams }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void; base?: Params }) {
+export default function LamProject({ projectId, lamEntries: initialEntries, library, params, navigate, base: baseParams }: { projectId: string | null; lamEntries: LamEntry[]; library: LibraryItem[]; params: Params; navigate: (p: Params, replace?: boolean) => void; base?: Params }) {
   const router = useRouter();
   // `base` keeps the surrounding screen state (project id and its tab) in every Lam URL so back/refresh return here.
   const base: Params = baseParams ?? (projectId ? { id: projectId } : { module: "lam" });
   const view = params.lv === "content" ? "content" : "date";
-  const lessons = useMemo(() => buildLessonIndex(library.filter(item => item.kind === "learning_sheet"), lamEntries) as Lesson[], [library, lamEntries]);
+  const learning=usePrivateRead<{entries:LamEntry[];lessons:Lesson[];unlinked:Lesson[]}>("/api/lam-journal"+(projectId?"?projectId="+encodeURIComponent(projectId):""));
+  const lamEntries=learning.data?.entries??initialEntries;
+  const lessons = useMemo(() => learning.data?[...learning.data.lessons,...learning.data.unlinked]:buildLessonIndex(library.filter(item => item.kind === "learning_sheet"&&(!item.projectId||item.projectId===projectId)),lamEntries) as Lesson[], [library,lamEntries,projectId,learning.data]);
   // Same request as the project screen (in-flight reads are shared); only used to tell loading/failure from "no materials".
   const libraryRead = usePrivateRead<{ items: LibraryItem[] }>("/api/library");
   const go = (next: Params, replace = false) => navigate({ ...base, ...next }, replace);
@@ -62,7 +65,7 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
     const lesson = lessons.find(l => l.id === params.lesson) ?? null;
     const entry = lamEntries.find(e => e.id === params.entry) ?? null;
     const records = lesson ? lesson.records : entry ? [entry] : [];
-    return <LamDetail lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} backLabel={params.from === "calendar" ? "‹ Calendar" : "‹ Lessons"} open={openDetail} logOpen={params.log === "1"} />;
+    return <LamDetail key={lesson?.id??entry?.id??"missing"} projectId={projectId} lesson={lesson} entry={entry} records={records} lessons={lessons} back={backToList} backLabel={params.from === "calendar" ? "‹ Calendar" : "‹ Lessons"} open={openDetail} logOpen={params.log === "1"} />;
   }
 
   return (
@@ -74,11 +77,13 @@ export default function LamProject({ projectId, lamEntries, library, params, nav
       </div>
       {view === "date" ? <ByDate lessons={lessons} entries={lamEntries} open={openDetail} scrollKey={`date:${params.lq ?? ""}`} />
         : <ByContent lessons={lessons} entries={lamEntries} query={params.lq ?? ""} setQuery={q => go({ lv: "content", lq: q }, true)} open={openDetail} scrollKey={`content:${params.lq ?? ""}`} />}
+      {view === "date" && lessons.some(l=>!l.lessonDate) && <section className="v2-section"><h3 className="v2-section-label">Class date not linked</h3><p className="v2-meta">These saved materials have no verified class date.</p><div className="v2-list">{lessons.filter(l=>!l.lessonDate).map(l=><button type="button" key={l.id} className="v2-row" onClick={()=>openDetail({lesson:l.id})}>{l.topic??l.title}</button>)}</div></section>}
+      <PrivateReadState read={learning}/>
       <LessonSource read={libraryRead} lessons={lessons} />
       <details className="v2-details v2-inline-panel" id="new-entry">
         <summary>Log a study session</summary>
         <p className="v2-meta" style={{ margin: 0 }}>Study date, topic and your answer are required. Enter a Day to link it to that Day’s lesson. Receiving or opening a mail never creates a study record.</p>
-        <LamJournalForm defaultDate={today()} />
+        <LamJournalForm projectId={projectId} defaultDate={today()} />
       </details>
     </section>
   );
@@ -219,7 +224,7 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
   const linked = new Set(lessons.flatMap(l => l.records.map(r => r.id)));
   type Row = { date: string; node: ReactNode; key: string };
   const rows: Row[] = [
-    ...lessons.map(l => ({ date: l.date, key: `l-${l.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
+    ...lessons.filter(l=>Boolean(l.lessonDate)).map(l => ({ date: l.lessonDate!, key: `l-${l.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
       <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
       <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.relation === "supplement" ? "Supplement · " : ""}Arrived {md(l.receivedOn)} · {studyLine(l.records)}</span></span>
       {l.records.length > 0 && <CalendarCheck2 size={16} aria-label="Has a study record" className="v2-lam-done" />}
@@ -254,7 +259,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
     {matchLessons.length + matchEntries.length === 0 ? <p className="v2-empty">{q ? `No lessons or records match “${text}”.` : "No lessons or study records yet."}</p> : <div className="v2-list">
       {matchLessons.map(l => <button key={l.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
         <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
-        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">Lesson {md(l.date)}{l.relation === "supplement" ? " · supplement" : ""} · {studyLine(l.records)}</span></span>
+        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.lessonDate?`Lesson ${md(l.lessonDate)}`:"Class date not linked"}{l.relation === "supplement" ? " · supplement" : ""} · {studyLine(l.records)}</span></span>
       </button>)}
       {matchEntries.map(e => <button key={e.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ entry: e.id })}>
         <StatusBadge tone="done">Studied</StatusBadge>
@@ -264,7 +269,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
   </div>;
 }
 
-function LamDetail({ lesson, entry, records, lessons, back, backLabel, open, logOpen = false }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void; logOpen?: boolean }) {
+function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel, open, logOpen = false }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void; logOpen?: boolean;projectId:string|null }) {
   const [detail, setDetail] = useState<{ phase: "loading" | "ready" | "failed"; data?: Detail }>({ phase: lesson ? "loading" : "ready" });
   useEffect(() => {
     if (!lesson) return;
@@ -273,7 +278,7 @@ function LamDetail({ lesson, entry, records, lessons, back, backLabel, open, log
       .then(async r => { const body = await r.json().catch(() => null) as (Detail & { ok?: boolean }) | null; if (alive) setDetail(r.ok && body?.ok ? { phase: "ready", data: body } : { phase: "failed" }); })
       .catch(() => { if (alive) setDetail({ phase: "failed" }); });
     return () => { alive = false; };
-  }, [lesson]);
+  }, [lesson?.id]);
   const parsed = useMemo(() => parseLessonBody(detail.data?.item.body ?? ""), [detail.data]);
   const pick = (kind: string) => parsed.sections.filter(s => s.kind === kind);
   const relatedLessons = entry && entry.dayNumber !== null ? lessons.filter(l => l.day === entry.dayNumber) : [];
@@ -287,7 +292,7 @@ function LamDetail({ lesson, entry, records, lessons, back, backLabel, open, log
         <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "Lesson"}{lesson?.relation === "supplement" ? " · supplement mail" : ""}</p>
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>
         {lesson && <dl className="v2-lam-facts v2-num" style={{ marginTop: 6 }}>
-          <div><dt>Lesson date</dt><dd>{lesson.lessonDate ? md(lesson.lessonDate) : "Not in the subject"}</dd></div>
+          <div><dt>Lesson date</dt><dd>{lesson.lessonDate ? md(lesson.lessonDate) : "Not linked"}</dd></div>
           <div><dt>Arrived</dt><dd>{md(lesson.receivedOn)}</dd></div>
           <div><dt>Studied</dt><dd>{records.length ? records.map(r => md(r.studyDate)).join(", ") : "Not yet"}</dd></div>
         </dl>}
@@ -326,11 +331,12 @@ function LamDetail({ lesson, entry, records, lessons, back, backLabel, open, log
         {r.keyMistake && <Text heading="Mistakes & corrections" text={r.keyMistake} />}
         {r.hardestPart && <Text heading="Hardest part" text={r.hardestPart} />}
         <LamInsightLinks lamId={r.id} />
+        <LamJournalEditor id={r.id} projectId={projectId}/>
       </div>)}</Block>
       <details className="v2-details v2-inline-panel" id="lesson-log" open={logOpen || undefined}>
         <summary>Log a session for this lesson</summary>
         <p className="v2-meta" style={{ margin: 0 }}>{day !== null ? `Saving it as Day ${day} links it to this lesson.` : "Enter a Day to link it to that Day’s lesson."}</p>
-        <LamJournalForm defaultDate={today()} defaultDay={day} defaultTopic={title} />
+        <LamJournalForm projectId={projectId} defaultDate={today()} defaultDay={day} defaultTopic={title} />
       </details>
     </section>
   );

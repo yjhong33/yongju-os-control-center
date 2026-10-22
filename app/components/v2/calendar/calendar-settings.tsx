@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CalendarApiError, addDays, createCalendarHttpSource, describeCalendarError } from "@/lib/integrations/calendar.mjs";
 
-type Status = { readOnly?: boolean; canCreate?: boolean; manualCreateEnabled?: boolean; needsReauthorization?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
+type Status = { readOnly?: boolean; canCreate?: boolean; manualCreateEnabled?: boolean; canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; needsReauthorization?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
 
 /** 설정 › Google Calendar: 상태, OAuth 연결 진입(사용자 동의), 수동 동기화, 연결 해제(확인). Foreground sync every five minutes. */
 export default function CalendarSettings({ todayIso }: { todayIso: string }) {
@@ -23,8 +23,8 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
 
   useEffect(() => {
     const refresh = () => setAttempt(n => n + 1);
-    window.addEventListener('yongju-calendar-refresh', refresh);
-    return () => window.removeEventListener('yongju-calendar-refresh', refresh);
+    window.addEventListener('focus', refresh);window.addEventListener('yongju-calendar-refresh', refresh);
+    return () => {window.removeEventListener('focus', refresh);window.removeEventListener('yongju-calendar-refresh', refresh);};
   }, []);
 
   const run = (task: () => Promise<unknown>, done: string) => {
@@ -40,6 +40,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       <div className="v2-settings-card-head">
         <h2 id="gcal-h" className="v2-h2">Google Calendar</h2>
         {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "Not set up on server"}</StatusBadge>}
+        {connected && status?.canCreate && <StatusBadge tone="done">Can add events</StatusBadge>}
         {status?.readOnly && <StatusBadge tone="unverified">Read-only · can’t save events</StatusBadge>}
       </div>
 {status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Google Calendar isn’t set up on the server yet, so it can’t connect.</p>}
@@ -48,11 +49,13 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
       <details className="v2-details">
         <summary>Permissions and auto-sync</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "A read-only connection: it only reads your primary calendar and never creates, edits, deletes, invites or notifies." : "Once connected, only your own primary-calendar events are read, and a new event is created only when you press Save. Existing events aren’t edited or deleted, and no guests are invited or notified."}</p>
+        <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "A read-only connection: it only reads your primary calendar and never creates, edits, deletes, invites or notifies." : "Your primary calendar is read automatically. With calendar selection access, a new event is created in the writable calendar you choose only when you press Save. Existing events aren’t edited or deleted, and no guests are invited or notified."}</p>
         <p className="v2-meta">While you’re signed in and viewing the app, changes are checked every 5 minutes. Auto-sync pauses when you switch to another app or tab.</p>
       </details>
       <div className="v2-form-actions">
         <Link href="/calendar" className="v2-btn">Open Calendar</Link>
+        {status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">Choose calendars and grant access</a>}
+        {status?.canSelectCalendar && <span className="v2-meta">Calendar selection access granted</span>}
         {status?.configured && (!connected || status.needsReauthorization) && <a href={source.connectUrl} className="v2-btn v2-btn-primary">{status?.needsReauthorization ? "Reconnect Google Calendar" : "Connect with Google"}</a>}
         {!status?.configured && <button type="button" className="v2-btn" disabled>Connect with Google</button>}
         {connected && <button type="button" className="v2-btn" disabled={busy} onClick={() => run(() => source.sync(addDays(todayIso, -7), addDays(todayIso, 60)), "Primary calendar re-read.")}>{busy ? "Syncing…" : "Sync now"}</button>}

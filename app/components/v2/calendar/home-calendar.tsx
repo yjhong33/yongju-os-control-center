@@ -1,4 +1,5 @@
 "use client";
+import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus, X } from "lucide-react";
@@ -10,7 +11,6 @@ import { createCalendarHttpSource } from "@/lib/integrations/calendar.mjs";
 
 export type HomeCalendarRead = {data:{connection:{state:string;configured:boolean;lastSuccessAt:number|string|null;source?:string};events:GoogleEvent[]}|null;error:number|null;loading:boolean;retry:()=>void};
 const hhmm=(iso:string)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(iso));
-const dayOf=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul"}).format(new Date(iso));
 
 /**
  * 오늘 일정 (UX-08): heading with a small "+" (일정 추가) that opens the existing Google event form for today. Saving uses
@@ -24,8 +24,8 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  useEffect(()=>{
   if(!adding)return;
   let alive=true;
-  source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});
-  return()=>{alive=false;};
+  const load=()=>source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});void load();window.addEventListener("focus",load);
+  return()=>{alive=false;window.removeEventListener("focus",load);};
  },[adding,source]);
  const permission=createPermission(status);
  const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
@@ -38,8 +38,8 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
    </span>
   </div>
   {adding&&(status===null?<p role="status" className="v2-meta" style={{margin:0}}>Checking Google Calendar…</p>
-   :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:today}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave/></div>
-   :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
+   :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:today}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave permission={{canSave:permission.canCreate,reason:permission.reason,action:permission.action,canSelectCalendar:status?.canSelectCalendar,needsSelectionAuthorization:status?.needsCalendarSelectionAuthorization}}/></div>
+   :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
   <HomeCalendar today={today} read={read}/>
  </section>;
 }
@@ -51,7 +51,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  */
 export default function HomeCalendar({today,read}:{today:string;read:HomeCalendarRead}) {
  const c=read.data?.connection;
- const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:dayOf(e.start)===today);
+ const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:Date.parse(e.start)<Date.parse(addDays(today,1)+"T00:00:00+09:00")&&Date.parse(e.end)>Date.parse(today+"T00:00:00+09:00"));
  const allDay=events.filter(e=>e.allDay), timed=events.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
  const shown=c&&['connected','cached'].includes(c.state);
  const synced=c?.lastSuccessAt?new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(c.lastSuccessAt)):null;
@@ -60,8 +60,8 @@ export default function HomeCalendar({today,read}:{today:string;read:HomeCalenda
   {c&&!shown&&<p className="v2-meta v2-today-state">{c.state==='error'?<><span style={{color:'var(--v2-danger)'}}>Check the Google Calendar connection</span> · <Link href="/settings#gcal-h">Settings</Link></>:c.state==='configured'?<>Google Calendar not synced yet · <Link href="/settings#gcal-h">Settings</Link></>:<>Google Calendar not connected · <Link href="/settings#gcal-h">{c.configured?'Connect':'Settings'}</Link></>}</p>}
   {shown&&<>
    {events.length===0&&<p className="v2-empty">Nothing scheduled today.</p>}
-   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={e.eventId}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}`}>{e.title||'(No title)'}</Link></li>)}</ul></div>}
-   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={e.eventId}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link></li>)}</ol>}
+   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link></li>)}</ul></div>}
+   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link></li>)}</ol>}
    {(synced||c.source==='local_fixture')&&<p className="v2-meta v2-today-sync">{synced?`Synced ${synced}`:''}{c.source==='local_fixture'?' · Sample data':''}</p>}
   </>}
  </div>;

@@ -513,9 +513,27 @@
    "file": "TASKS/2026-10-21-ux-10-english-contract.md",
    "title": "UX-10 — English UI data boundaries and backend integration",
    "date": "2026-10-21",
-   "status": "In progress — backend and Claude7d11864 integrated; final-source validation/deployment in progress. Ready design review Pass, 2026-10-21. U…",
-   "state": "partial",
+   "status": "Completed — backend + Claude7d11864/5117cfa integrated, final checks and approved private Worker deployment verified; authenticated product…",
+   "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-10-english-contract.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-11-mobile-polish.md",
+   "title": "UX-11 모바일 다듬기: 하단 바 고정·상단 페이드·Graphite 색·Tasks·캘린더·한국어 프로젝트 탭 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-11-mobile-polish.md`. 내부 설계 검토 Pass(§9).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-11-mobile-polish.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-11-project-tasks.md",
+   "title": "UX-11 — Project Tasks, selectable Calendar and LAM learning contracts",
+   "date": "2026-10-22",
+   "status": "In review — Ready design review Pass retained; backend and final Claude 845f1b0/0670d4a integrated, real API wiring verified; final browser…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-11-project-tasks.md"
   },
   {
    "kind": "task",
@@ -776,9 +794,27 @@
    "file": "docs/results/UX-10-english-contract.md",
    "title": "UX-10",
    "date": null,
-   "status": "In progress — Claude final frontend integrated; final integrated-source checks and approved deployment prepared.",
-   "state": "partial",
+   "status": "Completed — backend/frontend integration, final validation and approved private Worker deployment. Authenticated production screens/live ex…",
+   "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-10-english-contract.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-11-mobile-polish.md",
+   "title": "UX-11 — Mobile polish: pinned bar, scroll fade, graphite colour, Tasks, calendar, Korean project tabs (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-mobile-polish.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-11-project-tasks.md",
+   "title": "UX-11",
+   "date": null,
+   "status": "Partial — implementation and Claude integration complete; mandatory local checks passed, final browser regressions and approved deployment …",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
   },
   {
    "kind": "result",

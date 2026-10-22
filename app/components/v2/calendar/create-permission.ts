@@ -6,7 +6,7 @@
  */
 export type CalendarStatus = {
   state: string; configured?: boolean; canWrite?: boolean; canCreate?: boolean;
-  manualCreateEnabled?: boolean; needsReauthorization?: boolean; lastSuccessAt?: string | null;
+  canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; manualCreateEnabled?: boolean; needsReauthorization?: boolean; lastSuccessAt?: string | null;
 };
 
 /** The one thing the user can do about a missing permission (UX-11): connect, or grant write access (Google consent). */

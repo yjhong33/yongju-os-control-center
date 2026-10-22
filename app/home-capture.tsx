@@ -9,7 +9,7 @@ import { useHydrated } from "./components/v2/use-hydrated";
 type Note = { id: string; title: string; body: string; occurredAt: string };
 
 /**
- * Home header entry. UX-11: the top button is now **Task** (opens Tasks to write a task for a project). The notes dialog
+ * Home header entry. UX-11: the top button is now **Tasks** (opens Tasks to write a task for a project). The notes dialog
  * is kept: `/#capture` still opens it, and Notes are also in ⋯ › Notes and Settings › More.
  */
 export default function HomeCapture({ notes, today, available }: { notes: Note[]; today: string; available: boolean }) {
@@ -26,7 +26,7 @@ export default function HomeCapture({ notes, today, available }: { notes: Note[]
     if (window.location.hash === "#capture") window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
   return <>
-    <button type="button" disabled={!ready} className="v2-btn v2-btn-soft v2-capture-btn" aria-label="New task" onClick={() => openTasks()}><ListTodo size={16} aria-hidden="true" />Task</button>
+    <button type="button" disabled={!ready} className="v2-btn v2-btn-soft v2-capture-btn" aria-label="New task" onClick={() => openTasks()}><ListTodo size={16} aria-hidden="true" />Tasks</button>
     <dialog ref={dialog} className="v2-capture" aria-labelledby="capture-title" onCancel={close}>
       <div className="v2-capture-head"><h2 id="capture-title" className="v2-h2">Notes</h2><button type="button" className="v2-icon-btn" aria-label="Close notes" onClick={close}><X size={20} aria-hidden="true" /></button></div>
       <p className="v2-meta" style={{ margin: 0 }}>Write today’s note, or edit and archive earlier ones. Archived notes can be restored from the Archive.</p>

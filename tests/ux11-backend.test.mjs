@@ -52,9 +52,11 @@ test('LAM date material mapping is explicit, actual study differs from class/arr
 }finally{h.close();}});
 test('LAM individual partial edits preserve omitted raw fields, dates and provenance, and reject stale or foreign access',async()=>{const h=fixture();try{
  const api=createLamJournalApi(h.deps),made=await call(api,'/api/lam-journal','POST',{...learning,projectId:'p',clientId:'partial'});assert.equal(made.entry.provenance,'user_authored');
- const path='/api/lam-journal/'+made.entry.id,read=await call(api,path);assert.equal(read.entry.version,made.entry.version);
- const updated=await call(api,path,'PATCH',{expectedVersion:read.entry.version,answer:'답변만 수정'});assert.equal(updated.status,200);for(const field of ['studyDate','dayNumber','topic','reviewDate','createdAt','provenance'])assert.equal(updated.entry[field],read.entry[field]);assert.equal(updated.entry.answer,'답변만 수정');
- assert.equal((await call(api,path,'PATCH',{expectedVersion:read.entry.version,understanding:5})).status,409);assert.equal((await call(api,path,'PATCH',{expectedVersion:updated.entry.version})).status,400);
+ h.sqlite.prepare('UPDATE lam_journal_entries SET topic=?,answer=? WHERE id=?').run('  한국어 주제  ','원문\r\n\r\n보존  ',made.entry.id);
+ const path='/api/lam-journal/'+made.entry.id,read=await call(api,path);assert.notEqual(read.entry.version,made.entry.version);assert.equal(read.entry.answer,'원문\r\n\r\n보존  ');
+ const updated=await call(api,path,'PATCH',{expectedVersion:read.entry.version,answer:'답변만 수정'});assert.equal(updated.status,200);for(const field of ['studyDate','dayNumber','topic','reviewDate','createdAt','provenance'])assert.equal(updated.entry[field],read.entry[field]);assert.equal(updated.entry.answer,'답변만 수정');assert.equal(updated.entry.topic,'  한국어 주제  ');
+ const raw=await call(api,path,'PATCH',{expectedVersion:updated.entry.version,quizScore:4});assert.equal(raw.entry.answer,'답변만 수정');assert.equal(raw.entry.topic,'  한국어 주제  ');
+ assert.equal((await call(api,path,'PATCH',{expectedVersion:read.entry.version,understanding:5})).status,409);assert.equal((await call(api,path,'PATCH',{expectedVersion:raw.entry.version})).status,400);
  h.user({userId:'v'});assert.equal((await call(api,path)).status,404);assert.equal((await call(api,path,'PATCH',{expectedVersion:updated.entry.version,answer:'다른 계정'})).status,404);
 }finally{h.close();}});
 async function calendars(){const h=fixture(),key=Buffer.alloc(32,4).toString('base64url'),remote=new Map();let dispatches=0,mode='ok',grant=selectionScope,role='writer',exchangedVerifier;

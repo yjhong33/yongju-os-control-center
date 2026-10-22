@@ -1,5 +1,6 @@
 "use client";
 
+import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
@@ -8,12 +9,12 @@ import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, we
 import { LESSON_FROM_CALENDAR } from "./lesson-link";
 import "./calendar.css";
 
-export type GoogleEvent = { eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
+export type GoogleEvent = { calendarId?: string; eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
 /** `lesson`: a Lam class placed on its 수업 날짜 (never its arrival or study date), with Day·topic for the short detail. */
 export type LessonInfo = { day: number | null; topic: string; receivedOn: string | null; studiedOn: string[]; supplement: boolean };
 /** UX-09: the material a Lam item opens — the saved lesson in the app (primary) and its Gmail original when stored. null = 자료 미연결. */
 export type Material = { title: string; href: string; original: string | null; receivedOn: string | null };
-export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google" | "lesson"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent; lesson?: LessonInfo; material?: Material | null };
+export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google" | "lesson"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent; lesson?: LessonInfo; material?: Material | null; cont?: boolean };
 export type EditorState = { mode: "new"; date: string } | { mode: "edit"; date: string; event: GoogleEvent };
 export type CalendarConnection = { state: keyof typeof CALENDAR_STATE; canWrite: boolean; lastSuccessAt: string | null; configured?: boolean };
 type View = "month" | "week" | "day";
@@ -31,15 +32,15 @@ const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", lea
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
 export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
 
-export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, initialShow, items, connection, loadFailed = false, actions = {} }: {
-  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialShow?: Shown[]; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
+export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, initialCalendarId = "primary", initialShow, items, connection, loadFailed = false, actions = {} }: {
+  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const [view, setView] = useState<View>(initialView);
   const [date, setDate] = useState(initialDate ?? todayIso);
-  const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? `g-${initialEventId}` : null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   const detailRef = useRef<HTMLElement>(null);
-  const returnFocus = useRef<string | null>(initialEventId ? `g-${initialEventId}` : null);
+  const returnFocus = useRef<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   // First visit shows Google 일정 only; the choice is kept in the URL (?show=) so back/refresh keep it.
   const [cats, setCats] = useState<Record<Shown, boolean>>(() => { const show = initialShow?.length ? initialShow : ["personal"]; return { personal: show.includes("personal"), learn: show.includes("learn") }; });
   const [editor, setEditor] = useState<EditorState | null>(null);
@@ -63,22 +64,14 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
 
   const visible = useMemo(() => items.filter(item => item.category !== "project" && cats[item.category]), [items, cats]);
   const byDate = useMemo(() => {
-    const map = new Map<string, AppDateItem[]>();
-    for (const item of visible) map.set(item.date, [...(map.get(item.date) ?? []), item]);
-    return map;
-  }, [visible]);
-  // Month cells (UX-11): an all-day Google event that spans several days also appears, marked as a continuation, on each
-  // following day of its span (Google's all-day end date is exclusive). Timed events stay on their start day.
-  const monthByDate = useMemo(() => {
-    const map = new Map<string, Array<AppDateItem & { cont?: boolean }>>();
-    const put = (d: string, item: AppDateItem & { cont?: boolean }) => map.set(d, [...(map.get(d) ?? []), item]);
-    for (const item of visible) {
-      put(item.date, item);
-      const g = item.google;
-      if (g?.allDay && g.end.slice(0, 10) > addDays(item.date, 1)) for (let d = addDays(item.date, 1), n = 0; d < g.end.slice(0, 10) && n < 42; d = addDays(d, 1), n++) put(d, { ...item, cont: true });
+    const map = new Map<string, AppDateItem[]>(),grid=monthGrid(date),from=grid[0][0],to=addDays(grid[grid.length-1][6],1);
+    for(const item of visible){
+      const spans=item.google?calendarDayItems([item.google],from,to).map((day:{date:string;continuesBefore:boolean})=>({...item,date:day.date,cont:day.continuesBefore})):[item];
+      for(const row of spans)map.set(row.date,[...(map.get(row.date)??[]),row]);
     }
     return map;
-  }, [visible]);
+  }, [visible,date]);
+  const monthByDate=byDate;
   const week = weekDates(date);
   const selected = visible.find(item => item.id === selectedId) ?? null;
   const dayItems = byDate.get(date) ?? [];
@@ -86,7 +79,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
 
   // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view on narrow screens.
   const arrived = useRef(false);
-  const initialSelected = Boolean(initialEventId) && items.some(item => item.id === `g-${initialEventId}`);
+  const initialSelected = Boolean(initialEventId) && items.some(item => item.id === googleEventKey(initialEventId,initialCalendarId));
   useEffect(() => {
     if (!initialSelected || arrived.current) return;
     arrived.current = true;
@@ -288,7 +281,7 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
         <dl className="v2-cal-facts">
           <div><dt>Guests</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : "None"}</dd></div>
           <div><dt>Time zone</dt><dd>Asia/Seoul (KST)</dd></div>
-          <div><dt>Calendar</dt><dd>Primary{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
+          <div><dt>Calendar</dt><dd>{event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
           <div><dt>Note</dt><dd>Deleting, inviting guests and notifications aren’t done from this site.</dd></div>
         </dl>
       </details>
@@ -301,7 +294,7 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
  * Study record status for a LAM Research item (UX-11). Planned and done are told apart from real data only: a lesson is
  * "Studied" when a saved study record has the same Day, "Scheduled" when its lesson date is still ahead, otherwise "No study
  * record yet". A revisit comes from a saved record; revisits are not marked done in this app, so none is claimed. Records can
- * be written from the lesson in Lam Onboarding; editing a saved record isn't available yet (no edit API).
+ * be written and edited from the same saved ledger in Lam Onboarding.
  */
 function StudyRecord({ item, material }: { item: AppDateItem; material: Material | null }) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -314,8 +307,9 @@ function StudyRecord({ item, material }: { item: AppDateItem; material: Material
     <div className="v2-home-sec-head"><h3 id={`rec-${item.id}`} className="v2-section-label">Study record</h3><StatusBadge tone={tone}>{label}</StatusBadge></div>
     <p className="v2-meta" style={{ margin: 0 }}>{lesson
       ? (lesson.studiedOn.length ? `Saved for ${lesson.studiedOn.map(formatShort).join(", ")}.` : "No record is saved for this lesson’s Day.")
-      : "From your saved study record (revisit date)."}{" "}Editing a saved record isn’t available yet.</p>
+      : "From your saved study record (revisit date)."}</p>
     <div className="v2-cal-actions">
+      {(material || item.kind === "lam_review") && <Link href={material?.href ?? `/projects?module=lam&pt=learning&entry=${encodeURIComponent(item.id.slice(4))}`} className="v2-btn v2-btn-ghost">View or edit records</Link>}
       {logHref && lesson && <Link href={logHref} className="v2-btn" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Log a session</Link>}
       <Link href="/projects?module=lam&pt=learning" className="v2-btn v2-btn-ghost">Open Lam Onboarding</Link>
     </div>

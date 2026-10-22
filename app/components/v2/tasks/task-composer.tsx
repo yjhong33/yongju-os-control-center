@@ -9,7 +9,7 @@ import { notify } from "../notice";
 
 type Project = { id: string; title: string; status: string; archivedAt?: string | null };
 type Step = { id: string; projectId: string; title: string; note: string | null; status: string; archivedAt: string | null; dueOn: string | null };
-type Listed = { project: Project; items: Step[] } | { project: Project; error: string };
+type Listed = { project: Pick<Project,"id"|"title">; items: Step[] } | { project: Pick<Project,"id"|"title">; error: string };
 
 /** Open the Tasks dialog from anywhere: `openTasks()` or `openTasks({ projectId })`. Also `/#tasks`. */
 export const OPEN_TASKS = "yongju-open-tasks";
@@ -19,7 +19,7 @@ const STATUS: Record<string, [BadgeTone, string]> = { todo: ["neutral", "To do"]
 const ERR: Record<string, string> = {
   unauthenticated: "Your session ended. Sign in again; what you typed is kept.",
   project_archived: "That project is archived. Choose another project.",
-  idempotency_conflict: "This draft was already saved to another project. Start a new task.",
+  idempotency_conflict: "This request was already saved with different content or a different project. Check All tasks, or discard this draft and start a new task.",
   invalid_contract: "Check the title (up to 160 characters) and the content (up to 1,500).",
   not_found: "That project wasn’t found. Choose it again.",
 };
@@ -41,7 +41,7 @@ function projectFromUrl() {
 
 /**
  * Tasks (UX-11), replacing the top "Note" entry. Write a task for a chosen project, or see every task with its project and
- * status. Saving uses the existing project steps API (POST /api/projects/:id/steps with title + note; idempotent by
+ * status. Saving uses the existing project steps API (POST /api/tasks into the same project_steps ledger with title + note; idempotent by
  * clientId, so a retry never duplicates). Success is shown only after the task is read back from the server.
  * Notes are not removed: they stay in ⋯ › Notes, Settings › More and the Note archive.
  */
@@ -54,7 +54,7 @@ export default function TaskComposer() {
   const [clientId, setClientId] = useState(newClientId);
   const [phase, setPhase] = useState<{ kind: "idle" | "saving" } | { kind: "error"; code: string } | { kind: "saved"; step: Step; project: Project }>({ kind: "idle" });
   const [confirmClose, setConfirmClose] = useState(false);
-  const [list, setList] = useState<{ state: "idle" | "loading" | "ready"; rows: Listed[] }>({ state: "idle", rows: [] });
+  const [list, setList] = useState<{ state: "idle" | "loading" | "ready" | "error"; rows: Listed[] }>({ state: "idle", rows: [] });
   const dirty = phase.kind !== "saved" && (title.trim() !== "" || note.trim() !== "");
   const active = projects.items.filter(p => p.status === "active" && !p.archivedAt);
 
@@ -63,13 +63,14 @@ export default function TaskComposer() {
     try { const r = await json<{ items: Project[] }>("/api/projects"); setProjects({ state: "ready", items: r.items ?? [] }); return r.items ?? []; }
     catch { setProjects({ state: "error", items: [] }); return []; }
   }, []);
-  const loadAll = useCallback(async (items: Project[]) => {
+  const loadAll = useCallback(async () => {
     setList({ state: "loading", rows: [] });
-    const rows = await Promise.all(items.filter(p => p.status === "active" && !p.archivedAt).map(async (project): Promise<Listed> => {
-      try { const r = await json<{ items: Step[] }>(`/api/projects/${encodeURIComponent(project.id)}/steps`); return { project, items: (r.items ?? []).filter(s => !s.archivedAt) }; }
-      catch (e) { return { project, error: e instanceof Error ? e.message : "storage_unavailable" }; }
-    }));
-    setList({ state: "ready", rows });
+    try {
+      const data=await json<{items:Array<Step & {projectTitle:string}>}>("/api/tasks");
+      const groups=new Map<string,Listed>();
+      for(const step of data.items){let group=groups.get(step.projectId);if(!group){group={project:{id:step.projectId,title:step.projectTitle},items:[]};groups.set(step.projectId,group);}if("items" in group)group.items.push(step);}
+      setList({state:"ready",rows:[...groups.values()]});
+    } catch {setList({state:"error",rows:[]});}
   }, []);
 
   const open = useCallback(async (detail?: { projectId?: string; view?: "new" | "all" }) => {
@@ -81,7 +82,7 @@ export default function TaskComposer() {
     const preferred = detail?.projectId ?? projectFromUrl();
     const usable = items.filter(p => p.status === "active" && !p.archivedAt);
     setProjectId(cur => (preferred && usable.some(p => p.id === preferred) ? preferred : cur && usable.some(p => p.id === cur) ? cur : usable[0]?.id ?? ""));
-    if (nextView === "all") void loadAll(items); else requestAnimationFrame(() => titleRef.current?.focus());
+    if (nextView === "all") void loadAll(); else requestAnimationFrame(() => titleRef.current?.focus());
   }, [projects, loadProjects, loadAll]);
 
   useEffect(() => {
@@ -104,7 +105,7 @@ export default function TaskComposer() {
     setPhase({ kind: "saving" });
     try {
       const body = { clientId, title: title.trim(), ...(note.trim() ? { note: note.trim() } : {}), makeNext: false };
-      const created = await json<{ item: Step }>(`/api/projects/${encodeURIComponent(project.id)}/steps`, { method: "POST", body: JSON.stringify(body) });
+      const created = await json<{ item: Step }>("/api/tasks", { method: "POST", body: JSON.stringify({...body,projectId:project.id}) });
       // Read back before saying it is saved.
       const check = await json<{ items: Step[] }>(`/api/projects/${encodeURIComponent(project.id)}/steps`);
       const stored = (check.items ?? []).find(s => s.id === created.item?.id);
@@ -122,7 +123,7 @@ export default function TaskComposer() {
       <div className="v2-capture-head"><h2 id="tasks-title" className="v2-h2">Tasks</h2><button type="button" className="v2-icon-btn" aria-label="Close tasks" onClick={requestClose}><X size={20} aria-hidden="true" /></button></div>
       <div className="v2-seg" role="tablist" aria-label="Tasks view">
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "new"} onClick={() => { setView("new"); requestAnimationFrame(() => titleRef.current?.focus()); }}>New task</button>
-        <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "all"} onClick={() => { setView("all"); void loadAll(projects.items); }}>All tasks</button>
+        <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "all"} onClick={() => { setView("all"); void loadAll(); }}>All tasks</button>
       </div>
 
       {view === "new" && <form className="v2-form v2-tasks-form" onSubmit={e => { e.preventDefault(); void save(); }} aria-busy={saving || undefined}>
@@ -147,11 +148,12 @@ export default function TaskComposer() {
 
       {view === "all" && <div className="v2-tasks-all" aria-busy={list.state === "loading" || undefined}>
         {list.state === "loading" && <p role="status" className="v2-meta">Loading tasks…</p>}
-        {list.state === "ready" && list.rows.length === 0 && <p className="v2-empty">No active projects, so no tasks yet.</p>}
+        {list.state === "error" && <p role="alert" className="v2-meta">Couldn’t load your tasks. <button type="button" className="v2-link-btn" onClick={() => void loadAll()}>Try again</button></p>}
+        {list.state === "ready" && list.rows.length === 0 && <p className="v2-empty">No tasks yet.</p>}
         {list.rows.map(row => <section key={row.project.id} className="v2-tasks-group" aria-labelledby={`tg-${row.project.id}`}>
           <div className="v2-home-sec-head"><h3 id={`tg-${row.project.id}`} className="v2-section-label">{row.project.title}</h3>
             <Link href={`/projects?id=${encodeURIComponent(row.project.id)}&pt=todo`} className="v2-text-link" onClick={reallyClose} aria-label={`Open ${row.project.title}`}><ExternalLink size={15} aria-hidden="true" />Open</Link></div>
-          {"error" in row ? <p role="alert" className="v2-meta">Couldn’t load this project’s tasks. <button type="button" className="v2-link-btn" onClick={() => void loadAll(projects.items)}>Try again</button></p>
+          {"error" in row ? <p role="alert" className="v2-meta">Couldn’t load this project’s tasks. <button type="button" className="v2-link-btn" onClick={() => void loadAll()}>Try again</button></p>
             : row.items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>No tasks.</p>
             : <ul className="v2-list">{[...row.items].sort((a, b) => Number(a.status === "done") - Number(b.status === "done")).map(s => <li key={s.id} className="v2-row">
               <ListTodo size={16} aria-hidden="true" className="v2-row-chevron" />
