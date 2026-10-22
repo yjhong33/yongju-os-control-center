@@ -7,7 +7,7 @@ const port=5344,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 const api=async(path,body,method='POST')=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.status<300,JSON.stringify(value));return value;};
 try {
  await h.login();
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'YH manager');assert.equal(manifest.background_color,'#0d1112');
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'YH manager');assert.equal(manifest.background_color,'#0E0F11'); // UX-15: same colour as the Midnight page
  const {item:project}=await api('/api/life',{type:'project',title:'특허 사업화',status:'active'});
  await api('/api/project-modules/'+project.id,{module:'patent',expectedVersion:null},'PUT');
  const {item:step}=await api(`/api/projects/${project.id}/steps`,{clientId:'ux14-reopen',title:'UX14 reopened patent action',makeNext:true});
@@ -20,7 +20,8 @@ try {
  if(width===360){
  let release;const gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/api/life?view=home',async route=>{await gate;await route.continue();});
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'YH manager',exact:true}).waitFor();
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Loading'}).waitFor(); // UX-15: the shell frame, not a separate launch page
+ assert.ok(await page.getByRole('link',{name:'YH manager, Home'}).first().isVisible());
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:'.sites-runtime/ux14/yh-launch.png'});
  release();await page.locator('.v2-tabs').waitFor();await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'YH manager');
  }
@@ -45,7 +46,7 @@ try {
  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overscrollBehaviorX),'none');
  await page.evaluate(()=>scrollTo(100,300));assert.equal(await page.evaluate(()=>scrollX),0);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
- assert.equal(await page.locator('.v2-carousel-track').evaluate(el=>getComputedStyle(el).overscrollBehaviorX),'none');
+ assert.equal(await page.locator('.v2-carousel-track').count(),0,'UX-15: no sideways carousel on Home');
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:`.sites-runtime/ux14/home-${width}.png`});
  assert.deepEqual(errors,[]);console.log(`PASS ${width}: swipe both directions, no fade entrance or drag overflow, home width/overscroll`);await context.close();
  }

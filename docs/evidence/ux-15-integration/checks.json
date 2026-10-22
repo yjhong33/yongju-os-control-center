@@ -1,0 +1,476 @@
+{
+  "frontendLocalCommit": "5ec6afdb9013dac070dc37af2315816351cdec6c",
+  "deployBaseline": "ee7d61d",
+  "unitFiles": [
+    {
+      "file": "tests/ai-execution-disabled.test.mjs",
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "file": "tests/ai-request.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/archive-client.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/calendar-auto-sync.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/cf-access.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/cf-worker.test.mjs",
+      "exit": 0,
+      "seconds": 4.4
+    },
+    {
+      "file": "tests/daily-briefing.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/gemini-runtime.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/goals-api.test.mjs",
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "file": "tests/grant-notion-sync.test.mjs",
+      "exit": 0,
+      "seconds": 3.1
+    },
+    {
+      "file": "tests/home-arrival-window.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/integration-adapters.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/journal-archive.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/lam-journal.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/lam-lesson-parse.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/lam-reviews.test.mjs",
+      "exit": 0,
+      "seconds": 2.6
+    },
+    {
+      "file": "tests/lesson-reflow.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/library.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/life-data.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/migration-metadata.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/mission-control-status.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/mobile-deploy.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-http-d1.test.mjs",
+      "exit": 0,
+      "seconds": 28.1
+    },
+    {
+      "file": "tests/notion-local-contract.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-local-d1-migration.test.mjs",
+      "exit": 0,
+      "seconds": 7.2
+    },
+    {
+      "file": "tests/notion-local-persistence.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-local-upgrades.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-migration.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/notion-mock-outbox.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-persistence.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/notion-persistent-outbox.test.mjs",
+      "exit": 0,
+      "seconds": 1.4
+    },
+    {
+      "file": "tests/notion-read-adapter.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/notion-recovery-check.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/notion-recovery.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/notion-server-transport.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/oidc-auth.test.mjs",
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "file": "tests/oidc-worker.test.mjs",
+      "exit": 0,
+      "seconds": 2.3
+    },
+    {
+      "file": "tests/patent-reviews.test.mjs",
+      "exit": 0,
+      "seconds": 2.8
+    },
+    {
+      "file": "tests/personal-export.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/personal-integrations.test.mjs",
+      "exit": 0,
+      "seconds": 18.5
+    },
+    {
+      "file": "tests/project-execution-weekly.test.mjs",
+      "exit": 0,
+      "seconds": 6.9
+    },
+    {
+      "file": "tests/project-steps-api.test.mjs",
+      "exit": 0,
+      "seconds": 3.3
+    },
+    {
+      "file": "tests/project-weekly-integration.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/record-provenance.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/roadmap.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/search.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/trial-readonly.test.mjs",
+      "exit": 0,
+      "seconds": 2.9
+    },
+    {
+      "file": "tests/ui-english.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux03-gmail-project-modules.test.mjs",
+      "exit": 0,
+      "seconds": 4.1
+    },
+    {
+      "file": "tests/ux03-migration-preservation.test.mjs",
+      "exit": 0,
+      "seconds": 1.9
+    },
+    {
+      "file": "tests/ux04-gmail-workspaces.test.mjs",
+      "exit": 0,
+      "seconds": 4.7
+    },
+    {
+      "file": "tests/ux04-project-programs.test.mjs",
+      "exit": 0,
+      "seconds": 7.3
+    },
+    {
+      "file": "tests/ux08-migration-preservation.test.mjs",
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "file": "tests/ux09-bizinfo-discovery.test.mjs",
+      "exit": 0,
+      "seconds": 1.6
+    },
+    {
+      "file": "tests/ux09-lesson-dates.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux09-mail-metadata.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux09-migration-preservation.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux09-worker-data.test.mjs",
+      "exit": 0,
+      "seconds": 2.3
+    },
+    {
+      "file": "tests/ux10-english-backend.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux11-backend.test.mjs",
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "file": "tests/ux11-lam-adapter.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/ux12-backend.test.mjs",
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "file": "tests/ux13-visible-navigation.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/v2-home-focus.test.mjs",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/v2-nav.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/workroom-record-state.test.mjs",
+      "exit": 0,
+      "seconds": 0.1
+    }
+  ],
+  "unitTests": {
+    "total": 483,
+    "pass": 483,
+    "fail": 0
+  },
+  "browser": [
+    {
+      "file": "calendar-edit",
+      "exit": 0,
+      "seconds": 18.0
+    },
+    {
+      "file": "home-weekly-concept",
+      "exit": 0,
+      "seconds": 8.3
+    },
+    {
+      "file": "ux01-home-projects",
+      "exit": 0,
+      "seconds": 11.5
+    },
+    {
+      "file": "ux02-projects-settings",
+      "exit": 0,
+      "seconds": 57.7
+    },
+    {
+      "file": "ux03-lam-polish",
+      "exit": 0,
+      "seconds": 23.3
+    },
+    {
+      "file": "ux04-work-projects",
+      "exit": 0,
+      "seconds": 41.5
+    },
+    {
+      "file": "ux05-gmail-flows",
+      "exit": 0,
+      "seconds": 51.4
+    },
+    {
+      "file": "ux06-home-header-density",
+      "exit": 0,
+      "seconds": 20.0
+    },
+    {
+      "file": "ux08-backend-flows",
+      "exit": 0,
+      "seconds": 8.7
+    },
+    {
+      "file": "ux08-home-calendar-lam-settings",
+      "exit": 0,
+      "seconds": 60.0
+    },
+    {
+      "file": "ux09-auth-entry",
+      "exit": 0,
+      "seconds": 8.6
+    },
+    {
+      "file": "ux09-gmail-refresh",
+      "exit": 0,
+      "seconds": 7.5
+    },
+    {
+      "file": "ux09-mobile-density",
+      "exit": 0,
+      "seconds": 136.4
+    },
+    {
+      "file": "ux10-design-english",
+      "exit": 0,
+      "seconds": 144.4
+    },
+    {
+      "file": "ux10-project-alerts",
+      "exit": 0,
+      "seconds": 5.9
+    },
+    {
+      "file": "ux11-api",
+      "exit": 0,
+      "seconds": 1.8
+    },
+    {
+      "file": "ux11-mobile-polish",
+      "exit": 0,
+      "seconds": 54.8
+    },
+    {
+      "file": "ux11-wiring",
+      "exit": 0,
+      "seconds": 7.4
+    },
+    {
+      "file": "ux12-integration",
+      "exit": 0,
+      "seconds": 24.2
+    },
+    {
+      "file": "ux12-mobile-width-swipe",
+      "exit": 0,
+      "seconds": 97.6
+    },
+    {
+      "file": "ux13-visible-navigation",
+      "exit": 0,
+      "seconds": 9.6
+    },
+    {
+      "file": "ux14-swipe-reopen",
+      "exit": 0,
+      "seconds": 9.9
+    },
+    {
+      "file": "ux15-launch-home-tasks",
+      "exit": 0,
+      "seconds": 48.8
+    },
+    {
+      "file": "ux16-calendar-week-endtime",
+      "exit": 0,
+      "seconds": 9.9
+    },
+    {
+      "file": "design-audit",
+      "exit": 0,
+      "seconds": 118.6
+    }
+  ],
+  "strictDesignAudit": {},
+  "typecheck": "pass",
+  "build": "pass",
+  "lint": {
+    "errors": 0,
+    "warnings": 33
+  },
+  "physicalAndroidVerified": false
+}

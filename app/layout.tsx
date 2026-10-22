@@ -18,10 +18,13 @@ export const metadata: Metadata = {
 };
 
 /** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). Pinch zoom stays allowed (no maximum-scale). */
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0d1112" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0E0F11", colorScheme: "dark light" };
 
-// UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected.
-const THEME_BOOT = "try{document.documentElement.dataset.theme=localStorage.getItem('yj-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}";
+// UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
+const THEME_BOOT = "try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F2F2EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
+// UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white. The same
+// values as v2.css (Midnight #0E0F11, Light #F2F2EF) and the manifest background, so splash → page → app is one colour.
+const PAINT_BOOT = "html{background:#0E0F11;color-scheme:dark}html[data-theme=light]{background:#F2F2EF;color-scheme:light}";
 
 export default function RootLayout({
   children,
@@ -31,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       {/* Apply the per-browser theme before first paint so the page never flashes the other theme. Default: Midnight. */}
-      <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" /><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
+      <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" /><style dangerouslySetInnerHTML={{ __html: PAINT_BOOT }} /><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body className="antialiased">{children}
         {/* UX-11: the Tasks dialog lives outside the page tree, so a data refresh (e.g. the 5-minute Gmail check) that
             re-renders a screen can never close it or drop a typed draft. The wrapper only provides the design tokens. */}

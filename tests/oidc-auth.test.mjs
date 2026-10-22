@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGoogleGateway,sessionUser,SESSION_COOKIE,FLOW_COOKIE} from '../lib/oidc/auth.mjs';
 import {oidcFixture,responseCookies} from './oidc-fixture.mjs';
-async function harness(){const f=await oidcFixture();let dispatched=0;const gate=createGoogleGateway({fetchImpl:f.fetchImpl,appFetch:async(r,e,c,u)=>{dispatched++;assert.equal(r.headers.get('oai-authenticated-user-id'),null);return Response.json({userId:u.userId});}});const call=(path,{method='GET',cookie,body,origin=f.env.PUBLIC_ORIGIN,headers={},env=f.env}={})=>gate(new Request(new URL(path,f.env.PUBLIC_ORIGIN),{method,headers:{...(cookie?{cookie}:{}),origin,...headers},...(body?{body}: {})}),env);const start=()=>call('/auth/login',{method:'POST',body:'returnTo=%2Flife%23projects'});return {...f,call,start,dispatched:()=>dispatched};}
+async function harness(){const f=await oidcFixture();f.env.ASSETS={fetch:async request=>new Response(request.method==='HEAD'?null:'static fixture')};let dispatched=0;const gate=createGoogleGateway({fetchImpl:f.fetchImpl,appFetch:async(r,e,c,u)=>{dispatched++;assert.equal(r.headers.get('oai-authenticated-user-id'),null);return Response.json({userId:u.userId});}});const call=(path,{method='GET',cookie,body,origin=f.env.PUBLIC_ORIGIN,headers={},env=f.env}={})=>gate(new Request(new URL(path,f.env.PUBLIC_ORIGIN),{method,headers:{...(cookie?{cookie}:{}),origin,...headers},...(body?{body}: {})}),env);const start=()=>call('/auth/login',{method:'POST',body:'returnTo=%2Flife%23projects'});return {...f,call,start,dispatched:()=>dispatched};}
 test('OIDC owner login validates code+state+nonce+PKCE+signature; encrypted session, private paths, logout',async()=>{
- const h=await harness();assert.equal((await h.call('/api/projects')).status,401);assert.equal((await h.call('/favicon.svg')).status,403);assert.equal((await h.call('/')).status,303);const loginPage=await h.call('/auth/login');assert.equal(loginPage.status,303);assert.equal(new URL(loginPage.headers.get('location')).origin,'https://accounts.google.com');assert.equal(new URL(loginPage.headers.get('location')).searchParams.has('prompt'),false);
+ const h=await harness();assert.equal((await h.call('/api/projects')).status,401);assert.equal((await h.call('/private.svg')).status,403);assert.equal((await h.call('/')).status,303);const loginPage=await h.call('/auth/login');assert.equal(loginPage.status,303);assert.equal(new URL(loginPage.headers.get('location')).origin,'https://accounts.google.com');assert.equal(new URL(loginPage.headers.get('location')).searchParams.has('prompt'),false);
  const s=await h.start(),auth=new URL(s.headers.get('location'));assert.equal(auth.searchParams.get('login_hint'),h.env.OIDC_OWNER_EMAIL.toLowerCase());assert.equal(auth.searchParams.get('scope'),'openid email');assert.equal(auth.searchParams.get('access_type'),'online');assert.equal(auth.searchParams.get('code_challenge_method'),'S256');assert.equal(auth.searchParams.get('redirect_uri'),h.env.PUBLIC_ORIGIN+'/auth/google/callback');assert.match(s.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Lax/);
  const callback=await h.issue(auth),r=await h.call(callback,{cookie:responseCookies(s)});assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/auth/complete?returnTo=%2Flife%23projects');const session=responseCookies(r);assert.ok(session.includes(SESSION_COOKIE));assert.ok(!session.includes('synthetic-google-owner'));const user=await sessionUser(new Headers({cookie:session}),h.env);assert.equal(user.userId,'google:synthetic-google-owner');
  for(const path of ['/life','/api/projects','/favicon.svg','/_next/static/chunk.js','/private/user-file'])assert.equal((await h.call(path,{cookie:session,headers:{'oai-authenticated-user-id':'attacker'}})).status,200);
@@ -47,4 +47,25 @@ test('automatic entry preserves return path; cancelled flow stops, explicit retr
  const cb=await h.issue(retry.headers.get('location')),done=await h.call(cb,{cookie:responseCookies(retry)});assert.equal(done.headers.get('location'),'/auth/complete?returnTo=%2Fcalendar%3Fday%3D2026-10-21',String(done.status)+' '+await done.text());
  assert.equal((await h.call(done.headers.get('location'))).status,403,'blocked cookie never restarts OAuth automatically');
  const session=responseCookies(done);assert.equal((await h.call(done.headers.get('location'),{cookie:session})).headers.get('location'),'/calendar?day=2026-10-21');const entry=await h.call('/auth/login?returnTo=%2F',{cookie:session});assert.equal(entry.headers.get('location'),'/');
+});
+
+
+test('only six exact install assets are public GET/HEAD, without app identity or cookies',async()=>{
+ const h=await harness(),seen=[];
+ const assets=['/manifest.webmanifest','/app-icon-192.png','/app-icon-512.png','/app-icon-maskable-192.png','/app-icon-maskable-512.png','/favicon.svg'];
+ const env={...h.env,ASSETS:{async fetch(request){seen.push(request);return new Response(request.method==='HEAD'?null:'static-only',{headers:{'content-type':'application/octet-stream','set-cookie':'must-not-leak=1','cache-control':'private'}});}}};
+ for(const path of assets)for(const method of ['GET','HEAD']){
+  const r=await h.call(path,{method,env,cookie:'untrusted=1',headers:{'x-yongju-user-id':'attacker','oai-authenticated-user-id':'attacker'}});
+  assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
+  assert.equal(await r.text(),method==='HEAD'?'':'static-only');
+ }
+ assert.equal(h.dispatched(),0,'public files never reach appFetch');
+ for(const req of seen){assert.equal(req.headers.get('cookie'),null);assert.equal(req.headers.get('x-yongju-user-id'),null);assert.equal(req.headers.get('oai-authenticated-user-id'),null);}
+ const count=seen.length;
+ for(const path of ['/private.svg','/app-icon-extra.png','/favicon.svg/extra.png','/app-icon-192.png%2fsecret.png','/_next/static/chunk.js','/_private_shell/home.shell','/api/export.json']){
+  assert.equal((await h.call(path,{env})).status,path.startsWith('/api/')?401:403,path);
+ }
+ for(const path of assets)for(const method of ['POST','PUT','DELETE'])assert.notEqual((await h.call(path,{method,env})).status,200);
+ assert.equal(seen.length,count,'no other paths or methods reach public assets');
+ assert.equal((await h.call('/manifest.webmanifest',{env:{...h.env,ASSETS:undefined}})).status,503,'missing asset binding fails closed');
 });

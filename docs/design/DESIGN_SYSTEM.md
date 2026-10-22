@@ -66,6 +66,12 @@ scroll, and no blur on the page itself. Content never sits on the gradient alone
   was removed.
 - Sizes `--v2-fs-xs 12 · sm 13 · md 15 · lg 17 · xl 22 · 2xl 28` (px). Minimum rendered text is 12px (audited; the only exception is the aria-hidden month-cell title previews at 10–11px, UX-13); mobile
   inputs are ≥16px (no iOS zoom).
+- Brand wordmark (UX-15) is the only serif: "YH manager" in **Source Serif 4 Medium** (SIL Open Font License 1.1,
+  © 2014–2021 Adobe, Reserved Font Name "Source"; obtained from the `@fontsource/source-serif-4` 5.3.1 package). Only the
+  ten glyphs were converted to outlines and are shipped as an inline SVG path in `app/components/v2/brand.tsx`, so no font
+  file downloads and the first paint never swaps fonts. The visible name is also real text (screen readers, search). If
+  the outline is ever replaced by live text, the fallback stack is `"Source Serif 4", "Iowan Old Style", Georgia, serif`.
+  Body, schedule and task text keep the system sans above.
 - Line breaking: Korean keeps words whole (`word-break: keep-all`); headings `text-wrap: balance`; raw URLs, IDs and mail
   subjects use `.v2-break-any`.
 
@@ -92,9 +98,12 @@ scroll, and no blur on the page itself. Content never sits on the gradient alone
 | Empty state | `EmptyState` in `icon-tile.tsx` | Tile + what is missing + (optional) the action that fills it. Dashed `--v2-input-line` border. |
 | Weather capsule | `weather/home-weather.tsx` | Icon + one short line in a 32px pill, on its own row under the date (the date and Note share the first row). The `<summary>` is a 44px transparent hit box around the pill. Every state has an icon. "Choose a location" sits on the same centre line. Wraps, never truncates. |
 | Home project card | `project/project-quick-actions.tsx` | Carousel slide: icon tile · name (2 lines) · short date · ⋯ (popover). Then a check and the real next task (2 lines, "Show all" when it overflows). At most 150px tall at 390px. |
+| Brand lockup (UX-15) | `brand.tsx` (`BrandLockup`, `YIcon`) | Existing Y app icon (same artwork as `favicon.svg` and the installed-app icon) left, serif "YH manager" wordmark right, centre-aligned, sized in em (icon 1.75em, wordmark 1.5em high, 0.5em gap) so large text scales it. Used in the sidebar and the mobile top bar; the link is "YH manager, Home". One logo on screen at a time. |
+| Loading frame (UX-15) | `shell-skeleton.tsx` | The real app shell (brand, tabs, page colour) with quiet neutral blocks while a screen's code or first data loads. Replaces the separate full-screen launch page; no minimum display time, no shimmer. Errors show "Couldn’t load this screen" + Try again inside the same frame. |
+| Home task lists (UX-15) | `project-quick-actions.tsx` (`TaskList`) | Project cards stack vertically (two columns ≥1280px). Each shows its open tasks from one `GET /api/tasks?status=open`: next task first (bold, "Next"), then by due date; three rows, then "Show all tasks · N" opens the rest in place (no inner scroller). Rows: 44px check (done → row leaves at once, Undo), two-line title with "Show all", meta (Next · Waiting/Blocked · Due/Overdue). Header counts "N open". |
 | Buttons | `.v2-btn` | Capsule; primary, soft, ghost and danger variants; min height 44. |
 
-Icons: Lucide only (ISC licence, bundled). No external images or fonts. The reference images used for the visual direction
+Icons: Lucide only (ISC licence, bundled). No external images or font files (the brand wordmark is outlined SVG, see Type). The reference images used for the visual direction
 are local only and are not in the repository.
 
 ## 3. Writing (English UI glossary)

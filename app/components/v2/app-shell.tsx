@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, FolderKanban, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
 import HeaderMenu from "./header-menu";
+import BrandLockup from "./brand";
 import SidebarTaskButton from "./tasks/sidebar-task-button";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
@@ -18,32 +19,34 @@ const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, 
 
 /** v2 app shell (UX-02): 220px left menu at ≥1024px, bottom four tabs (Home · Calendar · Projects · Settings) below.
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
- * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled. */
-export default function AppShell({ active, children, maxWidth = 1100 }: { active: NavKey; children: ReactNode; maxWidth?: number }) {
+ * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled.
+ * UX-15: the brand slot is the YH manager lockup (Y icon + serif wordmark), and the same shell is the loading frame. */
+export default function AppShell({ active, children, maxWidth = 1100, skeleton = false }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
   return (
     <div className="v2-root">
-      <CalendarAutoSync />
-      <GmailAutoSync />
+      {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
+      {!skeleton && <><CalendarAutoSync /><GmailAutoSync /></>}
       <KeyboardAwareTabs />
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
-          <Link href="/" className="v2-brand" aria-label="YONGJU HONG, Home"><span className="v2-brand-mark" aria-hidden="true">YH</span>YONGJU HONG</Link>
+          <Link href="/" className="v2-brand" aria-label="YH manager, Home"><BrandLockup /></Link>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
-          <SidebarTaskButton />
+          {!skeleton && <SidebarTaskButton />}
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
           <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" />Sign out</button></form>
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <Link href="/" className="v2-brand v2-brand-compact" aria-label="YONGJU HONG, Home"><span className="v2-brand-mark" aria-hidden="true">YH</span>YONGJU HONG</Link>
+            <Link href="/" className="v2-brand v2-brand-compact" aria-label="YH manager, Home"><BrandLockup /></Link>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
-            <HeaderMenu />
+            {/* Menus open overlays tied to this shell; the loading frame is replaced on load, so it has none. */}
+            {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
           </div>
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>

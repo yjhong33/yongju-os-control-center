@@ -40,15 +40,15 @@ try{
  const ctx=async(opts,theme='light')=>{const c=await browser.newContext(opts);await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);return c;};
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
- // 1. Header: YONGJU HONG, still the home link.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG, Home'}).first();await brand.waitFor();
- assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');await brand.click();await p.waitForURL(origin+'/');
+ // 1. Header: YH manager lockup (UX-15), still the home link.
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YH manager, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
+ assert.equal((await brand.innerText()).trim(),'YH manager');assert.equal(await brand.locator('.yh-icon').count(),1);await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: order 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착; no 지금 할 일 / Lam 학습 sections.
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
  await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
  const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
- const order=['Today','Needs Attention','Next actions'].map(t=>heads.indexOf(t));
+ const order=['Today','Next actions','Needs Attention'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
@@ -56,14 +56,16 @@ try{
  const cards=p.locator('[data-project-row]');assert.equal(await cards.first().getAttribute('data-project-row'),pinned.id,'pinned first');
  const pin=cards.first().locator('.v2-pj-pin');assert.equal(await pin.getAttribute('title'),'Pinned to Home');assert.equal((await pin.locator('.v2-sr-only').textContent()).trim(),'Pinned ·');
  const pc=p.locator(`[data-project-row="${pat.id}"]`);
- assert.equal((await pc.locator('.v2-pj-due').innerText()).trim(),`Overdue ${md(shift(today,-2))}`);
+ assert.match(await pc.locator('.v2-pj-task').first().innerText(),new RegExp(`Overdue ${md(shift(today,-2))}`)); // UX-15: the date sits on the task row
  const check=pc.getByRole('button',{name:'Done: '+LONG}),more=pc.getByRole('button',{name:'Project actions'});
  const [cb,mb,nb]=[await check.boundingBox(),await more.boundingBox(),await pc.locator('.v2-pj-name').boundingBox()];
  assert.ok(Math.abs(mb.y-nb.y)<24&&mb.x-(cb.x+cb.width)>=150,'⋯ on the name row, far from the check');
  assert.ok(cb.width>=44&&cb.height>=44&&mb.width>=44&&mb.height>=44,'44px targets');
  const ec=p.locator(`[data-project-row="${empty.id}"]`),set=ec.getByRole('link',{name:'Set the next task'});
  assert.equal(await set.getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);assert.ok(!(await set.getAttribute('class')).includes('v2-btn'),'text link, not a box button');
- const h1=await pc.boundingBox();assert.ok(h1.height<=150,'card height '+h1.height);
+ // UX-15: cards list several open tasks, so the card grows with them; each row stays compact and nothing scrolls inside.
+ const rowsH=await pc.locator('.v2-pj-task').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));assert.ok(rowsH.length>=1&&rowsH.every(v=>v<=110),'compact task rows '+rowsH);
+ assert.ok(await pc.evaluate(e=>e.scrollHeight<=e.clientHeight+1),'no inner scroll in the card');
  await more.click();await p.getByRole('menuitemcheckbox',{name:'Pin to Home'}).waitFor();await more.click();await p.getByRole('menu').waitFor({state:'detached'});
  // Today "+": REAL — Calendar isn't configured on this Worker, so it explains instead of pretending to save.
  const add=p.getByRole('button',{name:'Add event',exact:true});await add.click();
@@ -207,5 +209,5 @@ try{
   }
   await v.close();}
  assert.deepEqual(errors,[]);
- console.log('PASS: YONGJU HONG header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 save/reload/undo with real D1 (additional MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
+ console.log('PASS: YH manager header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 save/reload/undo with real D1 (additional MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
 }finally{await browser?.close();await h.close();}

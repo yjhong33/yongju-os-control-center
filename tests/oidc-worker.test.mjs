@@ -1,7 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {writeFileSync,readFileSync} from 'node:fs';import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 test('real built Workers OIDC round-trip and private D1 project/weekly persistence',async()=>{
  const h=await oidcWorkerFixture(),timings=[];try{
- for(const path of ['/_private_shell/home.shell','/_private_shell/home.rsc','/_private_shell/life.shell'])assert.equal((await h.fetch(path)).status,403);assert.equal((await h.fetch('/api/life?view=home')).status,401);assert.equal((await h.fetch('/api/projects')).status,401);assert.equal((await h.fetch('/favicon.svg')).status,403);assert.equal((await h.fetch('/')).status,303);
+ for(const path of ['/manifest.webmanifest','/app-icon-192.png','/app-icon-512.png','/app-icon-maskable-192.png','/app-icon-maskable-512.png','/favicon.svg']){
+  const r=await h.fetch(path);assert.equal(r.status,200,path);assert.equal(r.headers.get('cache-control'),'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync('public'+path),'public build asset bytes match');
+  const head=await h.fetch(path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal(head.headers.get('set-cookie'),null);
+ }
+ for(const path of ['/app-icon-other.png','/_next/static/private.js','/_private_shell/home.shell','/private.svg'])assert.equal((await h.fetch(path)).status,403,path);
+
+ for(const path of ['/_private_shell/home.shell','/_private_shell/home.rsc','/_private_shell/life.shell'])assert.equal((await h.fetch(path)).status,403);assert.equal((await h.fetch('/api/life?view=home')).status,401);assert.equal((await h.fetch('/api/projects')).status,401);assert.equal((await h.fetch('/private.svg')).status,403);assert.equal((await h.fetch('/')).status,303);
  assert.equal((await h.login({claims:{email:'other@gmail.com'}})).status,403);assert.equal((await h.login()).status,303);
  for(const path of ['/.well-known/appspecific/com.chrome.devtools.json','/unknown-trial-path','/api/unknown-trial-path'])assert.equal((await h.fetch(path)).status,404);
  for(const [route,name] of [['/','home'],['/life','life'],['/weekly','weekly'],['/settings','settings']]){
