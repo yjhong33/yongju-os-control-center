@@ -183,7 +183,7 @@ try{
  await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('Connections').getAttribute('aria-current'),'page','refresh keeps area');
  await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('Connections').getAttribute('aria-current'),'page','old anchor opens its area');
  await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('More').getAttribute('aria-current'),'page');
- await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('dialog',{name:'Tasks'}).getByRole('heading',{name:'Earlier notes'}).waitFor();await p.keyboard.press('Escape');
+ await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('dialog',{name:'Tasks'}).getByRole('tab',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');
  // The long Connections area scrolls inside the page; the tab row stays at the top.
  await p.goto(origin+'/settings#connections');await p.locator('#connections').waitFor({state:'visible'});await p.waitForTimeout(400);
  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);

@@ -34,8 +34,8 @@ try{
  const tabs=p.locator('nav.v2-tabs');await tabs.locator('.v2-tab').first().waitFor();
  assert.deepEqual((await tabs.locator('.v2-tab').allInnerTexts()).map(t=>t.trim()),['Home','Calendar','Projects','Settings'] /* UX-09 English labels */);
  assert.equal(await p.getByRole('link',{name:'Settings · Connections'}).count(),0,'no duplicate settings icon');
- await p.goto(origin+'/archive');await p.getByRole('heading',{name:'Archived notes'}).waitFor();await tabs.locator('[aria-current="page"]').waitFor();
- assert.equal((await tabs.locator('[aria-current="page"]').innerText()).trim(),'Settings');
+ await p.goto(origin+'/archive');await p.getByRole('dialog',{name:'Tasks'}).getByRole('tab',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');await tabs.locator('[aria-current="page"]').waitFor();
+ assert.equal((await tabs.locator('[aria-current="page"]').innerText()).trim(),'Home');
  // Old URLs forward.
  await p.goto(origin+'/life#goals');await p.waitForURL(/\/settings#goals/);
  await p.goto(origin+'/life?tab=projects&project='+lam.id);await p.waitForURL(new RegExp('/projects\\?id='+lam.id));

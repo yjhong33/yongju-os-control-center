@@ -546,6 +546,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-22-ux-12-mobile-width-swipe.md",
+   "title": "UX-12 모바일 폭·하단 바·스크롤 페이드·프로젝트 스와이프·Calendar 단일 소스·LAM 학습·My Note 제거 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-12-mobile-width-swipe.md`. 내부 설계 검토 Pass(§8).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-mobile-width-swipe.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,
@@ -824,6 +833,15 @@
    "status": "Partial — implementation, final Claude integration, final checks and approved deployment complete; authenticated production screens, human …",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-12-mobile-width-swipe.md",
+   "title": "UX-12 — Mobile width, pinned bar, scroll fade, project pager, single-source Calendar, LAM detail, My Note removal (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-mobile-width-swipe.md"
   },
   {
    "kind": "result",

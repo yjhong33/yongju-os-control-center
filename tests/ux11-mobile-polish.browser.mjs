@@ -17,7 +17,7 @@ try{
  await h.login();const {pat,lam}=await seed(h);
  const LONG_THEME='[합성] 이번 주는 출원인변경 마무리와 지원사업 서류 정리에 집중하고, 매일 한 가지 일을 끝까지 하는 연습';
  await api('/api/weekly-concepts',{method:'PUT',headers:J,body:JSON.stringify({weekStart:weekStartOf(today),title:LONG_THEME,body:'첫 줄\n둘째 줄\n셋째 줄\n넷째 줄은 접혀 보입니다',expectedVersion:0})});
- const note=(await api('/api/life',{method:'POST',headers:J,body:JSON.stringify({type:'journal',title:'[합성] 프로젝트 미지정 메모',body:'연결 전 메모',occurredAt:today})})).item;
+ const owner=(await h.db().prepare('SELECT user_id FROM life_projects WHERE id=?').bind(pat.id).first()).user_id,note={id:'old-polish-note'};await h.db().prepare("INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,source_type,created_at) VALUES(?,?,?,'[합성] 프로젝트 미지정 메모','연결 전 메모','user_entry',?)").bind(note.id,owner,today,today).run();
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
  const ck=h.session().split(';')[0],i=ck.indexOf('=');
  const ctx=async(opts,theme='dark')=>{const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,...opts});await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);return c;};
@@ -106,11 +106,11 @@ try{
  // 5. Notes are kept (UX-12: inside Tasks › All tasks › Earlier notes, no separate Notes menu); an unlinked note can be
  // linked to a project and its text stays as written.
  await p.getByRole('button',{name:'More',exact:true}).click();assert.equal(await p.getByRole('menuitem',{name:'Notes'}).count(),0,'no separate Notes entry');await p.keyboard.press('Escape');
- await p.goto(origin+'/settings#memo-h');const en=p.getByRole('dialog',{name:'Tasks'});await en.getByRole('heading',{name:'Earlier notes'}).waitFor();
- const nrow=en.locator('.v2-tasks-note').filter({hasText:'프로젝트 미지정 메모'});await nrow.waitFor();assert.match(await nrow.innerText(),/Project not assigned/);
- await nrow.getByRole('button',{name:'Link to project'}).click();await nrow.getByRole('combobox',{name:'Project'}).selectOption(pat.id);await nrow.getByRole('button',{name:'Save link'}).click();
+ await p.goto(origin+'/settings#memo-h');const en=p.getByRole('dialog',{name:'Tasks'});await en.getByRole('tab',{name:'Preserved records'}).waitFor();
+ const nrow=en.locator('[data-preserved-record="'+note.id+'"]');await nrow.waitFor();await nrow.getByRole('button',{expanded:false}).click();assert.match(await nrow.innerText(),/Project unassigned/);
+ await nrow.getByRole('combobox',{name:'Project',exact:true}).selectOption(pat.id);await nrow.getByRole('button',{name:'Link to project',exact:true}).click();
  await p.waitForFunction(async([id,pid])=>((await (await fetch('/api/life?view=life')).json()).life.journal.find(j=>j.id===id)||{}).projectId===pid,[note.id,pat.id]);
- await nrow.getByRole('link',{name:/특허 사업화/}).waitFor();
+ await nrow.getByRole('link',{name:'Open project memo',exact:true}).waitFor();
  assert.equal((await api('/api/life?view=life')).life.journal.find(j=>j.id===note.id).body,'연결 전 메모','note text unchanged by linking');
  await p.keyboard.press('Escape');
 

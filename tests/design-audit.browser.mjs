@@ -57,7 +57,7 @@ try{
  await post('/api/projects/'+pat.id+'/steps',{clientId:'a1',title:'출원인변경 청구서 내용을 확인하고 특허법인 회신 여부 정리',dueOn:shift(3),makeNext:true});
  const lib=(await post('/api/library',{kind:'learning_sheet',title:`[용주 Lam 데일리 스터디] ${today} | Day 8 | 합성 온도`,receivedOn:today,body:'## 8. 퀴즈\n1. 합성 문제\n## 정답·해설\n* 1-A'})).item;
  await post('/api/library',{kind:'other',title:'[합성] 이번 주 자료',receivedOn:today,sourceRef:'https://example.com/x',body:'합성'});
- await post('/api/life',{type:'journal',title:'[합성] 메모',body:'합성 메모',occurredAt:today});
+ await post('/api/life',{type:'journal',title:'[합성] 메모',body:'합성 메모',occurredAt:today,projectId:pat.id});
  await post('/api/lam-journal',{studyDate:today,dayNumber:8,topic:'합성 학습',answer:'내 합성 답안',quizScore:4,understanding:3});
  const pages={home:'/',calendar:`/calendar?date=${today}&view=week`,projects:'/projects','patent-todo':`/projects?id=${pat.id}&pt=todo`,'patent-docs':`/projects?id=${pat.id}&pt=patent`,'patent-mail':`/projects?id=${pat.id}&pt=materials`,'patent-grants':`/projects?id=${pat.id}&pt=grants`,'lam-learning':`/projects?id=${lam.id}&pt=learning`,'lam-onboarding':`/projects?id=${lam.id}&pt=onboarding`,dev:`/projects?id=${dev.id}`,settings:'/settings',archive:'/archive',search:'/search',library:`/library/${lib?.id??''}`};
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
