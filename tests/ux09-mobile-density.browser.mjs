@@ -30,11 +30,11 @@ try{
  const clear=await p.evaluate(()=>{scrollTo(0,document.body.scrollHeight);const last=[...document.querySelectorAll('.v2-content > *')].pop().getBoundingClientRect(),top=document.querySelector('nav.v2-tabs').getBoundingClientRect().top;return top-last.bottom;});
  assert.ok(clear>=0,'last content clears the bar by '+clear);
 
- // 2. Home first screen (390×664 ≈ iPhone Safari with toolbars). UX-15 order Today → Next actions → Needs Attention: the
- //    Today and Next actions headings are visible; Needs Attention follows further down (its list is checked below).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next actions/}).waitFor();await p.waitForTimeout(400);
+ // 2. Home first screen (390×664 ≈ iPhone Safari with toolbars). UX-15 order Today → Next Actions → Needs Attention: the
+ //    Today and Next Actions headings are visible; Needs Attention follows further down (its list is checked below).
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(400);
   const r=await p.evaluate(()=>{const head=document.getElementById('pj-h'),first=document.getElementById('agenda-h'),barTop=document.querySelector('nav.v2-tabs').getBoundingClientRect().top;return {head:head.getBoundingClientRect().bottom,first:first.getBoundingClientRect().bottom,barTop};});
-  assert.ok(r.head<=r.barTop&&r.first<=r.barTop,`${w}×${hh}: Today/Next actions ${Math.round(r.head)}/${Math.round(r.first)} vs bar ${Math.round(r.barTop)}`);
+  assert.ok(r.head<=r.barTop&&r.first<=r.barTop,`${w}×${hh}: Today/Next Actions ${Math.round(r.head)}/${Math.round(r.first)} vs bar ${Math.round(r.barTop)}`);
   if(w===390)await p.screenshot({path:`${out}/home-first-390x664.png`});}
  assert.equal(await p.getByRole('heading',{name:/이번 주 도착|This week’s arrivals/}).count(),0);
  const total=Number((await p.locator('#new-h .v2-sec-count').innerText()).match(/(\d+)\s*$/)[1]);assert.ok(total>3,'seeded arrivals '+total);
@@ -173,5 +173,5 @@ try{
    if(zoom===1&&(width===390||width===1440)&&['home','thread','patent','schedule','calendar'].includes(name))await vp.screenshot({path:`${out}/${name}-${theme}-${width}.png`,fullPage:true});
   }await v.close();}
  assert.deepEqual(errors,[]);
- console.log('PASS: English floating bottom nav (≤60px, 8px gap, single padding, 44px, content clear); Today + Next actions on first screen at 360/390/430 (UX-15 order) + 3/Show more; weather credit in details (MOCK data); calendar Lam 리터치 + date→title→연결 자료→자료 열기/Gmail, 자료 미연결 vs 일정 없음, add form REAL blocked + MOCK saving/success/failure keeps input; patent 확인 REAL save/reload/undo/re-review + injected failure revert; disclosures (aria-expanded, keyboard, no jump, inner click); mail conversations, URL thread, no widening (was 3873px), table-only scroll, back restores scroll, real stored metadata/direction through authenticated API; tab swipe next/prev, vertical/edge/table ignored, active tab visible, state kept; long titles; 360/390/430/1440 + zoom 125% × light/dark');
+ console.log('PASS: English floating bottom nav (≤60px, 8px gap, single padding, 44px, content clear); Today + Next Actions on first screen at 360/390/430 (UX-15 order) + 3/Show more; weather credit in details (MOCK data); calendar Lam 리터치 + date→title→연결 자료→자료 열기/Gmail, 자료 미연결 vs 일정 없음, add form REAL blocked + MOCK saving/success/failure keeps input; patent 확인 REAL save/reload/undo/re-review + injected failure revert; disclosures (aria-expanded, keyboard, no jump, inner click); mail conversations, URL thread, no widening (was 3873px), table-only scroll, back restores scroll, real stored metadata/direction through authenticated API; tab swipe next/prev, vertical/edge/table ignored, active tab visible, state kept; long titles; 360/390/430/1440 + zoom 125% × light/dark');
 }finally{await browser?.close();await h.close();}

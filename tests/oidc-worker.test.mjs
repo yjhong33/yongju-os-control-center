@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {writeFileSync,readFileSync} from 'node:fs';import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 test('real built Workers OIDC round-trip and private D1 project/weekly persistence',async()=>{
  const h=await oidcWorkerFixture(),timings=[];try{
- for(const path of ['/_private_shell/home.shell','/_private_shell/home.rsc','/_private_shell/life.shell'])assert.equal((await h.fetch(path)).status,403);assert.equal((await h.fetch('/api/life?view=home')).status,401);assert.equal((await h.fetch('/api/projects')).status,401);assert.equal((await h.fetch('/favicon.svg')).status,403);assert.equal((await h.fetch('/')).status,303);
+ for(const path of ['/_private_shell/home.shell','/_private_shell/home.rsc','/_private_shell/life.shell'])assert.equal((await h.fetch(path)).status,403);assert.equal((await h.fetch('/api/life?view=home')).status,401);assert.equal((await h.fetch('/api/projects')).status,401);assert.equal((await h.fetch('/favicon.svg')).status,200,'install file public (UX-17)');assert.equal((await h.fetch('/_next/static/x.js')).status,403);assert.equal((await h.fetch('/')).status,303);
  assert.equal((await h.login({claims:{email:'other@gmail.com'}})).status,403);assert.equal((await h.login()).status,303);
  for(const path of ['/.well-known/appspecific/com.chrome.devtools.json','/unknown-trial-path','/api/unknown-trial-path'])assert.equal((await h.fetch(path)).status,404);
  for(const [route,name] of [['/','home'],['/life','life'],['/weekly','weekly'],['/settings','settings']]){

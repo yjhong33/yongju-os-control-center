@@ -56,7 +56,15 @@ try{
    assert.ok(lam.length>=1&&lam.every(x=>x.f===10),`${w}: LAM titles in the week strip at 10px ${JSON.stringify(lam)}`);
    assert.ok(lamMonth.slice(0,lam.length).every(t=>lam.some(x=>x.t===t)),`${w}: week shows the same LAM items as the month`);
    await p.screenshot({path:`${out}/week-lam-${w}-${theme}.png`});
-  } else {await p.locator('.v2-cal-week .v2-cal-item-learn').first().waitFor();}
+  } else {await p.locator('.v2-cal-week .v2-cal-item-learn').first().waitFor();
+   // UX-17: the desktop week grid carries the same LAM status line as the day list.
+   assert.match(await p.locator('.v2-cal-week .v2-cal-item-learn').filter({hasText:'Day 5 · '}).first().locator('.v2-cal-item-meta').innerText(),/^Lesson · studied/,'desktop week LAM status');}
+  // UX-17: the week list below and the Day view show the same lesson with its Day, topic, study and material state.
+  const lamRow=async()=>{const row=p.locator('.v2-cal-day-row').filter({hasText:'Day 5'}).first();await row.waitFor();return row.innerText();};
+  if(w<1024){assert.match(await lamRow(),/Day 5 · 합성 플라즈마[\s\S]*Lesson · studied/,`${w}: week list shows Day, topic and studied`);}
+  await p.goto(origin+`/calendar?date=${today}&view=day&show=lam`);assert.match(await lamRow(),/Day 5 · 합성 플라즈마[\s\S]*Lesson · studied/,`${w}: day view shows Day, topic and studied`);
+  await p.locator('.v2-cal-day-row').filter({hasText:'Day 5'}).first().click();await p.locator('.v2-cal-detail summary').filter({hasText:'Read the lesson'}).first().waitFor();
+  await p.goto(origin+`/calendar?date=${shift(today,1)}&view=day&show=lam`);assert.match(await lamRow(),/Revisit/,`${w}: revisit record on its day`);
   // New event: Start moves End to one hour later; overnight moves the end date; a manual End is kept until Start changes.
   if(w===390||w===1440){
    await p.goto(origin+`/calendar?date=${day}&view=day&show=google`);await p.getByRole('button',{name:'Add event'}).click();const form=p.locator('form.v2-weekly-form');await form.getByLabel('Title').waitFor();

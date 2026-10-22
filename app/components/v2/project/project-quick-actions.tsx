@@ -158,6 +158,8 @@ function TaskList({ projectId, name, tasks, today, disabled }: { projectId: stri
     setBusy(task.id); setNote(null); setHidden(h => ({ ...h, [task.id]: true }));
     try {
       const item = await patch(task.id, task.version, { status: "done" });
+      // The shared status line survives the card re-rendering after the refresh (same wording as the single-task card).
+      notify(`“${task.title}” done. The project stays in progress.`);
       setNote({ text: `“${task.title}” done.`, undo: item ? { id: task.id, version: item.version } : undefined });
       refresh();
     } catch (error) {

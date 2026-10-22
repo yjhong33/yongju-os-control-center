@@ -1,0 +1,305 @@
+{
+ "label": "after-ux17",
+ "at": "2026-10-22T07:48:27.198Z",
+ "runs": [
+  {
+   "theme": "dark",
+   "homeVisibleWall": 1607,
+   "ttfb": 65,
+   "fcp": 324,
+   "homeAt": 1516,
+   "interactiveAt": 1516,
+   "tbt": 183,
+   "cls": 0.0127,
+   "states": [
+    {
+     "t": 284,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)|launch|||loading|0marks"
+    },
+    {
+     "t": 1516,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)|launch|shell|home|loading|0marks"
+    },
+    {
+     "t": 1710,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell|home||0marks"
+    }
+   ],
+   "api": [
+    {
+     "url": "/api/life?view=home",
+     "start": 952,
+     "end": 1057
+    },
+    {
+     "url": "/api/library",
+     "start": 953,
+     "end": 1057
+    },
+    {
+     "url": "/api/tasks?status=open",
+     "start": 953,
+     "end": 1057
+    },
+    {
+     "url": "/api/project-modules",
+     "start": 953,
+     "end": 1057
+    },
+    {
+     "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
+     "start": 953,
+     "end": 1057
+    },
+    {
+     "url": "/api/weekly-concepts?weekStart=2026-10-19",
+     "start": 953,
+     "end": 1087
+    },
+    {
+     "url": "/api/projects",
+     "start": 955,
+     "end": 1159
+    },
+    {
+     "url": "/api/calendar/status",
+     "start": 1503,
+     "end": 1606
+    },
+    {
+     "url": "/api/gmail/status",
+     "start": 1507,
+     "end": 1608
+    },
+    {
+     "url": "/api/weather",
+     "start": 1510,
+     "end": 1612
+    }
+   ],
+   "duplicateApi": [],
+   "jsCount": 38,
+   "jsKB": 178,
+   "screencastFrames": 6,
+   "errors": [],
+   "scroll": {
+    "frames": 91,
+    "over33ms": 2,
+    "p95": 17,
+    "max": 67,
+    "domMutations": 0,
+    "longTasks": []
+   },
+   "drags": {
+    "header": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "attention": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "projects": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    }
+   },
+   "tabs": {
+    "toProjects": 156,
+    "toHome": 47
+   }
+  },
+  {
+   "theme": "light",
+   "homeVisibleWall": 1730,
+   "ttfb": 10,
+   "fcp": 272,
+   "homeAt": 1559,
+   "interactiveAt": 1559,
+   "tbt": 243,
+   "cls": 0.0127,
+   "states": [
+    {
+     "t": 265,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)|launch|||loading|0marks"
+    },
+    {
+     "t": 1559,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)|launch|shell|home|loading|0marks"
+    },
+    {
+     "t": 1748,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell|home||0marks"
+    }
+   ],
+   "api": [
+    {
+     "url": "/api/life?view=home",
+     "start": 941,
+     "end": 1046
+    },
+    {
+     "url": "/api/library",
+     "start": 941,
+     "end": 1045
+    },
+    {
+     "url": "/api/tasks?status=open",
+     "start": 943,
+     "end": 1046
+    },
+    {
+     "url": "/api/project-modules",
+     "start": 943,
+     "end": 1046
+    },
+    {
+     "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
+     "start": 944,
+     "end": 1046
+    },
+    {
+     "url": "/api/weekly-concepts?weekStart=2026-10-19",
+     "start": 944,
+     "end": 1078
+    },
+    {
+     "url": "/api/projects",
+     "start": 945,
+     "end": 1151
+    },
+    {
+     "url": "/api/calendar/status",
+     "start": 1540,
+     "end": 1649
+    },
+    {
+     "url": "/api/gmail/status",
+     "start": 1544,
+     "end": 1649
+    },
+    {
+     "url": "/api/weather",
+     "start": 1550,
+     "end": 1653
+    }
+   ],
+   "duplicateApi": [],
+   "jsCount": 38,
+   "jsKB": 178,
+   "screencastFrames": 10,
+   "errors": [],
+   "scroll": {
+    "frames": 90,
+    "over33ms": 0,
+    "p95": 17,
+    "max": 17,
+    "domMutations": 0,
+    "longTasks": []
+   },
+   "drags": {
+    "header": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "attention": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "projects": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    }
+   },
+   "tabs": {
+    "toProjects": 243,
+    "toHome": 106
+   }
+  }
+ ],
+ "seeded": {
+  "projects": [
+   "[합성] 태스크 없는 프로젝트",
+   "[합성] 태스크 하나",
+   "[합성] 태스크가 많은 프로젝트"
+  ]
+ }
+}

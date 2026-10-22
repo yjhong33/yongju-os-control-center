@@ -20,10 +20,10 @@ try {
  if(width===360){
  let release;const gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/api/life?view=home',async route=>{await gate;await route.continue();});
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Loading'}).waitFor(); // UX-15: the shell frame, not a separate launch page
- assert.ok(await page.getByRole('link',{name:'YH manager, Home'}).first().isVisible());
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Opening YH manager'}).waitFor(); // UX-17: the Claude-style launch screen on a cold start
+ assert.equal(await page.locator('.yh-launch .yh-wordmark').count(),1,'launch shows the YH manager wordmark');
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:'.sites-runtime/ux14/yh-launch.png'});
- release();await page.locator('.v2-tabs').waitFor();await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'YH manager');
+ release();await page.locator('.v2-tabs').waitFor();assert.ok(await page.getByRole('link',{name:'YH manager, Home'}).first().isVisible());await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'YH manager');
  }
 
  await page.goto(origin+`/projects?id=${project.id}&pt=todo`);await page.locator('[data-swipe]').waitFor();
@@ -50,5 +50,5 @@ try {
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:`.sites-runtime/ux14/home-${width}.png`});
  assert.deepEqual(errors,[]);console.log(`PASS ${width}: swipe both directions, no fade entrance or drag overflow, home width/overscroll`);await context.close();
  }
- console.log('PASS UI Reopen -> home Next actions -> reload persistence');
+ console.log('PASS UI Reopen -> home Next Actions -> reload persistence');
 } finally {await browser?.close();await h.close();}

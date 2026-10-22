@@ -1019,3 +1019,34 @@ html, body { overscroll-behavior-x: none; }
 @media (prefers-reduced-motion: reduce) {
   .v2-btn:active, .v2-icon-btn:active, .v2-tab:active, .v2-icon-link:active, .v2-seg-btn:active, .v2-capture-btn:active { transform: none; }
 }
+
+/* ===== UX-17 layer ===== */
+/* Home section headings fold their section (home-section.tsx). The whole title is one 44px button; the chevron turns
+   when folded. Folded sections keep their heading row and links. */
+.v2-sec-fold { margin: 0; }
+.v2-sec-fold-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -6px 0; padding: 0 8px 0 0; border: 0; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--v2-r-sm); -webkit-tap-highlight-color: transparent; }
+.v2-sec-fold-btn:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-sec-fold-btn:active { opacity: .7; }
+.v2-sec-chevron { color: var(--v2-text-3); transition: transform .15s ease; }
+.v2-sec-fold-btn[aria-expanded="false"] .v2-sec-chevron { transform: rotate(-90deg); }
+.v2-home-sec-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.v2-home-sec-body[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .v2-sec-chevron { transition: none; } }
+
+/* Top scroll fade, longer and softer (Samsung Health-like): 84px on phones (+ the top safe area), 56px on desktop. Eased
+   stops in the page colour; never takes touches; off on first view and with no transition under reduced motion. */
+.v2-top-fade { height: calc(env(safe-area-inset-top) + 84px);
+  background: linear-gradient(to bottom, var(--v2-bg) 0, var(--v2-bg) env(safe-area-inset-top),
+    color-mix(in srgb, var(--v2-bg) 90%, transparent) calc(env(safe-area-inset-top) + 14px),
+    color-mix(in srgb, var(--v2-bg) 66%, transparent) calc(env(safe-area-inset-top) + 34px),
+    color-mix(in srgb, var(--v2-bg) 32%, transparent) calc(env(safe-area-inset-top) + 56px),
+    color-mix(in srgb, var(--v2-bg) 10%, transparent) calc(env(safe-area-inset-top) + 72px), transparent 100%); }
+@media (min-width: 1024px) { .v2-top-fade { height: 56px; } }
+@supports not (background: color-mix(in srgb, red 10%, blue)) {
+  .v2-top-fade { background: linear-gradient(to bottom, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
+}
+/* Launch screen fade-out (launch-screen.tsx styles itself inline for the first paint). */
+.yh-launch .yh-icon { border-radius: 10px; }
+.yh-launch[data-leaving] { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .yh-launch[data-leaving] { transition: none; } }

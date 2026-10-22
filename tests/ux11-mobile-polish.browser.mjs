@@ -53,7 +53,7 @@ try{
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');
  const fade=()=>p.evaluate(()=>{const f=document.querySelector('.v2-top-fade'),s=getComputedStyle(f);return {op:Number(s.opacity),pe:s.pointerEvents,h:f.getBoundingClientRect().height,hit:document.elementFromPoint(200,10)?.classList.contains('v2-top-fade')};});
  let f=await fade();assert.equal(f.op,0,'not faded on first view');assert.equal(f.pe,'none');
- await p.evaluate(()=>scrollTo(0,300));await p.waitForTimeout(400);f=await fade();assert.equal(f.op,1,'fade shows after scrolling');assert.equal(f.hit,false,'fade never receives taps');assert.ok(f.h>=30&&f.h<=60);
+ await p.evaluate(()=>scrollTo(0,300));await p.waitForTimeout(400);f=await fade();assert.equal(f.op,1,'fade shows after scrolling');assert.equal(f.hit,false,'fade never receives taps');assert.ok(f.h>=72&&f.h<=96,'UX-17 longer fade '+f.h);
  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);assert.equal((await fade()).op,0,'gone again at the top');
 
  // 3. Graphite surfaces: page, card and elevated steps differ; cards carry a role tint; weekly theme leads its card.
@@ -68,8 +68,8 @@ try{
  assert.match(surf.tint,/gradient/,'weekly card role tint');assert.match(surf.attention,/gradient/,'Needs Attention role tint');
  assert.ok(surf.label<=12&&surf.title>=surf.label*1.5&&surf.titleWeight>=700,'theme title leads the label '+JSON.stringify([surf.label,surf.title]));
  assert.equal(surf.titleText,LONG_THEME,'the theme is shown in full (wraps, not cut)');assert.equal(String(surf.bodyClamp),'3','note clamped to 3 lines');
- await p.setViewportSize({width:390,height:664});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next actions/}).waitFor();
- assert.ok(await p.evaluate(()=>document.getElementById('pj-h').getBoundingClientRect().bottom<=document.querySelector('nav.v2-tabs').getBoundingClientRect().top),'Today and Next actions on the first screen at 390×664 (UX-15 order)');
+ await p.setViewportSize({width:390,height:664});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();
+ assert.ok(await p.evaluate(()=>document.getElementById('pj-h').getBoundingClientRect().bottom<=document.querySelector('nav.v2-tabs').getBoundingClientRect().top),'Today and Next Actions on the first screen at 390×664 (UX-15 order)');
  await p.screenshot({path:`${out}/home-390x664.png`});await p.setViewportSize({width:390,height:844});
 
  // 4. Tasks: the top entry is Task; project choice, save with read-back, list with project + status, link to the project.
@@ -175,5 +175,5 @@ try{
   if(theme==='light')assert.notEqual((await vp2.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).getPropertyValue('--v2-bg'))).trim().toUpperCase(),'#0E0F11');
   await v.close();}
  assert.deepEqual(errors,[],'page errors');
- console.log('PASS: bar pinned on 4 screens (no fixed-breaking ancestors, same size, 8px gap, content clears), fade<bar<notice<popover, keyboard hides bar; top fade off→on→off, no taps; graphite page<card<elevated, role tints, weekly theme leads; Today + Next actions first screen (UX-15); Tasks: project choice, injected failure keeps input + retry, idempotent save with read-back, All tasks with project+status+link, unsaved-exit confirm, ⋯ New task preselects project; Notes kept in Tasks › Earlier notes + linkable; Settings 3 tabs + swipe; Korean project tabs (lang=ko, URL values unchanged), English nav; MOCK Google month titles 1/2/2/3 + "+N" at 10px/2 lines (mobile) · 11px/1 line (desktop), multi-day bars, read-only + Grant calendar access; LAM Research study record (Studied / Materials not linked, Log a session, Open LAM Onboarding); no zoom lock, touch-action manipulation, 16px fields; 360/390/430/1440 × Midnight/Light no overflow');
+ console.log('PASS: bar pinned on 4 screens (no fixed-breaking ancestors, same size, 8px gap, content clears), fade<bar<notice<popover, keyboard hides bar; top fade off→on→off, no taps; graphite page<card<elevated, role tints, weekly theme leads; Today + Next Actions first screen (UX-15); Tasks: project choice, injected failure keeps input + retry, idempotent save with read-back, All tasks with project+status+link, unsaved-exit confirm, ⋯ New task preselects project; Notes kept in Tasks › Earlier notes + linkable; Settings 3 tabs + swipe; Korean project tabs (lang=ko, URL values unchanged), English nav; MOCK Google month titles 1/2/2/3 + "+N" at 10px/2 lines (mobile) · 11px/1 line (desktop), multi-day bars, read-only + Grant calendar access; LAM Research study record (Studied / Materials not linked, Log a session, Open LAM Onboarding); no zoom lock, touch-action manipulation, 16px fields; 360/390/430/1440 × Midnight/Light no overflow');
 }finally{await browser?.close();await h.close();}

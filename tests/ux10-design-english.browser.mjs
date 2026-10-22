@@ -63,9 +63,9 @@ try{
  const after=(await (await h.fetch('/api/projects/'+pat.id)).json()).item;assert.equal(after.status,before.status);assert.equal(after.version,before.version,'cancel writes nothing');
  assert.ok(await trigger.evaluate(e=>e===document.activeElement),'focus returns after the dialog');
 
- // 5. Floating bar + weather capsule + Today and Next actions on the first screen, at phone widths (UX-15 order:
- //    Today → Next actions → Needs Attention, so Needs Attention now follows further down).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next actions/}).waitFor();await p.waitForTimeout(300);
+ // 5. Floating bar + weather capsule + Today and Next Actions on the first screen, at phone widths (UX-15 order:
+ //    Today → Next Actions → Needs Attention, so Needs Attention now follows further down).
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(300);
   const m=await p.evaluate(()=>{const bar=document.querySelector('nav.v2-tabs'),b=bar.getBoundingClientRect(),s=getComputedStyle(bar),act=bar.querySelector('[aria-current="page"]');
    const pill=document.querySelector('.v2-weather-pill').getBoundingClientRect(),link=document.querySelector('.v2-weather-src')?.getBoundingClientRect();
    const head=document.getElementById('pj-h').getBoundingClientRect(),first=document.getElementById('agenda-h').getBoundingClientRect();
@@ -74,7 +74,7 @@ try{
     head:head.bottom,first:first?.bottom??Infinity,barTop:b.top,overflow:document.documentElement.scrollWidth>innerWidth};});
   assert.ok(Math.abs(m.gap-8)<=1&&m.side>=11,`${w}: floating bar ${m.gap}/${m.side}`);assert.ok(m.radius>=24&&m.activeRadius>=20,'rounded bar, capsule tab');assert.notEqual(m.active,'rgba(0, 0, 0, 0)','active tab filled');
   assert.ok(m.pillH>=30&&m.pillH<=34&&!m.pillClip,`${w}: weather capsule ${m.pillH}`);if(m.linkCenter!==null)assert.ok(Math.abs(m.pillCenter-m.linkCenter)<=1.5,`${w}: capsule and link share a centre line (${m.pillCenter}/${m.linkCenter})`);
-  assert.ok(m.head<=m.barTop&&m.first<=m.barTop,`${w}×${hh}: Today and Next actions above the bar`);assert.equal(m.overflow,false);
+  assert.ok(m.head<=m.barTop&&m.first<=m.barTop,`${w}×${hh}: Today and Next Actions above the bar`);assert.equal(m.overflow,false);
   await p.screenshot({path:`${out}/home-first-midnight-${w}.png`});}
 
  // 6. Widths × themes on the main screens: no sideways scroll, no white surfaces in Midnight, English app labels.

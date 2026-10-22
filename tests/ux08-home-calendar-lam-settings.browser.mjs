@@ -48,7 +48,7 @@ try{
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
  await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
  const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
- const order=['Today','Next actions','Needs Attention'].map(t=>heads.indexOf(t));
+ const order=['Today','Next Actions','Needs Attention'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
@@ -56,14 +56,16 @@ try{
  const cards=p.locator('[data-project-row]');assert.equal(await cards.first().getAttribute('data-project-row'),pinned.id,'pinned first');
  const pin=cards.first().locator('.v2-pj-pin');assert.equal(await pin.getAttribute('title'),'Pinned to Home');assert.equal((await pin.locator('.v2-sr-only').textContent()).trim(),'Pinned ·');
  const pc=p.locator(`[data-project-row="${pat.id}"]`);
- assert.equal((await pc.locator('.v2-pj-due').innerText()).trim(),`Overdue ${md(shift(today,-2))}`);
+ // UX-15: the due date sits on the task's own row ("Next · Overdue …"), not in the card header.
+ assert.match((await pc.locator('.v2-pj-task-meta').first().innerText()).trim(),new RegExp(`Overdue ${md(shift(today,-2))}$`));
  const check=pc.getByRole('button',{name:'Done: '+LONG}),more=pc.getByRole('button',{name:'Project actions'});
  const [cb,mb,nb]=[await check.boundingBox(),await more.boundingBox(),await pc.locator('.v2-pj-name').boundingBox()];
  assert.ok(Math.abs(mb.y-nb.y)<24&&mb.x-(cb.x+cb.width)>=150,'⋯ on the name row, far from the check');
  assert.ok(cb.width>=44&&cb.height>=44&&mb.width>=44&&mb.height>=44,'44px targets');
  const ec=p.locator(`[data-project-row="${empty.id}"]`),set=ec.getByRole('link',{name:'Set the next task'});
  assert.equal(await set.getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);assert.ok(!(await set.getAttribute('class')).includes('v2-btn'),'text link, not a box button');
- const h1=await pc.boundingBox();assert.ok(h1.height<=150,'card height '+h1.height);
+ // UX-15 cards list up to three open tasks, so the compact bound is per task row (header up to two lines ~110px + ≤70px per row: a two-line title, its Show all link and meta).
+ const h1=await pc.boundingBox(),rows=await pc.locator('.v2-pj-task').count();assert.ok(h1.height<=110+rows*70,`card height ${h1.height} for ${rows} rows`);
  await more.click();await p.getByRole('menuitemcheckbox',{name:'Pin to Home'}).waitFor();await more.click();await p.getByRole('menu').waitFor({state:'detached'});
  // Today "+": REAL — Calendar isn't configured on this Worker, so it explains instead of pretending to save.
  const add=p.getByRole('button',{name:'Add event',exact:true});await add.click();

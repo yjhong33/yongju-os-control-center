@@ -243,10 +243,15 @@ function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected:
   return (
     <button type="button" data-item-id={item.id} className={`v2-cal-item v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined} data-done={item.done || undefined} aria-pressed={selected} onClick={onSelect}>
       {item.kind === "google" && item.time !== ALL_DAY && <span className="v2-meta v2-num">{item.time}</span>}<span className="v2-cal-item-title">{item.title}</span>
+      {item.kind !== "google" && <span className="v2-meta v2-cal-item-meta">{itemMeta(item)}</span>}
     </button>
   );
 }
 
+/** UX-17: one status line for LAM items in the day list and the desktop week grid (lesson studied / material linked). */
+// "materials not linked" only when the link is known to be missing (null); undefined = LAM Research still loading.
+const unlinked = (item: AppDateItem) => item.material === null ? " · materials not linked" : "";
+const itemMeta = (item: AppDateItem) => `${item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : " · not studied yet"}${unlinked(item)}` : item.kind === "lam_review" ? `Revisit${unlinked(item)}` : item.label}${item.done ? " · done" : ""}`;
 const isAllDay = (item: AppDateItem) => item.kind !== "google" || item.time === ALL_DAY;
 /** All-day first (app dates, then Google all-day), then timed events by start. */
 function sortDay(items: AppDateItem[]) {
@@ -261,7 +266,7 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
         {time !== null && <b className="v2-cal-day-time v2-num">{time}</b>}
         <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined}>
           <span className="v2-cal-item-title">{item.title}</span>
-          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : ""}` : item.kind === "lam_review" ? `Revisit${item.material ? "" : " · materials not linked"}` : item.label}{item.done ? " · done" : ""}</span>}
+          {item.kind !== "google" && <span className="v2-meta">{itemMeta(item)}</span>}
         </span>
       </button>
     </li>
@@ -367,7 +372,7 @@ function LearnDetail({ item }: { item: AppDateItem }) {
             {material.original ? <a href={material.original} className="v2-btn v2-btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="Open the lesson mail in Gmail (new tab)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
               : <span className="v2-meta">No mail link</span>}
           </div>
-        </> : <p className="v2-empty" style={{ padding: 12 }}>Materials not linked to this date.{item.kind === "lam_review" ? " Once the lesson with the same Day is saved, it opens here." : ""}</p>}
+        </> : item.material === undefined ? <p className="v2-meta" role="status" style={{ margin: 0 }}>Checking LAM Research…</p> : <p className="v2-empty" style={{ padding: 12 }}>Materials not linked to this date.{item.kind === "lam_review" ? " Once the lesson with the same Day is saved, it opens here." : ""}</p>}
       </section>
       {lesson && <dl className="v2-lam-facts v2-num">
         <div><dt>Lesson</dt><dd>{formatShort(item.date)}</dd></div>

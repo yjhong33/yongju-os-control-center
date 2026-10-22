@@ -7,6 +7,7 @@ import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
+import { HomeSectionTitle, useHomeFold } from "../home/home-section";
 import { createCalendarHttpSource } from "@/lib/integrations/calendar.mjs";
 
 export type HomeCalendarRead = {data:{connection:{state:string;configured:boolean;lastSuccessAt:number|string|null;source?:string};events:GoogleEvent[]}|null;error:number|null;loading:boolean;retry:()=>void};
@@ -27,20 +28,23 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   const load=()=>source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});void load();window.addEventListener("focus",load);
   return()=>{alive=false;window.removeEventListener("focus",load);};
  },[adding,source]);
+ const fold=useHomeFold("today");
  const permission=createPermission(status);
  const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
- return <section className="v2-home-sec v2-home-schedule v2-role-schedule" aria-labelledby="agenda-h" id="agenda">
+ return <section className="v2-home-sec v2-home-schedule v2-role-schedule" aria-labelledby="agenda-h" id="agenda" data-folded={!fold.open || undefined}>
   <div className="v2-home-sec-head">
-   <h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />Today</h2>
+   <HomeSectionTitle id="agenda-h" bodyId="agenda-body" open={fold.open} onToggle={fold.toggle} icon={<CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />}>Today</HomeSectionTitle>
    <span className="v2-home-sec-tools">
     <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${today}&view=day`}>Calendar</Link>
    </span>
   </div>
+  <div id="agenda-body" className="v2-home-sec-body" hidden={!fold.open}>
   {adding&&(status===null?<p role="status" className="v2-meta" style={{margin:0}}>Checking Google Calendar…</p>
    :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:today}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave permission={{canSave:permission.canCreate,reason:permission.reason,action:permission.action,canSelectCalendar:status?.canSelectCalendar,needsSelectionAuthorization:status?.needsCalendarSelectionAuthorization}}/></div>
    :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
   <HomeCalendar today={today} read={read}/>
+  </div>
  </section>;
 }
 

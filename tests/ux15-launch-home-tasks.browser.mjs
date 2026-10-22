@@ -11,12 +11,14 @@ const port=5365,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 const out='docs/evidence/ux-15';mkdirSync(out,{recursive:true});
 try{
  await h.login();const s=await seedUx15(h);
- // Static shell: the page colour is set before any stylesheet; no launch page; the brand lockup is in the shell.
+ // Static shell: the page colour is set before any stylesheet and the launch lockup is in the first HTML (UX-17).
  const shell=await (await h.fetch('/')).text();
  assert.ok(shell.indexOf('<style>html{background:#0E0F11')<shell.indexOf('</head>')&&/<meta name="color-scheme" content="dark light"/.test(shell),'page colour and colour scheme in <head>');
  assert.match(shell,/<style>html\{background:#0E0F11;color-scheme:dark\}html\[data-theme=light\]\{background:#F2F2EF;color-scheme:light\}<\/style>/,'pre-paint page colour');
- assert.ok(!shell.includes('yh-launch')&&!shell.includes('Opening your workspace'),'no separate launch page');
- assert.ok(shell.includes('yh-wordmark')&&shell.includes('aria-label="YH manager, Home"'),'brand lockup in the first HTML');
+ // UX-17: the first HTML is the Claude-style launch screen (Y icon + serif wordmark, dark, styled inline) — no old copy.
+ assert.ok(shell.includes('yh-launch')&&shell.includes('yh-wordmark')&&shell.includes('aria-label="Opening YH manager"'),'launch lockup in the first HTML');
+ assert.ok(/class="yh-launch"[^>]*style="[^"]*background:#0E0F11/i.test(shell),'launch is dark before any stylesheet');
+ assert.ok(!shell.includes('Opening your workspace')&&!shell.includes('yh-launch-mark'),'no old launch copy or text mark');
  assert.ok(!/[가-힣]{2,}|합성/.test(shell),'shell has no user data');
  const manifest=await (await h.fetch('/manifest.webmanifest')).json();
  assert.equal(manifest.name,'YH manager');assert.equal(manifest.background_color,'#0E0F11');assert.equal(manifest.theme_color,'#0E0F11');
@@ -29,22 +31,26 @@ try{
   await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   if(theme==='light')await c.addInitScript(()=>{try{localStorage.setItem('yj-theme','light');}catch{}});return c;};
 
- // 1. Start sequence (390, both themes): while Home's data is held back the shell frame shows — page colour of the theme,
- //    one Y icon in the header brand, the tabs — and then Home replaces only the content.
+ // 1. Start sequence (390, both themes): while Home's data is held back the launch screen shows — dark #0E0F11 in both
+ //    themes (it continues the dark system splash), one Y icon beside the wordmark in the middle — then it fades over Home.
  for(const theme of ['dark','light']){
   const c=await ctx(390,theme),p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let release;const gate=new Promise(r=>{release=r;});await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
   const apiCalls=[];p.on('request',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/api/'))apiCalls.push(u.pathname+u.search);});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
-  await p.getByRole('status',{name:'Loading'}).waitFor();
-  const frame=await p.evaluate(()=>({bg:getComputedStyle(document.documentElement).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,
-   icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,tabs:!!document.querySelector('.v2-tabs'),launch:!!document.querySelector('.yh-launch')}));
-  assert.equal(frame.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: frame page colour`);
-  assert.equal(frame.meta,theme==='dark'?'#0E0F11':'#F2F2EF',`${theme}: status bar colour`);
-  assert.equal(frame.icons,1,'one logo on screen');assert.ok(frame.tabs&&!frame.launch);
+  await p.getByRole('status',{name:'Opening YH manager'}).waitFor();
+  const frame=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),r=l.getBoundingClientRect(),i=l.querySelector('.yh-icon').getBoundingClientRect(),w=l.querySelector('.yh-wordmark').getBoundingClientRect();
+   return {bg:getComputedStyle(l).backgroundColor,full:r.width===innerWidth&&r.height===innerHeight,
+    icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,tabs:!!document.querySelector('.v2-tabs'),
+    centre:Math.abs((i.left+w.right)/2-innerWidth/2),middle:Math.abs((i.top+i.bottom)/2-innerHeight/2),align:Math.abs((i.top+i.bottom)/2-(w.top+w.bottom)/2),wordLeftOfIcon:w.left<i.right};});
+  assert.equal(frame.bg,'rgb(14, 15, 17)',`${theme}: launch is Midnight like the system splash`);assert.ok(frame.full,'full screen');
+  assert.equal(frame.icons,1,'one logo on screen');assert.ok(!frame.tabs,'no app chrome behind it yet');
+  assert.ok(frame.centre<=2&&frame.middle<=2&&frame.align<=2&&!frame.wordLeftOfIcon,'icon left, wordmark right, centred '+JSON.stringify(frame));
   if(theme==='dark')await p.screenshot({path:`${out}/start-frame-dark-390.png`});
   release();await p.locator('#pj-h').waitFor();await p.unroute('**/api/life?view=home');
-  assert.equal(await p.getByRole('status',{name:'Loading'}).count(),0);
+  await p.locator('.yh-launch').waitFor({state:'detached'});assert.equal(await p.getByRole('status',{name:'Loading'}).count(),0);
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: Home in its theme`);
+  assert.equal(await p.evaluate(()=>document.querySelector('meta[name=theme-color]').content),theme==='dark'?'#0E0F11':'#F2F2EF',`${theme}: status bar colour`);
   await p.waitForTimeout(500);
   // All of Home's first reads start together (no second wave after render) and tasks come from ONE request.
   assert.equal(apiCalls.filter(u=>u==='/api/tasks?status=open').length,1,'one task read for all projects');
@@ -55,7 +61,7 @@ try{
    return {dy:Math.abs((i.top+i.bottom)/2-(w.top+w.bottom)/2),wh:w.height,iw:i.width,gap:w.left-i.right};});
   assert.ok(brand.dy<=2&&brand.wh>=20&&brand.iw>=24&&brand.gap>=6&&brand.gap<=12,JSON.stringify(brand));
   assert.ok(await p.getByRole('link',{name:'YH manager, Home'}).first().isVisible());
-  // 2. Home order: Today → Next actions → Needs Attention, the same in the DOM and on screen.
+  // 2. Home order: Today → Next Actions → Needs Attention, the same in the DOM and on screen.
   const order=await p.evaluate(()=>['agenda-h','pj-h','new-h'].map(id=>{const e=document.getElementById(id);return {y:e.getBoundingClientRect().top,i:[...document.querySelectorAll('h2')].indexOf(e)};}));
   assert.ok(order[0].y<order[1].y&&order[1].y<order[2].y&&order[0].i<order[1].i&&order[1].i<order[2].i,JSON.stringify(order));
   assert.deepEqual(errors,[]);
@@ -63,7 +69,7 @@ try{
   await c.close();
  }
 
- // 3. Next actions with several tasks (390 dark).
+ // 3. Next Actions with several tasks (390 dark).
  const c=await ctx(390),p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(origin+'/');await p.locator('#pj-h').waitFor();
  const card=name=>p.locator('.v2-pj-card').filter({has:p.getByRole('link',{name,exact:true})});
@@ -120,5 +126,5 @@ try{
   if([360,430,1440].includes(width)){await p2.goto(origin+'/');await p2.locator('#pj-h').waitFor();await p2.waitForTimeout(300);await p2.screenshot({path:`${out}/home-${theme}-${width}.png`});}
   await c2.close();
  }
- console.log('PASS UX-15: pre-paint colour + no launch page + one logo (dark/light), manifest colours/maskable, lockup alignment, Today→Next actions→Needs Attention, one /api/tasks read, 3 tasks + Show all · N, next first, waiting kept, done/cancelled excluded, long title path, 44px checks, 0/1/many, same set as project, Done/Undo/Reopen → Home, refresh without flash, sideways drags fixed, 300–1440 × both themes no overflow');
+ console.log('PASS UX-15/17: pre-paint colour + Claude-style launch (centred lockup, dark, one logo, fades) (dark/light), manifest colours/maskable, lockup alignment, Today→Next Actions→Needs Attention, one /api/tasks read, 3 tasks + Show all · N, next first, waiting kept, done/cancelled excluded, long title path, 44px checks, 0/1/many, same set as project, Done/Undo/Reopen → Home, refresh without flash, sideways drags fixed, 300–1440 × both themes no overflow');
 }finally{await browser?.close();await h.close();}

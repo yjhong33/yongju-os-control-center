@@ -12,6 +12,11 @@ export function YIcon({ size = 28 }: { size?: number }) {
   </svg>;
 }
 
+/** The serif wordmark alone, at an explicit pixel height (used where styles may not have loaded yet, e.g. the launch screen). */
+export function Wordmark({ height }: { height: number }) {
+  return <svg className="yh-wordmark" width={Math.round(height * 5975 / 1210)} height={height} viewBox="0 -940 5975 1210" aria-hidden="true" focusable="false"><path d={WORDMARK} fill="currentColor" /></svg>;
+}
+
 /** Icon + serif wordmark. Height follows the font size of the parent, so large-text settings scale it. */
 export default function BrandLockup({ className }: { className?: string }) {
   return <span className={`yh-brand${className ? ` ${className}` : ""}`}>

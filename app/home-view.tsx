@@ -9,6 +9,7 @@ import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
 import { useProjects } from "./components/v2/project/project-store";
 import { useState } from "react";
+import { HomeSectionTitle, useHomeFold } from "./components/v2/home/home-section";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
@@ -38,6 +39,7 @@ type Arrival = { key: string; title: string; href: string; meta: string; on: str
 export default function HomeView({ life, lamEntries, library, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[]; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
   const today = kstToday();
   const { items: execution } = useProjects();
+  const nextFold = useHomeFold("next");
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
   const projects = life.projects.filter(project => !project.archivedAt).map(project => ({ ...project, pinned: execution[project.id]?.pinned ?? false }));
@@ -76,14 +78,15 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
 
       <HomeWeeklyConcept today={today} />
 
-      {/* UX-15 reading order (DOM = screen order on phones): Today → Next actions → Needs Attention. On wide screens
+      {/* UX-15 reading order (DOM = screen order on phones): Today → Next Actions → Needs Attention. On wide screens
           Today sits in the right column; Next actions and Needs Attention follow each other on the left. */}
       <div className="v2-home-grid">
         <HomeSchedule today={today} read={calendar} />
 
         <div className="v2-home-main">
-          <section className="v2-home-sec v2-role-project" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next actions</h2><Link href="/projects">All projects</Link></div>
+          <section className="v2-home-sec v2-role-project" aria-labelledby="pj-h" data-folded={!nextFold.open || undefined}>
+            <div className="v2-home-sec-head"><HomeSectionTitle id="pj-h" bodyId="pj-body" open={nextFold.open} onToggle={nextFold.toggle} icon={<FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />}>Next Actions</HomeSectionTitle><Link href="/projects">All projects</Link></div>
+            <div id="pj-body" className="v2-home-sec-body" hidden={!nextFold.open}>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
@@ -101,6 +104,7 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
             )}
             {activeProjects.length > 6 && <Link href="/projects" className="v2-text-link">{activeProjects.length - 6} more in progress ›</Link>}
             {heldProjects.length > 0 && <Link href="/projects" className="v2-meta v2-text-link">{heldProjects.length} on hold</Link>}
+            </div>
           </section>
           <MustCheck arrivals={arrivals} />
           <LibraryCapture />
@@ -118,8 +122,10 @@ function MustCheck({ arrivals }: { arrivals: Arrival[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? arrivals : arrivals.slice(0, MUST_FIRST);
   const unread = arrivals.filter(item => item.unread).length;
-  return <section className="v2-home-sec v2-role-attention" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `${unread} unread · ` : ""}{arrivals.length}</span>}</h2><Link href="/archive">Archive</Link></div>
+  const fold = useHomeFold("attention");
+  return <section className="v2-home-sec v2-role-attention" aria-labelledby="new-h" data-folded={!fold.open || undefined}>
+    <div className="v2-home-sec-head"><HomeSectionTitle id="new-h" bodyId="new-body" open={fold.open} onToggle={fold.toggle} icon={<Inbox size={16} aria-hidden="true" className="v2-sec-icon" />}>Needs Attention{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `${unread} unread · ` : ""}{arrivals.length}</span>}</HomeSectionTitle><Link href="/archive">Archive</Link></div>
+    <div id="new-body" className="v2-home-sec-body" hidden={!fold.open}>
     {arrivals.length === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list v2-tinted" id="must-list">
       {shown.map(item => <div key={item.key} className="v2-row v2-arrival">
         <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
@@ -131,6 +137,7 @@ function MustCheck({ arrivals }: { arrivals: Arrival[] }) {
       </div>)}
     </div>}
     {arrivals.length > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "Show less" : `Show ${arrivals.length - MUST_FIRST} more`}</button>}
+    </div>
   </section>;
 }
 

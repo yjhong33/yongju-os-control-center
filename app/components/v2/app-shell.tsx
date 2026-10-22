@@ -6,7 +6,7 @@ import ScrollState from "./scroll-state";
 import Notice from "./notice";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CalendarDays, FolderKanban, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
+import { CalendarDays, FolderKanban, Home, LogOut, MoreHorizontal, Search, Settings, type LucideIcon } from "lucide-react";
 import HeaderMenu from "./header-menu";
 import BrandLockup from "./brand";
 import SidebarTaskButton from "./tasks/sidebar-task-button";
@@ -45,7 +45,8 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           <div className="v2-mobile-top">
             <Link href="/" className="v2-brand v2-brand-compact" aria-label="YH manager, Home"><BrandLockup /></Link>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
-            <HeaderMenu />
+            {/* UX-17: while loading, a same-size placeholder — a tap on a menu that is about to be replaced would be lost. */}
+            {skeleton ? <span className="v2-icon-link v2-icon-plain" aria-hidden="true"><MoreHorizontal size={20} /></span> : <HeaderMenu />}
           </div>
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>

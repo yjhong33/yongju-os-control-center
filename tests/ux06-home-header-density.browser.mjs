@@ -44,10 +44,11 @@ try{
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
- const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'Needs Attention'}).waitFor(); // UX-09 name (same arrival rule)
- await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();await arr.getByText('[합성] 오늘 쓴 지난 일 메모').waitFor();
+ const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:/^Needs Attention/}).waitFor(); // UX-09 name (same arrival rule)
+ await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();
  const arrText=await arr.innerText();
- for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
+ // Standalone notes left Home with the My Note removal (UX-12); they are kept in Tasks › Earlier notes, never here.
+ for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','오늘 쓴 지난 일 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
  assert.equal(await arr.getByRole('link',{name:'Open the original of [합성] 이번 주에 도착한 자료'}).getAttribute('href'),'https://example.com/synthetic');
  // The library row itself (a memo written later today may sort above it, depending on the time of day).
  assert.match(await arr.locator('.v2-arrival').filter({hasText:'[합성] 이번 주에 도착한 자료'}).innerText(),/Saved by you · Added [A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}/,'title · source · actual arrival time');

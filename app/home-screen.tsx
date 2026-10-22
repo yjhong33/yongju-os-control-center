@@ -1,5 +1,7 @@
 "use client";
 import ShellSkeleton from "./components/v2/shell-skeleton";
+import LaunchScreen, { launch } from "./components/v2/launch-screen";
+import { useCallback, useState } from "react";
 import type { HomeTask } from "./components/v2/project/project-quick-actions";
 import { HOME_URLS } from "./home-reads";
 import HomeView from "./home-view";
@@ -21,7 +23,11 @@ export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
  const library = usePrivateRead<LibraryData>(HOME_URLS.library, refreshKey);
  const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
- if ((!life.data && life.loading) || (!library.data && library.loading) || (!tasks.data && tasks.loading)) return <ShellSkeleton active="home" />;
- if (!life.data || !library.data) return <AppShell active="home"><PrivateReadState read={life} /><PrivateReadState read={library} /></AppShell>;
- return <HomeView life={life.data.life} lamEntries={life.data.lamEntries} library={library.data.items} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} />;
+ // UX-17: on a cold start the launch screen stays until Home's first data is in, then fades over the ready Home.
+ const [launching, setLaunching] = useState(() => !launch.done);
+ const gone = useCallback(() => setLaunching(false), []);
+ if ((!life.data && life.loading) || (!library.data && library.loading) || (!tasks.data && tasks.loading)) return launching ? <LaunchScreen /> : <ShellSkeleton active="home" />;
+ const cover = launching && <LaunchScreen leaving onGone={gone} />;
+ if (!life.data || !library.data) return <>{cover}<AppShell active="home"><PrivateReadState read={life} /><PrivateReadState read={library} /></AppShell></>;
+ return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} library={library.data.items} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} /></>;
 }

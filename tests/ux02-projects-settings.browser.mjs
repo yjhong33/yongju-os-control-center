@@ -87,6 +87,8 @@ try{
  // UX-10: archiving asks in a modal dialog (Cancel focused first) instead of window.confirm.
  p.once('dialog',()=>{throw Error('native confirm should not be used');});await p.getByRole('button',{name:'Archive project'}).click();
  {const d=p.getByRole('dialog',{name:'Archive this project?'});await d.waitFor();assert.equal(await p.evaluate(()=>document.activeElement?.textContent),'Cancel','Cancel is focused first');await d.getByRole('button',{name:'Archive',exact:true}).click();}await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
+ // UX-15: lists keep their rows while re-reading, so wait for the re-read (bounded) instead of counting at once.
+ await p.waitForFunction(()=>![...document.querySelectorAll('a')].some(a=>/개발 기록 이름 수정/.test(a.textContent)),null,{timeout:5000}).catch(()=>{});
  assert.equal(await p.getByRole('link',{name:/개발 기록 이름 수정/}).count(),0,'archived project disappears from the active list');
  const archived=(await (await h.fetch('/api/life?view=life')).json()).life.projects.find(x=>x.id===dev.id);assert.ok(archived?.archivedAt,'archive is reversible and retained in the owner record');
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.some(l=>l.projectId===dev.id),false,'archived workspace is excluded from active module links');

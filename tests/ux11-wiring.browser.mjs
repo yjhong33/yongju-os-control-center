@@ -16,7 +16,9 @@ try{
  const unauth=await h.fetch('/api/tasks');assert.equal(unauth.status,401,await unauth.text());assert.equal((await h.fetch('/api/lam-journal')).status,401);assert.equal((await h.login()).status,303);
  const p=(await post('/api/life',{type:'project',title:'[합성] LAM 프로젝트',status:'active'})).item;
  assert.equal((await h.fetch('/api/project-modules/'+p.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({module:'lam',expectedVersion:null})})).status,201);
- const n=(await post('/api/life',{type:'journal',title:'원문 메모',body:'한국어 원문\n\n보존',occurredAt:'2026-10-22'})).item;
+ // Standalone note creation is retired (410 since UX-12); a preserved old note is inserted into the isolated D1 directly.
+ const owner=(await h.db().prepare('SELECT user_id AS u FROM life_projects WHERE id=?').bind(p.id).first()).u,n={id:'ux11-wiring-note'};
+ await h.db().prepare("INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,source_type,created_at) VALUES(?,?,?,?,?,'user_entry',?)").bind(n.id,owner,'2026-10-22','원문 메모','한국어 원문\n\n보존',new Date().toISOString()).run();
  const input={projectId:p.id,sourceNoteId:n.id,title:'실행할 일',note:'별도 태스크 내용'};
  const made=await post('/api/tasks',input),again=await post('/api/tasks',input);assert.equal(made.item.id,again.item.id);
  assert.equal((await(await h.fetch('/api/projects/'+p.id+'/steps')).json()).items[0].id,made.item.id);
