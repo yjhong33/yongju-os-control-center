@@ -757,7 +757,7 @@ html[data-theme="dark"] .v2-root .v2-btn-primary { box-shadow: 0 6px 18px rgb(60
 /* Floating, rounded bottom bar (UX-10): 5 + 48 + 5px tall, 8px above the home indicator, the active item is a capsule.
    --v2-tabbar-h is the space content must clear (bar + its 8px gap); the safe-area inset is added once, outside the bar. */
 .v2-root { --v2-tabbar-h: 66px; }
-.v2-tabs { inset: auto max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); max-width: 560px; margin: 0 auto;
+.v2-tabs { inset: auto max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom) + var(--v2-visible-lift, 0px)) max(12px, env(safe-area-inset-left)); max-width: 560px; margin: 0 auto;
   padding: 5px; gap: 4px; border: 1px solid var(--v2-line); border-radius: 30px; background: var(--v2-tabbar-bg); box-shadow: var(--v2-shadow-pop); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .v2-tabs { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
