@@ -1,0 +1,33 @@
+{
+  "investigation": "Read-only production Calendar metadata, no tokens/event content or writes.",
+  "connection": [
+    {
+      "state": "connected",
+      "scopes": "https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/userinfo.email openid https://www.googleapis.com/auth/calendar.events",
+      "failure": null,
+      "last_success_at": 1792643312075
+    }
+  ],
+  "readOnly": true,
+  "existingOperationCounts": [
+    {
+      "kind": "create",
+      "state": "succeeded",
+      "error": null,
+      "total": 1
+    },
+    {
+      "kind": "update",
+      "state": "succeeded",
+      "error": null,
+      "total": 4
+    }
+  ],
+  "beforeReproduction": "REPRODUCED: a second edit in the same form reuses the old op ID and fails before PATCH.",
+  "afterBrowser": "PASS: repeated edits advance verified ETags/op IDs, no-change save dispatches nothing; unknown edit verifies without redispatch and permits a new edit; missing grant has direct existing consent link.",
+  "limits": [
+    "User exact symptom clarification pending",
+    "No actual personal Calendar write or valid desktop app session claimed",
+    "Existing user input/session tabs preserved"
+  ]
+}

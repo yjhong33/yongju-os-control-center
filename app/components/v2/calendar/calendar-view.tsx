@@ -31,7 +31,7 @@ export const ALL_DAY = "All day";
 const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "LAM Research" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
-export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onSourceChange: (source: "google"|"lam") => void; onMonthChange: (iso: string) => void }>;
+export type CalendarActions = Partial<{ createEvent: true; editEvent: true; editPermissionAction: {href:string;label:string}; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onSourceChange: (source: "google"|"lam") => void; onMonthChange: (iso: string) => void }>;
 
 export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, initialCalendarId = "primary", initialShow, learnState = "ready", learnUnlinked = 0, onRetryLearn, sourceState = "ready", items, connection, loadFailed = false, actions = {} }: {
   todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; learnState?: "loading" | "ready" | "failed"; learnUnlinked?: number; onRetryLearn?: () => void; sourceState?: "ready"|"loading"|"error"; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
@@ -214,7 +214,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
                 <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
                 <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
               </div>
-              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
+              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
                 <>
                   <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
                   <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
@@ -276,7 +276,7 @@ function formatMonth(iso: string) { return fmt(iso, { year: "numeric", month: "l
 function formatDay(iso: string) { return fmt(iso, { weekday: "short", month: "short", day: "numeric" }); }
 function formatShort(iso: string) { return fmt(iso, { month: "short", day: "numeric" }); }
 
-function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEvent; date: string; time?: string; canWrite: boolean; onEdit: () => void }) {
+function GoogleDetail({ event, date, time, canWrite, reconnectAction, onEdit }: { event: GoogleEvent; date: string; time?: string; canWrite: boolean; reconnectAction?: {href:string;label:string}; onEdit: () => void }) {
   const reason = !event.organizerSelf ? "You’re not the organizer, so this event is view-only." : event.recurring ? "Edit recurring events in Google Calendar." : event.otherAttendeeCount > 0 ? "Edit events with guests in Google Calendar." : !canWrite ? "The current connection can’t save changes." : null;
   return (
     <>
@@ -288,7 +288,7 @@ function GoogleDetail({ event, date, time, canWrite, onEdit }: { event: GoogleEv
         <button type="button" className="v2-btn" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}><Pencil size={15} aria-hidden="true" />Edit</button>
         {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer" aria-label="Open in Google Calendar (new tab)"><ExternalLink size={15} aria-hidden="true" />Google</a>}
       </div>
-      {reason && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{reason}</p>}
+      {reason && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{reason} {!canWrite && event.organizerSelf && !event.recurring && event.otherAttendeeCount===0 && reconnectAction && <a className="v2-btn v2-btn-soft" href={reconnectAction.href} target="_blank" rel="noopener noreferrer">{reconnectAction.label}</a>}</p>}
       <details className="v2-details">
         <summary>Details</summary>
         <dl className="v2-cal-facts">

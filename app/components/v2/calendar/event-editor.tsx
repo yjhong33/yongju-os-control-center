@@ -18,7 +18,7 @@ const dateOf = (iso: string) => (iso.includes("T")?seoul(iso):iso).slice(0, 10);
  */
 /** `permission`: whether this form may save (create needs canCreate, edit needs canWrite) and, if not, why — shown in the form. */
 export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; permission?: { canSave: boolean; reason: string | null; canSelectCalendar?: boolean; needsSelectionAuthorization?: boolean; action?: { href: string; label: string } | null } }) {
-  const original: GoogleEvent | null = editor.mode === "edit" ? editor.event : null;
+  const [original,setOriginal] = useState<GoogleEvent | null>(() => editor.mode === "edit" ? editor.event : null);
   const [form, setForm] = useState(() => ({
     title: original?.title ?? "", location: original?.location ?? "", description: original?.description ?? "",
     date: original ? dateOf(original.start) : editor.date, endDate: original ? (original.allDay?addDays(dateOf(original.end),-1):dateOf(original.end)) : editor.date, allDay: original?.allDay ?? false,
@@ -35,10 +35,22 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     return()=>{alive=false;};
   },[original,permission.canSelectCalendar,source,targetRetry]);
   const targetAllowed=permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):calendarId==="primary";
-  const [ids] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
+  const [ids,setIds] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
   const invalid = !form.title.trim() ? "Enter a title." : form.endDate<form.date ? "The end date must not be before the start." : !form.allDay && form.endDate===form.date && form.endTime <= form.startTime ? "The end time must be after the start." : null;
+
+  const advanceEdit = (result: unknown) => {
+    if (!original) return true;
+    const event=result && typeof result==="object" ? (result as {event?:GoogleEvent}).event : null;
+    if (!event || event.eventId!==original.eventId || typeof event.etag!=="string" || !event.etag) {
+      setState({phase:"unknown",message:"The saved version could not be loaded. Check the result before editing again.",error:true});
+      return false;
+    }
+    setOriginal(event);
+    setIds({opId:crypto.randomUUID(),eventId:event.eventId});
+    return true;
+  };
 
   const save = () => {
     if (!permission.canSave || !targetAllowed || state.phase === "saving" || state.phase === "unknown") return;
@@ -50,14 +62,18 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       request = source.create(calendarCreatePayload({ opId: ids.opId, eventId: ids.eventId, calendarId, title: form.title.trim(), description: form.description, location: form.location, ...times }));
     } else {
       const changes: Record<string, unknown> = {};
-      if (form.title !== original.title) changes.title = form.title.trim();
+      if (form.title.trim() !== original.title) changes.title = form.title.trim();
       if (form.description !== original.description) changes.description = form.description;
       if (form.location !== original.location) changes.location = form.location;
-      if (Date.parse(times.start) !== Date.parse(original.start) || Date.parse(times.end) !== Date.parse(original.end) || times.allDay !== original.allDay) Object.assign(changes, times);
+      const datesChanged=form.date!==dateOf(original.start) || form.endDate!==(original.allDay?addDays(dateOf(original.end),-1):dateOf(original.end));
+      const clocksChanged=!form.allDay && (form.startTime!==timeOf(original.start) || form.endTime!==timeOf(original.end));
+      // Preserve source seconds/zone exactly for title-only edits; minute inputs must not silently rewrite untouched timestamps.
+      if (datesChanged || clocksChanged || times.allDay !== original.allDay) Object.assign(changes, times);
       if (!Object.keys(changes).length) { setState({ phase: "idle", message: "Nothing changed." }); return; }
       request = source.update(original.eventId, { calendarId, opId: ids.opId, etag: original.etag, changes });
     }
-    request.then(() => {
+    request.then(result => {
+      if(!advanceEdit(result)) return;
       onSaved();
       if (closeOnSave) { notify(`Added “${form.title.trim()}” to Google Calendar.`); onClose(); return; }
       setState({ phase: "idle", message: "Saved to Google Calendar and confirmed." });
@@ -71,8 +87,8 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
 
   const verify = () => {
     setState({ phase: "verifying" });
-    source.verify(ids.opId).then((res: { state?: string }) => {
-      if (res.state === "succeeded") { setState({ phase: "idle", message: "Confirmed: it was saved." }); onSaved(); }
+    source.verify(ids.opId).then((res: { state?: string;event?:GoogleEvent }) => {
+      if (res.state === "succeeded") { if(!advanceEdit(res))return; setState({ phase: "idle", message: "Confirmed: it was saved." }); onSaved(); }
       else setState({ phase: "unknown", message: "The result isn’t known yet. Don’t save again; check again shortly.", error: true });
     }, () => setState({ phase: "unknown", message: "The check failed. What you typed is kept.", error: true }));
   };

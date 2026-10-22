@@ -79,7 +79,7 @@ export default function CalendarLive(props: Props) {
   }, [source, connected, month, reload]);
 
   const onMonthChange = useCallback((iso: string) => setMonth(iso), []);
-  // Creating needs the server's create permission; editing an existing event still needs full write access (canWrite).
+  // Manual create/edit capabilities come from the server; legacy canWrite stays false in manual mode.
   const permission = createPermission(status);
   // UX-09: "+ 일정" always opens the form; the form itself says whether it can save (permission / read-only), so the user
   // sees the fields and the reason instead of a dead button. Nothing is shown as saved unless the server re-read it.
@@ -87,9 +87,9 @@ export default function CalendarLive(props: Props) {
     onMonthChange, onSourceChange:setActiveSource,
     createReason: status && connected ? permission.reason : null,
     ...(permission.canCreate ? { createEvent: true as const } : {}),
-    ...(permission.canEdit ? { editEvent: true as const } : {}),
+    ...(permission.canEdit ? { editEvent: true as const } : permission.action ? {editPermissionAction:permission.action} : {}),
     renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
-      permission={{ canSelectCalendar: status?.canSelectCalendar, needsSelectionAuthorization: status?.needsCalendarSelectionAuthorization, canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: editor.mode === "edit" && !permission.canEdit ? null : permission.action }} />,
+      permission={{ canSelectCalendar: status?.canSelectCalendar, needsSelectionAuthorization: status?.needsCalendarSelectionAuthorization, canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: permission.action }} />,
   };
   // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".
   const learnItems = useMemo(() => {
