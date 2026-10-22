@@ -1,5 +1,6 @@
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
+import VisibleNavigation from "./visible-navigation";
 import KeyboardAwareTabs from "./keyboard-tabs";
 import ScrollState from "./scroll-state";
 import Notice from "./notice";
@@ -26,6 +27,7 @@ export default function AppShell({ active, children, maxWidth = 1100 }: { active
       <CalendarAutoSync />
       <GmailAutoSync />
       <KeyboardAwareTabs />
+      <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-shell">

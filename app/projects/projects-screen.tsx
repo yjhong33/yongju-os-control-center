@@ -8,6 +8,7 @@ import { StatusBadge } from "@/app/components/v2/ui";
 import { CreateForm, Field, SelectField } from "@/app/components/v2/life/life-forms";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
 import { keepDots } from "@/app/components/v2/text";
+import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
 import ProjectTitle from "@/app/components/v2/project/project-title";
 import ConfirmDialog from "@/app/components/v2/confirm-dialog";
 import IconTile, { EmptyState, projectKind } from "@/app/components/v2/icon-tile";
@@ -111,7 +112,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card">
-    <span className="v2-project-card-top"><IconTile icon={kind.icon} tone={kind.tone} /><span className="v2-project-card-title" title={project.title}>{keepDots(project.title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    <span className="v2-project-card-top"><IconTile icon={kind.icon} tone={kind.tone} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {linked ? <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span> : project.description && <span className="v2-project-card-desc">{project.description}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
@@ -144,7 +145,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
     <div>
       <NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink>
       <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
-        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">Project name</span><input aria-label="Project name" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<ProjectTitle title={project.title} />}
+        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">Project name</span><input aria-label="Project name" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<ProjectTitle title={projectDisplayTitle(project.title)} />}
         {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
         {!project.archivedAt&&<span className="v2-quick-row">{editingTitle?<><button type="button" className="v2-icon-btn" aria-label="Save name" disabled={savingProject||!titleDraft.trim()} onClick={()=>void updateProject({title:titleDraft.trim()})}><Check size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Cancel renaming" disabled={savingProject} onClick={()=>{setTitleDraft(project.title);setEditingTitle(false);}}><X size={16} aria-hidden="true" /></button></>:<><button type="button" className="v2-icon-btn" aria-label="Rename project" onClick={()=>{setTitleDraft(project.title);setEditingTitle(true);}}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></>}</span>}
       </header>
