@@ -62,7 +62,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       request = source.create(calendarCreatePayload({ opId: ids.opId, eventId: ids.eventId, calendarId, title: form.title.trim(), description: form.description, location: form.location, ...times }));
     } else {
       const changes: Record<string, unknown> = {};
-      if (form.title.trim() !== original.title) changes.title = form.title.trim();
+      if (form.title !== original.title && form.title.trim() !== original.title) changes.title = form.title.trim();
       if (form.description !== original.description) changes.description = form.description;
       if (form.location !== original.location) changes.location = form.location;
       const datesChanged=form.date!==dateOf(original.start) || form.endDate!==(original.allDay?addDays(dateOf(original.end),-1):dateOf(original.end));

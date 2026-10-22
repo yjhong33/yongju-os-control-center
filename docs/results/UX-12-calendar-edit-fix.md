@@ -3,12 +3,12 @@
 ## Outcome
 - 상태: Partial — demonstrated repeat-edit defect fixed and affected checks pass; final release checks/deployment recorded below. No arbitrary personal-calendar write.
 - A single-save synthetic test did not cover another change in the same still-open editor. The old editor kept the original ETag and operation ID after a successful PATCH. The second distinct Save therefore hit idempotency_conflict before any new Google PATCH. Reproduced on the prior source, then verified fixed against built Worker + isolated D1 + synthetic Google.
-- The user's exact current symptom has been requested once and is not assumed. Actual production connection metadata is connected, required Calendar events/CalendarList/email scopes present, failure null. Prior successful operations exist; these are not new verification writes by this task. The preserved old Calendar page had a stale missing-permission message; it does not establish the current live permission state. Desktop verification tab shows sign-in verification failure. No user session was logged out and no new OAuth grant is requested on that evidence.
+- The user's exact current symptom has been requested once and is not assumed. Actual production connection metadata is connected, required Calendar events/CalendarList/email scopes present, failure null. Prior successful operations exist; these are not new verification writes by this task. The preserved old Calendar page had a stale missing-permission message; it does not establish the current live permission state. The preserved verification session is now authenticated: Settings Connections visibly reports Connected · can add and edit events. No user session was logged out and no new OAuth grant is requested on that evidence.
 
 ## 변경 파일
 | 파일 | 변경 목적 |
 |---|---|
-| `app/components/v2/calendar/event-editor.tsx` | preserve untouched seconds/timezone on title-only edits; advance baseline from server-verified event/ETag and allocate next distinct edit operation ID only after confirmed success; unknown retains ID and remains verify-only |
+| `app/components/v2/calendar/event-editor.tsx` | preserve untouched title whitespace and seconds/timezone on notes/title-only edits; advance baseline from server-verified event/ETag and allocate next distinct edit operation ID only after confirmed success; unknown retains ID and remains verify-only |
 | `lib/calendar/api.mjs` | repeat verify of an already completed operation returns the retained result event with dispatched0; owner/generation guards unchanged |
 | Calendar live/view | show existing consent/reconnect action for genuinely permission-blocked eligible edits; no grant invented and unsafe event restrictions unchanged |
 | browser/unit tests, TASK/contract/evidence | before/after repeated-edit proof, verify→next-edit, no-change dispatch0, permission CTA and390/1440 layout |
@@ -44,7 +44,11 @@ During pre-deploy checks, origin/codex/mobile-deploy advanced from1de3f54 to dea
 - New synthetic fixture creates/updates only an isolated mock calendar. User Google Calendar untouched.
 
 ## 후속 작업
-Complete release checks and existing Actions deployment, record exact source/Worker/traffic. No repeat consent is needed merely because the old tab still displays its previous permission snapshot. Fresh authenticated UI verification is separate from the actual metadata and synthetic tests.
+Complete release checks and existing Actions deployment, record exact source/Worker/traffic. No repeat consent is needed merely because the old tab still displays its previous permission snapshot. Authenticated Settings capability is verified; final corrected-release Calendar form verification follows deployment.
 
 ## Deployment
 Pending; previous live source1de3f54 / Workerf6b57714-2891-4d1a-b09d-c92d8ef2bdf0100%, successful Actions39718648558. No active run at investigation start.
+
+Final data-boundary review caught an untouched-title whitespace normalization risk in the new comparison. A cancellation request was sent to the own Actions39724471403 while its earlier observation still showed tests. The request raced with upload: the run concluded cancelled, but its deployment step had completed successfully. It must not be reported as cancelled before deployment or as a fully successful pipeline. A targeted notes-only original-title preservation assertion was added, and the corrected source is verified/deployed below.
+
+Corrected-source local checks: types/build pass (six private shells), affected backend10/10, targeted lint0 errors/warnings and Calendar browser pass including notes-only untouched-title whitespace preservation. Final exact-source full checks are required in the next Actions release.
