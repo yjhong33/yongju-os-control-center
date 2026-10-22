@@ -1,9 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
+import ShellSkeleton from "../components/v2/shell-skeleton";
 const Screen = dynamic(() => import("./settings-screen"), {
   ssr: false,
-  loading: ({error, retry}) => <main className="v2-content" aria-busy={!error}>
-    {error ? <><p role="alert">Couldn’t load this screen.</p><button type="button" onClick={retry}>Try again</button></> : <p role="status" data-private-shell-loading="">Loading…</p>}
-  </main>,
+  loading: ({error, retry}) => <ShellSkeleton active="settings" error={error} retry={retry} />,
 });
 export default function Deferred() { return <Screen />; }

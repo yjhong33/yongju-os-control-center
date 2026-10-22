@@ -1,5 +1,7 @@
 "use client";
-import LaunchScreen from "./components/v2/launch-screen";
+import ShellSkeleton from "./components/v2/shell-skeleton";
+import type { HomeTask } from "./components/v2/project/project-quick-actions";
+import { HOME_URLS } from "./home-reads";
 import HomeView from "./home-view";
 import AppShell from "./components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "./components/v2/private-read";
@@ -9,10 +11,17 @@ export type HomeData = {
 };
 export type LibraryItem = {id:string;kind:string;title:string;receivedOn:string;arrivalAt?:number|string|null;readAt:string|null;provenance:string;sourceService?:string|null;sourceRef?:string|null;snippet?:string|null};
 type LibraryData = {items:LibraryItem[]};
+/**
+ * UX-15: Home appears once its first reads are in (they start with the screen's code, see home-deferred). Until then the
+ * shell frame shows — not a separate launch page. A later refresh keeps the current screen (no flash back to loading);
+ * a failed read shows its own retry. Open tasks come from one GET /api/tasks?status=open for all projects (no per-project
+ * requests); if only that read fails, cards fall back to each project's next action.
+ */
 export default function HomeScreen({refreshKey}:{refreshKey:number}) {
- const life = usePrivateRead<HomeData>("/api/life?view=home", refreshKey);
- const library = usePrivateRead<LibraryData>("/api/library", refreshKey);
- if ((!life.data && life.loading) || (!library.data && library.loading)) return <LaunchScreen />;
+ const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
+ const library = usePrivateRead<LibraryData>(HOME_URLS.library, refreshKey);
+ const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
+ if ((!life.data && life.loading) || (!library.data && library.loading) || (!tasks.data && tasks.loading)) return <ShellSkeleton active="home" />;
  if (!life.data || !library.data) return <AppShell active="home"><PrivateReadState read={life} /><PrivateReadState read={library} /></AppShell>;
- return <><PrivateReadState read={life} /><PrivateReadState read={library} /><HomeView life={life.data.life} lamEntries={life.data.lamEntries} library={library.data.items} /></>;
+ return <HomeView life={life.data.life} lamEntries={life.data.lamEntries} library={library.data.items} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} />;
 }
