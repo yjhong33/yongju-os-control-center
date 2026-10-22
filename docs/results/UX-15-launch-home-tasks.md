@@ -52,7 +52,22 @@ outlined wordmark (no user data).
 
 ## Verification (final merged source)
 
-FINAL_CHECKS
+Merged with `origin/codex/mobile-deploy` 7d45649 (includes Calendar UX-13/UX-16 and grants–Notion sync); one conflict in a
+test's PASS line, both sides kept.
+
+| Check | Result |
+|---|---|
+| Browser suites (built Worker, isolated D1, synthetic owner): calendar-edit, home-weekly-concept, ux01–ux06, ux08 ×2, ux09 ×3, ux10 ×2, ux11 ×3, ux12 ×2, ux13, ux14, **ux15** (new), ux16 | All PASS on the merged source. ux12-mobile-width-swipe once failed with a synthetic-session 401 (15-minute session during a long run) and passed after Codex's auth-clock fixture fix (7d45649) and a rebuild. |
+| `AUDIT_STRICT=1 node tests/design-audit.browser.mjs` | No findings |
+| Unit tests, one file at a time (`node --test`) | 66/66 files pass |
+| `tsc --noEmit` · `pnpm lint` · `pnpm validate:project` · `pnpm build` · `git diff --check` | pass · 1 error, 33 warnings — the error is in `notion-grants.tsx` from Codex 07bcfe3 (already on the deploy branch, untouched here; the deploy workflow does not run lint); this branch adds none (29 warnings on d220b32 and on this branch before the merge) · pass · pass · pass |
+| Overflow probe 300/320/360/390 × wide font + system font, 6 screens | 0 overflowing (before: Projects at ≤310 px) |
+
+Updated existing tests (behaviour checks kept, expectations moved to the new behaviour): Home order (ux01, ux08, ux09,
+ux10, ux11), brand link "YH manager, Home" (ux06, ux08), carousel → stacked cards (ux10, ux14), launch page → shell frame
+and manifest colour (ux14), card date on the task row and per-row compactness (ux08). Fixtures that called the retired
+standalone-note API now insert preserved notes into the isolated D1 directly (ux06, ux11-wiring; both failed before this
+branch too).
 
 ## Not verified / needs a person
 

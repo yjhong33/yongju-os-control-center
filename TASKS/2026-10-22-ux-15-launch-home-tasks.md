@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Review — 구현·로컬 검증 완료(2026-10-22), Codex 통합·배포 판단 대기. 결과: `docs/results/UX-15-launch-home-tasks.md`.
+- 상태: Deploying — 구현·로컬 검증 완료(2026-10-22), 최신 배포 소스와 병합 후 CLAUDE.md 모바일 배포 예외로 fast-forward 배포. 결과: `docs/results/UX-15-launch-home-tasks.md`.
 - 담당: Claude Code (frontend·디자인). Codex: gateway(인증)·manifest 공개 경로·배포.
 - 기준: `origin/codex/mobile-deploy` d220b32 (UX-14 + Calendar edit 통합본)
 - 브랜치/worktree: `claude/UX-15-launch-home-tasks`, `../yongju-os-claude-ux15`
