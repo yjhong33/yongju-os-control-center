@@ -80,8 +80,8 @@ try{
  await p.getByRole('heading',{name:'Dev log'}).first().waitFor();await p.getByText('Not collected yet').waitFor();
  assert.ok(await p.locator('.v2-dev-row').count()>5);
  // Rename and reversible archive use the owner-scoped project API while preserving ID/module history.
- await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'Rename project'}).click();
- await p.getByRole('textbox',{name:'Project name'}).fill('[합성 테스트] 개발 기록 이름 수정');await p.getByRole('button',{name:'Save name'}).click();
+ await p.goto(origin+'/projects?id='+dev.id);await p.getByRole('button',{name:'Edit project'}).click();
+ await p.getByRole('textbox',{name:'Project name'}).fill('[합성 테스트] 개발 기록 이름 수정');await p.getByRole('button',{name:'Save changes'}).click(); // UX-18 edit form
  await p.getByRole('heading',{name:'[합성 테스트] 개발 기록 이름 수정'}).waitFor();
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===dev.id)?.module,'yongju-os','rename preserves project ID and module link');
  // UX-10: archiving asks in a modal dialog (Cancel focused first) instead of window.confirm.

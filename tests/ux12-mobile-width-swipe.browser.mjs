@@ -123,7 +123,7 @@ try{
  assert.match(p.url(),/show=lam/);assert.match(p.url(),new RegExp(`date=${today}`));assert.match(p.url(),/view=day/,'date and view kept');
  assert.equal(await p.getByRole('button',{name:'Add event'}).count(),0,'no Google add button while LAM is shown');
  await p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/}).click();const det=p.getByRole('complementary',{name:'Selected item'});
- await det.getByText(/Day 5/).first().waitFor();assert.match(await det.locator('.v2-lam-facts').innerText(),/Arrived[\s\S]*Studied/,'arrival and study kept apart');
+ await det.getByText(/Day 5/).first().waitFor();assert.match(await det.locator('.v2-lam-facts').innerText(),/Mail received[\s\S]*Studied/,'arrival and study kept apart (UX-18 wording)');
  await det.getByText('Read the lesson').click();await det.locator('.v2-lam-block[data-tone="lesson"]').waitFor();assert.match(await det.locator('.v2-lam-block[data-tone="lesson"]').innerText(),/합성 본문/,'same lesson body as the project');
  assert.match(await det.getByRole('link',{name:'Open material'}).getAttribute('href'),/projects\?module=lam&pt=learning&lesson=/,'goes to the same lesson in LAM Onboarding');
  await p.getByRole('button',{name:/합성 복습 Day 9/}).click();await det.getByText(/Materials not linked/).first().waitFor();

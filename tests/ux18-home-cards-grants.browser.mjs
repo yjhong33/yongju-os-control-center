@@ -7,7 +7,7 @@
 // route is not in this branch (the mock steps aside as soon as the Worker answers anything but 404).
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,existsSync,readFileSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import {sealGmail} from '../lib/gmail/crypto.mjs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
@@ -40,11 +40,12 @@ const outbound=async(url,{method,body})=>{
 const h=await oidcWorkerFixture({origin,port,outbound,bindings:{TRIAL_EXTERNAL_MODE:'read_only',GOOGLE_CALENDAR_CLIENT_ID:'calendar-fixture',GOOGLE_CALENDAR_CLIENT_SECRET:'synthetic-only',GOOGLE_CALENDAR_REDIRECT_URI:origin+'/api/calendar/callback',CALENDAR_TOKEN_KEY:Buffer.alloc(32,9).toString('base64url'),
  GMAIL_CLIENT_ID:GMAIL,GMAIL_CLIENT_SECRET:'synthetic-gmail-secret-not-real',GMAIL_TOKEN_KEY:GKEY,GMAIL_REDIRECT_URI:origin+'/api/gmail/callback'}});
 const J={'content-type':'application/json'};let browser;
+const browser0=async()=>browser??=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
 const api=async(p,b,m='POST')=>{const r=await h.fetch(p,{method:m,headers:J,body:JSON.stringify(b)});const t=await r.text();assert.ok(r.status<300,p+' '+r.status+' '+t);return JSON.parse(t);};
-const cookieOf=r=>r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
 try{
  assert.equal((await h.login()).status,303);
  const s=await seedUx18(h);
+ await browser0();
  // Real connect flows against the synthetic Google endpoints (server-side; no consent page is opened).
  for(const svc of ['calendar']){const c=await h.fetch(`/api/${svc}/connect${svc==='calendar'?'?select=true':''}`),loc=c.headers.get('location');assert.ok(loc,svc+' connect redirect '+c.status+' '+await c.clone().text());
   const state=new URL(loc).searchParams.get('state'),cb=await h.fetch(`/api/${svc}/callback?code=synthetic&state=${encodeURIComponent(state)}`,{headers:{cookie:[h.session(),`yj_${svc}_state=${state}`].filter(Boolean).join('; ')}});assert.ok([302,303].includes(cb.status),svc+' callback '+cb.status+' '+await cb.text());}
@@ -64,12 +65,28 @@ try{
  const prog2=(await api('/api/project-programs',{projectId:s.pat.id,title:'[합성] 창업성장기술개발 디딤돌',targetYear:2027,sourceUrl:'https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=999002',eligibilityChecklist:[],requiredMaterials:[]})).item;
  await api(`/api/project-programs/${prog2.id}`,{expectedVersion:prog2.version,applicationOpensOn:shift(today,10),applicationClosesOn:shift(today,30),datesConfirmed:true},'PATCH');
 
+ // Codex's display-settings route, when present in this build: first the honest "not available" state before its pending
+ // table exists (503 schema_required), then the table is created in this isolated D1 only (test setup, not a migration).
+ const pending=new URL('../db/pending/0024_account_display_settings.sql',import.meta.url).pathname,realSettings=existsSync(pending);
+ if(realSettings){assert.equal((await h.fetch('/api/display-settings')).status,503,'schema_required before the table exists');
+  const b=await browser0();const c=await b.newContext({viewport:{width:390,height:844}}),ck0=h.session().split(';')[0],i0=ck0.indexOf('=');
+  await c.addCookies([{name:ck0.slice(0,i0),value:ck0.slice(i0+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
+  const p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Edit Home'}).click();
+  await p.getByText('Saving your layout isn’t available yet, so Home uses the default order.').waitFor();assert.ok(await p.getByRole('button',{name:'Save',exact:true}).isDisabled(),'no fake save');
+  await p.screenshot({path:`${out}/edit-home-schema-required-390.png`,fullPage:true});await c.close();
+  for(const stmt of readFileSync(pending,'utf8').split(';').map(x=>x.replace(/^--.*$/gm,'').trim()).filter(Boolean))await h.db().prepare(stmt).run();
+  assert.equal((await h.fetch('/api/display-settings')).status,200,'real route after table setup');}
  const ids=(await (await h.fetch('/api/projects')).json()).items.map(p=>p.id),mock=createDisplaySettingsMock({projectIds:ids,listIds:async()=>(await (await h.fetch('/api/projects')).json()).items.map(p=>p.id)});
- browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
+ // Both modes read the same way: the stored document (real route or mock), every PUT body the browser sent, one injected
+ // failure, and a conflict made by a save from "another device" (a server-side PUT) or a version bump in the mock.
+ const settings=async()=>realSettings?(await (await h.fetch('/api/display-settings')).json()).item:mock.item();
+ const puts=[];let failOnce=null;
+ const otherDevice=async()=>{if(!realSettings){mock.state.version++;return;}const it=await settings();await api('/api/display-settings',{expectedVersion:it.version,sectionOrder:it.sectionOrder,projectOrder:it.projectOrder,projectAppearance:it.projectAppearance},'PUT');};
  const ck=h.session().split(';')[0],ci=ck.indexOf('=');
  const ctx=async(width,theme='dark',height=844)=>{const c=await browser.newContext({viewport:{width,height},isMobile:width<1024,hasTouch:width<1024,deviceScaleFactor:2});
   await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
-  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);await mock.attach(c);return c;};
+  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);if(!realSettings)await mock.attach(c);
+  await c.route('**/api/display-settings',async r=>{if(r.request().method()==='PUT'){puts.push(JSON.parse(r.request().postData()||'{}'));if(failOnce){const f=failOnce;failOnce=null;return r.fulfill({status:f.status,contentType:'application/json',body:JSON.stringify({ok:false,code:f.code})});}}return r.fallback();});return c;};
  const noOverflow=async(p,label)=>{const o=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,bar:getComputedStyle(document.querySelector('.v2-tabs')).position}));
   assert.ok(o.sw<=o.cw,`${label}: horizontal overflow ${o.sw}>${o.cw}`);assert.equal(o.bar,'fixed',label+': bottom bar fixed');};
 
@@ -147,17 +164,17 @@ try{
   const before=await cardOrder();
   await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('heading',{name:'Edit Home'}).waitFor();
   await p.getByRole('button',{name:'Move Next Actions up'}).click();
-  await p.getByRole('button',{name:'Cancel'}).click();assert.deepEqual(await order(),['agenda-h','pj-h','new-h'],'cancel keeps the saved order');assert.equal(mock.state.puts.length,0);
+  await p.getByRole('button',{name:'Cancel'}).click();assert.deepEqual(await order(),['agenda-h','pj-h','new-h'],'cancel keeps the saved order');assert.equal(puts.length,0);
   await p.getByRole('button',{name:'Edit Home'}).click();
   await p.getByRole('button',{name:'Move Next Actions up'}).click();
   const cardsList=p.getByRole('list',{name:'Next Actions project cards'});const first=await cardsList.locator('.v2-reorder-label').first().innerText();
   await cardsList.getByRole('button',{name:`Move ${first} down`}).click();
   await p.screenshot({path:`${out}/edit-home-390.png`,fullPage:true});
-  mock.state.failNext={status:503,code:'storage_unavailable'};await p.getByRole('button',{name:'Save',exact:true}).click();
+  failOnce={status:503,code:'storage_unavailable'};await p.getByRole('button',{name:'Save',exact:true}).click();
   await p.getByRole('alert').filter({hasText:'Couldn’t save. Your edit is still here'}).waitFor();
   assert.equal(await cardsList.locator('.v2-reorder-label').nth(1).innerText(),first,'failed save keeps the draft');
   await p.getByRole('button',{name:'Save',exact:true}).click();await p.locator('#pj-h').waitFor();
-  const put=mock.state.puts.at(-1);assert.deepEqual(put.sectionOrder,['next-actions','today','needs-attention']);assert.equal(put.projectOrder.length,mock.item().projectOrder.length,'whole project order sent');
+  const put=puts.at(-1);assert.deepEqual(put.sectionOrder,['next-actions','today','needs-attention']);assert.equal(put.projectOrder.length,(await settings()).projectOrder.length,'whole project order sent');
   assert.deepEqual(await order(),['pj-h','agenda-h','new-h'],'saved section order on screen');
   const saved=await cardOrder();assert.equal(saved[1],before[0],'saved card order on screen');
   await p.reload({waitUntil:'networkidle'});assert.deepEqual(await order(),['pj-h','agenda-h','new-h'],'order after reload (account, not browser)');
@@ -167,7 +184,7 @@ try{
   await p.reload({waitUntil:'networkidle'});assert.deepEqual(await cardOrder(),saved,'a pinned project does not jump ahead of the saved order');
   // Conflict: another device saved first.
   await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('button',{name:'Move Today up'}).click();
-  mock.state.version++;await p.getByRole('button',{name:'Save',exact:true}).click();await p.getByRole('alert').filter({hasText:'changed on another device'}).waitFor();
+  await otherDevice();await p.getByRole('button',{name:'Save',exact:true}).click();await p.getByRole('alert').filter({hasText:'changed on another device'}).waitFor();
   await p.getByRole('button',{name:'Reload'}).click();await p.locator('#pj-h').waitFor();
   // Restore default (confirm) → default order, Undo puts the previous order back.
   await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('button',{name:'Restore default order'}).click();
@@ -186,11 +203,11 @@ try{
   await list.locator('.v2-reorder-grip').nth(2).focus();await p.keyboard.press('ArrowUp');assert.equal((await labels())[1],startLabels[0],'keyboard move');
   await p.screenshot({path:`${out}/edit-home-1440.png`});
   await p.getByRole('button',{name:'Save',exact:true}).click();await p.locator('#pj-h').waitFor();
-  assert.equal(mock.state.puts.at(-1).projectOrder.indexOf((await (await h.fetch('/api/projects')).json()).items.find(x=>x.title===startLabels[0]).id)>=0,true);
+  assert.equal(puts.at(-1).projectOrder.indexOf((await (await h.fetch('/api/projects')).json()).items.find(x=>x.title===startLabels[0]).id)>=0,true);
   await c.close();}
  // Same order on the phone after a web save.
  {const c=await ctx(390),p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});
-  const first=await p.locator('.v2-pj-stack > .v2-pj-card .v2-pj-name').nth(1).getAttribute('title');const expected=mock.item().projectOrder.map(id=>ids.includes(id)?id:null).filter(Boolean);
+  const first=await p.locator('.v2-pj-stack > .v2-pj-card .v2-pj-name').nth(1).getAttribute('title');const expected=(await settings()).projectOrder;
   const shown=await p.evaluate(()=>[...document.querySelectorAll('.v2-pj-stack > .v2-pj-card')].map(e=>e.dataset.projectRow));
   assert.deepEqual(shown,expected.filter(id=>shown.includes(id)),'phone shows the web-saved order');void first;await c.close();}
 
@@ -200,10 +217,10 @@ try{
   await p.getByRole('button',{name:'New project'}).click();await p.getByLabel('Project name').fill('[합성] 아이콘 프로젝트');await p.getByLabel(/Short description/).fill('[합성] 짧은 설명');
   await p.getByRole('radio',{name:'Target'}).check({force:true});await p.getByRole('radio',{name:'Rose'}).check({force:true});
   await p.screenshot({path:`${out}/project-form-390.png`,fullPage:true});
-  const puts=mock.state.puts.length;await p.getByRole('button',{name:'Save project'}).click();await p.waitForFunction(()=>location.search.includes('id='),null,{timeout:15000}).catch(async()=>{throw new Error('create did not open the project: '+await p.locator('.v2-project-form').innerText().catch(()=>''));});
+  const before=puts.length;await p.getByRole('button',{name:'Save project'}).click();await p.waitForFunction(()=>location.search.includes('id='),null,{timeout:15000}).catch(async()=>{throw new Error('create did not open the project: '+await p.locator('.v2-project-form').innerText().catch(()=>''));});
   // A brand-new project joins the server order first (mock: re-read sees it); the look is then saved for it.
   const created=(await (await h.fetch('/api/projects')).json()).items.find(x=>x.title==='[합성] 아이콘 프로젝트');assert.ok(created,'project created');
-  assert.ok(mock.state.puts.length===puts||mock.state.puts.at(-1).projectAppearance?.[created.id]?.colorPreset==='rose','appearance saved for the new project, or reported as not saved');
+  assert.equal((await settings()).projectAppearance[created.id]?.colorPreset,'rose','appearance saved for the new project');assert.equal((await settings()).projectAppearance[created.id]?.iconPreset,'target');assert.ok(puts.length>before);
   await p.getByRole('button',{name:'Edit project'}).click();await p.getByLabel(/Short description/).fill('[합성] '+'긴 설명 '.repeat(60));await p.getByRole('button',{name:'Save changes'}).click();
   await p.locator('.v2-project-desc').waitFor();assert.ok(await p.locator('.v2-project-head ~ .v2-clamp .v2-clamp-toggle, .v2-clamp-toggle').first().isVisible(),'long description has a Show all path');
   await noOverflow(p,'projects');await p.goto(origin+'/projects',{waitUntil:'networkidle'});await p.screenshot({path:`${out}/projects-dark-390.png`,fullPage:true});
@@ -253,10 +270,10 @@ try{
   await noOverflow(p,'notes');await c.close();}
 
  // 9. LAM: a morning-diary section shows as a learning section with its own Day/date, and the full mail is separate.
- //    (/api/lam-journal does not yet return the section facts; the test adds them to the real response — handoff item.)
+ //    (The test adds Codex's flat section fields to a real lesson in the response; real diary parsing is Codex's test.)
  {const c=await ctx(390),p=await c.newPage();
   const lj=(await (await h.fetch(`/api/lam-journal?projectId=${s.lam.id}`)).json());const lesson=[...lj.lessons,...(lj.unlinked??[])][0];assert.ok(lesson,'a lesson to annotate');
-  await p.route('**/api/lam-journal*',async r=>{const res=await r.fetch(),d=await res.json();for(const l of [...(d.lessons??[]),...(d.unlinked??[])])if(l.id===lesson.id)l.section={sectionKey:'learning',sourceHeading:'[합성] 오늘의 학습',sourceMessageId:'synthetic-diary'};await r.fulfill({response:res,json:d});});
+  await p.route('**/api/lam-journal*',async r=>{const res=await r.fetch(),d=await res.json();for(const l of [...(d.lessons??[]),...(d.unlinked??[])])if(l.id===lesson.id)Object.assign(l,{sourceKind:'morning_diary_lam_section',sectionKey:'learning',sourceHeading:'[합성] 오늘의 학습',gmailMessageId:'synthetic-diary',completeness:'inline_section'});await r.fulfill({response:res,json:d});});
   await p.goto(origin+`/projects?id=${s.lam.id}&pt=learning`,{waitUntil:'networkidle'});await p.getByText(/Morning diary section · Mail received/).first().waitFor();
   await p.goto(origin+`/projects?id=${s.lam.id}&pt=learning&lesson=${encodeURIComponent(lesson.id)}`,{waitUntil:'networkidle'});
   await p.getByText(/Learning section “\[합성\] 오늘의 학습” of a morning diary mail/).waitFor();await p.getByRole('link',{name:'Open the full mail in Gmail'}).waitFor();

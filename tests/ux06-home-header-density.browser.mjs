@@ -39,8 +39,8 @@ try{
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
  // 1. Header (UX-15: YH manager lockup) links home; accessible name contains the visible name.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YH manager, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
- assert.equal((await brand.innerText()).trim(),'YH manager');assert.equal(await brand.locator('.yh-icon').count(),1);assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'Yongju Hong, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
+ assert.equal((await brand.innerText()).trim(),'Yongju Hong');assert.equal(await brand.locator('.yh-icon').count(),1);assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.

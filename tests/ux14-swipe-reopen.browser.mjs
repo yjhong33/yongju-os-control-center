@@ -20,8 +20,8 @@ try {
  if(width===360){
  let release;const gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/api/life?view=home',async route=>{await gate;await route.continue();});
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Loading'}).waitFor(); // UX-15: the shell frame, not a separate launch page
- assert.ok(await page.getByRole('link',{name:'YH manager, Home'}).first().isVisible());
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Opening YH manager'}).waitFor(); // UX-18: cold start shows the [Y][YH] start screen
+ assert.ok(await page.locator('.yh-launch .yh-mark').isVisible());
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:'.sites-runtime/ux14/yh-launch.png'});
  release();await page.locator('.v2-tabs').waitFor();await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'YH manager');
  }

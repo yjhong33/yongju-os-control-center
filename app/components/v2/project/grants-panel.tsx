@@ -183,7 +183,7 @@ export default function GrantsPanel({ projectId }: { projectId: string }) {
         : <p className="v2-grants-counts v2-num"><span>접수 중 <b>{count("open")}</b></span><span>접수 예정 <b>{count("upcoming")}</b></span><span>일정 미정 <b>{count("unknown")}</b></span><span>마감 <b>{count("closed")}</b></span></p>}
       {(soon.length > 0 || alerts.length > 0) && <ul className="v2-grants-todo" aria-label="확인할 일">
         {soon.map(({ g }) => <li key={`soon-${g.key}`}><AlertTriangle size={14} aria-hidden="true" /><span><b>{md(g.closes!)} 마감</b> · {g.title}</span></li>)}
-        {alerts.map(a => <li key={a.id}><RefreshCw size={14} aria-hidden="true" /><span>{a.eventType === "source_changed" ? "공식 페이지가 바뀌었어요 · 내용 확인 필요" : "접수 마감 알림"}{a.evidenceUrl && <> · <a href={a.evidenceUrl} target="_blank" rel="noopener noreferrer">공식 페이지</a></>}</span><button type="button" className="v2-link-btn" onClick={() => void readAlert(a)}>확인함</button></li>)}
+        {alerts.map(a => <li key={a.id}><RefreshCw size={14} aria-hidden="true" /><span>{a.eventType === "source_changed" ? "공식 페이지가 바뀌었어요 · 내용 확인 필요" : /^deadline_(\d+)d$/.test(a.eventType) ? `접수 마감 ${a.eventType.match(/^deadline_(\d+)d$/)![1]}일 전` : "사업 소식 · 확인 필요"}{a.evidenceUrl && <> · <a href={a.evidenceUrl} target="_blank" rel="noopener noreferrer">공식 페이지</a></>}</span><button type="button" className="v2-link-btn" onClick={() => void readAlert(a)}>확인함</button></li>)}
       </ul>}
       {t.detail && <p className="v2-meta" role={t.tone === "bad" ? "alert" : undefined} style={{ margin: 0 }}>{t.detail}</p>}
       {legacy && <p className="v2-meta" style={{ margin: 0 }}>통합 목록이 준비되기 전이라, 같은 공식 주소의 자료만 한 카드로 묶었어요.</p>}
@@ -210,6 +210,7 @@ export default function GrantsPanel({ projectId }: { projectId: string }) {
         </dl>
         {(tracking?.sourceErrors ?? []).length > 0 && <ul className="v2-grant-check">{tracking!.sourceErrors!.map(e => <li key={e.source} className="v2-break-any">확인 실패 ({e.code}) · <a href={e.source} target="_blank" rel="noopener noreferrer">출처</a></li>)}</ul>}
         <button type="button" className="v2-btn" disabled={checking} onClick={() => void recheck()}>{checking ? "확인하는 중…" : "공식 출처 다시 확인"}</button>
+        <SourceActions projectId={projectId} onChanged={() => { unified.retry(); programs.retry(); alertsRead.retry(); }} />
       </details>
       <AddNotice projectId={projectId} onSaved={() => { unified.retry(); programs.retry(); }} />
     </div>
@@ -224,7 +225,7 @@ function GrantCard({ g, phase, open, toggle, onSaved, reference = false }: { g: 
   const status = reference ? (g.serverStatusLabel ?? "참고 자료") : PHASE[phase].label;
   const period = g.opens || g.closes ? `${g.opens ? md(g.opens) : "미정"} – ${g.closes ? md(g.closes) : "미정"}` : g.period ?? "접수 기간 미정";
   return <li className="v2-grant-card" data-phase={reference ? "reference" : phase}>
-    <button type="button" className="v2-grant-head" aria-expanded={open} aria-controls={id} onClick={toggle}>
+    <button type="button" className="v2-grant-head" aria-expanded={open} aria-controls={id} onClick={toggle} aria-label={`${g.title} · ${status} · 접수 ${period}`}>
       <span className="v2-grant-top"><span className={`v2-badge v2-badge-${reference ? "neutral" : PHASE[phase].tone}`}>{status}</span>{g.year && <span className="v2-meta v2-num">{g.year}년 대상</span>}</span>
       <span className="v2-grant-title">{g.title}</span>
       <span className="v2-grant-meta v2-num"><span>접수 {period}</span>{!reference && (g.opens || g.closes) && <span>{g.datesChecked ? "날짜 직접 확인함" : "공고 기준 · 직접 확인 전"}</span>}</span>
@@ -286,4 +287,36 @@ function AddNotice({ projectId, onSaved }: { projectId: string; onSaved: () => v
     <button type="button" className="v2-btn v2-btn-primary" style={{ alignSelf: "flex-start" }} disabled={state.busy || !title.trim() || !url.trim()} onClick={() => void save()}>{state.busy ? "저장하는 중…" : "추적 목록에 추가"}</button>
     {state.text && <p className="v2-meta" role={state.error ? "alert" : "status"} style={{ margin: 0 }}>{state.text}</p>}
   </details>;
+}
+
+type Reminders = { active: boolean; settings: { lastRunAt: number | null; lastSuccessAt: number | null; lastFailureCode: string | null }; sourceHealth: { total: number; unhealthy: number }; discovery: { state: string } };
+/** Existing source tools, kept from the previous screen: register the dated official sources for change checks, and run
+ * new-notice discovery when it is configured (POST /api/project-programs/register-references · /discover). */
+function SourceActions({ projectId, onChanged }: { projectId: string; onChanged: () => void }) {
+  const read = usePrivateRead<Reminders>("/api/project-programs/reminders");
+  const [state, setState] = useState<{ busy?: boolean; text?: string; error?: boolean }>({});
+  const configured = read.data?.discovery?.state === "configured_unverified";
+  const run = async (action: "register-references" | "discover") => {
+    setState({ busy: true });
+    try {
+      const r = await fetch(`/api/project-programs/${action}`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ projectId }) });
+      const d = await r.json().catch(() => null) as { ok?: boolean; code?: string; state?: string; imported?: number; unlinkedNotices?: number } | null;
+      if (!r.ok || d?.ok === false) throw new Error(d?.code ?? "unavailable");
+      setState({ text: action === "register-references" ? "기존 공식 출처를 변경 확인 대상으로 등록했어요. 날짜와 자격은 수집 전까지 확정이 아니에요."
+        : d?.state === "not_configured" ? "새 공고 수집 연결이 아직 없어요. 가져온 것은 없어요." : d?.state === "no_due_targets" ? "최근에 확인해서 다시 가져오지 않았어요."
+        : `새 공고 후보 ${d?.imported ?? 0}건을 저장했어요. 날짜와 자격은 공식 페이지에서 확인해 주세요.${d?.unlinkedNotices ? ` ${d.unlinkedNotices}건은 대상 연도가 필요해 자동 추가하지 않았어요.` : ""}` });
+      read.retry(); onChanged();
+    } catch { setState({ text: "공식 출처를 가져오거나 저장하지 못했어요. 기존 정보와 마지막 확인 기록은 그대로예요.", error: true }); }
+  };
+  const health = read.data?.sourceHealth;
+  return <div className="v2-grant-tools">
+    <p className="v2-meta" style={{ margin: 0 }}>등록한 공식 출처는 매주 월요일 10:00에 변경을 확인하고, 저장한 마감일은 매일 자정에 확인해요. 페이지 변경은 날짜·자격 확정이 아니에요.
+      {health ? ` 등록된 출처 ${health.total}개${health.unhealthy ? ` · 확인 필요 ${health.unhealthy}개` : ""}.` : ""}</p>
+    <div className="v2-quick-row">
+      <button type="button" className="v2-btn" disabled={state.busy} onClick={() => void run("register-references")}>기존 공식 출처 등록</button>
+      <button type="button" className="v2-btn" disabled={state.busy || !configured} title={configured ? undefined : "새 공고 자동 수집이 아직 연결되지 않았어요"} onClick={() => void run("discover")}>새 공고 확인</button>
+    </div>
+    {!configured && <p className="v2-meta" style={{ margin: 0 }}>새 공고 자동 수집은 아직 연결되지 않았어요. 등록한 페이지의 변경 확인은 따로 계속돼요.</p>}
+    {state.text && <p className="v2-meta" role={state.error ? "alert" : "status"} style={{ margin: 0 }}>{state.text}</p>}
+  </div>;
 }

@@ -275,7 +275,7 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
 /**
  * 메모 (UX-08, was 기록): this project's memos only. Lam study records live in the 학습 tab, so nothing is lost here.
  * UX-18: each note has "Delete note" in its own ⋯ menu (away from Write/Save). Delete = the existing recoverable archive
- * (PATCH /api/life/journal/:id {archived:true, projectId}, scoped to this project); the confirmation names the note and says it can be restored and that
+ * (PATCH /api/life/journal/:id {archived:true}; Codex's optional projectId scoping can be added once deployed); the confirmation names the note and says it can be restored and that
  * mail and other materials aren't touched. The note leaves the list and count at once; Undo (or the note archive)
  * restores it. If the server refuses, the note comes back with the reason. No permanent or bulk delete.
  */
@@ -287,7 +287,7 @@ function Records({ project, journal }: { project: Project; journal: Journal[] })
   const [note, setNote] = useState<{ text: string; error?: boolean; undo?: Journal } | null>(null);
   const memos = journal.filter(j => j.projectId === project.id && !hidden[j.id]);
   const archive = async (m: Journal, archived: boolean) => {
-    const r = await fetch(`/api/life/journal/${encodeURIComponent(m.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ archived, projectId: project.id }) });
+    const r = await fetch(`/api/life/journal/${encodeURIComponent(m.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ archived }) });
     if (!r.ok) throw new Error(r.status === 401 ? "Your session ended. Sign in again, then retry." : "Couldn’t delete the note. It’s back in the list.");
   };
   const remove = async (m: Journal) => {

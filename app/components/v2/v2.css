@@ -1075,13 +1075,13 @@ html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-m
 .v2-pj-stack .v2-pj-headline .v2-pc-swatch { margin-top: 1px; width: 20px; height: 20px; border-radius: 6px; }
 .v2-pj-stack .v2-pj-headline .v2-pj-name { min-height: 22px; margin: 0; font-size: 14px; line-height: 20px; color: var(--pc-ink, var(--v2-primary)) !important; }
 .v2-pj-stack .v2-pj-more { margin: -8px -10px 0 auto; }
-.v2-pj-stack .v2-pj-tasks { margin: 0 0 0 -8px; }
+.v2-pj-stack .v2-pj-tasks { margin: 0 0 0 -12px; }
 .v2-pj-stack .v2-pj-task { gap: 2px; }
-.v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { flex-basis: 36px; width: 36px; height: 40px; }
+.v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { flex-basis: 44px; width: 44px; height: 44px; margin-right: -6px; }
 .v2-pj-stack .v2-pj-task .v2-todo-check svg, .v2-pj-stack .v2-pj-step .v2-todo-check svg { width: 20px; height: 20px; }
-.v2-pj-stack .v2-pj-task-main { padding: 8px 0 6px; }
+.v2-pj-stack .v2-pj-task-main { padding: 10px 0 6px; }
 .v2-pj-stack .v2-pj-task .v2-pj-action, .v2-pj-stack .v2-pj-step .v2-pj-action { font-size: 14px; line-height: 20px; }
-.v2-pj-stack .v2-pj-step { margin-left: -8px; }
+.v2-pj-stack .v2-pj-step { margin-left: -12px; }
 .v2-pj-stack .v2-pj-step .v2-clamp { padding-top: 9px; }
 .v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: color-mix(in srgb, var(--pc, var(--v2-line)) 18%, var(--v2-line-soft)); }
 .v2-pj-stack .v2-pj-set { min-height: 40px; margin-top: -4px; font-size: 14px; color: var(--pc-ink, var(--v2-primary)) !important; }
@@ -1113,9 +1113,6 @@ html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-m
 .v2-reorder-btns { display: inline-flex; flex: 0 0 auto; }
 .v2-reorder-btns .v2-icon-btn:disabled { opacity: .35; }
 .v2-reorder[data-dragging] { user-select: none; -webkit-user-select: none; }
-/* The compact check keeps a 44×44 touch area (invisible, slightly over the card padding and text gap). */
-.v2-pj-stack .v2-todo-check { position: relative; }
-.v2-pj-stack .v2-todo-check::after { content: ""; position: absolute; inset: -2px -4px; }
 
 /* Project list cards and detail header take the project's colour the same way as Home (UX-18). */
 .v2-project-card[data-pc] { border-color: color-mix(in srgb, var(--pc) 28%, var(--v2-line)); background: color-mix(in srgb, var(--pc) 8%, var(--v2-surface)); }
@@ -1205,3 +1202,4 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
 .v2-today-list .v2-today-time { color: var(--v2-cal-event-ink); }
 /* Grant card chevron: a fixed box turning on its own centre. */
 .v2-grant-chevron { flex: 0 0 16px; width: 16px; height: 16px; transform-origin: 50% 50%; }
+.v2-grant-tools { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--v2-line-soft); }
