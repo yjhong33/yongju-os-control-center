@@ -183,11 +183,19 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
           {view === "week" && (
             <>
               <div className="v2-cal-strip" role="group" aria-label="Choose a date">
-                {week.map(iso => (
-                  <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} aria-label={`${formatDay(iso)}${byDate.get(iso)?.length ? ` · ${byDate.get(iso)!.length} ${byDate.get(iso)!.length === 1 ? "item" : "items"}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
-                    <span>{WD[weekdayIndex(iso)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={(byDate.get(iso)?.length ?? 0) > 0 || undefined} aria-hidden="true" />
-                  </button>
-                ))}
+                {week.map(iso => {
+                  const dayItems = sortDay(byDate.get(iso) ?? []);
+                  return (
+                    <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} aria-label={`${formatDay(iso)}${dayItems.length ? ` · ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}: ${dayItems.map(i => i.title).join(", ")}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
+                      <span>{WD[weekdayIndex(iso)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
+                      {/* UX-16: on phones each day shows up to three short titles like the month cells, plus "+N". Full titles are
+                          in the button's accessible name and the list below; desktop shows the full week grid instead. */}
+                      {dayItems.slice(0, 3).map((item, k) => <span key={`${item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${item.category}`} data-n={k + 1}
+                        data-allday={isAllDay(item) || undefined} data-cont={item.cont || undefined} data-deadline={item.deadline || undefined}>{item.cont ? "" : item.lesson?.topic || item.title}</span>)}
+                      {dayItems.length > 3 && <span aria-hidden="true" className="v2-meta v2-cal-more v2-cal-strip-more">+{dayItems.length - 3}</span>}
+                    </button>
+                  );
+                })}
               </div>
               <div className="v2-cal-week" role="table" aria-label="This week">
                 <div role="row" className="v2-cal-week-row v2-cal-week-allday">

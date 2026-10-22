@@ -1,3 +1,4 @@
+import {scheduledGrants} from '../lib/projects/grant-sync.mjs';
 import {runBizinfoDiscovery} from '../lib/projects/bizinfo-discovery.mjs';
 import { createGoogleGateway } from '../lib/oidc/auth.mjs';
 import { privateApi } from './private-api.mjs';
@@ -43,9 +44,10 @@ const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {A
   const {default:handler} = await import('vinext/server/fetch-handler');
   return handler.fetch(request, env, ctx);
 } });
-export default { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string}, ctx: ExecutionContext) {
+export default { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string;NOTION_API_TOKEN?:string}, ctx: ExecutionContext) {
   const weekly=event.cron==='0 1 * * 1',daily=event.cron==='0 15 * * *';
   if(!weekly&&!daily){console.warn('unrecognized schedule skipped');return;}
+  if(daily)ctx.waitUntil(scheduledGrants({db:env.DB,token:env.NOTION_API_TOKEN}).then(result=>console.info('grant notion sync',JSON.stringify(result))).catch(()=>console.warn('grant notion sync failed')));
   if(weekly&&env.BIZINFO_API_KEY)ctx.waitUntil(runBizinfoDiscovery({db:env.DB,key:env.BIZINFO_API_KEY}).then(result=>console.info('official notice discovery',JSON.stringify(result))).catch(()=>console.warn('official notice discovery failed')));
   ctx.waitUntil(runProjectProgramSchedule({db:env.DB,source:'scheduled_remote',includeSources:weekly,includeDeadlines:daily}).then(result=>{console.info('project schedule completed',JSON.stringify({...result,mode:weekly?'weekly_sources':'daily_deadlines'}));}).catch(()=>{console.warn('project schedule failed');}));
 } };
