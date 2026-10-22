@@ -1,7 +1,7 @@
 # TASK — GRANTS-NOTION-01
 
 ## 상태
-- 상태: Partial — 구현·배포, 새 Notion 공고 DB 권한 연결 대기
+- 상태: Ready — 권한 연결 후 실제 왕복 검증 완료, 일간 실행의 KST 날짜 경계 보완
 - 담당: Codex
 - 사용자 요청: K-Startup/모두의 창업을 정기 확인해 Notion 공고·기한·양식을 갱신하고 앱에 자동 반영.
 - 기준: mobile-deploy d220b32, 독립 codex/grants-notion-sync-20261022. 기존 worktree 변경 보존.
@@ -29,8 +29,8 @@ AGENTS/자율진행/제품/아키텍처/상태/결정/운영/개발정책, 기�
 ## 11. 검사
 parser 날짜·첨부·차단/악성URL, Notion pagination/중복·사용자보존/권한·unknown, owner/lease/cache 실패, 앱 표시. 최종 전체 tests/*.test.mjs, 타입, validate:project, build.
 ## 12. 완료조건
-- [ ] 실제 Modoo 공식 대체 공고 Notion 등록과 원문/양식 재조회.
-- [ ] 재실행 중복 없음·Notion 수정→앱 갱신·실패 시 캐시 유지.
+- [x] 실제 Modoo 공식 대체 공고 Notion 등록과 원문/양식 재조회(사용자 연결 후16:52 KST runtime 갱신, PDF/HWPX 앱 표시).
+- [x] 재실행 중복 없음·Notion 수정→앱 갱신·실패 시 캐시 유지(17:01 재실행200, 고유키5/공고5 유지, 준비자료 수정 앱 표시).
 - [x] 정기 실행 연결·마지막 성공/실패 표시·원문 링크(실제 일간 최초 실행은 미관찰).
 - [x] 최종 검사 및 실제 배포/미확인 경계 기록(7d45649 / CI39741171274 / 481 Pass).
 ## 13. 제외
@@ -44,3 +44,6 @@ Pass: 기존 cache/cron/UI 재사용, 일간1회 bounded deterministic agent, No
 
 ## 실제 결과
 Partial: 동일 비공개 Worker 배포 성공, 공식 초기 자료5건 등록/재조회. 기존 token의 Quest 읽기는 성공하나 새 공고 DB는 notion_permission_required. 사용자에게 정확한 DB의 기존 앱 연결 추가만 요청. 권한 후 실제 writer 왕복/재실행 중복/Notion 수정 반영 검증 필요. docs/results/GRANTS-NOTION-01.md 참조.
+
+## 2026-10-22 후속 설계 검토
+사용자 연결 완료 후 실제 read/write/양식 표시/Notion 준비자료 수정 반영 확인. 수동 확인 후 24시간 미만의 다음 자정 Cron이 건너뛰어지는 조건을 KST 달력 날짜 기준으로 수정한다. 기존 동일 Cron/Worker/DB/권한 범위. Pass, 경계 시각 및 같은 날짜 중복 실행 검증.

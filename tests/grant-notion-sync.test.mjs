@@ -28,3 +28,16 @@ test('collection interleaves fixed feeds so historical Modoo records cannot star
  const fetchImpl=async url=>{const u=new URL(url);if(u.hostname.includes('modoo'))return new Response('Vercel Security Checkpoint');if(u.pathname.includes('List.do'))return new Response('<html>'+[1070586,1070161,1067363,1066642].map(id=>`<tr onclick="doBbsFView('310','${id}','')" title="2026 모두의 창업 모집"></tr>`).join('')+'</html>');if(u.hostname.includes('k-startup')&&!u.searchParams.has('pbancSn')){const proto=u.searchParams.get('schStr')==='시제품';return new Response('<html>'+[1,2,3].map(n=>`<a href="javascript:go_view(${(proto?180000:179000)+n});">2026 ${proto?'시제품':'예비창업'} 모집</a>`).join('')+'</html>');}return new Response(html);};
  const result=await collectGrantNotices({fetchImpl});assert.equal(result.items.length,5);assert.ok(result.items.some(x=>x.key==='kstartup:180001'));assert.ok(result.items.some(x=>x.key==='kstartup:179001'));assert.ok(result.errors.some(x=>x.code==='source_blocked'));
 });
+
+test('daily collection follows KST calendar days: manual afternoon sync does not suppress midnight and cron jitter cannot skip a day',async()=>{
+ const h=await harness();try{
+  await h.db().prepare("INSERT INTO project_workspace_profiles(user_id,project_id,workspace_kind,version,updated_at) VALUES('u','project','patent',1,'t')").run();
+  let collected=0;const notion={schema:async()=>{},list:async()=>[],upsert:async()=>({changed:false})};
+  const call=(stamp,force=false)=>refreshGrants({db:h.db(),owner:'u',notion,now:Date.parse(stamp),force,collect:true,collector:async()=>{collected++;return {items:[],errors:[]};}});
+  await call('2026-10-22T08:00:00Z',true);assert.equal(collected,1);
+  await call('2026-10-22T14:59:59Z');assert.equal(collected,1);
+  await call('2026-10-22T15:00:00.500Z');assert.equal(collected,2,'next KST midnight runs despite recent manual collection');
+  await call('2026-10-23T14:59:59Z');assert.equal(collected,2,'same KST day stays throttled');
+  await call('2026-10-23T15:00:00.100Z');assert.equal(collected,3,'a slightly earlier next cron still runs');
+ }finally{await h.close();}
+});
