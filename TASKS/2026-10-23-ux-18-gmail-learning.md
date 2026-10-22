@@ -21,4 +21,4 @@
 Pass — Codex 2026-10-23. 기존 원장 및 FK·unique 제약 검토, schema 추가 없이 library_items summary의 versioned source metadata 재사용. 원문/답변/완료 기록 갱신 없음. 새 parser는 엄격한 섹션 경계와 명시 날짜/Day만 사용한다. 일정 자동 생성은 증거가 있는 명시 ISO 마감과 thread 기준 중복 억제, 후속 수정·취소는 검토 후보로 제한한다. 재시도는 기존 동기화 backoff와 cursor 재사용. 실제 익명화 자료 미확보 시 그 부분 검증은 미확인으로 남긴다.
 
 ## 결과
-영향 28/28 pass (Gmail 연결·binding·본문·추출·LAM index·기존 날짜/답변 계약), 변경 파일 lint 및 diff check pass. 원문 private /tmp 19건에 parser 직접 실행: inline 10개 회차(9,10,20–27), Day21/22 소개/교안 중복 제거 확인. 첨부 실제 반영 및 DB/앱 동기화는 상위 담당 증거로 별도 기록하며 이 하위 결과가 운영 반영 증거는 아니다. 실제 원문/비밀값은 저장소에 추가하지 않음.
+영향 29/29 pass (Gmail 연결·binding·본문·추출·LAM index·기존 날짜/답변 계약), 변경 파일 lint 및 diff check pass. 원문 private /tmp 19건에 parser 직접 실행: inline 10개 회차(9,10,20–27), Day21/22 소개/교안 중복 제거 확인. 첨부 실제 반영 및 DB/앱 동기화는 상위 담당 증거로 별도 기록하며 이 하위 결과가 운영 반영 증거는 아니다. 실제 원문/비밀값은 저장소에 추가하지 않음.

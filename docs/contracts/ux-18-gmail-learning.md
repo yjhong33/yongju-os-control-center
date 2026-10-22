@@ -18,3 +18,5 @@ LAM 아침 다이어리는 메일 전체를 learning_sheet로 만들지 않는�
 `bindings` GET은 `lastSyncAt`(cursor 진행 시점), `importedCount`(해당 label의 저장 메일 수)를 추가한다. owner 전체 성공/실패/attempt/backoff는 기존 status를 함께 사용한다. `project-mail-actions` GET은 `relatedActionId`(같은 thread/actionKey 관계), `sourceLabel`을 파생한다. 시각 정보는 date-only 원장에 확정 일정으로 왜곡하지 않고 확인 후보로 남긴다. 로컬 확정 마감은 되돌릴 수 있는 step/메일 action이며 외부 일정은 작성하지 않는다.
 
 메일 저장 후 학습/일정 추출이 실패하면 성공·중복으로 삼키지 않고 sync 실패로 반환한다. cursor를 진행하지 않으며 이미 저장한 원문은 보존하고 다음 재시도에서 추출한다. Gmail 주기 Cron은 현재 설정되지 않았고 기존 화면 방문 시 5분 제한 refresh만 실행한다. 새 자동화는 추가하지 않았다.
+
+legacy `/sync`는 label당5/총10 message(첨부 최대2개/message)로 제한하고 기존 cursor로 이어간다. 독립 학습메일과 섹션의 동일 Day+명시 학습일을 대조하며 본문이 정확히 동일하면 `relatedGmailMessageId`와 `sameBody`로 연결한다. 본문이 다르면 `relationCandidateMessageId`만 제공하며 원본/사용자 답변·완료 기록을 병합하거나 삭제하지 않는다.

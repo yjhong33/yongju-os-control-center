@@ -74,3 +74,10 @@ test('late section import rolls back on caller connection/binding/lease guard fa
  assert.equal((await db.prepare("SELECT count(*) AS n FROM library_items WHERE user_id='u'").first()).n,0);
  }finally{await h.close();}
 });
+test('diary section links exact independent lesson evidence without modifying the original',async()=>{
+ const h=await harness();try{
+ const db=h.db(),store=createGmailImportStore(db),diary=message(fixture),item=diaryLessonCandidates(diary)[0];
+ const independent={id:'original001',threadId:'originalthread',internalDate:diary.internalDate,payload:{mimeType:'text/plain',headers:[{name:'Subject',value:'[용주 Lam 데일리 스터디] 2026-10-20 | Day 26 | Fixture topic'}],body:{data:Buffer.from(item.body).toString('base64url')}}};
+ assert.equal((await store.importMessage({userId:'u',message:independent})).imported,true);await store.importDiarySections({userId:'u',message:diary});const lessons=await store.list('u'),section=lessons.find(x=>x.sectionKey);assert.equal(section.relatedMessageId,'original001');assert.equal(section.sameBody,true);assert.equal(lessons.length,2);assert.equal((await db.prepare("SELECT count(*) AS n FROM gmail_imports WHERE user_id='u'").first()).n,1);
+ }finally{await h.close();}
+});
