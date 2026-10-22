@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Review — Codex 통합·gateway·최종 검증 통과, 동일 Worker 배포 진행. 이전 상태: Deploying — 구현·로컬 검증 완료(2026-10-22), 최신 배포 소스와 병합 후 CLAUDE.md 모바일 배포 예외로 fast-forward 배포. 결과: `docs/results/UX-15-launch-home-tasks.md`.
+- 상태: Completed — 로컬5ec6afd 통합·gateway·최종 검증 및 동일 Worker 배포 완료. 실제 Android OS splash는 미확인; docs/results/UX-15-integration.md 참조.
 - 담당: Claude Code (frontend·디자인). Codex: gateway(인증)·manifest 공개 경로·배포.
 - 기준: `origin/codex/mobile-deploy` d220b32 (UX-14 + Calendar edit 통합본)
 - 브랜치/worktree: `claude/UX-15-launch-home-tasks`, `../yongju-os-claude-ux15`
@@ -62,3 +62,5 @@ main 병합·새 비용·schema·인증 변경 없음. 배포는 CLAUDE.md 모�
 - main/schema/migration/신규 비용/권한 없음. 실기기 시스템 splash는 검증 불가 항목으로 별도 기록.
 
 - Codex 검증: 66/66 unit files(483 tests), 24 browser suites, strict audit0, tsc/build/validate/diff Pass, lint0 errors/33 warnings. 결과: docs/results/UX-15-integration.md.
+
+- 배포 SHA9328162, Actions39801486949 success, Worker54250e76-ba46-482c-b0fd-a6e34521c6ea. 실제 비로그인 GET/HEAD6개200, private 경계 유지 확인.

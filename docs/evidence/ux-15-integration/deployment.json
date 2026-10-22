@@ -1,0 +1,143 @@
+{
+  "checkedAt": "2026-10-22T15:10:46.829Z",
+  "source": "932816213c04aef4112caedf155f4d6db761028d",
+  "origin": "https://yongju-os-private-trial.yongju5138.workers.dev",
+  "anonymousInstallAssets": [
+    {
+      "path": "/manifest.webmanifest",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "application/manifest+json",
+      "sha256": "e1d12fa5bac144c5e121ffff08c10d468b662595f197ed9d609511822723ff26"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "/app-icon-192.png",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png",
+      "sha256": "b59adc4449c9a4d659817ea1c617c73ab5c3172d998769c1712675c7c86a7a32"
+    },
+    {
+      "path": "/app-icon-192.png",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/app-icon-512.png",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png",
+      "sha256": "58f0d1c36a134dcc336639a2d1bf2405b7463fc4b1911fe738171d11d54768ce"
+    },
+    {
+      "path": "/app-icon-512.png",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/app-icon-maskable-192.png",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png",
+      "sha256": "0ee16941607206ee62bd5505bb8db40289c2c66d78703de7cdeb9af285386fd9"
+    },
+    {
+      "path": "/app-icon-maskable-192.png",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/app-icon-maskable-512.png",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png",
+      "sha256": "e7d6cc0d44109c6d8fa21c95b78eb5f67257721abac33d5994b522e2100adce3"
+    },
+    {
+      "path": "/app-icon-maskable-512.png",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/favicon.svg",
+      "method": "GET",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/svg+xml",
+      "sha256": "15ef5b43a916b5221e2e4dddbf8cdf51cb1aa462f0ffd742204809e532074c66"
+    },
+    {
+      "path": "/favicon.svg",
+      "method": "HEAD",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "setsCookie": false,
+      "contentType": "image/svg+xml"
+    }
+  ],
+  "privateChecks": [
+    {
+      "path": "/",
+      "status": 303
+    },
+    {
+      "path": "/api/projects",
+      "status": 401
+    },
+    {
+      "path": "/_private_shell/home.shell",
+      "status": 403
+    },
+    {
+      "path": "/_next/static/not-public.js",
+      "status": 403
+    },
+    {
+      "path": "/app-icon-other.png",
+      "status": 403
+    }
+  ],
+  "actions": {
+    "id": 39801486949,
+    "url": "https://github.com/yjhong33/yongju-os-control-center/actions/runs/39801486949",
+    "conclusion": "success",
+    "headSha": "932816213c04aef4112caedf155f4d6db761028d",
+    "tests": 483,
+    "pass": 483,
+    "fail": 0
+  },
+  "workerVersion": "54250e76-ba46-482c-b0fd-a6e34521c6ea",
+  "deployedAt": "2026-10-22T15:09:20.463Z",
+  "physicalAndroidVerified": false
+}
