@@ -1,0 +1,40 @@
+{
+  "deployedSource": "d220b328da3a8812e39795b2885b93596fdd67ca",
+  "calendarCore": "35cb086",
+  "calendarCorrection": "7dfa43c9ade652bc959f93fa0c8f133105dceaf2",
+  "mobileIntegration": "8718209",
+  "main": "e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82",
+  "mainMatchesProduction": false,
+  "run": 39725846636,
+  "conclusion": "success",
+  "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+  "workerVersion": "3c418f77-3181-4262-8aba-9a082b462f61",
+  "trafficPercent": 100,
+  "tests": {
+    "total": 471,
+    "pass": 471,
+    "fail": 0
+  },
+  "privateGates": {
+    "html": 303,
+    "location": "/auth/login",
+    "api": 401
+  },
+  "migrationExecuted": false,
+  "realUserEventWrites": 0,
+  "authenticatedUi": "Final release reloaded; existing synthetic event opens Edit, writable calendar permission resolves and Save enabled. No submit.",
+  "interimCancelledRun": {
+    "id": 39724471403,
+    "source": "d5d3806",
+    "uploadDidComplete": true,
+    "version": "4b238a3d-47e1-4de1-a13f-2a80957cf441"
+  },
+  "logs": {
+    "actions": {
+      "sha256": "07b0db5d7abd78b274ec21b9ac0ad5f6d36473eeee0ad5232036e26ac6f36353"
+    },
+    "deployment": {
+      "sha256": "bae0816b331ea06399c54ed472e557987c7549437803f28eefdf897a7228dccb"
+    }
+  }
+}

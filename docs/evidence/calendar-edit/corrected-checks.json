@@ -1,0 +1,52 @@
+{
+  "source": "7dfa43c9ade652bc959f93fa0c8f133105dceaf2",
+  "checks": [
+    {
+      "name": "types",
+      "result": "pass",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build",
+      "result": "pass",
+      "sha256": "1abb39b6023b2596b2bb1d9ea59fa7b845d6cc4ce5df6599cc563935b106499d"
+    },
+    {
+      "name": "browser",
+      "result": "pass",
+      "sha256": "cce297d729019ac7c3fa9bafb867562cb4cf3abf5e319543de45e2bf375547b4"
+    },
+    {
+      "name": "unit",
+      "result": "pass",
+      "sha256": "176abee427bbbd9c05ff466f290000dcdec3a10e02236e335b0b4af87e0f9b95"
+    },
+    {
+      "name": "lint",
+      "result": "pass",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "docs",
+      "result": "pass",
+      "sha256": "ecf8f3c76fc7ca7133912ea5abb6f216f80f80bc05d521068a450a823f7f54b5"
+    }
+  ],
+  "liveUi": {
+    "authenticated": true,
+    "settings": "Connected \u00b7 can add and edit events",
+    "calendar": "Existing synthetic event Edit opens; Save enabled after permission check",
+    "writes": 0
+  },
+  "limits": [
+    "Local isolated browser writes use synthetic Google; no personal Calendar mutation.",
+    "Final full exact-source CI is recorded separately."
+  ],
+  "followingIntegration": {
+    "source": "d220b328da3a8812e39795b2885b93596fdd67ca",
+    "run": 39725846636,
+    "localBuild": "pass",
+    "localEditBrowser": "pass",
+    "browserSha256": "cce297d729019ac7c3fa9bafb867562cb4cf3abf5e319543de45e2bf375547b4"
+  }
+}
