@@ -19,7 +19,7 @@ AGENTS/자율진행/제품/아키텍처/상태/결정/운영/개발정책, 기�
 ## 6. 데이터
 기존 notion_snapshot 캐시와 lease용 scope 재사용, migration 없음. Notion 수집 전용 속성 추가만. 앱은 원문 field와 사용자 field를 구분해 Notion에서 읽음; 기존 앱 수동 원장 보존.
 ## 7. API
-기존 project-programs GET에 Notion cache projection 추가, owner-scoped status/수동 sync 경로 추가. 수집기는 고정 HTTPS 출처만, Notion은 정확한 data source만.
+별도 /api/project-programs/notion GET/POST에 owner-scoped Notion cache 상태/수동 sync 경로 추가. 수집기는 고정 HTTPS 출처만, Notion은 정확한 data source만.
 ## 8. 경계
 사용자가 요청한 해당 Notion DB 자동 쓰기와 같은 비공개 Worker 배포 범위. 기존 token 재사용, 신규 모델/API 비용/메일/신청/제출/삭제/공유 없음. 새 capability·직접 로그인은 실제 필요한 단계만 요청.
 ## 9. 오류
