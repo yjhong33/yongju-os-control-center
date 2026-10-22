@@ -2,12 +2,11 @@
 import type { HomeData, LibraryItem } from "./home-screen";
 import Link from "next/link";
 import { FolderKanban, Inbox, Plus } from "lucide-react";
-import Carousel from "./components/v2/carousel";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
-import HomeProjectCard from "./components/v2/project/project-quick-actions";
+import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
 import { useProjects } from "./components/v2/project/project-store";
 import { useState } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
@@ -15,15 +14,12 @@ import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
 import LibraryCapture from "./components/v2/library/library-capture";
 import { usePrivateRead } from "./components/v2/private-read";
-import { addDays } from "@/lib/integrations/calendar.mjs";
+import { HOME_URLS, kstToday } from "./home-reads";
 import { currentKstWeekWindow, isWithinWindow, timestampMillis } from "@/lib/home/arrival-window.mjs";
 
 const sourceLabels: Record<string, string> = { gmail: "Gmail", manual: "Saved by you", chatgpt: "ChatGPT", notion: "Notion" };
 type NowItem = ReturnType<typeof buildNowList>[number];
 
-function kstDateString(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-}
 function formatKoreanDate(isoDate: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
@@ -32,16 +28,17 @@ const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
 type Arrival = { key: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; unread: boolean; original: string | null };
 
 /**
- * Home (UX-09). Reading order on every width: 날짜·날씨·메모 → 이번 주 컨셉 → 오늘 일정 → 필수 확인 → 프로젝트 다음 행동.
+ * Home (UX-09, reordered in UX-15). Reading order on every width: date · weather · Tasks → this week's theme → Today →
+ * Next actions (each project's open tasks) → Needs Attention.
  * 필수 확인 (was 이번 주 도착, same rule: actual arrival this week, Asia/Seoul) moved up so its heading and first items are on
  * the first mobile screen; it shows 3 and expands in place.
  * The separate "지금 할 일" and "Lam 리터치" sections are gone from home (to-dos stay in their projects, learning in the Lam
  * project); no data or feature behind them is removed. Desktop puts 오늘 일정 in the right column without changing DOM order.
  */
-export default function HomeView({ life, lamEntries, library }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[] }) {
-  const today = kstDateString(new Date());
+export default function HomeView({ life, lamEntries, library, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[]; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
+  const today = kstToday();
   const { items: execution } = useProjects();
-  const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(`/api/calendar/events?from=${today}&to=${addDays(today, 1)}`) as HomeCalendarRead;
+  const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
   const projects = life.projects.filter(project => !project.archivedAt).map(project => ({ ...project, pinned: execution[project.id]?.pinned ?? false }));
   // Urgency (overdue / due today / planned today) orders the cards; it is no longer shown as a separate to-do list.
@@ -52,7 +49,11 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
   const heldProjects = projects.filter(project => project.status === "paused");
   // Kind icon per card comes from the explicit module link (same read the Projects screen uses), never from the title.
-  const moduleLinks = usePrivateRead<{ links: Array<{ projectId: string; module: string }> }>("/api/project-modules");
+  const moduleLinks = usePrivateRead<{ links: Array<{ projectId: string; module: string }> }>(HOME_URLS.modules);
+  // UX-15: open tasks per project from the one task read, next task first, then by due date, then saved order.
+  const tasksByProject = new Map<string, HomeTask[]>();
+  for (const task of tasks ?? []) tasksByProject.set(task.projectId, [...(tasksByProject.get(task.projectId) ?? []), task]);
+  for (const list of tasksByProject.values()) list.sort((a, b) => Number(b.isNext) - Number(a.isNext) || (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999") || a.position - b.position);
   const modules = new Map((moduleLinks.data?.links ?? []).map(l => [l.projectId, l.module]));
 
   const weekWindow = currentKstWeekWindow();
@@ -75,31 +76,34 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
 
       <HomeWeeklyConcept today={today} />
 
+      {/* UX-15 reading order (DOM = screen order on phones): Today → Next actions → Needs Attention. On wide screens
+          Today sits in the right column; Next actions and Needs Attention follow each other on the left. */}
       <div className="v2-home-grid">
         <HomeSchedule today={today} read={calendar} />
 
         <div className="v2-home-main">
-          <MustCheck arrivals={arrivals} />
           <section className="v2-home-sec v2-role-project" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
+            {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
               <EmptyState icon={FolderKanban} title="No active projects" action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />New project</Link>} />
             ) : (
-              <Carousel label="Next actions">{activeProjects.slice(0, 6).map(project => {
-                // Card = project · its real next to-do · a short date only when it exists · one small action.
+              <div className="v2-pj-stack">{activeProjects.slice(0, 6).map(project => {
+                // Card = project · its open tasks (next first) · a short date only when it exists · one small menu.
                 const step = project.execution?.nextStepTitle ?? null;
                 const action = step ?? project.nextAction ?? null;
                 const dueOn = step ? project.execution?.nextStepDueOn ?? null : null;
                 const due = dueOn ? `${dueOn < today ? "Overdue " : "Due "}${shortDate(dueOn)}` : action && project.plannedOn ? `Planned ${shortDate(project.plannedOn)}` : null;
-                return <HomeProjectCard key={project.id} projectId={project.id} name={project.title} href={projectHref(project.id)} hasStep={Boolean(step)} actionTitle={action} due={due} overdue={Boolean(dueOn && dueOn < today)} module={modules.get(project.id) ?? null} />;
-              })}</Carousel>
+                return <HomeProjectCard key={project.id} projectId={project.id} name={project.title} href={projectHref(project.id)} hasStep={Boolean(step)} actionTitle={action} due={due} overdue={Boolean(dueOn && dueOn < today)} module={modules.get(project.id) ?? null}
+                  tasks={tasks ? tasksByProject.get(project.id) ?? [] : null} today={today} />;
+              })}</div>
             )}
             {activeProjects.length > 6 && <Link href="/projects" className="v2-text-link">{activeProjects.length - 6} more in progress ›</Link>}
             {heldProjects.length > 0 && <Link href="/projects" className="v2-meta v2-text-link">{heldProjects.length} on hold</Link>}
           </section>
+          <MustCheck arrivals={arrivals} />
           <LibraryCapture />
-
         </div>
       </div>
 

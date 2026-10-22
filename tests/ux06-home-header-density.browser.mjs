@@ -28,9 +28,9 @@ try{
  await post('/api/library',{kind:'other',title:'[합성] 오래된 메일 오늘 수집',receivedOn:shift(today,-40),body:'합성'});
  await post('/api/library',{kind:'other',title:'[합성] 지난주 일요일 도착',receivedOn:shift(weekStart,-1),body:'합성'});
  // Memos count by creation: an old-dated memo written today is this week's; one created 40 days ago is not.
- await post('/api/life',{type:'journal',title:'[합성] 오늘 쓴 지난 일 메모',body:'합성',occurredAt:shift(today,-40)});
+ // Standalone note creation is retired (410 since UX-12); old notes are inserted into the isolated D1 directly.
  const owner=(await h.db().prepare('SELECT user_id AS u FROM life_projects WHERE id=?').bind(pat.id).first()).u;
- await post('/api/life',{type:'journal',title:'[합성] 예전에 쓴 메모',body:'합성',occurredAt:shift(today,-40)});
+ for(const [nid,title] of [['ux06-note-a','[합성] 오늘 쓴 지난 일 메모'],['ux06-note-b','[합성] 예전에 쓴 메모']])await h.db().prepare("INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,source_type,created_at) VALUES(?,?,?,?,?,'user_entry',?)").bind(nid,owner,shift(today,-40),title,'합성',new Date().toISOString()).run();
  const moved=await h.db().prepare("UPDATE life_journal_entries SET created_at=? WHERE title='[합성] 예전에 쓴 메모' AND user_id=?").bind(new Date(Date.now()-40*864e5).toISOString(),owner).run();assert.equal(moved.meta.changes,1);
 
  browser=await chromium.launch({headless:true,...(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{})});
@@ -38,9 +38,9 @@ try{
  const ctx=async opts=>{const c=await browser.newContext(opts);await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);return c;};
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
- // 1. Header (UX-08: YONGJU HONG) links home; accessible name contains the visible name.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG, Home'}).first();await brand.waitFor();
- assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
+ // 1. Header (UX-15: YH manager lockup) links home; accessible name contains the visible name.
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YH manager, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
+ assert.equal((await brand.innerText()).trim(),'YH manager');assert.equal(await brand.locator('.yh-icon').count(),1);assert.equal(await p.getByText('YONGJU OS',{exact:true}).count(),0);
  await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
@@ -113,5 +113,5 @@ try{
   }}
  await v.close();
  assert.deepEqual(errors,[]);
- console.log('PASS: YONGJU HONG home link, Needs Attention by arrival/creation (old mail collected today excluded), compact cards (name·to-do·due·one action), Show all, ⋯ popover apart from Done (Escape returns focus), completion notice survives refresh, keyboard emulation hides/restores tabs (focus-only, date picker, rotation, desktop excluded), 390/834/1440 light+dark');
+ console.log('PASS: YH manager home link, Needs Attention by arrival/creation (old mail collected today excluded), compact cards (name·to-do·due·one action), Show all, ⋯ popover apart from Done (Escape returns focus), completion notice survives refresh, keyboard emulation hides/restores tabs (focus-only, date picker, rotation, desktop excluded), 390/834/1440 light+dark');
 }finally{await browser?.close();await h.close();}

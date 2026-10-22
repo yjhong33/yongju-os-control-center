@@ -1,8 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
-import LaunchScreen from "./components/v2/launch-screen";
+import ShellSkeleton from "./components/v2/shell-skeleton";
+import { primePrivateReads } from "./components/v2/private-read";
+import { refreshProjects } from "./components/v2/project/project-store";
+import { homeReadUrls } from "./home-reads";
+
+// UX-15: start Home's first reads while the screen's code downloads (they used to wait for it, then for the first
+// render). Browser only; each primed read is used once by the screen and nothing settled is kept.
+if (typeof window !== "undefined") { primePrivateReads(homeReadUrls()); void refreshProjects(); }
+
 const Screen = dynamic(() => import("./home-screen"), {
   ssr: false,
-  loading: ({error, retry}) => error ? <main className="v2-content"><p role="alert">Couldn’t load this screen.</p><button type="button" onClick={retry}>Try again</button></main> : <LaunchScreen />,
+  loading: ({error, retry}) => <ShellSkeleton active="home" error={error} retry={retry} />,
 });
 export default function Deferred({refreshKey}:{refreshKey:number}) { return <Screen refreshKey={refreshKey} />; }

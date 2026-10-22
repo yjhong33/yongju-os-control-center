@@ -40,15 +40,15 @@ try{
  const ctx=async(opts,theme='light')=>{const c=await browser.newContext(opts);await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);return c;};
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
- // 1. Header: YONGJU HONG, still the home link.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YONGJU HONG, Home'}).first();await brand.waitFor();
- assert.equal((await brand.innerText()).trim().split('\n').pop(),'YONGJU HONG');await brand.click();await p.waitForURL(origin+'/');
+ // 1. Header: YH manager lockup (UX-15), still the home link.
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YH manager, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
+ assert.equal((await brand.innerText()).trim(),'YH manager');assert.equal(await brand.locator('.yh-icon').count(),1);await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: order 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착; no 지금 할 일 / Lam 학습 sections.
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
  await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
  const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
- const order=['Today','Needs Attention','Next actions'].map(t=>heads.indexOf(t));
+ const order=['Today','Next actions','Needs Attention'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
@@ -207,5 +207,5 @@ try{
   }
   await v.close();}
  assert.deepEqual(errors,[]);
- console.log('PASS: YONGJU HONG header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 save/reload/undo with real D1 (additional MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
+ console.log('PASS: YH manager header; home order (no 지금 할 일/Lam), pinned first with text-named pin, 2-row cards, "+" honest without Calendar (MOCK: create→list); calendar Google→Lam filters (Google default, no goals), lesson Day·topic on class date → lesson detail → back keeps filters; lesson reflow; Lam tabs 진행 상황/메모, no internal settings; date chip set/clear/save; 확인 save/reload/undo with real D1 (additional MOCK: 확인→확인됨 survives reload, reversible); settings tabs with hash/back/refresh/old anchors/input kept/sticky; 390/834/1440 × light/dark');
 }finally{await browser?.close();await h.close();}
