@@ -29,7 +29,8 @@ function audit(mobile){
  for(const e of root.querySelectorAll('*')){
   if(!vis(e))continue;const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;
   const s=getComputedStyle(e),size=parseFloat(s.fontSize),bold=Number(s.fontWeight)>=700;
-  if(size<12)add('font<12px',`${sel(e)} ${size}px “${name(e)}”`);
+  // UX-13: month-cell title previews are aria-hidden (full titles are in the cell's name and the day view) and may be 10px.
+  if(size<12&&!(size>=10&&e.matches('.v2-cal-cell > [aria-hidden="true"]')))add('font<12px',`${sel(e)} ${size}px “${name(e)}”`);
   const fg=rgb(s.color),a=fg[3]??1;const bg=bgOf(e),mix=fg.slice(0,3).map((v,i)=>v*a+bg[i]*(1-a));
   const L1=lum(mix),L2=lum(bg),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),need=(size>=24||size>=18.66&&bold)?3:4.5;
   if(e.closest('[disabled],[aria-disabled="true"]'))continue;
