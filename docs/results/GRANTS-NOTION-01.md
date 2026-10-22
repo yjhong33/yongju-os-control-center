@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Partial — 구현 및 로컬 검증, 운영 권한/왕복 확인 진행 중.
+- 상태: Partial — 구현·배포 완료. 새 Notion 공고 DB에 기존 앱 연결 권한이 없어 실제 자동 왕복은 보류.
 - 공식 공개 공고 → Notion 수집 전용 속성 → Notion 재조회 → 앱 지원 사업 목록을 연결했다. 기존 수동 공고·사용자 확정값 보존.
 
 ## 변경 파일
@@ -14,7 +14,8 @@
 | lib/projects/grant-sync.mjs | owner 캐시·동시성 lease·만료·실패 보존·정기/수동 API |
 | worker/private-api.mjs, worker/cloudflare.ts | 인증 API 및 기존 일간 Cron 연결 |
 | app/components/v2/project/notion-grants.tsx, patent-project-workspace.tsx | Notion 목록·자동 재조회·공식 양식·오류 표시 |
-| tests/grant-notion-sync.test.mjs | parser·Notion 계약·실제 격리 D1·권한·실패 검증 8건 |
+| tests/oidc-fixture.mjs | 합성 토큰의 request-frozen clock 초 경계 경합 수정. 실제 인증 검증은 그대로 |
+| tests/grant-notion-sync.test.mjs | parser·Notion 계약·실제 격리 D1·권한·실패 검증 10건 |
 | docs/GRANTS_NOTION_SYNC.md | 원장/주기/제한/복구 운영 계약 |
 
 ## 검증 결과
@@ -23,12 +24,12 @@
 |---|---|---|
 | pnpm validate:project | Pass | 13개 문서 |
 | pnpm exec tsc --noEmit | Pass | 최종 통합 소스 |
-| TASK 테스트 | Pass | 8개, 공식 날짜·첨부/사용자 보존/부분·중복/unknown write/owner/lease/cache |
-| node --test tests/*.test.mjs | Pass | 최종 통합 소스 479개 Pass. 빌드 병행 최초 실행의 dist 삭제 경합 1건은 빌드 종료 후 전체 재실행으로 해소 |
+| TASK 테스트 | Pass | 10개, 공식 날짜·첨부/사용자 보존/부분·중복/unknown write/owner/lease/cache |
+| node --test tests/*.test.mjs | Pass | 통합 소스480개 Pass 및 CI07bcfe3 전체 통과. 최종 feed 배분/합성 로그인 시계 보완 후 CI 전체 검증 진행. 로컬 과부하 일괄 실행의 로그인/DB timeout 2건은 각각 원인 보정 및 격리 재실행 Pass(18개+3개). 빌드 병행 최초 실행의 dist 삭제 경합 1건은 빌드 종료 후 전체 재실행으로 해소 |
 | pnpm build | Pass | 데이터 없는 private shell 6개. 기존 route 분류/manifest 경고 유지 |
 | 공식 출처 | 부분 확인 | K-Startup/MSS 공개 페이지 실제 읽기. Modoo Vercel checkpoint 차단, 우회 없음 |
-| 실제 Notion | seed 생성 확인 | 2026 모두의 창업 2차(마감) 4011b1c9-b6f3-8150-ad5d-d9f4bd7243ca. 날짜·공식 원문·양식 링크 |
-| 운영 배포/왕복 | 진행 중 | 아래 후속 기록 참조 |
+| 실제 Notion | seed 생성 확인 | 공식 출처 확인5건 등록(모두의 창업3건·K-Startup2건), 원문·접수기간/시간·첨부 링크. 마감/보류/후보 구분. runtime 자동 등록 증거가 아닌 connector 등록. |
+| 운영 배포/왕복 | 배포 Pass / 권한 차단 | 07bcfe3 / Actions39738424411 성공(2026-10-22T07:11:49Z). 실제 앱에서 notion_permission_required. 기존 Quest Read check는 같은날16:06 KST 성공. |
 
 ## 완료조건 판정
 
@@ -45,7 +46,7 @@
 ## 잔여 위험
 
 - Modoo 직접 수집은 보안 차단. 동일 프로그램 MSS 공식 검색/공고 대체.
-- Notion token 이름은 기존 Worker에 존재하지만 새 DB 읽기/쓰기 capability는 runtime 확인 필요.
+- Notion token은 기존 Quest를 실제 읽었으나 새 공고 DB의 runtime 접근 권한이 없음. Notion 공고·기회 DB에서 기존 앱 연결을 추가해야 함.
 - Notion 키는 unique constraint가 아니며 앱 lease 외부의 사람이 동시에 같은 키를 만들면 중복 감지로 멈춤.
 - 별도 알림 발송/지원 신청 없음. 앱 내 추적 범위.
 
@@ -57,4 +58,6 @@
 
 ## 후속 작업
 
-- 동일 Worker 배포 후 실제 앱/Notion 결과와 잔여 차단을 기록한다.
+- 사용자에게 공고·기회 DB의 ⋯ → 연결에서 현재 앱의 기존 Notion 연결 추가(읽기/새 공고 생성/수정)를 요청했다. 비밀값 재입력·새 토큰 생성은 요청하지 않음. 완료 후 수동 수집→Notion 재조회→앱, 두 번 실행 중복 없음과 Notion 수정 반영을 검증한다.
+- 일간 Cron 최초 실제 실행은 아직 관찰하지 않았으며 운영 성공으로 표시하지 않는다.
+- 실제 viewport855px 화면에서 오류 표시·가로 넘침 없음 확인. 390px override는 실제 적용되지 않아 모바일 확인으로 계산하지 않음. docs/evidence/grants-notion/permission-855.png.

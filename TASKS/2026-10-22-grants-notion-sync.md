@@ -1,7 +1,7 @@
 # TASK — GRANTS-NOTION-01
 
 ## 상태
-- 상태: Ready
+- 상태: Partial — 구현·배포, 새 Notion 공고 DB 권한 연결 대기
 - 담당: Codex
 - 사용자 요청: K-Startup/모두의 창업을 정기 확인해 Notion 공고·기한·양식을 갱신하고 앱에 자동 반영.
 - 기준: mobile-deploy d220b32, 독립 codex/grants-notion-sync-20261022. 기존 worktree 변경 보존.
@@ -31,7 +31,7 @@ parser 날짜·첨부·차단/악성URL, Notion pagination/중복·사용자보�
 ## 12. 완료조건
 - [ ] 실제 Modoo 공식 대체 공고 Notion 등록과 원문/양식 재조회.
 - [ ] 재실행 중복 없음·Notion 수정→앱 갱신·실패 시 캐시 유지.
-- [ ] 정기 실행 연결·마지막 성공/실패 표시·원문 링크.
+- [x] 정기 실행 연결·마지막 성공/실패 표시·원문 링크(실제 일간 최초 실행은 미관찰).
 - [ ] 최종 검사 및 실제 배포/미확인 경계 기록.
 ## 13. 제외
 캡차 우회, 로그인된 사이트 scraping, 신청·제출·결제, 생성형 API, 전수 공고 보장.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseNotice,assertPage,officialUrl,discoverNotices,MODOO_OFFICIAL,KSTARTUP} from '../lib/projects/grant-sources.mjs';
+import {parseNotice,assertPage,officialUrl,discoverNotices,collectGrantNotices,MODOO_OFFICIAL,KSTARTUP} from '../lib/projects/grant-sources.mjs';
 import {createGrantNotion,decodeGrant,GRANT_DATA_SOURCE} from '../lib/projects/grant-notion.mjs';
 import {refreshGrants,readGrantCache,createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
 import {harness} from './notion-http-fixture.mjs';
@@ -22,4 +22,9 @@ test('Notion exposes only safe status codes and distinguishes managed request bl
  for(const [status,body,code] of [[406,{code:'public_api_request_blocked',message:'private diagnostic'},'notion_request_blocked'],[400,{message:'private diagnostic'},'notion_http_400'],[403,{},'notion_permission_required']]){
  const api=createGrantNotion({token:'fixture',pause:async()=>{},fetchImpl:async()=>Response.json(body,{status})});await assert.rejects(()=>api.schema(),e=>e.message===code&&!e.message.includes('private'));
  }
+});
+
+test('collection interleaves fixed feeds so historical Modoo records cannot starve current prototype notices',async()=>{
+ const fetchImpl=async url=>{const u=new URL(url);if(u.hostname.includes('modoo'))return new Response('Vercel Security Checkpoint');if(u.pathname.includes('List.do'))return new Response('<html>'+[1070586,1070161,1067363,1066642].map(id=>`<tr onclick="doBbsFView('310','${id}','')" title="2026 모두의 창업 모집"></tr>`).join('')+'</html>');if(u.hostname.includes('k-startup')&&!u.searchParams.has('pbancSn')){const proto=u.searchParams.get('schStr')==='시제품';return new Response('<html>'+[1,2,3].map(n=>`<a href="javascript:go_view(${(proto?180000:179000)+n});">2026 ${proto?'시제품':'예비창업'} 모집</a>`).join('')+'</html>');}return new Response(html);};
+ const result=await collectGrantNotices({fetchImpl});assert.equal(result.items.length,5);assert.ok(result.items.some(x=>x.key==='kstartup:180001'));assert.ok(result.items.some(x=>x.key==='kstartup:179001'));assert.ok(result.errors.some(x=>x.code==='source_blocked'));
 });
