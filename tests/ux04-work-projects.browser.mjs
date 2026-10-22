@@ -77,8 +77,8 @@ try{
  await p.goto(origin+'/projects?id='+lam.id+'&pt=learning');await p.getByRole('tab',{name:'By date'}).waitFor();
  await p.getByRole('button',{name:/합성 온도/}).click();await p.getByRole('heading',{name:'Lesson'}).waitFor();
  await p.getByText('Log a session for this lesson').click();
- assert.equal(await p.locator('#dayNumber').inputValue(),'8');
- await p.locator('#answer').fill('합성 내 답안 저장');await p.getByRole('button',{name:'Save session'}).click();
+ assert.equal(await p.locator('#lesson-log input[name="dayNumber"]').inputValue(),'8');
+ await p.locator('#lesson-log textarea[name="answer"]').fill('합성 내 답안 저장');await p.getByRole('button',{name:'Save session'}).click();
  await p.locator('.v2-lam-answer').filter({hasText:'합성 내 답안 저장'}).waitFor();
  await p.getByRole('button',{name:'‹ Lessons'}).click();await p.getByRole('tab',{name:'학습',selected:true}).waitFor();
  await p.getByRole('tab',{name:'진행 상황'}).click();await p.getByRole('heading',{name:'Needs Review'}).waitFor();
