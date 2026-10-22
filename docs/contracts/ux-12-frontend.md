@@ -38,3 +38,9 @@
 
 - Real Google consent (selection / write grant) and a real event write. Only mocked status responses were used.
 - Real iPhone / Android / installed PWA for the bottom bar and swipe (Chromium touch emulation only; no WebKit build).
+
+## Final integration resolution — Codex, 2026-10-22
+
+Claude code bcf8976/handoff f8a9949 was merged in5bb3210. Layout, pager, shared LessonContent and actual source radio UI are retained. The integrated retained-records view is **Tasks → Preserved records**, also reachable through old `#tasks-notes/#capture/#memo-h/#records` aliases and `/archive`. It uses owner-bounded `GET /api/tasks?view=records` (including archived rows, max50/cursor) and relation-only CAS `PATCH /api/tasks`, as specified by `ux-12-backend.md`. It does not resubmit original body/date/title or expose a standalone note editor, and does not automatically make a task. Shared source-note task API remains. The now-unused EarlierNotes component was removed to avoid competing read/link contracts. Project memos/export/archive storage remain.
+
+Manual edit uses actual server `canEdit`, target calendarId/role, ETag, manual_update intent and no notifications. The editor stays mounted hidden on LAM source to keep drafts and unknown op IDs. Canonical material IDs connect to the shared lesson reader; fetch ranges and selected-source load/errors are guarded. Old multi-source links default Google consistently. These resolutions supersede the earlier frontend-only wire/URL descriptions above. Actual audited lesson mail has no attachments; saved original links remain, and no unverified in-app attachment download is invented.

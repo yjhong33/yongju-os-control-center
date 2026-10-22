@@ -1,7 +1,7 @@
 # UX-12 — Calendar write recovery, LAM learning coverage and retired My Note
 
 ## 상태
-- 상태: Ready — internal design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail learning import, with independent work continuing across human-auth boundaries.
+- 상태: Review — implementation/Claude final integration and local checks complete; live owner auth/import and deployment evidence tracked in docs/results/UX-12-calendar-learning.md. Initial Ready design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail learning import, with independent work continuing across human-auth boundaries.
 - Owner: Codex data/API/OAuth/Gmail/final integration; Claude layout/scroll/swipe/learning UI. Base de6bb6a (release543dd79 plus proof), independent codex/ux-12-calendar-learning worktree. Main is distinct and remains untouched.
 
 ## 1. Goal and investigation
@@ -24,11 +24,11 @@ Pass: existing ledgers and additive capabilities avoid migrations; scoped manual
 Investigate → Ready/contract → backend and affected tests → inspect Claude committed final branch/handoff directly → integrate committed source once, resolve contract wiring → final checks → same approved private Worker Actions/source/version/gates. No copying WIP/other worktree mutations/messages to other conversations/user relay. If no committed frontend exists, continue independent work and bounded direct status checks; do not repeatedly end at waiting.
 
 ## 6. Verification/completion
-- [ ] Calendar scope superset/insufficient/cancel/state/refresh/reconnect, owner/role/ETag/target/replay/unknown create+manual update; no arbitrary personal event.
+- [x] Calendar scope superset/insufficient/cancel/state/refresh/reconnect, owner/role/ETag/target/replay/unknown create+manual update; no arbitrary personal event.
 - [ ] Day1–27 coverage and actual last-confirmed Day; missing categories mail_not_found/access_unavailable/day_ambiguous/import_failed, stable ID import replay/raw records preserved.
-- [ ] Retired My Note write/menus/routes with retained read/link path, project Tasks/memos and user isolation.
-- [ ] Claude final integration; exclusive source states/races and date/material equivalence; patent tab order/click/swipe/deep links; no blanket zoom restriction/overflow hiding.
-- [ ] Final pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build, affected browser/strict design/private gates. Reuse applicable unchanged evidence, distinguish real mobile/PWA vs Chromium emulation.
+- [x] Retired My Note write/menus/routes with retained read/link path, project Tasks/memos and user isolation.
+- [x] Claude final integration; exclusive source states/races and date/material equivalence; patent tab order/click/swipe/deep links; no blanket zoom restriction/overflow hiding.
+- [x] Final pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build, affected browser/strict design/private gates. Reuse applicable unchanged evidence, distinguish real mobile/PWA vs Chromium emulation.
 - [ ] CODEX_RESULT_TEMPLATE result, task/evidence/source/commit/Worker/traffic and remaining mandatory human actions.
 
 ## 7. Boundaries

@@ -540,8 +540,8 @@
    "file": "TASKS/2026-10-22-ux-12-calendar-learning.md",
    "title": "UX-12 — Calendar write recovery, LAM learning coverage and retired My Note",
    "date": "2026-10-22",
-   "status": "Ready — internal design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail l…",
-   "state": "planned",
+   "status": "Review — implementation/Claude final integration and local checks complete; live owner auth/import and deployment evidence tracked in docs/…",
+   "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-calendar-learning.md"
   },
   {
@@ -549,8 +549,8 @@
    "file": "TASKS/2026-10-22-ux-12-mobile-width-swipe.md",
    "title": "UX-12 모바일 폭·하단 바·스크롤 페이드·프로젝트 스와이프·Calendar 단일 소스·LAM 학습·My Note 제거 (frontend)",
    "date": "2026-10-22",
-   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-12-mobile-width-swipe.md`. 내부 설계 검토 Pass(§8).",
-   "state": "partial",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 최종 통합5bb3210 및 후속 계약 연결 완료; 배포·실제 인증 결과는 docs/results/UX-12-calendar-learning.md. 결과: `docs/results/UX…",
+   "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-mobile-width-swipe.md"
   },
   {
@@ -833,6 +833,15 @@
    "status": "Partial — implementation, final Claude integration, final checks and approved deployment complete; authenticated production screens, human …",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-12-calendar-learning.md",
+   "title": "UX-12",
+   "date": null,
+   "status": "Partial — implementation, Claude frontend integration and final local checks complete; deployment is recorded below. Owner authentication, …",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-calendar-learning.md"
   },
   {
    "kind": "result",

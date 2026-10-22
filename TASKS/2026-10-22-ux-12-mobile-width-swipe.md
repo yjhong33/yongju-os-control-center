@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-12-mobile-width-swipe.md`. 내부 설계 검토 Pass(§8).
+- 상태: Review — 구현·검증 완료(2026-10-22), Codex 최종 통합5bb3210 및 후속 계약 연결 완료; 배포·실제 인증 결과는 docs/results/UX-12-calendar-learning.md. 결과: `docs/results/UX-12-mobile-width-swipe.md`. 내부 설계 검토 Pass(§8).
 - 담당: Claude Code (frontend·디자인). Codex: OAuth·Calendar API·Gmail 수집·학습 데이터·최종 통합·배포.
 - 기준: `origin/codex/mobile-deploy` 543dd79 (UX-11 통합·배포본)
 - 브랜치/worktree: `claude/UX-12-mobile-width-swipe`, `../yongju-os-claude-ux12`

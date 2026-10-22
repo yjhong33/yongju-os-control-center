@@ -32,7 +32,7 @@ Actual mailbox audit: docs/evidence/ux-12/gmail-learning-audit.md. Found8 actual
 
 ## Integration checkpoint (2026-10-22)
 
-The Claude UX-12 worktree now exists on `claude/UX-12-mobile-width-swipe`, still based on543dd79 with uncommitted frontend changes and running checks. Its working files are not copied or modified. Codex's independent functional wiring will be reconciled with its committed final source, keeping Claude layout and the server contract authoritative at their respective boundaries.
+At the earlier checkpoint Claude UX-12 was still uncommitted and was not copied. Its final clean code bcf8976 and handoff f8a9949 were subsequently reviewed directly and merged in5bb3210. Claude layout/pager/shared learning renderer are retained with the server contract authoritative for capability, source identity, unknown-operation and preserved-record CAS wiring.
 
 Canonical LAM material responses additionally expose immutable Gmail source/related IDs and derived `deliveryKind` (original/supplement/revision/forward/resend). Existing `relation_kind` values and stored user records remain unchanged. Same-body replay detection joins the same Day and owner through the existing library original.
 
