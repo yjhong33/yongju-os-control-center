@@ -191,13 +191,13 @@ try{
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
  await p.getByRole('tab',{name:'지원 사업'}).click();
  // UX-09: the add form and each tracked notice are folded sections.
- await p.getByRole('button',{name:/^Track an official notice/}).click();
- await p.getByRole('textbox',{name:'Notice or program name'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/Official URL/}).fill('https://www.k-startup.go.kr/synthetic');
- await p.getByRole('button',{name:'Save for reference'}).click();
+ await p.getByRole('button',{name:/^공식 공고 추가/}).click(); // UX-18: grant UI is Korean
+ await p.getByRole('textbox',{name:'공고 또는 사업명'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/공식 URL/}).fill('https://www.k-startup.go.kr/synthetic');
+ await p.getByRole('button',{name:'참고로 저장'}).click();
  const prog=p.locator('.v2-disc').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-disc-btn').click();
- assert.match(await prog.innerText(),/Unchecked[\s\S]*Check scheduled/);assert.ok(await prog.getByRole('button',{name:'Save dates checked on the official page'}).isDisabled());
+ assert.match(await prog.innerText(),/확인 필요[\s\S]*확인 예정/);assert.ok(await prog.getByRole('button',{name:'공식 페이지에서 확인한 날짜 저장'}).isDisabled());
  await p.screenshot({path:`${out}/05-patent-docs-390.png`,fullPage:true});
- await p.getByRole('tab',{name:'지원 사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
+ await p.getByRole('tab',{name:'지원 사업'}).click();await p.getByRole('button',{name:/^과거 참고 공고/}).click(); /* UX-18: past notices are folded as reference */ await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'공고 미확인'}).first().waitFor();
  const grants=await p.locator('[role=tabpanel]:not([hidden])').textContent(); // folded panels included: the Korean notice status stays as written
  assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록|Add from candidates/.test(grants));
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0);

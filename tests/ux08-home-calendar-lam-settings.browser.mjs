@@ -48,13 +48,13 @@ try{
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
  await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
  const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
- const order=['Today','Next actions','Needs Attention'].map(t=>heads.indexOf(t));
+ const order=['Today','Next Actions','Needs Attention'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
  // Cards: pinned project first with a text-named line pin; overdue short date; check + to-do; ⋯ on the name row.
- const cards=p.locator('[data-project-row]');assert.equal(await cards.first().getAttribute('data-project-row'),pinned.id,'pinned first');
- const pin=cards.first().locator('.v2-pj-pin');assert.equal(await pin.getAttribute('title'),'Pinned to Home');assert.equal((await pin.locator('.v2-sr-only').textContent()).trim(),'Pinned ·');
+ // UX-18: pinning no longer orders Home and has no badge; the saved Edit Home order (or urgency) decides.
+ const cards=p.locator('[data-project-row]');assert.equal(await p.locator('.v2-pj-pin').count(),0,'no pin badge');
  const pc=p.locator(`[data-project-row="${pat.id}"]`);
  assert.match(await pc.locator('.v2-pj-task').first().innerText(),new RegExp(`Overdue ${md(shift(today,-2))}`)); // UX-15: the date sits on the task row
  const check=pc.getByRole('button',{name:'Done: '+LONG}),more=pc.getByRole('button',{name:'Project actions'});
@@ -66,7 +66,7 @@ try{
  // UX-15: cards list several open tasks, so the card grows with them; each row stays compact and nothing scrolls inside.
  const rowsH=await pc.locator('.v2-pj-task').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));assert.ok(rowsH.length>=1&&rowsH.every(v=>v<=110),'compact task rows '+rowsH);
  assert.ok(await pc.evaluate(e=>e.scrollHeight<=e.clientHeight+1),'no inner scroll in the card');
- await more.click();await p.getByRole('menuitemcheckbox',{name:'Pin to Home'}).waitFor();await more.click();await p.getByRole('menu').waitFor({state:'detached'});
+ await more.click();await p.getByRole('menuitem',{name:'Push to tomorrow'}).waitFor();assert.equal(await p.getByRole('menuitemcheckbox',{name:'Pin to Home'}).count(),0,'UX-18: no pin item');await more.click();await p.getByRole('menu').waitFor({state:'detached'});
  // Today "+": REAL — Calendar isn't configured on this Worker, so it explains instead of pretending to save.
  const add=p.getByRole('button',{name:'Add event',exact:true});await add.click();
  await p.getByText('Google Calendar isn’t set up on the server, so events can’t be added.').waitFor();

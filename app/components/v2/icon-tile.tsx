@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Code2, FolderKanban, GraduationCap, Lightbulb, type LucideIcon } from "lucide-react";
+import { appearanceOf, PRESET_ICON, useDisplaySettings } from "./home/display-settings";
 
 /** Colour tones for icon tiles (tokens --v2-tile-1…5). */
 export type Tone = 1 | 2 | 3 | 4 | 5;
@@ -10,6 +11,13 @@ export type Tone = 1 | 2 | 3 | 4 | 5;
  */
 export default function IconTile({ icon: Icon, tone = 1, size = "md" }: { icon: LucideIcon; tone?: Tone; size?: "sm" | "md" | "lg" }) {
   return <span className={`v2-tile v2-tile-${size}`} data-tone={tone} aria-hidden="true"><Icon size={size === "sm" ? 15 : size === "lg" ? 24 : 18} strokeWidth={2} /></span>;
+}
+
+/** UX-18: a project's own icon/colour preset (account display settings), independent of its module link. */
+export function ProjectTile({ projectId, size = "md" }: { projectId: string; size?: "sm" | "md" | "lg" }) {
+  const look = appearanceOf(useDisplaySettings(), projectId);
+  const Icon = PRESET_ICON[look.iconPreset];
+  return <span className={`v2-tile v2-tile-${size}`} data-color={look.colorPreset} data-icon={look.iconPreset} aria-hidden="true"><Icon size={size === "sm" ? 15 : size === "lg" ? 24 : 18} strokeWidth={2} /></span>;
 }
 
 /** Project kind → icon and tone. Based on the explicit module link (never on the title). */

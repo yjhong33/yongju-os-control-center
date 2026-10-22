@@ -28,11 +28,12 @@ try{
 
  // 1. List: work projects first, dev log apart, no empty admin fields or abstract copy.
  await p.goto(origin+'/projects');await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
- await p.getByRole('heading',{name:'Dev log'}).waitFor();
+ await p.locator('.v2-project-card').first().waitFor();assert.equal(await p.getByRole('heading',{name:'Dev log'}).count(),0,'UX-18: one list, no Work/Other/Dev log split');assert.equal(await p.getByRole('heading',{name:'Other projects'}).count(),0);
  const listText=await p.locator('main').innerText();
  assert.ok(!/진행 중|다음 행동 미등록|예정일 미등록|목표를 앞으로|발자취|In progress|No next action|No planned date/.test(listText));
  const order=await p.locator('.v2-project-card-title').allInnerTexts();
- assert.ok(order.indexOf('[합성 테스트] YONGJU OS 개발')>order.indexOf('[합성 테스트] 특허 사업화'),'dev after work');
+ // UX-18: one list in the saved Edit Home order (created order by default); no dev-after-work grouping.
+ assert.ok(order.includes('[합성 테스트] YONGJU OS 개발')&&order.includes('[합성 테스트] 특허 사업화'),'both projects listed');
 
  // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
  await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();

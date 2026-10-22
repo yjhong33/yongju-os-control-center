@@ -20,5 +20,8 @@ const TEXT: Record<string, string> = {
   duplicate_action_conflict: "This request is already recorded.",
   unauthenticated: "Your session ended. Please sign in again.",
   storage_unavailable: "Couldn’t save. Try again shortly.",
+  already_linked_elsewhere: "This mail is already saved in another project and was left there.",
+  gmail_read_limit: "Too many mails in one check. Try again; it continues where it stopped.",
+  invalid_contract: "The server didn’t accept this request. Refresh and try again.",
 };
 export const gmailErrorText = (code: string) => TEXT[code] ?? "Couldn’t complete the request. Try again shortly.";

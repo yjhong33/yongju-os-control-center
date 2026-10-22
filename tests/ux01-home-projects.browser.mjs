@@ -32,10 +32,10 @@ try{
 
  for(const width of [390,834,1440]){
   await p.setViewportSize({width,height:900});
-  await p.goto(origin+'/');await p.getByRole('heading',{name:'Next actions',exact:true}).waitFor();
+  await p.goto(origin+'/');await p.getByRole('heading',{name:'Next Actions',exact:true}).waitFor();
   const order=await p.locator('h1, h2').allInnerTexts();
   // UX-08: 지금 할 일 and Lam 학습 left home. UX-09: Needs Attention (heading carries a count) sits after Today. UX-10: English labels.
-  const want=['Today','Next actions','Needs Attention']; // UX-15 order
+  const want=['Today','Next Actions','Needs Attention']; // UX-15 order
   assert.deepEqual(order.map(t=>t.trim().startsWith('Needs Attention')?'Needs Attention':t.trim()).filter(t=>want.includes(t)),want,'home reading order '+width);
   assert.ok(order.findIndex(t=>t.startsWith('This week'))<order.indexOf('Today'));
   await p.getByText('종일 합성 일정').waitFor();

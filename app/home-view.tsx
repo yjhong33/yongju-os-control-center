@@ -7,12 +7,12 @@ import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
-import { useProjects } from "./components/v2/project/project-store";
 import { useState } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
-import LibraryCapture from "./components/v2/library/library-capture";
+import HomeEditor from "./components/v2/home/home-editor";
+import { DEFAULT_SECTIONS, orderProjects, useDisplaySettings } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
 import { currentKstWeekWindow, isWithinWindow, timestampMillis } from "@/lib/home/arrival-window.mjs";
@@ -34,19 +34,23 @@ type Arrival = { key: string; title: string; href: string; meta: string; on: str
  * the first mobile screen; it shows 3 and expands in place.
  * The separate "지금 할 일" and "Lam 리터치" sections are gone from home (to-dos stay in their projects, learning in the Lam
  * project); no data or feature behind them is removed. Desktop puts 오늘 일정 in the right column without changing DOM order.
+ * UX-18: section and project order come from the account's Edit Home settings; pinning and "Save a material" left Home
+ * (the pinned value and the library API are kept).
  */
 export default function HomeView({ life, lamEntries, library, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[]; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
   const today = kstToday();
-  const { items: execution } = useProjects();
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
-  const projects = life.projects.filter(project => !project.archivedAt).map(project => ({ ...project, pinned: execution[project.id]?.pinned ?? false }));
-  // Urgency (overdue / due today / planned today) orders the cards; it is no longer shown as a separate to-do list.
+  const display = useDisplaySettings();
+  const projects = life.projects.filter(project => !project.archivedAt);
+  // UX-18: the order saved in Edit Home decides the cards. Pinning no longer orders Home (the pinned value itself is kept).
+  // Until a saved order exists (table not applied, or the read failed), urgency orders them as before.
   const now = buildNowList({ projects: life.executionAvailable ? projects : projects.map(p => ({ ...p, execution: null })), goals: [], lamEntries: [], todayIso: today }) as NowItem[];
   const urgency = new Map(now.filter(item => item.kind === "project").map((item, index) => [item.projectId, index]));
-  // 홈에 고정 = listed first. Then the most urgent next action, then the rest in their saved order.
-  const activeProjects = projects.filter(project => project.status === "active")
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
+  const activeProjects = display.state === "ready" ? orderProjects(projects.filter(project => project.status === "active"), display)
+    : projects.filter(project => project.status === "active").sort((a, b) => (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
+  const sectionOrder = display.state === "ready" ? display.item.sectionOrder : DEFAULT_SECTIONS;
+  const titles = Object.fromEntries(life.projects.map(p => [p.id, p.title]));
   const heldProjects = projects.filter(project => project.status === "paused");
   // Kind icon per card comes from the explicit module link (same read the Projects screen uses), never from the title.
   const moduleLinks = usePrivateRead<{ links: Array<{ projectId: string; module: string }> }>(HOME_URLS.modules);
@@ -76,14 +80,13 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
 
       <HomeWeeklyConcept today={today} />
 
-      {/* UX-15 reading order (DOM = screen order on phones): Today → Next actions → Needs Attention. On wide screens
-          Today sits in the right column; Next actions and Needs Attention follow each other on the left. */}
-      <div className="v2-home-grid">
-        <HomeSchedule today={today} read={calendar} />
-
-        <div className="v2-home-main">
-          <section className="v2-home-sec v2-role-project" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next actions</h2><Link href="/projects">All projects</Link></div>
+      {/* UX-18: the sections follow the order saved in Edit Home (DOM = reading order on phones). On wide screens Today sits
+          in the right column and the other two follow each other on the left (CSS, see .v2-home-grid[data-ordered]). */}
+      <div className="v2-home-grid" data-ordered="">
+        {sectionOrder.map(key => key === "today" ? <HomeSchedule key={key} today={today} read={calendar} />
+          : key === "needs-attention" ? <MustCheck key={key} arrivals={arrivals} />
+          : <section key={key} className="v2-home-sec v2-role-project" aria-labelledby="pj-h">
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next Actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
@@ -101,11 +104,10 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
             )}
             {activeProjects.length > 6 && <Link href="/projects" className="v2-text-link">{activeProjects.length - 6} more in progress ›</Link>}
             {heldProjects.length > 0 && <Link href="/projects" className="v2-meta v2-text-link">{heldProjects.length} on hold</Link>}
-          </section>
-          <MustCheck arrivals={arrivals} />
-          <LibraryCapture />
-        </div>
+          </section>)}
       </div>
+
+      <HomeEditor titles={titles} />
 
       {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">Welcome</h2><p className="v2-body">Create a project, or jot down today in a note.</p><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">New project</Link></span></section>}
     </AppShell>
