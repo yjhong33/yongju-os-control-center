@@ -12,7 +12,7 @@ test('real built Workers OIDC round-trip and private D1 project/weekly persisten
  }
 
  const call=async(path,method='GET',data)=>{const t=performance.now(),r=await h.fetch(path,{method,...(data?{headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{})});timings.push({path:path.replace(/[a-f0-9-]{36}/g,'<fixture-id>'),method,status:r.status,wallMs:performance.now()-t});return r;};
- for(const path of ['/','/life','/weekly','/settings','/calendar','/search','/archive','/favicon.svg'])assert.equal((await call(path)).status,200,path);
+ for(const path of ['/','/life','/weekly','/settings','/calendar','/search','/favicon.svg'])assert.equal((await call(path)).status,200,path);const oldArchive=await call('/archive');assert.equal(oldArchive.status,307);assert.equal(oldArchive.headers.get('location'),'/#tasks-records');
  const r=await call('/api/life','POST',{type:'project',title:'[합성 테스트] Google 로그인 프로젝트',status:'active'});assert.equal(r.status,201);const id=(await r.json()).item.id,base=(await(await call('/api/projects/'+id)).json()).item;
  assert.equal((await call('/api/projects/'+id,'PATCH',{expectedVersion:base.version,nextAction:'[합성 테스트] 로그인 저장'})).status,200);
  assert.equal((await call('/api/weekly-concepts','PUT',{weekStart:'2026-10-12',title:'[합성 테스트] 주간',body:'Google 모의 로그인 저장',expectedVersion:0})).status,200);

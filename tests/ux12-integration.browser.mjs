@@ -20,7 +20,7 @@ try{
  const raw='한국어 원문\r\n\r\n보존 <script>window.__rawExecuted=1</script> '+('https://example.test/'+('x'.repeat(180)));
  await h.db().prepare("INSERT INTO life_journal_entries(id,user_id,occurred_at,title,body,source_type,created_at,archived_at) VALUES('legacy-ux12',?,'2026-10-22','[합성] 기존 독립 기록',?,'user_entry','2026-10-22T00:00:00Z','kept-archive')").bind(owner,raw).run();
  assert.equal((await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'journal',title:'disallowed',body:'not saved',occurredAt:'2026-10-22'})})).status,410);
- const lesson=(await post('/api/library',{kind:'learning_sheet',title:'[용주 Lam 스터디] 2026-10-22 | Day 8 | Synthetic class material',body:'## 수업\n합성 수업\n## 퀴즈\n합성 문제\n## 정답\n합성 정답',receivedOn:'2026-10-23',projectId:p.id})).item;
+ await post('/api/library',{kind:'learning_sheet',title:'[용주 Lam 스터디] 2026-10-22 | Day 8 | Synthetic class material',body:'## 수업\n합성 수업\n## 퀴즈\n합성 문제\n## 정답\n합성 정답',receivedOn:'2026-10-23',projectId:p.id});
  await post('/api/library',{kind:'learning_sheet',title:'[용주 Lam 스터디] Day 9 | Synthetic undated material',body:'실제 날짜가 없는 합성 자료',receivedOn:'2026-10-22',projectId:p.id});
  const saved=await post('/api/lam-journal',{clientId:'ux12-learning',projectId:p.id,studyDate:'2026-10-23',dayNumber:8,topic:'학습 원문',answer:'보존할 기존 답변'});
  const connect=await h.fetch('/api/calendar/connect?select=true'),auth=new URL(connect.headers.get('location')),state=auth.searchParams.get('state');

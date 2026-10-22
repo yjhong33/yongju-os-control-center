@@ -19,7 +19,7 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
  */
 const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
 /** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
-const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
+const materialOf = (l: Lesson) => ({ id:l.id, title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
