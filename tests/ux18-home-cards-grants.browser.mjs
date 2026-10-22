@@ -298,5 +298,5 @@ try{
   if(keep===0)await p.getByText('No active projects').waitFor();
   await noOverflow(p,`home ${keep} cards`);await p.locator('#pj-h').locator('xpath=ancestor::section').screenshot({path:`${out}/next-actions-${keep}-cards-390.png`});await c.close();}
 
- console.log('PASS: UX-18 brand/start, Today sync, Next Actions grid, Edit Home (mock contract), projects, Mail labels, grants, notes, LAM sections, calendar roles, card counts.');
+ console.log(`PASS: UX-18 brand/start, Today sync, Next Actions grid, Edit Home (${realSettings?'real /api/display-settings':'TEST-ONLY contract mock'}), projects, Mail labels, grants, notes, LAM sections, calendar roles, card counts.`);
 }finally{await browser?.close();await h.close();}

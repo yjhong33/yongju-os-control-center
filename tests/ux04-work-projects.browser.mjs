@@ -71,7 +71,7 @@ try{
  await p.getByRole('tab',{name:'지원 사업'}).click();const panel=p.locator('[role=tabpanel]:not([hidden])');
  // UX-18 Korean 지원 사업: past/reference notices are folded; their original status text stays as written.
  await panel.locator('summary',{hasText:'지난 공고·참고 자료'}).click();await panel.locator('.v2-badge').filter({hasText:'공고 미발표'}).first().waitFor();
- assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0,'no submit/pay buttons');
+ {const found=await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).evaluateAll(es=>es.filter(e=>!e.hasAttribute('aria-expanded')).map(e=>e.getAttribute('aria-label')||e.textContent));assert.deepEqual(found,[],'no submit/pay action buttons (card toggles may quote the source text)');}
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});
  await p.getByRole('link',{name:'‹ Projects'}).click();await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
 
