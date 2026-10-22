@@ -1,0 +1,89 @@
+{
+  "releaseCommit": "1de3f540de68cf6f36376974cb821abcad414923",
+  "branch": "codex/mobile-deploy",
+  "backendCheckpoint": "ff03c34",
+  "backendWiring": "46f7ef0",
+  "frontendCode": "bcf8976",
+  "frontendHandoff": "f8a9949",
+  "integration": "5bb3210",
+  "actions": {
+    "id": 39718648558,
+    "url": "https://github.com/yjhong33/yongju-os-control-center/actions/runs/39718648558",
+    "conclusion": "success",
+    "headSha": "1de3f540de68cf6f36376974cb821abcad414923",
+    "unit": {
+      "tests": 468,
+      "pass": 468,
+      "fail": 0
+    },
+    "migrationHistoryGate": "passed; no migrations executed",
+    "privateSmokeGate": "passed"
+  },
+  "worker": {
+    "name": "yongju-os-private-trial",
+    "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+    "version": "f6b57714-2891-4d1a-b09d-c92d8ef2bdf0",
+    "trafficPercent": 100,
+    "createdAt": "2026-10-22T03:49:30.035Z",
+    "basis": "Actions deploy output Current Version ID matched wrangler deployments list after successful run. Source mapping is from exact Actions head, not an asserted embedded Worker SHA."
+  },
+  "main": "e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82",
+  "mainMatchesProduction": false,
+  "anonymousSmoke": {
+    "checkedAt": "2026-10-22T03:51:18.854Z",
+    "results": [
+      {
+        "path": "/",
+        "status": 303,
+        "redirectPath": "/auth/login"
+      },
+      {
+        "path": "/api/tasks?view=records",
+        "status": 401
+      },
+      {
+        "path": "/api/calendar/status",
+        "status": 401
+      },
+      {
+        "path": "/api/lam-journal",
+        "status": 401
+      },
+      {
+        "path": "/api/gmail/lessons",
+        "status": 401
+      },
+      {
+        "path": "/api/library",
+        "status": 401
+      },
+      {
+        "path": "/_private_shell/home.shell",
+        "status": 403
+      }
+    ]
+  },
+  "evidenceHashes": {
+    "actions": "38bc90d5bcf6cc65c4f36bbc7ef1299ba9f6aad30d528551a8a7b6f49193950a",
+    "deployments": "5ad5e71648b8d94bc7cbfd7f11ca3a3ba4a81e9ad024f23ca8cbf11c88c022c8",
+    "smoke": "d4cb8a455d366bba002064dfa63b2a441439117e34d0b6993a4caa1ae02d835a"
+  },
+  "assetMeasurement": {
+    "basis": "Whole built JS/CSS assets; not first-route transfer, actual speed or physical-device profiling. Existing UX11 build compared read-only.",
+    "ux11": {
+      "files": 61,
+      "bytes": 1209596,
+      "gzipBytes": 336500
+    },
+    "ux12": {
+      "files": 61,
+      "bytes": 1214583,
+      "gzipBytes": 338029
+    },
+    "newDependencyOrRuntimeImageHost": false
+  },
+  "authenticatedProduction": "Existing verification tab had stale rendered home, then fresh Settings navigation required Google account selection. No authenticated production success claimed; no user session logged out. Human login/Calendar consent requested once after fixed deploy.",
+  "gmail": "Actual mailbox last confirmed Day8,8 messages; authenticated app ledger/import access unavailable pending human login.",
+  "physicalDevice": "not verified",
+  "proofOnlyPolicy": "This deployment evidence commit stays on the feature branch; do not trigger a duplicate deployment to publish proof metadata."
+}

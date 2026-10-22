@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Partial — implementation, Claude frontend integration and final local checks complete; deployment is recorded below. Owner authentication, real Calendar consent and authenticated Gmail ledger import remain distinct from implementation.
+- 상태: Partial — implementation, Claude frontend integration, final checks and approved private Worker deployment complete; actual owner authentication/consent and app ledger import remain pending. Owner authentication, real Calendar consent and authenticated Gmail ledger import remain distinct from implementation.
 - Calendar OAuth failure was reproduced from the user's existing callback error page: Google returned the required owned-events/email scopes plus `email openid`, while the old callback required an exact set. Required capability coverage now accepts identity aliases/extra previous grants and stores the actual grant. State/PKCE/account/refresh/owner validation remain enforced.
 - Same private Worker target only: https://yongju-os-private-trial.yongju5138.workers.dev/ . No main merge, resource/cost/public-scope change, migration, permanent deletion, AI call or arbitrary personal-calendar test.
 
@@ -52,7 +52,7 @@ Logs are local `/tmp/ux12-*`; durable selected summaries and log digests will be
 - [x] Claude final committed frontend integrated and source conflicts resolved with raw-data preservation.
 - [x] Canonical learning dates/materials and record isolation tested; Gmail mailbox audit Day1–27 recorded.
 - [x] Required local integrated checks and browser evidence.
-- [ ] Same approved Worker deployment source/version/traffic confirmed below.
+- [x] Same approved Worker deployment source/version/traffic confirmed below.
 - [ ] Human authentication/actual Calendar consent and live owner ledger import confirmed. These are not implementation failures or mocked successes.
 
 ## 가정
@@ -77,4 +77,10 @@ After the fixed deployment, owner signs in once in the preserved tab and uses Se
 
 ## Deployment
 
-Pending. Preflight baseline: Actions39708188598 success/source543dd7983cf853178259292c387f7c783e7dd812; Worker d8cd317d-8934-4628-a2ad-c9b080e1460f100%. origin/main e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82 is separate and unchanged.
+Release **1de3f540de68cf6f36376974cb821abcad414923**, Actions **39718648558 success** ([run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39718648558)). Exact release CI validates docs/types, builds, passes468/468 tests, checks existing D1 history without applying migrations, deploys unchanged bindings/vars and passes private gates. Worker **f6b57714-2891-4d1a-b09d-c92d8ef2bdf0**, **100% traffic**, created2026-10-22T03:49:30.035Z. CLI version matches the Actions upload result. New post-deploy anonymous check: HTML303 → /auth/login; Tasks records, Calendar status, Lam journal, Gmail lessons and Library401; private shell403. No authenticated production UI success claimed. Source/proof: [deployment-proof](../evidence/ux-12/deployment-proof.json).
+
+The earlier tab contained stale rendered home data; a fresh Settings navigation after deployment reached Google account selection. No user login/logout or personal write was performed. Verification tab and original Calendar input tab are marked for handoff. A single bundled request asks the owner to log in and directly open the selected-calendar consent route; the previous rejected consent could not persist a grant.
+
+Measured whole built JS/CSS gzip total336,500 →338,029 bytes (+1,529);61 files each. This is not a runtime performance or first-page-transfer measurement. No new dependency, external runtime image host or font change.
+
+Proof-only documentation updates stay on the feature branch and are not a second deployment. Preflight baseline: Actions39708188598 success/source543dd7983cf853178259292c387f7c783e7dd812; Worker d8cd317d-8934-4628-a2ad-c9b080e1460f100%. origin/main e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82 is separate and unchanged.

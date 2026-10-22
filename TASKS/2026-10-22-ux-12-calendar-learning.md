@@ -1,7 +1,7 @@
 # UX-12 — Calendar write recovery, LAM learning coverage and retired My Note
 
 ## 상태
-- 상태: Review — implementation/Claude final integration and local checks complete; live owner auth/import and deployment evidence tracked in docs/results/UX-12-calendar-learning.md. Initial Ready design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail learning import, with independent work continuing across human-auth boundaries.
+- 상태: Review — implementation/Claude final integration and local checks complete; deployed1de3f54 / Workerf6b57714…100%; live owner auth/import and evidence tracked in docs/results/UX-12-calendar-learning.md. Initial Ready design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail learning import, with independent work continuing across human-auth boundaries.
 - Owner: Codex data/API/OAuth/Gmail/final integration; Claude layout/scroll/swipe/learning UI. Base de6bb6a (release543dd79 plus proof), independent codex/ux-12-calendar-learning worktree. Main is distinct and remains untouched.
 
 ## 1. Goal and investigation
@@ -29,7 +29,7 @@ Investigate → Ready/contract → backend and affected tests → inspect Claude
 - [x] Retired My Note write/menus/routes with retained read/link path, project Tasks/memos and user isolation.
 - [x] Claude final integration; exclusive source states/races and date/material equivalence; patent tab order/click/swipe/deep links; no blanket zoom restriction/overflow hiding.
 - [x] Final pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build, affected browser/strict design/private gates. Reuse applicable unchanged evidence, distinguish real mobile/PWA vs Chromium emulation.
-- [ ] CODEX_RESULT_TEMPLATE result, task/evidence/source/commit/Worker/traffic and remaining mandatory human actions.
+- [x] CODEX_RESULT_TEMPLATE result, task/evidence/source/commit/Worker/traffic and remaining mandatory human actions.
 
 ## 7. Boundaries
 Same existing private Worker deployment approval, not main merge/new resource/cost/public scope/DB migration/delete/AI API. Human OAuth/sign-in only by user; preserve sessions/tabs and bundle final human requirements. Managed refusal never bypassed; complete unrelated work. Old My Note data remains untouched; Gmail confirmed lesson import is explicitly authorized by current user, separate from deployment approval.
