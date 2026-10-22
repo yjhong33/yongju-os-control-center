@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseNotice,assertPage,officialUrl,discoverNotices,MODOO_OFFICIAL,KSTARTUP} from '../lib/projects/grant-sources.mjs';
+import {parseNotice,assertPage,officialUrl,discoverNotices,collectGrantNotices,MODOO_OFFICIAL,KSTARTUP} from '../lib/projects/grant-sources.mjs';
 import {createGrantNotion,decodeGrant,GRANT_DATA_SOURCE} from '../lib/projects/grant-notion.mjs';
 import {refreshGrants,readGrantCache,createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
 import {harness} from './notion-http-fixture.mjs';
@@ -17,3 +17,27 @@ test('Notion duplicate keys stop writes; pagination is complete before publicati
 test('real D1 cache: Notion edits refresh, failed read preserves success, expiry hides stale items, owner stays isolated',async()=>{const h=await harness();try{await h.db().prepare("INSERT INTO project_workspace_profiles(user_id,project_id,workspace_kind,version,updated_at) VALUES('u','project','patent',1,'t')").run();let title='first',fail=false,stamp=1792500000000;const notion={schema:async()=>{},list:async()=>{if(fail)throw Error('notion_permission_required');return [{id:'n',title}];},upsert:async()=>({changed:true})};const call=()=>refreshGrants({db:h.db(),owner:'u',notion,now:stamp,force:true});assert.equal((await call()).items[0].title,'first');title='Notion edit';stamp+=300001;assert.equal((await call()).items[0].title,'Notion edit');const success=stamp;fail=true;stamp+=300001;const failed=await call();assert.equal(failed.lastSuccessAt,success);assert.equal(failed.items[0].title,'Notion edit');assert.equal((await readGrantCache(h.db(),'other',stamp)).items.length,0);assert.equal((await readGrantCache(h.db(),'u',success+86400001)).items.length,0);}finally{await h.close();}});
 test('D1 lease serializes scheduled and manual writers; pending source error is partial and not a no-notice success',async()=>{const h=await harness();try{await h.db().prepare("INSERT INTO project_workspace_profiles(user_id,project_id,workspace_kind,version,updated_at) VALUES('u','project','patent',1,'t')").run();let release;const gate=new Promise(r=>{release=r;});const notion={schema:async()=>gate,list:async()=>[],upsert:async()=>({changed:true})};const args={db:h.db(),owner:'u',notion,now:1792500000000,collect:true,collector:async()=>({items:[],errors:[{source:'https://www.modoo.or.kr/',code:'source_blocked'}]})};const first=refreshGrants(args);await new Promise(r=>setTimeout(r,100));assert.equal((await refreshGrants(args)).state,'busy');release();assert.equal((await first).state,'partial');assert.equal((await refreshGrants({...args,collect:false,force:true,now:args.now+300001})).state,'partial','Notion read does not erase the last official collection failure');}finally{await h.close();}});
 test('sync API rejects cross-origin writes and foreign project mapping without remote access',async()=>{const h=await harness();try{const api=createGrantSyncApi({getUser:async()=>({userId:'u'}),getDb:()=>h.db()});assert.equal((await api(new Request('https://app.local/api/project-programs/notion?projectId=other'))).status,404);assert.equal((await api(new Request('https://app.local/api/project-programs/notion?projectId=project',{method:'POST',headers:{origin:'https://evil.test'}}))).status,403);}finally{await h.close();}});
+
+test('Notion exposes only safe status codes and distinguishes managed request blocking from permission denial',async()=>{
+ for(const [status,body,code] of [[406,{code:'public_api_request_blocked',message:'private diagnostic'},'notion_request_blocked'],[400,{message:'private diagnostic'},'notion_http_400'],[403,{},'notion_permission_required']]){
+ const api=createGrantNotion({token:'fixture',pause:async()=>{},fetchImpl:async()=>Response.json(body,{status})});await assert.rejects(()=>api.schema(),e=>e.message===code&&!e.message.includes('private'));
+ }
+});
+
+test('collection interleaves fixed feeds so historical Modoo records cannot starve current prototype notices',async()=>{
+ const fetchImpl=async url=>{const u=new URL(url);if(u.hostname.includes('modoo'))return new Response('Vercel Security Checkpoint');if(u.pathname.includes('List.do'))return new Response('<html>'+[1070586,1070161,1067363,1066642].map(id=>`<tr onclick="doBbsFView('310','${id}','')" title="2026 모두의 창업 모집"></tr>`).join('')+'</html>');if(u.hostname.includes('k-startup')&&!u.searchParams.has('pbancSn')){const proto=u.searchParams.get('schStr')==='시제품';return new Response('<html>'+[1,2,3].map(n=>`<a href="javascript:go_view(${(proto?180000:179000)+n});">2026 ${proto?'시제품':'예비창업'} 모집</a>`).join('')+'</html>');}return new Response(html);};
+ const result=await collectGrantNotices({fetchImpl});assert.equal(result.items.length,5);assert.ok(result.items.some(x=>x.key==='kstartup:180001'));assert.ok(result.items.some(x=>x.key==='kstartup:179001'));assert.ok(result.errors.some(x=>x.code==='source_blocked'));
+});
+
+test('daily collection follows KST calendar days: manual afternoon sync does not suppress midnight and cron jitter cannot skip a day',async()=>{
+ const h=await harness();try{
+  await h.db().prepare("INSERT INTO project_workspace_profiles(user_id,project_id,workspace_kind,version,updated_at) VALUES('u','project','patent',1,'t')").run();
+  let collected=0;const notion={schema:async()=>{},list:async()=>[],upsert:async()=>({changed:false})};
+  const call=(stamp,force=false)=>refreshGrants({db:h.db(),owner:'u',notion,now:Date.parse(stamp),force,collect:true,collector:async()=>{collected++;return {items:[],errors:[]};}});
+  await call('2026-10-22T08:00:00Z',true);assert.equal(collected,1);
+  await call('2026-10-22T14:59:59Z');assert.equal(collected,1);
+  await call('2026-10-22T15:00:00.500Z');assert.equal(collected,2,'next KST midnight runs despite recent manual collection');
+  await call('2026-10-23T14:59:59Z');assert.equal(collected,2,'same KST day stays throttled');
+  await call('2026-10-23T15:00:00.100Z');assert.equal(collected,3,'a slightly earlier next cron still runs');
+ }finally{await h.close();}
+});
