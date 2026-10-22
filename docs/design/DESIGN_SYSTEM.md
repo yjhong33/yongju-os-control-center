@@ -112,8 +112,8 @@ Korean (grant status and summary). Time zone stays Asia/Seoul.
 | 일정 | Schedule | project tab |
 | 특허·자료 | Patent Resources | |
 | 메일·자료함 / 요청 메일 · 원문 | Mail Library | Lam project: "Mail" |
-| 지원사업 | Grants | |
-| 메모 / 메모 보관함 / 보관함 | Notes / Note archive / Archive | |
+| 지원사업 | Grants (app-wide); 지원 사업 (project tab) | |
+| 메모 / 메모 보관함 / 보관함 | Notes (project tab 메모) / Archived notes / Archive | UX-12: no standalone My Note screen; earlier notes live in Tasks › Earlier notes |
 | 진행 상황 / 학습 / 개발 기록 | Progress / Learning / Dev Log (tab), Dev log (section) | |
 | 필수 확인 | Needs Attention | home |
 | 확인 필요 / 확인할 날짜·요청 | Needs Review | |
@@ -123,6 +123,7 @@ Korean (grant status and summary). Time zone stays Asia/Seoul.
 | 프로젝트 다음 행동 | Next actions | |
 | 이번 주 컨셉 | This week (card), Weekly theme | |
 | 램 리터치 | LAM Research | user decision 2026-10-22 (was "RAM Retouch"); enum `lam_study` unchanged |
+| 램 온보딩 | LAM Onboarding | UX-12 app label (stored project names stay as written) |
 | 복습 | Revisit | |
 | 내일로 미루기 / 홈에 고정 / 프로젝트 전체 완료 | Push to tomorrow / Pin to Home / Complete whole project… | |
 | 화면 · 연결 · 기록 관리 · 추가 관리 | Display · Connections · Records · More | Settings sections |
@@ -133,7 +134,8 @@ Plurals follow the count ("1 mail", "2 mails"; "One earlier apply was…").
 
 ### 3.1 Intended Korean: project detail tabs (UX-11)
 
-Inside a project, the top tabs are Korean: 할 일 · 일정 · 특허 자료 · 메일 자료함 · 지원사업 · 메모 · 진행 상황 · 학습 ·
+Inside a project, the top tabs are Korean. Patent commercialization (UX-12 order): 할 일 · 지원 사업 · 일정 · 메일 자료함 ·
+특허/자료 · 메모. Others: 진행 상황 · 학습 ·
 개발 기록, whichever the project has. The labels live in one file
 (`app/components/v2/project/project-tab-labels.ts`), and the tablist carries `lang="ko"`. Tab keys and `pt=` URL values
 are unchanged, and project names and source text are never translated. The rest of the app, including headings inside
@@ -143,14 +145,14 @@ those tabs, stays English. `tests/ui-english.test.mjs` allows exactly that file.
 
 | Component | File | Behaviour |
 |---|---|---|
-| Bottom bar | `app-shell.tsx`, `.v2-tabs` | Pinned while scrolling on every screen. It has its own compositing layer, with the blur on `::before` (a WebKit-safe pattern). Same 5 + 48 + 5px size, 8px above the edge, safe area counted once, and content clears `--v2-tabbar-h`. |
-| Top scroll fade | `scroll-state.tsx`, `.v2-top-fade` | One fixed strip (34px + top safe area) fading into the page colour. Shown only after the page has scrolled 8px (`html[data-scrolled]`, a single passive listener read in an animation frame, no re-render). It never takes taps, sits below sticky tab rows, and has no transition under reduced motion. No card's own opacity changes. |
+| Bottom bar | `app-shell.tsx`, `.v2-tabs` | Pinned at every scroll position. UX-12: no ancestor creates a stacking context, transform, filter, containment or clipping, and there is no fixed `z-index:-1` background layer; the soft gradient is part of the root background. Own compositing layer, blur on `::before`. Same 5 + 48 + 5px size, 8px above the edge, safe area once, content clears `--v2-tabbar-h`. The keyboard moves it away; popovers and dialogs sit above it. |
+| Top scroll fade | `scroll-state.tsx`, `.v2-top-fade` | One fixed strip (44px + top safe area, eased stops) fading into the page colour of the current theme. Shown only after scrolling 8px (`html[data-scrolled]`, one passive listener read in an animation frame, no re-render). Never takes taps; sits under sticky tab rows; no transition with reduced motion; a plain gradient without `color-mix()`. |
 | Tasks | `tasks/task-composer.tsx` | Opened from the home **Task** button, ⋯ › New task, the desktop sidebar, or `/#tasks`. Choose a project (the current one on a project page), enter title and details, then Save. The task is read back before success is shown. A failure keeps the input and offers Try again (idempotent). Closing with a draft asks first. **All tasks** lists tasks by project with a status badge and an Open link. Mounted from the root layout, so page refreshes can't close it. |
-| Notes (kept) | `notes-panel.tsx` | ⋯ › Notes and Settings › More › Notes. An unassigned note shows "No project · Link to a project". Edits keep the existing project and goal links. |
-| Settings tabs | `settings-screen.tsx`, `tab-swipe.ts` | Display · Connections · More (Records removed; its Notes and Export are in More, and old links land there). Swipe left/right on the content moves between them in order. It ignores vertical drags, the screen edges, text fields, sliders, switches and sideways-scrolling content. The URL hash follows, and a polite live region names the new tab. |
+| Earlier notes (UX-12) | `tasks/earlier-notes.tsx` | Tasks › All tasks › Earlier notes (no menu of its own). Existing notes newest first, each with its project or "Project not assigned". **Link to project** keeps every field. **Make a task** prefills a draft and sends `sourceNoteId`, leaving the note itself unchanged. Archived notes at `/archive`. Old `/#capture`, `#memo-h`, `#records`, `/life#footsteps` links land here. |
+| Pager (project tabs, Settings) | `tab-swipe.ts`, `[data-swipe]` | Content area is `touch-action: pan-y pinch-zoom` (vertical scroll and pinch stay native; horizontal pans drive the tabs). Direction is locked after 10px, and the panel follows the finger with damping (more at the ends). It switches at ≥56px or on a flick and never wraps. Gestures starting at a screen edge, in a field, slider or switch, in sideways-scrolling content or on selected text are ignored. 200ms slide-in, nothing moves under reduced motion. The area reaches the bottom of the screen even on short tabs. Settings: Display · Connections · More. |
 | Month cells | `calendar-view.tsx`, `calendar.css` | Short titles at 12px with an ellipsis: 1 below 380px, 2 below 1024px, 3 on desktop, plus "+N". All-day items are filled chips, timed items have a dot, and multi-day all-day events continue as a thin bar. Full titles are in the cell's accessible name and the day view. |
-| LAM Research study record | `calendar-view.tsx` | Studied / Scheduled / No study record yet (lessons) and Revisit planned / today / passed (revisits), from saved data only. Offers Log a session (opens the lesson with its log form) and Open Lam Onboarding. Editing a saved record is not available yet. |
-| Calendar permission | `create-permission.ts` | The header says "Connected · can add events" or "Connected · read only". The form offers **Grant calendar access** / **Connect Google Calendar** (Google consent) when that is the fix. |
+| LAM Research detail | `calendar-view.tsx`, `lam/lesson-content.tsx` | Day · topic, lesson date / arrived / studied kept apart, **Read the lesson** (the same `LessonContent` as LAM Onboarding › 학습), linked material, study record status (Studied / Scheduled / No study record yet; revisit planned / today / passed), Log a session, Open LAM Onboarding. "Materials not linked", "no class date yet" and "couldn’t load" are three different states. |
+| Calendar source & permission | `calendar-view.tsx`, `create-permission.ts`, `calendar-settings.tsx` | Source is a single-select radio group: **Google Calendar \| LAM Research**, with arrow keys, `?show=google\|lam`, and date and view kept. "+ Event" appears only for Google. One access badge: not set up / not connected / reconnect to add events / read only / can add events. After returning from Google consent the status is re-read before anything is claimed. |
 
 ### No accidental zoom
 

@@ -6,14 +6,16 @@ import { ExternalLink, ListTodo, LoaderCircle, RotateCw, X } from "lucide-react"
 import ConfirmDialog from "../confirm-dialog";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { notify } from "../notice";
+import EarlierNotes, { type EarlierNote } from "./earlier-notes";
 
 type Project = { id: string; title: string; status: string; archivedAt?: string | null };
 type Step = { id: string; projectId: string; title: string; note: string | null; status: string; archivedAt: string | null; dueOn: string | null };
 type Listed = { project: Pick<Project,"id"|"title">; items: Step[] } | { project: Pick<Project,"id"|"title">; error: string };
 
-/** Open the Tasks dialog from anywhere: `openTasks()` or `openTasks({ projectId })`. Also `/#tasks`. */
+/** Open the Tasks dialog from anywhere: `openTasks()` or `openTasks({ projectId })`. Also `/#tasks`; old note links
+ * (`/#capture`, `#tasks-notes`) open Earlier notes. */
 export const OPEN_TASKS = "yongju-open-tasks";
-export const openTasks = (detail?: { projectId?: string; view?: "new" | "all" }) => window.dispatchEvent(new CustomEvent(OPEN_TASKS, { detail }));
+export const openTasks = (detail?: { projectId?: string; view?: "new" | "all" | "notes" }) => window.dispatchEvent(new CustomEvent(OPEN_TASKS, { detail }));
 
 const STATUS: Record<string, [BadgeTone, string]> = { todo: ["neutral", "To do"], doing: ["primary", "In progress"], waiting: ["waiting", "Waiting"], blocked: ["waiting", "Blocked"], done: ["done", "Done"] };
 const ERR: Record<string, string> = {
@@ -22,6 +24,7 @@ const ERR: Record<string, string> = {
   idempotency_conflict: "This request was already saved with different content or a different project. Check All tasks, or discard this draft and start a new task.",
   invalid_contract: "Check the title (up to 160 characters) and the content (up to 1,500).",
   not_found: "That project wasn’t found. Choose it again.",
+  invalid_relation: "This note is already linked to another project. Choose that project, or change the note’s project first.",
 };
 const errText = (code: string) => ERR[code] ?? "Couldn’t save. What you typed is kept — try again.";
 const newClientId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -43,11 +46,13 @@ function projectFromUrl() {
  * Tasks (UX-11), replacing the top "Note" entry. Write a task for a chosen project, or see every task with its project and
  * status. Saving uses the existing project steps API (POST /api/tasks into the same project_steps ledger with title + note; idempotent by
  * clientId, so a retry never duplicates). Success is shown only after the task is read back from the server.
- * Notes are not removed: they stay in ⋯ › Notes, Settings › More and the Note archive.
+ * UX-12: the standalone My Note entries are gone. Notes written before are kept and reachable here (Earlier notes, a
+ * secondary view under All tasks), where they can be linked to a project or turned into a task; /archive keeps archived ones.
  */
 export default function TaskComposer() {
   const dialog = useRef<HTMLDialogElement>(null), titleRef = useRef<HTMLInputElement>(null);
-  const [view, setView] = useState<"new" | "all">("new");
+  const [view, setView] = useState<"new" | "all" | "notes">("new");
+  const [sourceNote, setSourceNote] = useState<EarlierNote | null>(null);
   const [projects, setProjects] = useState<{ state: "idle" | "loading" | "ready" | "error"; items: Project[] }>({ state: "idle", items: [] });
   const [projectId, setProjectId] = useState("");
   const [title, setTitle] = useState(""), [note, setNote] = useState("");
@@ -73,7 +78,7 @@ export default function TaskComposer() {
     } catch {setList({state:"error",rows:[]});}
   }, []);
 
-  const open = useCallback(async (detail?: { projectId?: string; view?: "new" | "all" }) => {
+  const open = useCallback(async (detail?: { projectId?: string; view?: "new" | "all" | "notes" }) => {
     const d = dialog.current; if (!d) return;
     if (!d.open) d.showModal();
     const nextView = detail?.view ?? "new";
@@ -87,31 +92,42 @@ export default function TaskComposer() {
 
   useEffect(() => {
     const onOpen = (e: Event) => void open((e as CustomEvent).detail);
-    const fromHash = () => { if (window.location.hash === "#tasks") void open(); };
+    const fromHash = () => {
+      const h = window.location.hash;
+      if (h === "#tasks") void open();
+      else if (h === "#tasks-notes" || h === "#capture") void open({ view: "notes" });
+    };
     window.addEventListener(OPEN_TASKS, onOpen); window.addEventListener("hashchange", fromHash); fromHash();
     return () => { window.removeEventListener(OPEN_TASKS, onOpen); window.removeEventListener("hashchange", fromHash); };
   }, [open]);
 
   const reallyClose = () => {
     setConfirmClose(false); dialog.current?.close();
-    if (window.location.hash === "#tasks") window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (["#tasks", "#tasks-notes", "#capture"].includes(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
   const requestClose = () => (dirty && phase.kind !== "saving" ? setConfirmClose(true) : reallyClose());
-  const discard = () => { setTitle(""); setNote(""); setClientId(newClientId()); setPhase({ kind: "idle" }); reallyClose(); };
+  const discard = () => { setTitle(""); setNote(""); setSourceNote(null); setClientId(newClientId()); setPhase({ kind: "idle" }); reallyClose(); };
+  /** Earlier note → task: prefilled, editable draft for the note's project (or the current choice). The note stays as it is. */
+  const makeTask = (n: EarlierNote) => {
+    setSourceNote(n); setTitle(n.title.slice(0, 160)); setNote(n.body.slice(0, 1500)); setPhase({ kind: "idle" });
+    if (n.projectId && active.some(p => p.id === n.projectId)) setProjectId(n.projectId);
+    setView("new"); requestAnimationFrame(() => titleRef.current?.focus());
+  };
 
   const save = async () => {
     const project = active.find(p => p.id === projectId);
     if (!project || !title.trim()) return;
     setPhase({ kind: "saving" });
     try {
-      const body = { clientId, title: title.trim(), ...(note.trim() ? { note: note.trim() } : {}), makeNext: false };
+      // From an earlier note, the server derives the retry key from the note and links the note to the project.
+      const body = { ...(sourceNote ? { sourceNoteId: sourceNote.id } : { clientId }), title: title.trim(), ...(note.trim() ? { note: note.trim() } : {}), makeNext: false };
       const created = await json<{ item: Step }>("/api/tasks", { method: "POST", body: JSON.stringify({...body,projectId:project.id}) });
       // Read back before saying it is saved.
       const check = await json<{ items: Step[] }>(`/api/projects/${encodeURIComponent(project.id)}/steps`);
       const stored = (check.items ?? []).find(s => s.id === created.item?.id);
       if (!stored) throw new Error("storage_unavailable");
       setPhase({ kind: "saved", step: stored, project });
-      setTitle(""); setNote(""); setClientId(newClientId());
+      setTitle(""); setNote(""); setSourceNote(null); setClientId(newClientId());
       notify(`Task added to “${project.title}”.`);
       window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch (e) { setPhase({ kind: "error", code: e instanceof Error ? e.message : "storage_unavailable" }); }
@@ -121,14 +137,15 @@ export default function TaskComposer() {
   return <>
     <dialog ref={dialog} className="v2-capture v2-tasks" aria-labelledby="tasks-title" onCancel={e => { e.preventDefault(); requestClose(); }}>
       <div className="v2-capture-head"><h2 id="tasks-title" className="v2-h2">Tasks</h2><button type="button" className="v2-icon-btn" aria-label="Close tasks" onClick={requestClose}><X size={20} aria-hidden="true" /></button></div>
-      <div className="v2-seg" role="tablist" aria-label="Tasks view">
+      {view !== "notes" && <div className="v2-seg" role="tablist" aria-label="Tasks view">
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "new"} onClick={() => { setView("new"); requestAnimationFrame(() => titleRef.current?.focus()); }}>New task</button>
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "all"} onClick={() => { setView("all"); void loadAll(); }}>All tasks</button>
-      </div>
+      </div>}
 
       {view === "new" && <form className="v2-form v2-tasks-form" onSubmit={e => { e.preventDefault(); void save(); }} aria-busy={saving || undefined}>
         {projects.state === "error" && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>Couldn’t load your projects. <button type="button" className="v2-link-btn" onClick={() => void loadProjects()}>Try again</button></p>}
         {projects.state === "ready" && active.length === 0 && <p className="v2-empty" style={{ margin: 0 }}>No project yet. <Link href="/projects?new=1">Create a project</Link> first; tasks always belong to one.</p>}
+        {sourceNote && <p className="v2-meta v2-tasks-source" style={{ margin: 0 }}>From the note “{sourceNote.title}” ({sourceNote.occurredAt}). The note stays as it is and is linked to the project you choose. <button type="button" className="v2-link-btn" disabled={saving} onClick={() => { setSourceNote(null); setTitle(""); setNote(""); setPhase({ kind: "idle" }); }}>Start a blank task</button></p>}
         <label className="v2-field"><span>Project</span>
           <select value={projectId} disabled={saving || projects.state !== "ready" || active.length === 0} onChange={e => { setProjectId(e.target.value); if (phase.kind !== "saving") setPhase({ kind: "idle" }); }}>
             {projects.state !== "ready" && <option value="">Loading projects…</option>}
@@ -161,7 +178,10 @@ export default function TaskComposer() {
               <StatusBadge tone={STATUS[s.status]?.[0] ?? "neutral"}>{STATUS[s.status]?.[1] ?? s.status}</StatusBadge>
             </li>)}</ul>}
         </section>)}
+        {list.state !== "loading" && <button type="button" className="v2-link-btn v2-tasks-notes-link" onClick={() => setView("notes")}>Earlier notes</button>}
       </div>}
+
+      {view === "notes" && <EarlierNotes projects={projects.items} onBack={() => { setView("all"); void loadAll(); }} onMakeTask={makeTask} />}
     </dialog>
     <ConfirmDialog open={confirmClose} title="Discard this task?" confirmLabel="Discard" cancelLabel="Keep editing" tone="danger" onCancel={() => setConfirmClose(false)} onConfirm={discard}>
       The title and details you typed haven’t been saved.

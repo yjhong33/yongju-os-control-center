@@ -70,7 +70,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
         <div className="v2-home-head-main">
           <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
         </div>
-        <HomeCapture notes={life.journal.slice(0, 8)} today={today} available />
+        <HomeCapture />
         <HomeWeather />
       </header>
 

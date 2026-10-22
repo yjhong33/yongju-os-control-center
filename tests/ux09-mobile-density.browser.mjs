@@ -47,8 +47,8 @@ try{
  await p.setViewportSize({width:390,height:664});
 
  // 3. Calendar: LAM Research; a lesson's detail shows date → title → Linked material → Open material / Gmail; no material ≠ nothing on the day.
- await p.goto(origin+`/calendar?date=${today}&view=day&show=google,lam`);
- assert.deepEqual(await p.getByRole('group',{name:'Show'}).getByRole('button').allInnerTexts(),['Google Calendar','LAM Research']);
+ await p.goto(origin+`/calendar?date=${today}&view=day&show=lam`);
+ assert.deepEqual((await p.getByRole('radiogroup',{name:'Calendar source'}).getByRole('radio').allInnerTexts()).map(t=>t.trim()),['Google Calendar','LAM Research']); // UX-12 single source
  await p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/}).click();const det=p.getByRole('complementary',{name:'Selected item'});
  await det.getByRole('heading',{name:'Linked material'}).waitFor();
  assert.equal(await det.getByRole('link',{name:'Open material'}).getAttribute('href'),`/projects?module=lam&pt=learning&lesson=${encodeURIComponent(d5.id)}&from=calendar`);
@@ -57,8 +57,8 @@ try{
  const mon=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(new Date(today+'T00:00:00Z'));
  assert.ok(order[0].includes(mon)&&order.indexOf('Linked m')<order.indexOf('Open mat'),'hierarchy '+order.join('|'));
  await p.getByRole('button',{name:/합성 복습 Day 9/}).click();await det.getByText(/Materials not linked/).first().waitFor();
- await p.goto(origin+`/calendar?date=${shift(today,1)}&view=day&show=google,lam`);await p.getByRole('button',{name:/합성 학습 Day 5/}).click();await det.getByRole('link',{name:'Open material'}).waitFor(); // review → Day 5 lesson
- await p.goto(origin+`/calendar?date=${shift(today,30)}&view=day&show=google,lam`);await p.getByText('Nothing on this day.').first().waitFor();
+ await p.goto(origin+`/calendar?date=${shift(today,1)}&view=day&show=lam`);await p.getByRole('button',{name:/합성 학습 Day 5/}).click();await det.getByRole('link',{name:'Open material'}).waitFor(); // review → Day 5 lesson
+ await p.goto(origin+`/calendar?date=${shift(today,30)}&view=day&show=lam`);await p.getByText('No LAM Research lesson or study record on this day.').first().waitFor();
  // REAL: no Calendar on this Worker → the form opens with the reason and a disabled save; target calendar is named.
  await p.goto(origin+`/calendar?date=${today}&view=day`);await p.getByRole('button',{name:'Add event'}).click();
  const form=p.locator('form.v2-weekly-form');await form.getByText('Google · Primary').waitFor();
@@ -136,12 +136,13 @@ try{
  // 7. Tab swipe (CDP touch emulation): left = next, right = previous; vertical, edge and in-table gestures do nothing;
  // the active tab scrolls into the header; open sections and scroll survive a round trip.
  await p.goto(origin+`/projects?id=${pat.id}&pt=patent`);await p.getByRole('button',{name:/^Documents/}).click();
- const sel=async()=>(await p.getByRole('tab',{selected:true}).innerText()).trim();assert.equal(await sel(),'특허 자료');
- await swipe(300,420,120,430);assert.equal(await sel(),'메일 자료함','swipe left → next');
- await swipe(120,420,300,410);assert.equal(await sel(),'특허 자료','swipe right → previous');
+ // UX-12 order: … 메일 자료함 · 특허/자료 · 메모 — so from 특허/자료, right is 메일 자료함 and left is 메모.
+ const sel=async()=>(await p.getByRole('tab',{selected:true}).innerText()).trim();assert.equal(await sel(),'특허/자료');
+ await swipe(120,420,300,410);assert.equal(await sel(),'메일 자료함','swipe right → previous');
+ await swipe(300,420,120,430);assert.equal(await sel(),'특허/자료','swipe left → next');
  assert.equal(await p.getByRole('button',{name:/^Documents/}).getAttribute('aria-expanded'),'true','open section kept');
- await swipe(200,500,230,250);assert.equal(await sel(),'특허 자료','vertical drag never switches');
- await swipe(10,420,250,420);assert.equal(await sel(),'특허 자료','edge (back gesture) ignored');
+ await swipe(200,500,230,250);assert.equal(await sel(),'특허/자료','vertical drag never switches');
+ await swipe(10,420,250,420);assert.equal(await sel(),'특허/자료','edge (back gesture) ignored');
  for(let k=0;k<3;k++)await swipe(300,420,100,420);assert.equal(await sel(),'메모');
  const tabVis=await p.evaluate(()=>{const b=document.querySelector('.v2-project-tabs'),t=b.querySelector('[aria-selected="true"]').getBoundingClientRect(),r=b.getBoundingClientRect();return t.left>=r.left-1&&t.right<=r.right+1&&b.scrollLeft>0;});
  assert.ok(tabVis,'active tab scrolled into the header');

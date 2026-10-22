@@ -32,7 +32,8 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
 function tabsFor(module: string | null): Tab[] {
   const t = (key: keyof typeof L) => ({ key, label: L[key] });
   if (module === "lam") return [t("todo"), t("onboarding"), t("learning"), t("records")];
-  if (module === "patent") return [t("todo"), t("schedule"), t("patent"), t("materials"), t("grants"), t("records")];
+  // UX-12 display order for patent commercialization (keys and pt= values unchanged): 할 일 · 지원 사업 · 일정 · 메일 자료함 · 특허/자료 · 메모.
+  if (module === "patent") return [t("todo"), t("grants"), t("schedule"), t("materials"), t("patent"), t("records")];
   if (module === "yongju-os") return [t("dev"), t("todo"), t("records")];
   return [t("todo"), t("schedule"), t("materials"), t("records")];
 }
@@ -74,7 +75,13 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
       if (head && btn) head.scrollTo({ left: Math.max(0, btn.offsetLeft - (head.clientWidth - btn.offsetWidth) / 2), behavior: reduce ? "auto" : "smooth" });
       // Back to where this tab was; a tab seen for the first time starts at its top (just under the sticky header).
       const saved = positions.current[tab], area = panels.current;
-      if (saved !== undefined) window.scrollTo({ top: saved });
+      if (saved !== undefined) {
+        // A re-opened tab re-reads its data and can be briefly shorter, which clamps the scroll. Re-apply the saved position
+        // while its height settles (≤600ms), and stop as soon as the user scrolls.
+        let last = (window.scrollTo({ top: saved }), window.scrollY), tries = 0;
+        const again = () => { if (Math.abs(window.scrollY - last) > 2 || ++tries > 6 || window.scrollY >= saved - 1) return; window.scrollTo({ top: saved }); last = window.scrollY; setTimeout(again, 100); };
+        setTimeout(again, 100);
+      }
       else if (area && head && area.getBoundingClientRect().top < head.getBoundingClientRect().bottom) window.scrollTo({ top: window.scrollY + area.getBoundingClientRect().top - head.offsetHeight });
     });
   }, [tab]);
@@ -85,7 +92,7 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
     requestAnimationFrame(() => document.getElementById(`pt-${next}`)?.focus());
   };
   const inLamDetail = tab === "learning" && Boolean(params.lesson || params.entry);
-  const swipe = useTabSwipe(panels, !inLamDetail, dir => { const i = tabs.findIndex(t => t.key === tab), next = tabs[i + dir]; if (next) choose(next.key, true); });
+  const swipe = useTabSwipe(panels, !inLamDetail, dir => { const i = tabs.findIndex(t => t.key === tab), next = tabs[i + dir]; if (next) choose(next.key, true); }, dir => Boolean(tabs[tabs.findIndex(t => t.key === tab) + dir]));
   const render = (key: string) => {
     switch (key) {
       case "todo": return <TodoPanel projectId={project.id} refreshKey={reopened.todo} />;

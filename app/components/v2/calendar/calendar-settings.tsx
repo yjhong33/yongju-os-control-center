@@ -15,11 +15,30 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // UX-12: back from Google's consent screen (/settings?calendar=connected), say what was actually granted — only after the
+  // server's status has been re-read. Never "can add events" from the return URL alone.
+  const [returned, setReturned] = useState(() => typeof window !== "undefined" && new URL(window.location.href).searchParams.get("calendar") === "connected");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("calendar") !== "connected") return;
+    url.searchParams.delete("calendar"); window.history.replaceState(window.history.state, "", url);
+  }, []);
+  const shownNote = note ?? (returned ? { text: "Back from Google. Checking the access that was actually granted…" } : null);
   useEffect(() => {
     let alive = true;
-    source.status().then((s: Status) => { if (alive) setStatus(s); }, () => { if (alive) setNote({ text: "Couldn’t load Calendar status.", error: true }); });
+    source.status().then((s: Status) => {
+      if (!alive) return;
+      setStatus(s);
+      if (returned) {
+        setReturned(false);
+        const linked = ["connected", "cached", "configured"].includes(s.state);
+        setNote(!linked ? { text: "Google Calendar isn’t connected. Nothing changed; you can try again.", error: true }
+          : s.canCreate ? { text: "Google Calendar connected · you can add events." }
+          : { text: "Google Calendar connected · read only. Adding events wasn’t granted; use “Grant calendar access” to try again." });
+      }
+    }, () => { if (alive) setNote({ text: "Couldn’t load Calendar status.", error: true }); });
     return () => { alive = false; };
-  }, [source, attempt]);
+  }, [source, attempt, returned]);
 
   useEffect(() => {
     const refresh = () => setAttempt(n => n + 1);
@@ -39,9 +58,9 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
     <section className="v2-panel" aria-labelledby="gcal-h">
       <div className="v2-settings-card-head">
         <h2 id="gcal-h" className="v2-h2">Google Calendar</h2>
-        {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "Not set up on server"}</StatusBadge>}
-        {connected && status?.canCreate && <StatusBadge tone="done">Can add events</StatusBadge>}
-        {status?.readOnly && <StatusBadge tone="unverified">Read-only · can’t save events</StatusBadge>}
+        {/* One access badge (UX-12): not set up / not connected (or error) / reconnect needed / read only / can add events. */}
+        {status && <StatusBadge tone={(!status.configured ? "neutral" : !connected ? state!.tone : status.canCreate ? "done" : status.needsReauthorization ? "deadline" : "unverified") as BadgeTone}>
+          {!status.configured ? "Not set up on server" : !connected ? state!.label : status.canCreate ? "Connected · can add events" : status.needsReauthorization ? "Connected · reconnect to add events" : "Connected · read only"}</StatusBadge>}
       </div>
 {status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Google Calendar isn’t set up on the server yet, so it can’t connect.</p>}
       {connected && <p className="v2-meta" style={{ margin: 0 }}>Last sync {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("en-US", { timeZone: "Asia/Seoul" }) : "never"}{status?.source === "local_fixture" ? " · sample data (not real Google)" : ""}</p>}
@@ -54,8 +73,8 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       </details>
       <div className="v2-form-actions">
         <Link href="/calendar" className="v2-btn">Open Calendar</Link>
-        {status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">Choose calendars and grant access</a>}
-        {status?.canSelectCalendar && <span className="v2-meta">Calendar selection access granted</span>}
+        {connected && status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">Choose calendars and grant access</a>}
+        {connected && status?.canSelectCalendar && <span className="v2-meta">Calendar choice granted · events can go to any calendar you can edit</span>}
         {status?.configured && (!connected || status.needsReauthorization) && <a href={source.connectUrl} className="v2-btn v2-btn-primary">{status?.needsReauthorization ? "Reconnect Google Calendar" : "Connect with Google"}</a>}
         {!status?.configured && <button type="button" className="v2-btn" disabled>Connect with Google</button>}
         {connected && <button type="button" className="v2-btn" disabled={busy} onClick={() => run(() => source.sync(addDays(todayIso, -7), addDays(todayIso, 60)), "Primary calendar re-read.")}>{busy ? "Syncing…" : "Sync now"}</button>}
@@ -67,7 +86,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
           <div className="v2-settings-choices"><button type="button" className="v2-btn" autoFocus onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" onClick={() => { setConfirm(false); run(() => source.disconnect(), "Disconnected. Records are kept."); }}>Disconnect</button></div>
         </div>
       )}
-      <span aria-live="polite" className="v2-meta" style={{ color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}</span>
+      <span aria-live="polite" className="v2-meta" style={{ color: shownNote?.error ? "var(--v2-danger)" : undefined }}>{shownNote?.text}</span>
     </section>
   );
 }

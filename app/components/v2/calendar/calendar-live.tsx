@@ -5,7 +5,7 @@ import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type Cal
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, buildAppDateItems, monthGrid } from "@/lib/integrations/calendar.mjs";
-import {usePrivateRead,PrivateReadState} from "../private-read";
+import {usePrivateRead} from "../private-read";
 
 type StudyRecord = { topic?:string;reviewDate?:string|null; id: string; dayNumber: number | null; studyDate: string };
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
@@ -19,7 +19,7 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
  */
 const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
 /** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
-const materialOf = (l: Lesson) => ({ title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
+const materialOf = (l: Lesson) => ({ id: l.id, title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;
@@ -39,7 +39,7 @@ function toItem(e: GoogleEvent): AppDateItem {
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
-  const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];projectId:string|null}>("/api/lam-journal");
+  const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];unlinked?:Lesson[];projectId:string|null}>("/api/lam-journal");
   const records=useMemo(()=>learning.data?.entries??props.studyRecords??[],[learning.data,props.studyRecords]);
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
@@ -102,5 +102,7 @@ export default function CalendarLive(props: Props) {
       return { ...item, label: "LAM Research · revisit", material: lesson ? materialOf(lesson) : null };
     });
   }, [props.items, learning.data, records, lessons]);
-  return <><PrivateReadState read={learning}/><CalendarView {...props} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
+  // UX-12: the LAM load state is explained inside the calendar (status line and empty day), only when LAM is the chosen source.
+  const learnState: "loading" | "ready" | "failed" = learning.data ? "ready" : learning.error !== null ? "failed" : "loading";
+  return <CalendarView {...props} learnState={learnState} learnUnlinked={learning.data?.unlinked?.length ?? 0} onRetryLearn={learning.retry} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} />;
 }

@@ -65,9 +65,9 @@ try{
  // Tabs: schedule marks derived dates, patent docs, grants without submit/pay; back returns to the list.
  await p.getByRole('tab',{name:'일정'}).click();await p.getByText('심사 결과 예상 시작',{exact:false}).waitFor();
  assert.ok((await p.locator('.v2-onb-row').filter({hasText:'심사 결과 예상'}).innerText()).includes('Needs Review'));
- await p.getByRole('tab',{name:'특허 자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
+ await p.getByRole('tab',{name:'특허/자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  await p.locator('[role=tabpanel]:not([hidden])').getByText('Gmail not connected',{exact:true}).waitFor(); // other tabs stay mounted (hidden) since UX-09
- await p.getByRole('tab',{name:'지원사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
+ await p.getByRole('tab',{name:'지원 사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
  assert.ok(await p.locator('[role=tabpanel]:not([hidden]) p[lang=ko]').filter({hasText:'공고 미발표'}).count()>0,'the original Korean status stays in the panel');
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0,'no submit/pay buttons');
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});

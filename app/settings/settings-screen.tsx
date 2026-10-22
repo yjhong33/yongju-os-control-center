@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useTabSwipe } from "@/app/components/v2/tab-swipe";
-import { Archive, Download, FlaskConical, History, Plus, X } from "lucide-react";
+import { openTasks } from "@/app/components/v2/tasks/task-composer";
+import { Download, FlaskConical, History, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
 import WeatherSettings from "@/app/components/v2/weather/weather-settings";
@@ -11,7 +12,6 @@ import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import NotesPanel from "@/app/components/notes-panel";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -22,20 +22,21 @@ import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-re
 const initialModel = buildNotionSettingsModel({ configured: false, observed: null }) as NotionSettingsModel;
 const roadmapStatusLabels = { in_progress: "In progress", planned: "Planned", done: "Done" } as const;
 type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id: string; occurredAt: string; title: string; body: string; projectId?: string | null; goalId?: string | null }> } };
-// UX-11: the Records tab is gone; Notes and Export now sit in More (same components, same data, old links still land there).
+// UX-11: the Records tab is gone; Export sits in More. UX-12: the Notes panel is gone too — earlier notes live in Tasks
+// (All tasks › Earlier notes); old #records / #memo-h links open them there.
 const SECTIONS = [["display", "Display"], ["connections", "Connections"], ["more", "More"]] as const;
 type SectionId = (typeof SECTIONS)[number][0];
 const isSection = (id: string): id is SectionId => SECTIONS.some(([key]) => key === id);
 /** Older in-page anchors (OAuth callbacks, guide links such as /settings#gcal-h) open the area that holds them. */
 const ANCHOR_SECTION: Record<string, SectionId> = {
   "display-h": "display", "gcal-h": "connections", "gcal-disc": "connections", "gmail-projects-h": "connections", "notion-h": "connections", "targets-h": "connections", "mapping-h": "connections",
-  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "records": "more", "memo-h": "more", "export-h": "more", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
+  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "records": "more", "memo-h": "more", "tasks-notes": "more", "export-h": "more", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
 };
 function readLocation(): { section: SectionId; anchor: string | null } {
   const url = new URL(window.location.href);
   const hash = decodeURIComponent(url.hash.slice(1));
   if (isSection(hash)) return { section: hash, anchor: null };
-  if (hash === "records") return { section: "more", anchor: "memo-h" };
+  if (hash === "records" || hash === "memo-h") return { section: "more", anchor: null };
   if (ANCHOR_SECTION[hash]) return { section: ANCHOR_SECTION[hash], anchor: hash };
   if (url.searchParams.has("calendar") || url.searchParams.has("gmail") || url.searchParams.has("notion")) return { section: "connections", anchor: null };
   if (url.searchParams.get("new") === "goal") return { section: "more", anchor: "goals" };
@@ -58,6 +59,20 @@ export default function SettingsScreen() {
   }, []);
   // After the area is shown, bring an old anchor's target into view (it was hidden until now).
   useEffect(() => { if (view.anchor) requestAnimationFrame(() => document.getElementById(view.anchor!)?.scrollIntoView({ block: "start" })); }, [view]);
+  // UX-12: old note links (#records, #memo-h) open Tasks › Earlier notes; Settings stays on More underneath. Checked on load
+  // and on in-page hash changes.
+  useEffect(() => {
+    const redirect = () => {
+      const hash = window.location.hash;
+      if (hash !== "#records" && hash !== "#memo-h") return;
+      // The hash is read by the Tasks dialog when it mounts; the event covers the case where it is already listening.
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#tasks-notes`);
+      openTasks({ view: "notes" });
+    };
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
+  }, []);
   const choose = useCallback((event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -76,7 +91,7 @@ export default function SettingsScreen() {
     setView({ section: next[0], anchor: null }); setSaid(`${next[1]} tab`);
     const tabs = document.getElementById("settings-tabs");
     if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
-  });
+  }, dir => Boolean(SECTIONS[SECTIONS.findIndex(([id]) => id === view.section) + dir]));
   const projects = usePrivateRead<{ items: Array<{ id: string; title: string; status: string }> }>("/api/projects");
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -103,10 +118,6 @@ export default function SettingsScreen() {
     <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
       <h2 id="more-h" className="v2-settings-section-title">More</h2>
       <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
-      <section className="v2-panel" aria-labelledby="memo-h">
-        <div className="v2-settings-card-head"><h3 id="memo-h" className="v2-h2">Notes</h3><Link href="/archive" className="v2-btn v2-settings-head-action"><Archive size={16} aria-hidden="true" />Note archive</Link></div>
-        {life.data ? <NotesPanel notes={life.data.life.journal.slice(0, 20)} today={today} projects={(projects.data?.items ?? []).filter(p => p.status === "active")} /> : <PrivateReadState read={life} />}
-      </section>
       <section className="v2-panel" aria-labelledby="export-h">
         <h3 id="export-h" className="v2-h2">Export my records</h3>
         <p className="v2-meta" style={{ margin: 0 }}>A JSON copy of your records. Credentials, connection tokens and server settings aren’t included.</p>

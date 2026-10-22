@@ -17,7 +17,7 @@ export type Detail = { bodyMayBeTruncated?: boolean; message: Partial<Mail> & { 
 export type Thread = { id: string; subject: string; latestAt: number; messages: Mail[]; hasAttachment: boolean };
 type Load = { phase: "loading" } | { phase: "ready"; data: Detail } | { phase: "failed"; code: string };
 
-export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "Lam onboarding", lam_study: "LAM Research", patent: "Patent", general_requests: "Requests" };
+export const CATEGORY_LABEL: Record<string, string> = { lam_onboarding: "LAM Onboarding", lam_study: "LAM Research", patent: "Patent", general_requests: "Requests" };
 const KST = { timeZone: "Asia/Seoul" } as const;
 /** Today → "14:05", this year → "10/21", older → "Oct 21, 2025". */
 export function shortWhen(ms: number) {
