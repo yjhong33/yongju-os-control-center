@@ -38,6 +38,16 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   const [ids,setIds] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
+  // UX-16: for a new event, choosing a start time moves the end to one hour later (the next day after 23:00, when the event
+  // ended on its start day). Editing an existing event never moves its end, and a later manual End stays until Start changes.
+  const setStart = (startTime: string) => setForm(f => {
+    if (original || !/^\d{2}:\d{2}$/.test(startTime)) return { ...f, startTime };
+    const minutes = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3)) + 60;
+    const endTime = `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    const next = addDays(f.date, 1), wrapped = f.endDate === next && f.endTime <= f.startTime; // an earlier overnight hour
+    const endDate = minutes >= 1440 ? (f.endDate === f.date ? next : f.endDate) : wrapped ? f.date : f.endDate;
+    return { ...f, startTime, endTime, endDate };
+  });
   const invalid = !form.title.trim() ? "Enter a title." : form.endDate<form.date ? "The end date must not be before the start." : !form.allDay && form.endDate===form.date && form.endTime <= form.startTime ? "The end time must be after the start." : null;
 
   const advanceEdit = (result: unknown) => {
@@ -113,7 +123,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       <label className="v2-label">End date<input type="date" className="v2-control" min={form.date} value={form.endDate} onChange={e=>set({endDate:e.target.value})} disabled={locked}/></label>
       <label className="v2-label" style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}><input type="checkbox" checked={form.allDay} onChange={e => set({ allDay: e.target.checked })} disabled={locked} style={{ width: 20, height: 20 }} />All day</label>
       {!form.allDay && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <label className="v2-label">Start<input type="time" className="v2-control" value={form.startTime} onChange={e => set({ startTime: e.target.value })} disabled={locked} /></label>
+        <label className="v2-label">Start<input type="time" className="v2-control" value={form.startTime} onChange={e => setStart(e.target.value)} disabled={locked} /></label>
         <label className="v2-label">End<input type="time" className="v2-control" value={form.endTime} onChange={e => set({ endTime: e.target.value })} disabled={locked} /></label>
       </div>}
       <label className="v2-label">Location<input className="v2-control" value={form.location} onChange={e => set({ location: e.target.value })} disabled={locked} /></label>

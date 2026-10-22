@@ -173,3 +173,19 @@
   .v2-cal-head .v2-cal-seg { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
   .v2-cal-head .v2-cal-seg > button { flex: 1; }
 }
+
+/* UX-16 week strip on phones: each day shows up to three short titles like the month cells (same pill styles, 10px, up to
+   2 lines each) and "+N", so the week can be scanned without opening each day. The selected day uses the month's soft
+   highlight so titles stay readable; the date dot is replaced by the titles. Desktop keeps the full week grid instead. */
+@media (max-width: 1023px) {
+  .v2-cal-strip { align-items: stretch; }
+  .v2-cal-strip-day { justify-content: flex-start; align-items: stretch; min-height: 96px; padding: 6px 2px; overflow: hidden; text-align: left; }
+  .v2-cal-strip-day > span:first-child, .v2-cal-strip-day > b { align-self: center; }
+  .v2-cal-strip-day[aria-pressed="true"] { background: var(--v2-primary-soft); color: var(--v2-text); }
+  .v2-cal-strip-day[aria-pressed="true"] > b { color: var(--v2-primary); }
+  .v2-cal-strip-day .v2-cal-strip-dot { display: none; }
+  .v2-cal-strip .v2-cal-pill[data-n="2"], .v2-cal-strip .v2-cal-pill[data-n="3"] { display: -webkit-box; }
+  .v2-cal-strip .v2-cal-more { display: none; }
+  .v2-cal-strip .v2-cal-strip-more { display: block; }
+}
+@media (min-width: 1024px) { .v2-cal-strip .v2-cal-pill, .v2-cal-strip .v2-cal-more { display: none; } }
