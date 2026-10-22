@@ -8,6 +8,7 @@ import {createTasksApi} from '../lib/life/tasks-api.mjs';
 import {createLifeApi} from '../lib/life/life-api.mjs';
 import {createJournalApi} from '../lib/life/journal-api.mjs';
 import {learningCoverage} from '../lib/gmail/learning-coverage.mjs';
+import {createLamJournalApi} from '../lib/lam/journal-api.mjs';
 import {createGmailImportStore} from '../lib/gmail/import-store.mjs';
 import {calendarSource} from '../lib/integrations/calendar.mjs';
 import {StoreError} from '../lib/notion/persistence-core.mjs';
@@ -44,6 +45,7 @@ test('production retirement blocks independent note creation/edit while shared p
 }finally{h.close();}});
 test('separate Days in one Gmail thread remain separate and only same-Day revisions link back',async()=>{const h=fixture();try{
  const store=createGmailImportStore(h.binding),message=(id,day)=>({id,threadId:'thread001',internalDate:'1792627200000',payload:{mimeType:'text/plain',headers:[{name:'Subject',value:`[용주 Lam 데일리 스터디] 2026-10-22 | Day ${day} | 합성 자료`}],body:{data:Buffer.from('합성 수업\n퀴즈\n정답').toString('base64url')}}});await store.importMessage({userId:'u',message:message('message001',26)});await store.importMessage({userId:'u',message:message('message002',27)});await store.importMessage({userId:'u',message:message('message003',26)});const records=await store.list('u');assert.equal(records.length,3);assert.equal(records.find(x=>x.messageId==='message002').relatedMessageId,null);assert.equal(records.find(x=>x.messageId==='message003').relatedMessageId,'message001');assert.equal((await store.importMessage({userId:'u',message:message('message002',27)})).duplicate,true);
+ const canonical=await call(createLamJournalApi(h.deps),'/api/lam-journal?projectId=p');assert.equal(canonical.status,200);assert.equal(canonical.coverage.lastImportedDay,27);assert.equal(canonical.lessons.find(x=>x.gmailMessageId==='message003').deliveryKind,'resend');assert.equal(canonical.lessons.find(x=>x.gmailMessageId==='message002').relatedGmailMessageId,null);assert.equal(canonical.lessons.every(x=>x.records.length===0),true);h.user({userId:'v',email:'other@example.test'});assert.equal((await call(createLamJournalApi(h.deps),'/api/lam-journal?projectId=p')).status,404);
 }finally{h.close();}});
 test('Google manual PATCH keeps chosen target encoded, If-Match and no outbound notification',async()=>{let seen;const t=createGoogleTransport({fetchImpl:async(url,options)=>{seen={url:new URL(url),options};return Response.json({id:'eventabc01'});}});await t.patch('fixture','eventabc01',{summary:'수정'},'saved-etag','team+name@example.test');assert.match(seen.url.pathname,/team%2Bname%40example.test/);assert.equal(seen.url.searchParams.get('sendUpdates'),'none');assert.equal(seen.options.headers['If-Match'],'saved-etag');assert.equal(seen.options.method,'PATCH');});
 
