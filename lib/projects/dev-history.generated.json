@@ -564,6 +564,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-22-ux-13-visible-bottom-bar.md",
+   "title": "UX-13 visible mobile navigation and LAM title",
+   "date": "2026-10-22",
+   "status": "Review — 구현 및 로컬 검증 통과, 배포/실기기 확인은 결과 문서 참조",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-13-visible-bottom-bar.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,
@@ -869,6 +878,15 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-mobile-width-swipe.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-13-visible-bottom-bar.md",
+   "title": "UX-13",
+   "date": null,
+   "status": "Partial — implementation/local browser verification complete; deployment and real-device check tracked below.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-13-visible-bottom-bar.md"
   },
   {
    "kind": "result",

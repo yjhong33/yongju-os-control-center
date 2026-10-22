@@ -19,8 +19,12 @@
 | prior-source repeated Edit | Reproduced | first PATCH succeeded; second distinct Save reused request ID and failed without a second PATCH |
 | `calendar-edit.browser` | Pass | two successive edits, fresh ETags/op IDs; no-change save0 dispatch; simulated unknown after successful PATCH verifies stored result without redispatch, then another edit succeeds; title-only UTC→KST boundary keeps exact original timestamps/seconds; missing-grant CTA;390/1440 no overflow |
 | affected unit | Pass |35 tests initially, plus amended repeated-verify result/target/ETag assertions10/10 |
-| final docs/types/lint/unit/build | Pending | recorded after execution |
-| prior UX12 integration browser | Pending | source-change regression check |
+| final docs/types/lint/unit/build | Pass | integrated a4a4191 source:13 docs, typecheck, lint0 errors/29 warnings,470/470 unit tests (concurrency4), six private shells |
+| UX12 integration + UX13 navigation browsers | Pass | manual create/update, old records/canonical learning, source race/unknown/pinch; integrated mobile viewport/title checks360/390/430, no stored-title mutation |
+
+## Integration
+
+During pre-deploy checks, origin/codex/mobile-deploy advanced from1de3f54 to deafff7 (UX13 visible navigation/title). Its in-progress Actions39723708429 was observed, not duplicated. It completed successfully. Calendar core35cb086 was merged with that exact committed source in a4a4191; no competing worktree was modified. Final470-unit and Calendar/UX12/UX13 browser checks are on the combined source, not only the pre-merge468 proof.
 
 ## 완료조건 판정
 - [x] Reproducible defect investigated and fixed without weakening owner/role/ETag/grant guards.
