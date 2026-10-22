@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useTabSwipe } from "@/app/components/v2/tab-swipe";
-import { Archive, Download, FlaskConical, History, Plus, X } from "lucide-react";
+import { Download, FlaskConical, History, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
 import WeatherSettings from "@/app/components/v2/weather/weather-settings";
@@ -11,7 +11,6 @@ import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import NotesPanel from "@/app/components/notes-panel";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -77,9 +76,9 @@ export default function SettingsScreen() {
     const tabs = document.getElementById("settings-tabs");
     if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
   });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   const projects = usePrivateRead<{ items: Array<{ id: string; title: string; status: string }> }>("/api/projects");
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   return <AppShell active="settings" maxWidth={960}>
     <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>
     <nav id="settings-tabs" className="v2-tabbar v2-settings-tabs" aria-label="Settings sections">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="v2-tab-btn" aria-current={shown(id) ? "page" : undefined} onClick={event => choose(event, id)}>{label}</a>)}</nav>
@@ -103,10 +102,6 @@ export default function SettingsScreen() {
     <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
       <h2 id="more-h" className="v2-settings-section-title">More</h2>
       <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
-      <section className="v2-panel" aria-labelledby="memo-h">
-        <div className="v2-settings-card-head"><h3 id="memo-h" className="v2-h2">Notes</h3><Link href="/archive" className="v2-btn v2-settings-head-action"><Archive size={16} aria-hidden="true" />Note archive</Link></div>
-        {life.data ? <NotesPanel notes={life.data.life.journal.slice(0, 20)} today={today} projects={(projects.data?.items ?? []).filter(p => p.status === "active")} /> : <PrivateReadState read={life} />}
-      </section>
       <section className="v2-panel" aria-labelledby="export-h">
         <h3 id="export-h" className="v2-h2">Export my records</h3>
         <p className="v2-meta" style={{ margin: 0 }}>A JSON copy of your records. Credentials, connection tokens and server settings aren’t included.</p>

@@ -7,8 +7,9 @@ import type { EditorState, GoogleEvent } from "./calendar-view";
 import { notify } from "../notice";
 
 type Source = ReturnType<typeof import("@/lib/integrations/calendar.mjs").createCalendarHttpSource>;
-const timeOf = (iso: string) => (iso.includes("T") ? iso.slice(11, 16) : "09:00");
-const dateOf = (iso: string) => iso.slice(0, 10);
+const seoul=(iso:string)=>new Date(iso).toLocaleString("sv-SE",{timeZone:"Asia/Seoul"}).replace(" ","T");
+const timeOf = (iso: string) => (iso.includes("T") ? seoul(iso).slice(11, 16) : "09:00");
+const dateOf = (iso: string) => (iso.includes("T")?seoul(iso):iso).slice(0, 10);
 
 /**
  * Google 일정 생성·수정 (primary, 주최자 본인·참석자 없음·비반복만). Saves only on [저장]; sendUpdates is always none.
@@ -28,12 +29,12 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   const [targets,setTargets]=useState<{items:Target[];loading:boolean;error:boolean;selection:boolean}>({items:[],loading:true,error:false,selection:false});
   const [targetRetry,setTargetRetry]=useState(0);
   useEffect(()=>{
-    if(original||!permission.canSelectCalendar)return;
+    if(!permission.canSelectCalendar)return;
     let alive=true;
-    source.calendars().then((data:{items:Target[]})=>{if(!alive)return;setTargets({items:data.items,loading:false,error:false,selection:true});setCalendarId(cur=>cur==="primary"&&!data.items.some(c=>c.id===cur)?data.items.find(c=>c.canCreate)?.id??"":cur);},()=>{if(alive)setTargets({items:[],loading:false,error:true,selection:true});});
+    source.calendars().then((data:{items:Target[]})=>{if(!alive)return;setTargets({items:data.items,loading:false,error:false,selection:true});setCalendarId(cur=>!original&&cur==="primary"&&!data.items.some(c=>c.id===cur)?data.items.find(c=>c.canCreate)?.id??"":cur);},()=>{if(alive)setTargets({items:[],loading:false,error:true,selection:true});});
     return()=>{alive=false;};
   },[original,permission.canSelectCalendar,source,targetRetry]);
-  const targetAllowed=!original&&permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):!original||!original.calendarId||original.calendarId==="primary";
+  const targetAllowed=permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):calendarId==="primary";
   const [ids] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
@@ -54,7 +55,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       if (form.location !== original.location) changes.location = form.location;
       if (Date.parse(times.start) !== Date.parse(original.start) || Date.parse(times.end) !== Date.parse(original.end) || times.allDay !== original.allDay) Object.assign(changes, times);
       if (!Object.keys(changes).length) { setState({ phase: "idle", message: "Nothing changed." }); return; }
-      request = source.update(original.eventId, { opId: ids.opId, etag: original.etag, changes });
+      request = source.update(original.eventId, { calendarId, opId: ids.opId, etag: original.etag, changes });
     }
     request.then(() => {
       onSaved();
@@ -88,7 +89,8 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
           {targets.items.map(c=><option key={c.id} value={c.id} disabled={!c.canCreate}>{c.title}{c.canCreate?"":" · Read only"}</option>)}
         </select></label>
         {targets.error&&<p role="alert" className="v2-meta">Couldn’t load calendar permissions. <button type="button" className="v2-link-btn" disabled={locked} onClick={()=>{setTargets(t=>({...t,loading:true,error:false}));setTargetRetry(n=>n+1);}}>Try again</button></p>}
-      </>:<p className="v2-cal-target"><span className="v2-meta">Calendar</span><b>Google · Primary</b></p>}
+      </>:<p className="v2-cal-target"><span className="v2-meta">Calendar</span><b>Google · {calendarId==="primary"?"Primary":calendarId}</b></p>}
+      {original&&permission.canSelectCalendar&&!targetAllowed&&<p role="status" className="v2-meta">{targets.loading?"Checking calendar permission…":targets.error?"Couldn’t verify calendar access. Close and reopen the editor to retry.":"This calendar is read-only or no longer available."}</p>}
       {!original&&permission.needsSelectionAuthorization&&<p className="v2-meta" style={{margin:0}}><a href={source.selectionConnectUrl} target="_blank" rel="noopener noreferrer">Choose calendars and grant access</a> · Opens a new tab; return here after consent.</p>}
       <label className="v2-label">Title<input className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={locked} /></label>
       <label className="v2-label">Date<input type="date" className="v2-control" value={form.date} onChange={e => set({ date: e.target.value, ...(form.endDate===form.date?{endDate:e.target.value}:{}) })} disabled={locked} /></label>

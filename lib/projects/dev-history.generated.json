@@ -537,6 +537,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-22-ux-12-calendar-learning.md",
+   "title": "UX-12 — Calendar write recovery, LAM learning coverage and retired My Note",
+   "date": "2026-10-22",
+   "status": "Ready — internal design review Pass, 2026-10-22; latest user request authorizes bounded manual Calendar create/update and confirmed Gmail l…",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-calendar-learning.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,

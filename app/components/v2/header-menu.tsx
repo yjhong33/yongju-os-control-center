@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { Archive, FlaskConical, ListTodo, LogOut, MoreHorizontal, NotebookPen } from "lucide-react";
+import { FlaskConical, ListTodo, LogOut, MoreHorizontal } from "lucide-react";
 import { openTasks } from "./tasks/task-composer";
 import PopoverMenu from "./popover-menu";
 
@@ -11,8 +11,6 @@ export default function HeaderMenu() {
   return <>
     <PopoverMenu label="More" triggerClassName="v2-icon-link v2-icon-plain" items={[
       { key: "task", label: "New task", icon: ListTodo, onSelect: () => openTasks() },
-      { key: "notes", label: "Notes", icon: NotebookPen, href: "/settings#memo-h", separatorBefore: true },
-      { key: "archive", label: "Note archive", icon: Archive, href: "/archive" },
       { key: "test", label: "Test data", icon: FlaskConical, href: "/test-data" },
       { key: "out", label: "Sign out", icon: LogOut, separatorBefore: true, onSelect: () => form.current?.requestSubmit() },
     ]}><MoreHorizontal size={20} aria-hidden="true" /></PopoverMenu>

@@ -22,7 +22,7 @@ export default function KeyboardAwareTabs() {
   useEffect(() => {
     const vv = window.visualViewport;
     const coarse = window.matchMedia("(pointer: coarse)");
-    const visibleHeight = () => Math.min(window.innerHeight, vv?.height ?? window.innerHeight);
+    const visibleHeight = () => Math.min(window.innerHeight, vv ? vv.height * vv.scale : window.innerHeight);
     let ref = { w: window.innerWidth, h: Math.max(window.innerHeight, vv?.height ?? 0) };
     let open = false, timer: ReturnType<typeof setTimeout> | undefined;
     const apply = (next: boolean) => {
@@ -37,6 +37,7 @@ export default function KeyboardAwareTabs() {
       timer = setTimeout(() => {
         if (window.innerWidth !== ref.w) ref = { w: window.innerWidth, h: window.innerHeight };
         if (!isTextEntry(document.activeElement)) { ref.h = Math.max(window.innerHeight, vv?.height ?? 0); apply(false); return; }
+        // Pinch zoom shrinks visualViewport in CSS pixels; it is not an on-screen keyboard.
         const shrunk = ref.h - visibleHeight();
         apply(coarse.matches && shrunk > Math.max(120, ref.h * 0.2));
       }, 120);

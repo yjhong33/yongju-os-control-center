@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
-import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, buildAppDateItems, monthGrid } from "@/lib/integrations/calendar.mjs";
+import { CALENDAR_STATE, calendarSource, addDays, createCalendarHttpSource, googleEventKey, buildAppDateItems, monthGrid } from "@/lib/integrations/calendar.mjs";
 import {usePrivateRead,PrivateReadState} from "../private-read";
 
 type StudyRecord = { topic?:string;reviewDate?:string|null; id: string; dayNumber: number | null; studyDate: string };
@@ -39,12 +39,13 @@ function toItem(e: GoogleEvent): AppDateItem {
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
+  const [activeSource,setActiveSource]=useState<"google"|"lam">(calendarSource(props.initialShow));
   const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];projectId:string|null}>("/api/lam-journal");
   const records=useMemo(()=>learning.data?.entries??props.studyRecords??[],[learning.data,props.studyRecords]);
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [status, setStatus] = useState<CalendarStatus | null>(null);
-  const [google, setGoogle] = useState<AppDateItem[]>([]);
+  const [eventRead,setEventRead]=useState<{month:string|null;items:AppDateItem[];error:boolean}>({month:null,items:[],error:false});
   const lessons=useMemo(()=>learning.data?.lessons??[],[learning.data]);
   const [month, setMonth] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -73,7 +74,7 @@ export default function CalendarLive(props: Props) {
     if (!connected || !month) return;
     let alive = true;
     const grid = monthGrid(month);
-    source.events(grid[0][0], addDays(grid.at(-1)![6], 1)).then((res: { events: GoogleEvent[] }) => { if (alive) setGoogle((res.events ?? []).map(toItem)); }, () => { if (alive) setGoogle([]); });
+    source.events(grid[0][0], addDays(grid.at(-1)![6], 1)).then((res: { events: GoogleEvent[] }) => { if (alive) setEventRead({month,items:(res.events??[]).map(toItem),error:false}); }, () => { if (alive) setEventRead({month,items:[],error:true}); });
     return () => { alive = false; };
   }, [source, connected, month, reload]);
 
@@ -83,7 +84,7 @@ export default function CalendarLive(props: Props) {
   // UX-09: "+ 일정" always opens the form; the form itself says whether it can save (permission / read-only), so the user
   // sees the fields and the reason instead of a dead button. Nothing is shown as saved unless the server re-read it.
   const actions: CalendarActions = {
-    onMonthChange,
+    onMonthChange, onSourceChange:setActiveSource,
     createReason: status && connected ? permission.reason : null,
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : {}),
@@ -102,5 +103,7 @@ export default function CalendarLive(props: Props) {
       return { ...item, label: "LAM Research · revisit", material: lesson ? materialOf(lesson) : null };
     });
   }, [props.items, learning.data, records, lessons]);
-  return <><PrivateReadState read={learning}/><CalendarView {...props} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
+  const google=eventRead.month===month?eventRead.items:[];
+  const sourceState=activeSource==="lam"?(learning.loading?"loading":learning.error?"error":"ready"):status?.state==="error"?"error":(!status||connected&&eventRead.month!==month?"loading":connected&&eventRead.error?"error":"ready");
+  return <>{activeSource==="lam"&&<PrivateReadState read={learning}/>} {activeSource==="google"&&connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">Couldn’t load Google Calendar events. <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}<CalendarView {...props} loadFailed={!learning.data&&props.loadFailed} sourceState={sourceState} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
 }

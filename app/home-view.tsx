@@ -60,7 +60,6 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
   const arrivals: Arrival[] = [
     ...arrivedThisWeek.map(item => ({ key: `l-${item.id}`, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "Received" : "Added", unread: !item.readAt, original: item.sourceRef && /^https?:\/\//.test(item.sourceRef) ? item.sourceRef : null,
       meta: [item.kind === "learning_sheet" ? "Lesson" : null, sourceLabels[item.sourceService ?? ""] ?? "Saved by you"].filter(Boolean).join(" · ") })),
-    ...life.journal.filter(entry => entry.createdAt && isWithinWindow(entry.createdAt, weekWindow)).map(entry => ({ key: `j-${entry.id}`, title: entry.title, href: "/settings#records", on: entry.createdAt!, timeLabel: "Saved", unread: false, original: null, meta: "My note" })),
   ].sort((a, b) => (timestampMillis(b.on) ?? 0) - (timestampMillis(a.on) ?? 0));
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && library.length === 0;
 
@@ -70,7 +69,7 @@ export default function HomeView({ life, lamEntries, library }: { life: HomeData
         <div className="v2-home-head-main">
           <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
         </div>
-        <HomeCapture notes={life.journal.slice(0, 8)} today={today} available />
+        <HomeCapture />
         <HomeWeather />
       </header>
 

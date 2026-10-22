@@ -1,6 +1,6 @@
 "use client";
 
-import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
+import {calendarSource, calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
@@ -30,10 +30,10 @@ export const ALL_DAY = "All day";
 const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "LAM Research" };
 
 /** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
-export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
+export type CalendarActions = Partial<{ createEvent: true; editEvent: true; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onSourceChange:(source:"google"|"lam")=>void; onMonthChange: (iso: string) => void }>;
 
-export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, initialCalendarId = "primary", initialShow, items, connection, loadFailed = false, actions = {} }: {
-  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
+export default function CalendarView({ todayIso, initialDate, initialView = "week", initialEventId, initialCalendarId = "primary", initialShow, items, connection, sourceState="ready", loadFailed = false, actions = {} }: {
+  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; connection: CalendarConnection; sourceState?:"ready"|"loading"|"error"; loadFailed?: boolean; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const [view, setView] = useState<View>(initialView);
@@ -42,7 +42,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   const detailRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   // First visit shows Google 일정 only; the choice is kept in the URL (?show=) so back/refresh keep it.
-  const [cats, setCats] = useState<Record<Shown, boolean>>(() => { const show = initialShow?.length ? initialShow : ["personal"]; return { personal: show.includes("personal"), learn: show.includes("learn") }; });
+  const [cats, setCats] = useState<Record<Shown, boolean>>(() => { const source=calendarSource(initialShow); return { personal:source==="google", learn:source==="lam" }; });
   const [editor, setEditor] = useState<EditorState | null>(null);
   // Google events are on screen only while the connection has events to show; empty-day copy follows that.
   const googleShown = ["connected", "cached", "configured"].includes(connection.state);
@@ -126,19 +126,19 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         <div className="v2-cal-seg" role="group" aria-label="View">
           {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
         </div>
-        <button type="button" className="v2-btn v2-btn-primary v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />Event</button>
+        {cats.personal&&<button type="button" className="v2-btn v2-btn-primary v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />Event</button>}
       </header>
 
       <div className="v2-cal-bar">
-        <div className="v2-chips" role="group" aria-label="Show">
-          {FILTERS.map(key => <button key={key} type="button" className="v2-chip" aria-pressed={cats[key]} onClick={() => setCats(current => ({ ...current, [key]: !current[key] }))}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
+        <div className="v2-chips" role="radiogroup" aria-label="Calendar source">
+          {FILTERS.map(key => <button key={key} type="button" role="radio" tabIndex={cats[key]?0:-1} onKeyDown={e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)){e.preventDefault();const next=["ArrowLeft","ArrowUp","Home"].includes(e.key)?"personal":"learn";setCats({personal:next==="personal",learn:next==="learn"});actions.onSourceChange?.(next==="personal"?"google":"lam");e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[role="radio"]:nth-child(${next==="personal"?1:2})`)?.focus();}}} className="v2-chip" aria-checked={cats[key]} onClick={() => {setCats({personal:key==="personal",learn:key==="learn"});actions.onSourceChange?.(key==="personal"?"google":"lam");}}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
         </div>
-        <p id={pendingId} className="v2-cal-status" role="note">
-          {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
+        {cats.personal&&<p id={pendingId} className="v2-cal-status" role="note">
+          {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.editEvent?"Connected · can add and edit events":actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
             : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. LAM Research dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
-        </p>
+        </p>}
       </div>
-      {loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
+      {cats.learn&&loadFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
 
       <div className="v2-cal-body">
         <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`}>
@@ -191,11 +191,13 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
             </>
           )}
 
-          {view === "day" && <DayList items={dayItems} date={date} selectedId={selectedId} onSelect={id => openItem(id)} googleShown={googleShown} />}
+          {view === "day" && sourceState!=="ready"&&<p role="status" className="v2-meta">{sourceState==="loading"?"Loading the selected source…":"The selected source could not be loaded."}</p>}
+          {view === "day" && sourceState==="ready"&& <DayList items={dayItems} date={date} selectedId={selectedId} onSelect={id => openItem(id)} googleShown={googleShown} />}
         </section>
 
         <aside ref={detailRef} className="v2-panel v2-cal-detail" aria-label="Selected item" data-empty={!(editor && actions.renderEditor) && !selected || undefined}>
-          {editor && actions.renderEditor ? actions.renderEditor(editor, () => setEditor(null)) : selected ? (
+          {editor && actions.renderEditor && <div hidden={!cats.personal}>{actions.renderEditor(editor, () => setEditor(null))}</div>}
+          {!(editor&&cats.personal)&&(selected ? (
             <>
               <div className="v2-cal-detail-head">
                 <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
@@ -210,8 +212,8 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
               )}
             </>
           ) : (
-            <DaySummary date={date} items={dayItems} />
-          )}
+            <DaySummary date={date} items={dayItems} sourceState={sourceState} source={cats.personal?"google":"lam"} />
+          ))}
         </aside>
       </div>
     </div>
@@ -311,16 +313,17 @@ function StudyRecord({ item, material }: { item: AppDateItem; material: Material
     <div className="v2-cal-actions">
       {(material || item.kind === "lam_review") && <Link href={material?.href ?? `/projects?module=lam&pt=learning&entry=${encodeURIComponent(item.id.slice(4))}`} className="v2-btn v2-btn-ghost">View or edit records</Link>}
       {logHref && lesson && <Link href={logHref} className="v2-btn" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Log a session</Link>}
-      <Link href="/projects?module=lam&pt=learning" className="v2-btn v2-btn-ghost">Open Lam Onboarding</Link>
+      <Link href="/projects?module=lam&pt=learning" className="v2-btn v2-btn-ghost">Open LAM Onboarding</Link>
     </div>
   </section>;
 }
 
-function DaySummary({ date, items }: { date: string; items: AppDateItem[] }) {
+function DaySummary({ date, items, sourceState, source }: { date: string; items: AppDateItem[]; sourceState?:"ready"|"loading"|"error";source?:"google"|"lam" }) {
+  if(sourceState&&sourceState!=="ready")return <p role="status" className="v2-meta">{sourceState==="loading"?"Loading the selected source…":"The selected source could not be loaded."}</p>;
   const google = items.filter(i => i.kind === "google").length, learn = items.filter(i => i.category === "learn").length;
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
-    {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>Nothing on this day.</p>
+    {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>{source==="lam"?"No dated LAM lessons or study records on this day.":"No Google Calendar events in this view for this day."}{source==="lam"&&<> <Link href="/projects?module=lam&pt=learning">View all materials, including undated ones</Link></>}</p>
       : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `LAM Research ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
   </div>;
 }

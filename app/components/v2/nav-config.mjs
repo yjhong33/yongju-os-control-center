@@ -1,5 +1,5 @@
 // v2 navigation (REDESIGN-002 D-2, D-3; UX-02). Four primary menus, labelled in English since UX-09: Home·Calendar·Projects·Settings.
-// 보관함 lives inside 설정 (메모 보관함) and keeps its /archive URL.
+// Retired independent archive bookmarks redirect to preserved records inside Tasks.
 // `available: false` items render as non-links with "준비 중" until their screen exists.
 // `interimHref` keeps an existing page reachable until the v2 destination ships (D-3: never block old routes first).
 

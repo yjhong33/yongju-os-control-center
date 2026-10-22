@@ -32,7 +32,7 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
 function tabsFor(module: string | null): Tab[] {
   const t = (key: keyof typeof L) => ({ key, label: L[key] });
   if (module === "lam") return [t("todo"), t("onboarding"), t("learning"), t("records")];
-  if (module === "patent") return [t("todo"), t("schedule"), t("patent"), t("materials"), t("grants"), t("records")];
+  if (module === "patent") return [t("todo"), t("grants"), t("schedule"), t("materials"), t("patent"), t("records")];
   if (module === "yongju-os") return [t("dev"), t("todo"), t("records")];
   return [t("todo"), t("schedule"), t("materials"), t("records")];
 }

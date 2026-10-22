@@ -6,9 +6,9 @@
 export const PROJECT_TAB_LABEL = {
   todo: "할 일",
   schedule: "일정",
-  patent: "특허 자료",
+  patent: "특허/자료",
   materials: "메일 자료함",
-  grants: "지원사업",
+  grants: "지원 사업",
   records: "메모",
   onboarding: "진행 상황",
   learning: "학습",

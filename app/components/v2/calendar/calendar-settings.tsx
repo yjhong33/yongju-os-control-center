@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CalendarApiError, addDays, createCalendarHttpSource, describeCalendarError } from "@/lib/integrations/calendar.mjs";
 
-type Status = { readOnly?: boolean; canCreate?: boolean; manualCreateEnabled?: boolean; canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; needsReauthorization?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
+type Status = { readOnly?: boolean; canEdit?:boolean; canCreate?: boolean; manualCreateEnabled?: boolean; canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; needsReauthorization?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
 
 /** 설정 › Google Calendar: 상태, OAuth 연결 진입(사용자 동의), 수동 동기화, 연결 해제(확인). Foreground sync every five minutes. */
 export default function CalendarSettings({ todayIso }: { todayIso: string }) {
@@ -40,7 +40,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       <div className="v2-settings-card-head">
         <h2 id="gcal-h" className="v2-h2">Google Calendar</h2>
         {status && <StatusBadge tone={(status.configured ? state!.tone : "neutral") as BadgeTone}>{status.configured ? state!.label : "Not set up on server"}</StatusBadge>}
-        {connected && status?.canCreate && <StatusBadge tone="done">Can add events</StatusBadge>}
+        {connected && status?.canCreate && <StatusBadge tone="done">{status.canEdit?"Can add and edit events":"Can add events"}</StatusBadge>}
         {status?.readOnly && <StatusBadge tone="unverified">Read-only · can’t save events</StatusBadge>}
       </div>
 {status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Google Calendar isn’t set up on the server yet, so it can’t connect.</p>}

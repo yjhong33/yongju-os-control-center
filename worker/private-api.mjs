@@ -43,7 +43,7 @@ export async function privateApi(request,env,user) {
  if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
  if(path==='/api/lam-journal'||path.startsWith('/api/lam-journal/'))return createLamJournalApi(deps)(request);
  if(path==='/api/tasks')return createTasksApi(deps)(request);
- if(/^\/api\/life\/journal\/[^/]+$/.test(path)&&!path.endsWith('/archived'))return createJournalApi({...deps,retireStandaloneNotes:true})(request.method,request,{params:Promise.resolve({id:decodeURIComponent(path.split('/').at(-1))})});
+ if(/^\/api\/life\/journal\/[^/]+$/.test(path)&&!path.endsWith('/archived')){if(!['PATCH','DELETE'].includes(request.method))return Response.json({code:'method_not_allowed'},{status:405});return createJournalApi({...deps,retireStandaloneNotes:true})(request.method,request,{params:Promise.resolve({id:decodeURIComponent(path.split('/').at(-1))})});}
  if(path==='/api/life') return createLifeApi({...deps,retireStandaloneNotes:true})(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);

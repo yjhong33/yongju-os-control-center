@@ -1,4 +1,5 @@
 "use client";
+import PreservedRecords from "./preserved-records";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +14,7 @@ type Listed = { project: Pick<Project,"id"|"title">; items: Step[] } | { project
 
 /** Open the Tasks dialog from anywhere: `openTasks()` or `openTasks({ projectId })`. Also `/#tasks`. */
 export const OPEN_TASKS = "yongju-open-tasks";
-export const openTasks = (detail?: { projectId?: string; view?: "new" | "all" }) => window.dispatchEvent(new CustomEvent(OPEN_TASKS, { detail }));
+export const openTasks = (detail?: { projectId?: string; view?: "new" | "all" | "records" }) => window.dispatchEvent(new CustomEvent(OPEN_TASKS, { detail }));
 
 const STATUS: Record<string, [BadgeTone, string]> = { todo: ["neutral", "To do"], doing: ["primary", "In progress"], waiting: ["waiting", "Waiting"], blocked: ["waiting", "Blocked"], done: ["done", "Done"] };
 const ERR: Record<string, string> = {
@@ -43,11 +44,11 @@ function projectFromUrl() {
  * Tasks (UX-11), replacing the top "Note" entry. Write a task for a chosen project, or see every task with its project and
  * status. Saving uses the existing project steps API (POST /api/tasks into the same project_steps ledger with title + note; idempotent by
  * clientId, so a retry never duplicates). Success is shown only after the task is read back from the server.
- * Notes are not removed: they stay in ⋯ › Notes, Settings › More and the Note archive.
+ * Earlier independent records are preserved as read-only content inside Tasks, with explicit project linking.
  */
 export default function TaskComposer() {
   const dialog = useRef<HTMLDialogElement>(null), titleRef = useRef<HTMLInputElement>(null);
-  const [view, setView] = useState<"new" | "all">("new");
+  const [view, setView] = useState<"new" | "all" | "records">("new");
   const [projects, setProjects] = useState<{ state: "idle" | "loading" | "ready" | "error"; items: Project[] }>({ state: "idle", items: [] });
   const [projectId, setProjectId] = useState("");
   const [title, setTitle] = useState(""), [note, setNote] = useState("");
@@ -73,7 +74,7 @@ export default function TaskComposer() {
     } catch {setList({state:"error",rows:[]});}
   }, []);
 
-  const open = useCallback(async (detail?: { projectId?: string; view?: "new" | "all" }) => {
+  const open = useCallback(async (detail?: { projectId?: string; view?: "new" | "all" | "records" }) => {
     const d = dialog.current; if (!d) return;
     if (!d.open) d.showModal();
     const nextView = detail?.view ?? "new";
@@ -82,19 +83,21 @@ export default function TaskComposer() {
     const preferred = detail?.projectId ?? projectFromUrl();
     const usable = items.filter(p => !p.archivedAt);
     setProjectId(cur => (preferred && usable.some(p => p.id === preferred) ? preferred : cur && usable.some(p => p.id === cur) ? cur : usable[0]?.id ?? ""));
-    if (nextView === "all") void loadAll(); else requestAnimationFrame(() => titleRef.current?.focus());
+    if (nextView === "all") void loadAll(); else if(nextView==="new")requestAnimationFrame(() => titleRef.current?.focus());
   }, [projects, loadProjects, loadAll]);
 
+  const latestOpen = useRef(open);
+  useEffect(() => { latestOpen.current = open; }, [open]);
   useEffect(() => {
-    const onOpen = (e: Event) => void open((e as CustomEvent).detail);
-    const fromHash = () => { if (window.location.hash === "#tasks") void open(); };
+    const onOpen = (e: Event) => void latestOpen.current((e as CustomEvent).detail);
+    const fromHash = () => { if (window.location.hash === "#tasks") void latestOpen.current(); else if(["#tasks-records","#capture","#memo-h","#records"].includes(window.location.hash))void latestOpen.current({view:"records"}); };
     window.addEventListener(OPEN_TASKS, onOpen); window.addEventListener("hashchange", fromHash); fromHash();
     return () => { window.removeEventListener(OPEN_TASKS, onOpen); window.removeEventListener("hashchange", fromHash); };
-  }, [open]);
+  }, []);
 
   const reallyClose = () => {
     setConfirmClose(false); dialog.current?.close();
-    if (window.location.hash === "#tasks") window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (["#tasks","#tasks-records","#capture","#memo-h","#records"].includes(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
   const requestClose = () => (dirty && phase.kind !== "saving" ? setConfirmClose(true) : reallyClose());
   const discard = () => { setTitle(""); setNote(""); setClientId(newClientId()); setPhase({ kind: "idle" }); reallyClose(); };
@@ -124,7 +127,9 @@ export default function TaskComposer() {
       <div className="v2-seg" role="tablist" aria-label="Tasks view">
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "new"} onClick={() => { setView("new"); requestAnimationFrame(() => titleRef.current?.focus()); }}>New task</button>
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "all"} onClick={() => { setView("all"); void loadAll(); }}>All tasks</button>
+        <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "records"} onClick={()=>setView("records")}>Preserved records</button>
       </div>
+      {view==="records"&&<PreservedRecords projects={active} onNavigate={reallyClose}/>}
 
       {view === "new" && <form className="v2-form v2-tasks-form" onSubmit={e => { e.preventDefault(); void save(); }} aria-busy={saving || undefined}>
         {projects.state === "error" && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>Couldn’t load your projects. <button type="button" className="v2-link-btn" onClick={() => void loadProjects()}>Try again</button></p>}

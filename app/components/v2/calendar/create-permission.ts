@@ -5,7 +5,7 @@
  * the form is never presented as if it saved.
  */
 export type CalendarStatus = {
-  state: string; configured?: boolean; canWrite?: boolean; canCreate?: boolean;
+  state: string; configured?: boolean; canWrite?: boolean; canCreate?: boolean; canEdit?:boolean; manualEditEnabled?:boolean;
   canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; manualCreateEnabled?: boolean; needsReauthorization?: boolean; lastSuccessAt?: string | null;
 };
 
@@ -16,7 +16,7 @@ const CONNECT = "/api/calendar/connect";
 export function createPermission(status: CalendarStatus | null): { canCreate: boolean; canEdit: boolean; reason: string | null; action: PermissionAction | null; access: "unknown" | "off" | "read" | "write" } {
   if (!status) return { canCreate: false, canEdit: false, reason: "Checking Google Calendar…", action: null, access: "unknown" };
   const linked = ["connected", "cached", "configured"].includes(status.state);
-  const canEdit = linked && Boolean(status.canWrite);
+  const canEdit = linked && (typeof status.canEdit==="boolean"?status.canEdit:Boolean(status.canWrite));
   const canCreate = linked && (typeof status.canCreate === "boolean" ? status.canCreate : Boolean(status.canWrite));
   if (canCreate) return { canCreate, canEdit, reason: null, action: null, access: "write" };
   const reason = status.configured === false ? "Google Calendar isn’t set up on the server, so events can’t be added."

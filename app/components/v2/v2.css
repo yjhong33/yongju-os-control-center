@@ -938,3 +938,7 @@ html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-t
 /* Token-only wrapper for app-wide dialogs mounted from the root layout (Tasks). No page background or layout of its own. */
 .v2-root.v2-overlay-root { min-height: 0; background: transparent; position: static; isolation: auto; }
 .v2-root.v2-overlay-root::before { content: none; }
+
+/* The retained-record path is a Tasks view, not another navigation destination. */
+.v2-tasks [aria-label="Tasks view"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.v2-tasks [aria-label="Tasks view"] .v2-seg-btn { min-width: 0; white-space: normal; padding: 8px 6px; min-height: 44px; line-height: 20px; }
