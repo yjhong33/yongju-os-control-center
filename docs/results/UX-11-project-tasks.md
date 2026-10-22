@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Partial — implementation and Claude integration complete; mandatory local checks passed, final browser regressions and approved deployment in progress.
+- 상태: Partial — implementation and Claude integration complete; mandatory local checks passed, final local checks and browser regressions passed; approved same private Worker deployment next.
 - Backend checkpoint 3e1766e; Claude code 845f1b0 / final handoff 0670d4a; merge f1a4448. Final wiring is additive, no copied WIP or other worktree changes.
 
 ## 변경 파일
@@ -19,14 +19,14 @@
 
 | 명령/확인 | 결과 | 증거 요약 |
 |---|---|---|
-| pnpm validate:project | Pass | 13 files; /tmp/ux11-integrated-docs.log |
-| pnpm exec tsc --noEmit | Pass | /tmp/ux11-integrated-types.log |
-| pnpm lint | Pass with warnings | 0 errors, 30 warnings; /tmp/ux11-integrated-lint.log |
-| node --test tests/*.test.mjs | Pass | 458 passed / 0 failed; /tmp/ux11-integrated-unit-v1.log |
-| pnpm build | Pass | 6 data-free private shells; /tmp/ux11-integrated-build-v3.log |
+| pnpm validate:project | Pass | 13 files; /tmp/ux11-final-docs-v2.log |
+| pnpm exec tsc --noEmit | Pass | /tmp/ux11-final-types-v3.log |
+| pnpm lint | Pass with warnings | 0 errors, 30 warnings; /tmp/ux11-final-lint-v2.log |
+| node --test tests/*.test.mjs | Pass | 458 passed / 0 failed; /tmp/ux11-final-unit-v2.log |
+| pnpm build | Pass | 6 data-free private shells; /tmp/ux11-final-build-v4.log |
 | Built Worker/API/D1 + synthetic Google | Pass | Notes bytes/link/task concurrency and retry, LAM GET/edit/reopen same life ledger, selected Calendar consent/roles/create/re-query; /tmp/ux11-integrated-api-v1.log |
-| Real built UI/API/D1 wiring | Pass | /tmp/ux11-integrated-wiring-v4.log: LAM edit/reload/stale draft kept; selected Calendar deep-link, multi-day detail, readonly disabled and actual target create/re-query. Google endpoints synthetic |
-| Claude UX11 mobile integrated rerun | First integrated run Pass | /tmp/ux11-integrated-mobile-v1.log; final end-date source rerun in progress with UX01–10 and strict audit |
+| Real built UI/API/D1 wiring | Pass | /tmp/ux11-final-wiring-v5.log: LAM edit/reload/stale draft kept; selected Calendar deep-link, multi-day detail, readonly disabled and actual target create/re-query. Paused-project default and global Tasks read-back also pass. Google endpoints synthetic |
+| Claude UX11 mobile integrated rerun | First integrated run Pass | /tmp/ux11-integrated-mobile-v1.log; end-date source rerun Pass; UX01–10 catalogue Pass after UX04 rerun, strict audit no findings |
 
 The initial wiring probe awaited a success message after a real UI refresh removed it; changed to observe actual PATCH 200 plus persisted read/reload. A native option disabled assertion was changed to its actual disabled attribute. These are test observation corrections, not ignored failures. Pre-integration Claude browser/unit/build evidence is provenance, not final integrated proof.
 
@@ -35,7 +35,7 @@ The initial wiring probe awaited a success message after a real UI refresh remov
 - [x] Existing Notes/archive/export, project steps/status/date data and original source text preserved; no schema/migration or key translation.
 - [x] Final committed Claude frontend integrated and wired to real owner-scoped APIs; mock-only success not used.
 - [x] Mandatory docs/types/lint/unit/build passed on integrated source.
-- [ ] Final browser regression/audit catalogue complete.
+- [x] Final browser regression/audit catalogue complete (UX04 corrected selector rerun Pass).
 - [ ] Approved same private Worker release source/version/traffic verified.
 
 ## 가정
@@ -52,4 +52,4 @@ Existing same private Worker approval only, no main merge/new resources/cost/pub
 
 ## 후속 작업
 
-Finish running regressions, update durable evidence and TASK, push exact verified source FF to codex/mobile-deploy after checking active Actions. Confirm Actions/source/Worker version/traffic/private gates and use the preserved authenticated browser session where available. Only human OAuth approval and genuine device verification remain user actions.
+Local final paused-project wiring probe and checks passed; push exact verified source FF to codex/mobile-deploy after checking active Actions. Confirm Actions/source/Worker version/traffic/private gates and use the preserved authenticated browser session where available. Only human OAuth approval and genuine device verification remain user actions.

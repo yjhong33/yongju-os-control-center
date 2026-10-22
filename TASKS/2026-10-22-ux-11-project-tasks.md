@@ -29,7 +29,7 @@ Notes byte-preservation/link/replay/isolation, tasks global/project equality/sta
 ## 12. 완료조건
 - [x] Contracts and real owner-scoped backend operations with preservation and negative tests.
 - [x] Claude final reviewed commit integrated, real API wiring and language-exception tests.
-- [ ] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build and affected browser/strict design checks on final source.
+- [x] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build and affected browser/strict design checks on final source.
 - [ ] CODEX_RESULT_TEMPLATE report, deployed source/version/traffic and explicit auth/live/device remainder.
 ## 13. 범위 밖 항목
 Bulk conversion/translation, guessed assignment, deletion, automatic events/invites/notifications, new providers/resources/paid services/AI; native-device or real consent success claims from mocks.

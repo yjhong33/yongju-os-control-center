@@ -56,7 +56,7 @@ export default function TaskComposer() {
   const [confirmClose, setConfirmClose] = useState(false);
   const [list, setList] = useState<{ state: "idle" | "loading" | "ready" | "error"; rows: Listed[] }>({ state: "idle", rows: [] });
   const dirty = phase.kind !== "saved" && (title.trim() !== "" || note.trim() !== "");
-  const active = projects.items.filter(p => p.status === "active" && !p.archivedAt);
+  const active = projects.items.filter(p => !p.archivedAt);
 
   const loadProjects = useCallback(async () => {
     setProjects(p => ({ ...p, state: "loading" }));
@@ -80,7 +80,7 @@ export default function TaskComposer() {
     setView(nextView);
     const items = projects.state === "ready" ? projects.items : await loadProjects();
     const preferred = detail?.projectId ?? projectFromUrl();
-    const usable = items.filter(p => p.status === "active" && !p.archivedAt);
+    const usable = items.filter(p => !p.archivedAt);
     setProjectId(cur => (preferred && usable.some(p => p.id === preferred) ? preferred : cur && usable.some(p => p.id === cur) ? cur : usable[0]?.id ?? ""));
     if (nextView === "all") void loadAll(); else requestAnimationFrame(() => titleRef.current?.focus());
   }, [projects, loadProjects, loadAll]);
@@ -128,7 +128,7 @@ export default function TaskComposer() {
 
       {view === "new" && <form className="v2-form v2-tasks-form" onSubmit={e => { e.preventDefault(); void save(); }} aria-busy={saving || undefined}>
         {projects.state === "error" && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>Couldn’t load your projects. <button type="button" className="v2-link-btn" onClick={() => void loadProjects()}>Try again</button></p>}
-        {projects.state === "ready" && active.length === 0 && <p className="v2-empty" style={{ margin: 0 }}>No active project yet. <Link href="/projects?new=1">Create a project</Link> first; tasks always belong to one.</p>}
+        {projects.state === "ready" && active.length === 0 && <p className="v2-empty" style={{ margin: 0 }}>No project yet. <Link href="/projects?new=1">Create a project</Link> first; tasks always belong to one.</p>}
         <label className="v2-field"><span>Project</span>
           <select value={projectId} disabled={saving || projects.state !== "ready" || active.length === 0} onChange={e => { setProjectId(e.target.value); if (phase.kind !== "saving") setPhase({ kind: "idle" }); }}>
             {projects.state !== "ready" && <option value="">Loading projects…</option>}

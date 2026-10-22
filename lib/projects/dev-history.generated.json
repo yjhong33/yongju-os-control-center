@@ -812,7 +812,7 @@
    "file": "docs/results/UX-11-project-tasks.md",
    "title": "UX-11",
    "date": null,
-   "status": "Partial — implementation and Claude integration complete; mandatory local checks passed, final browser regressions and approved deployment …",
+   "status": "Partial — implementation and Claude integration complete; mandatory local checks passed, final local checks and browser regressions passed;…",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
   },

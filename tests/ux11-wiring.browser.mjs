@@ -47,6 +47,11 @@ try{
  await page.reload();await page.getByRole('button',{name:'Edit study record',exact:true}).click();await form.waitFor();assert.equal(await answer.inputValue(),'브라우저에서 수정한 원문\n\n보존');
  const actual=(await(await h.fetch('/api/lam-journal/'+saved.entry.id)).json()).entry;
  await post('/api/lam-journal/'+saved.entry.id,{expectedVersion:actual.version,quizScore:3},'PATCH');await answer.fill('아직 저장하지 않은 입력');await form.getByRole('button',{name:/Save/}).click();await form.getByText(/This record changed/).waitFor();assert.equal(await answer.inputValue(),'아직 저장하지 않은 입력');
+ const paused=(await post('/api/life',{type:'project',title:'[합성] 보류 프로젝트',status:'paused'})).item;
+ await page.goto(origin+'/projects?id='+paused.id+'&pt=todo');await page.getByRole('button',{name:'More',exact:true}).click();await page.getByRole('menuitem',{name:'New task',exact:true}).click();
+ const tasks=page.getByRole('dialog',{name:'Tasks',exact:true});await tasks.waitFor();await page.waitForFunction(id=>document.querySelector('.v2-tasks select')?.value===id,paused.id);
+ await tasks.getByRole('textbox',{name:'Title',exact:true}).fill('[합성] 보류 프로젝트의 할 일');await tasks.getByRole('button',{name:'Save task',exact:true}).click();await tasks.getByRole('status').filter({hasText:'Saved to'}).waitFor();await tasks.getByRole('tab',{name:'All tasks',exact:true}).click();await tasks.getByText('[합성] 보류 프로젝트의 할 일',{exact:true}).waitFor();
+ assert.equal((await(await h.fetch('/api/tasks?projectId='+paused.id)).json()).items[0].projectTitle,paused.title);await page.keyboard.press('Escape');
  await page.goto(origin+'/calendar?date=2026-10-23&view=day&event=builtevent01&calendar=team%40example.test');
  await page.getByRole('heading',{name:'[합성] 선택한 캘린더',exact:true}).waitFor();await page.locator('.v2-cal-detail summary').filter({hasText:'Details'}).click();assert.match(await page.locator('.v2-cal-detail').innerText(),/team@example.test/);
  await page.getByRole('button',{name:'Add event',exact:true}).click();

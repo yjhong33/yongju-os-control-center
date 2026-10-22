@@ -234,7 +234,7 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
       <span className="v2-row-main"><span className="v2-row-title">{e.dayNumber ? `Day ${e.dayNumber} · ` : ""}{e.topic}</span><span className="v2-meta v2-num">Study record{e.quizScore !== null ? ` · quiz ${e.quizScore}/6` : ""} · no linked lesson</span></span>
     </button> })),
   ].sort((a, b) => b.date.localeCompare(a.date));
-  if (!rows.length) return <p className="v2-empty">No lessons or study records yet.</p>;
+  if (!rows.length) return <p className="v2-empty">No dated lessons or study records yet.</p>;
   const groups = new Map<string, Row[]>();
   for (const row of rows) groups.set(row.date, [...(groups.get(row.date) ?? []), row]);
   return <div className="v2-lam-dates-list">
