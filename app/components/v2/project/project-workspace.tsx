@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, FileText, Mail } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import TodoPanel from "./todo-panel";
@@ -67,23 +67,15 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
     navigate({ id: project.id, pt: key, ...(mail ? { mail } : {}) }, true);
     if (viaSwipe) setSaid(`${tabs.find(t => t.key === key)?.label ?? ""} tab`);
   };
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    requestAnimationFrame(() => {
-      // Active tab visible in the scrollable header (horizontal only; never scrolls the page).
-      const head = bar.current, btn = document.getElementById(`pt-${tab}`);
-      if (head && btn) head.scrollTo({ left: Math.max(0, btn.offsetLeft - (head.clientWidth - btn.offsetWidth) / 2), behavior: reduce ? "auto" : "smooth" });
-      // Back to where this tab was; a tab seen for the first time starts at its top (just under the sticky header).
-      const saved = positions.current[tab], area = panels.current;
-      if (saved !== undefined) {
-        // A re-opened tab re-reads its data and can be briefly shorter, which clamps the scroll. Re-apply the saved position
-        // while its height settles (≤600ms), and stop as soon as the user scrolls.
-        let last = (window.scrollTo({ top: saved }), window.scrollY), tries = 0;
-        const again = () => { if (Math.abs(window.scrollY - last) > 2 || ++tries > 6 || window.scrollY >= saved - 1) return; window.scrollTo({ top: saved }); last = window.scrollY; setTimeout(again, 100); };
-        setTimeout(again, 100);
-      }
-      else if (area && head && area.getBoundingClientRect().top < head.getBoundingClientRect().bottom) window.scrollTo({ top: window.scrollY + area.getBoundingClientRect().top - head.offsetHeight });
-    });
+  useLayoutEffect(() => {
+    const head = bar.current, btn = document.getElementById(`pt-${tab}`);
+    // Reconcile header and saved scroll before the newly selected panel is painted.
+    // Delayed scroll retries used to pull the screen back during the swipe transition.
+    if (head && btn) head.scrollTo({ left: Math.max(0, btn.offsetLeft - (head.clientWidth - btn.offsetWidth) / 2), behavior: "instant" });
+    const saved = positions.current[tab], area = panels.current;
+    if (saved !== undefined) window.scrollTo({ top: saved, behavior: "instant" });
+    else if (area && head && area.getBoundingClientRect().top < head.getBoundingClientRect().bottom)
+      window.scrollTo({ top: window.scrollY + area.getBoundingClientRect().top - head.offsetHeight, behavior: "instant" });
   }, [tab]);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.findIndex(t => t.key === tab), d = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;

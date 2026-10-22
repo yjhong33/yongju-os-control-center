@@ -81,3 +81,24 @@ test("step references and project owner are checked; invalid evidence never pers
     assert.equal(current.steps[0].evidence, null);
   } finally { await h.close(); }
 });
+
+
+test("reopen restores next action without stealing another selected task", async () => {
+ const h=await harness();try {
+  const api=createProjectExecutionApi(h.dependencies);
+  const a=await call(api,"POST","project/steps",{clientId:"reopen-a",title:"Reopened patent task",makeNext:true});
+  const done=await call(api,"PATCH",`project/steps/${a.item.id}`,{expectedUpdatedAt:a.item.version,status:"done"});
+  assert.equal((await call(api,"GET","project")).item.nextAction,null);
+  const reopened=await call(api,"PATCH",`project/steps/${a.item.id}`,{expectedUpdatedAt:done.item.version,status:"todo"});
+  assert.equal(reopened.status,200);assert.equal(reopened.item.isNext,true);assert.equal(reopened.item.doneAt,null);
+  assert.equal((await call(api,"GET","project/steps")).nextStep.id,a.item.id);
+  assert.equal((await call(api,"GET","project")).item.nextAction,"Reopened patent task");
+  const completed=await call(api,"PATCH",`project/steps/${a.item.id}`,{expectedUpdatedAt:reopened.item.version,status:"done"});
+  const b=await call(api,"POST","project/steps",{clientId:"reopen-b",title:"Selected other task",makeNext:true});
+  const again=await call(api,"PATCH",`project/steps/${a.item.id}`,{expectedUpdatedAt:completed.item.version,status:"todo"});
+  assert.equal(again.status,200);assert.equal(again.item.isNext,false);
+  assert.equal((await call(api,"GET","project/steps")).nextStep.id,b.item.id);
+  assert.equal((await call(api,"GET","project")).item.nextAction,"Selected other task");
+  assert.equal((await call(api,"PATCH",`project/steps/${a.item.id}`,{expectedUpdatedAt:completed.item.version,status:"todo"})).status,409);
+ }finally{await h.close();}
+});

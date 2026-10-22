@@ -14,11 +14,10 @@ const EDGE = 24, LOCK = 10, MIN = 56, FLICK = 0.45;
  * - It changes tab after ≥56px or a quick flick, and never wraps around past the first or last tab.
  * - Ignored when it starts within 24px of a screen edge (browser back/forward), in a text field, slider or switch,
  *   inside sideways-scrolling content, or while text is selected. Taps and links are untouched.
- * - The new panel slides in briefly; with prefers-reduced-motion nothing moves.
+ * - Only the dragged panel moves; no second opacity/entrance animation flashes the new content.
  */
 export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolean, go: (dir: 1 | -1) => void, canGo: (dir: 1 | -1) => boolean = () => true) {
   const g = useRef<{ x: number; y: number; t: number; lock: "x" | "y" | null; dx: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sideways = (el: Element | null) => {
     for (let node = el; node && node !== area.current; node = node.parentElement) {
@@ -31,12 +30,6 @@ export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolea
     const el = area.current; if (!el) return;
     if (px === null) { el.removeAttribute("data-dragging"); el.style.removeProperty("--v2-drag"); return; }
     el.setAttribute("data-dragging", ""); el.style.setProperty("--v2-drag", `${px}px`);
-  };
-  const enter = (dir: 1 | -1) => {
-    const el = area.current; if (!el || reduce()) return;
-    el.setAttribute("data-enter", dir > 0 ? "next" : "prev");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => el.removeAttribute("data-enter"), 240);
   };
   return {
     "data-swipe": "",
@@ -64,7 +57,7 @@ export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolea
       const p = event.changedTouches[0], dx = p.clientX - s.x, dy = p.clientY - s.y, dt = Math.max(1, Date.now() - s.t);
       if (Math.abs(dx) <= 2 * Math.abs(dy) || window.getSelection()?.toString()) return;
       const dir: 1 | -1 = dx < 0 ? 1 : -1;
-      if ((Math.abs(dx) >= MIN || (Math.abs(dx) >= 24 && Math.abs(dx) / dt > FLICK)) && dt < 900 && canGo(dir)) { go(dir); enter(dir); }
+      if ((Math.abs(dx) >= MIN || (Math.abs(dx) >= 24 && Math.abs(dx) / dt > FLICK)) && dt < 900 && canGo(dir)) { go(dir); }
     },
     onTouchCancel: () => { g.current = null; setDrag(null); },
   };

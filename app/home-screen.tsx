@@ -1,4 +1,5 @@
 "use client";
+import LaunchScreen from "./components/v2/launch-screen";
 import HomeView from "./home-view";
 import AppShell from "./components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "./components/v2/private-read";
@@ -11,6 +12,7 @@ type LibraryData = {items:LibraryItem[]};
 export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>("/api/life?view=home", refreshKey);
  const library = usePrivateRead<LibraryData>("/api/library", refreshKey);
+ if ((!life.data && life.loading) || (!library.data && library.loading)) return <LaunchScreen />;
  if (!life.data || !library.data) return <AppShell active="home"><PrivateReadState read={life} /><PrivateReadState read={library} /></AppShell>;
  return <><PrivateReadState read={life} /><PrivateReadState read={library} /><HomeView life={life.data.life} lamEntries={life.data.lamEntries} library={library.data.items} /></>;
 }

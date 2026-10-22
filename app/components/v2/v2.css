@@ -732,7 +732,7 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-back-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 32px; }
 .v2-project-panel[hidden] { display: none; }
 .v2-project-panels { min-width: 0; }
-@media (prefers-reduced-motion: no-preference) { .v2-project-panel:not([hidden]) { animation: v2-fade-in .15s ease both; } }
+.v2-project-panel:not([hidden]) { animation: none; }
 .v2-mail-row-meta > .v2-meta { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 /* Project heading: at most 3 lines, with a small toggle to read the full name in place. */
 .v2-project-title { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; }
@@ -801,7 +801,7 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
 
 /* Carousel + page indicator. */
 .v2-carousel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.v2-carousel-track { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; margin: -2px -2px 0; }
+.v2-carousel-track { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: none; max-width: 100%; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; margin: -2px -2px 0; }
 .v2-carousel-track::-webkit-scrollbar { display: none; }
 .v2-carousel-slide { flex: 0 0 calc(100% - 30px); min-width: 0; scroll-snap-align: start; display: flex; }
 .v2-carousel[data-single] .v2-carousel-slide { flex-basis: 100%; }
@@ -849,8 +849,8 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
 .v2-pj-headline .v2-pj-name { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; padding: 0; overflow: visible; -webkit-line-clamp: unset; line-height: 18px; }
 .v2-pj-name-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 /* Carousel track room for the card shadow: overflow-x scrolling also clips vertically, so the track is padded and pulled
-   back with equal negative margins; snapping still starts at the content edge. */
-.v2-carousel-track { padding: 4px 8px 18px; margin: -4px -8px -12px; scroll-padding-inline: 8px; }
+   vertically with negative margins; inline margins stay zero to keep the page width stable. */
+.v2-carousel-track { padding: 4px 8px 18px; margin: -4px 0 -12px; scroll-padding-inline: 8px; }
 @media (min-width: 480px) {
   .v2-home-head { grid-template-rows: auto auto; }
   .v2-home-head > .v2-capture-btn { grid-row: 1 / span 2; grid-column: 2; }
@@ -953,15 +953,11 @@ html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-t
   .v2-top-fade { background: linear-gradient(to bottom, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
 }
 /* Tab pager (tab-swipe.ts): the browser keeps vertical scroll + pinch-zoom, horizontal pans drive the tab change. The
-   visible panel follows the finger while dragging and slides in briefly after a change. Reduced motion: no movement. */
-[data-swipe] { touch-action: pan-y pinch-zoom; }
+   visible panel follows the finger while dragging; the incoming panel stays opaque. Reduced motion: no movement. */
+[data-swipe] { touch-action: pan-y pinch-zoom; overflow-x: clip; overflow-y: visible; }
 [data-swipe] > :not([hidden]) { will-change: auto; }
 [data-swipe][data-dragging] > :not([hidden]) { transform: translateX(var(--v2-drag, 0)); transition: none; }
 [data-swipe]:not([data-dragging]) > :not([hidden]) { transition: transform 160ms var(--v2-ease); }
-[data-swipe][data-enter="next"] > :not([hidden]) { animation: v2-swipe-next 200ms var(--v2-ease); }
-[data-swipe][data-enter="prev"] > :not([hidden]) { animation: v2-swipe-prev 200ms var(--v2-ease); }
-@keyframes v2-swipe-next { from { transform: translateX(28px); opacity: .55; } to { transform: none; opacity: 1; } }
-@keyframes v2-swipe-prev { from { transform: translateX(-28px); opacity: .55; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { [data-swipe] > :not([hidden]) { transition: none !important; animation: none !important; transform: none !important; } }
 /* Calendar source (UX-12): single-select segment (radio group); the chosen source is the filled capsule. */
 .v2-cal-source { flex: 1 1 auto; max-width: 420px; }
@@ -985,3 +981,14 @@ html[data-theme="dark"] .v2-seg-btn[aria-checked="true"] { background: var(--v2-
 /* The bounded retained-records view belongs to Tasks. */
 .v2-tasks [aria-label="Tasks view"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .v2-tasks [aria-label="Tasks view"] .v2-seg-btn { min-width: 0; white-space: normal; padding: 8px 6px; min-height: 44px; line-height: 20px; }
+
+/* UX-14: the document has no horizontal navigation; keep boundary gestures inside native inner scrollers. */
+html, body { overscroll-behavior-x: none; }
+.v2-carousel { max-width: 100%; }
+
+/* Branded, data-free launch state. No artificial minimum delay. */
+.yh-launch { position: fixed; inset: 0; z-index: 80; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; background: #0d1112; color: #e9eeed; font-family: var(--font-sans); }
+.yh-launch-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: #3cc6b2; color: #092622; font-weight: 800; font-size: 34px; letter-spacing: -2px; }
+.yh-launch h1 { margin: 0; font-size: 29px; font-weight: 650; letter-spacing: -.8px; }
+.yh-launch p { margin: 0; color: #a3afac; font-size: 13px; }
+.yh-launch-footer { position: absolute; bottom: max(36px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: 2px; color: #899491; }
