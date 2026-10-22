@@ -35,6 +35,9 @@ function readParams(): Params {
 }
 
 /** /projects (UX-02): one shell for the list, a project's detail (?id=) and a project screen opened directly (?module=). */
+/** Ids archived in this page visit, shown as archived until the re-read confirms it (UX-15). */
+const justArchived = new Set<string>();
+
 export default function ProjectsScreen() {
   const [params, setParams] = useState<Params>(() => readParams());
   useEffect(() => { const sync = () => setParams(readParams()); window.addEventListener("popstate", sync); return () => window.removeEventListener("popstate", sync); }, []);
@@ -81,8 +84,12 @@ export function NavLink({ to, navigate, className, children, label }: { to: Para
 function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
   const { items: execution } = useProjects();
-  const live = projects.filter(p => !p.archivedAt && p.status === "active");
-  const rest = projects.filter(p => p.archivedAt || p.status !== "active");
+  // UX-15: the list keeps showing while it re-reads, so a project archived a moment ago is moved out right away.
+  // Once the server data says so, the server data alone decides (a later restore is shown correctly).
+  for (const p of projects) if (p.archivedAt) justArchived.delete(p.id);
+  const isArchived = (p: { id: string; archivedAt?: string | null }) => Boolean(p.archivedAt) || justArchived.has(p.id);
+  const live = projects.filter(p => !isArchived(p) && p.status === "active");
+  const rest = projects.filter(p => isArchived(p) || p.status !== "active");
   const moduleFor = (project:Project) => moduleLinks.find(link=>link.projectId===project.id)?.module??null;
   const kind = (project:Project) => { const moduleId=moduleFor(project);return moduleId?PROJECT_MODULES[moduleId]?.kind??null:null; };
   const work=live.filter(project=>kind(project)==="work"),dev=live.filter(project=>kind(project)==="dev"),other=live.filter(project=>!kind(project));
@@ -137,7 +144,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
       if(!response.ok||!result.ok)throw new Error(result.code??'storage_unavailable');
       window.dispatchEvent(new Event('yongju-private-refresh'));
       setEditingTitle(false);
-      if(changes.archived)navigate({});
+      if(changes.archived){justArchived.add(project.id);navigate({});}
     } catch(error) { setProjectError(error instanceof Error?error.message:'storage_unavailable'); }
     finally { setSavingProject(false); }
   };

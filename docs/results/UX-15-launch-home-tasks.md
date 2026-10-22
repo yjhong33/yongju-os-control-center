@@ -1,0 +1,42 @@
+# UX-15 — Dark start, YH manager lockup, Home order, project task lists, responsiveness (Claude → Codex handoff)
+
+- Author: Claude Code, 2026-10-22. TASK: [`TASKS/2026-10-22-ux-15-launch-home-tasks.md`](../../TASKS/2026-10-22-ux-15-launch-home-tasks.md).
+  Worktree `/Users/ray/Documents/ClaudeProjects/yongju-os-claude-ux15`, branch `claude/UX-15-launch-home-tasks`, based on
+  `origin/codex/mobile-deploy` **d220b32**. Integrate `d220b32..claude/UX-15-launch-home-tasks` (branch head).
+- **Not deployed, not merged.** No server route, schema, migration, auth, secret or server file changed. Synthetic data
+  only. No LLM calls. Contract and the one backend request: [`docs/contracts/ux-15-frontend.md`](../contracts/ux-15-frontend.md).
+- Skill: **UI UX Pro Max** (`~/.claude/skills/ui-ux-pro-max`) — read SKILL.md; used its typography search (serif
+  pairings) and quick-reference rules (44px targets, reduced motion, content jumping, horizontal scroll). Font chosen by
+  licence and fit: Source Serif 4 (OFL).
+
+## Causes found (before changing anything)
+
+| Problem | Evidence | Cause |
+|---|---|---|
+| White start screen with a big Y | User screenshot; manifest added only in 8718209; `lib/oidc/auth.mjs` returns 403 for any file path without a session (15-minute session) | The white screen is the Android system splash drawn from install metadata, not the page. The install/update path likely cannot fetch the manifest/icons without a session → old/default metadata. Not reproducible without a real device. Backend request in the contract §1. |
+| A second launch screen, different logo | Screencast of the start (390, 4× CPU): 3 frames of a full-screen "YH" teal mark, then Home with "Loading…" lines that later shift | `launch-screen.tsx` shown while Home's code and data load; always dark even in Light. |
+| Flash back to loading on refresh | `usePrivateRead` dropped data on every `yongju-private-refresh` → Home returned the launch page; section `PrivateReadState` re-showed "Loading…" | Refresh treated as first load. |
+| Slow first screen | Home reads started at ~1.35 s (after the Home chunk), 7 more only after the first render (~1.8 s) | Request waterfall. |
+| Only one task per project on Home | Cards read `execution.nextStepTitle` only | `GET /api/tasks?status=open` (all projects, one request) was not used. |
+| Page wider than the screen | Overflow probe: Home none at 260–430 px; **Projects 31 px wider at ≤310 px** (large display size) | Implicit `auto` grid column sized to a long title's min-content. |
+| Taps feel ignored | No `:active` state on any control | Hover styles only. |
+
+## What changed
+
+| # | Change |
+|---|---|
+| 1 Start | Static shell = real app shell (brand, tabs, page colour) + quiet blocks; Home replaces only the content. Inline pre-paint `html` background + `color-scheme`, theme-color per theme, manifest `#0E0F11` + maskable icons. No minimum display time; errors keep "Couldn’t load this screen" + Try again inside the frame. Projects/Settings use the same frame. Its ⋯ menu/New task are not rendered (a tap there would be lost when the screen mounts). |
+| 2 Brand | `BrandLockup`: existing Y icon + "YH manager" in Source Serif 4 Medium outlines (no font download, no swap). Sidebar and mobile top bar; link "YH manager, Home". Only this brand slot changed (it read "YONGJU HONG"); no other names or data changed. |
+| 3 Home order | Today → Next actions → Needs Attention (DOM = phone order). Weekly theme and weather kept, slightly tighter on phones. |
+| 4 Tasks | Vertical project cards (2 columns ≥1280 px). Open tasks from one `/api/tasks?status=open`; next first, then due date; 3 rows + "Show all tasks · N" in place; Waiting/Blocked labels; done/cancelled excluded; Done (row leaves at once, status line survives, Undo); 0 tasks → "Set the next task"; ⋯ menu, pin, tomorrow, project link and 44 px targets kept. |
+| 5 Speed | Home's reads start with its code (one-shot priming, nothing settled is cached); same-URL refresh keeps the screen; failure/401/URL change clears data. Press feedback (tint + slight scale on transform; reduced motion: tint only). No added delays, no scroll hijacking, native scrolling unchanged. |
+| 6 Sideways | Home carousel removed (no sideways scroller left on Home). Projects grid fixed. `overscroll-behavior-x: none` kept; no global `overflow-x: hidden`, no `touch-action: none`, zoom not locked. |
+
+## Verification
+
+See "Final checks" below (filled from the final run on the branch head).
+
+## Not verified / needs a person
+
+- Real Android installed app: system splash colour, install/update of metadata, scroll feel, sideways elastic movement, large-text setting. All checks here are Chromium touch emulation.
+- Backend: public manifest/icons (contract §1) — Codex.

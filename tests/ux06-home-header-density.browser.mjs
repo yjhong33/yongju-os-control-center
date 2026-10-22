@@ -45,7 +45,8 @@ try{
 
  // 2. Home: 이번 주 도착 = actual arrival this week (Mon–Sun, Asia/Seoul) + memos created this week.
  const arr=p.locator('section[aria-labelledby="new-h"]');await arr.getByRole('heading',{name:'Needs Attention'}).waitFor(); // UX-09 name (same arrival rule)
- await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();await arr.getByText('[합성] 오늘 쓴 지난 일 메모').waitFor();
+ await arr.getByText('[합성] 이번 주에 도착한 자료').waitFor();
+ assert.equal(await arr.getByText('[합성] 오늘 쓴 지난 일 메모').count(),0,'standalone notes are no longer listed (retired in UX-12; kept in Tasks › Earlier notes)');
  const arrText=await arr.innerText();
  for(const t of ['오래된 메일 오늘 수집','지난주 일요일 도착','예전에 쓴 메모','새로 도착','Gmail 연결 전'])assert.ok(!arrText.includes(t),'not this week: '+t);
  assert.equal(await arr.getByRole('link',{name:'Open the original of [합성] 이번 주에 도착한 자료'}).getAttribute('href'),'https://example.com/synthetic');

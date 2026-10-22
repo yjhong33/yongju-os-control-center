@@ -158,7 +158,9 @@ function TaskList({ projectId, name, tasks, today, disabled }: { projectId: stri
     setBusy(task.id); setNote(null); setHidden(h => ({ ...h, [task.id]: true }));
     try {
       const item = await patch(task.id, task.version, { status: "done" });
-      setNote({ text: `“${task.title}” done.`, undo: item ? { id: task.id, version: item.version } : undefined });
+      // The status line survives the card (its last task can leave the list); Undo stays next to the list while it is shown.
+      notify(`“${task.title}” done. The project stays in progress.`);
+      setNote({ text: "Done.", undo: item ? { id: task.id, version: item.version } : undefined });
       refresh();
     } catch (error) {
       setHidden(h => { const next = { ...h }; delete next[task.id]; return next; });
