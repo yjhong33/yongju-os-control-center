@@ -1,92 +1,92 @@
 {
- "label": "after",
- "at": "2026-10-22T05:54:21.770Z",
+ "label": "after-2",
+ "at": "2026-10-22T07:11:49.020Z",
  "runs": [
   {
    "theme": "dark",
-   "homeVisibleWall": 1820,
-   "ttfb": 52,
-   "fcp": 628,
-   "homeAt": 1620,
-   "interactiveAt": 1620,
-   "tbt": 250,
-   "cls": 0.0125,
+   "homeVisibleWall": 3675,
+   "ttfb": 109,
+   "fcp": 2036,
+   "homeAt": 3437,
+   "interactiveAt": 3490,
+   "tbt": 555,
+   "cls": 0.0127,
    "states": [
     {
-     "t": 539,
+     "t": 958,
      "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell||loading|0marks"
     },
     {
-     "t": 1620,
+     "t": 3437,
      "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell|home|loading|0marks"
     },
     {
-     "t": 1700,
+     "t": 3587,
      "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell|home||0marks"
     }
    ],
    "api": [
     {
      "url": "/api/life?view=home",
-     "start": 1016,
-     "end": 1119
+     "start": 2454,
+     "end": 2895
     },
     {
      "url": "/api/library",
-     "start": 1016,
-     "end": 1118
+     "start": 2455,
+     "end": 2825
     },
     {
      "url": "/api/tasks?status=open",
-     "start": 1017,
-     "end": 1119
+     "start": 2456,
+     "end": 2825
     },
     {
      "url": "/api/project-modules",
-     "start": 1017,
-     "end": 1119
+     "start": 2457,
+     "end": 2826
     },
     {
      "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
-     "start": 1017,
-     "end": 1119
+     "start": 2457,
+     "end": 2829
     },
     {
      "url": "/api/weekly-concepts?weekStart=2026-10-19",
-     "start": 1018,
-     "end": 1119
+     "start": 2457,
+     "end": 2826
     },
     {
      "url": "/api/projects",
-     "start": 1019,
-     "end": 1224
+     "start": 2460,
+     "end": 2937
     },
     {
      "url": "/api/calendar/status",
-     "start": 1607,
-     "end": 1709
+     "start": 3408,
+     "end": 3607
     },
     {
      "url": "/api/gmail/status",
-     "start": 1610,
-     "end": 1711
+     "start": 3414,
+     "end": 3739
     },
     {
      "url": "/api/weather",
-     "start": 1614,
-     "end": 1716
+     "start": 3423,
+     "end": 3724
     }
    ],
    "duplicateApi": [],
    "jsCount": 38,
    "jsKB": 177,
-   "screencastFrames": 21,
+   "screencastFrames": 30,
    "errors": [],
    "scroll": {
-    "frames": 89,
+    "frames": 88,
     "over33ms": 1,
     "p95": 17,
-    "max": 33,
+    "max": 67,
     "domMutations": 0,
     "longTasks": []
    },
@@ -144,95 +144,95 @@
     }
    },
    "tabs": {
-    "toProjects": 68,
-    "toHome": 41
+    "toProjects": 186,
+    "toHome": 55
    }
   },
   {
    "theme": "light",
-   "homeVisibleWall": 1546,
-   "ttfb": 7,
-   "fcp": 316,
-   "homeAt": 1462,
-   "interactiveAt": 1462,
-   "tbt": 125,
-   "cls": 0.0125,
+   "homeVisibleWall": 2038,
+   "ttfb": 54,
+   "fcp": 408,
+   "homeAt": 1881,
+   "interactiveAt": 1881,
+   "tbt": 393,
+   "cls": 0.0127,
    "states": [
     {
-     "t": 266,
+     "t": 339,
      "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell||loading|0marks"
     },
     {
-     "t": 1462,
+     "t": 1881,
      "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell|home|loading|0marks"
     },
     {
-     "t": 1530,
+     "t": 1991,
      "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell|home||0marks"
     }
    ],
    "api": [
     {
      "url": "/api/life?view=home",
-     "start": 933,
-     "end": 1035
+     "start": 1126,
+     "end": 1247
     },
     {
      "url": "/api/library",
-     "start": 933,
-     "end": 1035
+     "start": 1128,
+     "end": 1245
     },
     {
      "url": "/api/tasks?status=open",
-     "start": 934,
-     "end": 1035
+     "start": 1128,
+     "end": 1245
     },
     {
      "url": "/api/project-modules",
-     "start": 934,
-     "end": 1035
+     "start": 1128,
+     "end": 1245
     },
     {
      "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
-     "start": 934,
-     "end": 1035
+     "start": 1128,
+     "end": 1245
     },
     {
      "url": "/api/weekly-concepts?weekStart=2026-10-19",
-     "start": 934,
-     "end": 1075
+     "start": 1128,
+     "end": 1245
     },
     {
      "url": "/api/projects",
-     "start": 935,
-     "end": 1143
+     "start": 1134,
+     "end": 1350
     },
     {
      "url": "/api/calendar/status",
-     "start": 1450,
-     "end": 1554
+     "start": 1864,
+     "end": 1970
     },
     {
      "url": "/api/gmail/status",
-     "start": 1453,
-     "end": 1554
+     "start": 1870,
+     "end": 2030
     },
     {
      "url": "/api/weather",
-     "start": 1456,
-     "end": 1558
+     "start": 1872,
+     "end": 2018
     }
    ],
    "duplicateApi": [],
    "jsCount": 38,
    "jsKB": 177,
-   "screencastFrames": 28,
+   "screencastFrames": 31,
    "errors": [],
    "scroll": {
-    "frames": 90,
-    "over33ms": 0,
+    "frames": 87,
+    "over33ms": 2,
     "p95": 17,
-    "max": 17,
+    "max": 100,
     "domMutations": 0,
     "longTasks": []
    },
@@ -290,8 +290,8 @@
     }
    },
    "tabs": {
-    "toProjects": 68,
-    "toHome": 33
+    "toProjects": 195,
+    "toHome": 111
    }
   }
  ],

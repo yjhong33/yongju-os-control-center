@@ -1,0 +1,297 @@
+{
+ "label": "before-2",
+ "at": "2026-10-22T07:11:04.833Z",
+ "runs": [
+  {
+   "theme": "dark",
+   "homeVisibleWall": 3334,
+   "ttfb": 201,
+   "fcp": 684,
+   "homeAt": 2659,
+   "interactiveAt": 3504,
+   "tbt": 969,
+   "cls": 0.0124,
+   "states": [
+    {
+     "t": 468,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)|launch|||loading|1marks"
+    },
+    {
+     "t": 2659,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell|home|loading|2marks"
+    },
+    {
+     "t": 3560,
+     "s": "rgb(14, 15, 17)|rgb(14, 15, 17)||shell|home||2marks"
+    }
+   ],
+   "api": [
+    {
+     "url": "/api/life?view=home",
+     "start": 1802,
+     "end": 2038
+    },
+    {
+     "url": "/api/library",
+     "start": 1808,
+     "end": 2036
+    },
+    {
+     "url": "/api/calendar/status",
+     "start": 2828,
+     "end": 3418
+    },
+    {
+     "url": "/api/gmail/status",
+     "start": 2829,
+     "end": 3452
+    },
+    {
+     "url": "/api/weather",
+     "start": 2832,
+     "end": 3419
+    },
+    {
+     "url": "/api/weekly-concepts?weekStart=2026-10-19",
+     "start": 2837,
+     "end": 3419
+    },
+    {
+     "url": "/api/projects",
+     "start": 2838,
+     "end": 3417
+    },
+    {
+     "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
+     "start": 2840,
+     "end": 3418
+    },
+    {
+     "url": "/api/project-modules",
+     "start": 2840,
+     "end": 3522
+    }
+   ],
+   "duplicateApi": [],
+   "jsCount": 37,
+   "jsKB": 173,
+   "screencastFrames": 7,
+   "errors": [],
+   "scroll": {
+    "frames": 163,
+    "over33ms": 2,
+    "p95": 17,
+    "max": 117,
+    "domMutations": 0,
+    "longTasks": [
+     113
+    ]
+   },
+   "drags": {
+    "header": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "attention": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "projects": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    }
+   },
+   "tabs": {
+    "toProjects": 1043,
+    "toHome": 283
+   }
+  },
+  {
+   "theme": "light",
+   "homeVisibleWall": 1972,
+   "ttfb": 101,
+   "fcp": 384,
+   "homeAt": 1663,
+   "interactiveAt": 1865,
+   "tbt": 371,
+   "cls": 0.0124,
+   "states": [
+    {
+     "t": 309,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)|launch|||loading|1marks"
+    },
+    {
+     "t": 1663,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell|home|loading|2marks"
+    },
+    {
+     "t": 1976,
+     "s": "rgb(242, 242, 239)|rgb(242, 242, 239)||shell|home||2marks"
+    }
+   ],
+   "api": [
+    {
+     "url": "/api/life?view=home",
+     "start": 1280,
+     "end": 1388
+    },
+    {
+     "url": "/api/library",
+     "start": 1284,
+     "end": 1389
+    },
+    {
+     "url": "/api/calendar/status",
+     "start": 1757,
+     "end": 1878
+    },
+    {
+     "url": "/api/gmail/status",
+     "start": 1763,
+     "end": 1921
+    },
+    {
+     "url": "/api/weather",
+     "start": 1777,
+     "end": 1915
+    },
+    {
+     "url": "/api/weekly-concepts?weekStart=2026-10-19",
+     "start": 1778,
+     "end": 1914
+    },
+    {
+     "url": "/api/projects",
+     "start": 1783,
+     "end": 1914
+    },
+    {
+     "url": "/api/calendar/events?from=2026-10-22&to=2026-10-23",
+     "start": 1786,
+     "end": 1915
+    },
+    {
+     "url": "/api/project-modules",
+     "start": 1790,
+     "end": 1981
+    }
+   ],
+   "duplicateApi": [],
+   "jsCount": 37,
+   "jsKB": 173,
+   "screencastFrames": 6,
+   "errors": [],
+   "scroll": {
+    "frames": 90,
+    "over33ms": 0,
+    "p95": 17,
+    "max": 33,
+    "domMutations": 0,
+    "longTasks": []
+   },
+   "drags": {
+    "header": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "attention": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    },
+    "projects": {
+     "duringMaxScrollX": 0,
+     "duringMaxWidth": 390,
+     "duringMaxVvLeft": 0,
+     "duringBarShift": 0,
+     "after": {
+      "scrollX": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyScrollWidth": 390,
+      "vvLeft": 0,
+      "scale": 1,
+      "barLeft": 12,
+      "barRight": 378,
+      "sticking": 0
+     }
+    }
+   },
+   "tabs": {
+    "toProjects": 447,
+    "toHome": 740
+   }
+  }
+ ],
+ "seeded": {
+  "projects": [
+   "[합성] 태스크 없는 프로젝트",
+   "[합성] 태스크 하나",
+   "[합성] 태스크가 많은 프로젝트"
+  ]
+ }
+}

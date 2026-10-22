@@ -32,9 +32,27 @@
 | 5 Speed | Home's reads start with its code (one-shot priming, nothing settled is cached); same-URL refresh keeps the screen; failure/401/URL change clears data. Press feedback (tint + slight scale on transform; reduced motion: tint only). No added delays, no scroll hijacking, native scrolling unchanged. |
 | 6 Sideways | Home carousel removed (no sideways scroller left on Home). Projects grid fixed. `overscroll-behavior-x: none` kept; no global `overflow-x: hidden`, no `touch-action: none`, zoom not locked. |
 
-## Verification
+## Measurements (before = 6f1cf91 = d220b32 app source, after = this branch; same script, seed and settings)
 
-See "Final checks" below (filled from the final run on the branch head).
+`tests/ux15-measure.browser.mjs`: built Worker, isolated D1, 390×844 touch, 4× CPU slowdown, +100 ms latency, both
+themes, run alternately 3× each. Raw files: `docs/evidence/ux-15/measure/`.
+
+| Measure | Before (3 runs, both themes) | After | Reading |
+|---|---|---|---|
+| Visible start states | launch page → Home with "Loading…" lines → Home | app frame (brand + tabs) → Home | Separate launch page and the second logo are gone (screencast: `before-/after-start-sequence-dark-390.png`). |
+| Home reads that start only after Home has rendered | 7 of 9, every run | 0–1 of 10 (weather once) | The second wave of requests is gone. |
+| Task requests | — (one next step per project) | 1 (`/api/tasks?status=open`) | No per-project requests. |
+| Refresh flashes | whole Home → launch page; section "Loading…" | none (`ux15` test watches for any loading element during a refresh) | |
+| Sideways drag on Home (scrollX / page width / bar) | 0 / 390 / fixed | 0 / 390 / fixed | No change in emulation; real-device elastic shift not reproducible here. |
+| Scroll (rAF p95, frames over 33 ms) | 17 ms, 0–2 | 17 ms, 1–2 | Same; no long tasks during scrolling either way. |
+| Wall-clock (FCP, Home shown, TBT) | Home 1.6–5.0 s | Home 1.9–3.9 s | **Not comparable**: the Mac was under heavy load from other apps (load average 11–12) and the same build varied 3× between runs. An earlier single pair on a quieter machine gave Home 1.72→1.62 s (dark) and 1.64→1.46 s (light), TBT 329→250 / 306→125 ms; treated as indicative only. |
+
+JS: 37 → 38 files, 173 → 177 KB. The static Home shell grew 14 → 37 KB because it now contains the app frame and the
+outlined wordmark (no user data).
+
+## Verification (final merged source)
+
+FINAL_CHECKS
 
 ## Not verified / needs a person
 
