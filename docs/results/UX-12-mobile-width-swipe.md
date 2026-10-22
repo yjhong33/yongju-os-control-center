@@ -2,7 +2,8 @@
 
 - Author: Claude Code, 2026-10-22. TASK: [`TASKS/2026-10-22-ux-12-mobile-width-swipe.md`](../../TASKS/2026-10-22-ux-12-mobile-width-swipe.md).
   Worktree `/Users/ray/Documents/ClaudeProjects/yongju-os-claude-ux12`, branch `claude/UX-12-mobile-width-swipe`, based on
-  `origin/codex/mobile-deploy` **543dd79** (UX-11 integrated and deployed). Integrate `543dd79..claude/UX-12-mobile-width-swipe`.
+  `origin/codex/mobile-deploy` **543dd79** (UX-11 integrated and deployed). Code commit **bcf8976** (verified below), then the
+  docs commit that records this SHA (branch head). Integrate `543dd79..claude/UX-12-mobile-width-swipe`.
   There is no prerequisite on a Codex branch.
 - **Not deployed, not pushed to `codex/mobile-deploy`, not merged.** No server route, schema, migration, auth, secret or
   server file changed. Synthetic data only. Google Calendar status and events are mocked in tests. No LLM calls.
