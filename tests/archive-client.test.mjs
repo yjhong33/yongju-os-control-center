@@ -115,3 +115,10 @@ test("mock source paginates with an opaque cursor", async () => {
   assert.equal(page2.items.length, 1);
   assert.equal(page2.nextCursor, null);
 });
+
+test('project-scoped note archive and restore send the same project guard', async () => {
+  const bodies=[];
+  const source=createArchiveHttpSource({projectId:'project-a',fetchImpl:async (_url,init)=>{const body=JSON.parse(init.body);bodies.push(body);return Response.json({item:{id:'note-a',archivedAt:body.archived?'2026-10-23T00:00:00Z':null}});}});
+  await source.archive('note-a');await source.restore('note-a');
+  assert.deepEqual(bodies,[{archived:true,projectId:'project-a'},{archived:false,projectId:'project-a'}]);
+});

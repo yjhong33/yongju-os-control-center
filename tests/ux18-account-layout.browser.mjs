@@ -1,0 +1,37 @@
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
+const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
+const port=5389,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port});let browser;
+const out='.sites-runtime/ux18-evidence';mkdirSync(out,{recursive:true});
+try{
+ await h.login();
+ await h.db().exec(readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8'));
+ const create=async title=>{const r=await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title,status:'active'})});assert.equal(r.status,201);return (await r.json()).item;};
+ const alpha=await create('Alpha fixture'),beta=await create('Beta fixture');
+ browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
+ const ck=h.session().split(';')[0],i=ck.indexOf('=');
+ const context=async width=>{const c=await browser.newContext({viewport:{width,height:900}});await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);return c;};
+ const mobile=await context(390),web=await context(1440),p=await mobile.newPage(),q=await web.newPage();
+ const order=page=>page.locator('[data-project-row]').evaluateAll(nodes=>nodes.map(n=>n.dataset.projectRow));
+ await p.goto(origin);await p.locator('[data-project-row]').first().waitFor();
+ assert.equal(await p.getByText('Save a material',{exact:true}).count(),0);
+ assert.equal(await p.getByRole('heading',{name:'Next Actions',exact:true}).count(),1);
+ await p.getByText('홈 화면 편집',{exact:true}).click();
+ await p.getByRole('button',{name:'Move Beta fixture up',exact:true}).click();
+ await p.getByRole('button',{name:'Move Needs Attention up',exact:true}).click();
+ await p.getByRole('button',{name:'Move Needs Attention up',exact:true}).click();
+ await p.getByRole('button',{name:'Save order',exact:true}).click();
+ await p.getByText('Saved. Home now uses this order.',{exact:false}).waitFor();
+ assert.deepEqual(await order(p),[beta.id,alpha.id]);
+ await q.goto(origin);await q.locator('[data-project-row]').first().waitFor();assert.deepEqual(await order(q),[beta.id,alpha.id]);
+ const sectionOrder=page=>page.locator('.v2-home-grid > section').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-labelledby')));
+ assert.deepEqual(await sectionOrder(q),await sectionOrder(p));
+ await p.reload();await p.locator('[data-project-row]').first().waitFor();assert.deepEqual(await order(p),[beta.id,alpha.id]);
+ await p.screenshot({path:`${out}/home-390.png`,fullPage:true});await q.screenshot({path:`${out}/home-1440.png`,fullPage:true});
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.equal(await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ console.log('UX18 real built Worker account layout: UI save, shared web/mobile, reload, section order and overflow PASS');
+ await mobile.close();await web.close();
+}finally{await browser?.close();await h.close();}
