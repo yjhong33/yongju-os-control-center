@@ -81,3 +81,8 @@ test('diary section links exact independent lesson evidence without modifying th
  assert.equal((await store.importMessage({userId:'u',message:independent})).imported,true);await store.importDiarySections({userId:'u',message:diary});const lessons=await store.list('u'),section=lessons.find(x=>x.sectionKey);assert.equal(section.relatedMessageId,'original001');assert.equal(section.sameBody,true);assert.equal(lessons.length,2);assert.equal((await db.prepare("SELECT count(*) AS n FROM gmail_imports WHERE user_id='u'").first()).n,1);
  }finally{await h.close();}
 });
+
+test('negated, illustrative, tentative and confirmation-needed dates remain review candidates',()=>{
+ const lines=['마감 없음: 2026-10-28','예시 제출 마감: 2026-10-28','2026-10-28 마감인지 확인 필요','마감 예정: 2026-10-28','마감 가안: 2026-10-28','기한 미정: 2026-10-28','example deadline 2026-10-28','tentative due 2026-10-28'];
+ const items=extractMailSchedules(lines.join('\n'));assert.equal(items.length,lines.length);assert.ok(items.every(item=>item.automatic===false&&item.dueState==='uncertain'));assert.equal(extractMailSchedules('제출 마감: 2026-10-28')[0].automatic,true);
+});

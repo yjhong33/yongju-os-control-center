@@ -167,3 +167,21 @@ test("store failures emit only error names; Lam route has no DELETE export; Work
   assert.match(route, /handle\("PATCH", request, context\)/);
   assert.match(route, /handle\("DELETE", request, context\)/);
 });
+
+test('optional project-scoped archive and restore atomically reject other projects and users', async () => {
+ const {sqlite,binding}=setup();const store=createLifeDataStore(binding);
+ for(const [id,userId] of [['p-a','a'],['p-other','a'],['p-foreign','b']])await store.createProject({id,userId,input:{title:id,description:null,status:'active',goalId:null},now:timestamp});
+ await store.createJournal({id:'scoped',userId:'a',input:{...input,projectId:'p-a'},now:timestamp});
+ await store.createJournal({id:'foreign-scoped',userId:'b',input:{...input,projectId:'p-foreign'},now:timestamp});
+ const ctx=id=>({params:Promise.resolve({id})});
+ for(const projectId of ['p-other','p-foreign'])assert.equal((await api(binding)('PATCH',request('PATCH',{archived:true,projectId}),ctx('scoped'))).status,404);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:true,projectId:'p-foreign'}),ctx('foreign-scoped'))).status,404);
+ assert.equal(sqlite.prepare("SELECT archived_at FROM life_journal_entries WHERE id='scoped'").get().archived_at,null);
+ for(const projectId of [null,'',123])assert.equal((await api(binding)('PATCH',request('PATCH',{archived:true,projectId}),ctx('scoped'))).status,422);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:true,projectId:'p-a'}),ctx('scoped'))).status,200);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:false,projectId:'p-other'}),ctx('scoped'))).status,404);
+ assert.equal(sqlite.prepare("SELECT archived_at FROM life_journal_entries WHERE id='scoped'").get().archived_at,timestamp);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:false,projectId:'p-a'}),ctx('scoped'))).status,200);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:true}),ctx('scoped'))).status,200);
+ assert.equal((await api(binding)('PATCH',request('PATCH',{archived:false}),ctx('scoped'))).status,200);
+});

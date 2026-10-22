@@ -44,3 +44,8 @@
 ## 추가 검토 (2026-10-23)
 - reset:true가 홈 순서만 초기화하고 사용자 아이콘·색상을 보존하도록 수정했다. 해당 회귀 assertion 포함 신규 tests 3/3 Pass.
 - 원격 적용 대상·조건·단일 파일 명령·사후 확인은 계약 문서에 명시했다. 원격 SQL 실행하지 않았다.
+
+## 프로젝트 메모 범위 보강
+- 기존 journal PATCH에 선택 projectId 검증을 추가했다. archive/restore atomic UPDATE가 user와 project를 동시에 확인한다.
+- 프로젝트 불일치·다른 사용자·입력 오류·복원·기존 projectId 생략 호환성 검증 포함 journal/life 14/14 Pass.
+- 신규 endpoint/schema 없이 기존 API를 확장했고 UI에는 archive/Undo 양쪽 projectId 전송 계약을 전달했다.

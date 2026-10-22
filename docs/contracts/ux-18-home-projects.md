@@ -32,3 +32,8 @@ UI 문구는 "메모 삭제(보관)"와 복구 가능 안내; 성공 뒤 목록�
 - SQL 원문은 `CREATE TABLE account_display_settings (user_id TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, updated_at TEXT NOT NULL);` 하나다. 기존 테이블·사용자 데이터 변경이나 삭제는 없다.
 - 적용 후 읽기 전용 table_info 확인과 인증된 GET 응답 확인을 먼저 수행한다. 승인된 계정으로 순서 저장·재조회·동시 수정 409 검증을 진행한다. 테이블이 이미 있으면 재실행하지 않고 schema 비교 후 중단/조사한다. 복구를 위해 테이블을 DROP하거나 사용자 설정을 삭제하지 않는다.
 - `reset:true`는 순서만 초기화한다. 아이콘·색상 개별 기본화는 projectAppearance의 각 preset을 null로 지정한다.
+
+## 프로젝트 메모 범위 검증 보강
+- 기존 archive/restore PATCH body에 선택 `projectId`를 지원한다. 프로젝트 메모 탭은 `{archived:true,projectId}` 및 Undo `{archived:false,projectId}`를 보낸다.
+- user ID와 project ID 조건은 같은 UPDATE 문에서 검증한다. 다른 프로젝트/다른 사용자 메모는 404이며 상태를 변경하지 않는다.
+- projectId 생략은 기존 일반 보관함 계약을 유지한다. 명시 null·빈 값·200자 초과·문자열 이외는 422다.
