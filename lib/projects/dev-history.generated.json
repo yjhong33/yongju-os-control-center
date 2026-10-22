@@ -519,6 +519,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-22-grants-notion-sync.md",
+   "title": "GRANTS-NOTION-01",
+   "date": "2026-10-22",
+   "status": "Ready — 권한 연결 후 실제 왕복 검증 완료, 일간 실행의 KST 날짜 경계 보완",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-grants-notion-sync.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-22-ux-11-mobile-polish.md",
    "title": "UX-11 모바일 다듬기: 하단 바 고정·상단 페이드·Graphite 색·Tasks·캘린더·한국어 프로젝트 탭 (frontend)",
    "date": "2026-10-22",
@@ -564,12 +573,57 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-22-ux-13-calendar-month-text.md",
+   "title": "UX-13 Calendar month cell text density (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-13-calendar-month-text.md`.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-13-calendar-month-text.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-22-ux-13-visible-bottom-bar.md",
    "title": "UX-13 visible mobile navigation and LAM title",
    "date": "2026-10-22",
    "status": "Review — 구현 및 로컬 검증 통과, 배포/실기기 확인은 결과 문서 참조",
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-13-visible-bottom-bar.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-14-swipe-reopen.md",
+   "title": "UX-14 swipe stability, reopened next action and horizontal overscroll",
+   "date": "2026-10-22",
+   "status": "Review — 최종 빌드/타입/lint/471개 단위/모바일 브라우저 검사 통과; 배포 및 실기기 확인은 결과 문서 참조",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-14-swipe-reopen.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-15-launch-home-tasks.md",
+   "title": "UX-15 YH manager 시작 경험·브랜드 워드마크·홈 순서·프로젝트별 여러 태스크·반응성·가로 이동 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — Codex 통합·gateway·최종 검증 통과, 동일 Worker 배포 진행. 이전 상태: Deploying — 구현·로컬 검증 완료(2026-10-22), 최신 배포 소스와 병합 후 CLAUDE.md 모바일 배포 예외로 fast-f…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-15-launch-home-tasks.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-16-calendar-week-endtime.md",
+   "title": "UX-16 Calendar: compact month titles on the live source, week title previews, new-event end time (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22). 결과: `docs/results/UX-16-calendar-week-endtime.md`.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-16-calendar-week-endtime.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-home-mail-learning.md",
+   "title": "UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합",
+   "date": "2026-10-23",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-home-mail-learning.md"
   },
   {
    "kind": "task",
@@ -653,6 +707,15 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/FE-settings-calendar-handoff.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/GRANTS-NOTION-01.md",
+   "title": "GRANTS-NOTION-01",
+   "date": null,
+   "status": "실제 왕복 검증 완료 — 사용자 연결 후 read/write/양식/Notion 수정 반영 확인. KST 일간 경계 수정 배포 중.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/GRANTS-NOTION-01.md"
   },
   {
    "kind": "result",
@@ -881,12 +944,57 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-13-calendar-month-text.md",
+   "title": "UX-13 — Calendar month cell text density (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-13-calendar-month-text.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/UX-13-visible-bottom-bar.md",
    "title": "UX-13",
    "date": null,
    "status": "Partial — implementation/local browser verification complete; deployment and real-device check tracked below.",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-13-visible-bottom-bar.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-14-swipe-reopen.md",
+   "title": "UX-14",
+   "date": null,
+   "status": "Partial — implementation and final local checks complete; deployment and actual device confirmation tracked below.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-14-swipe-reopen.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-15-integration.md",
+   "title": "UX-15 integration",
+   "date": null,
+   "status": "Partial — 로컬 Claude frontend 통합 및 gateway 구현 완료, 최종 검증 통과, 승인된 동일 Worker 배포 진행 중.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-15-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-15-launch-home-tasks.md",
+   "title": "UX-15 — Dark start, YH manager lockup, Home order, project task lists, responsiveness (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-15-launch-home-tasks.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-16-calendar-week-endtime.md",
+   "title": "UX-16 — Calendar week title previews, compact month titles, new-event end time (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-16-calendar-week-endtime.md"
   },
   {
    "kind": "result",

@@ -44,7 +44,7 @@ try{
  await trigger.focus();await p.keyboard.press('Enter');const menu=p.getByRole('menu',{name:'Project actions'});await menu.waitFor();
  await p.waitForFunction(()=>document.activeElement?.getAttribute('role')?.startsWith('menuitem'));
  assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Push to tomorrow','first item focused');
- await p.keyboard.press('ArrowDown');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Pin to Home/);
+ await p.keyboard.press('ArrowDown');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Complete whole project/); // UX-18: no Pin item
  await p.keyboard.press('End');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Complete whole project/);
  await p.keyboard.press('ArrowDown');assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Push to tomorrow','wraps around');
  const box=await menu.boundingBox();assert.ok(box.x>=11&&box.x+box.width<=390-11&&box.y>=11&&box.y+box.height<=844-11,'menu inside the 12px margin '+JSON.stringify(box));
@@ -65,7 +65,7 @@ try{
 
  // 5. Floating bar + weather capsule + Today and Next actions on the first screen, at phone widths (UX-15 order:
  //    Today → Next actions → Needs Attention, so Needs Attention now follows further down).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next actions/}).waitFor();await p.waitForTimeout(300);
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(300);
   const m=await p.evaluate(()=>{const bar=document.querySelector('nav.v2-tabs'),b=bar.getBoundingClientRect(),s=getComputedStyle(bar),act=bar.querySelector('[aria-current="page"]');
    const pill=document.querySelector('.v2-weather-pill').getBoundingClientRect(),link=document.querySelector('.v2-weather-src')?.getBoundingClientRect();
    const head=document.getElementById('pj-h').getBoundingClientRect(),first=document.getElementById('agenda-h').getBoundingClientRect();

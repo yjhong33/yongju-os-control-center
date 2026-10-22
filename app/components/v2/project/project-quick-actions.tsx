@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Check, CheckCheck, ChevronDown, MoreHorizontal, Pin, PinOff, Plus } from "lucide-react";
+import { CalendarClock, Check, CheckCheck, ChevronDown, MoreHorizontal, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
 import ClampTitle from "../home/clamp-title";
 import { keepDots } from "../text";
-import IconTile, { projectKind } from "../icon-tile";
+import { ProjectTile } from "../icon-tile";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
@@ -25,7 +25,8 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
  *  - with a next step, that step becomes done (PATCH /api/projects/:id/steps/:stepId) and the server clears the next action;
  *  - with only a next-action sentence, the sentence is cleared (PATCH /api/projects/:id nextAction:null).
  * The project status never changes here; completing the whole project is a separate confirmed action in ⋯.
- * Push to tomorrow changes the planned date only; Pin changes pinning only. Goal dates, Notion and Google stay as they are.
+ * Push to tomorrow changes the planned date only. Goal dates, Notion and Google stay as they are.
+ * UX-18: no Pin item or badge (Home order comes from Edit Home); the icon/colour is the project's own preset.
  */
 export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue, module, tasks = null, today }: {
   projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean; module?: string | null;
@@ -41,9 +42,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
-  const pinned = Boolean(item?.pinned);
   const completed = item?.status === "completed";
-  const kind = projectKind(module);
 
   const fail = (error: unknown) => {
     const code = error instanceof NotionApiError ? error.code : error instanceof Error ? error.message : "storage_unavailable";
@@ -74,15 +73,15 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
     finally { setBusy(false); }
   };
 
-  const run = (action: "complete" | "tomorrow" | "pin") => {
+  const run = (action: "complete" | "tomorrow") => {
     if (!item) return;
     setBusy(true); setConfirming(false); setNote(null);
     const before = item;
-    source.action(projectId, { expectedVersion: item.version, action, pinned: action === "pin" ? !item.pinned : undefined })
+    source.action(projectId, { expectedVersion: item.version, action, pinned: undefined })
       .then(() => refreshAll())
       .then(() => {
-        setNote({ text: action === "complete" ? "Whole project marked complete." : action === "tomorrow" ? "Planned for tomorrow." : before.pinned ? "Unpinned." : "Pinned to the top of Home." });
-        if (action !== "pin") { setUndo(before); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 5000); }
+        setNote({ text: action === "complete" ? "Whole project marked complete." : "Planned for tomorrow." });
+        setUndo(before); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 5000);
       })
       .catch(fail)
       .finally(() => setBusy(false));
@@ -102,10 +101,9 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   return (
     <article className={`v2-pj-card v2-tinted ${module === "lam" ? "v2-role-learn" : "v2-role-project"}`} data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
-        <IconTile icon={kind.icon} tone={kind.tone} size="sm" />
+        <ProjectTile projectId={projectId} size="sm" />
         <span className="v2-pj-head">
           <span className="v2-pj-headline">
-            {pinned && <span className="v2-pj-pin" title="Pinned to Home"><Pin size={13} aria-hidden="true" /><span className="v2-sr-only">Pinned · </span></span>}
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
           </span>
           {/* With a task list the dates sit on each task, so the header only counts them. */}
@@ -114,7 +112,6 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </span>
         {ready && !completed && <PopoverMenu label="Project actions" triggerClassName="v2-icon-btn v2-pj-more" items={[
           { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
-          { key: "pin", label: pinned ? "Unpin from Home" : "Pin to Home", icon: pinned ? PinOff : Pin, checked: pinned, onSelect: () => run("pin"), disabled: busy },
           { key: "complete", label: "Complete whole project…", icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}
       </div>

@@ -1019,3 +1019,45 @@ html, body { overscroll-behavior-x: none; }
 @media (prefers-reduced-motion: reduce) {
   .v2-btn:active, .v2-icon-btn:active, .v2-tab:active, .v2-icon-link:active, .v2-seg-btn:active, .v2-capture-btn:active { transform: none; }
 }
+/* UX-18 project appearance presets: a project's own colour, independent of its module link. Fixed hues keep white icons
+   readable (>= 3:1 on both stops) in light and dark themes. */
+.v2-tile[data-color="blue"] { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
+.v2-tile[data-color="green"] { background: var(--v2-tile-5); }
+.v2-tile[data-color="amber"] { background: var(--v2-tile-3); }
+.v2-tile[data-color="violet"] { background: var(--v2-tile-2); }
+.v2-tile[data-color="rose"] { background: var(--v2-tile-4); }
+/* UX-18 Home: sections are in the saved order in the DOM (phones read top to bottom). On wide screens Today stays in the
+   right column and the other two follow each other on the left; the 1fr second row absorbs a tall Today so no gap opens
+   between them. */
+@media (min-width: 1024px) {
+  .v2-home-grid[data-ordered] { grid-template-areas: none; grid-template-rows: auto 1fr; }
+  .v2-home-grid[data-ordered] > .v2-home-sec { grid-column: 1; }
+  .v2-home-grid[data-ordered] > .v2-home-schedule { grid-column: 2; grid-row: 1 / span 2; }
+}
+.v2-home-edit { margin-top: 8px; }
+.v2-order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.v2-order-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 4px 10px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-sm); background: var(--v2-surface); }
+.v2-order-row[data-moved] { border-color: var(--v2-primary); }
+.v2-order-num { flex: 0 0 auto; width: 22px; text-align: right; color: var(--v2-text-3, var(--v2-muted)); font-size: 13px; }
+.v2-order-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.v2-order-btns { display: inline-flex; flex: 0 0 auto; gap: 2px; }
+.v2-order-btns .v2-icon-btn { min-width: 44px; min-height: 44px; }
+.v2-edit-group { display: flex; flex-direction: column; gap: 8px; }
+.v2-edit-group + .v2-edit-group { margin-top: 14px; }
+.v2-preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.v2-preset-row legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.v2-preset { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: var(--v2-r-sm); border: 2px solid transparent; cursor: pointer; }
+.v2-preset input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.v2-preset:has(input:checked) { border-color: var(--v2-primary); }
+.v2-preset:has(input:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-mail-labels { display: flex; flex-direction: column; gap: 10px; }
+.v2-mail-source { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--v2-line); background: var(--v2-surface-2); border-radius: 0 var(--v2-r-sm) var(--v2-r-sm) 0; }
+.v2-mail-source q { quotes: "“" "”"; overflow-wrap: anywhere; }
+.v2-row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v2-memo-row { display: flex; flex-direction: column; gap: 2px; align-items: stretch; }
+.v2-memo-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.v2-inline-icon { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.v2-order-btns .v2-icon-btn:disabled { opacity: .3; }
+.v2-home-edit .v2-edit-group { max-width: 720px; }
+.v2-mail-source-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.v2-inline-link { display: inline-flex; align-items: center; gap: 3px; }

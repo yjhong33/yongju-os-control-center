@@ -32,7 +32,7 @@ try{
 
  // 2. Home first screen (390×664 ≈ iPhone Safari with toolbars). UX-15 order Today → Next actions → Needs Attention: the
  //    Today and Next actions headings are visible; Needs Attention follows further down (its list is checked below).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next actions/}).waitFor();await p.waitForTimeout(400);
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(400);
   const r=await p.evaluate(()=>{const head=document.getElementById('pj-h'),first=document.getElementById('agenda-h'),barTop=document.querySelector('nav.v2-tabs').getBoundingClientRect().top;return {head:head.getBoundingClientRect().bottom,first:first.getBoundingClientRect().bottom,barTop};});
   assert.ok(r.head<=r.barTop&&r.first<=r.barTop,`${w}×${hh}: Today/Next actions ${Math.round(r.head)}/${Math.round(r.first)} vs bar ${Math.round(r.barTop)}`);
   if(w===390)await p.screenshot({path:`${out}/home-first-390x664.png`});}
@@ -99,11 +99,11 @@ try{
  await p.locator(`#${await docs.getAttribute('aria-controls')} .v2-meta`).last().click();assert.equal(await docs.getAttribute('aria-expanded'),'true','click inside panel keeps it open');
 
  await p.screenshot({path:`${out}/patent-docs-390.png`,fullPage:true});
- await p.goto(origin+`/projects?id=${pat.id}&pt=grants`);assert.equal(await p.getByRole('button',{name:/^Track an official notice/}).getAttribute('aria-expanded'),'false','long add form closed by default');const g=p.getByRole('button',{name:/^예비창업패키지/}).first();await g.waitFor();assert.equal(await g.getAttribute('aria-expanded'),'false');
+ await p.goto(origin+`/projects?id=${pat.id}&pt=grants`);assert.equal(await p.getByRole('button',{name:/^공식 공고 추가/}).getAttribute('aria-expanded'),'false','long add form closed by default');const g=p.getByRole('button',{name:/^예비창업패키지/}).first();await g.waitFor();assert.equal(await g.getAttribute('aria-expanded'),'false');
  assert.ok((await p.locator('.v2-disc-btn').count())>=2);await g.click();await p.locator('.v2-disc[data-open] .v2-grant-check').first().waitFor();
 
  // REAL source registration, no external fetch and no synthetic production data.
- await p.getByRole('button',{name:/^Source refresh/}).click();assert.ok(await p.getByRole('button',{name:'Check for new notices',exact:true}).isDisabled());await p.getByRole('button',{name:'Register existing sources',exact:true}).click();await p.getByRole('status').filter({hasText:'The existing official sources are registered for tracking'}).waitFor();assert.equal((await(await h.fetch('/api/project-programs?projectId='+pat.id)).json()).items.length,3);
+ await p.getByRole('button',{name:/^출처 갱신/}).click();assert.ok(await p.getByRole('button',{name:'새 공고 확인',exact:true}).isDisabled());await p.getByRole('button',{name:'기존 출처 등록',exact:true}).click();await p.getByRole('status').filter({hasText:'기존 공식 출처를 추적 대상으로 등록했습니다'}).waitFor();assert.equal((await(await h.fetch('/api/project-programs?projectId='+pat.id)).json()).items.length,3);
 
  // 6. Mail: conversations, search, thread view via URL, no page widening, table scrolls in its box, back restores scroll.
  await p.goto(origin+`/projects?id=${pat.id}&pt=materials`);const list=p.locator('.v2-mail-list');await list.waitFor();
