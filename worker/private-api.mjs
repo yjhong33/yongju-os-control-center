@@ -1,4 +1,5 @@
 import {createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
+import {createDisplaySettingsApi} from '../lib/life/display-settings-api.mjs';
 import {createLamJournalApi} from '../lib/lam/journal-api.mjs';
 import {createTasksApi} from '../lib/life/tasks-api.mjs';
 import {createPatentReviewApi} from '../lib/projects/patent-review-api.mjs';
@@ -40,6 +41,7 @@ export async function privateApi(request,env,user) {
  if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if((notionReadOnly&&path==='/api/notion/outbox/apply')||(!syntheticCalendarWrites&&!manualRequest&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};
+ if(path==='/api/display-settings')return createDisplaySettingsApi(deps)(request);
  if(path==='/api/patent-schedule'||path.startsWith('/api/patent-schedule/'))return createPatentReviewApi(deps)(request);
  if(path==='/api/lam-onboarding'||path.startsWith('/api/lam-onboarding/'))return createLamReviewApi(deps)(request);
  if(path==='/api/lam-journal'||path.startsWith('/api/lam-journal/'))return createLamJournalApi(deps)(request);
