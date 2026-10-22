@@ -34,3 +34,14 @@
 - Final built browser: 360/390/430 Pass, UI reopen→home→reload, immediate panel opacity=1, swipe clipping/document scrollX, manifest name/background, launch heading/document title.
 - Launch screenshot .sites-runtime/ux14/yh-launch.png visually inspected. Existing logo and minimal charcoal design retained.
 - Real-device Android elasticity/compositing and Google account interaction remain unverified; no claim of guaranteed silent sign-in.
+
+## Integration follow-up
+- Calendar notes-only title-preservation change 7dfa43c integrated in merge d220b328da3a8812e39795b2885b93596fdd67ca.
+- Rebuilt integrated source and reran UX-14 mobile browser and calendar-edit.browser: both Pass. Calendar test verifies no-change save, ETag/op ID advancement, notes-only whitespace preservation and unknown-result requery without redispatch.
+- An extra isolated 1440 desktop probe stalled during fixture initialization and was terminated (only owned probe processes). It did not produce desktop screen verification; no desktop success is claimed.
+- Release workflow: https://github.com/yjhong33/yongju-os-control-center/actions/runs/39725846636 . Status recorded after completion below.
+
+## Deployment completion
+- GitHub Actions 39725846636: success; release d220b328da3a8812e39795b2885b93596fdd67ca, CI471/471 Pass, 0 failures; build and private gates passed.
+- Worker 3c418f77-3181-4262-8aba-9a082b462f61 deployed 2026-10-22 14:07:43 KST, existing target https://yongju-os-private-trial.yongju5138.workers.dev/ . Fresh anonymous root GET303 preserves auth boundary.
+- Actual Android gesture/OS splash, authenticated owner UI, and silent Google sign-in remain user-device checks; deployment success alone is not their verification.
