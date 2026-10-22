@@ -16,7 +16,8 @@ function load(url:string):Promise<unknown> {
  const current = pending.get(url);
  if (current) return current;
  const task = fetch(url, {cache:"no-store", credentials:"same-origin", redirect:"error"})
-  .then(r => {if (!r.ok) throw new ReadError(r.status); return r.json();})
+  // UX-18: an error response's body is cancelled, not left open (it kept the connection busy).
+  .then(r => {if (!r.ok) {void r.body?.cancel().catch(() => undefined); throw new ReadError(r.status);} return r.json();})
   .finally(() => {if (pending.get(url) === task) pending.delete(url);});
  pending.set(url, task); return task;
 }

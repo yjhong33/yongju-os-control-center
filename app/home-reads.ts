@@ -10,10 +10,9 @@ export const HOME_URLS = {
   life: "/api/life?view=home",
   library: "/api/library",
   tasks: "/api/tasks?status=open",
-  modules: "/api/project-modules",
   calendar: (today: string) => `/api/calendar/events?from=${today}&to=${addDays(today, 1)}`,
   week: (today: string) => `/api/weekly-concepts?weekStart=${weekStartOf(today)}`,
 };
 export function homeReadUrls(today = kstToday()) {
-  return [HOME_URLS.life, HOME_URLS.library, HOME_URLS.tasks, HOME_URLS.modules, HOME_URLS.calendar(today), HOME_URLS.week(today)];
+  return [HOME_URLS.life, HOME_URLS.library, HOME_URLS.tasks, HOME_URLS.calendar(today), HOME_URLS.week(today)];
 }

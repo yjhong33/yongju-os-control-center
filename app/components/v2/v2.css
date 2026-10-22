@@ -970,10 +970,10 @@ html, body { overscroll-behavior-x: none; }
 
 
 /* ===== UX-15 layer: brand lockup, loading frame, Home task lists (docs/design/DESIGN_SYSTEM.md) ===== */
-/* Brand: existing Y icon + "YH manager" serif wordmark (Source Serif 4 outlines). Sized in em so large text scales it. */
+/* Brand: existing Y icon + serif wordmark ("Yongju Hong" since UX-18; Source Serif 4 outlines). Sized in em so large text scales it. */
 .yh-brand { display: inline-flex; align-items: center; gap: .5em; min-width: 0; color: var(--v2-text); }
 .yh-brand .yh-icon { flex: 0 0 auto; width: 1.75em; height: 1.75em; border-radius: .44em; }
-.yh-wordmark { flex: 0 0 auto; height: 1.5em; width: auto; aspect-ratio: 5975 / 1210; }
+.yh-wordmark { flex: 0 0 auto; height: 1.5em; width: auto; aspect-ratio: 6244 / 1210; }
 .v2-brand { font-size: 16px; }
 .v2-mobile-top .v2-brand-compact { font-size: 15px; }
 /* Loading frame: neutral blocks in the page's own surface colours, no shimmer (nothing moves; reduced motion is moot). */
@@ -1019,3 +1019,189 @@ html, body { overscroll-behavior-x: none; }
 @media (prefers-reduced-motion: reduce) {
   .v2-btn:active, .v2-icon-btn:active, .v2-tab:active, .v2-icon-link:active, .v2-seg-btn:active, .v2-capture-btn:active { transform: none; }
 }
+
+/* ===== UX-18 layer ===== */
+/* Start screen fade-out (launch-screen.tsx styles itself inline for the first paint). */
+.yh-launch .yh-icon { border-radius: 11px; }
+.yh-launch[data-leaving] { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .yh-launch[data-leaving] { transition: none; } }
+/* Today sync chip (home-calendar.tsx): sits beside the "Today" title; wraps under it only with very large text. Text is
+   13px (not shrunk); state is carried by icon + words, never by colour alone. */
+.v2-today-headline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.v2-sync-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: var(--v2-r-pill);
+  background: var(--v2-neutral-bg); color: var(--v2-text-2); font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+.v2-sync-chip[data-state="ok"] svg { color: var(--v2-done); }
+.v2-sync-chip[data-state="failed"] { background: var(--v2-unverified-bg); color: var(--v2-unverified); }
+.v2-sync-chip[data-state="syncing"] svg { animation: v2-spin 1s linear infinite; }
+@keyframes v2-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .v2-sync-chip[data-state="syncing"] svg { animation: none; } }
+
+/* Project colours (UX-18). Five decorative presets per project (display settings), separate from the meaning colours
+   (done, blocked, deadline, selected, danger). Each preset has an accent (surface tint, border, swatch) and an ink for
+   text on the tinted card (≥ 4.5:1 in both themes). The project name is always shown, so colour is never the only cue. */
+.v2-root {
+  --v2-pc-blue: #3B82F6; --v2-pc-blue-ink: #1D4ED8; --v2-pc-green: #14B8A6; --v2-pc-green-ink: #0F5F57;
+  --v2-pc-amber: #F59E0B; --v2-pc-amber-ink: #8A4B00; --v2-pc-violet: #8B5CF6; --v2-pc-violet-ink: #5B34C2;
+  --v2-pc-rose: #F43F5E; --v2-pc-rose-ink: #A3123A;
+}
+html[data-theme="dark"] .v2-root {
+  --v2-pc-blue: #38BDF8; --v2-pc-blue-ink: #9BD8FA; --v2-pc-green: #2DD4BF; --v2-pc-green-ink: #8EE8DA;
+  --v2-pc-amber: #F59E0B; --v2-pc-amber-ink: #F7C873; --v2-pc-violet: #A78BFA; --v2-pc-violet-ink: #CDBDFC;
+  --v2-pc-rose: #FB7185; --v2-pc-rose-ink: #FBB0BC;
+}
+[data-pc="blue"] { --pc: var(--v2-pc-blue); --pc-ink: var(--v2-pc-blue-ink); }
+[data-pc="green"] { --pc: var(--v2-pc-green); --pc-ink: var(--v2-pc-green-ink); }
+[data-pc="amber"] { --pc: var(--v2-pc-amber); --pc-ink: var(--v2-pc-amber-ink); }
+[data-pc="violet"] { --pc: var(--v2-pc-violet); --pc-ink: var(--v2-pc-violet-ink); }
+[data-pc="rose"] { --pc: var(--v2-pc-rose); --pc-ink: var(--v2-pc-rose-ink); }
+.v2-pc-swatch { display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px;
+  background: color-mix(in srgb, var(--pc) 22%, transparent); color: var(--pc-ink); }
+
+/* Next Actions grid: two cards per row on phones (360–430px), more columns on wider screens. A column needs about
+   9.3em, so very narrow screens or large text fall back to one column instead of squeezing the text. A single card
+   uses the full row. Cards keep their own height (rows align at the top; short cards aren't stretched). */
+.v2-pj-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(140px, 9.3em), 1fr)); gap: 10px; align-items: start; }
+@media (min-width: 600px) { .v2-pj-stack { grid-template-columns: repeat(auto-fit, minmax(max(200px, 13em), 1fr)); gap: 12px; } }
+.v2-pj-stack .v2-pj-card { min-width: 0; min-height: 0; padding: 10px 12px 8px; gap: 2px; border-radius: var(--v2-r-md); }
+.v2-pj-stack .v2-pj-card[data-pc] {
+  background: color-mix(in srgb, var(--pc) 12%, var(--v2-surface));
+  border-color: color-mix(in srgb, var(--pc) 32%, var(--v2-line));
+  /* A soft glow of the project colour under the card (dark only; static, no blur filter, no animation). */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--pc) 26%, transparent), 0 10px 26px -14px color-mix(in srgb, var(--pc) 55%, transparent);
+}
+html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-mix(in srgb, var(--pc) 10%, #FFFFFF); border-color: color-mix(in srgb, var(--pc) 30%, var(--v2-line)); box-shadow: var(--v2-shadow-card); }
+.v2-pj-stack .v2-pj-top { gap: 4px; min-height: 40px; align-items: flex-start; }
+.v2-pj-stack .v2-pj-headline { align-items: flex-start; gap: 6px; padding-top: 2px; }
+.v2-pj-stack .v2-pj-headline .v2-pc-swatch { margin-top: 1px; width: 20px; height: 20px; border-radius: 6px; }
+.v2-pj-stack .v2-pj-headline .v2-pj-name { min-height: 22px; margin: 0; font-size: 14px; line-height: 20px; color: var(--pc-ink, var(--v2-primary)) !important; }
+.v2-pj-stack .v2-pj-more { margin: -8px -10px 0 auto; }
+.v2-pj-stack .v2-pj-tasks { margin: 0 0 0 -8px; }
+.v2-pj-stack .v2-pj-task { gap: 2px; }
+.v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { flex-basis: 36px; width: 36px; height: 40px; }
+.v2-pj-stack .v2-pj-task .v2-todo-check svg, .v2-pj-stack .v2-pj-step .v2-todo-check svg { width: 20px; height: 20px; }
+.v2-pj-stack .v2-pj-task-main { padding: 8px 0 6px; }
+.v2-pj-stack .v2-pj-task .v2-pj-action, .v2-pj-stack .v2-pj-step .v2-pj-action { font-size: 14px; line-height: 20px; }
+.v2-pj-stack .v2-pj-step { margin-left: -8px; }
+.v2-pj-stack .v2-pj-step .v2-clamp { padding-top: 9px; }
+.v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: color-mix(in srgb, var(--pc, var(--v2-line)) 18%, var(--v2-line-soft)); }
+.v2-pj-stack .v2-pj-set { min-height: 40px; margin-top: -4px; font-size: 14px; color: var(--pc-ink, var(--v2-primary)) !important; }
+.v2-pj-stack .v2-pj-more-tasks { min-height: 40px; font-size: 13px; color: var(--pc-ink, var(--v2-primary)); }
+
+/* Home sections in the saved order: one column on phones; on wide screens Today takes the right column and the other
+   sections keep their saved order on the left. */
+@media (min-width: 1024px) {
+  .v2-home-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); grid-template-areas: none; grid-template-rows: auto auto 1fr; gap: 0 32px; align-items: start; }
+  .v2-home-grid > .v2-home-left { grid-column: 1; margin-bottom: 26px; }
+  .v2-home-grid > .v2-home-schedule { grid-area: auto; grid-column: 2; grid-row: 1 / -1; }
+}
+
+/* Edit Home (home-editor.tsx, reorder-list.tsx). */
+.v2-home-edit-entry { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 8px; }
+.v2-home-editor { gap: 12px; }
+.v2-home-editor-head { display: flex; flex-direction: column; gap: 2px; }
+.v2-home-editor h3 { margin: 4px 0 0; }
+.v2-home-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.v2-home-editor-reset { padding-left: 0; }
+.v2-reorder { display: flex; flex-direction: column; margin: 0; padding: 2px 6px; list-style: none; border: 1px solid var(--v2-line); border-radius: var(--v2-r-md); background: var(--v2-surface); }
+.v2-reorder-row { display: flex; align-items: center; gap: 8px; min-height: 52px; min-width: 0; border-radius: var(--v2-r-sm); }
+.v2-reorder-row + .v2-reorder-row { border-top: 1px solid var(--v2-line-soft); }
+.v2-reorder-row[data-active] { background: var(--v2-primary-soft); border-top-color: transparent; box-shadow: 0 0 0 2px var(--v2-primary); }
+.v2-reorder-grip { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--v2-r-sm); background: transparent; color: var(--v2-text-3); cursor: grab; touch-action: none; }
+.v2-reorder[data-dragging] .v2-reorder-grip { cursor: grabbing; }
+.v2-reorder-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.v2-reorder-label { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--v2-text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v2-reorder-btns { display: inline-flex; flex: 0 0 auto; }
+.v2-reorder-btns .v2-icon-btn:disabled { opacity: .35; }
+.v2-reorder[data-dragging] { user-select: none; -webkit-user-select: none; }
+/* The compact check keeps a 44×44 touch area (invisible, slightly over the card padding and text gap). */
+.v2-pj-stack .v2-todo-check { position: relative; }
+.v2-pj-stack .v2-todo-check::after { content: ""; position: absolute; inset: -2px -4px; }
+
+/* Project list cards and detail header take the project's colour the same way as Home (UX-18). */
+.v2-project-card[data-pc] { border-color: color-mix(in srgb, var(--pc) 28%, var(--v2-line)); background: color-mix(in srgb, var(--pc) 8%, var(--v2-surface)); }
+html[data-theme="light"] .v2-project-card[data-pc] { background: color-mix(in srgb, var(--pc) 6%, #FFFFFF); }
+.v2-project-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v2-project-card-kind { font-size: 12px; }
+.v2-project-head > .v2-pc-swatch { width: 26px; height: 26px; border-radius: 8px; }
+.v2-project-desc { margin: 4px 0 0; color: var(--v2-text-2); }
+
+/* Icon / colour presets in the project form: five radio tiles each, 44px+ targets, the name under each tile. */
+.v2-preset-set { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.v2-preset-set:disabled { opacity: .55; }
+.v2-preset-set legend { margin-bottom: 6px; padding: 0; }
+.v2-preset-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.v2-preset { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; min-height: 64px; padding: 6px 2px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-sm); background: var(--v2-surface); cursor: pointer; }
+.v2-preset input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.v2-preset-face { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--pc) 22%, transparent); color: var(--pc-ink); }
+.v2-preset-color { background: var(--pc); }
+.v2-preset-name { font-size: 12px; line-height: 16px; color: var(--v2-text-2); text-align: center; overflow-wrap: anywhere; }
+.v2-preset:has(input:checked) { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); background: var(--v2-primary-soft); }
+.v2-preset:has(input:checked) .v2-preset-name { color: var(--v2-text); font-weight: 700; }
+.v2-preset:has(input:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+
+/* Mail Library › Gmail labels (project-mail-labels.tsx). */
+.v2-mail-labels { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.v2-mail-labels-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.v2-mail-labels-current { display: inline-flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.v2-label-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; max-width: 100%; padding: 0 10px; border-radius: var(--v2-r-pill); background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.v2-mail-link-btn { align-self: flex-start; padding-left: 0; }
+.v2-mail-label-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-md); background: var(--v2-surface-2); }
+.v2-mail-label-options { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; }
+.v2-mail-action-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; }
+.v2-mail-action-src .v2-text-link { min-height: 32px; display: inline-flex; align-items: center; font-size: 13px; }
+/* Project notes with their own ⋯ menu (Delete note…). */
+.v2-note-row { align-items: flex-start; gap: 4px; }
+.v2-note-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; padding: 10px 0; }
+.v2-note-main .v2-body { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.v2-note-more { margin: 4px -8px 0 0; flex: 0 0 auto; }
+
+/* 지원 사업 (grants-panel.tsx): status bar → one card per programme (opens in place) → folded extras. */
+.v2-grants { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.v2-grants-status { gap: 8px; }
+.v2-grants-status-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.v2-grants-track { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 10px; border-radius: var(--v2-r-pill); font-size: 13px; font-weight: 600; background: var(--v2-neutral-bg); color: var(--v2-text-2); }
+.v2-grants-track[data-tone="ok"] { background: var(--v2-done-bg); color: var(--v2-done); }
+.v2-grants-track[data-tone="warn"] { background: var(--v2-unverified-bg); color: var(--v2-unverified); }
+.v2-grants-track[data-tone="bad"] { background: var(--v2-danger-bg); color: var(--v2-danger); }
+.v2-grants-counts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 14px; color: var(--v2-text-2); }
+.v2-grants-counts b { color: var(--v2-text); font-size: 16px; }
+.v2-grants-todo { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.v2-grants-todo li { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 20px; }
+.v2-grants-todo li svg { flex: 0 0 auto; margin-top: 3px; color: var(--v2-deadline); }
+.v2-grants-todo li > span { flex: 1; min-width: 0; }
+.v2-grants-todo .v2-link-btn { flex: 0 0 auto; min-height: 32px; margin: -6px 0; }
+.v2-grant-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.v2-grant-card { border: 1px solid var(--v2-line); border-radius: var(--v2-r-md); background: var(--v2-surface); box-shadow: var(--v2-shadow-card); overflow: hidden; }
+.v2-grant-card[data-phase="open"] { box-shadow: inset 4px 0 0 var(--v2-done), var(--v2-shadow-card); }
+.v2-grant-card[data-phase="upcoming"] { box-shadow: inset 4px 0 0 var(--v2-primary), var(--v2-shadow-card); }
+.v2-grant-head { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; padding: 12px 14px; border: 0; background: transparent; color: var(--v2-text); text-align: left; }
+.v2-grant-head:hover { background: var(--v2-row-hover); }
+.v2-grant-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.v2-grant-title { font-size: 16px; line-height: 23px; font-weight: 700; overflow-wrap: anywhere; }
+.v2-grant-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; line-height: 20px; color: var(--v2-text-2); }
+.v2-grant-req { font-size: 13px; line-height: 19px; color: var(--v2-text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v2-grant-req b { color: var(--v2-text); margin-right: 4px; }
+.v2-grant-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
+.v2-grant-kind { padding: 0 8px; border-radius: var(--v2-r-pill); border: 1px solid var(--v2-line); font-size: 12px; line-height: 20px; color: var(--v2-text-3); }
+.v2-grant-kind[data-warn] { border-color: var(--v2-unverified-line); color: var(--v2-unverified); }
+.v2-grant-chevron { margin-left: auto; color: var(--v2-text-3); transition: transform .15s ease; }
+.v2-grant-chevron[data-open] { transform: rotate(180deg); }
+.v2-grant-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 14px; border-top: 1px solid var(--v2-line-soft); }
+.v2-grant-files { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.v2-grant-files a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.v2-grant-links .v2-btn { min-height: 44px; }
+.v2-grant-datecheck { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--v2-r-sm); background: var(--v2-surface-2); }
+.v2-grants-more { display: flex; flex-direction: column; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .v2-grant-chevron { transition: none; } }
+/* Half-width cards: a project name may take three lines (Korean words don't break mid-word). */
+.v2-pj-stack .v2-pj-name-text { -webkit-line-clamp: 3; }
+
+/* Calendar colour roles (UX-18; used by calendar.css and Home › Today): event = blue, LAM Research = violet,
+   project dates = amber. Selected/today stay the teal action colour. */
+.v2-root { --v2-cal-event: #2F6FDB; --v2-cal-event-ink: #1D4E9E; --v2-cal-learn: #7C4DDB; --v2-cal-learn-ink: #5530A8; --v2-cal-project: #C27803; --v2-cal-project-ink: #7A4A00; }
+html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: #B3CEFB; --v2-cal-learn: #B08CFA; --v2-cal-learn-ink: #D6C6FD; --v2-cal-project: #F0B54A; --v2-cal-project-ink: #F6D08C; }
+.v2-today-allday { background: color-mix(in srgb, var(--v2-cal-event) 16%, var(--v2-surface)); box-shadow: inset 4px 0 0 var(--v2-cal-event); }
+.v2-today-label { color: var(--v2-cal-event-ink); }
+.v2-today-list .v2-today-time { color: var(--v2-cal-event-ink); }
+/* Grant card chevron: a fixed box turning on its own centre. */
+.v2-grant-chevron { flex: 0 0 16px; width: 16px; height: 16px; transform-origin: 50% 50%; }

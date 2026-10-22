@@ -19,6 +19,7 @@ const NOT_UI = new Map([
   ['app/components/search-link.tsx', 'legacy, not imported'],
   ['app/home-briefing.tsx', 'legacy, not imported'],
   ['app/components/v2/project/project-tab-labels.ts', 'intended Korean (UX-11): project detail tab labels; keys and URL values stay English'],
+  ['app/components/v2/project/grants-panel.tsx', 'intended Korean (UX-18): app text of the 지원 사업 tab only, by user request; other screens stay English'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
 // Lines that hold source data rather than UI text: Notion document titles linked from the dev log.

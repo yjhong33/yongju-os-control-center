@@ -12,6 +12,7 @@ import ProjectMailWorkspace from "../project/project-mail-workspace";
 import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
 import LessonContent, { Block, Text } from "./lesson-content";
 import { keepDots } from "../text";
+import { diarySection } from "./lesson-source";
 import { usePrivateRead, PrivateReadState } from "../private-read";
 import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
 import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
@@ -198,7 +199,7 @@ export function LamProgress({ projectId, library, refreshKey }: { projectId: str
       <ul className="v2-list">{written.map(row)}</ul>
     </section>
     <div className="v2-section v2-prog-mail">
-      <ProjectMailWorkspace projectId={projectId} title="Mail" refreshKey={refreshKey} />
+      <ProjectMailWorkspace projectId={projectId} module="lam" title="Mail" refreshKey={refreshKey} />
       <details className="v2-details">
         <summary>Onboarding mail <span className="v2-meta v2-num">{new Set(ONBOARDING_ITEMS.map(i => i.url)).size}</span></summary>
         <ul className="v2-list">{[...new Map(ONBOARDING_ITEMS.map(i => [i.url, i])).values()].sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={i.url}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title v2-break-any">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · Gmail</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul>
@@ -225,7 +226,7 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
   const rows: Row[] = [
     ...lessons.filter(l=>Boolean(l.lessonDate)).map(l => ({ date: l.lessonDate!, key: `l-${l.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
       <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
-      <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.relation === "supplement" ? "Supplement · " : ""}Arrived {md(l.receivedOn)} · {studyLine(l.records)}</span></span>
+      <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{diarySection(l) ? "Morning diary section · " : l.relation === "supplement" ? "Supplement · " : ""}Mail received {md(l.receivedOn)} · {studyLine(l.records)}</span></span>
       {l.records.length > 0 && <CalendarCheck2 size={16} aria-label="Has a study record" className="v2-lam-done" />}
     </button> })),
     ...entries.filter(e => !linked.has(e.id)).map(e => ({ date: e.studyDate, key: `e-${e.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ entry: e.id })}>
@@ -258,7 +259,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
     {matchLessons.length + matchEntries.length === 0 ? <p className="v2-empty">{q ? `No lessons or records match “${text}”.` : "No lessons or study records yet."}</p> : <div className="v2-list">
       {matchLessons.map(l => <button key={l.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
         <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
-        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.lessonDate?`Lesson ${md(l.lessonDate)}`:"Class date not linked"}{l.relation === "supplement" ? " · supplement" : ""} · {studyLine(l.records)}</span></span>
+        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.lessonDate?`Lesson ${md(l.lessonDate)}`:"Class date not linked"}{diarySection(l) ? " · morning diary section" : l.relation === "supplement" ? " · supplement" : ""} · {studyLine(l.records)}</span></span>
       </button>)}
       {matchEntries.map(e => <button key={e.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ entry: e.id })}>
         <StatusBadge tone="done">Studied</StatusBadge>
@@ -273,21 +274,26 @@ function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel
   if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button><p className="v2-empty">This lesson or record wasn’t found.</p></section>;
   const title = lesson ? (lesson.topic ?? lesson.title) : entry!.topic;
   const day = lesson?.day ?? entry?.dayNumber ?? null;
+  const section = lesson ? diarySection(lesson) : null;
   return (
     <section className="v2-section v2-lam-detail" aria-labelledby="lam-detail-h">
       <button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button>
       <header>
-        <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "Lesson"}{lesson?.relation === "supplement" ? " · supplement mail" : ""}</p>
+        <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "Day not stated"}{section ? " · from the morning diary" : lesson?.relation === "supplement" ? " · supplement mail" : ""}</p>
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>
         {lesson && <dl className="v2-lam-facts v2-num" style={{ marginTop: 6 }}>
           <div><dt>Lesson date</dt><dd>{lesson.lessonDate ? md(lesson.lessonDate) : "Not linked"}</dd></div>
-          <div><dt>Arrived</dt><dd>{md(lesson.receivedOn)}</dd></div>
+          <div><dt>Mail received</dt><dd>{md(lesson.receivedOn)}</dd></div>
           <div><dt>Studied</dt><dd>{records.length ? records.map(r => md(r.studyDate)).join(", ") : "Not yet"}</dd></div>
         </dl>}
         {lesson && lesson.siblings.length > 0 && <p className="v2-meta" style={{ margin: "6px 0 0" }}>Other mail for this Day: {lesson.siblings.map((s, i) => <span key={s.id}>{i ? ", " : ""}<button type="button" className="v2-link-btn" onClick={() => open({ lesson: s.id })}>{s.relation === "supplement" ? "Supplement" : "Original"}</button></span>)}</p>}
         {entry && relatedLessons.length > 0 && <p className="v2-meta" style={{ margin: "6px 0 0" }}>Lessons for this Day: {relatedLessons.map((l, i) => <span key={l.id}>{i ? ", " : ""}<button type="button" className="v2-link-btn" onClick={() => open({ lesson: l.id })}>{l.relation === "supplement" ? "Supplement" : "Lesson"} {md(l.date)}</button></span>)}</p>}
       </header>
 
+      {/* UX-18: a diary section shows only its learning part here; the whole diary mail is the separate original. */}
+      {section && <p className="v2-alert v2-alert-info v2-lam-section-note" style={{ margin: 0 }}>Learning section{section.heading ? <> “<span className="v2-break-any">{section.heading}</span>”</> : ""} of a morning diary mail. Other parts of that mail aren’t shown here.
+        {section.completeness === "partial_reference" ? " The diary only refers to this lesson briefly; the full lesson may be in another mail." : section.completeness === "attachment_excerpt" ? ` Taken from the attached slides${section.slide ? ` (slide ${section.slide})` : ""}.` : ""}
+        {section.fullMailUrl ? <> <a href={section.fullMailUrl} target="_blank" rel="noopener noreferrer">Open the full mail in Gmail</a></> : " The full mail link isn’t available."}</p>}
       {lesson && <LessonContent key={lesson.id} lessonId={lesson.id} />}
 
       <Block tone="mine" title="My answer" empty="No answer recorded for this lesson yet.">{records.map(r => <div key={r.id} className="v2-lam-answer"><p className="v2-meta v2-num" style={{ margin: 0 }}>Studied {md(r.studyDate)}</p><p className="v2-body" style={{ marginTop: 4 }}>{r.answer}</p></div>)}</Block>

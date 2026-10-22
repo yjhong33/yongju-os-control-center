@@ -7,8 +7,11 @@ type Fields = { kind: string; title: string; receivedOn: string; topic: string; 
 const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const EMPTY: Fields = { kind: "other", title: "", receivedOn: TODAY, topic: "", sourceRef: "", summary: "", body: "" };
 
-/** Manual owner-scoped capture through the existing library API. Never fetches the supplied original URL. */
-export default function LibraryCapture() {
+/**
+ * Manual owner-scoped capture through the existing library API. Never fetches the supplied original URL.
+ * UX-18: lives in a project's materials (no longer on Home) and links the new material to that project.
+ */
+export default function LibraryCapture({ projectId }: { projectId?: string }) {
   const router = useRouter();
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -19,7 +22,7 @@ export default function LibraryCapture() {
     event.preventDefault(); if (saving) return;
     setSaving(true); setStatus({ message: "Saving…" });
     try {
-      const response = await fetch("/api/library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...fields, topic: fields.topic || null, sourceRef: fields.sourceRef || null, summary: fields.summary || null, body: fields.body || null }) });
+      const response = await fetch("/api/library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...fields, ...(projectId ? { projectId } : {}), topic: fields.topic || null, sourceRef: fields.sourceRef || null, summary: fields.summary || null, body: fields.body || null }) });
       const result = await response.json().catch(() => null) as { item?: { id: string }; duplicateId?: string; error?: string } | null;
       if (response.status === 409 && result?.duplicateId) { router.push(`/library/${encodeURIComponent(result.duplicateId)}`); return; }
       if (!response.ok || !result?.item?.id) throw new Error(result?.error ?? "Couldn’t save. What you typed is kept.");
