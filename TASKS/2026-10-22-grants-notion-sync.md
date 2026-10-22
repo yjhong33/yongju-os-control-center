@@ -32,7 +32,7 @@ parser 날짜·첨부·차단/악성URL, Notion pagination/중복·사용자보�
 - [ ] 실제 Modoo 공식 대체 공고 Notion 등록과 원문/양식 재조회.
 - [ ] 재실행 중복 없음·Notion 수정→앱 갱신·실패 시 캐시 유지.
 - [x] 정기 실행 연결·마지막 성공/실패 표시·원문 링크(실제 일간 최초 실행은 미관찰).
-- [ ] 최종 검사 및 실제 배포/미확인 경계 기록.
+- [x] 최종 검사 및 실제 배포/미확인 경계 기록(7d45649 / CI39741171274 / 481 Pass).
 ## 13. 제외
 캡차 우회, 로그인된 사이트 scraping, 신청·제출·결제, 생성형 API, 전수 공고 보장.
 ## 14. 결과
@@ -41,3 +41,6 @@ CODEX_RESULT_TEMPLATE.md, docs/results/GRANTS-NOTION-01.md.
 권한 부족·보안 차단은 우회하지 않고 독립 구현 계속. 운영 schema 변경·비용·신규 리소스는 범위 밖.
 ## 설계 검토
 Pass: 기존 cache/cron/UI 재사용, 일간1회 bounded deterministic agent, Notion 사용자 필드와 수집 전용 field 분리. 실패·부분·중복·보안 게이트 검증. runtime 권한 및 실제 성공은 아직 미확인.
+
+## 실제 결과
+Partial: 동일 비공개 Worker 배포 성공, 공식 초기 자료5건 등록/재조회. 기존 token의 Quest 읽기는 성공하나 새 공고 DB는 notion_permission_required. 사용자에게 정확한 DB의 기존 앱 연결 추가만 요청. 권한 후 실제 writer 왕복/재실행 중복/Notion 수정 반영 검증 필요. docs/results/GRANTS-NOTION-01.md 참조.
