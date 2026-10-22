@@ -182,7 +182,7 @@ function NotionCard({ projects }: { projects: { data: { items: Array<{ id: strin
   return <section className="v2-panel" aria-labelledby="notion-h">
     <div className="v2-settings-card-head"><h3 id="notion-h" className="v2-h2">Notion</h3>{badge && <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>}{conn.data && <StatusBadge tone={writes ? "neutral" : "unverified"}>{writes ? `Manual apply · ${writes} fields` : "No writes"}</StatusBadge>}</div>
     <PrivateReadState read={conn} />
-    <p className="v2-meta" style={{ margin: 0 }}>The site is the source of truth. Values go to Notion only manually, after a preview. There is no automatic sync.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>Project task values go to Notion manually after a preview. Grant notices have a separate Notion → app feed in Patent commercialization → Grants; its connection and collection status are shown there.</p>
     <details className="v2-details">
       <summary>Targets, mapping and queue</summary>
       {projects.data ? <NotionSettingsLive initialModel={initialModel} projects={projects.data.items} /> : <PrivateReadState read={projects} />}

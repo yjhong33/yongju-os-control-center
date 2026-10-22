@@ -33,7 +33,7 @@ export default function ConnectionsSummary() {
     { icon: KeyRound, name: "Google sign-in", what: "Used to sign in to this site. No mail or calendar access.", badge: ["done", "Signed in"] },
     { icon: CalendarDays, name: "Google Calendar", what: "View and save events in your primary calendar", badge: cal, href: "#gcal-h" },
     { icon: Mail, name: "Gmail", what: "Read-only import of mail from labels you choose, linked to projects", badge: gm, href: "#gmail-projects-h" },
-    { icon: NotebookTabs, name: "Notion", what: "Manually push project values", badge: no, href: "#notion-h" },
+    { icon: NotebookTabs, name: "Notion", what: "Manual project updates; grant feed status in Grants", badge: no, href: "#notion-h" },
     { icon: Bell, name: "Alerts", what: alWhat, badge: al },
   ];
   return <section className="v2-panel v2-conn-summary" aria-label="Connections at a glance">
