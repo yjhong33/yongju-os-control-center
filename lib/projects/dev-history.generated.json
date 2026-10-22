@@ -531,7 +531,7 @@
    "file": "TASKS/2026-10-22-ux-11-project-tasks.md",
    "title": "UX-11 — Project Tasks, selectable Calendar and LAM learning contracts",
    "date": "2026-10-22",
-   "status": "In review — Ready design review Pass retained; backend and final Claude 845f1b0/0670d4a integrated, real API wiring verified; final browser…",
+   "status": "Partial — implementation/integration/final checks and approved Worker deployment verified (release543dd79, Actions39708188598, Worker d8cd3…",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-11-project-tasks.md"
   },
@@ -812,7 +812,7 @@
    "file": "docs/results/UX-11-project-tasks.md",
    "title": "UX-11",
    "date": null,
-   "status": "Partial — implementation and Claude integration complete; mandatory local checks passed, final local checks and browser regressions passed;…",
+   "status": "Partial — implementation, final Claude integration, final checks and approved deployment complete; authenticated production screens, human …",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
   },

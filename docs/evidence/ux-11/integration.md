@@ -23,8 +23,18 @@ No migration/schema/lockfile/dependency or new graphical asset change. No old No
 
 No user login tab closed, session ended or credentials read. Existing authenticated Chrome calendar tab was inspected read-only and preserved, including its open draft form. Final production smoke will use a separate tab with the same session.
 
-Current built client totals compared with the retained UX10 local build: JS 967,887 vs 937,826 bytes; CSS 241,684 vs 234,140 bytes (all chunks, uncompressed). This is a size observation, not a physical-device performance claim. No new image/font host or tracking request. iPhone/PWA/VoiceOver and actual human Google consent/write remain separate from Chromium/synthetic proof.
+Current built client totals compared with the retained UX10 local build: JS 967,912 vs 937,826 bytes; CSS 241,684 vs 234,140 bytes (all chunks, uncompressed). This is a size observation, not a physical-device performance claim. No new image/font host or tracking request. iPhone/PWA/VoiceOver and actual human Google consent/write remain separate from Chromium/synthetic proof.
 
 ## Final code freeze checks
 
 Final build v4 succeeds; docs13, types, full lint0errors30warnings and full unit458/458 pass. Final built wiring v5 passes all actual API/D1 assertions, including paused-project selection/create/global list. Logs are /tmp/ux11-final-{build-v4,docs-v2,types-v3,lint-v2,unit-v2,wiring-v5}.log; regression catalogue /tmp/ux11-final-browser-summary.log plus recovered /tmp/ux11-final-ux04-r2.log. Source release and deployment mapping follows in post-deploy proof; no live Google write claim.
+
+## Actual deployment proof
+
+Release543dd7983cf853178259292c387f7c783e7dd812 → [GitHub Actions39708188598](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39708188598) completed/success → Worker version d8cd317d-8934-4628-a2ad-c9b080e1460f. Created2026-10-22T01:56:04Z; actual deployments list reports100%. Action head/source and deploy log version match. Both local and CI full unit458 pass/0fail. CI build/private checks and read-only existing D1 no-pending-migration check pass; no migration/backup repetition/new resources. Old release2e0ecf4/ba91b046 is rollback provenance.
+
+Public live check: HTML303 → /auth/; /api/projects, /api/tasks, /api/lam-journal, /api/calendar/status, /api/calendar/calendars, /api/gmail/status each401. Logs: /tmp/ux11-production-gates.log, /tmp/ux11-production-deployments.log, /tmp/ux11-actions-final.json and .log. No credentials or cookie values committed. Exact source uses Actions build/deploy provenance, not an independent remote source download/hash.
+
+Browser: original Chrome calendar tab is preserved with its open draft. Separate verification tab went directly to Google account chooser; actual authenticated UI is therefore pending human login (old rendered tab alone is not evidence of a current valid session). No selection/consent/logout or personal-data write performed. One bundled request covers own-account login and Settings/Google Calendar/Choose calendars and grant access. Current own-account UI/live write, actual consent, physical device/PWA and VoiceOver remain unverified.
+
+Main e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82 stays distinct; mobile-deploy points to543dd79. Post-release proof-only documents are not sent to the deployment branch, preventing a second deployment. They do not claim production source changes.

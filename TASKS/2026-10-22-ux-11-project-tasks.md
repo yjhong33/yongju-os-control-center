@@ -1,7 +1,7 @@
 # UX-11 — Project Tasks, selectable Calendar and LAM learning contracts
 
 ## 상태
-- 상태: In review — Ready design review Pass retained; backend and final Claude 845f1b0/0670d4a integrated, real API wiring verified; final browser regressions in progress.
+- 상태: Partial — implementation/integration/final checks and approved Worker deployment verified (release543dd79, Actions39708188598, Worker d8cd317d…100%). Human login/Calendar consent and authenticated/live/device verification remain; Ready design review Pass retained.
 - 담당: Codex backend/data/auth/integration; Claude frontend/design.
 - Base: dc2195c (release2e0ecf4 + proof); independent codex/ux-11-project-tasks. Older main intentionally not used: approved private Worker source differs, preserve existing user worktrees.
 ## 1. 목표
@@ -30,7 +30,7 @@ Notes byte-preservation/link/replay/isolation, tasks global/project equality/sta
 - [x] Contracts and real owner-scoped backend operations with preservation and negative tests.
 - [x] Claude final reviewed commit integrated, real API wiring and language-exception tests.
 - [x] pnpm validate:project, tsc --noEmit, lint, node --test tests/*.test.mjs, pnpm build and affected browser/strict design checks on final source.
-- [ ] CODEX_RESULT_TEMPLATE report, deployed source/version/traffic and explicit auth/live/device remainder.
+- [x] CODEX_RESULT_TEMPLATE report, deployed source/version/traffic and explicit auth/live/device remainder.
 ## 13. 범위 밖 항목
 Bulk conversion/translation, guessed assignment, deletion, automatic events/invites/notifications, new providers/resources/paid services/AI; native-device or real consent success claims from mocks.
 ## 14. 결과 보고 형식
@@ -42,3 +42,6 @@ Pass — Codex 2026-10-22. Existing ledgers and additive APIs avoid migration, p
 
 ## Backend checkpoint (2026-10-22)
 Source51e4b5d + shared integration checklist pushed; new12/12, built API/D1 synthetic Google, search/LAM14 and task/Gmail11 Pass. Full local integrated checks and deployment remain pending final committed Claude source. Existing frontend regression/unit process is running; not duplicated or copied. See docs/results/UX-11-project-tasks.md.
+
+## Final integration/deployment (2026-10-22)
+Backend3e1766e + final wiringf25b1eb, Claude845f1b0/0670d4a mergedf1a4448, release543dd7983cf853178259292c387f7c783e7dd812. Local and CI458 tests pass; docs/types/build pass; lint0errors30warnings; regression catalogue including recovered UX04 and strict audit pass. Actual Worker d8cd317d-8934-4628-a2ad-c9b080e1460f100%, anonymous gates pass. No DB migration/new resource/main merge. Authenticated production and human Calendar consent/write/device remain unverified; new Google account chooser handoff and original user tab preserved. See final result and integration evidence.
