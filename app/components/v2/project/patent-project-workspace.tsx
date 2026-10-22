@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePrivateRead } from "../private-read";
+import NotionGrants from "./notion-grants";
 import ProgramSourceActions from "./program-source-actions";
 import Disclosure from "../disclosure";
 import { StatusBadge } from "../ui";
@@ -23,7 +24,7 @@ export default function PatentProjectWorkspace({projectId}:{projectId:string}){
   <p className="v2-meta" style={{margin:0}}>Dates and eligibility aren’t shown as confirmed until checked on the official page. Nothing is applied for or submitted.</p>
   {(error||programsRead.error||alertsRead.error)&&<p role="alert" className="v2-meta">Couldn’t save or load ({error??`HTTP ${programsRead.error??alertsRead.error}`}). What you typed is kept.</p>}{message&&<p role="status" className="v2-meta">{message}</p>}
   {(programsRead.loading||alertsRead.loading)&&<p role="status" className="v2-meta">Loading…</p>}
-  <ProgramSourceActions projectId={projectId} onChanged={refresh}/>
+  <NotionGrants projectId={projectId}/><ProgramSourceActions projectId={projectId} onChanged={refresh}/>
   {alerts.length>0&&<div className="v2-list" aria-label="Source changes and deadlines">{alerts.map(a=><article className="v2-row" key={a.id}><div className="v2-row-main"><span className="v2-row-title">{a.displayLabel??(a.eventType==='source_changed'?'Official page changed · needs review':'Application deadline')}</span><span className="v2-meta">A page change doesn’t confirm a new notice, eligibility or dates.</span></div><span className="v2-quick-row">{a.evidenceUrl&&<a href={a.evidenceUrl} className="v2-btn" target="_blank" rel="noreferrer">Official page</a>}<button type="button" className="v2-btn" disabled={busy} onClick={()=>void readAlert(a)}>Mark read</button></span></article>)}</div>}
   {items.length===0&&!programsRead.loading?<p className="v2-empty">No official notices tracked. That doesn’t mean there are no new notices.</p>:<div className="v2-disc-stack">{items.map(p=><Disclosure key={p.id} title={`${p.targetYear} · ${p.title}`} badge={<StatusBadge tone={p.datesConfirmed?'done':'unverified'}>{p.deadlineState==='closed'?'Closed':p.datesConfirmed?'Dates checked':statusText(p)}</StatusBadge>} meta={`Apply ${md(p.applicationOpensOn)}–${md(p.applicationClosesOn)}`}>
     <p className="v2-meta" style={{margin:0}}>{sourceText(p)}{p.lastSuccessAt?` · ${new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'Asia/Seoul'}).format(p.lastSuccessAt)}`:''}</p>
