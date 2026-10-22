@@ -186,10 +186,10 @@ try{
  const steps2=(await api('/api/projects/'+pat.id+'/steps')).items;assert.equal(steps2.length,1);assert.equal(steps2[0].status,'done');
 
  // 8. Patent Resources: originals open in a new tab without referrer; program tracking stays unconfirmed; Grants copy.
- await p.getByRole('tab',{name:'특허 자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
+ await p.getByRole('tab',{name:'특허/자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  const links=await p.locator('.v2-project-panel a[target=_blank]').evaluateAll(as=>as.map(a=>[a.getAttribute('href'),a.rel]));
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
- await p.getByRole('tab',{name:'지원사업'}).click();
+ await p.getByRole('tab',{name:'지원 사업'}).click();
  // UX-09: the add form and each tracked notice are folded sections.
  await p.getByRole('button',{name:/^Track an official notice/}).click();
  await p.getByRole('textbox',{name:'Notice or program name'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/Official URL/}).fill('https://www.k-startup.go.kr/synthetic');
@@ -197,7 +197,7 @@ try{
  const prog=p.locator('.v2-disc').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-disc-btn').click();
  assert.match(await prog.innerText(),/Unchecked[\s\S]*Check scheduled/);assert.ok(await prog.getByRole('button',{name:'Save dates checked on the official page'}).isDisabled());
  await p.screenshot({path:`${out}/05-patent-docs-390.png`,fullPage:true});
- await p.getByRole('tab',{name:'지원사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
+ await p.getByRole('tab',{name:'지원 사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
  const grants=await p.locator('[role=tabpanel]:not([hidden])').textContent(); // folded panels included: the Korean notice status stays as written
  assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록|Add from candidates/.test(grants));
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0);

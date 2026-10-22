@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, CalendarCheck2, CheckCircle2, ExternalLink, FileText, HelpCircle, Mail, PenLine, Search } from "lucide-react";
+import { CalendarCheck2, CheckCircle2, ExternalLink, FileText, Mail, Search } from "lucide-react";
 import { StatusBadge } from "../ui";
 import type { LamEntry, LibraryItem, Params } from "@/app/projects/projects-screen";
 import { LamJournalForm } from "@/app/lam-journal/lam-journal-form";
@@ -10,14 +10,13 @@ import LamJournalEditor from "./lam-journal-editor";
 import LamInsightLinks from "./lam-insight-links";
 import ProjectMailWorkspace from "../project/project-mail-workspace";
 import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
-import RichText from "../rich-text";
+import LessonContent, { Block, Text } from "./lesson-content";
 import { keepDots } from "../text";
 import { usePrivateRead, PrivateReadState } from "../private-read";
-import { buildLessonIndex, parseLessonBody } from "@/lib/lam/lesson-parse.mjs";
+import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
 import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 
 type Lesson = LibraryItem & { lessonDate: string | null; day: number | null; topic: string | null; relation: "original" | "supplement"; date: string; siblings: Array<{ id: string; relation: string; title: string }>; records: LamEntry[] };
-type Detail = { item: { id: string; title: string; body: string | null; summary: string | null; receivedOn: string | null; sourceService: string }; original: { url: string | null } };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const longDay = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${iso}T00:00:00Z`));
@@ -270,17 +269,6 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
 }
 
 function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel, open, logOpen = false }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void; logOpen?: boolean;projectId:string|null }) {
-  const [detail, setDetail] = useState<{ phase: "loading" | "ready" | "failed"; data?: Detail }>({ phase: lesson ? "loading" : "ready" });
-  useEffect(() => {
-    if (!lesson) return;
-    let alive = true;
-    fetch(`/api/library/${encodeURIComponent(lesson.id)}`, { cache: "no-store", headers: { accept: "application/json" } })
-      .then(async r => { const body = await r.json().catch(() => null) as (Detail & { ok?: boolean }) | null; if (alive) setDetail(r.ok && body?.ok ? { phase: "ready", data: body } : { phase: "failed" }); })
-      .catch(() => { if (alive) setDetail({ phase: "failed" }); });
-    return () => { alive = false; };
-  }, [lesson?.id]);
-  const parsed = useMemo(() => parseLessonBody(detail.data?.item.body ?? ""), [detail.data]);
-  const pick = (kind: string) => parsed.sections.filter(s => s.kind === kind);
   const relatedLessons = entry && entry.dayNumber !== null ? lessons.filter(l => l.day === entry.dayNumber) : [];
   if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button><p className="v2-empty">This lesson or record wasn’t found.</p></section>;
   const title = lesson ? (lesson.topic ?? lesson.title) : entry!.topic;
@@ -300,23 +288,7 @@ function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel
         {entry && relatedLessons.length > 0 && <p className="v2-meta" style={{ margin: "6px 0 0" }}>Lessons for this Day: {relatedLessons.map((l, i) => <span key={l.id}>{i ? ", " : ""}<button type="button" className="v2-link-btn" onClick={() => open({ lesson: l.id })}>{l.relation === "supplement" ? "Supplement" : "Lesson"} {md(l.date)}</button></span>)}</p>}
       </header>
 
-      {lesson && <>
-        {detail.phase === "loading" && <p role="status" className="v2-meta">Loading the lesson…</p>}
-        {detail.phase === "failed" && <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>Couldn’t load the lesson. <Link href={`/library/${encodeURIComponent(lesson.id)}`}>Open its material page</Link></p>}
-        {detail.phase === "ready" && <>
-          <Block tone="lesson" title="Lesson" empty="No lesson text was saved.">{[...pick("lesson")].map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
-          {pick("resources").length > 0 && <Block tone="lesson" title="References">{pick("resources").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>}
-          <Block tone="quiz" title="Quiz" empty={parsed.structured ? "No quiz section found in this mail." : "Sections couldn’t be split; the full text is in the lesson above."}>{pick("quiz").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
-          <details className="v2-details v2-lam-answers">
-            <summary><CheckCircle2 size={16} aria-hidden="true" />Answers & explanations {pick("answers").length ? <span className="v2-meta v2-closed-hint">· tap to show</span> : <span className="v2-meta">· not in the mail</span>}</summary>
-            {pick("answers").length ? pick("answers").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />) : <p className="v2-meta" style={{ margin: 0 }}>No answer section found in the mail. Nothing is made up.</p>}
-          </details>
-          <div className="v2-quick-row">
-            <Link href={`/library/${encodeURIComponent(lesson.id)}`} className="v2-btn">Material page</Link>
-            {detail.data?.original.url && <a href={detail.data.original.url} target="_blank" rel="noopener noreferrer" className="v2-btn"><ExternalLink size={15} aria-hidden="true" />Open in Gmail</a>}
-          </div>
-        </>}
-      </>}
+      {lesson && <LessonContent key={lesson.id} lessonId={lesson.id} />}
 
       <Block tone="mine" title="My answer" empty="No answer recorded for this lesson yet.">{records.map(r => <div key={r.id} className="v2-lam-answer"><p className="v2-meta v2-num" style={{ margin: 0 }}>Studied {md(r.studyDate)}</p><p className="v2-body" style={{ marginTop: 4 }}>{r.answer}</p></div>)}</Block>
       <Block tone="record" title="Study log" empty="No understanding, score, mistakes or revisit recorded. Add them below.">{records.map(r => <div key={r.id} className="v2-section" style={{ gap: 6 }}>
@@ -342,14 +314,6 @@ function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel
   );
 }
 
-const BLOCK_ICON = { lesson: BookOpen, quiz: HelpCircle, mine: PenLine, record: CalendarCheck2 } as const;
-/** One visual identity per kind of content so 수업 / 퀴즈 / 정답 / 내 답안 / 기록 never blur together. */
-function Block({ title, empty, tone, children }: { title: string; empty?: string; tone: keyof typeof BLOCK_ICON; children: ReactNode }) {
-  const has = Array.isArray(children) ? children.length > 0 : Boolean(children);
-  const Icon = BLOCK_ICON[tone];
-  return <div className="v2-lam-block" data-tone={tone}><h3 className="v2-lam-block-h"><Icon size={16} aria-hidden="true" />{title}</h3>{has ? children : <p className="v2-meta" style={{ margin: 0 }}>{empty}</p>}</div>;
-}
-
 /**
  * Where lessons come from (UX-08): the real Gmail state from GET /api/gmail/status, not a fixed "미연결". Lessons from
  * Gmail are refreshed while the app is open; nothing here claims collection while the app is closed.
@@ -366,13 +330,4 @@ function LessonSource({ read, lessons }: { read: { data: { items: LibraryItem[] 
     <summary><span>Where lessons come from</span><StatusBadge tone={tone}>{label}</StatusBadge></summary>
     <p className="v2-meta" style={{ margin: 0 }}>{lessons.length === 0 ? "No saved lessons yet." : `${lessons.length} saved lessons${fromGmail ? ` · ${fromGmail} from Gmail` : ""}.`} {state && state !== "not_connected" ? "While the app is open, new mail in the chosen labels is checked." : <>Connect Gmail in <Link href="/settings#connections">Settings › Connections</Link>.</>}</p>
   </details>;
-}
-
-/**
- * Saved mail text shown safely: React text nodes only (no innerHTML), so scripts never run and no remote image loads.
- * A small subset of the mail's markdown is understood (tables, bold and emphasis stars, [text](https link) links, "###" headings
- * and bullets) so the lesson reads like the mail instead of showing raw symbols.
- */
-function Text({ heading, text }: { heading: string | null; text: string }) {
-  return <div className="v2-lam-text">{heading && <p className="v2-lam-text-h">{heading}</p>}<RichText text={text} /></div>;
 }

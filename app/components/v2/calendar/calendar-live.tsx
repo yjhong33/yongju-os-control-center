@@ -40,7 +40,7 @@ function toItem(e: GoogleEvent): AppDateItem {
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
   const [activeSource,setActiveSource]=useState<"google"|"lam">(calendarSource(props.initialShow));
-  const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];projectId:string|null}>("/api/lam-journal");
+  const learning=usePrivateRead<{entries:StudyRecord[];lessons:Lesson[];unlinked?:Lesson[];projectId:string|null}>("/api/lam-journal");
   const records=useMemo(()=>learning.data?.entries??props.studyRecords??[],[learning.data,props.studyRecords]);
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
@@ -105,5 +105,5 @@ export default function CalendarLive(props: Props) {
   }, [props.items, learning.data, records, lessons]);
   const google=eventRead.month===month?eventRead.items:[];
   const sourceState=activeSource==="lam"?(learning.loading?"loading":learning.error?"error":"ready"):status?.state==="error"?"error":(!status||connected&&eventRead.month!==month?"loading":connected&&eventRead.error?"error":"ready");
-  return <>{activeSource==="lam"&&<PrivateReadState read={learning}/>} {activeSource==="google"&&connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">Couldn’t load Google Calendar events. <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}<CalendarView {...props} loadFailed={!learning.data&&props.loadFailed} sourceState={sourceState} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
+  return <>{activeSource==="lam"&&<PrivateReadState read={learning}/>} {activeSource==="google"&&connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">Couldn’t load Google Calendar events. <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}<CalendarView {...props} loadFailed={!learning.data&&props.loadFailed} learnState={learning.data?"ready":learning.error?"failed":"loading"} learnUnlinked={learning.data?.unlinked?.length??0} onRetryLearn={learning.retry} sourceState={sourceState} items={[...lessonItems(lessons.filter(l=>Boolean(l.lessonDate))), ...learnItems, ...google]} connection={connection} actions={actions} /></>;
 }

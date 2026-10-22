@@ -103,16 +103,16 @@ try{
  // The project's own task list shows the new task.
  await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);await p.locator('.v2-todo-item').filter({hasText:'상단 Tasks에서 만든 할 일'}).waitFor();
 
- // 5. Notes are kept: ⋯ › Notes → Settings › More; an unlinked note can be linked to a project, and edits keep links.
- await p.getByRole('button',{name:'More',exact:true}).click();await p.getByRole('menuitem',{name:'Notes'}).click();await p.waitForURL(/\/settings#memo-h/);
- const nrow=p.locator('section[aria-labelledby="memo-h"] .v2-row').filter({hasText:'프로젝트 미지정 메모'});await nrow.waitFor();
- await nrow.getByRole('button',{name:'Link to a project'}).click();
- const form=p.locator('section[aria-labelledby="memo-h"] form.v2-row');await form.getByRole('combobox',{name:'Project'}).selectOption(pat.id);await form.getByRole('button',{name:'Save'}).click();
+ // 5. Notes are kept (UX-12: inside Tasks › All tasks › Earlier notes, no separate Notes menu); an unlinked note can be
+ // linked to a project and its text stays as written.
+ await p.getByRole('button',{name:'More',exact:true}).click();assert.equal(await p.getByRole('menuitem',{name:'Notes'}).count(),0,'no separate Notes entry');await p.keyboard.press('Escape');
+ await p.goto(origin+'/settings#memo-h');const en=p.getByRole('dialog',{name:'Tasks'});await en.getByRole('heading',{name:'Earlier notes'}).waitFor();
+ const nrow=en.locator('.v2-tasks-note').filter({hasText:'프로젝트 미지정 메모'});await nrow.waitFor();assert.match(await nrow.innerText(),/Project not assigned/);
+ await nrow.getByRole('button',{name:'Link to project'}).click();await nrow.getByRole('combobox',{name:'Project'}).selectOption(pat.id);await nrow.getByRole('button',{name:'Save link'}).click();
  await p.waitForFunction(async([id,pid])=>((await (await fetch('/api/life?view=life')).json()).life.journal.find(j=>j.id===id)||{}).projectId===pid,[note.id,pat.id]);
- await p.reload();const linked=p.locator('section[aria-labelledby="memo-h"] .v2-row').filter({hasText:'프로젝트 미지정 메모'});await linked.getByRole('link',{name:/특허 사업화/}).waitFor();
- await linked.getByRole('button',{name:/Edit note/}).click();await p.locator('section[aria-labelledby="memo-h"] form.v2-row textarea').fill('연결 후 수정한 메모');await p.locator('section[aria-labelledby="memo-h"] form.v2-row').getByRole('button',{name:'Save'}).click();
- await p.waitForFunction(async([id])=>((await (await fetch('/api/life?view=life')).json()).life.journal.find(j=>j.id===id)||{}).body==='연결 후 수정한 메모',[note.id]);
- assert.equal((await api('/api/life?view=life')).life.journal.find(j=>j.id===note.id).projectId,pat.id,'an edit keeps the project link');
+ await nrow.getByRole('link',{name:/특허 사업화/}).waitFor();
+ assert.equal((await api('/api/life?view=life')).life.journal.find(j=>j.id===note.id).body,'연결 전 메모','note text unchanged by linking');
+ await p.keyboard.press('Escape');
 
  // 6. Settings: three tabs, swipe left/right moves between them in order; vertical drags and text fields don't.
  await p.goto(origin+'/settings');await p.locator('#display').waitFor();
@@ -124,7 +124,7 @@ try{
 
  // 7. Korean project tabs; the rest of the app stays English.
  await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);const tl=p.getByRole('tablist',{name:'Project sections'});await tl.waitFor();
- assert.deepEqual((await tl.getByRole('tab').allInnerTexts()).map(t=>t.trim()),['할 일','일정','특허 자료','메일 자료함','지원사업','메모']);assert.equal(await tl.getAttribute('lang'),'ko');
+ assert.deepEqual((await tl.getByRole('tab').allInnerTexts()).map(t=>t.trim()),['할 일','지원 사업','일정','메일 자료함','특허/자료','메모'] /* UX-12 order */);assert.equal(await tl.getAttribute('lang'),'ko');
  assert.deepEqual((await p.locator('nav.v2-tabs .v2-tab').allInnerTexts()).map(t=>t.trim()),['Home','Calendar','Projects','Settings']);
  await p.getByRole('tab',{name:'메일 자료함'}).click();assert.match(p.url(),/pt=materials/,'URL value unchanged');
  await p.goto(origin+`/projects?id=${lam.id}`);await p.getByRole('tablist',{name:'Project sections'}).getByRole('tab').first().waitFor();assert.deepEqual((await p.getByRole('tablist',{name:'Project sections'}).getByRole('tab').allInnerTexts()).map(t=>t.trim()),['할 일','진행 상황','학습','메모']);
@@ -151,12 +151,12 @@ try{
  await p.getByRole('button',{name:'Add event'}).click();const grant=p.getByRole('link',{name:'Grant calendar access'});await grant.waitFor();assert.equal(await grant.getAttribute('href'),'/api/calendar/connect');
  assert.ok(await p.locator('form').getByRole('button',{name:'Save'}).isDisabled(),'never looks saveable without write access');
  // LAM Research study record: the Day 5 lesson is studied (seeded record); the Day 9 revisit has no linked material.
- await p.goto(origin+`/calendar?date=${today}&view=day&show=google,lam`);assert.equal(await p.getByRole('button',{name:'LAM Research'}).count(),1,'chip renamed');
+ await p.goto(origin+`/calendar?date=${today}&view=day&show=lam`);assert.equal(await p.getByRole('radio',{name:/LAM Research/}).count(),1,'source renamed');
  await p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/}).click();const det=p.getByRole('complementary',{name:'Selected item'});
  const rec=det.locator('.v2-cal-record');await rec.waitFor();assert.match(await rec.innerText(),/Studied/);
- assert.equal(await rec.getByRole('link',{name:'Open Lam Onboarding'}).getAttribute('href'),'/projects?module=lam&pt=learning');
+ assert.equal(await rec.getByRole('link',{name:'Open LAM Onboarding'}).getAttribute('href'),'/projects?module=lam&pt=learning');
  await rec.getByRole('link',{name:'Log a session'}).click();await p.waitForURL(/log=1/);await p.locator('#lesson-log[open]').waitFor();
- await p.goto(origin+`/calendar?date=${today}&view=day&show=google,lam`);await p.getByRole('button',{name:/합성 복습 Day 9/}).click();
+ await p.goto(origin+`/calendar?date=${today}&view=day&show=lam`);await p.getByRole('button',{name:/합성 복습 Day 9/}).click();
  await det.getByText(/Materials not linked/).first().waitFor();assert.match(await det.locator('.v2-cal-record').innerText(),/Revisit/);
  await p.unrouteAll({behavior:'wait'});await c.unrouteAll({behavior:'wait'});
 
@@ -175,5 +175,5 @@ try{
   if(theme==='light')assert.notEqual((await vp2.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).getPropertyValue('--v2-bg'))).trim().toUpperCase(),'#0E0F11');
   await v.close();}
  assert.deepEqual(errors,[],'page errors');
- console.log('PASS: bar pinned on 4 screens (no fixed-breaking ancestors, same size, 8px gap, content clears), fade<bar<notice<popover, keyboard hides bar; top fade off→on→off, no taps; graphite page<card<elevated, role tints, weekly theme leads; Needs Attention first screen; Tasks: project choice, injected failure keeps input + retry, idempotent save with read-back, All tasks with project+status+link, unsaved-exit confirm, ⋯ New task preselects project; Notes kept + linkable, edit keeps link; Settings 3 tabs + swipe; Korean project tabs (lang=ko, URL values unchanged), English nav; MOCK Google month titles 1/2/2/3 + "+N" ≥12px, multi-day bars, read-only + Grant calendar access; LAM Research study record (Studied / Materials not linked, Log a session, Open Lam Onboarding); no zoom lock, touch-action manipulation, 16px fields; 360/390/430/1440 × Midnight/Light no overflow');
+ console.log('PASS: bar pinned on 4 screens (no fixed-breaking ancestors, same size, 8px gap, content clears), fade<bar<notice<popover, keyboard hides bar; top fade off→on→off, no taps; graphite page<card<elevated, role tints, weekly theme leads; Needs Attention first screen; Tasks: project choice, injected failure keeps input + retry, idempotent save with read-back, All tasks with project+status+link, unsaved-exit confirm, ⋯ New task preselects project; Notes kept in Tasks › Earlier notes + linkable; Settings 3 tabs + swipe; Korean project tabs (lang=ko, URL values unchanged), English nav; MOCK Google month titles 1/2/2/3 + "+N" ≥12px, multi-day bars, read-only + Grant calendar access; LAM Research study record (Studied / Materials not linked, Log a session, Open LAM Onboarding); no zoom lock, touch-action manipulation, 16px fields; 360/390/430/1440 × Midnight/Light no overflow');
 }finally{await browser?.close();await h.close();}

@@ -90,11 +90,12 @@ try{
 
  // 3. Calendar: Google Calendar → LAM Research, Google selected first; no 목표 chip or goal items; Lam view shows Day·topic → lesson.
  await p.goto(origin+`/calendar?date=${today}&view=day`);
- const chips=p.getByRole('group',{name:'Show'}).getByRole('button');
- assert.deepEqual(await chips.allInnerTexts(),['Google Calendar','LAM Research']); // UX-10 English names
- assert.deepEqual(await chips.evaluateAll(b=>b.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
+ // UX-12: one source at a time (radio group), Google first.
+ const chips=p.getByRole('radiogroup',{name:'Calendar source'}).getByRole('radio');
+ assert.deepEqual((await chips.allInnerTexts()).map(t=>t.trim()),['Google Calendar','LAM Research']);
+ assert.deepEqual(await chips.evaluateAll(b=>b.map(x=>x.getAttribute('aria-checked'))),['true','false']);
  assert.ok(!(await p.locator('main').innerText()).includes(goal.title),'goal date not drawn');
- await chips.nth(1).click();await p.waitForURL(/show=google%2Clam|show=google,lam/);
+ await chips.nth(1).click();await p.waitForURL(/show=lam/);
  const lesson=p.getByRole('button',{name:/Day 5 · 합성 플라즈마 식각/});await lesson.click();
  const detail=p.getByRole('complementary',{name:'Selected item'});
  await detail.getByRole('heading',{name:'합성 플라즈마 식각'}).waitFor();
@@ -109,7 +110,7 @@ try{
  assert.equal(await p.locator('.v2-lam-block[data-tone="quiz"] .v2-lam-line').filter({hasText:/^[AB]\)/}).count(),2,'options kept');
  await p.getByRole('link',{name:/open in Gmail/}).count();
  await p.getByRole('button',{name:'‹ Calendar'}).click();await p.waitForURL(/\/calendar\?/);
- assert.match(p.url(),/show=google%2Clam|show=google,lam/,'filters kept after back');
+ assert.match(p.url(),/show=lam/,'source kept after back');
  await p.screenshot({path:`${out}/calendar-390.png`,fullPage:true});
 
  // 4. Project: Lam tabs Tasks · Progress · Learning · Notes; no 전용 화면 연결 / 상태·실행 예정일 in the detail.
@@ -172,17 +173,17 @@ try{
  await p.getByRole('heading',{name:'Advanced project settings'}).waitFor();
  await p.locator('.v2-admin-row').filter({hasText:'[합성 테스트] Lam Research Onboarding'}).locator(':scope > summary').click();
  assert.equal(await p.locator('.v2-admin-row[open] .v2-admin-body > label select').inputValue(),'lam','link kept, now managed here');
- // UX-11: no Records tab; its Notes and Export moved into More, and old #records links land there.
+ // UX-11: no Records tab; Export is in More. UX-12: no Notes panel either — old #records / #memo-h links open Tasks › Earlier notes.
  assert.equal(await tab('Records').count(),0,'Records tab removed');
  assert.deepEqual((await p.getByRole('navigation',{name:'Settings sections'}).getByRole('link').allInnerTexts()).map(t=>t.trim()),['Display','Connections','More']);
- const memoTitle=p.locator('section[aria-labelledby="memo-h"] input').first();await memoTitle.fill('[합성] 전환해도 남는 입력');
+ await p.goto(origin+'/settings?new=goal#goals');await tab('More').waitFor();const memoTitle=p.locator('#more input').first();await memoTitle.waitFor();await memoTitle.fill('[합성] 전환해도 남는 입력');
  await p.getByRole('heading',{name:'Export my records'}).waitFor();
  await tab('Connections').click();await tab('More').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
  await p.goBack();await p.waitForURL(/#connections$/);assert.ok(await p.locator('#connections').isVisible(),'back → previous area');
  await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('Connections').getAttribute('aria-current'),'page','refresh keeps area');
  await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('Connections').getAttribute('aria-current'),'page','old anchor opens its area');
  await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('More').getAttribute('aria-current'),'page');
- await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('heading',{name:'Notes',exact:true}).first().waitFor();
+ await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('dialog',{name:'Tasks'}).getByRole('heading',{name:'Earlier notes'}).waitFor();await p.keyboard.press('Escape');
  // The long Connections area scrolls inside the page; the tab row stays at the top.
  await p.goto(origin+'/settings#connections');await p.locator('#connections').waitFor({state:'visible'});await p.waitForTimeout(400);
  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);

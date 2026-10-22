@@ -90,14 +90,14 @@ export default function TaskComposer() {
   useEffect(() => { latestOpen.current = open; }, [open]);
   useEffect(() => {
     const onOpen = (e: Event) => void latestOpen.current((e as CustomEvent).detail);
-    const fromHash = () => { if (window.location.hash === "#tasks") void latestOpen.current(); else if(["#tasks-records","#capture","#memo-h","#records"].includes(window.location.hash))void latestOpen.current({view:"records"}); };
+    const fromHash = () => { if (window.location.hash === "#tasks") void latestOpen.current(); else if(["#tasks-records","#tasks-notes","#capture","#memo-h","#records"].includes(window.location.hash))void latestOpen.current({view:"records"}); };
     window.addEventListener(OPEN_TASKS, onOpen); window.addEventListener("hashchange", fromHash); fromHash();
     return () => { window.removeEventListener(OPEN_TASKS, onOpen); window.removeEventListener("hashchange", fromHash); };
   }, []);
 
   const reallyClose = () => {
     setConfirmClose(false); dialog.current?.close();
-    if (["#tasks","#tasks-records","#capture","#memo-h","#records"].includes(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (["#tasks","#tasks-records","#tasks-notes","#capture","#memo-h","#records"].includes(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
   const requestClose = () => (dirty && phase.kind !== "saving" ? setConfirmClose(true) : reallyClose());
   const discard = () => { setTitle(""); setNote(""); setClientId(newClientId()); setPhase({ kind: "idle" }); reallyClose(); };

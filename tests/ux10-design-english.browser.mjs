@@ -26,7 +26,7 @@ try{
  const apiBodies=[];p.on('response',async r=>{if(r.url().includes('/api/')&&/json/.test(r.headers()['content-type']??''))apiBodies.push(await r.text().catch(()=>''));});
  await p.goto(origin+'/');await p.getByRole('heading',{name:/Needs Attention/}).waitFor();
  const doc=await p.evaluate(()=>({lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,
-  glow:getComputedStyle(document.querySelector('.v2-root'),'::before').backgroundImage}));
+  glow:getComputedStyle(document.querySelector('.v2-root')).backgroundImage})); // UX-12: the gradient is part of the root background, no fixed layer
  assert.equal(doc.lang,'en');assert.equal(doc.theme,'dark','Midnight by default');assert.equal(doc.bg,'rgb(14, 15, 17)','graphite base (UX-11)');assert.match(doc.glow,/gradient/,'background gradient layer');
 
  // 2. Home carousel: one card per slide, the next one peeks; capsule = current page; dots follow scroll and move pages.

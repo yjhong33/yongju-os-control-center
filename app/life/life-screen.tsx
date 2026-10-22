@@ -7,7 +7,7 @@ export function lifeTarget(href: string) {
   const url = new URL(href);
   const tab = url.searchParams.get("tab") ?? url.hash.replace("#", "");
   if (tab === "goals") return "/settings#goals";
-  if (tab === "footsteps") return "/#tasks-records";
+  if (tab === "footsteps") return "/#tasks-notes"; // UX-12: earlier notes live in Tasks
   const project = url.searchParams.get("project");
   if (project) return `/projects?id=${encodeURIComponent(project)}`;
   return url.searchParams.get("new") === "project" ? "/projects?new=1" : "/projects";

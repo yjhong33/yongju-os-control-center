@@ -95,11 +95,15 @@ html[data-theme="dark"] .v2-root {
   --v2-role-learn: #B9A6F2; --v2-role-schedule: #8FB3EC;
   color-scheme: dark;
 }
-/* One fixed background layer with soft multi-colour light (no repaint on scroll; no backdrop blur here). */
-.v2-root { position: relative; isolation: isolate; }
-.v2-root::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(120% 70% at 0% 0%, var(--v2-glow-1), transparent 60%), radial-gradient(90% 60% at 100% 8%, var(--v2-glow-2), transparent 62%),
-    radial-gradient(110% 60% at 50% 100%, var(--v2-glow-3), transparent 65%), var(--v2-bg); }
+/* UX-12: the soft multi-colour light is painted as part of the root's own background (sized to the first screen, scrolls
+   with the page). The earlier fixed z-index:-1 layer and the isolated stacking context it needed are gone, so nothing
+   above the bottom bar creates a stacking context or a second fixed layer (a WebKit-sensitive combination). */
+.v2-root { background: radial-gradient(120% 70% at 0% 0%, var(--v2-glow-1), transparent 60%) no-repeat 0 0 / 100% 900px,
+  radial-gradient(90% 60% at 100% 8%, var(--v2-glow-2), transparent 62%) no-repeat 0 0 / 100% 900px,
+  radial-gradient(110% 60% at 50% 100%, var(--v2-glow-3), transparent 65%) no-repeat 0 0 / 100% 900px, var(--v2-bg); }
+/* iOS enlarges text in landscape unless told not to, which can push lines wider than the screen. Keep the authored size
+   (user text-size and zoom settings still apply). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html[data-theme="dark"] { background: #0E0F11; }
 
 .v2-root a { color: var(--v2-primary); text-decoration: none; }
@@ -936,9 +940,48 @@ html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-t
 .v2-tasks-all { display: flex; flex-direction: column; gap: 14px; }
 .v2-tasks-group .v2-list { margin-top: 4px; }
 /* Token-only wrapper for app-wide dialogs mounted from the root layout (Tasks). No page background or layout of its own. */
-.v2-root.v2-overlay-root { min-height: 0; background: transparent; position: static; isolation: auto; }
-.v2-root.v2-overlay-root::before { content: none; }
+.v2-root.v2-overlay-root { min-height: 0; background: transparent; }
 
-/* The retained-record path is a Tasks view, not another navigation destination. */
+/* ===== UX-12 layer ===== */
+/* Top scroll fade, tuned: 44px (+ top safe area), eased stops so content dissolves instead of meeting a hard edge. Same
+   rules as UX-11: shown only after scrolling, never takes touches, under sticky tab rows, no transition with reduced motion. */
+.v2-top-fade { height: calc(env(safe-area-inset-top) + 44px);
+  background: linear-gradient(to bottom, var(--v2-bg) 0, var(--v2-bg) env(safe-area-inset-top),
+    color-mix(in srgb, var(--v2-bg) 82%, transparent) calc(env(safe-area-inset-top) + 12px),
+    color-mix(in srgb, var(--v2-bg) 40%, transparent) calc(env(safe-area-inset-top) + 28px), transparent 100%); }
+@supports not (background: color-mix(in srgb, red 10%, blue)) {
+  .v2-top-fade { background: linear-gradient(to bottom, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
+}
+/* Tab pager (tab-swipe.ts): the browser keeps vertical scroll + pinch-zoom, horizontal pans drive the tab change. The
+   visible panel follows the finger while dragging and slides in briefly after a change. Reduced motion: no movement. */
+[data-swipe] { touch-action: pan-y pinch-zoom; }
+[data-swipe] > :not([hidden]) { will-change: auto; }
+[data-swipe][data-dragging] > :not([hidden]) { transform: translateX(var(--v2-drag, 0)); transition: none; }
+[data-swipe]:not([data-dragging]) > :not([hidden]) { transition: transform 160ms var(--v2-ease); }
+[data-swipe][data-enter="next"] > :not([hidden]) { animation: v2-swipe-next 200ms var(--v2-ease); }
+[data-swipe][data-enter="prev"] > :not([hidden]) { animation: v2-swipe-prev 200ms var(--v2-ease); }
+@keyframes v2-swipe-next { from { transform: translateX(28px); opacity: .55; } to { transform: none; opacity: 1; } }
+@keyframes v2-swipe-prev { from { transform: translateX(-28px); opacity: .55; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [data-swipe] > :not([hidden]) { transition: none !important; animation: none !important; transform: none !important; } }
+/* Calendar source (UX-12): single-select segment (radio group); the chosen source is the filled capsule. */
+.v2-cal-source { flex: 1 1 auto; max-width: 420px; }
+.v2-cal-source .v2-seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 12px; }
+.v2-seg-btn[aria-checked="true"] { background: var(--v2-surface); color: var(--v2-primary-ink); font-weight: 700; box-shadow: 0 1px 2px var(--v2-shadow); }
+html[data-theme="dark"] .v2-seg-btn[aria-checked="true"] { background: var(--v2-primary-soft); }
+/* Tasks › Earlier notes (UX-12). */
+.v2-tasks-notes { display: flex; flex-direction: column; gap: 10px; }
+.v2-tasks-note { flex-wrap: wrap; align-items: flex-start; }
+.v2-tasks-note > .v2-row-main { flex: 1 1 100%; gap: 2px; }
+.v2-tasks-note .v2-meta.v2-num { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.v2-tasks-note-actions { flex-wrap: wrap; }
+.v2-tasks-note-link { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.v2-tasks-notes-link { align-self: flex-start; }
+.v2-tasks-source { padding: 8px 10px; border-radius: var(--v2-r-sm); background: var(--v2-surface-2); }
+.v2-cal-lesson-body { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+/* The pager area reaches the bottom of the screen even when a tab is short, so a swipe in the empty space below the
+   content still changes the tab (the bottom bar and its clearance are outside it). */
+[data-swipe] { min-height: calc(100dvh - 240px - var(--v2-tabbar-h) - env(safe-area-inset-bottom)); }
+
+/* The bounded retained-records view belongs to Tasks. */
 .v2-tasks [aria-label="Tasks view"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .v2-tasks [aria-label="Tasks view"] .v2-seg-btn { min-width: 0; white-space: normal; padding: 8px 6px; min-height: 44px; line-height: 20px; }

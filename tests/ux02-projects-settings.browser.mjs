@@ -29,12 +29,12 @@ try{
   await row.locator(':scope > summary').click();await row.locator('.v2-admin-body > label select').selectOption(module);
   await p.waitForFunction(async([pid,m])=>(await (await fetch('/api/project-modules')).json()).links.some(l=>l.projectId===pid&&l.module===m),[id,module]);};
 
- // Navigation: Home·Calendar·Projects·Settings, no separate settings icon; Note archive under Settings with its URL kept.
+ // Navigation: Home·Calendar·Projects·Settings, no separate settings icon; archived notes (/archive, reached from Tasks › Earlier notes) under Settings with its URL kept.
  await p.setViewportSize({width:390,height:844});await p.goto(origin+'/projects');
  const tabs=p.locator('nav.v2-tabs');await tabs.locator('.v2-tab').first().waitFor();
  assert.deepEqual((await tabs.locator('.v2-tab').allInnerTexts()).map(t=>t.trim()),['Home','Calendar','Projects','Settings'] /* UX-09 English labels */);
  assert.equal(await p.getByRole('link',{name:'Settings · Connections'}).count(),0,'no duplicate settings icon');
- await p.goto(origin+'/archive');await p.getByRole('heading',{name:'Note archive'}).waitFor();await tabs.locator('[aria-current="page"]').waitFor();
+ await p.goto(origin+'/archive');await p.getByRole('heading',{name:'Archived notes'}).waitFor();await tabs.locator('[aria-current="page"]').waitFor();
  assert.equal((await tabs.locator('[aria-current="page"]').innerText()).trim(),'Settings');
  // Old URLs forward.
  await p.goto(origin+'/life#goals');await p.waitForURL(/\/settings#goals/);
@@ -120,5 +120,5 @@ try{
  const after=await (await h.fetch('/api/life?view=life')).json();
  assert.deepEqual(after.life.projects.map(x=>x.id).sort(),before.life.projects.map(x=>x.id).sort());
  assert.ok(after.life.journal.some(j=>j.id===note.id));assert.equal(after.lamEntries.length,before.lamEntries.length);
- console.log('PASS: 4-menu nav, Note archive under Settings, old URLs forward, simple project list, owner-scoped rename and reversible archive, explicit module link, Lam date/content views with separated lesson/quiz/answers/my answer, inert mail HTML, search kept after back, dev history, theme persisted before paint, 390/834/1440 light+dark no overflow/white, data preserved');
+ console.log('PASS: 4-menu nav, /archive under Settings, old URLs forward, simple project list, owner-scoped rename and reversible archive, explicit module link, Lam date/content views with separated lesson/quiz/answers/my answer, inert mail HTML, search kept after back, dev history, theme persisted before paint, 390/834/1440 light+dark no overflow/white, data preserved');
 }finally{await browser?.close();await h.close();}
