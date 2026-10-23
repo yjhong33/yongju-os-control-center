@@ -26,7 +26,7 @@ type UnifiedItem = { id: string; title: string; targetYear: number | null; organ
   forms?: Array<{ url: string; name: string }>;
   eligibilityChecklist?: string[]; requiredMaterials?: string[]; sources?: Source[]; manualRecordId?: string | null; category?: "tracking" | "reference";
   displayStatus?: string; sourceLabel?: string; lastSuccessAt?: number | null; sourceState?: string | null; version?: number };
-type Tracking = { state?: string; lastSuccessAt?: number | null; lastAttemptAt?: number | null; lastCollectionAttemptAt?: number | null; errorCode?: string; sourceErrors?: Array<{ source: string; code: string }> };
+type Tracking = { state?: string; lastSuccessAt?: number | null; lastAttemptAt?: number | null; lastCollectionAttemptAt?: number | null; errorCode?: string; collectionErrorCode?: string | null; sourceErrors?: Array<{ source: string; code: string }> };
 type Program = { id: string; title: string; targetYear: number; sourceUrl: string; formUrl: string | null; applicationOpensOn: string | null; applicationClosesOn: string | null; datesConfirmed: number; status: string; version: number; eligibilityChecklist: string[]; requiredMaterials: string[]; sourceState: string | null; lastSuccessAt: number | null; deadlineState?: string };
 type NotionGrant = { id: string; title: string; targetYear: number; sourceUrl: string; notionUrl: string; applicationOpensOn: string | null; applicationClosesOn: string | null; datesConfirmed: number; publishedOn: string | null; summary: string; periodText?: string; forms: Array<{ url: string; name: string }>; eligibilityChecklist: string[]; requiredMaterials: string[] };
 type Alert = { id: string; eventType: string; state: string; evidenceUrl: string | null; createdAt: number; displayLabel?: string };
@@ -102,7 +102,7 @@ function trackingLine(t: Tracking | null, failed: boolean): { tone: "ok" | "warn
   if (!t || !t.state || t.state === "not_checked") return { tone: "idle", text: "자동 추적 기록 없음", detail: null };
   const at = t.lastSuccessAt ? stamp(t.lastSuccessAt) : null;
   if (t.state === "notion_auth_expired" || t.errorCode === "notion_auth_expired") return { tone: "bad", text: "자동 추적 · 연결 갱신 필요", detail: "기존 Notion 서버 연결이 인증되지 않았어요. 기존 연결을 다시 인증한 뒤 확인해 주세요. 비밀값은 채팅으로 보내지 마세요." };
-  if (t.state === "notion_permission_required" || t.errorCode === "notion_permission_required") return { tone: "bad", text: "자동 추적 · 데이터베이스 권한 필요", detail: "기존 Notion 연결에 ‘공고·기회’ 데이터베이스의 읽기 권한이 필요해요. 데이터베이스 메뉴의 연결에서 기존 앱 연결을 추가해 주세요." };
+  if (t.state === "notion_permission_required" || t.errorCode === "notion_permission_required") return { tone: "bad", text: "자동 추적 · 데이터베이스 권한 필요", detail: t.collectionErrorCode === "notion_permission_required" ? "Notion 목록 읽기는 성공했지만 자동 수집 결과를 ‘공고·기회’에 저장하지 못했어요. 데이터베이스 메뉴의 연결에서 기존 앱 연결의 편집 권한을 확인해 주세요." : "기존 Notion 연결에 ‘공고·기회’ 데이터베이스의 읽기 권한이 필요해요. 데이터베이스 메뉴의 연결에서 기존 앱 연결을 확인해 주세요." };
   if (t.state === "notion_source_missing" || t.errorCode === "notion_source_missing") return { tone: "bad", text: "자동 추적 · 데이터베이스 확인 필요", detail: "등록된 Notion ‘공고·기회’ 데이터 소스를 기존 앱 연결에서 찾지 못했어요. 데이터베이스 공유와 이동·삭제 여부를 확인해 주세요." };
   if (t.state === "notion_not_configured") return { tone: "bad", text: "자동 추적 · 설정 필요", detail: "서버에 Notion 연결이 설정되지 않았어요." };
   if (t.state === "error" || t.state === "expired" || t.state === "cache_invalid") return { tone: "bad", text: at ? `자동 추적 확인 필요 · 마지막 성공 ${at}` : "자동 추적 확인 필요", detail: `Notion을 읽지 못했어요${t.errorCode ? ` (${t.errorCode})` : ""}. 마지막으로 성공한 정보는 유지돼요.` };
