@@ -3,10 +3,10 @@
 ## UX-18 home, Gmail/LAM, grants integration (2026-10-23)
 
 - Claude final frontend `8ae29f5` and Codex UX-18 backend contracts/commits `d151b21`, `e2e2d4f`, `d0b4763` are integrated in `codex/ux-18-home-mail-learning` at `3b4067b` plus local verification follow-ups.
-- Final local build, validation, tsc, lint and all 509 unit/D1 tests passed. Chrome + built Worker + isolated D1 passed actual display-settings API persistence/CAS/conflict, mobile/web shared ordering and appearance failure handling. Strict audit and deployment results will be added after completion.
+- Final local build, validation, tsc, lint and all 509 unit/D1 tests passed. Chrome + built Worker + isolated D1 passed actual display-settings API persistence/CAS/conflict, mobile/web shared ordering and appearance failure handling. Strict audit had no findings. Commit `df6ef0e` deployed successfully in Actions `39901421362`; Worker version `8973cfe0` is 100% on the private trial URL.
 - Remote private trial D1 has 24 migrations through `0023_ux_09_mail_metadata.sql`; `account_display_settings` is absent. No remote SQL ran. The exact one-table approval/backup packet is `docs/results/UX-18-db-approval.md`; UX-18 UI must keep saving disabled until schema exists.
-- Real Gmail audit found 19 morning-diary messages for the inspected date range with LAM sections; this is discovery, not app import. Existing 8 lesson materials and user records remain untouched. Gmail has visible-app polling, no Gmail/LAM Cron. Existing Notion tracking had 5 items and partial-source/connection warnings; no live Notion refresh/write ran in this session.
-- Current release state and verified remaining actions: `docs/results/UX-18-integration.md`. Deployment and authenticated data import are pending confirmation in this work cycle; do not report those as complete before evidence.
+- Real Gmail audit found 19 morning-diary messages for the inspected date range with LAM sections; this is discovery, not app import. Post-deploy UI still showed 8 lessons/0 records through 2026-10-02. Existing Daily/Study labels are bound to Lam Onboarding; read-only sync returned `gmail_unavailable` / “Gmail didn’t respond”, so app import is unconfirmed. Existing user records remain untouched. Gmail has visible-app polling, no Gmail/LAM Cron. Support UI showed the unified Korean list (6 current, 2 closed) and Notion access required; Notion refresh POST was not invoked because it can upsert into Notion.
+- Current release state, database approval packet, and verified remaining actions: `docs/results/UX-18-integration.md`, `docs/results/UX-18-db-approval.md`. Remote schema and real LAM app import remain incomplete; do not report those as complete before evidence.
 
 ## 현재
 
