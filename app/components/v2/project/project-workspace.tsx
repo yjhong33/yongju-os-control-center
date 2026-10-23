@@ -1,19 +1,19 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronRight, ExternalLink, FileText, Mail, Trash2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ChevronRight, ExternalLink, FileText, Mail, MoreHorizontal, Trash2 } from "lucide-react";
+import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
-import { createArchiveHttpSource } from "@/lib/archive/archive-client.mjs";
 import { StatusBadge, type BadgeTone } from "../ui";
 import TodoPanel from "./todo-panel";
 import Disclosure from "../disclosure";
 import DevHistory from "./dev-history";
-import GrantsWorkspace from "./grants-workspace";
+import GrantsPanel from "./grants-panel";
 import ProjectMailWorkspace from "./project-mail-workspace";
-import MailSchedule, { type MailAction } from "./mail-schedule";
 import LamProject, { LamProgress } from "../lam/lam-project";
 import { CreateForm, Field, TextAreaField } from "../life/life-forms";
 import { usePrivateRead } from "../private-read";
+import LibraryCapture from "../library/library-capture";
 import type { LamEntry, LibraryItem, Params, Project } from "@/app/projects/projects-screen";
 import { ONBOARDING_ITEMS } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 import { PATENT_CASE, PATENT_DOCUMENTS, PATENT_NOTION, PATENT_SURVEY } from "@/lib/projects/patent-snapshot.mjs";
@@ -21,7 +21,7 @@ import { PROJECT_TAB_LABEL as L } from "./project-tab-labels";
 import { useTabSwipe } from "../tab-swipe";
 
 type Journal = { id: string; occurredAt: string; title: string; body: string; projectId: string | null; createdAt: string };
-type Step = { id: string; title: string; status: string; dueOn: string | null; archivedAt: string | null; version?: string; evidence: { kind: string; ref: string | null } | null };
+type Step = { id: string; title: string; status: string; dueOn: string | null; archivedAt: string | null; evidence: { kind: string; ref: string | null } | null };
 type Tab = { key: string; label: string };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
@@ -94,9 +94,9 @@ export default function ProjectWorkspace({ project, journal, library, lamEntries
       case "schedule": return <Schedule projectId={project.id} module={module} refreshKey={reopened.schedule} />;
       case "onboarding": return <LamProgress projectId={project.id} library={library} refreshKey={reopened.onboarding} />;
       case "learning": return <LamProject projectId={project.id} lamEntries={lamEntries} library={library} params={params} navigate={navigate} base={{ id: project.id, pt: "learning" }} />;
-      case "materials": return <><ProjectMailWorkspace projectId={project.id} refreshKey={reopened.materials} defaultCategory={module === "patent" ? "patent" : module === "lam" ? "lam_onboarding" : "general_requests"} /><Materials projectId={project.id} library={library} module={module} /></>;
+      case "materials": return <><ProjectMailWorkspace projectId={project.id} module={module} refreshKey={reopened.materials} /><Materials projectId={project.id} library={library} module={module} /></>;
       case "patent": return <PatentDocs projectId={project.id} library={library} />;
-      case "grants": return <GrantsWorkspace projectId={project.id} />;
+      case "grants": return <GrantsPanel projectId={project.id} />;
       case "dev": return <DevHistory />;
       case "records": return <Records project={project} journal={journal} />;
       default: return null;
@@ -158,9 +158,6 @@ function usePatentReviews(projectId: string, enabled: boolean) {
  */
 function Schedule({ projectId, module, refreshKey }: { projectId: string; module: string | null; refreshKey?: number }) {
   const steps = usePrivateRead<{ items: Step[] }>(`/api/projects/${encodeURIComponent(projectId)}/steps`, refreshKey);
-  // UX-18: dates found in this project's mail (rule-added tasks and candidates), with their quote and original.
-  const mail = usePrivateRead<{ items: MailAction[] }>(`/api/project-mail-actions?projectId=${encodeURIComponent(projectId)}`, refreshKey);
-  const fromMail = new Set((mail.data?.items ?? []).map(a => a.projectStepId).filter(Boolean));
   const { read, save, retry } = usePatentReviews(projectId, module === "patent");
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean; undo?: () => void } | null>(null);
@@ -168,7 +165,7 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
   type Row = { key: string; date: string; title: string; note: string; certainty: "confirmed" | "expected" | "todo"; url?: string; review?: TimelineItem & SourceReview };
   const timeline: TimelineItem[] = module === "patent" ? (read.phase === "ready" ? read.items : [...PATENT_CASE.timeline]) : [];
   const rows: Row[] = [
-    ...(steps.data?.items ?? []).filter(s => !s.archivedAt && s.status !== "done" && s.dueOn).map(s => ({ key: `s-${s.id}`, date: s.dueOn!, title: s.title, note: fromMail.has(s.id) ? "Task from mail · details below" : "Task due date", certainty: "todo" as const })),
+    ...(steps.data?.items ?? []).filter(s => !s.archivedAt && s.status !== "done" && s.dueOn).map(s => ({ key: `s-${s.id}`, date: s.dueOn!, title: s.title, note: "Task due date", certainty: "todo" as const })),
     ...timeline.map((e, i) => ({ key: e.sourceId ?? `p-${i}`, date: e.date, title: e.text, note: e.certainty === "expected" ? "Expected from the notice · not confirmed" : "Date stated in the firm’s mail", certainty: e.certainty as "confirmed" | "expected", url: e.url, review: read.phase === "ready" ? e as TimelineItem & SourceReview : undefined })),
     ...(module === "lam" ? ONBOARDING_ITEMS.map((i, k) => ({ key: `l-${k}`, date: i.date, title: i.title, note: i.status, certainty: (i.certainty === "confirmed" ? "confirmed" : "expected") as "confirmed" | "expected", url: i.url })) : []),
   ];
@@ -200,8 +197,6 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
       </li>)}</ul>
     </Section>}
     <Section title="Upcoming" extra={<Link href="/calendar">Calendar</Link>}>{upcoming.length ? plain(upcoming) : <p className="v2-empty">No upcoming dates. Task due dates show up here.</p>}</Section>
-    {mail.error && mail.error !== 404 && <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load dates from mail. <button type="button" className="v2-link-btn" onClick={mail.retry}>Try again</button></div>}
-    {mail.data && <MailSchedule projectId={projectId} actions={mail.data.items} steps={steps.data?.items ?? []} today={t} reload={() => { mail.retry(); steps.retry(); }} />}
     {checked.length > 0 && <Section title="Reviewed" extra={<span className="v2-meta v2-num">{checked.length}</span>}>
       <ul className="v2-list">{checked.map(r => <li key={r.key} className="v2-row v2-onb-row" data-row={r.key} data-checked="">{date(r)}{main(r)}
         <span className="v2-sched-done"><StatusBadge tone="done">Reviewed</StatusBadge><button type="button" className="v2-link-btn" disabled={busy !== null} aria-label={`Undo review of ${r.title}`} onClick={() => toggle(r, false)}>Undo</button></span>
@@ -239,8 +234,7 @@ function Materials({ projectId, library, module }: { projectId: string; library:
   const linked = library.filter(l => l.projectId === projectId);
   const lessons = module === "lam" ? library.filter(l => l.kind === "learning_sheet") : [];
   return <>
-    <GmailLine scope="Labels linked to this project" />
-    <Section title="Project materials" extra={<span className="v2-meta v2-num">{linked.length}</span>}><LibraryList items={linked} empty="No materials linked yet. Link one from a material’s page." /></Section>
+    <Section title="Project materials" extra={<span className="v2-meta v2-num">{linked.length}</span>}><LibraryList items={linked} empty="No materials linked yet. Save one below, or link one from a material’s page." /><LibraryCapture projectId={projectId} /></Section>
     {module === "lam" && <Section title="Lessons" extra={<span className="v2-meta v2-num">{lessons.length}</span>}><LibraryList items={lessons.slice(0, 8)} empty="No saved lessons." /></Section>}
     {module === "lam" && <Section title="Onboarding mail"><ul className="v2-list">{ONBOARDING_ITEMS.slice().sort((a, b) => b.date.localeCompare(a.date)).map(i => <li key={`${i.date}-${i.title}`}><a href={i.url} target="_blank" rel="noopener noreferrer" className="v2-row"><Mail size={16} aria-hidden="true" className="v2-row-chevron" /><span className="v2-row-main"><span className="v2-row-title">{i.source}</span><span className="v2-meta v2-num">{md(i.date)} · {i.title}</span></span><ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" /></a></li>)}</ul></Section>}
   </>;
@@ -271,7 +265,8 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
         <p className="v2-meta" style={{ margin: 0 }}>Files stay in Gmail and aren’t copied here. Names, dates and versions come from the mail (surveyed {PATENT_SURVEY.surveyedAt}).</p>
       </Disclosure>
       {linked.length > 0 ? <Disclosure title="Saved materials" meta={`${linked.length}`}><LibraryList items={linked} empty="" /></Disclosure>
-        : <p className="v2-meta" style={{ margin: 0 }}>No saved materials · Link one to this project from the material’s page.</p>}
+        : <p className="v2-meta" style={{ margin: 0 }}>No saved materials yet.</p>}
+      <LibraryCapture projectId={projectId} />
       <Disclosure title="Notion plans" meta={`${PATENT_NOTION.length}`}><ul className="v2-dev-links">{PATENT_NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="v2-nowrap">{" "}↗</span></a></li>)}</ul></Disclosure>
     </div>
   </>;
@@ -279,87 +274,53 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
 
 /**
  * 메모 (UX-08, was 기록): this project's memos only. Lam study records live in the 학습 tab, so nothing is lost here.
- * UX-18: "Delete note" archives it through the existing PATCH /api/life/journal/:id {archived:true}; it can be restored
- * (Undo right after, or later from the archive). Never a permanent delete; mail, attachments and the project are untouched.
+ * UX-18: each note has "Delete note" in its own ⋯ menu (away from Write/Save). Delete = the existing recoverable archive
+ * (PATCH /api/life/journal/:id {archived:true}; Codex's optional projectId scoping can be added once deployed); the confirmation names the note and says it can be restored and that
+ * mail and other materials aren't touched. The note leaves the list and count at once; Undo (or the note archive)
+ * restores it. If the server refuses, the note comes back with the reason. No permanent or bulk delete.
  */
 function Records({ project, journal }: { project: Project; journal: Journal[] }) {
   const [writing, setWriting] = useState(false);
-  const [gone, setGone] = useState<Record<string, true>>({});
-  const [busy, setBusy] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<Record<string, true>>({});
+  const [confirm, setConfirm] = useState<Journal | null>(null);
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; error?: boolean; undo?: Journal } | null>(null);
-  const [confirming, setConfirming] = useState<Journal | null>(null);
-  const archive = useMemo(() => createArchiveHttpSource({ projectId: project.id }), [project.id]);
-  const memos = journal.filter(j => j.projectId === project.id && !gone[j.id]);
-  const refresh = () => window.dispatchEvent(new Event("yongju-private-refresh"));
-  const remove = async (memo: Journal) => {
-    setBusy(memo.id); setNote(null);
-    try {
-      await archive.archive(memo.id);
-      setGone(g => ({ ...g, [memo.id]: true }));
-      setNote({ text: `Deleted “${memo.title}”. It’s under Deleted notes below and can be restored.`, undo: memo });
-      refresh();
-    } catch (e) { setNote({ text: `${ARCHIVE_ERR[(e as { code?: string })?.code ?? ""] ?? "Couldn’t delete the note."} It’s still here.`, error: true }); }
-    finally { setBusy(null); setConfirming(null); }
+  const memos = journal.filter(j => j.projectId === project.id && !hidden[j.id]);
+  const archive = async (m: Journal, archived: boolean) => {
+    const r = await fetch(`/api/life/journal/${encodeURIComponent(m.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ archived }) });
+    if (!r.ok) throw new Error(r.status === 401 ? "Your session ended. Sign in again, then retry." : "Couldn’t delete the note. It’s back in the list.");
   };
-  const restore = async (memo: Journal) => {
-    setBusy(memo.id); setNote(null);
-    try {
-      await archive.restore(memo.id);
-      setGone(g => { const next = { ...g }; delete next[memo.id]; return next; });
-      setNote({ text: `Restored “${memo.title}”.` });
-      refresh();
-    } catch (e) { setNote({ text: `${ARCHIVE_ERR[(e as { code?: string })?.code ?? ""] ?? "Couldn’t restore it here."} Restore it from Deleted notes below.`, error: true }); }
-    finally { setBusy(null); }
+  const remove = async (m: Journal) => {
+    setBusy(true); setNote(null); setHidden(h => ({ ...h, [m.id]: true }));
+    try { await archive(m, true); setConfirm(null); setNote({ text: `Deleted “${m.title}”. It’s in the note archive and can be restored.`, undo: m }); window.dispatchEvent(new Event("yongju-private-refresh")); }
+    catch (error) { setHidden(h => { const next = { ...h }; delete next[m.id]; return next; }); setConfirm(null); setNote({ text: error instanceof Error ? error.message : "Couldn’t delete the note.", error: true }); }
+    finally { setBusy(false); }
   };
-  return <Section title="Notes" extra={<span className="v2-quick-row"><span className="v2-meta v2-num">{memos.length}</span><button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "Close" : "Write a note"}</button></span>}>
+  const undo = async (m: Journal) => {
+    setBusy(true);
+    try { await archive(m, false); setHidden(h => { const next = { ...h }; delete next[m.id]; return next; }); setNote({ text: `Restored “${m.title}”.` }); window.dispatchEvent(new Event("yongju-private-refresh")); }
+    catch { setNote({ text: "Couldn’t restore it here. Restore it from the note archive.", error: true }); }
+    finally { setBusy(false); }
+  };
+  return <Section title="Notes" extra={<span className="v2-quick-row"><span className="v2-meta v2-num" aria-label={`${memos.length} notes`}>{memos.length}</span><button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "Close" : "Write a note"}</button></span>}>
     {writing && <CreateForm type="journal" label="Project note" button="Save note" onDone={() => setWriting(false)}>
       <input type="hidden" name="projectId" value={project.id} />
       <Field name="title" label="Title" required autoFocus />
       <Field name="occurredAt" label="Date" type="date" defaultValue={today()} required />
       <TextAreaField name="body" label="Note" required />
     </CreateForm>}
-    {note && <p role={note.error ? "alert" : "status"} className={note.error ? "v2-alert v2-alert-danger" : "v2-meta v2-sched-note"} style={{ margin: 0 }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" disabled={busy !== null} onClick={() => void restore(note.undo!)}>Undo</button></>}</p>}
+    {note && <p className="v2-meta" role={note.error ? "alert" : "status"} style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}
+      {note.undo && <> <button type="button" className="v2-link-btn" disabled={busy} onClick={() => void undo(note.undo!)}>Undo</button> · <Link href="/archive">Note archive</Link></>}</p>}
     {memos.length === 0 ? <p className="v2-empty">No notes for this project yet.</p>
-      : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row v2-memo-row" data-memo={m.id}>
-        <span className="v2-memo-row-head"><span className="v2-meta v2-num">{m.occurredAt}</span>
-          <button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} aria-label={`Delete note: ${m.title}`} onClick={() => setConfirming(m)}><Trash2 size={15} aria-hidden="true" />Delete</button></span>
-        <span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></li>)}</ul>}
-    <DeletedNotes projectId={project.id} archive={archive} version={Object.keys(gone).length} onRestored={memo => { setGone(g => { const next = { ...g }; delete next[memo.id]; return next; }); refresh(); }} />
-    <ConfirmDialog open={Boolean(confirming)} title="Delete this note?" confirmLabel="Delete note" busy={busy !== null} onCancel={() => setConfirming(null)} onConfirm={() => confirming && void remove(confirming)}>
-      “{confirming?.title}” moves to Deleted notes at the bottom of this tab. You can restore it there, or undo right after. Mail, attachments and the project don’t change.
+      : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row v2-note-row">
+        <div className="v2-note-main"><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></div>
+        <PopoverMenu label={`Actions for note ${m.title}`} triggerClassName="v2-icon-btn v2-note-more" items={[
+          { key: "delete", label: "Delete note…", icon: Trash2, danger: true, disabled: busy, onSelect: () => setConfirm(m) },
+        ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>
+      </li>)}</ul>}
+    <Link href="/settings#records" className="v2-text-link">All notes and note archive</Link>
+    <ConfirmDialog open={Boolean(confirm)} title={`Delete “${confirm?.title ?? ""}”?`} confirmLabel="Delete note" tone="danger" busy={busy} onCancel={() => setConfirm(null)} onConfirm={() => confirm && void remove(confirm)}>
+      The note moves to the note archive, where you can restore it. Only this note is affected — mail, attachments and other project materials stay as they are.
     </ConfirmDialog>
   </Section>;
-}
-const ARCHIVE_ERR: Record<string, string> = { UNAUTHORIZED: "Your session ended. Sign in again.", NOT_FOUND: "That note wasn’t found. It may have changed elsewhere.", STATE_CONFLICT: "That note changed elsewhere first.", NETWORK: "No connection." };
-
-type ArchivedNote = { id: string; title: string; occurredAt: string; projectId: string | null; archivedAt: string; snippet?: string };
-/** Deleted (archived) notes of this project, read from GET /api/life/journal/archived page by page; each can be restored. */
-function DeletedNotes({ projectId, archive, version, onRestored }: { projectId: string; archive: ReturnType<typeof createArchiveHttpSource>; version: number; onRestored: (memo: Journal) => void }) {
-  const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<ArchivedNote[] | null>(null), [cursor, setCursor] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
-  const load = async (from: string | null) => {
-    setBusy(true); setError(null);
-    try { const page = await archive.list(from); setItems(old => [...(from ? old ?? [] : []), ...(page.items as ArchivedNote[]).filter(i => i.projectId === projectId)]); setCursor(page.nextCursor); }
-    catch { setError("Couldn’t load deleted notes."); }
-    finally { setBusy(false); }
-  };
-  // A note deleted while this list is open is added by reloading it (the delete happened elsewhere on this tab).
-  const [seen, setSeen] = useState(version);
-  if (seen !== version) { setSeen(version); if (open) queueMicrotask(() => void load(null)); }
-  const restore = async (item: ArchivedNote) => {
-    setBusy(true); setError(null);
-    try { await archive.restore(item.id); setItems(old => (old ?? []).filter(i => i.id !== item.id)); onRestored({ id: item.id, title: item.title, occurredAt: item.occurredAt, body: "", projectId, createdAt: "" }); }
-    catch { setError("Couldn’t restore it. It’s still in Deleted notes."); }
-    finally { setBusy(false); }
-  };
-  return <details className="v2-details" onToggle={e => { const next = (e.currentTarget as HTMLDetailsElement).open; setOpen(next); if (next) void load(null); }}>
-    <summary>Deleted notes{items ? ` · ${items.length}${cursor ? "+" : ""}` : ""}</summary>
-    {busy && !items && <p role="status" className="v2-meta" style={{ margin: 0 }}>Loading…</p>}
-    {items && (items.length === 0 ? <p className="v2-empty">No deleted notes for this project{cursor ? " on this page" : ""}.</p>
-      : <ul className="v2-list">{items.map(i => <li key={i.id} className="v2-row"><span className="v2-row-main"><span className="v2-row-title">{i.title}</span><span className="v2-meta v2-num">{i.occurredAt} · deleted {i.archivedAt.slice(0, 10)}</span></span>
-        <button type="button" className="v2-btn" disabled={busy} onClick={() => void restore(i)}>Restore</button></li>)}</ul>)}
-    {cursor && <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => void load(cursor)}>Load more</button>}
-    {error && <p role="alert" className="v2-meta" style={{ margin: 0 }}>{error} <button type="button" className="v2-link-btn" onClick={() => void load(null)}>Try again</button></p>}
-  </details>;
 }

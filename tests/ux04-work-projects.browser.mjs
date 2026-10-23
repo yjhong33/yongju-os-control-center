@@ -26,14 +26,14 @@ try{
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  const p=await c.newPage();
 
- // 1. List: work projects first, dev log apart, no empty admin fields or abstract copy.
+ // 1. List: one grid in the saved order (UX-18 removed the work / other / dev log groups); the dev log card says what it is.
  await p.goto(origin+'/projects');await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
- await p.locator('.v2-project-card').first().waitFor();assert.equal(await p.getByRole('heading',{name:'Dev log'}).count(),0,'UX-18: one list, no Work/Other/Dev log split');assert.equal(await p.getByRole('heading',{name:'Other projects'}).count(),0);
+ await p.locator('.v2-project-card').filter({hasText:'YONGJU OS Dev Log'}).first().waitFor();
+ assert.equal(await p.getByRole('heading',{name:'Dev log'}).count(),0,'no separate group heading');
  const listText=await p.locator('main').innerText();
  assert.ok(!/진행 중|다음 행동 미등록|예정일 미등록|목표를 앞으로|발자취|In progress|No next action|No planned date/.test(listText));
  const order=await p.locator('.v2-project-card-title').allInnerTexts();
- // UX-18: one list in the saved Edit Home order (created order by default); no dev-after-work grouping.
- assert.ok(order.includes('[합성 테스트] YONGJU OS 개발')&&order.includes('[합성 테스트] 특허 사업화'),'both projects listed');
+ assert.ok(order.includes('[합성 테스트] YONGJU OS 개발')&&order.includes('[합성 테스트] 특허 사업화'),'all active projects in one grid');
 
  // 2. Patent to-do behavior never completes the project; request-mail candidate is created and accepted in its actual workspace.
  await p.getByRole('link',{name:/특허 사업화/}).click();await p.getByRole('tab',{name:'할 일',selected:true}).waitFor();
@@ -68,9 +68,10 @@ try{
  assert.ok((await p.locator('.v2-onb-row').filter({hasText:'심사 결과 예상'}).innerText()).includes('Needs Review'));
  await p.getByRole('tab',{name:'특허/자료'}).click();await p.getByText(/제10-2026-0165132호/).waitFor();
  await p.locator('[role=tabpanel]:not([hidden])').getByText('Gmail not connected',{exact:true}).waitFor(); // other tabs stay mounted (hidden) since UX-09
- await p.getByRole('tab',{name:'지원 사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'Not announced'}).first().waitFor();
- assert.ok(await p.locator('[role=tabpanel]:not([hidden]) p[lang=ko]').filter({hasText:'공고 미발표'}).count()>0,'the original Korean status stays in the panel');
- assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0,'no submit/pay buttons');
+ await p.getByRole('tab',{name:'지원 사업'}).click();const panel=p.locator('[role=tabpanel]:not([hidden])');
+ // UX-18 Korean 지원 사업: past/reference notices are folded; their original status text stays as written.
+ await panel.locator('summary',{hasText:'지난 공고·참고 자료'}).click();await panel.locator('.v2-badge').filter({hasText:'공고 미발표'}).first().waitFor();
+ {const found=await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).evaluateAll(es=>es.filter(e=>!e.hasAttribute('aria-expanded')).map(e=>e.getAttribute('aria-label')||e.textContent));assert.deepEqual(found,[],'no submit/pay action buttons (card toggles may quote the source text)');}
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});
  await p.getByRole('link',{name:'‹ Projects'}).click();await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
 

@@ -99,11 +99,14 @@ try{
  await p.locator(`#${await docs.getAttribute('aria-controls')} .v2-meta`).last().click();assert.equal(await docs.getAttribute('aria-expanded'),'true','click inside panel keeps it open');
 
  await p.screenshot({path:`${out}/patent-docs-390.png`,fullPage:true});
- await p.goto(origin+`/projects?id=${pat.id}&pt=grants`);assert.equal(await p.getByRole('button',{name:/^공식 공고 추가/}).getAttribute('aria-expanded'),'false','long add form closed by default');const g=p.getByRole('button',{name:/^예비창업패키지/}).first();await g.waitFor();assert.equal(await g.getAttribute('aria-expanded'),'false');
- assert.ok((await p.locator('.v2-disc-btn').count())>=2);await g.click();await p.locator('.v2-disc[data-open] .v2-grant-check').first().waitFor();
+ // UX-18 Korean 지원 사업: the add form and past material are folded; a card opens in place.
+ await p.goto(origin+`/projects?id=${pat.id}&pt=grants`);const addForm=p.locator('details').filter({has:p.locator('summary',{hasText:'공고 직접 추가'})});await addForm.waitFor();assert.equal(await addForm.getAttribute('open'),null,'long add form closed by default');
+ const refs=p.locator('details').filter({has:p.locator('summary',{hasText:'지난 공고·참고 자료'})});await refs.locator('summary').click();
+ const g=refs.locator('.v2-grant-head').filter({hasText:'예비창업패키지'}).first();await g.waitFor();assert.equal(await g.getAttribute('aria-expanded'),'false');
+ assert.ok((await refs.locator('.v2-grant-head').count())>=2);await g.click();await refs.locator('.v2-grant-body .v2-grant-check').first().waitFor();
 
  // REAL source registration, no external fetch and no synthetic production data.
- await p.getByRole('button',{name:/^출처 갱신/}).click();assert.ok(await p.getByRole('button',{name:'새 공고 확인',exact:true}).isDisabled());await p.getByRole('button',{name:'기존 출처 등록',exact:true}).click();await p.getByRole('status').filter({hasText:'기존 공식 출처를 추적 대상으로 등록했습니다'}).waitFor();assert.equal((await(await h.fetch('/api/project-programs?projectId='+pat.id)).json()).items.length,3);
+ await p.locator('summary',{hasText:'자동 추적 상세'}).click();assert.ok(await p.getByRole('button',{name:'새 공고 확인',exact:true}).isDisabled());await p.getByRole('button',{name:'기존 공식 출처 등록',exact:true}).click();await p.getByRole('status').filter({hasText:'기존 공식 출처를 변경 확인 대상으로 등록했어요'}).waitFor();assert.equal((await(await h.fetch('/api/project-programs?projectId='+pat.id)).json()).items.length,3);
 
  // 6. Mail: conversations, search, thread view via URL, no page widening, table scrolls in its box, back restores scroll.
  await p.goto(origin+`/projects?id=${pat.id}&pt=materials`);const list=p.locator('.v2-mail-list');await list.waitFor();

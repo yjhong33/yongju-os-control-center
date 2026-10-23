@@ -12,7 +12,6 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
-  ['app/components/v2/home/home-editor.tsx', 'UX-18 user explicitly requested the 홈 화면 편집 entry label'],
   ['app/components/v2/home/focus.mjs', 'ordering only: home-view uses buildNowList for card order; its badge/reason text is never rendered'],
   ['app/components/sidebar-nav.tsx', 'legacy, not imported'],
   ['app/components/mobile-nav.tsx', 'legacy, not imported'],
@@ -20,9 +19,7 @@ const NOT_UI = new Map([
   ['app/components/search-link.tsx', 'legacy, not imported'],
   ['app/home-briefing.tsx', 'legacy, not imported'],
   ['app/components/v2/project/project-tab-labels.ts', 'intended Korean (UX-11): project detail tab labels; keys and URL values stay English'],
-  ['app/components/v2/project/grants-workspace.tsx', 'intended Korean (UX-18, user request): grant titles, buttons, states and notices'],
-  ['app/components/v2/project/notion-grants.tsx', 'intended Korean (UX-18, user request): grant Notion tracking (legacy-server fallback)'],
-  ['app/components/v2/project/program-source-actions.tsx', 'intended Korean (UX-18, user request): grant source refresh'],
+  ['app/components/v2/project/grants-panel.tsx', 'intended Korean (UX-18): app text of the 지원 사업 tab only, by user request; other screens stay English'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
 // Lines that hold source data rather than UI text: Notion document titles linked from the dev log.

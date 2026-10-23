@@ -20,7 +20,8 @@ function audit(mobile){
  const name=e=>(e.getAttribute('aria-label')||e.textContent||e.getAttribute('placeholder')||e.tagName).trim().replace(/\s+/g,' ').slice(0,40);
  const sel=e=>e.tagName.toLowerCase()+(e.classList.length?'.'+[...e.classList].slice(0,2).join('.'):'');
  const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&e.closest('[hidden],dialog:not([open]),details:not([open]) > :not(summary)')===null;};
- const rgb=c=>{const m=c.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0];};
+ // color-mix() computes to `color(srgb r g b / a)` with 0–1 channels (UX-18 project cards); scale those to 0–255.
+ const rgb=c=>{const m=c.match(/[\d.]+/g);if(!m)return [0,0,0,0];const v=m.map(Number);return /^color\(srgb/.test(c)?[v[0]*255,v[1]*255,v[2]*255,v[3]??1]:v;};
  const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;};return .2126*f(r)+.7152*f(g)+.0722*f(b);};
  const bgOf=e=>{let layers=[];for(let n=e;n;n=n.parentElement){const c=rgb(getComputedStyle(n).backgroundColor);if(c[3]===undefined)c[3]=1;if(c[3]>0){layers.push(c);if(c[3]>=1)break;}}
   let base=[255,255,255];for(const l of layers.reverse()){const a=l[3]??1;base=base.map((v,i)=>v*(1-a)+l[i]*a);}return base;};

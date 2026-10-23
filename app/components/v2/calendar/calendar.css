@@ -189,3 +189,22 @@
   .v2-cal-strip .v2-cal-strip-more { display: block; }
 }
 @media (min-width: 1024px) { .v2-cal-strip .v2-cal-pill, .v2-cal-strip .v2-cal-more { display: none; } }
+
+/* ===== UX-18 calendar colour roles =====
+   One role per kind of item, used the same way in Month, Week and Day:
+   - event (Google Calendar): blue;  - learn (LAM Research): violet;  - project dates: amber.
+   Selected date and today keep the teal action colour (soft fill / filled number) and are never used for items.
+   All-day = a filled chip in the role colour with role ink text; timed = role-coloured dot + normal text; Week/Day
+   cards = a 4px role bar + a light tint. Labels ("All day", times, "LAM Research"/lesson text) carry the same meaning. */
+/* Role colour tokens (--v2-cal-*) live in v2.css so Home's Today uses the same roles. */
+.v2-cal-pill, .v2-cal-item, .v2-cal-day-box, .v2-cal-dot-personal { --cal: var(--v2-cal-event); --cal-ink: var(--v2-cal-event-ink); }
+.v2-cal-pill-learn, .v2-cal-item-learn, .v2-cal-dot-learn { --cal: var(--v2-cal-learn); --cal-ink: var(--v2-cal-learn-ink); }
+.v2-cal-pill-project, .v2-cal-item-project, .v2-cal-dot-project { --cal: var(--v2-cal-project); --cal-ink: var(--v2-cal-project-ink); }
+.v2-cal-dot { background: var(--cal); }
+.v2-cal-pill[data-allday] { background: color-mix(in srgb, var(--cal) 20%, var(--v2-surface)); color: var(--cal-ink); font-weight: 600; }
+.v2-cal-pill:not([data-allday])::before { background: var(--cal); width: 5px; height: 5px; }
+.v2-cal-pill[data-cont] { background: color-mix(in srgb, var(--cal) 60%, transparent); }
+.v2-cal-day-box, .v2-cal-item, .v2-cal-item[data-google], .v2-cal-day-box[data-google] {
+  background: color-mix(in srgb, var(--cal) 9%, var(--v2-surface-2)); border-color: color-mix(in srgb, var(--cal) 24%, var(--v2-line)); box-shadow: inset 4px 0 0 var(--cal); }
+.v2-cal-day-box .v2-cal-item-title, .v2-cal-item .v2-cal-item-title { color: var(--v2-text); }
+.v2-cal-day-box[data-deadline], .v2-cal-item[data-deadline] { border-color: var(--v2-deadline); }

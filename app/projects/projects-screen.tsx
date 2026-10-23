@@ -1,19 +1,20 @@
 "use client";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { Archive, Check, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
+import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
 import { useProjects } from "@/app/components/v2/project/project-store";
 import { StatusBadge } from "@/app/components/v2/ui";
-import { CreateForm, Field, SelectField } from "@/app/components/v2/life/life-forms";
+import ProjectForm from "@/app/components/v2/project/project-form";
+import ProjectSwatch from "@/app/components/v2/project/project-swatch";
+import ClampTitle from "@/app/components/v2/home/clamp-title";
+import { applyOrder, appearanceFor, useDisplaySettings } from "@/app/components/v2/home/display-settings";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
 import { keepDots } from "@/app/components/v2/text";
 import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
 import ProjectTitle from "@/app/components/v2/project/project-title";
 import ConfirmDialog from "@/app/components/v2/confirm-dialog";
-import { EmptyState, ProjectTile } from "@/app/components/v2/icon-tile";
-import { orderProjects, useDisplaySettings } from "@/app/components/v2/home/display-settings";
-import ProjectDetailsEditor from "@/app/components/v2/project/project-details-editor";
+import { EmptyState } from "@/app/components/v2/icon-tile";
 import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 
 export type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance: string };
@@ -93,34 +94,33 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   const live = projects.filter(p => !isArchived(p) && p.status === "active");
   const rest = projects.filter(p => isArchived(p) || p.status !== "active");
   const moduleFor = (project:Project) => moduleLinks.find(link=>link.projectId===project.id)?.module??null;
-  // UX-18: one list in the order saved in Edit Home (no Work / Other / Dev log split). Kind is still on each project page.
-  const display = useDisplaySettings();
-  const ordered = orderProjects(live, display);
+  // UX-18: one grid in the account's saved order (the same order as Home's cards); no "Other projects" group, so a
+  // project never hides behind a category. Dev log and work projects say what they are on the card instead.
+  const { item: layout } = useDisplaySettings();
+  const ordered = applyOrder(live, layout?.projectOrder);
   const card=(project:Project)=><ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
   return <>
     <header className="v2-page-head v2-page-head-split">
       <h1 className="v2-h1">Projects</h1>
       <button type="button" className="v2-btn v2-btn-primary" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "Close" : "New project"}</button>
     </header>
-    {adding && <CreateForm type="project" label="New project" button="Save project" onDone={() => setAdding(false)}>
-      <Field name="title" label="Project name" placeholder="e.g. Patent commercialization" required autoFocus />
-      <Field name="description" label="Description (optional)" placeholder="What this project covers" />
-      <SelectField name="goalId" label="Goal (optional)" options={goals.filter(g => !g.archivedAt).map(g => ({ id: g.id, name: g.title }))} placeholder="No goal" />
-    </CreateForm>}
+    {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
-      {ordered.length>0&&<section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>}
+      <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>
     </>}
     {rest.length > 0 && <details className="v2-details"><summary>On hold, complete or archived · {rest.length}</summary><div className="v2-project-grid">{rest.map(card)}</div></details>}
   </>;
 }
 
 function ProjectCard({ project, journal, library, linked, nextAction, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; linked:ModuleKind|null; nextAction:string|null; navigate: (p: Params) => void }) {
+  const { item: layout } = useDisplaySettings();
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
-  return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card">
-    <span className="v2-project-card-top"><ProjectTile projectId={project.id} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+  return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" data-pc={appearanceFor(layout, project.id).color}>
+    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {project.description ? <span className="v2-project-card-desc">{project.description}</span> : linked && <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span>}
+    {linked && <span className="v2-meta v2-project-card-kind">{PROJECT_MODULES[linked].label}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
     {(memos.length > 0 || materials.length > 0) && <span className="v2-meta v2-num">{[memos.length ? `${memos.length} ${memos.length === 1 ? "note" : "notes"}` : null, materials.length ? `${materials.length} ${materials.length === 1 ? "material" : "materials"}` : null].filter(Boolean).join(" · ")}</span>}
@@ -134,32 +134,33 @@ function MissingProject({ navigate }: { navigate: (p: Params) => void }) {
 /** Project detail (UX-08): name (editable) and its tabs. The 전용 화면 연결 and 상태·실행 예정일 panels moved to 설정 › 추가 관리. */
 function ProjectDetail({ project, journal, library, lamEntries, moduleId, params, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
   const [archiving,setArchiving]=useState(false);
-  const [editingTitle,setEditingTitle]=useState(false),[titleDraft,setTitleDraft]=useState(project.title),[savingProject,setSavingProject]=useState(false),[projectError,setProjectError]=useState<string|null>(null);
+  const [editing,setEditing]=useState(false),[savingProject,setSavingProject]=useState(false),[projectError,setProjectError]=useState<string|null>(null);
   const screenModule=moduleId;
-  const updateProject = async (changes:{title?:string;archived?:boolean}) => {
+  const updateProject = async (changes:{archived?:boolean}) => {
     setSavingProject(true);setProjectError(null);
     try {
       const response=await fetch(`/api/projects/${encodeURIComponent(project.id)}`,{method:'PATCH',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({expectedVersion:project.updatedAt,...changes})});
       const result=await response.json() as {ok?:boolean;code?:string};
       if(!response.ok||!result.ok)throw new Error(result.code??'storage_unavailable');
       window.dispatchEvent(new Event('yongju-private-refresh'));
-      setEditingTitle(false);
       if(changes.archived){justArchived.add(project.id);navigate({});}
     } catch(error) { setProjectError(error instanceof Error?error.message:'storage_unavailable'); }
     finally { setSavingProject(false); }
   };
+  // UX-18: one "Edit project" form for name, short description, icon and colour (was an inline rename only).
   return <>
     <div>
       <NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink>
       <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
-        <ProjectTile projectId={project.id} />
-        {editingTitle?<label className="v2-field" style={{flex:1,margin:0}}><span className="v2-sr-only">Project name</span><input aria-label="Project name" value={titleDraft} maxLength={160} onChange={event=>setTitleDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();if(titleDraft.trim()&&titleDraft.trim()!==project.title)void updateProject({title:titleDraft.trim()});else setEditingTitle(false);}if(event.key==='Escape')setEditingTitle(false);}} autoFocus /></label>:<ProjectTitle title={projectDisplayTitle(project.title)} />}
+        <ProjectSwatch projectId={project.id} size={16} />
+        <ProjectTitle title={projectDisplayTitle(project.title)} />
         {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
-        {!project.archivedAt&&<span className="v2-quick-row">{editingTitle?<><button type="button" className="v2-icon-btn" aria-label="Save name" disabled={savingProject||!titleDraft.trim()} onClick={()=>void updateProject({title:titleDraft.trim()})}><Check size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Cancel renaming" disabled={savingProject} onClick={()=>{setTitleDraft(project.title);setEditingTitle(false);}}><X size={16} aria-hidden="true" /></button></>:<><button type="button" className="v2-icon-btn" aria-label="Rename project" onClick={()=>{setTitleDraft(project.title);setEditingTitle(true);}}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></>}</span>}
+        {!project.archivedAt&&<span className="v2-quick-row"><button type="button" className="v2-icon-btn" aria-label="Edit project" aria-expanded={editing} onClick={()=>setEditing(v=>!v)}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></span>}
       </header>
       {projectError&&<p className="v2-meta" role="alert">Couldn’t save the project ({projectError}). Check the latest state.</p>}
       <ConfirmDialog open={archiving} title="Archive this project?" confirmLabel="Archive" busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>“{project.title}” leaves the active lists. Its notes, materials, learning records and links are kept, and it can be restored.</ConfirmDialog>
-      {!project.archivedAt ? <ProjectDetailsEditor project={project} /> : project.description && <p className="v2-body" style={{ marginTop: 4 }}>{project.description}</p>}
+      {editing ? <ProjectForm project={project} onCancel={()=>setEditing(false)} onDone={()=>setEditing(false)} />
+        : project.description && <ClampTitle text={project.description} className="v2-body v2-project-desc" />}
     </div>
 
     <ProjectWorkspace project={project} journal={journal} library={library} lamEntries={lamEntries} module={screenModule} params={params} navigate={navigate} />

@@ -1,119 +1,127 @@
 "use client";
-
-import { useState } from "react";
-import { Link2Off } from "lucide-react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { AlertTriangle, Check, Link2, RefreshCw, Search, Tag } from "lucide-react";
 import { usePrivateRead } from "../private-read";
-import { StatusBadge } from "../ui";
-import ConfirmDialog from "../confirm-dialog";
-import Disclosure from "../disclosure";
 import { gmailErrorText } from "../settings/gmail-errors";
+import ConfirmDialog from "../confirm-dialog";
 import { useProjects } from "./project-store";
 
 type Label = { id: string; name: string; messagesTotal: number };
 type Binding = { labelId: string; labelName: string; projectId: string; category: string; active: boolean; version: number; historyState?: "unstarted" | "more_available" | "complete" };
-type Status = { state: string; configured: boolean; lastSuccessAt?: number | null; syncFailure?: string | null; syncInProgress?: boolean };
-type Note = { text: string; error?: boolean; code?: string; undo?: { labelId: string; category: string } };
-const CATEGORIES: Array<[string, string]> = [["lam_onboarding", "LAM Onboarding"], ["lam_study", "LAM Research"], ["patent", "Patent commercialization"], ["general_requests", "Requests"]];
-const categoryName = (id: string) => CATEGORIES.find(c => c[0] === id)?.[1] ?? id;
+type Status = { state: string; configured: boolean; failure: string | null; lastSuccessAt?: number | null; lastAttemptAt?: number | null; syncInProgress?: boolean; syncFailure?: string | null };
+const CATEGORY: Record<string, string> = { lam_onboarding: "LAM Onboarding", lam_study: "LAM Research", patent: "Patent commercialization", general_requests: "Requests" };
 const when = (ms: number) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
-const HISTORY: Record<string, string> = { complete: "Older mail: all pages read", more_available: "Older mail: more pages left", unstarted: "Older mail: not started" };
 
 /**
- * Gmail labels for this project (UX-18), in its Mail Library. Labels are chosen and saved by their Gmail label ID (never by
- * name) with the existing binding API and its version check. Shows each linked label's sync state, fills in older mail
- * page by page (20 at a time), and unlinking only stops collecting: saved mail, attachments, lessons and schedules stay.
- * A label already linked to another project says so; moving it is the same PUT, after the owner sees where it is now.
+ * Mail Library › Gmail labels for THIS project (UX-18). Uses the existing read-only Gmail APIs only:
+ * GET /api/gmail/status · /labels · /bindings, PUT/DELETE /api/gmail/bindings/:labelId (version CAS), POST /sync-label.
+ * - Shows which label(s) feed this project, when mail was last read (a real success time only) and older-mail progress.
+ * - "Link a label": a searchable list of your Gmail labels (Gmail's own system labels aren't offered by the API).
+ *   Labels already linked here come first, then free ones; a label linked to another project says so and isn't moved
+ *   from here (change it in Settings), so nothing is re-assigned by accident.
+ * - "Unlink" only stops collecting new mail from that label. Mail, attachments and tasks already saved here stay; the
+ *   confirmation says exactly that. No Gmail mail or label is changed or deleted.
+ * - States kept apart: Gmail not connected · connection expired · no labels in Gmail · label missing in Gmail ·
+ *   no mail yet · couldn't load · partly imported.
  */
-export default function ProjectMailLabels({ projectId, defaultCategory = "general_requests", projects }: { projectId: string; defaultCategory?: string; projects?: Array<{ id: string; title: string }> }) {
+export default function ProjectMailLabels({ projectId, module }: { projectId: string; module: string | null }) {
+  const { items: projects } = useProjects();
   const status = usePrivateRead<Status>("/api/gmail/status");
   const bindingsRead = usePrivateRead<{ bindings: Binding[] }>("/api/gmail/bindings");
-  const connected = Boolean(status.data && status.data.state !== "not_connected" && status.data.configured);
-  const labelsRead = usePrivateRead<{ labels: Label[] }>("/api/gmail/labels", connected ? 1 : 0);
-  const bindings = (bindingsRead.data?.bindings ?? []).filter(b => b.active);
+  const connected = Boolean(status.data && !["not_connected"].includes(status.data.state) && status.data.configured);
+  const labelsRead = usePrivateRead<{ labels: Label[]; state?: string }>("/api/gmail/labels", connected ? 1 : 0);
+  const [picking, setPicking] = useState(false);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(module === "lam" ? "lam_onboarding" : module === "patent" ? "patent" : "general_requests");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<{ text: string; error?: boolean; code?: string } | null>(null);
+  const [unlinking, setUnlinking] = useState<Binding | null>(null);
+  const bindings = useMemo(() => (bindingsRead.data?.bindings ?? []).filter(b => b.active), [bindingsRead.data]);
   const mine = bindings.filter(b => b.projectId === projectId);
   const labels = labelsRead.data?.labels ?? [];
-  const [labelId, setLabelId] = useState(""), [category, setCategory] = useState(defaultCategory);
-  const [busy, setBusy] = useState(false), [note, setNote] = useState<Note | null>(null), [unlinking, setUnlinking] = useState<Binding | null>(null);
-  const chosen = bindings.find(b => b.labelId === labelId);
-  const elsewhere = chosen && chosen.projectId !== projectId ? chosen : null;
-  const known = useProjects().items;
-  const projectName = (id: string) => projects?.find(p => p.id === id)?.title ?? known[id]?.title ?? "another project";
-  const refresh = () => window.dispatchEvent(new Event("yongju-private-refresh"));
-
-  const request = async (path: string, method: string, body: unknown) => {
-    const r = await fetch(path, { method, credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const data = await r.json().catch(() => null) as ({ ok?: boolean; code?: string } & Record<string, unknown>) | null;
-    if (!r.ok || data?.ok === false) throw new Error(data?.code ?? (r.status === 401 ? "unauthenticated" : "gmail_unavailable"));
-    return data ?? {};
-  };
-  const link = async (id: string, cat: string, expectedVersion: number | null, message: string) => {
-    setBusy(true); setNote(null);
-    try { await request(`/api/gmail/bindings/${encodeURIComponent(id)}`, "PUT", { projectId, category: cat, expectedVersion }); setNote({ text: message }); setLabelId(""); refresh(); }
-    catch (e) { const code = e instanceof Error ? e.message : "gmail_unavailable"; setNote({ text: gmailErrorText(code), error: true, code }); if (code === "version_conflict") refresh(); }
-    finally { setBusy(false); }
-  };
-  const unlink = async (b: Binding) => {
-    setBusy(true); setNote(null);
-    try {
-      await request(`/api/gmail/bindings/${encodeURIComponent(b.labelId)}`, "DELETE", { expectedVersion: b.version });
-      setNote({ text: `Unlinked “${b.labelName}”. New mail from it won’t be collected. Saved mail, attachments, lessons and schedules stay here.`, undo: { labelId: b.labelId, category: b.category } });
-      refresh();
-    } catch (e) { const code = e instanceof Error ? e.message : "gmail_unavailable"; setNote({ text: `${gmailErrorText(code)} The label is still linked.`, error: true, code }); if (code === "version_conflict") refresh(); }
-    finally { setBusy(false); setUnlinking(null); }
-  };
-  const relink = (target: { labelId: string; category: string }) => {
-    // The label's binding row stays (inactive) after unlinking; its current version comes from the re-read list.
-    const row = (bindingsRead.data?.bindings ?? []).find(b => b.labelId === target.labelId);
-    void link(target.labelId, target.category, row?.version ?? null, "Linked again. Collecting resumes with the next check.");
-  };
-  const fill = async (b: Binding) => {
-    setBusy(true); setNote(null);
-    try {
-      const d = await request("/api/gmail/sync-label", "POST", { labelId: b.labelId }) as { state?: string; imported?: number; duplicates?: number; skipped?: Array<{ reason?: string }>; moreAvailable?: boolean };
-      const elsewhereCount = (d.skipped ?? []).filter(s => s.reason === "already_linked_elsewhere").length;
-      const otherSkipped = (d.skipped?.length ?? 0) - elsewhereCount;
-      setNote({ text: d.state === "history_complete" ? `All older mail in “${b.labelName}” is read.` : `“${b.labelName}”: ${d.imported ?? 0} new, ${d.duplicates ?? 0} already saved${elsewhereCount ? `, ${elsewhereCount} already in another project (left there)` : ""}${otherSkipped ? `, ${otherSkipped} skipped` : ""}.${d.moreAvailable ? " More pages left." : ""}` });
-      refresh();
-    } catch (e) { const code = e instanceof Error ? e.message : "gmail_unavailable"; setNote({ text: `${gmailErrorText(code)} Mail saved so far is kept.`, error: true, code }); }
-    finally { setBusy(false); }
-  };
-
+  const missing = mine.filter(b => labelsRead.data && !labels.some(l => l.id === b.labelId));
   const s = status.data;
-  const [tone, badge]: [Parameters<typeof StatusBadge>[0]["tone"], string] = status.error ? ["danger", "Status unavailable"] : !s ? ["neutral", "Checking"]
-    : !s.configured ? ["unverified", "Not set up"] : s.state === "not_connected" ? ["unverified", "Gmail not connected"] : s.state === "error" ? ["danger", "Check connection"]
-    : s.syncFailure ? ["unverified", "Retry waiting"] : s.syncInProgress ? ["neutral", "Checking now"] : ["done", "Connected"];
-  return <Disclosure title="Linked labels" badge={<StatusBadge tone={tone}>{badge}</StatusBadge>} meta={`${mine.length}`} defaultOpen={connected && mine.length === 0}>
-    <div className="v2-mail-labels">
-      {s?.lastSuccessAt ? <p className="v2-meta" style={{ margin: 0 }}>Last checked {when(s.lastSuccessAt)}{s.syncFailure ? ` · waiting to retry (${gmailErrorText(s.syncFailure)})` : ""}. New mail is checked every 5 minutes while the app is open.</p> : null}
-      {s && !s.configured && <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t set up on the server yet.</p>}
-      {s?.configured && s.state === "not_connected" && <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t connected. <Link href="/settings#connections">Connect it in Settings</Link>, then choose a label here.</p>}
-      {(bindingsRead.error || labelsRead.error) && <p role="alert" className="v2-meta" style={{ margin: 0 }}>Couldn’t read Gmail labels{labelsRead.error === 401 || bindingsRead.error === 401 ? " — sign in again" : ""}. Saved links are unchanged. <button type="button" className="v2-link-btn" onClick={refresh}>Try again</button></p>}
+  const expired = s?.failure === "gmail_auth_expired" || s?.syncFailure === "gmail_auth_expired";
+  const refresh = () => window.dispatchEvent(new Event("yongju-private-refresh"));
+  const owner = (id: string) => projects[id]?.title ?? "another project";
 
-      {mine.length > 0 ? <ul className="v2-list" aria-label="Labels linked to this project">{mine.map(b => <li key={b.labelId} className="v2-row v2-row-stack">
-        <span className="v2-row-main"><span className="v2-row-title v2-break-any">{b.labelName}</span>
-          <span className="v2-meta">{categoryName(b.category)} · {HISTORY[b.historyState ?? "unstarted"]}{connected && labelsRead.data && !labels.some(l => l.id === b.labelId) ? " · not found in Gmail (renamed or deleted?)" : ""}</span></span>
-        <span className="v2-row-actions">
-          <button type="button" className="v2-btn" disabled={busy || b.historyState === "complete"} onClick={() => void fill(b)}>{b.historyState === "complete" ? "Older mail done" : "Fill in older mail"}</button>
-          <button type="button" className="v2-btn v2-btn-ghost" disabled={busy} onClick={() => setUnlinking(b)}><Link2Off size={15} aria-hidden="true" />Unlink</button>
-        </span>
-      </li>)}</ul> : bindingsRead.data && <p className="v2-meta" style={{ margin: 0 }}>No labels linked to this project.</p>}
+  const q = query.trim().toLowerCase();
+  const ranked = labels
+    .map(l => ({ l, b: bindings.find(b => b.labelId === l.id) }))
+    .filter(x => !q || x.l.name.toLowerCase().includes(q))
+    .sort((a, b) => rank(a.b, projectId) - rank(b.b, projectId) || a.l.name.localeCompare(b.l.name));
 
-      {connected && labelsRead.data && (labels.length === 0 ? <p className="v2-empty">No user labels in Gmail. Create a label in Gmail first; system labels such as Inbox can’t be linked.</p> : <div className="v2-section" style={{ gap: 8 }}>
-        <label className="v2-field"><span>Gmail label</span><select value={labelId} onChange={e => setLabelId(e.target.value)} disabled={busy}>
-          <option value="">Choose a label</option>
-          {labels.map(l => { const b = bindings.find(x => x.labelId === l.id); return <option key={l.id} value={l.id} disabled={b?.projectId === projectId}>{l.name} · {l.messagesTotal} {l.messagesTotal === 1 ? "mail" : "mails"}{b ? b.projectId === projectId ? " · linked here" : ` · linked to ${projectName(b.projectId)}` : ""}</option>; })}
-        </select></label>
-        <label className="v2-field"><span>Category</span><select value={category} onChange={e => setCategory(e.target.value)} disabled={busy}>{CATEGORIES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-        {elsewhere && <p className="v2-meta" role="note" style={{ margin: 0 }}>This label is linked to {projectName(elsewhere.projectId)}. Linking it here moves future collection to this project; mail already saved stays where it is.</p>}
-        <p className="v2-meta" style={{ margin: 0 }}>Only this label is read. A mail already in another project stays there and isn’t copied.</p>
-        <button type="button" className="v2-btn v2-btn-primary" style={{ alignSelf: "flex-start" }} disabled={busy || !labelId} onClick={() => void link(labelId, category, chosen?.version ?? null, "Label linked. New mail is collected while the app is open; use “Fill in older mail” for earlier mail.")}>{busy ? "Saving…" : elsewhere ? "Move label here" : "Link label"}</button>
-      </div>)}
+  const call = async (key: string, url: string, init: RequestInit, done: string) => {
+    setBusy(key); setNote(null);
+    try {
+      const r = await fetch(url, { credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, ...init });
+      const body = await r.json().catch(() => null) as { ok?: boolean; code?: string; state?: string; imported?: number; duplicates?: number; skipped?: unknown[]; moreAvailable?: boolean } | null;
+      if (!r.ok || !body?.ok) throw new Error(r.status === 401 ? "unauthenticated" : body?.code ?? "gmail_unavailable");
+      const partial = (body.skipped?.length ?? 0) > 0;
+      setNote({ text: done.replace("{imported}", String(body.imported ?? 0)).replace("{more}", body.state === "history_complete" ? " All older mail is in." : body.moreAvailable ? " More older mail is left." : "") + (partial ? ` ${body.skipped!.length} mail${body.skipped!.length === 1 ? " wasn’t" : "s weren’t"} imported (partly done).` : "") });
+      refresh();
+      return true;
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "gmail_unavailable";
+      setNote({ text: gmailErrorText(code), error: true, code });
+      return false;
+    } finally { setBusy(null); }
+  };
+  const link = (l: Label, b?: Binding) => call(`link-${l.id}`, `/api/gmail/bindings/${encodeURIComponent(l.id)}`,
+    { method: "PUT", body: JSON.stringify({ projectId, category, expectedVersion: b?.version ?? null }) }, `Linked “${l.name}”. New mail in it is collected here while the app is open.`).then(ok => { if (ok) setPicking(false); });
+  const unlink = (b: Binding) => call(`unlink-${b.labelId}`, `/api/gmail/bindings/${encodeURIComponent(b.labelId)}`,
+    { method: "DELETE", body: JSON.stringify({ expectedVersion: b.version }) }, `Unlinked “${b.labelName}”. Mail already saved here stays.`).then(() => setUnlinking(null));
+  const older = (b: Binding) => call(`sync-${b.labelId}`, "/api/gmail/sync-label", { method: "POST", body: JSON.stringify({ labelId: b.labelId }) }, "Older mail: {imported} new.{more}");
 
-      {note && <p role={note.error ? "alert" : "status"} data-code={note.code} className={note.error ? "v2-alert v2-alert-danger" : "v2-meta"} style={{ margin: 0 }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" disabled={busy} onClick={() => relink(note.undo!)}>Undo</button></>}</p>}
-    </div>
-    <ConfirmDialog open={Boolean(unlinking)} title="Unlink this label?" confirmLabel="Unlink" busy={busy} onCancel={() => setUnlinking(null)} onConfirm={() => unlinking && void unlink(unlinking)}>
-      New mail in “{unlinking?.labelName}” stops being collected for this project. Saved mail, attachments, lessons and schedules stay, and nothing changes in Gmail.
+  if (status.loading && !s) return <p className="v2-meta" role="status" style={{ margin: 0 }}>Checking Gmail…</p>;
+  return <div className="v2-mail-labels" aria-label="Gmail labels for this project">
+    {!s || status.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t check Gmail. Saved mail below is unchanged. <button type="button" className="v2-link-btn" onClick={status.retry}>Try again</button></p>
+      : !s.configured ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t set up on the server yet. Saved mail below stays readable.</p>
+      : s.state === "not_connected" ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t connected. <Link href="/settings#connections">Connect Gmail (read-only)</Link> to link a label here.</p>
+      : <>
+        <div className="v2-mail-labels-head">
+          <span className="v2-mail-labels-current">
+            {mine.length === 0 ? <span className="v2-meta">No Gmail label linked to this project.</span>
+              : mine.map(b => <span key={b.labelId} className="v2-label-chip"><Tag size={13} aria-hidden="true" />{b.labelName}<span className="v2-sr-only"> (linked label)</span></span>)}
+          </span>
+          {expired ? <span className="v2-sync-chip" data-state="failed"><AlertTriangle size={13} aria-hidden="true" />Connection expired</span>
+            : s.syncInProgress ? <span className="v2-sync-chip" data-state="syncing"><RefreshCw size={13} aria-hidden="true" />Checking</span>
+            : s.lastSuccessAt ? <span className="v2-sync-chip v2-num" data-state={s.syncFailure ? "failed" : "ok"} title={s.syncFailure ? `Last check failed · last success ${when(s.lastSuccessAt)}` : `Last read ${when(s.lastSuccessAt)}`}>{s.syncFailure ? <AlertTriangle size={13} aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}<span>{s.syncFailure ? "Last success " : "Last read "}{when(s.lastSuccessAt)}</span></span>
+            : <span className="v2-meta">Not read yet</span>}
+        </div>
+        {expired && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{gmailErrorText("gmail_auth_expired")} <Link href="/settings#connections">Settings</Link></p>}
+        {missing.map(b => <p key={b.labelId} className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>“{b.labelName}” wasn’t found in Gmail (renamed or deleted?). Mail already saved stays. <button type="button" className="v2-link-btn" onClick={() => setUnlinking(b)}>Unlink</button></p>)}
+        {mine.length > 0 && <ul className="v2-list v2-mail-label-list">{mine.map(b => <li key={b.labelId} className="v2-row v2-row-stack">
+          <span className="v2-row-main"><span className="v2-row-title">{b.labelName}</span>
+            <span className="v2-meta">{CATEGORY[b.category] ?? b.category} · older mail {b.historyState === "complete" ? "all in" : b.historyState === "more_available" ? "partly in" : "not filled in yet"}</span></span>
+          <span className="v2-quick-row">
+            {b.historyState !== "complete" && <button type="button" className="v2-btn" disabled={busy !== null || expired} onClick={() => void older(b)}>{busy === `sync-${b.labelId}` ? "Loading…" : "Fill in older mail"}</button>}
+            <button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} onClick={() => setUnlinking(b)}>Unlink</button>
+          </span>
+        </li>)}</ul>}
+        <button type="button" className="v2-btn v2-btn-ghost v2-mail-link-btn" aria-expanded={picking} onClick={() => setPicking(v => !v)} disabled={expired}><Link2 size={16} aria-hidden="true" />{picking ? "Close labels" : mine.length ? "Link another label" : "Link a Gmail label"}</button>
+        {picking && <div className="v2-mail-label-picker">
+          {labelsRead.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>{gmailErrorText(labelsRead.error === 401 ? "unauthenticated" : "gmail_unavailable")} <button type="button" className="v2-link-btn" onClick={labelsRead.retry}>Try again</button></p>
+            : labelsRead.loading && !labelsRead.data ? <p className="v2-meta" role="status" style={{ margin: 0 }}>Loading your Gmail labels…</p>
+            : labels.length === 0 ? <p className="v2-empty">No labels in this Gmail account yet. Create one in Gmail, then come back.</p>
+            : <>
+              <label className="v2-input"><Search size={16} aria-hidden="true" /><span className="v2-sr-only">Search Gmail labels</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search labels" /></label>
+              {module === "lam" && <label className="v2-field"><span>Kind of mail</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="lam_onboarding">LAM Onboarding</option><option value="lam_study">LAM Research (lessons)</option></select></label>}
+              {ranked.length === 0 ? <p className="v2-empty">No label matches “{query}”.</p> : <ul className="v2-list v2-mail-label-options">{ranked.map(({ l, b }) => {
+                const here = b?.projectId === projectId, elsewhere = b && !here;
+                return <li key={l.id} className="v2-row">
+                  <span className="v2-row-main"><span className="v2-row-title v2-break-any">{l.name}</span><span className="v2-meta v2-num">{l.messagesTotal} {l.messagesTotal === 1 ? "mail" : "mails"}{here ? " · linked here" : elsewhere ? ` · linked to ${owner(b.projectId)}` : ""}</span></span>
+                  {here ? <span className="v2-meta">Linked</span> : elsewhere ? <Link href="/settings#connections" className="v2-btn v2-btn-ghost">In Settings</Link>
+                    : <button type="button" className="v2-btn" disabled={busy !== null} onClick={() => void link(l, b)}>{busy === `link-${l.id}` ? "Linking…" : "Link"}</button>}
+                </li>; })}</ul>}
+            </>}
+        </div>}
+      </>}
+    {note && <p className="v2-meta" role={note.error ? "alert" : "status"} data-code={note.code} style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
+    <ConfirmDialog open={Boolean(unlinking)} title={`Unlink “${unlinking?.labelName ?? ""}”?`} confirmLabel="Unlink label" busy={busy !== null} onCancel={() => setUnlinking(null)} onConfirm={() => unlinking && void unlink(unlinking)}>
+      New mail with this label stops coming into this project. Mail, attachments and tasks already saved here stay, and nothing changes in Gmail. You can link it again any time.
     </ConfirmDialog>
-  </Disclosure>;
+  </div>;
 }
+const rank = (b: Binding | undefined, projectId: string) => !b ? 1 : b.projectId === projectId ? 0 : 2;

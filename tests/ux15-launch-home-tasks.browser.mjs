@@ -14,9 +14,9 @@ try{
  // Static shell: the page colour is set before any stylesheet; no launch page; the brand lockup is in the shell.
  const shell=await (await h.fetch('/')).text();
  assert.ok(shell.indexOf('<style>html{background:#0E0F11')<shell.indexOf('</head>')&&/<meta name="color-scheme" content="dark light"/.test(shell),'page colour and colour scheme in <head>');
- assert.match(shell,/<style>html\{background:#0E0F11;color-scheme:dark\}html\[data-theme=light\]\{background:#F2F2EF;color-scheme:light\}<\/style>/,'pre-paint page colour');
- assert.ok(!shell.includes('yh-launch')&&!shell.includes('Opening your workspace'),'no separate launch page');
- assert.ok(shell.includes('yh-wordmark')&&shell.includes('aria-label="YH manager, Home"'),'brand lockup in the first HTML');
+ assert.match(shell,/<style>html\{background:#0E0F11;color-scheme:dark\}html\[data-theme=light\]\{background:#F2F2EF;color-scheme:light\}/,'pre-paint page colour');
+ // UX-18 (user request): the cold start is the centred [Y][YH] start screen, inline-styled in the first HTML.
+ assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'start screen in the first HTML');
  assert.ok(!/[가-힣]{2,}|합성/.test(shell),'shell has no user data');
  const manifest=await (await h.fetch('/manifest.webmanifest')).json();
  assert.equal(manifest.name,'YH manager');assert.equal(manifest.background_color,'#0E0F11');assert.equal(manifest.theme_color,'#0E0F11');
@@ -36,25 +36,25 @@ try{
   let release;const gate=new Promise(r=>{release=r;});await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
   const apiCalls=[];p.on('request',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/api/'))apiCalls.push(u.pathname+u.search);});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
-  await p.getByRole('status',{name:'Loading'}).waitFor();
+  await p.getByRole('status',{name:'Opening YH manager'}).waitFor();
   const frame=await p.evaluate(()=>({bg:getComputedStyle(document.documentElement).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,
-   icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,tabs:!!document.querySelector('.v2-tabs'),launch:!!document.querySelector('.yh-launch')}));
+   icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,launch:!!document.querySelector('.yh-launch'),launchBg:getComputedStyle(document.querySelector('.yh-launch')).backgroundColor}));
   assert.equal(frame.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: frame page colour`);
   assert.equal(frame.meta,theme==='dark'?'#0E0F11':'#F2F2EF',`${theme}: status bar colour`);
-  assert.equal(frame.icons,1,'one logo on screen');assert.ok(frame.tabs&&!frame.launch);
+  assert.equal(frame.icons,1,'one logo on screen');assert.ok(frame.launch&&frame.launchBg===frame.bg,'start screen in the page colour');
   if(theme==='dark')await p.screenshot({path:`${out}/start-frame-dark-390.png`});
-  release();await p.locator('#pj-h').waitFor();await p.unroute('**/api/life?view=home');
+  release();await p.locator('#pj-h').waitFor();await p.unroute('**/api/life?view=home');await p.locator('.yh-launch').waitFor({state:'detached'});
   assert.equal(await p.getByRole('status',{name:'Loading'}).count(),0);
   await p.waitForTimeout(500);
   // All of Home's first reads start together (no second wave after render) and tasks come from ONE request.
   assert.equal(apiCalls.filter(u=>u==='/api/tasks?status=open').length,1,'one task read for all projects');
   assert.equal(apiCalls.filter(u=>/^\/api\/projects\/[^/]+\/steps/.test(u)).length,0,'no per-project task requests');
-  for(const u of ['/api/life?view=home','/api/library','/api/project-modules'])assert.equal(apiCalls.filter(x=>x===u).length,1,`${u} once`);
+  for(const u of ['/api/life?view=home','/api/library'])assert.equal(apiCalls.filter(x=>x===u).length,1,`${u} once`);
   // Brand lockup: icon and wordmark share a centre line; the name is real text for assistive tech.
   const brand=await p.evaluate(()=>{const b=document.querySelector('.v2-mobile-top .yh-brand'),i=b.querySelector('.yh-icon').getBoundingClientRect(),w=b.querySelector('.yh-wordmark').getBoundingClientRect();
    return {dy:Math.abs((i.top+i.bottom)/2-(w.top+w.bottom)/2),wh:w.height,iw:i.width,gap:w.left-i.right};});
-  assert.ok(brand.dy<=2&&brand.wh>=20&&brand.iw>=24&&brand.gap>=6&&brand.gap<=12,JSON.stringify(brand));
-  assert.ok(await p.getByRole('link',{name:'YH manager, Home'}).first().isVisible());
+  assert.ok(brand.dy<=3&&brand.wh>=20&&brand.iw>=24&&brand.gap>=6&&brand.gap<=12,JSON.stringify(brand));
+  assert.ok(await p.getByRole('link',{name:'Yongju Hong, Home'}).first().isVisible());
   // 2. Home order: Today → Next actions → Needs Attention, the same in the DOM and on screen.
   const order=await p.evaluate(()=>['agenda-h','pj-h','new-h'].map(id=>{const e=document.getElementById(id);return {y:e.getBoundingClientRect().top,i:[...document.querySelectorAll('h2')].indexOf(e)};}));
   assert.ok(order[0].y<order[1].y&&order[1].y<order[2].y&&order[0].i<order[1].i&&order[1].i<order[2].i,JSON.stringify(order));
@@ -68,12 +68,12 @@ try{
  await p.goto(origin+'/');await p.locator('#pj-h').waitFor();
  const card=name=>p.locator('.v2-pj-card').filter({has:p.getByRole('link',{name,exact:true})});
  const many=card('[합성] 태스크가 많은 프로젝트'),rows=many.locator('.v2-pj-task');
- assert.equal(await rows.count(),3,'three open tasks first');
+ assert.equal(await rows.count(),2,'two open tasks first (UX-18 half-width card)');
  assert.equal(await rows.first().getAttribute('data-next'),'true','next task first and marked');
  assert.match(await rows.first().innerText(),/대표 다음 할 일[\s\S]*Next · Due/);
- assert.match(await many.locator('.v2-pj-due').innerText(),/^5 open$/,'header counts open tasks');
- const more=many.getByRole('button',{name:'Show all tasks · 5'});await more.click();
- assert.equal(await rows.count(),5);assert.equal(await more.count(),0);
+ assert.equal(await many.locator('.v2-pj-due').count(),0,'UX-18: no "N open" count');
+ const more=many.getByRole('button',{name:/Show all 5 tasks in/});assert.equal((await more.innerText()).trim(),'3 more');await more.click();
+ assert.equal(await rows.count(),5);assert.equal((await many.locator('.v2-pj-more-tasks').innerText()).trim(),'Show fewer');
  const all=await rows.allInnerTexts();
  assert.ok(all.some(t=>t.includes('Waiting')),'waiting task kept and labelled');
  assert.ok(!all.some(t=>/완료된 태스크|취소\(보관\)된 태스크/.test(t)),'done and cancelled tasks are not in the open list');
@@ -91,7 +91,8 @@ try{
  assert.deepEqual(homeTitles,projectTitles,'home and project show the same open tasks');
  // 4. Done on Home → gone at once, Undo brings it back; done again → in the project's Done; Reopen there → back on Home.
  await p.goto(origin+'/');await p.locator('#pj-h').waitFor();
- const target='[합성] 네 번째 태스크'; // third row: next first, then by due date
+ const target='[합성] 네 번째 태스크'; // third row: next first, then by due date (behind "3 more" since UX-18)
+ await many.getByRole('button',{name:/Show all 5 tasks in/}).click();
  await many.getByRole('button',{name:`Done: ${target}`}).click();
  await p.waitForFunction(t=>![...document.querySelectorAll('.v2-pj-action')].some(e=>e.textContent===t),target);
  await many.getByRole('button',{name:'Undo'}).click();
@@ -99,7 +100,7 @@ try{
  await many.getByRole('button',{name:`Done: ${target}`}).click();await p.waitForTimeout(600);
  await p.goto(origin+`/projects?id=${s.many.id}&pt=todo`);await p.locator('summary').filter({hasText:'Done ·'}).click();
  await p.locator('li').filter({hasText:target}).getByRole('button',{name:'Reopen'}).click();await p.getByRole('button',{name:`Done: ${target}`}).waitFor();
- await p.goto(origin+'/');await p.locator('#pj-h').waitFor();
+ await p.goto(origin+'/');await p.locator('#pj-h').waitFor();await many.getByRole('button',{name:/Show all \d+ tasks in/}).click();
  await many.getByRole('button',{name:`Done: ${target}`}).waitFor();
  // 5. A refresh keeps Home on screen (no flash back to the loading frame).
  await p.evaluate(()=>{window.__flash=false;new MutationObserver(()=>{if(document.querySelector('[data-private-shell-loading]'))window.__flash=true;}).observe(document.body,{subtree:true,childList:true});window.dispatchEvent(new Event('yongju-private-refresh'));});

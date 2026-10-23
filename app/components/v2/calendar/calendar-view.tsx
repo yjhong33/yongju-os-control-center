@@ -14,7 +14,7 @@ export type GoogleEvent = { calendarId?: string; eventId: string; etag: string; 
 /** `lesson`: a Lam class placed on its 수업 날짜 (never its arrival or study date), with Day·topic for the short detail. */
 export type LessonInfo = { day: number | null; topic: string; receivedOn: string | null; studiedOn: string[]; supplement: boolean };
 /** UX-09: the material a Lam item opens — the saved lesson in the app (primary) and its Gmail original when stored. null = 자료 미연결. */
-export type Material = { id?: string; title: string; href: string; original: string | null; receivedOn: string | null };
+export type Material = { id?: string; title: string; href: string; original: string | null; receivedOn: string | null ; diary?: { heading: string | null; fullMailUrl: string | null } | null };
 export type AppDateItem = { id: string; date: string; title: string; kind: "goal" | "lam_review" | "google" | "lesson"; category: keyof typeof CATEGORIES; label: string; source: string; href: string; done: boolean; deadline: boolean; time?: string; google?: GoogleEvent; lesson?: LessonInfo; material?: Material | null; cont?: boolean };
 export type EditorState = { mode: "new"; date: string } | { mode: "edit"; date: string; event: GoogleEvent };
 export type CalendarConnection = { state: keyof typeof CALENDAR_STATE; canWrite: boolean; lastSuccessAt: string | null; configured?: boolean };
@@ -361,7 +361,8 @@ function LearnDetail({ item }: { item: AppDateItem }) {
         <h3 id={`mat-${item.id}`} className="v2-section-label">Linked material</h3>
         {material ? <>
           <p className="v2-cal-material-title"><BookOpen size={16} aria-hidden="true" /><span className="v2-break-any">{material.title}</span></p>
-          {material.receivedOn && <p className="v2-meta v2-num" style={{ margin: 0 }}>Mail arrived {formatShort(material.receivedOn)}</p>}
+          {material.diary && <p className="v2-meta" style={{ margin: 0 }}>Learning section{material.diary.heading ? ` “${material.diary.heading}”` : ""} of a morning diary mail{material.diary.fullMailUrl ? "; Gmail opens the full mail" : ""}.</p>}
+          {material.receivedOn && <p className="v2-meta v2-num" style={{ margin: 0 }}>Mail received {formatShort(material.receivedOn)}</p>}
           <div className="v2-cal-actions">
             <Link href={material.href} className="v2-btn v2-btn-primary" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Open material</Link>
             {material.original ? <a href={material.original} className="v2-btn v2-btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="Open the lesson mail in Gmail (new tab)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
@@ -371,7 +372,7 @@ function LearnDetail({ item }: { item: AppDateItem }) {
       </section>
       {lesson && <dl className="v2-lam-facts v2-num">
         <div><dt>Lesson</dt><dd>{formatShort(item.date)}</dd></div>
-        <div><dt>Arrived</dt><dd>{lesson.receivedOn ? formatShort(lesson.receivedOn) : "—"}</dd></div>
+        <div><dt>Mail received</dt><dd>{lesson.receivedOn ? formatShort(lesson.receivedOn) : "—"}</dd></div>
         <div><dt>Studied</dt><dd>{lesson.studiedOn.length ? lesson.studiedOn.map(formatShort).join(", ") : "Not yet"}</dd></div>
       </dl>}
       {material?.id && <ReadLesson key={material.id} lessonId={material.id} />}

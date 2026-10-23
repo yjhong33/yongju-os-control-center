@@ -34,7 +34,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
-          <Link href="/" className="v2-brand" aria-label="YH manager, Home"><BrandLockup /></Link>
+          <Link href="/" className="v2-brand" aria-label="Yongju Hong, Home"><BrandLockup /></Link>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
           {!skeleton && <SidebarTaskButton />}
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
@@ -43,7 +43,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <Link href="/" className="v2-brand v2-brand-compact" aria-label="YH manager, Home"><BrandLockup /></Link>
+            <Link href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></Link>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* Menus open overlays tied to this shell; the loading frame is replaced on load, so it has none. */}
             {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}

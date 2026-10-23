@@ -2,7 +2,8 @@
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Plus, X } from "lucide-react";
+import { AlertTriangle, CalendarDays, Check, Plus, RefreshCw, X } from "lucide-react";
+import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
 import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
 import EventEditor from "./event-editor";
@@ -31,7 +32,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
  return <section className="v2-home-sec v2-home-schedule v2-role-schedule" aria-labelledby="agenda-h" id="agenda">
   <div className="v2-home-sec-head">
-   <h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />Today</h2>
+   <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />Today</h2><SyncStatus read={read}/></span>
    <span className="v2-home-sec-tools">
     <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${today}&view=day`}>Calendar</Link>
@@ -54,7 +55,6 @@ export default function HomeCalendar({today,read}:{today:string;read:HomeCalenda
  const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:Date.parse(e.start)<Date.parse(addDays(today,1)+"T00:00:00+09:00")&&Date.parse(e.end)>Date.parse(today+"T00:00:00+09:00"));
  const allDay=events.filter(e=>e.allDay), timed=events.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
  const shown=c&&['connected','cached'].includes(c.state);
- const synced=c?.lastSuccessAt?new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(c.lastSuccessAt)):null;
  return <div className="v2-today" aria-label="Today’s Google Calendar events">
   <PrivateReadState read={read}/>
   {c&&!shown&&<p className="v2-meta v2-today-state">{c.state==='error'?<><span style={{color:'var(--v2-danger)'}}>Check the Google Calendar connection</span> · <Link href="/settings#gcal-h">Settings</Link></>:c.state==='configured'?<>Google Calendar not synced yet · <Link href="/settings#gcal-h">Settings</Link></>:<>Google Calendar not connected · <Link href="/settings#gcal-h">{c.configured?'Connect':'Settings'}</Link></>}</p>}
@@ -62,7 +62,28 @@ export default function HomeCalendar({today,read}:{today:string;read:HomeCalenda
    {events.length===0&&<p className="v2-empty">Nothing scheduled today.</p>}
    {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link></li>)}</ul></div>}
    {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link></li>)}</ol>}
-   {(synced||c.source==='local_fixture')&&<p className="v2-meta v2-today-sync">{synced?`Synced ${synced}`:''}{c.source==='local_fixture'?' · Sample data':''}</p>}
+   {c.source==='local_fixture'&&<p className="v2-meta v2-today-sync">Sample data</p>}
   </>}
  </div>;
+}
+
+/**
+ * UX-18: Google Calendar sync state beside the "Today" title instead of its own line. Syncing (spinning arrows), synced
+ * with the real last-success time, or failed (warning icon; the time shown is then the last success, labelled as such).
+ * No time is shown without a recorded success. The visible text is short; the full sentence is the accessible name and
+ * tooltip. A longer explanation appears below only when the connection itself needs attention (HomeCalendar).
+ */
+function SyncStatus({read}:{read:HomeCalendarRead}) {
+ const [phase,setPhase]=useState<CalendarSyncPhase|null>(()=>calendarSyncState.phase);
+ useEffect(()=>{const on=(e:Event)=>setPhase((e as CustomEvent<CalendarSyncPhase>).detail);window.addEventListener('yongju-calendar-sync',on);return()=>window.removeEventListener('yongju-calendar-sync',on);},[]);
+ const c=read.data?.connection;
+ if(!c||!['connected','cached','error'].includes(c.state))return null;
+ const at=c.lastSuccessAt?hhmm(new Date(c.lastSuccessAt).toISOString()):null;
+ const failed=phase==='failed'||c.state==='error';
+ const [kind,short,full]:[string,string,string]=phase==='syncing'?['syncing','Syncing',`Syncing Google Calendar${at?` · last synced ${at}`:''}`]
+  :failed?['failed',at??'Failed',at?`Couldn’t update Google Calendar · showing events synced at ${at}`:'Couldn’t sync Google Calendar']
+  :at?['ok',at,`Google Calendar synced at ${at}`]:['none','',''];
+ if(kind==='none')return null;
+ const Icon=kind==='syncing'?RefreshCw:kind==='failed'?AlertTriangle:Check;
+ return <span className="v2-sync-chip v2-num" data-state={kind} role="status" aria-label={full} title={full}><Icon size={13} aria-hidden="true"/><span aria-hidden="true">{short}</span></span>;
 }

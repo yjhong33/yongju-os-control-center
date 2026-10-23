@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { diarySection } from "../lam/lesson-source";
 import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
 import EventEditor from "./event-editor";
 import { createPermission, type CalendarStatus } from "./create-permission";
@@ -9,7 +10,7 @@ import {usePrivateRead,PrivateReadState} from "../private-read";
 
 type StudyRecord = { topic?:string;reviewDate?:string|null; id: string; dayNumber: number | null; studyDate: string };
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; items: AppDateItem[]; studyRecords?: StudyRecord[]; loadFailed?: boolean };
-type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null; originalUrl?: string | null };
+type LibraryRow = { id: string; kind: string; title: string; receivedOn: string; summary?: unknown; section?: unknown; lessonDate?: string | null; dayNumber?: number | null; gmailRelation?: string | null; topic: string | null; sourceRef?: string | null; originalUrl?: string | null };
 type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topic: string | null; relation: string; records: StudyRecord[] };
 
 /**
@@ -19,7 +20,7 @@ type Lesson = LibraryRow & { lessonDate: string | null; day: number | null; topi
  */
 const lessonHref = (id: string) => `/projects?module=lam&pt=learning&lesson=${encodeURIComponent(id)}&from=calendar`;
 /** The material a Lam item opens: the saved lesson (in-app, primary) and its Gmail original when one is stored. */
-const materialOf = (l: Lesson) => ({ id:l.id, title: l.title, href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
+const materialOf = (l: Lesson) => ({ id:l.id, title: l.title, diary: diarySection(l), href: lessonHref(l.id), original: (l.originalUrl ?? l.sourceRef) && /^https:\/\//.test((l.originalUrl ?? l.sourceRef)!) ? (l.originalUrl ?? l.sourceRef)! : null, receivedOn: l.receivedOn ?? null });
 function lessonItems(lessons: Lesson[]): AppDateItem[] {
   return lessons.filter(l => l.lessonDate && /^\d{4}-\d{2}-\d{2}$/.test(l.lessonDate)).map(l => {
     const topic = l.topic ?? l.title;

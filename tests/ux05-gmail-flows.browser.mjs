@@ -51,7 +51,7 @@ async function wire(context){
 }
 const gmailPanel=p=>p.locator('section[aria-labelledby="gmail-projects-h"]');
 const observed=[];// Server-side behaviour noted for Codex; not asserted so the test keeps passing once it is fixed.
-const actionRow=(p,text)=>p.locator('[aria-label="Requests from mail"] .v2-row').filter({hasText:text});
+const actionRow=(p,text)=>p.locator('[aria-label="Dates and requests from mail"] .v2-row').filter({hasText:text});
 try{
  assert.equal((await h.login()).status,303);
  const pat=(await post('/api/life',{type:'project',title:'[합성 테스트] 특허 사업화',status:'active'})).item;
@@ -126,7 +126,8 @@ try{
  // 6. Mail → candidate (confirmed due) → edit → accept → Tasks; second (uncertain due) → dismiss → restore.
  await p.goto(origin+'/projects?id='+pat.id+'&pt=materials');
  const mailSec=p.locator('section[aria-labelledby="project-mail-h"]');await mailSec.waitFor();
- await p.locator('.v2-gmail-line').filter({hasText:/Gmail authorized|Gmail connected/}).first().waitFor();
+ // UX-18: the Mail Library shows this project's linked label(s) and last read instead of the old one-line status.
+ await mailSec.getByLabel('Gmail labels for this project').locator('.v2-label-chip').first().waitFor();
  // UX-09: a conversation row opens the mail; the candidate form is the folded "Turn a request into a task".
  const backToList=async()=>{const b=mailSec.getByRole('button',{name:'‹ Mail list'});if(await b.count())await b.click();};
  const openMail=async subject=>{await backToList();await mailSec.locator('.v2-mail-row').filter({hasText:subject}).click();await mailSec.getByRole('button',{name:/Turn a request into a task/}).click();};
@@ -191,13 +192,14 @@ try{
  assert.ok(links.length>5&&links.every(([href,rel])=>/^https:\/\//.test(href)&&/noopener/.test(rel)&&/noreferrer/.test(rel)),JSON.stringify(links));
  await p.getByRole('tab',{name:'지원 사업'}).click();
  // UX-09: the add form and each tracked notice are folded sections.
- await p.getByRole('button',{name:/^공식 공고 추가/}).click(); // UX-18: grant UI is Korean
- await p.getByRole('textbox',{name:'공고 또는 사업명'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:/공식 URL/}).fill('https://www.k-startup.go.kr/synthetic');
- await p.getByRole('button',{name:'참고로 저장'}).click();
- const prog=p.locator('.v2-disc').filter({hasText:'2027 · [합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-disc-btn').click();
- assert.match(await prog.innerText(),/확인 필요[\s\S]*확인 예정/);assert.ok(await prog.getByRole('button',{name:'공식 페이지에서 확인한 날짜 저장'}).isDisabled());
+ // UX-18 Korean 지원 사업: "공고 직접 추가" is folded; the new notice is one card with no dates yet (일정 미정).
+ await p.locator('summary',{hasText:'공고 직접 추가'}).click();
+ await p.getByRole('textbox',{name:'공고·사업 이름'}).fill('[합성] 예비창업패키지');await p.getByRole('textbox',{name:'공식 공고 주소'}).fill('https://www.k-startup.go.kr/synthetic');
+ await p.getByRole('button',{name:'추적 목록에 추가'}).click();
+ const prog=p.locator('.v2-grant-card').filter({hasText:'[합성] 예비창업패키지'});await prog.waitFor();await prog.locator('.v2-grant-head').click();
+ assert.match(await prog.innerText(),/일정 미정[\s\S]*2027년 대상[\s\S]*직접 추가/);assert.ok(await prog.getByRole('button',{name:'확인한 날짜 저장'}).isDisabled());
  await p.screenshot({path:`${out}/05-patent-docs-390.png`,fullPage:true});
- await p.getByRole('tab',{name:'지원 사업'}).click();await p.getByRole('button',{name:/^과거 참고 공고/}).click(); /* UX-18: past notices are folded as reference */ await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'공고 미확인'}).first().waitFor();
+ await p.getByRole('tab',{name:'지원 사업'}).click();await p.locator('[role=tabpanel]:not([hidden]) .v2-badge').filter({hasText:'공고 미발표'}).first().waitFor({state:'attached'});
  const grants=await p.locator('[role=tabpanel]:not([hidden])').textContent(); // folded panels included: the Korean notice status stays as written
  assert.match(grants,/2026년 공고 · 접수 마감 \(참고\)/);assert.ok(!/후보에서 등록|Add from candidates/.test(grants));
  assert.equal(await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).count(),0);

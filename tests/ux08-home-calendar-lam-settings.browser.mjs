@@ -41,8 +41,8 @@ try{
  const c=await ctx({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
 
  // 1. Header: YH manager lockup (UX-15), still the home link.
- await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'YH manager, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
- assert.equal((await brand.innerText()).trim(),'YH manager');assert.equal(await brand.locator('.yh-icon').count(),1);await brand.click();await p.waitForURL(origin+'/');
+ await p.goto(origin+'/projects');const brand=p.getByRole('link',{name:'Yongju Hong, Home'}).first();await brand.waitFor(); // UX-15 brand lockup (was YONGJU HONG)
+ assert.equal((await brand.innerText()).trim(),'Yongju Hong');assert.equal(await brand.locator('.yh-icon').count(),1);await brand.click();await p.waitForURL(origin+'/');
 
  // 2. Home: order 컨셉 → 오늘 일정 → 프로젝트 다음 행동 → 이번 주 도착; no 지금 할 일 / Lam 학습 sections.
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
@@ -53,13 +53,13 @@ try{
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');
  // Cards: pinned project first with a text-named line pin; overdue short date; check + to-do; ⋯ on the name row.
- // UX-18: pinning no longer orders Home and has no badge; the saved Edit Home order (or urgency) decides.
- const cards=p.locator('[data-project-row]');assert.equal(await p.locator('.v2-pj-pin').count(),0,'no pin badge');
+ // UX-18: no pin on Home (order comes from Edit Home); the stored pin value stays on the project.
+ const cards=p.locator('[data-project-row]');assert.ok(await cards.count()>=2);assert.equal(await p.locator('.v2-pj-pin').count(),0,'no pin mark');void pinned;
  const pc=p.locator(`[data-project-row="${pat.id}"]`);
  assert.match(await pc.locator('.v2-pj-task').first().innerText(),new RegExp(`Overdue ${md(shift(today,-2))}`)); // UX-15: the date sits on the task row
  const check=pc.getByRole('button',{name:'Done: '+LONG}),more=pc.getByRole('button',{name:'Project actions'});
  const [cb,mb,nb]=[await check.boundingBox(),await more.boundingBox(),await pc.locator('.v2-pj-name').boundingBox()];
- assert.ok(Math.abs(mb.y-nb.y)<24&&mb.x-(cb.x+cb.width)>=150,'⋯ on the name row, far from the check');
+ assert.ok(Math.abs(mb.y-nb.y)<24&&mb.x-(cb.x+cb.width)>=40&&mb.y+mb.height<=cb.y+4,'⋯ on the name row, apart from the check (UX-18 half-width card)');
  assert.ok(cb.width>=44&&cb.height>=44&&mb.width>=44&&mb.height>=44,'44px targets');
  const ec=p.locator(`[data-project-row="${empty.id}"]`),set=ec.getByRole('link',{name:'Set the next task'});
  assert.equal(await set.getAttribute('href'),`/projects?id=${empty.id}&pt=todo`);assert.ok(!(await set.getAttribute('class')).includes('v2-btn'),'text link, not a box button');
@@ -102,7 +102,7 @@ try{
  const detail=p.getByRole('complementary',{name:'Selected item'});
  await detail.getByRole('heading',{name:'합성 플라즈마 식각'}).waitFor();
  const facts=await detail.locator('.v2-lam-facts').innerText();
- assert.match(facts,/Lesson\s*[A-Z][a-z]{2} \d+/);assert.match(facts,new RegExp(`Arrived\\s*${mon(shift(today,-1))}`));assert.match(facts,/Studied\s*[A-Z][a-z]{2} \d+/);
+ assert.match(facts,/Lesson\s*[A-Z][a-z]{2} \d+/);assert.match(facts,new RegExp(`Mail received\\s*${mon(shift(today,-1))}`));assert.match(facts,/Studied\s*[A-Z][a-z]{2} \d+/);
  assert.ok(!(await p.getByRole('button',{name:/Day 6/}).count()),'Day 6 is on its own class date (tomorrow), not today');
  await detail.getByRole('link',{name:'Open material'}).click(); // UX-09: 연결 자료 → 자료 열기 (UX-10: Open material)
  await p.waitForURL(new RegExp(`/projects\\?.*lesson=${d5.id}`));await p.locator('#lam-detail-h').waitFor();

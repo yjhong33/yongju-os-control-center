@@ -8,7 +8,8 @@ import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
 import ClampTitle from "../home/clamp-title";
 import { keepDots } from "../text";
-import { ProjectTile } from "../icon-tile";
+import ProjectSwatch from "./project-swatch";
+import { appearanceFor, useDisplaySettings } from "../home/display-settings";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
@@ -16,20 +17,23 @@ import { projectExecutionSource as source, refreshProjects, useProjects, type Ex
 type Step = { id: string; title: string; version: string };
 /** One open task from GET /api/tasks?status=open (project_steps, never a copy). */
 export type HomeTask = { id: string; projectId: string; title: string; status: string; isNext: boolean; position: number; dueOn: string | null; version: string };
-const TASKS_SHOWN = 3;
+/** UX-18: two tasks preview in a half-width card; the rest open in place. */
+const TASKS_SHOWN = 2;
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 
 /**
- * Home project card (UX-10, a carousel slide). Header: kind icon · project name · short date · ⋯ (popover). Body: a check
+ * Home project card (UX-10). Header: project icon · project name · short date · ⋯ (popover). Body: a check
  * and the real next task. "Done" finishes that one action only:
  *  - with a next step, that step becomes done (PATCH /api/projects/:id/steps/:stepId) and the server clears the next action;
  *  - with only a next-action sentence, the sentence is cleared (PATCH /api/projects/:id nextAction:null).
  * The project status never changes here; completing the whole project is a separate confirmed action in ⋯.
  * Push to tomorrow changes the planned date only. Goal dates, Notion and Google stay as they are.
- * UX-18: no Pin item or badge (Home order comes from Edit Home); the icon/colour is the project's own preset.
+ * UX-18: one of two cards per row. The project is told apart by the card's colour and surface (its chosen preset, with
+ * the name always shown); the icon is small. No pin (Home order is set in "Edit Home"; the stored pin value is left
+ * untouched) and no "N open" count.
  */
-export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue, module, tasks = null, today }: {
-  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean; module?: string | null;
+export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue, tasks = null, today }: {
+  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean;
   /** UX-15: every open task of this project (next first). null = the task list is unavailable; fall back to the next action. */
   tasks?: HomeTask[] | null; today?: string;
 }) {
@@ -43,6 +47,8 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
   const completed = item?.status === "completed";
+  const { item: settings } = useDisplaySettings();
+  const color = appearanceFor(settings, projectId).color;
 
   const fail = (error: unknown) => {
     const code = error instanceof NotionApiError ? error.code : error instanceof Error ? error.message : "storage_unavailable";
@@ -99,16 +105,15 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   };
 
   return (
-    <article className={`v2-pj-card v2-tinted ${module === "lam" ? "v2-role-learn" : "v2-role-project"}`} data-project-row={projectId} aria-busy={busy || undefined}>
+    <article className="v2-pj-card" data-pc={color} data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
-        <ProjectTile projectId={projectId} size="sm" />
         <span className="v2-pj-head">
           <span className="v2-pj-headline">
+            <ProjectSwatch projectId={projectId} size={13} />
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
           </span>
-          {/* With a task list the dates sit on each task, so the header only counts them. */}
-          {tasks && tasks.length > 0 ? tasks.length > 1 && <span className="v2-meta v2-num v2-pj-due">{tasks.length} open</span>
-            : due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
+          {/* With a task list the dates sit on each task. */}
+          {!(tasks && tasks.length > 0) && due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
         </span>
         {ready && !completed && <PopoverMenu label="Project actions" triggerClassName="v2-icon-btn v2-pj-more" items={[
           { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
@@ -131,7 +136,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
 }
 
 /**
- * UX-15: a project's open tasks on Home. The next task comes first and is marked; up to three show, the rest open in place
+ * UX-15: a project's open tasks on Home. The next task comes first and is marked; up to two show (UX-18), the rest open in place
  * ("Show all tasks · N") in the normal page flow — no inner scroller. Each row finishes that one task (the same PATCH as the
  * project's 할 일 tab, with its version), disappears at once, and offers Undo. Titles wrap to two lines with "Show all".
  */
@@ -186,8 +191,8 @@ function TaskList({ projectId, name, tasks, today, disabled }: { projectId: stri
         </li>;
       })}
     </ul>
-    {open.length > TASKS_SHOWN && <button type="button" className="v2-link-btn v2-pj-more-tasks" aria-expanded={all} aria-controls={listId} onClick={() => setAll(v => !v)}>
-      {all ? "Show fewer" : `Show all tasks · ${open.length}`}<ChevronDown size={15} aria-hidden="true" data-open={all || undefined} /></button>}
+    {open.length > TASKS_SHOWN && <button type="button" className="v2-link-btn v2-pj-more-tasks" aria-expanded={all} aria-controls={listId} aria-label={all ? `Show fewer tasks in ${name}` : `Show all ${open.length} tasks in ${name}`} onClick={() => setAll(v => !v)}>
+      {all ? "Show fewer" : `${open.length - TASKS_SHOWN} more`}<ChevronDown size={15} aria-hidden="true" data-open={all || undefined} /></button>}
     {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" onClick={() => void undo()} disabled={busy !== null}>Undo</button></>}</p>}
   </>;
 }

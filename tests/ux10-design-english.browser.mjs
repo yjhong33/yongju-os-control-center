@@ -33,10 +33,11 @@ try{
  //    with a colour icon tile; nothing scrolls sideways.
  const stack=p.locator('.v2-pj-stack').first();await stack.waitFor();
  const cards=stack.locator('.v2-pj-card');const n=await cards.count();assert.ok(n>=2,'seeded projects give ≥2 cards: '+n);
- const geom=await stack.evaluate(e=>{const r=e.getBoundingClientRect(),c=[...e.querySelectorAll('.v2-pj-card')].map(x=>x.getBoundingClientRect());return {sw:e.scrollWidth,cw:e.clientWidth,full:c.every(x=>Math.abs(x.width-r.width)<1),stacked:c.every((x,i)=>i===0||x.top>=c[i-1].bottom)};});
- assert.ok(geom.sw<=geom.cw&&geom.full&&geom.stacked,'vertical card stack: '+JSON.stringify(geom));
+ // UX-18: two cards per row in the page flow (a grid, not a carousel); nothing scrolls sideways.
+ const geom=await stack.evaluate(e=>{const c=[...e.querySelectorAll('.v2-pj-card')].map(x=>x.getBoundingClientRect());return {sw:e.scrollWidth,cw:e.clientWidth,cols:new Set(c.map(x=>Math.round(x.left))).size};});
+ assert.ok(geom.sw<=geom.cw&&geom.cols===2,'two-column card grid: '+JSON.stringify(geom));
  assert.equal(await p.locator('[aria-roledescription="carousel"]').count(),0,'no carousel on Home');
- const tiles=await stack.locator('.v2-tile').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));assert.ok(tiles.length>=2&&tiles.every(b=>/gradient/.test(b)),'colour icon tiles');
+ const tiles=await stack.locator('.v2-pj-card').evaluateAll(es=>es.map(e=>e.dataset.pc));assert.ok(tiles.length>=2&&tiles.every(Boolean),'project colour per card (UX-18)');
 
  // 3. Popover menu (menu button pattern): keyboard open, arrows, End, Escape returns focus; outside tap closes; on screen.
  const card=p.locator(`[data-project-row="${pat.id}"]`),trigger=card.getByRole('button',{name:'Project actions'});
@@ -44,7 +45,7 @@ try{
  await trigger.focus();await p.keyboard.press('Enter');const menu=p.getByRole('menu',{name:'Project actions'});await menu.waitFor();
  await p.waitForFunction(()=>document.activeElement?.getAttribute('role')?.startsWith('menuitem'));
  assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Push to tomorrow','first item focused');
- await p.keyboard.press('ArrowDown');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Complete whole project/); // UX-18: no Pin item
+ await p.keyboard.press('ArrowDown');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Complete whole project/,'UX-18: no Pin item');
  await p.keyboard.press('End');assert.match(await p.evaluate(()=>document.activeElement.textContent),/Complete whole project/);
  await p.keyboard.press('ArrowDown');assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Push to tomorrow','wraps around');
  const box=await menu.boundingBox();assert.ok(box.x>=11&&box.x+box.width<=390-11&&box.y>=11&&box.y+box.height<=844-11,'menu inside the 12px margin '+JSON.stringify(box));

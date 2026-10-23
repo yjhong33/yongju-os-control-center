@@ -24,7 +24,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 const THEME_BOOT = "try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F2F2EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white. The same
 // values as v2.css (Midnight #0E0F11, Light #F2F2EF) and the manifest background, so splash → page → app is one colour.
-const PAINT_BOOT = "html{background:#0E0F11;color-scheme:dark}html[data-theme=light]{background:#F2F2EF;color-scheme:light}";
+// UX-18: the start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before first
+// paint. An installed app (standalone) keeps it dark to continue Android's dark system splash, then fades into Light.
+const PAINT_BOOT = "html{background:#0E0F11;color-scheme:dark}html[data-theme=light]{background:#F2F2EF;color-scheme:light}html[data-theme=light] .yh-launch{background:#F2F2EF!important;color:#17181A!important;color-scheme:light!important}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#0E0F11!important;color:#ECECEE!important;color-scheme:dark!important}}";
 
 export default function RootLayout({
   children,
