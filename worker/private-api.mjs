@@ -7,6 +7,7 @@ import {createPatentReviewApi} from '../lib/projects/patent-review-api.mjs';
 import {createLamReviewApi} from '../lib/projects/lam-review-api.mjs';
 import {createLifeApi} from '../lib/life/life-api.mjs';
 import {createLibraryApi} from '../lib/library/library-api.mjs';
+import {createLibraryConfirmationApi,libraryJson} from '../lib/library/confirmation-api.mjs';
 import {createProjectExecutionApi} from '../lib/life/project-execution-api.mjs';
 import {createGoalsApi} from '../lib/life/goals-api.mjs';
 import {createWeeklyConceptApi} from '../lib/life/weekly-concept-api.mjs';
@@ -49,6 +50,8 @@ export async function privateApi(request,env,user) {
  if(/^\/api\/life\/journal\/[^/]+$/.test(path)&&!path.endsWith('/archived')){if(!['PATCH','DELETE'].includes(request.method))return Response.json({code:'method_not_allowed'},{status:405});return createJournalApi({...deps,retireStandaloneNotes:true})(request.method,request,{params:Promise.resolve({id:decodeURIComponent(path.split('/').at(-1))})});}
  if(path==='/api/life') return createLifeApi({...deps,retireStandaloneNotes:true})(request);
  if(path==='/api/library') return createLibraryApi(deps)(request);
+ const confirmationPath=/^\/api\/library\/([^/]+)\/confirm$/.exec(path);
+ if(confirmationPath){let id;try{id=decodeURIComponent(confirmationPath[1]);}catch{return libraryJson({ok:false,code:'invalid_contract'},400);}return createLibraryConfirmationApi(deps)(request,{params:Promise.resolve({id})});}
  if(path==='/api/projects'||path.startsWith('/api/projects/'))return createProjectExecutionApi(deps)(request);
  if(path==='/api/project-modules'||path.startsWith('/api/project-modules/'))return createProjectModuleApi(deps)(request);
  if(path==='/api/project-mail-actions'||path.startsWith('/api/project-mail-actions/'))return createProjectMailActionsApi(deps)(request);

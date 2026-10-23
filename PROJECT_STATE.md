@@ -211,3 +211,12 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 ## UX-12 integrated private Worker — 2026-10-22
 
 Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions39718648558 success,468/468 tests. Worker f6b57714-2891-4d1a-b09d-c92d8ef2bdf0100% at the same private URL. Claude bcf8976/f8a9949 integrated in5bb3210, bounded Calendar callback/manual update and Tasks preserved-record CAS wired. My Note menu/editor removed; old data/shared tables/project memos retained, archive/old note paths lead into Tasks. Actual mailbox last verified Day8(8 messages), no Day27 found in documented scope; authenticated app import and human Calendar consent still unavailable pending owner sign-in. Fresh production navigation required Google account selection; old rendered home is not authenticated verification. No arbitrary personal calendar write, migration/new resource/cost/main merge. Main e6a7ef0 remains distinct. Full report: docs/results/UX-12-calendar-learning.md, exact source/version proof: docs/evidence/ux-12/deployment-proof.json. This is proof metadata, not another deployment.
+
+## MAIL-CONFIRM backend (2026-10-23, 로컬 완료)
+
+- 독립 `codex/mail-confirmation`은 최신 모바일 UX-18 `9537f5c` 기반. 원본 worktree 미커밋 변경 보존.
+- 기존 library ID/user-message dedupe를 재사용한 explicit Confirm, 별도 nullable confirmed_at, 인증·사용자별 범위·첫 시각 유지·no-store/first-primary를 구현했다. Gmail 쓰기·읽음 변경·승인/발송·자동 보관/숨김 없음.
+- GET /api/library 및 상세에 confirmed/confirmedAt, GET /api/library?view=attention에 이번 KST 주 전체 집계·서버 페이지, POST /api/library/:id/confirm. 모바일 Worker 직접 라우터도 같은 handler로 연결.
+- 최종 527/527 테스트, validate:project/tsc/lint(오류0·기존warning33)/build 및 변경 코드 lint/diff check Pass. 합성 D1/실제 built Worker 검증이며 실제 Gmail/운영 저장 검증은 아니다.
+- 계약: docs/contracts/mail-confirmation.md. 결과/Claude 직접 인계: docs/results/MAIL-CONFIRM.md, MAIL-CONFIRM-claude-handoff.md.
+- 새 migration 0025는 로컬만 검증, 원격 적용·배포 없음. 기존 0024 승인을 새 SQL 승인으로 확대하지 않는다. Claude UI 연결과 승인된 대상 migration/통합·배포가 남는다.

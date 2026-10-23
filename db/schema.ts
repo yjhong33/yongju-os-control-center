@@ -226,6 +226,7 @@ export const libraryItems = sqliteTable(
     goalId: text("goal_id"),
     projectId: text("project_id"),
     readAt: text("read_at"),
+    confirmedAt: text("confirmed_at"),
     archivedAt: text("archived_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
