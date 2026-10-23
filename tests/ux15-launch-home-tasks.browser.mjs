@@ -41,7 +41,7 @@ try{
    icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,launch:!!document.querySelector('.yh-launch'),launchBg:getComputedStyle(document.querySelector('.yh-launch')).backgroundColor}));
   assert.equal(frame.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: frame page colour`);
   assert.equal(frame.meta,theme==='dark'?'#0E0F11':'#F2F2EF',`${theme}: status bar colour`);
-  assert.equal(frame.icons,1,'one logo on screen');assert.ok(frame.launch&&frame.launchBg===frame.bg,'start screen in the page colour');
+  assert.equal(frame.icons,0,'UX-19: no Y icon on the start screen (YH only)');assert.equal(await p.locator('.yh-launch .yh-mark').count(),1,'one logo on screen');assert.ok(frame.launch&&frame.launchBg===frame.bg,'start screen in the page colour');
   if(theme==='dark')await p.screenshot({path:`${out}/start-frame-dark-390.png`});
   release();await p.locator('#pj-h').waitFor();await p.unroute('**/api/life?view=home');await p.locator('.yh-launch').waitFor({state:'detached'});
   assert.equal(await p.getByRole('status',{name:'Loading'}).count(),0);

@@ -99,10 +99,11 @@ try{
   const c=await ctx(390,theme),p=await c.newPage();let release;const gate=new Promise(r=>{release=r;});
   await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.locator('.yh-launch').waitFor();
-  const start=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),i=l.querySelector('.yh-icon').getBoundingClientRect(),m=l.querySelector('.yh-mark').getBoundingClientRect();
+  // UX-19: the start screen is YH only (the Y icon left it), so the mark alone is checked for centring.
+  const start=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-mark').getBoundingClientRect(),i=m;
    return {bg:getComputedStyle(l).backgroundColor,html:getComputedStyle(document.documentElement).backgroundColor,iconLeft:i.right<=m.left,dy:Math.abs((i.top+i.bottom)/2-(m.top+m.bottom)/2),cx:Math.abs((i.left+m.right)/2-innerWidth/2),cy:Math.abs((i.top+i.bottom)/2-innerHeight/2)};});
   assert.equal(start.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: start screen in the page colour`);assert.equal(start.bg,start.html,'no colour jump from page to start screen');
-  assert.ok(start.iconLeft&&start.dy<=2&&start.cx<=2&&start.cy<=2,JSON.stringify(start));
+  assert.equal(await p.locator('.yh-launch .yh-icon').count(),0,'no Y icon on the start screen');assert.ok(start.dy<=2&&start.cx<=2&&start.cy<=2,JSON.stringify(start));
   await p.screenshot({path:`${out}/start-${theme}-390.png`});
   release();await p.locator('#pj-h').waitFor();await p.locator('.yh-launch').waitFor({state:'detached'});
   assert.equal(await p.locator('.yh-launch').count(),0,'start screen shown once, then gone');
