@@ -72,6 +72,12 @@ scroll, and no blur on the page itself. Content never sits on the gradient alone
   file downloads and the first paint never swaps fonts. The visible name is also real text (screen readers, search). If
   the outline is ever replaced by live text, the fallback stack is `"Source Serif 4", "Iowan Old Style", Georgia, serif`.
   Body, schedule and task text keep the system sans above.
+- Installed-app identity (UX-20): the app is named **Curlio** (manifest, iOS home-screen title, document title). Its
+  start screen and the four `public/app-icon*.png` show the **Moment mark** (a ring open at the top with a dot in the gap,
+  `#E39A5B` on Midnight; `#C4633A` in a Light browser tab). "Curlio" is **Fraunces** wght 500 / opsz 40 (SIL OFL 1.1,
+  © The Fraunces Project Authors; from `@fontsource-variable/fraunces` 5.3.0; licence `docs/design/fonts/Fraunces-OFL.txt`),
+  outlined in `brand.tsx` like the header wordmark. "Moment Lab" at the foot is live system-sans text. The header keeps
+  the Y icon + "Yongju Hong".
 - Line breaking: Korean keeps words whole (`word-break: keep-all`); headings `text-wrap: balance`; raw URLs, IDs and mail
   subjects use `.v2-break-any`.
 

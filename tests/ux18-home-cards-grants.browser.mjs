@@ -90,17 +90,17 @@ try{
  const noOverflow=async(p,label)=>{const o=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,bar:getComputedStyle(document.querySelector('.v2-tabs')).position}));
   assert.ok(o.sw<=o.cw,`${label}: horizontal overflow ${o.sw}>${o.cw}`);assert.equal(o.bar,'fixed',label+': bottom bar fixed');};
 
- // 1. Brand positions + start screen. Manifest/title keep "YH manager"; header says "Yongju Hong"; the cold start shows
- //    [Y icon][YH] centred, painted dark first and repainted Light before paint in a Light browser tab.
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'YH manager');
- const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('<title>YH manager</title>'),'document title');
+ // 1. Brand positions + start screen. Manifest/title say "Curlio" (UX-20); header says "Yongju Hong"; the cold start shows
+ //    the Moment mark + Curlio centred, painted dark first and repainted Light before paint in a Light browser tab.
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'Curlio');
+ const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('<title>Curlio</title>'),'document title');
  assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'static shell starts with the start screen');assert.ok(!/[가-힣]{2,}|합성/.test(shell),'no user data in the shell');
  for(const theme of ['dark','light']){
   const c=await ctx(390,theme),p=await c.newPage();let release;const gate=new Promise(r=>{release=r;});
   await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.locator('.yh-launch').waitFor();
-  // UX-19: the start screen is YH only (the Y icon left it), so the mark alone is checked for centring.
-  const start=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-mark').getBoundingClientRect(),i=m;
+  // UX-20: the start screen has no Y icon; the mark + name lockup is checked for centring.
+  const start=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-launch-lockup').getBoundingClientRect(),i=m;
    return {bg:getComputedStyle(l).backgroundColor,html:getComputedStyle(document.documentElement).backgroundColor,iconLeft:i.right<=m.left,dy:Math.abs((i.top+i.bottom)/2-(m.top+m.bottom)/2),cx:Math.abs((i.left+m.right)/2-innerWidth/2),cy:Math.abs((i.top+i.bottom)/2-innerHeight/2)};});
   assert.equal(start.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: start screen in the page colour`);assert.equal(start.bg,start.html,'no colour jump from page to start screen');
   assert.equal(await p.locator('.yh-launch .yh-icon').count(),0,'no Y icon on the start screen');assert.ok(start.dy<=2&&start.cx<=2&&start.cy<=2,JSON.stringify(start));

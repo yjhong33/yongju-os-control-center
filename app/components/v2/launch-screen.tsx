@@ -1,13 +1,16 @@
 "use client";
 import { useEffect } from "react";
-import { YhMark } from "./brand";
+import { CurlioMark, MomentMark } from "./brand";
 
 /**
- * Start screen: "YH" (Source Serif 4 outlines), centred on the page colour. UX-19: the Y icon left the start screen, and
- * the installed-app icons (public/app-icon*.png, which Android also draws on its own system splash before this screen)
- * now show the same YH on the same colour — so a cold start reads YH → YH instead of Y → [Y][YH]. It is shown only while Home's code and first data load on a cold start — no minimum time, never again
- * once any app screen has appeared (in-app loads use the shell skeleton) — then fades out over 180 ms (instantly with
- * reduced motion).
+ * Start screen (UX-20): the Moment mark + "Curlio" centred, "Moment Lab" at the foot, on the page colour. The installed-app
+ * icons (public/app-icon*.png, which Android also draws on its own system splash before this screen) show the same mark.
+ * Motion (keyframes in app/layout.tsx PAINT_BOOT, so it runs from the first paint): the ring turns in and the dot pops
+ * (900 ms), the name rises at 350 ms and "Moment Lab" at 650 ms. If Home is still loading after that, the screen becomes
+ * the waiting state: the mark keeps orbiting (1.6 s loop) and "Just a moment" appears. Reduced motion: no movement, the
+ * waiting line still appears. It is shown only while Home's code and first data load on a cold start — no minimum time,
+ * never again once any app screen has appeared (in-app loads use the shell skeleton) — then fades out over 180 ms
+ * (instantly with reduced motion).
  *
  * Colours: inline Midnight values so the first painted frame is right before any stylesheet. A Light browser tab
  * repaints it in Light from the pre-paint style in app/layout.tsx (no dark flash); an installed Light app keeps it dark,
@@ -23,10 +26,14 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     const timer = setTimeout(() => onGone?.(), reduce ? 0 : 200);
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
-  return <div className="yh-launch" role="status" aria-label="Opening YH manager" data-private-shell-loading="" data-leaving={leaving || undefined}
-    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: "#0E0F11", color: "#ECECEE", colorScheme: "dark" }}>
-    <span className="yh-launch-lockup" style={{ display: "inline-flex", alignItems: "center" }}>
-      <YhMark height={40} />
+  return <div className="yh-launch" role="status" aria-label="Opening Curlio" data-private-shell-loading="" data-leaving={leaving || undefined}
+    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: "#0E0F11", color: "#F5F2EC", colorScheme: "dark", ["--curlio-accent" as string]: "#E39A5B" }}>
+    {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
+    <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 14 }}>
+      <MomentMark size={44} />
+      <span className="yh-launch-word" style={{ display: "inline-flex" }}><CurlioMark fontSize={40} /></span>
+      <span className="yh-launch-wait" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 28px)", left: 0, right: 0, textAlign: "center", whiteSpace: "nowrap", fontSize: 14, lineHeight: "20px", fontWeight: 500, color: "var(--curlio-quiet, #9C9890)", opacity: 0 }}>Just a moment</span>
     </span>
+    <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(72px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 14, lineHeight: "20px", fontWeight: 600, letterSpacing: "0.22em", textIndent: "0.22em", color: "var(--curlio-quiet, #9C9890)" }}>Moment Lab</span>
   </div>;
 }

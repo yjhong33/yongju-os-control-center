@@ -129,15 +129,15 @@ try{
  // 3. Start screen: YH only (no Y icon), centred, on the page colour; manifest icons are the YH artwork (same files).
  const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.background_color,'#0E0F11');
  for(const icon of manifest.icons){const r=await h.fetch(icon.src);assert.equal(r.status,200,icon.src);assert.match(r.headers.get('content-type')??'',/png/);
-  assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(new URL(`../public${icon.src}`,import.meta.url)),'served icon = repository YH icon '+icon.src);}
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(new URL(`../public${icon.src}`,import.meta.url)),'served icon = repository Moment icon '+icon.src);}
  const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'static shell starts with the start screen');
  assert.ok(!/yh-launch[\s\S]{0,400}yh-icon/.test(shell),'no Y icon in the static start screen');
  for(const theme of ['dark','light']){const c3=await ctx(390,theme),p3=await c3.newPage();let open;const g=new Promise(r=>{open=r;});
   await p3.route('**/api/life?view=home',async r=>{await g;await r.continue();});await p3.goto(origin+'/',{waitUntil:'domcontentloaded'});await p3.locator('.yh-launch').waitFor();
-  const st=await p3.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-mark').getBoundingClientRect();return {icons:l.querySelectorAll('.yh-icon').length,bg:getComputedStyle(l).backgroundColor,cx:Math.abs((m.left+m.right)/2-innerWidth/2),cy:Math.abs((m.top+m.bottom)/2-innerHeight/2),w:m.width};});
-  assert.equal(st.icons,0,'YH only');assert.ok(st.cx<=1&&st.cy<=1,'centred '+JSON.stringify(st));assert.equal(st.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)');
+  const st=await p3.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-launch-lockup').getBoundingClientRect();return {icons:l.querySelectorAll('.yh-icon').length,bg:getComputedStyle(l).backgroundColor,cx:Math.abs((m.left+m.right)/2-innerWidth/2),cy:Math.abs((m.top+m.bottom)/2-innerHeight/2),w:m.width};});
+  assert.equal(st.icons,0,'no Y icon');assert.ok(st.cx<=1&&st.cy<=1,'centred '+JSON.stringify(st));assert.equal(st.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)');
   await p3.screenshot({path:`${out}/start-${theme}-390.png`});open();await p3.locator('#pj-h').waitFor();await p3.locator('.yh-launch').waitFor({state:'detached'});
   await p3.getByRole('link',{name:'Projects'}).last().click();await p3.waitForURL(/\/projects/);await p3.getByRole('link',{name:'Home'}).last().click();await p3.locator('#pj-h').waitFor();
   assert.equal(await p3.locator('.yh-launch').count(),0,'shown once per cold start');await c3.close();}
- console.log('PASS: UX-19 card spacing 15–21px on 1/2/3-line titles, two-line task and no task at 360/390/430/1440 (dark+light) and large text; Confirm (MAIL-CONFIRM POST) saving/locked/failed→Retry/schema_required blocked/success persisted in D1 confirmed_at with read_at untouched, reload, Show more, count = server list incl. hidden rows, opening never confirms, archive separate; YH-only start screen and YH manifest icons served');
+ console.log('PASS: UX-19 card spacing 15–21px on 1/2/3-line titles, two-line task and no task at 360/390/430/1440 (dark+light) and large text; Confirm (MAIL-CONFIRM POST) saving/locked/failed→Retry/schema_required blocked/success persisted in D1 confirmed_at with read_at untouched, reload, Show more, count = server list incl. hidden rows, opening never confirms, archive separate; Curlio start screen (no Y icon) and Moment manifest icons served (UX-20)');
 }finally{await browser?.close();await h.close();}
