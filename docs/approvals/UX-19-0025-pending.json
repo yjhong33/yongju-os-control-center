@@ -1,5 +1,5 @@
 {
-  "status": "pending_user_approval_not_active",
+  "status": "user_approved_and_applied",
   "worker": "yongju-os-private-trial",
   "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
   "databaseName": "yongju-os-private-trial",
@@ -31,6 +31,7 @@
       "drizzle/0025_mail_confirmation.sql": "c3c8a0344b8ebe255f7e3dd15700b132b03d417dcd0c0fcc9cf821193bcd121a",
       "drizzle/meta/0025_snapshot.json": "5c9c0db8b6988fb272a13f945c8b4987270a9d38424e595972017e6c772e5fc8"
     },
-    "reviewEvidence": "docs/results/UX-18-integration.md"
-  }
+    "reviewEvidence": "docs/results/UX-19-deployment.md"
+  },
+  "appliedEvidence": "docs/results/UX-19-deployment.md"
 }
