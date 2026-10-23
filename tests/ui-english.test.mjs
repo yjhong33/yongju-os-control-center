@@ -12,6 +12,7 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/components/v2/home/home-editor.tsx', 'UX-18 user explicitly requested the 홈 화면 편집 entry label'],
   ['app/components/v2/home/focus.mjs', 'ordering only: home-view uses buildNowList for card order; its badge/reason text is never rendered'],
   ['app/components/sidebar-nav.tsx', 'legacy, not imported'],
   ['app/components/mobile-nav.tsx', 'legacy, not imported'],

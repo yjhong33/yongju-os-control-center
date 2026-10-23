@@ -7,7 +7,7 @@ const port=5389,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 const out='.sites-runtime/ux18-evidence';mkdirSync(out,{recursive:true});
 try{
  await h.login();
- await h.db().exec(readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8'));
+ await h.db().prepare(readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'')).run();
  const create=async title=>{const r=await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title,status:'active'})});assert.equal(r.status,201);return (await r.json()).item;};
  const alpha=await create('Alpha fixture'),beta=await create('Beta fixture');
  browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});

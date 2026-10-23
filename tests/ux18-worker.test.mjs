@@ -7,7 +7,7 @@ test('built Worker routes account settings, fails explicitly without schema, the
  assert.equal((await h.fetch('/api/display-settings')).status,401);
  assert.equal((await h.login()).status,303);
  const before=await h.fetch('/api/display-settings');assert.equal(before.status,503);assert.equal((await before.json()).code,'schema_required');
- await h.db().exec(readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8'));
+ await h.db().prepare(readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'')).run();
  const get=async()=>{const r=await h.fetch('/api/display-settings');assert.equal(r.status,200);return (await r.json()).item;};
  const initial=await get();assert.equal(initial.version,0);
  const send=body=>h.fetch('/api/display-settings',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)});

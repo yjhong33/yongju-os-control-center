@@ -36,6 +36,8 @@ export function defaultAppearance(projectId: string): { iconPreset: IconPreset; 
 }
 
 let snapshot: Snapshot = { state: "idle" };
+let inFlight: Promise<boolean> | null = null;
+let readGeneration = 0;
 const listeners = new Set<() => void>();
 const emit = (next: Snapshot) => { snapshot = next; listeners.forEach(l => l()); };
 
@@ -55,17 +57,28 @@ const settle = (error: unknown): Snapshot => {
 };
 
 export function refreshDisplaySettings() {
+  if (inFlight) return inFlight;
+  const generation = readGeneration;
   if (snapshot.state === "idle") emit({ state: "loading" });
-  return call().then(item => emit({ state: "ready", item }), error => emit(settle(error)));
+  inFlight = call().then(item => {
+    if (generation === readGeneration) emit({ state: "ready", item });
+    return true;
+  }, error => {
+    if (generation === readGeneration && (snapshot.state !== "ready" || error instanceof DisplaySettingsError && error.code === "unauthenticated")) emit(settle(error));
+    return false;
+  }).finally(() => { inFlight = null; });
+  return inFlight;
 }
 
 /** Full replacement with CAS. On success the store holds the server's answer; on failure the stored settings are untouched. */
 export async function saveDisplaySettings(next: Omit<DisplaySettings, "version">, expectedVersion: number) {
+  readGeneration++;
   const item = await call({ method: "PUT", body: JSON.stringify({ expectedVersion, sectionOrder: next.sectionOrder, projectOrder: next.projectOrder, projectAppearance: next.projectAppearance }) });
   emit({ state: "ready", item });
   return item;
 }
 export async function resetDisplaySettings(expectedVersion: number) {
+  readGeneration++;
   const item = await call({ method: "PUT", body: JSON.stringify({ reset: true, expectedVersion }) });
   emit({ state: "ready", item });
   return item;
@@ -73,7 +86,19 @@ export async function resetDisplaySettings(expectedVersion: number) {
 
 export function useDisplaySettings() {
   const value = useSyncExternalStore(l => { listeners.add(l); return () => { listeners.delete(l); }; }, () => snapshot, () => snapshot);
-  useEffect(() => { if (snapshot.state === "idle") void refreshDisplaySettings(); }, []);
+  useEffect(() => {
+    if (snapshot.state === "idle") void refreshDisplaySettings();
+    const refresh = () => { void refreshDisplaySettings(); };
+    const foreground = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener("yongju-private-refresh", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", foreground);
+    return () => {
+      window.removeEventListener("yongju-private-refresh", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", foreground);
+    };
+  }, []);
   return value;
 }
 
@@ -96,7 +121,7 @@ export const DISPLAY_ERROR: Record<string, string> = {
   invalid_contract: "The server didn’t accept this layout. Reload the latest layout and try again.",
   unauthenticated: "Your session ended. Sign in again, then save.",
   storage_unavailable: "Couldn’t save right now. Your Home is unchanged. Try again shortly.",
-  schema_required: "Saving the Home layout isn’t available yet: the settings table is waiting to be applied on the server. Home uses the default order until then.",
+  schema_required: "Home editing is being prepared. Your projects are safe; the default order is shown for now.",
   route_missing: "Saving the Home layout isn’t available yet: this server version doesn’t have it. Home uses the default order until then.",
 };
 export const displayErrorText = (code: string) => DISPLAY_ERROR[code] ?? DISPLAY_ERROR.storage_unavailable;

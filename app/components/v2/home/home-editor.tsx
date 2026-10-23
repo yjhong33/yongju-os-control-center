@@ -54,7 +54,7 @@ export default function HomeEditor({ titles }: { titles: Record<string, string> 
   const undo = async (previous: DisplaySettings) => {
     if (!saved) return;
     setBusy(true); setStatus(null);
-    try { await saveDisplaySettings(previous, saved.version); setDraft(null); setStatus({ text: "Undone. The previous layout is back." }); }
+    try { await saveDisplaySettings({ ...previous, projectAppearance: saved.projectAppearance }, saved.version); setDraft(null); setStatus({ text: "Undone. The previous layout is back." }); }
     catch (error) { fail(error); }
     finally { setBusy(false); }
   };
@@ -62,11 +62,11 @@ export default function HomeEditor({ titles }: { titles: Record<string, string> 
     if (!saved) return;
     const before = saved;
     setBusy(true); setStatus(null);
-    try { await resetDisplaySettings(before.version); setDraft(null); setStatus({ text: "Back to the default order and icons.", undo: before }); }
+    try { await resetDisplaySettings(before.version); setDraft(null); setStatus({ text: "Back to the default order.", undo: before }); }
     catch (error) { fail(error); }
     finally { setBusy(false); setResetting(false); }
   };
-  const reload = async () => { setBusy(true); setDraft(null); setStatus(null); await refreshDisplaySettings(); setBusy(false); setStatus({ text: "Reloaded the latest layout." }); };
+  const reload = async () => { setBusy(true); setDraft(null); setStatus(null); const success = await refreshDisplaySettings(); setBusy(false); setStatus(success ? { text: "Reloaded the latest layout." } : { text: "Couldn’t reload the layout. Try again.", error: true }); };
   const cancel = () => { setDraft(null); setStatus({ text: "Changes discarded. Home is unchanged." }); };
 
   const shift = (kind: keyof Draft, index: number, dir: -1 | 1, label: string) => {
@@ -99,7 +99,7 @@ export default function HomeEditor({ titles }: { titles: Record<string, string> 
 
   return <section className="v2-home-sec v2-home-edit" aria-labelledby="home-edit-h">
     <details className="v2-details v2-inline-panel" open={open} onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><span id="home-edit-h" className="v2-sec-title"><LayoutList size={16} aria-hidden="true" className="v2-sec-icon" />Edit Home</span>{dirty && <span className="v2-meta">Unsaved changes</span>}</summary>
+      <summary><span id="home-edit-h" className="v2-sec-title"><LayoutList size={16} aria-hidden="true" className="v2-sec-icon" />홈 화면 편집</span>{dirty && <span className="v2-meta">Unsaved changes</span>}</summary>
       {settings.state === "idle" || settings.state === "loading" ? <p role="status" className="v2-meta" style={{ margin: 0 }}>Loading your Home layout…</p>
         : settings.state === "waiting" ? <p role="note" className="v2-alert" data-code={settings.code} style={{ margin: 0 }}>{displayErrorText(settings.code)} Nothing is saved in this browser instead.</p>
         : settings.state === "failed" ? <p role="alert" className="v2-alert v2-alert-danger" data-code={settings.code} style={{ margin: 0 }}>Couldn’t load your Home layout. Home uses the default order. <button type="button" className="v2-link-btn" onClick={() => void refreshDisplaySettings()}>Try again</button></p>
@@ -108,7 +108,7 @@ export default function HomeEditor({ titles }: { titles: Record<string, string> 
           <div className="v2-edit-group">
             <h3 className="v2-section-label">Section order</h3>
             {rows("sectionOrder", current.sectionOrder, id => SECTION_LABEL[id as SectionKey] ?? id)}
-            <p className="v2-meta" style={{ margin: 0 }}>On wide screens Today stays in the right column; the other two follow this order.</p>
+            <p className="v2-meta" style={{ margin: 0 }}>This reading order applies on both mobile and web.</p>
           </div>
           <div className="v2-edit-group">
             <h3 className="v2-section-label">Project order</h3>
@@ -131,7 +131,7 @@ export default function HomeEditor({ titles }: { titles: Record<string, string> 
       </p>}
     </details>
     <ConfirmDialog open={resetting} title="Reset Home to the default order?" confirmLabel="Reset" busy={busy} onCancel={() => setResetting(false)} onConfirm={() => void reset()}>
-      Sections go back to Today, Next Actions, Needs Attention; projects go back to the order they were created; icons and colours go back to their defaults. Projects and tasks don’t change. You can undo it right after.
+      Sections go back to Today, Next Actions, Needs Attention; projects go back to the order they were created; your icons and colours are kept. Projects and tasks don’t change. You can undo it right after.
     </ConfirmDialog>
   </section>;
 }

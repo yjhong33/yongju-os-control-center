@@ -618,6 +618,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-gmail-learning.md",
+   "title": "UX-18 Gmail·LAM backend",
+   "date": "2026-10-23",
+   "status": "Review — 구현·영향 검증 완료, 상위 UX-18 통합 검증 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-gmail-learning.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-23-ux-18-home-mail-learning.md",
    "title": "UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합",
    "date": "2026-10-23",
@@ -995,6 +1004,33 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-16-calendar-week-endtime.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-home-projects-backend.md",
+   "title": "UX-18 홈·프로젝트 backend 하위 작업",
+   "date": null,
+   "status": "Partial — backend 구현·격리 검증 완료, UI 통합과 승인된 원격 schema 적용은 미완료.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-home-projects-backend.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-integration.md",
+   "title": "UX-18",
+   "date": null,
+   "status": "Partial — 구현·Claude 통합·검증 진행, 원격 설정 테이블 적용 승인 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-source-audit.md",
+   "title": "UX-18 실제 자료 조사 (2026-10-23 KST)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-source-audit.md"
   },
   {
    "kind": "result",

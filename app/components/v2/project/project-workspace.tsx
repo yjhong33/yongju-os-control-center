@@ -288,7 +288,7 @@ function Records({ project, journal }: { project: Project; journal: Journal[] })
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean; undo?: Journal } | null>(null);
   const [confirming, setConfirming] = useState<Journal | null>(null);
-  const archive = useMemo(() => createArchiveHttpSource(), []);
+  const archive = useMemo(() => createArchiveHttpSource({ projectId: project.id }), [project.id]);
   const memos = journal.filter(j => j.projectId === project.id && !gone[j.id]);
   const refresh = () => window.dispatchEvent(new Event("yongju-private-refresh"));
   const remove = async (memo: Journal) => {

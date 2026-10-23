@@ -36,7 +36,7 @@ try{
   if(req.method()==='GET')return json({ok:true,item:await dsItem(),defaultSectionOrder:SECTIONS,iconPresets:ICONS,colorPresets:COLORS});
   const b=JSON.parse(req.postData());ds.puts.push(b);if(b.expectedVersion!==ds.version)return json({ok:false,code:'version_conflict'},409);
   const v=await visible();
-  if(b.reset===true){ds.payload={sectionOrder:SECTIONS,projectOrder:v,projectAppearance:{}};}
+  if(b.reset===true){ds.payload={sectionOrder:SECTIONS,projectOrder:v,projectAppearance:ds.payload?.projectAppearance??{}};}
   else{const perm=(x,all)=>Array.isArray(x)&&x.length===all.length&&new Set(x).size===x.length&&x.every(i=>all.includes(i));
    if(!perm(b.sectionOrder,SECTIONS)||!perm(b.projectOrder,v))return json({ok:false,code:'invalid_contract'},400);
    for(const [id,a] of Object.entries(b.projectAppearance)){if(!v.includes(id)||!ICONS.includes(a.iconPreset)&&a.iconPreset!==null||!COLORS.includes(a.colorPreset)&&a.colorPreset!==null)return json({ok:false,code:'invalid_contract'},400);}
@@ -83,10 +83,10 @@ try{
  assert.equal(await p.getByText('Save a material',{exact:true}).count(),0,'home save-material entry removed');assert.equal(await p.locator('.v2-pj-pin').count(),0);
  await p.getByRole('button',{name:'Project actions'}).first().click();await p.getByRole('menuitem',{name:'Push to tomorrow'}).waitFor();assert.equal(await p.getByRole('menuitemcheckbox').count(),0,'no Pin item');await p.keyboard.press('Escape');
  // Table not applied: a clear reason, nothing saved in the browser instead.
- await p.getByText('Edit Home',{exact:true}).click();const waiting=p.locator('[data-code="schema_required"]');await waiting.waitFor();assert.match(await waiting.innerText(),/waiting to be applied/);
+ await p.getByText('홈 화면 편집',{exact:true}).click();const waiting=p.locator('[data-code="schema_required"]');await waiting.waitFor();assert.match(await waiting.innerText(),/being prepared/);
  assert.equal(await p.getByRole('button',{name:'Save order'}).count(),0);assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>/display|order|layout/i.test(k)).length),0);
  await p.screenshot({path:out+'home-schema-required-1440.png',fullPage:true});
- ds.scenario='ok';await p.reload();await p.getByText('Edit Home',{exact:true}).click();
+ ds.scenario='ok';await p.reload();await p.getByText('홈 화면 편집',{exact:true}).click();
  const edit=p.locator('.v2-home-edit');await edit.getByRole('heading',{name:'Project order'}).waitFor();
  const before=await cardOrder(p);assert.deepEqual(before.slice(0,3),[A.id,B.id,L.id],'default = created order');
  await edit.getByRole('button',{name:'Move [합성] 두번째 프로젝트 up'}).click();
@@ -103,10 +103,10 @@ try{
  // Section order: Needs Attention first.
  await edit.getByRole('button',{name:'Move Needs Attention up'}).click();await edit.getByRole('button',{name:'Move Needs Attention up'}).click();await edit.getByRole('button',{name:'Save order'}).click();await edit.getByText('Saved. Home now uses this order.').waitFor();
  const heads=await p.locator('.v2-home-grid > section > .v2-home-sec-head h2').allInnerTexts();assert.deepEqual(heads.map(t=>t.replace(/\s*\d.*$/,'').trim()),['Needs Attention','Today','Next Actions']);
- const [today,na]=[await p.locator('#agenda').boundingBox(),await p.locator('#new-h').boundingBox()];assert.ok(today.x>na.x+300,'Today stays in the right column on wide screens');
+ const [today,na]=[await p.locator('#agenda').boundingBox(),await p.locator('#new-h').boundingBox()];assert.ok(today.y>na.y,'saved section order controls wide-screen positions');
  await p.screenshot({path:out+'home-edit-1440.png',fullPage:true});
  // Reset with confirmation, then undo.
- await edit.getByRole('button',{name:'Reset to default'}).click();await p.getByRole('dialog').getByRole('button',{name:'Reset',exact:true}).click();await edit.getByText('Back to the default order and icons.').waitFor();assert.equal(ds.puts.at(-1).reset,true);
+ await edit.getByRole('button',{name:'Reset to default'}).click();await p.getByRole('dialog').getByRole('button',{name:'Reset',exact:true}).click();await edit.getByText('Back to the default order.').waitFor();assert.equal(ds.puts.at(-1).reset,true);
  assert.equal((await p.locator('.v2-home-grid > section > .v2-home-sec-head h2').first().innerText()).trim(),'Today');
  await edit.getByRole('button',{name:'Undo'}).click();await edit.getByText('Undone. The previous layout is back.').waitFor();assert.match(await p.locator('.v2-home-grid > section > .v2-home-sec-head h2').first().innerText(),/Needs Attention/);
 
@@ -152,7 +152,7 @@ try{
  const refBody=p.locator('.v2-disc[data-open]').filter({hasText:'2026년 공고 · 접수 마감 (참고)'}).last();assert.equal(await refBody.getByRole('link',{name:/기업마당 공고/}).count(),2,'all original links kept');
  for(const english of ['Commercialization','Mark read','Save for reference','Source refresh','Track an official notice'])assert.ok(!(await panel.innerText()).includes(english),english);
  await p.screenshot({path:out+'grants-unified-1440.png',fullPage:true});
- await p.unroute(/\/api\/project-programs\/unified/);await p.reload();await p.getByText('통합 목록은 서버 업데이트 후 제공됩니다.',{exact:false}).waitFor();
+ await p.unroute(/\/api\/project-programs\/unified/);await p.route(/\/api\/project-programs\/unified/,r=>r.fulfill({status:404,contentType:'application/json',body:JSON.stringify({ok:false,code:'not_found'})}));await p.reload();await p.getByText('통합 목록은 서버 업데이트 후 제공됩니다.',{exact:false}).waitFor();
 
  // Notes: delete = archive with undo; deleted notes can be restored later.
  await p.goto(origin+'/projects?id='+A.id+'&pt=records');const memo=p.locator('[data-memo="memo-1"]');await memo.waitFor();
@@ -175,12 +175,12 @@ try{
  await p.goto(origin+'/');await p.getByRole('heading',{name:'Next Actions',exact:true}).waitFor();
  const order390=await p.locator('.v2-home-grid > section > .v2-home-sec-head h2').allInnerTexts();assert.match(order390[0],/Needs Attention/,'saved section order on phones, DOM = screen');
  const ys=await p.locator('.v2-home-grid > section').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().top));assert.ok(ys[0]<ys[1]&&ys[1]<ys[2],'single column in saved order');
- await p.getByText('Edit Home',{exact:true}).click();const e390=p.locator('.v2-home-edit');await e390.getByRole('heading',{name:'Section order'}).waitFor();
+ await p.getByText('홈 화면 편집',{exact:true}).click();const e390=p.locator('.v2-home-edit');await e390.getByRole('heading',{name:'Section order'}).waitFor();
  const btn=await e390.getByRole('button',{name:/^Move .* down$/}).first().boundingBox();assert.ok(btn.width>=44&&btn.height>=44,'44px order buttons');
  await noOverflow(p,'390 home');await p.screenshot({path:out+'home-edit-390.png',fullPage:true});
  for(const [name,path] of [['projects','/projects'],['detail','/projects?id='+A.id+'&pt=todo'],['grants','/projects?id='+A.id+'&pt=grants'],['schedule','/projects?id='+A.id+'&pt=schedule'],['mail','/projects?id='+A.id+'&pt=materials'],['notes','/projects?id='+A.id+'&pt=records'],['lam','/projects?id='+L.id+'&pt=learning']]){
   await p.goto(origin+path);await p.waitForLoadState('load').then(()=>p.waitForTimeout(800));if(name==='mail')await p.getByRole('button',{name:/Linked labels/}).click();if(name==='detail')await p.getByRole('button',{name:/Edit details|Add a description/}).click();
   await noOverflow(p,'390 '+name);await p.screenshot({path:out+`${name}-390.png`,fullPage:true});}
  assert.deepEqual(M.errors,[]);await M.c.close();
- console.log('PASS UX-18 UI (1440/390): Next Actions, no pin menu/badge, no Home save-material; Edit Home schema_required explained without browser storage, section/project order save → Home, Undo with latest version, 409 keeps Home + reload, reset with confirm + undo, Today right column on wide/DOM order on phones, 44px controls; Projects one list in saved order, description PATCH (title kept), icon/colour presets independent of module; Mail labels by ID with CAS, unlink keeps records + undo relink; mail dates auto-added/needs checking with quote+original, exclude/undo; Korean unified grants current/past with all sources + manual-version date save, legacy 404 notice; note delete=archive with undo + later restore; LAM coverage gap + morning diary label; no overflow. Codex-branch routes and Gmail reads answered by contract stand-ins in this test only.');
+ console.log('PASS UX-18 UI (1440/390): Next Actions, no pin menu/badge, no Home save-material; Edit Home schema_required explained without browser storage, section/project order save → Home, Undo with latest version, 409 keeps Home + reload, reset with confirm + undo, saved section order on web and mobile, 44px controls; Projects one list in saved order, description PATCH (title kept), icon/colour presets independent of module; Mail labels by ID with CAS, unlink keeps records + undo relink; mail dates auto-added/needs checking with quote+original, exclude/undo; Korean unified grants current/past with all sources + manual-version date save, legacy 404 notice; note delete=archive with undo + later restore; LAM coverage gap + morning diary label; no overflow. Codex-branch routes and Gmail reads answered by contract stand-ins in this test only.');
 }catch(e){if(browser)for(const c of browser.contexts())for(const pg of c.pages())console.error((await pg.locator('body').innerText({timeout:1000}).catch(()=>'')).slice(-3000));throw e;}finally{await browser?.close();await h.close();}

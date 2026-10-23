@@ -18,7 +18,8 @@ import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboardi
 
 type Lesson = LibraryItem & { lessonDate: string | null; day: number | null; topic: string | null; relation: "original" | "supplement"; date: string; siblings: Array<{ id: string; relation: string; title: string }>; records: LamEntry[];
   /** UX-18 (docs/contracts/ux-18-ui.md §7): present only when the server says the lesson is one LAM section of a morning diary mail. */
-  sourceKind?: string | null; sourceHeading?: string | null; sectionKey?: string | null };
+  completeness?: string | null; sourceSlide?: number | null; sourceKind?: string | null; sourceHeading?: string | null; sectionKey?: string | null };
+const materialScope = (l: Lesson) => l.completeness === "attachment_excerpt" ? "Attachment excerpt" : l.completeness === "partial_reference" ? "Short reference" : null;
 const fromDiary = (l: Lesson) => l.sourceKind === "morning_diary_lam_section";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
@@ -246,7 +247,7 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
   const rows: Row[] = [
     ...lessons.filter(l=>Boolean(l.lessonDate)).map(l => ({ date: l.lessonDate!, key: `l-${l.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
       <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
-      <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.relation === "supplement" ? "Supplement · " : ""}{fromDiary(l) ? "Morning diary · " : ""}Arrived {md(l.receivedOn)} · {studyLine(l.records)}</span></span>
+      <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.relation === "supplement" ? "Supplement · " : ""}{fromDiary(l) ? "Morning diary · " : ""}{materialScope(l) ? `${materialScope(l)} · ` : ""}Arrived {md(l.receivedOn)} · {studyLine(l.records)}</span></span>
       {l.records.length > 0 && <CalendarCheck2 size={16} aria-label="Has a study record" className="v2-lam-done" />}
     </button> })),
     ...entries.filter(e => !linked.has(e.id)).map(e => ({ date: e.studyDate, key: `e-${e.id}`, node: <button type="button" className="v2-row v2-lam-row" onClick={() => open({ entry: e.id })}>
@@ -279,7 +280,7 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
     {matchLessons.length + matchEntries.length === 0 ? <p className="v2-empty">{q ? `No lessons or records match “${text}”.` : "No lessons or study records yet."}</p> : <div className="v2-list">
       {matchLessons.map(l => <button key={l.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ lesson: l.id })}>
         <StatusBadge tone="learn">{l.day !== null ? `Day ${l.day}` : "Lesson"}</StatusBadge>
-        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.lessonDate?`Lesson ${md(l.lessonDate)}`:"Class date not linked"}{l.relation === "supplement" ? " · supplement" : ""}{fromDiary(l) ? " · morning diary" : ""} · {studyLine(l.records)}</span></span>
+        <span className="v2-row-main"><span className="v2-row-title">{l.topic ?? l.title}</span><span className="v2-meta v2-num">{l.lessonDate?`Lesson ${md(l.lessonDate)}`:"Class date not linked"}{l.relation === "supplement" ? " · supplement" : ""}{fromDiary(l) ? " · morning diary" : ""}{materialScope(l) ? ` · ${materialScope(l)}` : ""} · {studyLine(l.records)}</span></span>
       </button>)}
       {matchEntries.map(e => <button key={e.id} type="button" className="v2-row v2-lam-row" onClick={() => open({ entry: e.id })}>
         <StatusBadge tone="done">Studied</StatusBadge>
@@ -299,7 +300,7 @@ function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel
       <button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button>
       <header>
         <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "Lesson"}{lesson?.relation === "supplement" ? " · supplement mail" : ""}</p>
-        {lesson && fromDiary(lesson) && <p className="v2-meta" style={{ margin: "2px 0 0" }}>From a morning diary mail{lesson.sourceHeading ? <> · section “<span className="v2-break-any">{lesson.sourceHeading}</span>”</> : ""}. Only this LAM section was saved; the rest of the diary isn’t.</p>}
+        {lesson && fromDiary(lesson) && <p className="v2-meta" style={{ margin: "2px 0 0" }}>From a morning diary mail{lesson.sourceHeading ? <> · section “<span className="v2-break-any">{lesson.sourceHeading}</span>”</> : ""}. Only this LAM section was saved; the rest of the diary isn’t. {materialScope(lesson) && <>{materialScope(lesson)}{lesson.sourceSlide ? ` · slide ${lesson.sourceSlide}` : ""}. Missing lesson content, quizzes or answers are not filled in.</>}</p>}
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>
         {lesson && <dl className="v2-lam-facts v2-num" style={{ marginTop: 6 }}>
           <div><dt>Lesson date</dt><dd>{lesson.lessonDate ? md(lesson.lessonDate) : "Not linked"}</dd></div>

@@ -80,8 +80,7 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
 
       <HomeWeeklyConcept today={today} />
 
-      {/* UX-18: the sections follow the order saved in Edit Home (DOM = reading order on phones). On wide screens Today sits
-          in the right column and the other two follow each other on the left (CSS, see .v2-home-grid[data-ordered]). */}
+      {/* UX-18: the sections follow the order saved in Edit Home (DOM = reading order on phones). The same saved reading order applies on wide screens. */}
       <div className="v2-home-grid" data-ordered="">
         {sectionOrder.map(key => key === "today" ? <HomeSchedule key={key} today={today} read={calendar} />
           : key === "needs-attention" ? <MustCheck key={key} arrivals={arrivals} />

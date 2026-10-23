@@ -26,13 +26,14 @@ export default function ProjectDetailsEditor({ project }: { project: Project }) 
   const look = appearanceOf(settings, project.id);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(project.description ?? "");
-  const [icon, setIcon] = useState<IconPreset>(look.iconPreset), [color, setColor] = useState<ColorPreset>(look.colorPreset);
+  const [iconDraft, setIcon] = useState<IconPreset | null>(null), [colorDraft, setColor] = useState<ColorPreset | null>(null);
+  const icon = iconDraft ?? look.iconPreset, color = colorDraft ?? look.colorPreset;
   const [busy, setBusy] = useState<"description" | "look" | null>(null);
   const [note, setNote] = useState<{ part: "description" | "look"; text: string; error?: boolean } | null>(null);
   const changedText = (text.trim() || null) !== (project.description ?? null);
   const changedLook = icon !== look.iconPreset || color !== look.colorPreset;
 
-  const begin = () => { setText(project.description ?? ""); setIcon(look.iconPreset); setColor(look.colorPreset); setNote(null); setOpen(true); };
+  const begin = () => { setText(project.description ?? ""); setIcon(null); setColor(null); setNote(null); setOpen(true); };
   const saveDescription = async () => {
     setBusy("description"); setNote(null);
     try {
@@ -78,14 +79,14 @@ export default function ProjectDetailsEditor({ project }: { project: Project }) 
           <fieldset className="v2-preset-row" disabled={busy !== null || Boolean(lookBlocked) || settings.state !== "ready"}>
             <legend>Icon</legend>
             {ICON_PRESETS.map(id => { const Icon = PRESET_ICON[id]; return <label key={id} className="v2-preset" title={ICON_LABEL[id]}>
-              <input type="radio" name={`icon-${project.id}`} value={id} checked={icon === id} onChange={() => setIcon(id)} aria-label={ICON_LABEL[id]} />
+              <input type="radio" name={`icon-${project.id}`} value={id} checked={icon === id} onChange={() => { setIcon(id); }} aria-label={ICON_LABEL[id]} />
               <span className="v2-tile v2-tile-md" data-color={color} aria-hidden="true"><Icon size={18} strokeWidth={2} /></span>
             </label>; })}
           </fieldset>
           <fieldset className="v2-preset-row" disabled={busy !== null || Boolean(lookBlocked) || settings.state !== "ready"}>
             <legend>Colour</legend>
             {COLOR_PRESETS.map(id => { const Icon = PRESET_ICON[icon]; return <label key={id} className="v2-preset" title={COLOR_LABEL[id]}>
-              <input type="radio" name={`color-${project.id}`} value={id} checked={color === id} onChange={() => setColor(id)} aria-label={COLOR_LABEL[id]} />
+              <input type="radio" name={`color-${project.id}`} value={id} checked={color === id} onChange={() => { setColor(id); }} aria-label={COLOR_LABEL[id]} />
               <span className="v2-tile v2-tile-md" data-color={id} aria-hidden="true"><Icon size={18} strokeWidth={2} /></span>
             </label>; })}
           </fieldset>

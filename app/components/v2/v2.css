@@ -1061,3 +1061,6 @@ html, body { overscroll-behavior-x: none; }
 .v2-home-edit .v2-edit-group { max-width: 720px; }
 .v2-mail-source-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .v2-inline-link { display: inline-flex; align-items: center; gap: 3px; }
+
+/* UX-18 saved section order also controls the wide-screen reading order. */
+.v2-home-grid[data-ordered] { display: flex; flex-direction: column; }

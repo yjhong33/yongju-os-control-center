@@ -11,14 +11,14 @@
 ## 1. 홈
 - 섹션 제목 `Next Actions`(대문자). 카드 ⋯ 메뉴에서 Pin 항목과 핀 배지 제거. `pinned` 데이터는 서버에 보존, 홈 정렬에 사용하지 않음.
 - 홈의 `Save a material`(LibraryCapture) 진입 제거. `/api/library` POST와 컴포넌트 파일은 유지(다른 진입 추가는 범위 밖).
-- 섹션 DOM 순서 = `sectionOrder`. 모바일은 그대로 한 줄. 1440 이상 넓은 화면은 Today가 오른쪽 열에 고정되고 나머지 두 섹션이 왼쪽에서 저장 순서를 따른다(편집 화면에 안내).
+- 섹션 DOM 순서 = `sectionOrder`. 모바일은 그대로 한 줄. 웹에서도 저장 순서대로 섹션 위치가 바뀐다.
 - 프로젝트 카드 순서 = `projectOrder`(설정 준비 시). 설정이 불가하면 기존 긴급도 순서를 쓰고 편집 영역이 이유를 표시.
-- 홈 하단 `Edit Home`(접힘): 섹션 순서·프로젝트 순서를 위/아래 버튼으로 조정(키보드·스크린리더 가능, 위치 안내 live region).
+- 홈 하단 `홈 화면 편집`(접힘): 섹션 순서·프로젝트 순서를 위/아래 버튼으로 조정(키보드·스크린리더 가능, 위치 안내 live region).
   - Save → `PUT {expectedVersion,sectionOrder,projectOrder,projectAppearance}`. projectAppearance는 현재 저장값 전체를 그대로 보냄.
   - Cancel → 편집 전 snapshot으로 되돌림. 실패 시 홈은 저장된 설정을 계속 표시, 초안은 유지하고 다시 시도 가능.
   - 409 `version_conflict` → "다른 곳에서 바뀜/새 프로젝트 추가" 안내 + `Reload latest`(초안 폐기 후 GET).
-  - `Reset to default` → 확인 대화 후 `{reset:true,expectedVersion}`.
-  - Undo(성공 직후) → 이전 전체 설정을 최신 version으로 PUT.
+  - `Reset to default` → 확인 대화 후 `{reset:true,expectedVersion}`. 아이콘·색상 보존.
+  - Undo(성공 직후) → 이전 순서와 현재 외형 설정을 최신 version으로 PUT.
 
 ## 2. 프로젝트
 - 목록: Work/Other/Dev log 구분 제거. 활성 프로젝트 하나의 그리드, `projectOrder` 순서. 보류·완료·보관은 기존 접힘 유지.
@@ -58,3 +58,9 @@
 ## 검증
 - `tests/ux18-ui.browser.mjs`: 빌드된 Worker + 격리 D1 + 합성 데이터, 1440/390. display-settings·unified는 backend 브랜치 미통합 시 Playwright route로 계약 형태 응답(테스트 안에서만, 화면에 실데이터로 표시하지 않음). 
 - `tsc --noEmit`, `pnpm lint`, `node --test tests/ui-english.test.mjs`.
+
+## Codex 최종 통합 보강
+- Claude 소스 0439d18 직접 통합. Claude 세션 사용량 제한 이후 최종 회귀는 Codex 담당.
+- 프로젝트 변경/전면 복귀 시 설정 재조회, 동시 GET 합치기, 저장 중 늦은 GET 차단.
+- 설정 로딩 후 미편집 아이콘 초안 동기화, 조회 실패 성공 표시 제거.
+- 메모 보관/Undo projectId atomic 격리, LAM 발췌/짧은 참고 표시.

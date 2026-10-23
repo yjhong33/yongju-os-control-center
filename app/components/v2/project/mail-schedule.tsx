@@ -6,7 +6,7 @@ import { StatusBadge } from "../ui";
 import { gmailErrorText } from "../settings/gmail-errors";
 
 /** project_mail_actions row from GET /api/project-mail-actions?projectId= (createdBy: 'user' | 'agent_assisted'). */
-export type MailAction = { id: string; messageId: string; actionKey: string; title: string; evidenceExcerpt: string; dueOn: string | null; dueState: string; dueEvidence: string | null; state: string; projectStepId: string | null; createdBy?: string; version: number; subject: string; originalUrl: string; receivedAt?: number };
+export type MailAction = { id: string; messageId: string; actionKey: string; title: string; evidenceExcerpt: string; dueOn: string | null; dueState: string; dueEvidence: string | null; state: string; projectStepId: string | null; createdBy?: string; version: number; subject: string; originalUrl: string; receivedAt?: number; relatedActionId?: string | null };
 export type ScheduleStep = { id: string; title: string; status: string; dueOn: string | null; archivedAt: string | null; version?: string };
 type Note = { text: string; error?: boolean; undo?: () => void };
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
@@ -39,7 +39,7 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
   const run = async (key: string, work: () => Promise<Note>) => {
     setBusy(key); setNote(null);
     try { setNote(await work()); reload(); window.dispatchEvent(new Event("yongju-private-refresh")); }
-    catch (e) { const code = e instanceof Error ? e.message : "storage_unavailable"; setNote({ text: `${gmailErrorText(code)} Nothing was changed.`, error: true }); if (code === "version_conflict") reload(); }
+    catch (e) { const code = e instanceof Error ? e.message : "storage_unavailable"; setNote({ text: `${gmailErrorText(code)} Refresh to check the saved state before trying again.`, error: true }); if (code === "version_conflict") reload(); }
     finally { setBusy(null); }
   };
   const transition = (a: MailAction, next: string, message: string, back?: string) => run(a.id, async () => {
@@ -83,7 +83,7 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
         return <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
           <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>
             <span className="v2-meta">{confirmed ? `Date ${md(a.dueOn!)} · confirmed from the quote` : a.dueOn ? `Possible date ${md(a.dueOn)} · not confirmed` : "Date unclear in the mail"}{a.createdBy === "agent_assisted" ? " · found automatically" : ""}</span>
-            {source(a)}</span>
+            {a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
           <span className="v2-row-actions">
             {!confirmed && dates.length === 1 && <button type="button" className="v2-btn" disabled={busy !== null} onClick={() => void confirmDate(a, dates[0])}>Confirm {md(dates[0])}</button>}
             <button type="button" className="v2-btn v2-btn-primary" disabled={busy !== null} onClick={() => void transition(a, "open", "Added as a task.", "cancelled")}>Add as task</button>
@@ -96,9 +96,9 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
     {clear.length > 0 && <ul className="v2-list" aria-label="Dates from mail">{clear.map(a => {
       const step = stepOf(a), date = step?.dueOn ?? a.dueOn, changed = Boolean(step && a.dueOn && step.dueOn !== a.dueOn);
       return <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
-        <span className="v2-row-main"><span className="v2-row-title">{date && <span className="v2-num">{md(date)} · </span>}{a.title}</span>
+        <span className="v2-row-main"><span className="v2-row-title">{date && <span className="v2-num">{md(date)} · </span>}{step?.title ?? a.title}</span>
           <span className="v2-meta" style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>{badge(a)}{viewOf(a) === "done" ? "Done" : date && date < today ? "Past" : "Upcoming"}{changed ? ` · date changed by you (mail said ${md(a.dueOn!)})` : ""}</span>
-          {source(a)}</span>
+          {a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
         {editing === a.id && step ? <span className="v2-row-actions">
           <label className="v2-field" style={{ margin: 0 }}><span className="v2-sr-only">New date for {a.title}</span><input type="date" value={draftDate} onChange={e => setDraftDate(e.target.value)} /></label>
           <button type="button" className="v2-btn v2-btn-primary" disabled={busy !== null || draftDate === (step.dueOn ?? "")} onClick={() => void changeDate(a, step)}>Save date</button>
@@ -112,7 +112,7 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
 
     {excluded.length > 0 && <details className="v2-details"><summary>Excluded · {excluded.length}</summary>
       <ul className="v2-list">{excluded.map(a => <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
-        <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>{source(a)}</span>
+        <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>{a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
         {a.state === "cancelled" && <button type="button" className="v2-btn" disabled={busy !== null} onClick={() => void transition(a, a.projectStepId ? "open" : "candidate", "Restored.")}>Restore</button>}
       </li>)}</ul>
     </details>}
