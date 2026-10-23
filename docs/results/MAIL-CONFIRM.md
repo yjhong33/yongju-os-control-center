@@ -2,6 +2,9 @@
 
 ## Outcome
 
+- 구현 branch/commit: `codex/mail-confirmation` / `7dbca7c9e71cdbfb14eeffe2f455ab49dadae964`.
+- 직접 인계: `docs/results/MAIL-CONFIRM-claude-handoff.md`.
+
 - 상태: Completed — 요청된 backend·데이터·API·계약·합성 검증 범위. Claude 화면 통합 및 실제 적용은 별도.
 - 한 줄 결과: 사용자별 영속 Confirm과 이번 주 Needs Attention 전체 집계를 기존 자료함 원장에 추가했다. 화면은 Claude 별도 통합 대상이다.
 
