@@ -19,7 +19,7 @@ try{
  const shell=await (await h.fetch('/')).text();
  assert.ok(shell.includes('<title>Curlio</title>'),'document title');assert.match(shell,/<meta name="apple-mobile-web-app-title" content="Curlio"/,'iOS home-screen name');
  assert.ok(shell.includes('yh-launch')&&shell.includes('yh-moment')&&shell.includes('Moment Lab'),'start screen in the first HTML');
- assert.ok(shell.indexOf('@keyframes curlio-in')>0&&shell.indexOf('@keyframes curlio-in')<shell.indexOf('</head>'),'start motion is in the pre-paint style');
+ assert.ok(shell.indexOf('@keyframes curlio-settle')>0&&shell.indexOf('@keyframes curlio-settle')<shell.indexOf('</head>'),'start motion is in the pre-paint style');
 
  browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
  const ck=h.session().split(';')[0],ci=ck.indexOf('=');
@@ -31,11 +31,15 @@ try{
   return {bg:getComputedStyle(l).backgroundColor,html:getComputedStyle(document.documentElement).backgroundColor,accent:st('.yh-moment-ring').stroke,
    cx:Math.abs((k.left+k.right)/2-innerWidth/2),cy:Math.abs((k.top+k.bottom)/2-innerHeight/2),footGap:innerHeight-f.bottom,
    word:+st('.yh-launch-word').opacity,foot:+st('.yh-launch-foot').opacity,wait:+st('.yh-launch-wait').opacity,orbit:st('.yh-moment-orbit').transform,
-   anims:document.getAnimations().filter(a=>a.playState==='running').length,yIcons:l.querySelectorAll('.yh-icon').length};});
+   anims:document.getAnimations().filter(a=>a.playState==='running').length,names:[st('.yh-moment').animationName,st('.yh-moment-orbit').animationName].join('|'),yIcons:l.querySelectorAll('.yh-icon').length};});
  const cases=[{theme:'dark'},{theme:'light'},{theme:'dark',reduce:true}];
  for(const c of cases){const name=`${c.theme}${c.reduce?'-reduced':''}`,context=await ctx(c),p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let release;const gate=new Promise(r=>{release=r;});await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.getByRole('status',{name:'Opening Curlio'}).waitFor();
+  if(!c.reduce){const first=await p.evaluate(()=>{const as=document.getAnimations();as.forEach(a=>{a.pause();a.currentTime=0;});
+   const r=document.querySelector('.yh-launch .yh-moment').getBoundingClientRect(),o={w:r.width,cx:Math.abs((r.left+r.right)/2-innerWidth/2),cy:Math.abs((r.top+r.bottom)/2-innerHeight/2),word:+getComputedStyle(document.querySelector('.yh-launch-word')).opacity};return o;});
+   await p.screenshot({path:`${out}/start-${name}-first-frame.png`});await p.evaluate(()=>document.getAnimations().forEach(a=>a.play()));
+   assert.ok(Math.abs(first.w-77)<=1&&first.cx<=1&&first.cy<=1&&first.word===0,'first frame = the splash: mark alone, centred, ~77px '+JSON.stringify(first));}
   await p.waitForTimeout(1500);const intro=await sample(p);await p.screenshot({path:`${out}/start-${name}-intro.png`});
   await p.waitForTimeout(1300);const wait=await sample(p);await p.screenshot({path:`${out}/start-${name}-waiting.png`});
   const tag=`${name} ${JSON.stringify({intro,wait})}`;
@@ -43,10 +47,11 @@ try{
   assert.equal(intro.bg,intro.html,'start screen in the page colour: '+tag);assert.equal(intro.bg,c.theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',tag);
   assert.equal(intro.accent,c.theme==='dark'?'rgb(227, 154, 91)':'rgb(196, 99, 58)','mark colour: '+tag);
   assert.ok(intro.word>=0.95,'name has risen: '+tag);assert.ok(intro.foot>=0.95,'Moment Lab has risen: '+tag);assert.equal(intro.wait,0,'no waiting line during the intro: '+tag);
+  if(!c.reduce)assert.equal(intro.names,'curlio-settle|curlio-turn, curlio-spin','mark starts as the splash and turns into place: '+tag);
   assert.ok(wait.wait>=0.5,'waiting line shown while Home still loads: '+tag);
   if(c.reduce){assert.equal(wait.orbit,'none','reduced motion: the mark stays still: '+tag);}
   else{assert.notEqual(wait.orbit,'none','the mark orbits while waiting: '+tag);assert.ok(wait.anims>=3,'waiting loop running: '+tag);}
   release();await p.locator('#pj-h').waitFor();await p.locator('.yh-launch').waitFor({state:'detached'});
   assert.deepEqual(errors,[],name);await context.close();}
- console.log('PASS: UX-20 Curlio manifest/iOS name/title, Moment-mark icons served, start screen centred with Moment Lab foot, intro (ring/dot/name/foot) → waiting (orbit + "Just a moment"), dark / Light tab / reduced motion, then Home');
+ console.log('PASS: UX-20 Curlio manifest/iOS name/title, Moment-mark icons served, start screen centred with Moment Lab foot, splash-matched mark turns into place, name/foot rise → waiting (orbit + "Just a moment"), dark / Light tab / reduced motion, then Home');
 }finally{await browser?.close();await h.close();}

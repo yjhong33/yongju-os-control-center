@@ -91,4 +91,4 @@
 
 - 검토 문서: `DESIGN_REVIEW_CHECKLIST.md`
 - 판정: Pass (2026-10-23, Claude)
-- 발견 결함과 수정: 캔버스 배경 `#161616` → 앱 Midnight `#0E0F11`로 통일(시스템 splash → 시작 → Home 한 색, UX-15 규칙). 문구 영문화(UX-10).
+- 발견 결함과 수정: (사용자 검토) 시스템 splash 심볼이 커서 아이콘 심볼 47%→32%(maskable)/40%(any)로 줄이고, 시작 화면 첫 장면을 splash와 같게 한 뒤 마크가 돌며 자리로 가도록 변경. 캔버스 배경 `#161616` → 앱 Midnight `#0E0F11`로 통일(시스템 splash → 시작 → Home 한 색, UX-15 규칙). 문구 영문화(UX-10).

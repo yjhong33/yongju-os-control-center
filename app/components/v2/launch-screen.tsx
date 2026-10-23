@@ -5,8 +5,9 @@ import { CurlioMark, MomentMark } from "./brand";
 /**
  * Start screen (UX-20): the Moment mark + "Curlio" centred, "Moment Lab" at the foot, on the page colour. The installed-app
  * icons (public/app-icon*.png, which Android also draws on its own system splash before this screen) show the same mark.
- * Motion (keyframes in app/layout.tsx PAINT_BOOT, so it runs from the first paint): the ring turns in and the dot pops
- * (900 ms), the name rises at 350 ms and "Moment Lab" at 650 ms. If Home is still loading after that, the screen becomes
+ * Motion (keyframes in app/layout.tsx PAINT_BOOT, so it runs from the first paint): the first frame repeats Android's
+ * system splash (the mark alone, centred, at the splash icon's size); the mark turns once while it shrinks into its lockup
+ * place (100–800 ms), the dot pops, the name rises at 450 ms and "Moment Lab" at 700 ms. If Home is still loading, the screen becomes
  * the waiting state: the mark keeps orbiting (1.6 s loop) and "Just a moment" appears. Reduced motion: no movement, the
  * waiting line still appears. It is shown only while Home's code and first data load on a cold start — no minimum time,
  * never again once any app screen has appeared (in-app loads use the shell skeleton) — then fades out over 180 ms
