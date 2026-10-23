@@ -1,7 +1,7 @@
 # TASK — UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합
 
 ## 상태
-- Ready — 2026-10-23 내부 설계 검토 Pass. 사용자 직접 요청 범위의 구현 승인.
+- Partial — 구현·통합·전체 unit/D1 및 실제 API 브라우저 검증 완료. private Worker 배포·실제 LAM mail import 확인과 별도 원격 schema 승인은 남아 있음.
 - 기준 origin/codex/mobile-deploy 9328162, codex/ux-18-home-mail-learning 독립 worktree.
 - Codex: 데이터/API/규칙 파서/최종통합. Claude: frontend·디자인 독립 worktree.
 
@@ -32,3 +32,9 @@
 - 기존 private trial Worker의 codex/mobile-deploy fast-forward Actions 배포 허용(기존 승인 및 이번 요청).
 - main 병합·원격 DB migration·새 외부 쓰기/권한·유료서비스·영구삭제 금지.
 - 인증 부재는 실제 자료 반영/화면 확인만 보류, 독립 구현 검증 계속.
+
+## 통합 결과 (2026-10-23)
+- Claude 최종 `claude/UX-18-home-cards-grants` commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`를 직접 확인하고 통합 commit `3b4067ba72060871a7009d44050cc55d6d84093e`에 반영.
+- 최종 통합 Worker build, 509/509 unit·D1, tsc, lint 및 UX-18 Chrome/API 검증 통과. 세부 결과는 `docs/results/UX-18-integration.md`.
+- 원격 D1 `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`에 `account_display_settings` 없음. migration 24개 최신 0023. SQL은 별도 `docs/results/UX-18-db-approval.md`에 정확히 기록했으며 이번 지시상 적용하지 않음.
+- 실제 Gmail 조사 결과는 발견 후보 19건이며 앱 저장 성공이 아님. 배포 후 인증 브라우저 동기화/중복/기존 기록 보존을 확인할 것. Gmail 전용 Cron 없음.

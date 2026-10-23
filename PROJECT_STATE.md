@@ -1,5 +1,13 @@
 # Project State
 
+## UX-18 home, Gmail/LAM, grants integration (2026-10-23)
+
+- Claude final frontend `8ae29f5` and Codex UX-18 backend contracts/commits `d151b21`, `e2e2d4f`, `d0b4763` are integrated in `codex/ux-18-home-mail-learning` at `3b4067b` plus local verification follow-ups.
+- Final local build, validation, tsc, lint and all 509 unit/D1 tests passed. Chrome + built Worker + isolated D1 passed actual display-settings API persistence/CAS/conflict, mobile/web shared ordering and appearance failure handling. Strict audit and deployment results will be added after completion.
+- Remote private trial D1 has 24 migrations through `0023_ux_09_mail_metadata.sql`; `account_display_settings` is absent. No remote SQL ran. The exact one-table approval/backup packet is `docs/results/UX-18-db-approval.md`; UX-18 UI must keep saving disabled until schema exists.
+- Real Gmail audit found 19 morning-diary messages for the inspected date range with LAM sections; this is discovery, not app import. Existing 8 lesson materials and user records remain untouched. Gmail has visible-app polling, no Gmail/LAM Cron. Existing Notion tracking had 5 items and partial-source/connection warnings; no live Notion refresh/write ran in this session.
+- Current release state and verified remaining actions: `docs/results/UX-18-integration.md`. Deployment and authenticated data import are pending confirmation in this work cycle; do not report those as complete before evidence.
+
 ## 현재
 
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)

@@ -627,6 +627,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-home-cards-grants.md",
+   "title": "UX-18 홈·프로젝트 카드·캘린더 색·Mail Library·지원 사업·메모·LAM 학습 (frontend)",
+   "date": "2026-10-23",
+   "status": "Ready — 내부 설계 검토 Pass (2026-10-23, Claude). 결과: `docs/results/UX-18-home-cards-grants.md`.",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-home-cards-grants.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-23-ux-18-home-mail-learning.md",
    "title": "UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합",
    "date": "2026-10-23",
@@ -1007,6 +1016,24 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-18-db-approval.md",
+   "title": "UX-18 — 원격 D1 schema 승인 패킷",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-db-approval.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-home-cards-grants.md",
+   "title": "UX-18 — Home, project cards, calendar colours, Mail Library, 지원 사업, notes, LAM sections (Claude → handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-home-cards-grants.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/UX-18-home-projects-backend.md",
    "title": "UX-18 홈·프로젝트 backend 하위 작업",
    "date": null,
@@ -1019,7 +1046,7 @@
    "file": "docs/results/UX-18-integration.md",
    "title": "UX-18",
    "date": null,
-   "status": "Partial — 구현·Claude 통합·검증 진행, 원격 설정 테이블 적용 승인 대기",
+   "status": "Partial — frontend/backend 통합과 로컬 검증 완료. 기존 private Worker 배포와 실제 메일 반영 검증은 남아 있다.",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-integration.md"
   },

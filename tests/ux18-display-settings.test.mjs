@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { createMigratedD1, applySqlFile } from './d1-test-helper.mjs';
 import { createDisplaySettingsApi, defaultAppearance } from '../lib/life/display-settings-api.mjs';
 function setup(pending=true){const h=createMigratedD1();const journal=JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json',import.meta.url),'utf8'));for(const {tag} of journal.entries.slice(1))applySqlFile(h.sqlite,new URL(`../drizzle/${tag}.sql`,import.meta.url));if(pending)applySqlFile(h.sqlite,new URL('../db/pending/0024_account_display_settings.sql',import.meta.url));
  const insert=h.sqlite.prepare("INSERT INTO life_projects(id,user_id,title,status,created_at,updated_at) VALUES(?,?,?,'active',?,?)");for(const [pid,owner]of [['a','u'],['b','u'],['x','other']])insert.run(pid,owner,pid,pid,pid);
  let owner='u';const api=createDisplaySettingsApi({getUser:()=>owner?{userId:owner}:null,getDb:()=>h.binding});return {...h,user:value=>owner=value,call:async(method='GET',body)=>{const r=await api(new Request('https://app.local/api/display-settings',{method,...(body?{body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{})}));return {status:r.status,...await r.json()};}};}
 const value=(item,extra={})=>({...item,expectedVersion:item.version,...extra,version:undefined});
+test('pending SQL applies to a new database and an existing schema without changing rows; duplicate run is rejected',()=>{
+ const sql=readFileSync(new URL('../db/pending/0024_account_display_settings.sql',import.meta.url),'utf8');
+ const fresh=new DatabaseSync(':memory:');try{fresh.exec(sql);assert.ok(fresh.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='account_display_settings'").get());fresh.prepare("INSERT INTO account_display_settings VALUES('u','{}',1,'now')").run();assert.throws(()=>fresh.exec(sql),/already exists/);assert.deepEqual({...fresh.prepare('SELECT user_id,payload,version,updated_at FROM account_display_settings').get()},{user_id:'u',payload:'{}',version:1,updated_at:'now'});}finally{fresh.close();}
+ const existing=setup(false);try{const before=existing.sqlite.prepare('SELECT id,user_id,title,status FROM life_projects ORDER BY id').all();existing.sqlite.exec(sql);assert.deepEqual(existing.sqlite.prepare('SELECT id,user_id,title,status FROM life_projects ORDER BY id').all(),before);const tableCount=existing.sqlite.prepare("SELECT count(*) AS n FROM sqlite_schema WHERE type='table' AND name='account_display_settings'").get().n;assert.equal(tableCount,1);assert.throws(()=>existing.sqlite.exec(sql),/already exists/);assert.deepEqual(existing.sqlite.prepare('SELECT id,user_id,title,status FROM life_projects ORDER BY id').all(),before);}finally{existing.sqlite.close();}
+});
 test('account shared persistence, exact order validation, CAS, stable appearance, reset and isolation',async()=>{const h=setup();try{
  const initial=await h.call();assert.equal(initial.status,200);assert.deepEqual(initial.item.projectOrder,['a','b']);assert.deepEqual(initial.item.projectAppearance.a,defaultAppearance('a'));
  const input=value(initial.item,{projectOrder:['b','a']});const saved=await h.call('PUT',input);assert.equal(saved.status,200,JSON.stringify(saved));assert.deepEqual((await h.call()).item.projectOrder,['b','a']);assert.equal((await h.call('PUT',input)).status,409);

@@ -71,7 +71,7 @@ try{
  if(realSettings){assert.equal((await h.fetch('/api/display-settings')).status,503,'schema_required before the table exists');
   const b=await browser0();const c=await b.newContext({viewport:{width:390,height:844}}),ck0=h.session().split(';')[0],i0=ck0.indexOf('=');
   await c.addCookies([{name:ck0.slice(0,i0),value:ck0.slice(i0+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
-  const p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Edit Home'}).click();
+  const p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'홈 화면 편집'}).click();
   await p.getByText('Saving your layout isn’t available yet, so Home uses the default order.').waitFor();assert.ok(await p.getByRole('button',{name:'Save',exact:true}).isDisabled(),'no fake save');
   await p.screenshot({path:`${out}/edit-home-schema-required-390.png`,fullPage:true});await c.close();
   for(const stmt of readFileSync(pending,'utf8').split(';').map(x=>x.replace(/^--.*$/gm,'').trim()).filter(Boolean))await h.db().prepare(stmt).run();
@@ -162,10 +162,10 @@ try{
   const cardOrder=()=>p.evaluate(()=>[...document.querySelectorAll('.v2-pj-stack > .v2-pj-card')].map(e=>e.dataset.projectRow));
   assert.deepEqual(await order(),['agenda-h','pj-h','new-h']);assert.equal(await p.locator('.v2-reorder-grip').count(),0,'no drag handles outside edit mode');
   const before=await cardOrder();
-  await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('heading',{name:'Edit Home'}).waitFor();
+  await p.getByRole('button',{name:'홈 화면 편집'}).click();await p.getByRole('heading',{name:'Edit Home'}).waitFor();
   await p.getByRole('button',{name:'Move Next Actions up'}).click();
   await p.getByRole('button',{name:'Cancel'}).click();assert.deepEqual(await order(),['agenda-h','pj-h','new-h'],'cancel keeps the saved order');assert.equal(puts.length,0);
-  await p.getByRole('button',{name:'Edit Home'}).click();
+  await p.getByRole('button',{name:'홈 화면 편집'}).click();
   await p.getByRole('button',{name:'Move Next Actions up'}).click();
   const cardsList=p.getByRole('list',{name:'Next Actions project cards'});const first=await cardsList.locator('.v2-reorder-label').first().innerText();
   await cardsList.getByRole('button',{name:`Move ${first} down`}).click();
@@ -183,18 +183,18 @@ try{
   if(cur)await api(`/api/projects/${pinTarget}/actions`,{expectedVersion:cur.version,action:'pin',pinned:true});
   await p.reload({waitUntil:'networkidle'});assert.deepEqual(await cardOrder(),saved,'a pinned project does not jump ahead of the saved order');
   // Conflict: another device saved first.
-  await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('button',{name:'Move Today up'}).click();
+  await p.getByRole('button',{name:'홈 화면 편집'}).click();await p.getByRole('button',{name:'Move Today up'}).click();
   await otherDevice();await p.getByRole('button',{name:'Save',exact:true}).click();await p.getByRole('alert').filter({hasText:'changed on another device'}).waitFor();
   await p.getByRole('button',{name:'Reload'}).click();await p.locator('#pj-h').waitFor();
   // Restore default (confirm) → default order, Undo puts the previous order back.
-  await p.getByRole('button',{name:'Edit Home'}).click();await p.getByRole('button',{name:'Restore default order'}).click();
+  await p.getByRole('button',{name:'홈 화면 편집'}).click();await p.getByRole('button',{name:'Restore default order'}).click();
   await p.getByRole('dialog').getByRole('button',{name:'Restore default'}).click();await p.locator('#pj-h').waitFor();
   assert.deepEqual(await order(),['agenda-h','pj-h','new-h'],'default restored');
   await p.locator('.v2-home-edit-entry').getByRole('button',{name:'Undo'}).click();await p.locator('.v2-home-edit-entry').getByText('Your previous order is back.').waitFor();
   assert.deepEqual(await order(),['pj-h','agenda-h','new-h'],'undo restored the previous order');
   await noOverflow(p,'home after editing');await c.close();}
  {const c=await ctx(1440,'dark',900),p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});
-  await p.getByRole('button',{name:'Edit Home'}).click();
+  await p.getByRole('button',{name:'홈 화면 편집'}).click();
   const list=p.getByRole('list',{name:'Next Actions project cards'}),labels=()=>list.locator('.v2-reorder-label').allInnerTexts();
   const startLabels=await labels(),g0=list.locator('.v2-reorder-grip').nth(0),r2=await list.locator('.v2-reorder-row').nth(2).boundingBox(),b0=await g0.boundingBox();
   await p.mouse.move(b0.x+b0.width/2,b0.y+b0.height/2);await p.mouse.down();await p.mouse.move(b0.x+b0.width/2,r2.y+r2.height-4,{steps:12});

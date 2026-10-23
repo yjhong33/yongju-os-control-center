@@ -28,6 +28,9 @@ test('section import is idempotent and keeps received date, explicit lesson date
 test('schedule rules accept explicit date deadlines and retain times/changes/missing year as uncertain candidates',()=>{
  const items=extractMailSchedules('제출 마감: 2026-10-28\n회의 일정 2026-10-29 14:00\n내일 신청 마감\n제출 마감 변경: 2026-10-30\ninvalid 마감 2026-02-30');assert.equal(items.length,5);assert.equal(items[0].automatic,true);assert.equal(items[0].dueOn,'2026-10-28');assert.ok(items.slice(1).every(x=>!x.automatic));assert.equal(items[2].dueOn,null);assert.equal(items[4].dueOn,null);
 });
+test('same-thread schedule changes use the same action key as the original deadline',()=>{
+ const [original]=extractMailSchedules('제출 마감: 2026-10-28'),[changed]=extractMailSchedules('제출 마감 변경: 2026-10-30'),[cancelled]=extractMailSchedules('제출 마감 취소: 2026-10-30');assert.equal(original.actionKey,changed.actionKey);assert.equal(original.actionKey,cancelled.actionKey);
+});
 test('auto deadline creates reversible local step and thread resend preserves user edit without duplicating',async()=>{
  const h=await harness();try{
  const db=h.db();await db.prepare("INSERT INTO life_projects(id,user_id,title,status,created_at,updated_at) VALUES('p','u','Project','active','1','1')").run();

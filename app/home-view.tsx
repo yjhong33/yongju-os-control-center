@@ -156,7 +156,7 @@ function HomeEditEntry({ onEdit, previous, clearPrevious }: { onEdit: () => void
     catch { setNote({ text: "Couldn’t restore the previous order. Reorder it in Edit Home.", error: true }); }
   };
   return <div className="v2-home-edit-entry">
-    <button type="button" className="v2-btn v2-btn-ghost" onClick={() => { setNote(null); onEdit(); }}><LayoutList size={16} aria-hidden="true" />Edit Home</button>
+    <button type="button" className="v2-btn v2-btn-ghost" onClick={() => { setNote(null); onEdit(); }}><LayoutList size={16} aria-hidden="true" />홈 화면 편집</button>
     {(previous || note) && <p className="v2-meta" role={note?.error ? "alert" : "status"} style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>
       {note?.text ?? "Default order restored."}{previous && !note && <> <button type="button" className="v2-link-btn" onClick={() => void undo()}>Undo</button></>}</p>}
   </div>;

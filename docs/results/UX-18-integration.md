@@ -1,57 +1,73 @@
 # Codex Result Report — UX-18
 
 ## Outcome
-- 상태: Partial — 구현·Claude 통합·검증 진행, 원격 설정 테이블 적용 승인 대기
-- 한 줄 결과: 홈·프로젝트·Gmail·지원사업·LAM 개선을 기존 private trial 앱에 통합한다. 실제 자료 조사와 저장·배포 성공은 별도로 판정한다.
+- 상태: Partial — frontend/backend 통합과 로컬 검증 완료. 기존 private Worker 배포와 실제 메일 반영 검증은 남아 있다.
+- 한 줄 결과: Claude UX-18 최종 frontend를 Codex API에 통합했다. 새 홈 설정 테이블이 아직 원격에 없어 UI는 실제 저장 불가 상태로 안전하게 동작하며, 원격 테이블 적용은 이번 지시에 따라 보류한다.
+
+## 통합 출처
+- Codex backend 계약/구현: `d151b21`, `e2e2d4f`, `d0b4763` (`ux-18-home-projects`, `ux-18-gmail-learning`, `ux-18-grants`).
+- Claude 최종 로컬 브랜치 `claude/UX-18-home-cards-grants`, 최종 commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`. 해당 SHA가 원격 브랜치와 일치함을 확인했고 문서·UI 소스를 해당 worktree에서 직접 읽었다.
+- 최종 통합 commit: `3b4067ba72060871a7009d44050cc55d6d84093e` (`codex/ux-18-home-mail-learning`). 통합 후 안전성·실행 검증 수정과 이 결과 기록은 후속 커밋으로 남긴다.
 
 ## 변경 파일
 | 파일 | 변경 목적 |
 |---|---|
-| lib/life/display-settings-api.mjs, app/api/display-settings/route.ts, worker/private-api.mjs | 계정 공유 순서·외형 설정, CAS·권한·실패 처리 |
-| db/pending/0024_account_display_settings.sql | 원격 미적용 설정 테이블 후보, 공식 migration chain 무변경 |
-| lib/gmail/content.mjs, diary-pptx.mjs, import-store.mjs, api.mjs, workspaces-api.mjs | 본문·첨부 LAM 섹션 수집, 라벨 연결·진행·동기화 안전성 |
-| lib/gmail/schedule-extract.mjs, lib/projects/project-mail-actions-api.mjs | 명시 마감 자동 내부 태스크, 변경·불명확 후보·출처 |
-| lib/lam/journal-api.mjs, lesson-parse.mjs | 학습탭 section metadata·원본 관계·기록 보존 |
-| lib/projects/grant-unified.mjs, program-api.mjs | 출처 통합·정확 관계·한국어 표시 계약 |
-| Claude UX-18 frontend | 홈 편집·프로젝트 정보·라벨·일정·지원사업·메모 UI |
-| tests/ux18* | CAS·격리·실제 built Worker·브라우저·파서 회귀 |
+| `app/home-view.tsx`, `app/components/v2/*` | 홈 편집·프로젝트 정보·메일 라벨·지원사업·메모·LAM 화면과 responsive 디자인 통합 |
+| `lib/life/display-settings-api.mjs`, `app/api/display-settings/route.ts`, `worker/private-api.mjs` | 사용자별 섹션/프로젝트 순서·외형 설정, CAS, 명시적 schema 부재 처리 |
+| `lib/gmail/*`, `lib/lam/*`, `lib/projects/project-mail-actions-api.mjs` | label ID 동기화 재사용, 일기 섹션·첨부 provenance, 보수적 일정 추출 |
+| `lib/projects/grant-unified.mjs`, `lib/projects/program-api.mjs` | 지원사업 출처 통합과 정확한 중복 연결·한국어 계약 |
+| `db/pending/0024_account_display_settings.sql` | 승인 전용 additive table SQL. 정식 migration chain에는 추가하지 않음 |
+| `tests/ux18*` | 격리 D1·실제 Worker/API·중복/충돌·파서 회귀 검증 |
 
 ## 검증 결과
 | 명령/확인 | 결과 | 증거 요약 |
 |---|---|---|
-| 실제 메일·앱 조사 | Pass | docs/results/UX-18-source-audit.md; 앱8교안/마지막10/2, 다이어리19건 |
-| backend 영향 검사 | Pass | 설정·지원사업8, Gmail/LAM 관련29 |
-| pnpm validate:project | 진행 | 최종 소스에서 수행 |
-| 전체 tests/*.test.mjs | 진행 | 최종 build 이후 built Worker 포함 |
-| 타입·lint·build | 진행 | 최종 통합 후 순차 검사 |
-| 390/1440 브라우저 | 진행 | 최종 built Worker·합성 격리 D1 |
-| 승인 범위 배포 | 진행 | 기존 codex/mobile-deploy Actions만 |
-| 실제 메일 앱 반영 | 진행 | 배포 후 기존 Gmail 읽기 수집 경로 실행 및 학습탭 확인 |
+| `pnpm validate:project` | Pass | 프로젝트 문서 13개 |
+| `pnpm exec tsc --noEmit` | Pass | 오류 없음 |
+| `pnpm lint` | Pass | 0 errors, 기존 warning 33개 |
+| `node --test tests/*.test.mjs` | Pass | 509/509, 실패·skip 0 |
+| `pnpm build` → `node --test tests/ux18-worker.test.mjs` | Pass | build 종료 후 순서대로 실행, built Worker 1/1. SQL 첫 줄 주석을 제거해 검증을 건너뛰지 않고 유효한 comment+CREATE SQL을 그대로 D1에 전달하도록 수정 |
+| `tests/ux18-account-layout.browser.mjs` | Pass | Chrome + 실제 built Worker + 격리 D1. 실제 API 아이콘/색 저장·조회, 동시 변경 CAS, 생성 중 외형 저장 실패 시 프로젝트 한 번만 생성, 홈 섹션/프로젝트 순서 저장·모바일/웹 공유·reload·충돌 시 draft 보존을 확인 |
+| `tests/ux18-home-cards-grants.browser.mjs` | Pass | 앱의 실제 display-settings route와 격리 DB, 실제 저장 API·지원사업/라벨/메모/LAM UI. Gmail/Calendar upstream은 합성 endpoint라 실제 계정 연동 증거는 아님 |
+| `AUDIT_STRICT=1 tests/design-audit.browser.mjs` | Pass | 390/834/1440px, Light/Midnight, 페이지·접근성 strict 감사, `no findings` |
+| `git diff --check` / `pnpm validate:project` | Pass | 최종 결과·TASK·상태 기록 후 통과, 프로젝트 문서 13개 |
+| 최종 `pnpm build` 후 `node --test tests/ux18-worker.test.mjs` | Pass | 같은 최종 빌드에서 순차 실행, built Worker 1/1 |
+
+Claude handoff의 자체 browser 검사는 home-settings mock 경로와 실제 backend trial 경로를 분리해 보고했다. 최종 통합 소스에서는 그 결과를 그대로 재사용하지 않고 위 실제 Worker+격리 D1 브라우저 검사를 별도로 수행했다. installed Chrome emulation은 실기기 검사가 아니다.
+
+## 실제 자료·서비스 대조
+- Gmail 실제 검색/본문/첨부 조사: `docs/results/UX-18-source-audit.md`. 2026-10-02 이후 대상 범위에서 `[용주 아침 다이어리]` 19건의 발신자·실본문·LAM section 및 PPTX를 조사했고, 10/3–10/20과 10/22에서 Day 9–27의 학습일 근거를 확인했다. 본문 요약/교안·첨부 교안을 구분했고 10/21·10/23은 발견되지 않았다. 10/2의 독립 학습·보강과 기존 8개 자료/사용자 기록을 보존한다.
+- 위 조사 수는 수집 후보 수이며 현재 사이트에 저장 성공한 수가 아니다. 코드상 동일 메일·section key로 재수집은 idempotent이고, 수신일/학습일·원본 message/attachment 관계를 보존한다. 실제 앱 반영 여부는 배포 후 재확인한다.
+- Gmail 지속 갱신은 연결·label binding이 있는 기존 화면 방문/복귀/보이는 동안 최대 5분 sync 경로다. Gmail/LAM 전용 Cron은 실제 설정되어 있지 않으므로 브라우저를 닫아도 자동 업데이트된다고 주장하지 않는다.
+- 일정은 명시적인 근거가 있는 날짜 마감만 프로젝트 내부 날짜 step으로 자동 반영한다. 시각·상대 날짜·연도 불명·수정/취소는 검토 후보이고 Google Calendar 쓰기는 없다.
+- 특허 사업화 실제 화면 기준은 수동 등록 3 + 유사 참고자료 3 + Notion 추적 5의 혼재였다. 실제 Notion 마지막 성공은 10/23 00:58 KST, 일부 source/connection 오류가 남아 있었다. 코드는 정확한 URL/공고 식별 근거로만 한 목록에 연결하고 원본·메모·실패 상태를 보존한다. 이번 세션에서 Notion live refresh 또는 원격 Notion 쓰기는 실행하지 않았다.
+- 메모 삭제는 기존 archive/restore 기반 soft delete/Undo다. Gmail·첨부·프로젝트 원본은 삭제하지 않는다.
 
 ## 완료조건 판정
-- [x] 기존 구현·실제 메일·UI·승인 조사, Ready 설계와 계약 작성.
-- [x] 계정 공유 순서·CAS·아이콘·색상 backend 구현과 로컬 테이블 검증.
-- [x] Gmail 라벨 ID·원본/첨부·중복 정책 재사용, 학습 섹션/첨부 파서와 guard 구현.
-- [x] 지원사업 정확 연결과 한국어 표시 계약.
-- [ ] Claude 최종 소스 통합·최종 전체 검증·배포.
-- [ ] 실제 학습 자료 저장·재수집 안전 결과 확인.
-- [ ] 원격 설정 테이블 적용 — 기존 승인 밖이므로 자동 실행 안 함.
+- [x] 홈 순서·프로젝트 외형 API 계약, 소유자 격리, CAS, reset/실패 테스트.
+- [x] Gmail label ID/binding/sync, 일정 후보·중복, morning-diary section/attachment 파서와 익명화 fixture.
+- [x] 지원사업 정확 연결/한국어 display contract, 복구 가능한 memo 삭제 UI.
+- [x] Claude frontend 최종 브랜치 직접 검증·통합 및 모바일/데스크톱 Chrome 검사.
+- [x] 신규 D1과 기존 23-migration schema 업그레이드/재실행 SQL을 격리 DB에서 검증.
+- [ ] 기존 private Worker 배포/Actions와 인증 브라우저 실제 자료 import 확인.
+- [ ] 실제 아침 다이어리 학습 항목이 사이트에 저장된 수와 재수집 후 중복 0 확인.
+- [ ] `account_display_settings` 원격 적용. 명시 승인이 없어 실행하지 않음.
 
-## 가정
-- 기존 사용자/메일당 프로젝트 1개 정책 보존. 다른 프로젝트에 연결된 원본을 이동하거나 삭제하지 않는다.
-- 새 프로젝트는 계정 순서 끝, 보관 위치는 저장 원문에 보존하고 복원 시 복귀.
+## 원격 DB와 배포
+- 실제 원격 D1 read-only 확인: 대상 `yongju-os-private-trial`, ID `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`. migration 24개, 최신 `0023_ux_09_mail_metadata.sql`; `account_display_settings`는 없고 공식 migration 목록에는 pending migration이 없었다.
+- 원격 SQL/migration 실행은 하지 않았다. 신규 테이블 하나에 대한 정확한 SQL·영향·백업/복구·배포 순서는 `docs/results/UX-18-db-approval.md`에 승인용으로 정리했다. 먼저 최신 D1 export 및 격리 복원 검증이 필요하며 과거 0023 전 backup은 현재 DB 백업 대체물이 아니다.
+- 기존 Worker의 승인된 `codex/mobile-deploy` push는 이 요청과 이전 승인에 포함된다. 배포 SHA/Actions/실제 URL은 완료 후 기록한다. 테이블 승인과 배포 권한을 혼동하지 않는다.
 
-## 잔여 위험
-- account_display_settings 미적용이면 503 schema_required. 순서/외형은 기본 표시이며 저장 성공으로 보고하지 않는다.
-- 기존 프로젝트 내부 일정은 날짜 단위(project_steps.due_on)다. 명시 날짜의 마감만 자동 추가하고 시각·상대날짜·변경/취소는 근거와 함께 확인 후보로 남긴다. 시각 일정 자동 확정까지 완료라고 보고하지 않는다.
-- PPTX는 LAM 슬라이드 발췌이며 없는 퀴즈·정답을 생성하지 않는다. 학습일 불명확 자료는 날짜 연결 필요로 남긴다.
-- Gmail Cron 없음. 화면 방문/복귀/표시중5분 기존 갱신만이며 브라우저가 닫힌 상태의 자동 업데이트는 제공하지 않는다.
+## 가정·잔여 위험
+- 새 프로젝트는 저장된 계정 순서 끝에 붙는다. 기존 pin 필드는 보존하되 홈 카드 정렬에는 쓰지 않는다.
+- D1 table 미적용 상태의 production UI는 `schema_required` 저장 불가를 정확히 표시해야 하며 localStorage에 성공처럼 저장하지 않는다.
+- 아침 다이어리에서 발견된 자료가 자동으로 “학습 완료”가 되지 않는다. 사용자 답변·메모·완료 기록은 갱신하거나 생성하지 않는다.
+- 실기기 Android/iPhone/WebKit, 실제 OAuth 재동의 여부, 배포 후 실제 데이터 반영은 아직 확인 전이다.
 
 ## 외부 영향과 승인
-- 메일 발송·Gmail 라벨/읽음/삭제·외부 Calendar 쓰기·새 AI 호출·새 비용·공개 확대·영구 삭제 없음.
-- 기존 같은 비공개 Worker만 배포 가능. main 병합·원격 migration 실행 없음.
-- 비밀값을 소스/문서/클라이언트에 저장하지 않음. 실제 원문 fixture 저장 없음.
-- 필요한 승인: 같은 trial D1에 신규 account_display_settings 테이블 1개 생성. 정확한 DB binding/ID·최근 백업·복원·비파괴 사전확인 후 db/pending/0024_account_display_settings.sql 단일 파일만 적용. 기존 행/테이블 변경이나 삭제 없음. 세부 조건 docs/contracts/ux-18-home-projects.md.
+- 메일 발송·Gmail 라벨/메일 읽음/삭제·Google Calendar 쓰기·Notion 쓰기·사용자 데이터 삭제·새 권한/비용·공개 확대·AI API 호출: 없음.
+- 비밀값·실제 메일 원문·개인정보: 저장소에 기록하지 않음.
+- 필요한 승인: private D1에 `account_display_settings` 빈 테이블 하나 추가. 명시 승인이 이뤄지기 전 원격 적용 금지.
 
 ## 후속 작업
-- 승인된 범위의 구현·검증·배포를 계속하고, 원격 테이블 적용만 사용자 경계로 남긴다.
+- 승인된 private Worker 배포/실제 smoke 후 인증 세션에서 기존 Gmail label binding sync를 실행해 LAM 학습 항목의 저장 성공·중복 안전성을 읽기 전용으로 확인한다. 로그인/OAuth 동의가 필요하면 마지막에 한 번에 요청한다.
