@@ -37,7 +37,7 @@
 - 해당 단 한 번의 provider 시도 전후 read-only D1 비교에서 새 `gmail_project_messages`, `learning_sheet`, `gmail_imports` 행이 0건이었다. 배포 UI에서 cooldown 뒤 `Check new mail`을 한 번 조작했지만 앱 세션이 만료돼 “Your session ended. Please sign in again.”가 표시됐다. 이후 D1의 `last_attempt_at`, failure code/count는 이전 값 그대로여서 후속 worker provider 요청은 발생하지 않은 것으로 확인했다. 이 조작은 재인증/OAuth 동의가 아니며 provider failure stage도 새로 밝혀주지 않았다.
 - 배포된 후속 계측은 read, metadata/message 저장, LAM parse/lookup/save, 일정 저장 단계 코드만 기록하고 원문 예외·토큰·message 내용을 기록하지 않는다. `message_read` 예외를 포함한 focused test에서 실제 예외 문자열이 응답에 노출되지 않음을 검증했다. 다음 실제 sync는 사용자가 app에 로그인한 뒤 기존 cooldown 이후 한 번만 시도할 수 있다.
 - 이전/새 일일 통합 제목과 독립 메일 parser는 실제 익명화 fixture로 검사했다. 제목 변형·다중 LAM section 분리·섹션 없는 일반 브리핑 제외·동일 원문/ID 중복방지·수신일과 명시 학습일 분리, Day/날짜 추정 금지, 사용자 답변·메모·완료 보존을 검증했다. 새 자료의 실제 앱 저장은 아직 미완료다.
-- 현재 browser foreground/resume 및 기존 5분 polling 동기화가 있다. Gmail/LAM 서버 전용 Cron은 없다. Worker Cron은 `0 1 * * 1`, `0 15 * * *` 두 개이며 Gmail/LAM sync를 호출하지 않는다. 앱이 닫혀 있는 동안 반영된다고 보고하지 않는다. 신규 서버 cron은 승인받지 않았다.
+- 현재 browser foreground/resume 및 기존 5분 polling 동기화가 있고, 이번 승인 구현은 기존 `0 15 * * *` Cron에서 Daily/Study만 매일 확인하도록 연결한다. 새 trigger는 없다. 배포 뒤 실제 첫 Cron 실행 로그 전에는 서버 Cron 실행 성공이라고 보고하지 않는다.
 - 이번 범위에서 Gmail 발송·삭제·읽음 변경, Calendar 외부 쓰기를 하지 않았다.
 
 ## 실제 Notion 지원사업 상태
@@ -85,4 +85,15 @@
 ## 후속 사용자 조작
 1. Notion의 기존 `공고·기회` database에서 기존 앱 연결을 편집 가능으로 공유한다. 전체 workspace 공유나 새 integration 생성은 하지 않는다.
 2. [YH Manager private trial](https://yongju-os-private-trial.yongju5138.workers.dev/)에서 Google 로그인 세션을 복구한 뒤 Settings → Connections → Gmail → **Check new mail**을 한 번 눌러 상세 단계 결과를 확인한다. 새 결과가 `gmail_auth_expired`, `gmail_scope_insufficient`, `gmail_token_unreadable` 중 하나일 때만 기존 read-only 연결을 같은 계정으로 재인증한다. 현재 상태만으로 Gmail OAuth 재인증이 필요하다고 단정하지 않는다.
-3. 앱이 닫힌 동안의 자동 수집이 필요하다면 cron 대상/주기/요청 한도/Worker quota 조건을 검토해 별도 승인한다.
+3. 현재 승인된 Daily/Study 전용 일일 Worker Cron을 배포 후 운영에서 확인한다. 첫 실제 실행 전까지 운영 자동수집은 확인 대기 상태다.
+
+## Gmail/LAM Daily·Study 일일 수집 후속 (2026-10-23)
+- 사용자는 Google 세션을 복구했다. 보존된 로그인에서 실제 사이트의 `Check new mail`을 실행한 결과, OAuth/label/message 조회 뒤 **첨부 처리 단계**에서 `gmail_sync_lesson_attachment` 실패가 기록됐다. 시점 2026-10-23 07:01:45 UTC, 연속 실패 6, backoff 종료 07:17:51 UTC. 앱의 `gmail_connection`은 connected이고 해당 단계에서 신규 LAM lesson은 저장되지 않았다. 기존 LAM 8개와 완료/답변은 보존됐다. 이전 Worker는 내부 provider 세부 실패를 이 단일 코드로 접어 기록해 HTTP status를 소급 판정할 수 없다.
+- 운영 DB 사후 read-only 확인 당시 `gmail_project_messages` 50행, `learning_sheet`의 `gmail-section:*` 0행, 독립 `gmail_imports` 8행이었다. LAM 화면은 기존 8개만 표시했다. LAM Research Calendar의 2026-10-19~25 주간에는 학습 이벤트가 없었다. 따라서 Connector가 메일을 읽은 것과 앱 원장에 저장된 것을 구분하며, 당시 신규 실제 저장은 0건 확인이다.
+- 추가 구현은 기존 Worker Cron `0 15 * * *`(매일 00:00 KST)을 재사용하고 현재 연결된 `Daily`와 `Study` Gmail label ID만 읽는다. 기존 `gmail.readonly`, owner identity, lease/backoff, `gmail_project_cursors`, message identity/idempotence를 유지한다. label당 페이지는 최대 20건이며 opaque `nextPageToken`을 기존 cursor row 안에 보존해 초과분을 다음 일일 실행에서 이어 읽고, 미완료 기간의 watermark는 전진하지 않는다. 외부 Gmail fetch는 invocation당 최대 48회로 제한한다(Free 최대 외부 subrequest 50개 중 여유 2개). 기존 Cron trigger 외의 새 trigger/resource/schema는 없다. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/) 기준 Free account는 Worker 100,000 requests/day, invocation당 외부 subrequest 50개 및 Cron trigger account당 5개다; Worker 자체 설정/기존 배포 대상은 현재 free-only workflow 확인을 통과해야 한다.
+- 동기화 실패 시 safe 단계 코드, attempt, retry backoff를 기존 sync control에 쓰고 per-label attempt/success/imported/duplicate/pending/failure/warning을 기존 Gmail cursor에 저장한다. 실패 시 진행 page token은 유지해 재개하며, 저장된 메시지는 동일 ID로 중복 방지한다. 첨부 추출 실패는 사용자에게 warning으로 남기고 본문 내 LAM 섹션·원본 메일 처리는 이어간다. 메일 본문은 로그/오류로 노출하지 않는다.
+- Settings에 `Check Daily/Study learning` 수동 확인을 추가했다. 기존 선택 label 전체 확인은 별도로 남아 있다. 앱 실행 중 버튼, 앱 복귀 및 기존 polling은 계속 사용하며 새 일일 Cron은 앱이 닫혀 있어도 실행될 수 있게 구성했지만, 배포 후 실제 첫 Cron 실행 증거는 아직 없다.
+- 합성 Worker/D1 테스트 31/31, 전체 테스트 518/518, `pnpm validate:project`, TypeScript, lint(0 error, 기존 33 warning), build, build 후 순차 built Worker 검사 통과. UX-18 브라우저 통합 테스트도 격리 D1에서 통과. strict audit 재실행은 로컬 workerd broken-pipe로 완료 증거를 만들지 못했다.
+- 실제 `Daily 브리핑` 표본은 10/2 이후 이전 조회 때 발견되지 않았다. Daily/이전 `[용주 아침 다이어리]`/독립 메일 형식 파서와 no-LAM briefing, 21개 초과 page resume, cross-label dedupe, 실패 경고·재수집 안전성은 익명 fixture로 검증했으나 실제 신규 lesson 반영 건수는 새 Worker의 첫 실 sync 이후 확정한다.
+- 새 source는 승인된 기존 codex/mobile-deploy fast-forward 배포 경로에 올린 뒤, 보존된 로그인으로 Daily/Study 한 차례 실행하여 sync 상태, D1 재조회, LAM lesson 목록과 LAM Research Calendar를 다시 확인한다. 다른 라벨은 조회하지 않는다.
+- Notion 권한 복구는 별도다. 앱의 기존 `공고·기회` data source 읽기는 성공했고, collection upsert는 HTTP 403 `notion_permission_required`다. 대상 source ID `b392145a-b62f-4149-9177-065f881365a0`에 **기존 integration의 edit permission**이 여전히 필요하며 새로운 integration이나 전체 workspace 공유를 요구하지 않는다.

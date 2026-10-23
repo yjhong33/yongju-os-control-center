@@ -1,7 +1,7 @@
 # TASK — UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합
 
 ## 상태
-- Partial — UX-18 frontend/backend 통합, 사용자 승인 원격 schema 적용, home 설정 실 API 검증 및 private Worker 배포 완료. Gmail 하위 단계 계측을 배포했으나, 쿨다운 후 실제 동기화 전에 앱 로그인 세션이 만료됐다. D1의 이전 실패 시각·횟수가 그대로여서 신규 공급자 요청은 없었다. 실제 LAM 추가 반영은 미완료. Notion 목록 read는 성공하지만 기존 DB upsert가 403 권한 오류.
+- Partial — UX-18 frontend/backend 통합, 사용자 승인 원격 schema 적용, home 설정 실 API 검증 및 private Worker 배포 완료. 사용자가 Google 세션 복구 후 기존 Worker에서 Daily/Study 수집이 실제 실행되어 `gmail_sync_lesson_attachment` 단계 오류가 확인됐다(읽기 전용 Gmail 요청은 실행, 신규 학습 저장은 미확인). 새 Daily/Study 전용 일일 수집 경로는 구현·검증했고 이번 승인으로 배포/운영 재검증 중이다. Notion 목록 read는 성공했으나 자동 수집 upsert는 403 권한 오류.
 - 기준 origin/codex/mobile-deploy 9328162, codex/ux-18-home-mail-learning 독립 worktree.
 - Codex: 데이터/API/규칙 파서/최종통합. Claude: frontend·디자인 독립 worktree.
 
@@ -32,6 +32,14 @@
 - 기존 private trial Worker의 codex/mobile-deploy fast-forward Actions 배포 허용(기존 승인 및 이번 요청). 사용자 승인 패킷의 D1 대상·정확한 단일 SQL 적용 완료.
 - main 병합·승인 SQL 밖의 원격 DB 변경·새 외부 쓰기/권한·유료서비스·영구삭제 금지.
 - 인증 부재는 실제 자료 반영/화면 확인만 보류, 독립 구현 검증 계속.
+
+## Daily/Study 수집 추가 작업 (2026-10-23)
+- 기존 두 Cron 중 `0 15 * * *`(UTC, 매일 00:00 KST)만 사용한다. 신규 cron/Worker/유료 리소스는 만들지 않는다.
+- Gmail은 기존 연결의 `gmail.readonly` 범위, 현재 `Daily`·`Study` label ID만 조회한다. 앱 owner mailbox와 연결 scope를 검증하고, 발송·삭제·읽음 변경 없이 message ID로 기존 원장에 idempotent import한다.
+- label당 요청 페이지는 최대 20건이며 Gmail page token을 기존 `gmail_project_cursors.page_token` 안의 versioned envelope로 이어 저장한다. 20개 초과도 매일 이어서 따라잡고, 모든 page가 완료될 때까지 해당 label watermark를 앞당기지 않아 누락을 숨기지 않는다.
+- Worker Free 제한 확인: 기존 Cron trigger를 재사용하며 invocation당 Gmail fetch 48회에서 안전 중단, 기존 lease/backoff와 per-label cursor를 사용한다. 실패 단계/코드와 warning, attempt/success, pending, imported/duplicate 수는 기존 sync-control 및 cursor 상태에 저장한다. 실행 전용 schema·외부 권한 확대 없음.
+- 수동 `Check Daily/Study learning`은 다른 saved label을 읽지 않는다. 기존 all-label `Check new mail`은 유지한다.
+- 합성 fixture는 Daily 브리핑·이전 아침 다이어리·독립 mail parser, no-LAM briefing, attachment error의 inline lesson 저장, 21개 초과 pagination과 label 간 dedupe, 재실행 중복 방지 및 warning을 검증한다. 실제 운영 Daily 브리핑 표본은 이전 조회 범위에서 발견되지 않아 실제 신규 저장 성공으로 간주하지 않는다.
 
 ## 통합 결과 (2026-10-23)
 - Claude 최종 `claude/UX-18-home-cards-grants` commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`를 직접 확인하고 통합 commit `3b4067ba72060871a7009d44050cc55d6d84093e`에 반영.

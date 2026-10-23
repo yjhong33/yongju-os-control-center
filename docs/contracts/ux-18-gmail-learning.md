@@ -21,6 +21,15 @@ Gmail transport는 원문·응답 body·token을 노출하지 않고 `gmail_time
 
 `bindings` GET은 `lastSyncAt`(cursor 진행 시점), `importedCount`(해당 label의 저장 메일 수)를 추가한다. owner 전체 성공/실패/attempt/backoff는 기존 status를 함께 사용한다. `project-mail-actions` GET은 `relatedActionId`(같은 thread/actionKey 관계), `sourceLabel`을 파생한다. 시각 정보는 date-only 원장에 확정 일정으로 왜곡하지 않고 확인 후보로 남긴다. 로컬 확정 마감은 되돌릴 수 있는 step/메일 action이며 외부 일정은 작성하지 않는다.
 
-메일 저장 후 학습/일정 추출이 실패하면 성공·중복으로 삼키지 않고 sync 실패로 반환한다. cursor를 진행하지 않으며 이미 저장한 원문은 보존하고 다음 재시도에서 추출한다. Gmail 주기 Cron은 현재 설정되지 않았고 기존 화면 방문 시 5분 제한 refresh만 실행한다. 새 자동화는 추가하지 않았다.
+메일 본문/원문 저장 단계 실패는 성공으로 삼키지 않고 sync 실패와 safe phase를 남긴다. 첨부 단독 접근·해석 실패는 `attachmentErrors`/`attachmentWarningCodes`로 구분하며, 이미 저장된 메일과 인라인 LAM 섹션은 보존·저장하고 첨부 원문을 프로젝트 자료함에 남긴다.
 
 legacy `/sync`는 label당5/총10 message(첨부 최대2개/message)로 제한하고 기존 cursor로 이어간다. 독립 학습메일과 섹션의 동일 Day+명시 학습일을 대조하며 본문이 정확히 동일하면 `relatedGmailMessageId`와 `sameBody`로 연결한다. 본문이 다르면 `relationCandidateMessageId`만 제공하며 원본/사용자 답변·완료 기록을 병합하거나 삭제하지 않는다.
+
+## 승인된 Daily/Study 일일 수집
+기존 Worker의 기존 `0 15 * * *` UTC trigger(매일 00:00 KST)에만 Gmail/LAM 수집을 추가한다. 새 trigger·유료 리소스·scope는 추가하지 않는다. 수집 대상은 같은 소유자의 active `Daily`와 `Study` binding만이며 Gmail label ID로 읽는다. 제목은 `[용주 아침 다이어리]`, `Daily 브리핑` 및 기존 독립 LAM 학습 메일 파서를 함께 사용한다. 일반 브리핑 전체는 학습으로 저장하지 않는다.
+
+`messages.list`는 label당 최대 20건, `after`/`before` 고정 구간과 Gmail `pageToken`을 이용한다. 초기 구간은 2026-10-02 00:00 KST부터이며, 이전 페이지가 남으면 다음 실행에서도 같은 구간·페이지 토큰을 재개한다. 마지막 페이지가 끝난 뒤에만 watermark를 전진한다. 저장 커서는 기존 `gmail_project_cursors.page_token` 안에 versioned `ux18:` envelope로 저장하고 raw 역사 탐색 token/`complete` 값은 보존한다. 여러 label에 같은 메일이 있으면 기존 owner/message 및 section dedupe·source label 관계를 재사용한다. 전용 D1 schema는 추가하지 않는다.
+
+Owner는 `OIDC_OWNER_SUB`로 제한하고 저장 scope가 `gmail.readonly`인지 확인하며 refresh 뒤 `OIDC_OWNER_EMAIL` profile도 일치해야 한다. run은 기존 `gmail_sync_controls` lease/backoff를 공유한다. Gmail 외부 요청 budget은 Worker Free의 50 subrequest 상한 안에 여유를 두도록 최대 48로 제한한다. 첨부 호출이 그 예산에 닿거나 안전한 첨부 파싱에 실패하면 warning을 기록하고 인라인 섹션·메일 원문을 계속 저장한다. 첨부 전용 교안은 원본 메일 첨부로 보존되고 사용자 상태에는 확인 필요로 표시된다. 각 label의 계속 남은 페이지는 `pending` 상태 및 마지막 attempt/success/imported/duplicate/skipped/warning을 `/api/gmail/bindings`로 제공한다.
+
+수동 전용 `POST /api/gmail/sync-recent`의 `{learningOnly:true}`는 같은 owner의 Daily·Study만 확인한다. Settings의 `Check Daily/Study learning`은 해당 흐름만 실행하며, 기존 `Check new mail`과 앱 실행 중 자동 확인 계약은 유지한다. live Cron 첫 실행 전에는 자동 반영 완료로 간주하지 않는다.

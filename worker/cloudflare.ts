@@ -3,6 +3,7 @@ import {runBizinfoDiscovery} from '../lib/projects/bizinfo-discovery.mjs';
 import { createGoogleGateway } from '../lib/oidc/auth.mjs';
 import { privateApi } from './private-api.mjs';
 import { runProjectProgramSchedule } from '../lib/projects/program-api.mjs';
+import { runScheduledLearningSync } from '../lib/gmail/scheduled-learning.mjs';
 // Only data-free, build-generated shells are listed here. The gateway runs first
 // for every HTML/RSC/API/asset path. No client-supplied identity is used.
 const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
@@ -44,10 +45,12 @@ const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {A
   const {default:handler} = await import('vinext/server/fetch-handler');
   return handler.fetch(request, env, ctx);
 } });
-export default { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string;NOTION_API_TOKEN?:string}, ctx: ExecutionContext) {
+const worker = { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string;NOTION_API_TOKEN?:string;GMAIL_CLIENT_ID?:string;GMAIL_CLIENT_SECRET?:string;GMAIL_REDIRECT_URI?:string;GMAIL_TOKEN_KEY?:string;OIDC_OWNER_EMAIL?:string;OIDC_OWNER_SUB?:string}, ctx: ExecutionContext) {
   const weekly=event.cron==='0 1 * * 1',daily=event.cron==='0 15 * * *';
   if(!weekly&&!daily){console.warn('unrecognized schedule skipped');return;}
   if(daily)ctx.waitUntil(scheduledGrants({db:env.DB,token:env.NOTION_API_TOKEN}).then(result=>console.info('grant notion sync',JSON.stringify(result))).catch(()=>console.warn('grant notion sync failed')));
+  if(daily)ctx.waitUntil(runScheduledLearningSync({db:env.DB,env}).then(result=>console.info('scheduled Gmail/LAM sync',JSON.stringify(result))).catch(()=>console.warn('scheduled Gmail/LAM sync failed')));
   if(weekly&&env.BIZINFO_API_KEY)ctx.waitUntil(runBizinfoDiscovery({db:env.DB,key:env.BIZINFO_API_KEY}).then(result=>console.info('official notice discovery',JSON.stringify(result))).catch(()=>console.warn('official notice discovery failed')));
   ctx.waitUntil(runProjectProgramSchedule({db:env.DB,source:'scheduled_remote',includeSources:weekly,includeDeadlines:daily}).then(result=>{console.info('project schedule completed',JSON.stringify({...result,mode:weekly?'weekly_sources':'daily_deadlines'}));}).catch(()=>{console.warn('project schedule failed');}));
 } };
+export default worker;
