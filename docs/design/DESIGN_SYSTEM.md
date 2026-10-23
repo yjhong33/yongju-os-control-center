@@ -76,8 +76,8 @@ scroll, and no blur on the page itself. Content never sits on the gradient alone
   start screen and the four `public/app-icon*.png` show the **Moment mark** (a ring open at the top with a dot in the gap,
   `#E39A5B` on Midnight; `#C4633A` in a Light browser tab). "Curlio" is **Fraunces** wght 500 / opsz 40 (SIL OFL 1.1,
   © The Fraunces Project Authors; from `@fontsource-variable/fraunces` 5.3.0; licence `docs/design/fonts/Fraunces-OFL.txt`),
-  outlined in `brand.tsx` like the header wordmark. "Moment Lab" at the foot is live system-sans text. The header keeps
-  the Y icon + "Yongju Hong".
+  outlined in `brand.tsx` like the header wordmark. "Moment Lab" at the foot is live system-sans text. The header icon and
+  the favicon are the Moment mark (56%) on a `#1A1C20` tile, beside "Yongju Hong".
 - Line breaking: Korean keeps words whole (`word-break: keep-all`); headings `text-wrap: balance`; raw URLs, IDs and mail
   subjects use `.v2-break-any`.
 

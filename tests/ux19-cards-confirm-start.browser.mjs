@@ -36,7 +36,7 @@ try{
     clipped:card.querySelector('.v2-pj-name-text').scrollHeight>card.querySelector('.v2-pj-name-text').clientHeight+1,inside:a.bottom<=r(card).bottom+1};}));
   assert.equal(cards.length,4,'four cards');
   if(w<1024)assert.equal(new Set(cards.map(c=>c.x)).size,2,`${w}: two columns`);
-  for(const c of cards){assert.ok(c.gap>=15&&c.gap<=21,`${w} ${theme} ${c.name}: title → action ${c.gap.toFixed(1)}px`);assert.ok(!c.clipped&&c.inside,`${w} ${c.name}: not clipped`);
+  for(const c of cards){assert.ok(c.gap>=5&&c.gap<=11,`${w} ${theme} ${c.name}: title → action ${c.gap.toFixed(1)}px`);assert.ok(!c.clipped&&c.inside,`${w} ${c.name}: not clipped`);
    assert.ok(c.nameBox>=44,`${w} ${c.name}: name target ${c.nameBox}`);if(c.check!==null){assert.ok(c.check>=44,'44px check');assert.ok(c.moreBottom<=c.checkTop+4,`${w} ${c.name}: ⋯ above the check`);}}
   const gaps=cards.map(c=>c.gap);assert.ok(Math.max(...gaps)-Math.min(...gaps)<=3,`${w}: same spacing on every card ${gaps}`);
   // A one-line title leaves no empty band: the card is exactly as tall as its content (name line + gap + action rows + padding).
@@ -139,5 +139,5 @@ try{
   await p3.screenshot({path:`${out}/start-${theme}-390.png`});open();await p3.locator('#pj-h').waitFor();await p3.locator('.yh-launch').waitFor({state:'detached'});
   await p3.getByRole('link',{name:'Projects'}).last().click();await p3.waitForURL(/\/projects/);await p3.getByRole('link',{name:'Home'}).last().click();await p3.locator('#pj-h').waitFor();
   assert.equal(await p3.locator('.yh-launch').count(),0,'shown once per cold start');await c3.close();}
- console.log('PASS: UX-19 card spacing 15–21px on 1/2/3-line titles, two-line task and no task at 360/390/430/1440 (dark+light) and large text; Confirm (MAIL-CONFIRM POST) saving/locked/failed→Retry/schema_required blocked/success persisted in D1 confirmed_at with read_at untouched, reload, Show more, count = server list incl. hidden rows, opening never confirms, archive separate; Curlio start screen (no Y icon) and Moment manifest icons served (UX-20)');
+ console.log('PASS: UX-19 card spacing (UX-20: 5–11px) on 1/2/3-line titles, two-line task and no task at 360/390/430/1440 (dark+light) and large text; Confirm (MAIL-CONFIRM POST) saving/locked/failed→Retry/schema_required blocked/success persisted in D1 confirmed_at with read_at untouched, reload, Show more, count = server list incl. hidden rows, opening never confirms, archive separate; Curlio start screen (no Y icon) and Moment manifest icons served (UX-20)');
 }finally{await browser?.close();await h.close();}

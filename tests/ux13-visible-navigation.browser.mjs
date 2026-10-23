@@ -28,10 +28,16 @@ try {
  await page.evaluate(()=>{window.__visibleHeight=innerHeight-40;window.__visibleTop=12;visualViewport.dispatchEvent(new Event('scroll'));});await within();
  await page.evaluate(()=>{window.__visibleHeight=innerHeight;window.__visibleTop=0;visualViewport.dispatchEvent(new Event('resize'));});
  await page.waitForFunction(()=>Math.abs(innerHeight-document.querySelector('nav.v2-tabs').getBoundingClientRect().bottom-8)<1);
+ // UX-20 (user report): keyboard opened from a text field, then Android Back closes it. The tabs slide back in (.15s);
+ // measuring mid-slide used to read the transform as clipping and leave the bar floating above its place.
+ for(let round=0;round<3;round++){await page.evaluate(()=>document.documentElement.setAttribute('data-keyboard','open'));await page.waitForTimeout(250);
+  await page.evaluate(()=>document.documentElement.removeAttribute('data-keyboard'));await page.waitForTimeout(500);
+  const gap=await page.evaluate(()=>innerHeight-document.querySelector('nav.v2-tabs').getBoundingClientRect().bottom);
+  assert.ok(Math.abs(gap-8)<1,`${width}: tabs back at their place after the keyboard closes (gap ${gap}px, round ${round})`);}
  await page.goto(origin+'/projects');await page.getByText('LAM Onboarding',{exact:true}).first().waitFor();
  await page.goto(origin+'/projects?id='+item.id);await page.getByRole('heading',{name:'LAM Onboarding',exact:true}).waitFor();
  mkdirSync('.sites-runtime/ux13',{recursive:true});await page.screenshot({path:`.sites-runtime/ux13/project-${width}.png`});
- await context.close();console.log(`PASS ${width}: shortened viewport, scroll, offset, restore, legacy title list/detail`);
+ await context.close();console.log(`PASS ${width}: shortened viewport, scroll, offset, restore, keyboard close (no floating tabs), legacy title list/detail`);
  }
  const data=await (await h.fetch('/api/life?view=life')).json();assert.equal(data.life.projects.find(p=>p.id===item.id).title,'Lam Onboarding');
  console.log('PASS original stored project title unchanged');

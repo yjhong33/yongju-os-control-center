@@ -16,8 +16,12 @@ export default function VisibleNavigation() {
         lift = 0; bar.style.removeProperty("--v2-visible-lift"); return;
       }
       // Keep the same safe-area gap as the CSS base bottom. Subtract the previous lift.
-      const baseGap = Math.max(0, (parseFloat(getComputedStyle(bar).bottom) || 8) - lift);
-      const next = nextNavigationLift({current: lift, barBottom: bar.getBoundingClientRect().bottom,
+      const style = getComputedStyle(bar);
+      const baseGap = Math.max(0, (parseFloat(style.bottom) || 8) - lift);
+      // UX-20: after the keyboard closes the tabs slide back in (transform transition). Measure the bar's place, not the
+      // mid-slide offset, or the slide reads as clipping and the bar is left floating.
+      const slide = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;
+      const next = nextNavigationLift({current: lift, barBottom: bar.getBoundingClientRect().bottom - slide,
         viewportBottom: viewport.offsetTop + viewport.height, gap: baseGap, scale: viewport.scale});
       if (next !== lift) { lift = next; bar.style.setProperty("--v2-visible-lift", `${lift}px`); }
     };
@@ -27,6 +31,7 @@ export default function VisibleNavigation() {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pageshow", schedule);
+    bar.addEventListener("transitionend", schedule);
     const observer = new MutationObserver(schedule);
     observer.observe(document.documentElement, {attributes: true, attributeFilter: ["data-keyboard"]});
     schedule();
@@ -34,7 +39,7 @@ export default function VisibleNavigation() {
       cancelAnimationFrame(frame); observer.disconnect();
       viewport.removeEventListener("resize", schedule); viewport.removeEventListener("scroll", schedule);
       window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule);
-      window.removeEventListener("pageshow", schedule); bar.style.removeProperty("--v2-visible-lift");
+      window.removeEventListener("pageshow", schedule); bar.removeEventListener("transitionend", schedule); bar.style.removeProperty("--v2-visible-lift");
     };
   }, []);
   return null;
