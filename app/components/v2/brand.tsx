@@ -2,7 +2,8 @@
  * Brand (UX-18). Each brand position has its own name:
  *  - installed app / document title: "YH manager" (manifest, layout metadata);
  *  - header (mobile top bar and desktop sidebar): the Y app icon + "Yongju Hong";
- *  - start (launch-screen.tsx): the Y app icon + "YH", centred.
+ *  - start (launch-screen.tsx) and the installed-app icons (public/app-icon*.png, also Android's system splash): "YH"
+ *    (UX-19; the Y icon stays in the header and the browser-tab favicon).
  * The words are Source Serif 4 Medium (SIL Open Font License 1.1, © Adobe; licence in docs/design/fonts) converted to
  * outlines, so no font file loads and nothing shifts when they appear. Visible names stay real text for assistive tech.
  */
