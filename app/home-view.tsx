@@ -161,9 +161,9 @@ function MustCheck({ attention, error, retry }: { attention: AttentionData | nul
 
   const arrivals = [...attention.items, ...(hasMore ? later.items : [])].map(toArrival);
   const stateOf = (item: Arrival): ConfirmState | "open" => item.confirmed ? "done" : saves[item.id] ?? "open";
-  // Confirmed in this tab but not yet in the re-read summary: count them once so the heading and the rows agree.
-  const pendingDone = arrivals.filter(item => !item.confirmed && saves[item.id] === "done").length;
-  const unconfirmed = Math.max(0, attention.summary.unconfirmed - pendingDone), total = attention.summary.total;
+  // The summary is authoritative. Later pages can still be from the previous read while Home's first page
+  // already includes a successful confirmation; subtracting local "done" rows here would count that save twice.
+  const unconfirmed = attention.summary.unconfirmed, total = attention.summary.total;
   const confirm = async (item: Arrival) => {
     if (saves[item.id] === "saving" || notice?.blocked) return;
     setSaves(s => ({ ...s, [item.id]: "saving" })); setNotice(null);

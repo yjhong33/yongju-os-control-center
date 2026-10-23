@@ -76,6 +76,9 @@ try{
  // 4. Keyboard (emulation): text field + shrink hides the tabs; the save button stays visible; closing restores.
  const tabs=p.locator('nav.v2-tabs');
  await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);const field=p.getByRole('textbox',{name:'New task'});await field.waitFor();
+ // Capture the keyboard baseline only after the page modules/private reads have settled.
+ // A visible server-rendered input can precede the client keyboard listener's initial effect.
+ await p.waitForLoadState('networkidle');
  await p.evaluate(()=>{window.__flips=0;new MutationObserver(r=>{window.__flips+=r.filter(x=>x.attributeName==='data-keyboard').length;}).observe(document.documentElement,{attributes:true});return 0;});
  await field.focus();await p.waitForTimeout(300);
  assert.ok(await tabs.isVisible(),'focus alone (external keyboard) keeps the tabs');

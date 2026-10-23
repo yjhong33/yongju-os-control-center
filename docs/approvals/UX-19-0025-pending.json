@@ -1,0 +1,36 @@
+{
+  "status": "pending_user_approval_not_active",
+  "worker": "yongju-os-private-trial",
+  "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+  "databaseName": "yongju-os-private-trial",
+  "databaseId": "e04c7fec-66e9-439c-8c06-4ffd786b3bf1",
+  "migration": "0025_mail_confirmation.sql",
+  "sql": "ALTER TABLE `library_items` ADD `confirmed_at` text;",
+  "candidateReviewedBundle": {
+    "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
+    "schemaSha256": "15e685856a351a11231d05e834938969df7b66e7b8c3ed6f57bc1c6f1a8be897",
+    "files": {
+      "db/schema.ts": "15e685856a351a11231d05e834938969df7b66e7b8c3ed6f57bc1c6f1a8be897",
+      "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
+      "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
+      "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
+      "drizzle/0020_ux_04_patent_workspace_profile.sql": "5cdece568331f599575e0997b4c7bc7be000bb59c31d3be9c848bcfcf8e97854",
+      "drizzle/meta/0017_snapshot.json": "c22f3d3d6a438639281bcdeaedc21b1f15ee25495bdc788757864a4a41d47e58",
+      "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
+      "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
+      "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
+      "drizzle/meta/_journal.json": "21683ad51f9b0eeeaf1e6e0cc4cf34eff8aaaad7defd8633931fd1c739cf9218",
+      "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
+      "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
+      "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
+      "drizzle/meta/0022_snapshot.json": "aeb4c2e7719e372b8d2bc92a44605c58d8a8157c6f77d65d216f415413cd414b",
+      "drizzle/0023_ux_09_mail_metadata.sql": "51992ece76ffebec19407e217e7f09fa1f663600d39667e09c89dfb092a6681a",
+      "drizzle/meta/0023_snapshot.json": "69ba69d98ca1652fad3b44b764aacfcf22d5ba4ef47f9855c6e147cf7548b5b9",
+      "drizzle/0024_ux_18_account_display_settings.sql": "e51b787ed3dd092ea2843e3961377e341d756ad7bfa5babe1f9c9fae538bd61e",
+      "drizzle/meta/0024_snapshot.json": "271e24bc319395341f9e5f5f4925d089343939f817efdc22e2bb9ebb6d78d4e5",
+      "drizzle/0025_mail_confirmation.sql": "c3c8a0344b8ebe255f7e3dd15700b132b03d417dcd0c0fcc9cf821193bcd121a",
+      "drizzle/meta/0025_snapshot.json": "5c9c0db8b6988fb272a13f945c8b4987270a9d38424e595972017e6c772e5fc8"
+    },
+    "reviewEvidence": "docs/results/UX-18-integration.md"
+  }
+}

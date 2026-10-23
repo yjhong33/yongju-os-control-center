@@ -55,7 +55,7 @@
 
 ## 7. 롤백
 
-- 이 브랜치 commit revert(아이콘 PNG는 git 이력으로 복구). 데이터 변경 없음(Confirm은 기존 `read_at` 쓰기만).
+- 이 브랜치 commit revert(아이콘 PNG는 git 이력으로 복구). 정적 UI는 commit revert. Confirm은 `confirmed_at`에만 쓰며 rollback 시 확인 데이터는 보존한다. `read_at` 변경 없음.
 
 ## 설계 검토
 

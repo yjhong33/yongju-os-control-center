@@ -110,6 +110,17 @@ try{
   .bind(`ux19-bulk-${i}`,owner,`[합성] 대량 자료 ${i}`,`ux19-bulk-${i}`,nowIso.slice(0,10),new Date(Date.now()-3600000-i*1000).toISOString(),nowIso)));
  await home(p);assert.equal((await count.innerText()).trim(),'103 to confirm · 105 total','server summary beyond the first page');
  await p.getByRole('button',{name:'Show 102 more'}).click();await p.waitForFunction(()=>document.querySelectorAll('#must-list .v2-arrival').length===105,null,{timeout:10000});
+ // A confirmation beyond page 1 must not be deducted again when page 1's new summary arrives before page 2.
+ let releaseTail;const tailGate=new Promise(resolve=>{releaseTail=resolve;});
+ await p.route('**/api/library?view=attention&limit=100&offset=100',async route=>{await tailGate;await route.fallback();});
+ try {
+  const updated=p.waitForResponse(response=>new URL(response.url()).pathname==='/api/library'&&new URL(response.url()).search==='?view=attention'&&response.status()===200);
+  await rows.nth(100).getByRole('button',{name:/^Confirm /}).click();
+  const fresh=await (await updated).json();assert.equal(fresh.summary.unconfirmed,102);
+  await p.waitForTimeout(250);
+  assert.equal((await count.innerText()).trim(),'102 to confirm · 105 total','later-page confirmation counted once even while the later page is stale');
+ } finally {releaseTail();}
+ await p.unrouteAll({behavior:'wait'});
  await c.close();
  for(const w of [360,430,1440]){const c2=await ctx(w),p2=await c2.newPage();await home(p2);assert.deepEqual(await touch(p2,'.v2-role-attention'),[],`${w}: targets`);
   const o=await p2.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);assert.ok(o,`${w}: no sideways scroll`);

@@ -220,3 +220,11 @@ Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions3
 - 최종 527/527 테스트, validate:project/tsc/lint(오류0·기존warning33)/build 및 변경 코드 lint/diff check Pass. 합성 D1/실제 built Worker 검증이며 실제 Gmail/운영 저장 검증은 아니다.
 - 계약: docs/contracts/mail-confirmation.md. 결과/Claude 직접 인계: docs/results/MAIL-CONFIRM.md, MAIL-CONFIRM-claude-handoff.md.
 - 새 migration 0025는 로컬만 검증, 원격 적용·배포 없음. 기존 0024 승인을 새 SQL 승인으로 확대하지 않는다. Claude UI 연결과 승인된 대상 migration/통합·배포가 남는다.
+
+## UX-19 local integration (2026-10-23)
+
+- Claude 최종 dab2ea6과 backend 7dbca7c의 patch-equivalent e58e14e를 직접 확인한 독립 codex/ux-19-integration. backend 중복 적용 없음. cf62f0e 문서만 a243b1d로 반영. 원본 미커밋 변경 보존.
+- 카드 간격·YH 시작/아이콘·실제 Confirm/D1/전체 집계 통합. 늦은 page 2 확인을 새 summary에서 이중 차감하는 UI 결함 수정. UX06 키보드 검사는 SSR 가시성 후 client 초기화가 끝나도록 안정화(단언 유지).
+- 최종 527/527, validate/tsc/lint(오류0, 기존warning33)/build, 실제 built Worker UX19·UX06·UX09 browser Pass. 합성 D1/OIDC, Chrome emulation이며 실제 설치 앱 OS splash/실데이터 Confirm/새 배포 성공 주장이 아니다.
+- 기존 서비스 비로그인 gate만 실제 확인: home303→auth/login, attentionAPI401. remote schema SELECT/PRAGMA는 Cloudflare7403으로 미확인. 원격 migration0025 및 배포 미수행.
+- docs/results/UX-19-integration.md 및 docs/approvals/UX-19-0025.md에 정확한 대상/SQL/해시/활성 gate 보존/필요 승인·인증을 기록. 기존0024 승인과 코드 배포 승인을 새0025 승인으로 확대하지 않았다.
