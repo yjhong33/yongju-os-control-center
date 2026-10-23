@@ -1,78 +1,86 @@
 # Codex Result Report — UX-18
 
 ## Outcome
-- 상태: Partial — frontend/backend 통합·승인 범위 private Worker 배포 완료. 실제 LAM 메일 동기화는 기존 Gmail `gmail_unavailable` 상태로 확인되지 않았고, 원격 홈 설정 테이블 적용은 별도 승인 대기.
-- 한 줄 결과: Claude UX-18 최종 frontend를 Codex API에 통합해 private trial Worker에 배포했다. 새 홈 설정 테이블이 원격에 없어 UI는 저장 불가를 정확히 표시하며, 원격 테이블 적용은 이번 지시에 따라 보류한다.
+- 상태: Partial — 사용자 승인 범위의 D1 schema 적용, backend/frontend 통합, private Worker 배포 및 홈 설정 실 API 검증 완료. 실제 LAM 신규 메일 저장은 Gmail 동기화 실패로 미완료. Notion 자동 upsert는 기존 연결의 편집 권한이 부족함을 확인.
+- 한 줄 결과: 홈 설정은 실제 원격 D1/API에서 저장·재조회되고 같은 계정 브라우저에서 유지된다. 메일 자료는 실제 앱 저장을 증명하지 못했으므로 기존 LAM 8건을 보존하고 추가 자료로 표시하지 않았다.
 
-## 통합 출처
-- Codex backend 계약/구현: `d151b21`, `e2e2d4f`, `d0b4763` (`ux-18-home-projects`, `ux-18-gmail-learning`, `ux-18-grants`).
-- Claude 최종 로컬 브랜치 `claude/UX-18-home-cards-grants`, 최종 commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`. 해당 SHA가 원격 브랜치와 일치함을 확인했고 문서·UI 소스를 해당 worktree에서 직접 읽었다.
-- 최종 통합 commit: `3b4067ba72060871a7009d44050cc55d6d84093e` (`codex/ux-18-home-mail-learning`). 검증 및 결과 갱신 commit `df6ef0e5671f89f0f20e50892e8e1f6ac98d5c67`을 `codex/mobile-deploy`에 fast-forward push했다.
-- 배포 source SHA: `df6ef0e5671f89f0f20e50892e8e1f6ac98d5c67`. [GitHub Actions run 39901421362](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39901421362) 성공. Worker version `8973cfe0-7b85-4801-8966-b403ef9d9726` 100% traffic.
+## 통합 출처와 배포
+- Claude 최종 frontend 로컬 branch `claude/UX-18-home-cards-grants`, commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`를 직접 읽고 통합했다. 독립 frontend mock 검사와 실제 backend 시험 빌드를 구분했고, 최종 통합에서는 built Worker + 격리 D1 browser 검사를 직접 수행했다.
+- Codex backend 통합은 `codex/ux-18-home-mail-learning`에서 진행. 승인 D1·첫 통합 Worker 배포 source `c1216b200f066e70f72dfa323fcb7f6c9aec4670`, UI 안내 수정 source `8c45eb6be7c854a1dec9757811319615da506580`.
+- `8c45eb6`의 Actions run [39909115971](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39909115971)은 성공. 기존 private Worker version `1a8ca8be-7ad6-4f62-a744-5f1ad1406fa1`가 100% 트래픽으로 배포됐다. 사이트: [YH Manager private trial](https://yongju-os-private-trial.yongju5138.workers.dev/).
+- Gmail 단계 오류 안전 분류 추가분은 별도 commit/deployment 준비 중이며, 아직 실제 Worker에서 확인되지 않았다. 해당 배포 후 source SHA·Actions·Worker version을 이 문서에 추가한다.
+- main 병합은 하지 않았다.
 
-## 변경 파일
-| 파일 | 변경 목적 |
+## 변경 범위
+| 파일/영역 | 목적 |
 |---|---|
-| `app/home-view.tsx`, `app/components/v2/*` | 홈 편집·프로젝트 정보·메일 라벨·지원사업·메모·LAM 화면과 responsive 디자인 통합 |
-| `lib/life/display-settings-api.mjs`, `app/api/display-settings/route.ts`, `worker/private-api.mjs` | 사용자별 섹션/프로젝트 순서·외형 설정, CAS, 명시적 schema 부재 처리 |
-| `lib/gmail/*`, `lib/lam/*`, `lib/projects/project-mail-actions-api.mjs` | label ID 동기화 재사용, 일기 섹션·첨부 provenance, 보수적 일정 추출 |
-| `lib/projects/grant-unified.mjs`, `lib/projects/program-api.mjs` | 지원사업 출처 통합과 정확한 중복 연결·한국어 계약 |
-| `db/pending/0024_account_display_settings.sql` | 승인 전용 additive table SQL. 정식 migration chain에는 추가하지 않음 |
-| `tests/ux18*` | 격리 D1·실제 Worker/API·중복/충돌·파서 회귀 검증 |
+| `app/home-view.tsx`, `app/components/v2/*` | 홈 편집·프로젝트 카드/정보·지원사업·메모·LAM UI 통합 |
+| `lib/life/display-settings-api.mjs`, `/api/display-settings` | 사용자별 섹션/프로젝트 순서·아이콘/색상·CAS·복원 계약 |
+| `lib/gmail/*`, `lib/lam/*`, project mail actions | 라벨 ID 동기화, 일기 내 학습 섹션·첨부 provenance, 일정 후보와 중복 방지 |
+| `lib/projects/grant-unified.mjs`, `lib/projects/program-api.mjs` | 한국어 단일 지원사업 목록, 출처/마지막 확인, 안전한 동일사업 연결 |
+| `drizzle/0024_ux_18_account_display_settings.sql` | 승인된 빈 설정 테이블 하나를 formal migration/history에 추가 |
+| `tests/ux18*`, Gmail/LAM fixture tests | migration, real API, 소유권·CAS, 오류, idempotence, 파서 회귀 검증 |
 
-## 검증 결과
+## D1 승인 적용 및 실제 홈 설정
+- 승인 대상: 기존 D1 `yongju-os-private-trial`, ID `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`. 2026-10-23에 승인된 `account_display_settings` 단일 CREATE TABLE만 적용했다.
+- 적용 전 백업: `.sites-runtime/private-backups/ux18-account-settings-preapply-20261023.sql`, mode 0600, SHA-256 `434331369d601ee52ad6db6277f2a1dd1d3dea728e5a67a98095522f20413b17`. 전체 export를 격리 SQLite에 복원해 integrity `ok`, FK violation 0, 기존 61 app table의 schema/행 수 동일을 확인했다.
+- 적용 직전 D1 ID 및 실제 schema를 재확인했다. 새 테이블을 migration history의 25번째 행(`0024_ux_18_account_display_settings.sql`)으로 기록했다. 다른 table/column/index 및 기존 사용자 행은 변경·삭제·재적재하지 않았다. 적용 후 schema와 migration history를 read-only 재확인했다.
+- 실제 인증 API + 원격 D1에서 홈 섹션 순서, Next Actions 프로젝트 순서, 아이콘·색상 저장/재조회, 새로고침/재접속 유지, 모바일/웹 공유를 확인했다. 동시 version 충돌은 최신 서버 상태 재조회·draft 보존, 저장 실패 복구와 기본값 복원, owner 격리는 격리 D1 실제 Worker 검사에서 통과했다. 원격 설정 행의 현재 version 3, section 3개, project order 6개를 확인했으며 기존 값을 덮어쓰거나 시험 후 방치하지 않았다.
+- 신규 DB / 기존 DB upgrade / 중복 재실행 migration 검증과 첫 적용 전후 서버 호환성을 통과했다. 기존 사용자 data rollback은 DROP이 아니며 새 설정 행을 보존한다.
+- 상세 백업·복원·적용 근거는 `docs/results/UX-18-db-approval.md`.
+
+## 실제 Gmail·LAM 자료 대조
+- Gmail 연결 도구로 2026-10-02 이후 실제 메일의 제목·보낸 도메인·본문·섹션·첨부를 확인했다. `[용주 아침 다이어리]` 형식 20건(10/3–10/23 범위에서 조회), 독립 학습 메일 4건을 조사했고, 조회 범위에서 새 이름 `Daily 브리핑`으로 된 메일은 발견되지 않았다. 일기 메일은 LAM 섹션이 있을 때만 후보가 되며 일반 일정·뉴스·브리핑 전체를 학습으로 저장하지 않는다. 실제 원문·주소·개인정보는 repo에 넣지 않았다.
+- 원격 앱 DB read-only 대조: `gmail_project_messages`에 아침 다이어리 18건, Daily 브리핑 0건; `library_items` 학습 시트 8건, `gmail_imports` 8건이다. 확인된 Connector 메일 20건과 앱 저장 자료는 다른 수치다. 앱에 있는 메시지 18건은 LAM lesson import 성공을 증명하지 않는다. LAM Onboarding 화면에는 기존 8개만 남아 있고 2026-10-02 이후 신규 lesson 저장·재조회·화면 표시 수는 0건 확인이다.
+- 실제 앱의 read-only 자동 sync는 `gmail_sync_controls.failure_code='gmail_unavailable'`, failure count 6, connection state `connected`, connection failure `NULL`로 종료했다. 마지막 실패 시점 2026-10-23 06:02:42 UTC, backoff 만료 06:18:48 UTC였다. 따라서 현재까지는 OAuth 만료/명시적 scope 거부로 판명되지 않았다. 외부 Gmail Connector가 읽을 수 있다는 점은 앱 OAuth/Worker path 성공을 뜻하지 않는다.
+- 미분류 internal error가 발생한 sync 단계만 기록하는 safe codes/UI mapping과 fixture test를 추가했다. 원문 예외·토큰·message 내용은 기록하지 않는다. 이 진단 코드는 아직 배포/실제 API 재확인 전이며, 따라서 Gmail 실패의 정확한 단계·상위 상태 코드는 미확인이다. 배포된 뒤 backoff를 존중해 단 한 번 다시 확인한다. 반복 재시도/연결 해제/권한 확대는 하지 않는다.
+- 이전/새 일일 통합 제목과 독립 메일 parser는 실제 익명화 fixture로 검사했다. 제목 변형·다중 LAM section 분리·섹션 없는 일반 브리핑 제외·동일 원문/ID 중복방지·수신일과 명시 학습일 분리, Day/날짜 추정 금지, 사용자 답변·메모·완료 보존을 검증했다. 새 자료의 실제 앱 저장은 아직 미완료다.
+- 현재 browser foreground/resume 및 기존 5분 polling 동기화가 있다. Gmail/LAM 서버 전용 Cron은 없다. Worker Cron은 `0 1 * * 1`, `0 15 * * *` 두 개이며 Gmail/LAM sync를 호출하지 않는다. 앱이 닫혀 있는 동안 반영된다고 보고하지 않는다. 신규 서버 cron은 승인받지 않았다.
+- 이번 범위에서 Gmail 발송·삭제·읽음 변경, Calendar 외부 쓰기를 하지 않았다.
+
+## 실제 Notion 지원사업 상태
+- 연결 대상은 기존 `공고·기회` database/data source `b392145a-b62f-4149-9177-065f881365a0`. 앱의 deployed GET이 목록/스키마를 읽어 cache 5건을 갱신했다. 이는 별도 Notion Connector identity로 읽은 증거와 구분된다.
+- deployed app snapshot은 `partial`, `collectionErrorCode='notion_permission_required'`, cached items 5, read success/attempt 시각 2026-10-23 05:58:06 UTC로 확인됐다. 실제 앱은 목록 읽기에 성공하지만 `grant-sync.mjs`의 기존 upsert가 403 permission을 받아 저장하지 못한다. 이 세션에서 Notion POST/upsert를 새로 실행하지 않았다.
+- 배포된 UI는 한글 목록에서 자동 추적과 수동/과거 자료를 단일 목록으로 보여 주며, 현재 6건·마감 2건. Notion 읽기 실패와 읽기는 성공했으나 편집 권한이 없는 상태를 구분한다. 기존 5건 cache와 수동 자료·메모·원본 링크를 보존한다. UI에서 직접 연결이 없는 제목은 합치거나 삭제하지 않았다.
+- 사용자 직접 조작: 기존 Notion app integration을 **기존 `공고·기회` database에만 편집 가능하게 공유**해야 한다. 새 integration이나 전체 workspace 공유는 필요하지 않다. 복구 뒤 기존 승인된 범위에서 읽기/목록 갱신을 검증한다.
+
+## 검증
 | 명령/확인 | 결과 | 증거 요약 |
 |---|---|---|
 | `pnpm validate:project` | Pass | 프로젝트 문서 13개 |
-| `pnpm exec tsc --noEmit` | Pass | 오류 없음 |
-| `pnpm lint` | Pass | 0 errors, 기존 warning 33개 |
-| `node --test tests/*.test.mjs` | Pass | 509/509, 실패·skip 0 |
-| `pnpm build` → `node --test tests/ux18-worker.test.mjs` | Pass | build 종료 후 순서대로 실행, built Worker 1/1. SQL 첫 줄 주석을 제거해 검증을 건너뛰지 않고 유효한 comment+CREATE SQL을 그대로 D1에 전달하도록 수정 |
-| `tests/ux18-account-layout.browser.mjs` | Pass | Chrome + 실제 built Worker + 격리 D1. 실제 API 아이콘/색 저장·조회, 동시 변경 CAS, 생성 중 외형 저장 실패 시 프로젝트 한 번만 생성, 홈 섹션/프로젝트 순서 저장·모바일/웹 공유·reload·충돌 시 draft 보존을 확인 |
-| `tests/ux18-home-cards-grants.browser.mjs` | Pass | 앱의 실제 display-settings route와 격리 DB, 실제 저장 API·지원사업/라벨/메모/LAM UI. Gmail/Calendar upstream은 합성 endpoint라 실제 계정 연동 증거는 아님 |
-| `AUDIT_STRICT=1 tests/design-audit.browser.mjs` | Pass | 390/834/1440px, Light/Midnight, 페이지·접근성 strict 감사, `no findings` |
-| `git diff --check` / `pnpm validate:project` | Pass | 최종 결과·TASK·상태 기록 후 통과, 프로젝트 문서 13개 |
-| 최종 `pnpm build` 후 `node --test tests/ux18-worker.test.mjs` | Pass | 같은 최종 빌드에서 순차 실행, built Worker 1/1 |
-| GitHub Actions `39901421362` | Pass | source/build/tests, read-only migration gate, 기존 D1 binding 그대로 deploy, private HTML/API gate 통과 |
-| 배포 URL 인증·비인증 확인 | Pass | [private trial Worker](https://yongju-os-private-trial.yongju5138.workers.dev/) 비인증 Home은 `/auth/login`으로 303, `/api/projects`는 401. 인증 Chrome에서 새 UI 로드 |
-| 배포 후 원격 D1 read-only 재확인 | Pass | Worker `8973cfe0`; `account_display_settings` 없음, migration 24, 조회에서 row write 없음 |
-
-Claude handoff의 자체 browser 검사는 home-settings mock 경로와 실제 backend trial 경로를 분리해 보고했다. 최종 통합 소스에서는 그 결과를 그대로 재사용하지 않고 위 실제 Worker+격리 D1 브라우저 검사를 별도로 수행했다. installed Chrome emulation은 실기기 검사가 아니다.
-
-## 실제 자료·서비스 대조
-- Gmail 실제 검색/본문/첨부 조사: `docs/results/UX-18-source-audit.md`. 2026-10-02 이후 대상 범위에서 `[용주 아침 다이어리]` 19건의 발신자·실본문·LAM section 및 PPTX를 조사했고, 10/3–10/20과 10/22에서 Day 9–27의 학습일 근거를 확인했다. 본문 요약/교안·첨부 교안을 구분했고 10/21·10/23은 발견되지 않았다. 10/2의 독립 학습·보강과 기존 8개 자료/사용자 기록을 보존한다.
-- 위 조사 수는 수집 후보 수이며 현재 사이트에 저장 성공한 수가 아니다. 코드상 동일 메일·section key로 재수집은 idempotent이고, 수신일/학습일·원본 message/attachment 관계를 보존한다.
-- 배포 후 인증 UI에서 LAM Onboarding › 학습은 여전히 8 lessons / 0 records, 최근 일자 2026-10-02다. Settings에는 기존 `Daily`와 `Study` 라벨이 같은 Lam Onboarding 프로젝트에 연결되어 있고 older-mail 진행은 `done`이다. Gmail은 `Last success 10/23 11:57 · retry waiting (gmail_unavailable)`였다. 첫 확인은 5분 제한(`Checked recently; waiting for the 5-minute interval`)으로 종료됐다. 제한 후 다시 시도한 기존 read-only sync는 “Gmail didn’t respond. Try again shortly.”로 실패했고 UI에는 `gmail_unavailable`이 남았다. 신규 lesson 수집/저장은 확인하지 못했다. 권한 재연결/확대, 메일 읽음/삭제는 하지 않았다.
-- Gmail 지속 갱신은 연결·label binding이 있는 기존 화면 방문/복귀/보이는 동안 최대 5분 sync 경로다. Gmail/LAM 전용 Cron은 실제 설정되어 있지 않으므로 브라우저를 닫아도 자동 업데이트된다고 주장하지 않는다.
-- 일정은 명시적인 근거가 있는 날짜 마감만 프로젝트 내부 날짜 step으로 자동 반영한다. 시각·상대 날짜·연도 불명·수정/취소는 검토 후보이고 Google Calendar 쓰기는 없다.
-- 특허 사업화 실제 화면 기준은 수동 등록 3 + 유사 참고자료 3 + Notion 추적 5의 혼재였다. 배포 후 한국어 통합 UI는 현재 6개와 마감 2개를 보여 주며 자동 추적은 연결 권한 필요 상태로 4개 날짜 미정과 출처 경고를 보존했다. 기존 Notion 마지막 성공은 10/23 00:58 KST다. 코드는 정확한 URL/공고 식별 근거로만 한 목록에 연결하고 원본·메모·실패 상태를 보존한다. 이번 세션에서 Notion live refresh 또는 원격 Notion 쓰기는 실행하지 않았다. 기존 manual POST는 scraper 결과를 Notion에 upsert할 수 있어 승인 경계를 넘지 않도록 실행하지 않았다.
-- 메모 삭제는 기존 archive/restore 기반 soft delete/Undo다. Gmail·첨부·프로젝트 원본은 삭제하지 않는다.
+| `node --test --test-concurrency=1 tests/*.test.mjs` | Pass | Gmail 단계 진단 추가 소스 513/513, 실패/skip 0 |
+| `pnpm exec tsc --noEmit` | Pass | 오류 0 |
+| `pnpm lint` | Pass | 오류 0, 기존 warning 34개 |
+| `pnpm build` → `node --test tests/ux18-worker.test.mjs` | Pass | 순차 실행, final built Worker test 1/1 |
+| `tests/ux18-account-layout.browser.mjs` | Pass | built Worker + 격리 D1, 실제 API 저장·재조회·공유·reload·CAS/failure/reset/소유권 |
+| `tests/ux18-home-cards-grants.browser.mjs` | Pass | Mail labels, grants, memo/LAM UI + isolated backend; Gmail/Notion upstream은 합성 |
+| `AUDIT_STRICT=1 tests/design-audit.browser.mjs` | Pass | 390/834/1440, light/dark, no findings |
+| Gmail/LAM focused tests | Pass | 21 tests, failure reason/backoff, Daily/이전 제목/독립 mail parser, idempotence |
+| GitHub Actions `39909115971` | Pass | 승인 D1 migration preflight/current history, build/test, 기존 Worker deploy, private gate |
+| Chromium 실제 배포 site | Pass/Partial | 인증된 Chrome UI에서 설정 연결/Gmail 실패 상태와 grants Korean permission message 확인. 이는 실기기가 아님 |
+| `git diff --check` | Pass | 최종 docs/runtime diff 검사, 추가 변경 뒤 재실행할 것 |
 
 ## 완료조건 판정
-- [x] 홈 순서·프로젝트 외형 API 계약, 소유자 격리, CAS, reset/실패 테스트.
-- [x] Gmail label ID/binding/sync, 일정 후보·중복, morning-diary section/attachment 파서와 익명화 fixture.
-- [x] 지원사업 정확 연결/한국어 display contract, 복구 가능한 memo 삭제 UI.
-- [x] Claude frontend 최종 브랜치 직접 검증·통합 및 모바일/데스크톱 Chrome 검사.
-- [x] 신규 D1과 기존 23-migration schema 업그레이드/재실행 SQL을 격리 DB에서 검증.
-- [x] 기존 private Worker 배포/Actions와 인증 브라우저 새 UI smoke 확인.
-- [ ] 실제 아침 다이어리 학습 항목이 사이트에 저장된 수와 재수집 후 중복 0 확인.
-- [ ] `account_display_settings` 원격 적용. 명시 승인이 없어 실행하지 않음.
-
-## 원격 DB와 배포
-- 실제 원격 D1 read-only 확인: 대상 `yongju-os-private-trial`, ID `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`. migration 24개, 최신 `0023_ux_09_mail_metadata.sql`; `account_display_settings`는 없고 공식 migration 목록에는 pending migration이 없었다.
-- 원격 SQL/migration 실행은 하지 않았다. 신규 테이블 하나에 대한 정확한 SQL·영향·백업/복구·배포 순서는 `docs/results/UX-18-db-approval.md`에 승인용으로 정리했다. 먼저 최신 D1 export 및 격리 복원 검증이 필요하며 과거 0023 전 backup은 현재 DB 백업 대체물이 아니다.
-- 기존 Worker의 승인된 `codex/mobile-deploy` push는 이 요청과 이전 승인에 포함됐고 배포가 성공했다. 배포 SHA/Actions/URL은 위에 기록했다. 테이블 승인과 배포 권한을 혼동하지 않는다.
-
-## 가정·잔여 위험
-- 새 프로젝트는 저장된 계정 순서 끝에 붙는다. 기존 pin 필드는 보존하되 홈 카드 정렬에는 쓰지 않는다.
-- D1 table 미적용 상태의 production UI는 `schema_required` 저장 불가를 정확히 표시해야 하며 localStorage에 성공처럼 저장하지 않는다.
-- 아침 다이어리에서 발견된 자료가 자동으로 “학습 완료”가 되지 않는다. 사용자 답변·메모·완료 기록은 갱신하거나 생성하지 않는다.
-- 실기기 Android/iPhone/WebKit과 Gmail 실제 데이터 동기화는 아직 확인 전이다. Google 연결 재인증이 필요할 수 있으나 UI 오류만으로 만료를 확정하지 않았다.
+- [x] 홈 편집·카드 순서·아이콘/색 저장, 실제 API/D1, cross-device account share, CAS/실패 복구, 기본값 복원.
+- [x] 사용자 승인된 빈 D1 table 하나, 격리 restore 검증, 정식 migration 25번째 이력, 기존 row 보존.
+- [x] UX-18 Claude frontend 최종 소스 통합, strict UI audit/browser/API 검사, 승인된 private Worker 배포.
+- [x] 프로젝트 Gmail binding·label ID·메일 본문/첨부 경로·일정 후보·중복 보호 구현과 fixture 검증.
+- [x] 한국어 지원사업 통합 목록, 근거 기반 병합, memo soft delete/undo 구현·격리 검사.
+- [x] Daily 브리핑/이전 `[용주 아침 다이어리]`/독립 LAM 메일 분류·섹션 extraction fixture와 중복 검사.
+- [ ] 실제 앱 Gmail sync 후 10/2 이후 누락 자료를 저장·재조회하고 LAM 및 Calendar LAM Research에서 확인. 현재 앱 DB lesson은 기존 8건이며 신규 저장을 확인하지 못함.
+- [ ] Notion 기존 integration의 기존 대상 database 편집 공유 후 실제 자동 upsert/목록 갱신 확인.
+- [ ] 앱이 닫혀 있어도 도는 Gmail/LAM 서버 cron. 기존 cron은 해당 자료를 sync하지 않으며 새 실행은 이번에 승인되지 않음.
+- [ ] 실기기 iOS/Android. 확인한 390px Chrome은 viewport emulation이다.
 
 ## 외부 영향과 승인
-- 메일 발송·Gmail 라벨 변경/메일 읽음/삭제·Google Calendar 쓰기·Notion 쓰기·사용자 데이터 삭제·새 권한/비용·공개 확대·AI API 호출: 없음. 기존 Gmail read-only “Check new mail”을 두 차례 시도했으며 한 번은 5분 제한, 한 번은 upstream 응답 오류로 끝나 새 자료 import는 발생하지 않았다.
-- 비밀값·실제 메일 원문·개인정보: 저장소에 기록하지 않음.
-- 필요한 승인: private D1에 `account_display_settings` 빈 테이블 하나 추가. 명시 승인이 이뤄지기 전 원격 적용 금지.
+- Gmail 읽기/동기화: 기존 앱의 승인된 read-only scope만 한 차례 재시도. 메일 발송·삭제·읽음 상태 변경 없음.
+- Notion: 이 세션에서 write/upsert 수행 없음. 기존 integration의 database 한 곳 편집 권한 필요.
+- Calendar: Google Calendar 쓰기 없음.
+- D1: 단일 승인 table 적용만 했으며 기존 user data 변경/삭제 없음.
+- 추가 승인: Gmail server Cron을 원한다면 기존 worker 1일 1회로 연결된 `Daily`/`Study` label의 Gmail readonly metadata/message 요청(최대 기존 페이지 한도 20건/label)을 수행하는 범위, 실행 시각·quota 영향·동시성 정책을 별도로 승인해야 한다. 현 설계상 incremental API calls 및 Worker execution 증가가 있으므로 승인 전 추가하지 않는다.
+- 비밀값/실제 메일 원문/개인정보를 저장소에 기록하지 않았다.
 
-## 후속 작업
-- 기존 5분 Gmail 재시도 가능 시점에 label sync를 다시 확인한다. `gmail_unavailable`이 지속되거나 기존 연결 토큰의 재인증/OAuth 동의가 요구되면, 그 직접 로그인 단계만 묶어 사용자에게 요청한다. 실제 반영 수는 확인 전까지 0건 확정이 아니라 “미확인”으로 둔다.
+## 후속 사용자 조작
+1. Notion의 기존 `공고·기회` database에서 기존 앱 연결을 편집 가능으로 공유한다. 전체 workspace 공유나 새 integration 생성은 하지 않는다.
+2. Gmail 단계 진단 배포 후에도 안전 상태가 `gmail_auth_expired`, `gmail_scope_insufficient`, `gmail_token_unreadable`로 나오면 Settings → Connections → Gmail → **Reconnect Gmail (read-only)** 에서 같은 Google 계정으로 직접 재인증한다. 현재 확인된 상태만으로 재인증 필요를 단정하지 않는다.
+3. 앱이 닫힌 동안의 자동 수집이 필요하다면 cron 대상/주기/요청 한도/Worker quota 조건을 검토해 별도 승인한다.

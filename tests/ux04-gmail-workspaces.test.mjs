@@ -97,3 +97,16 @@ test('sync preserves a safe Gmail transport failure reason and respects persiste
   const throttled=await call('sync-recent',{});assert.equal(throttled.status,200);assert.equal(throttled.data.state,'throttled');assert.equal(throttled.data.failureCode,'gmail_network_error');assert.equal(refreshCalls,1,'persisted backoff prevents retrying the same provider failure');
  }finally{await h.close();}
 });
+
+test('sync records a safe internal phase for malformed Gmail label-list responses without exposing exception text',async()=>{
+ const h=await harness();try{
+  const now=1792500000000,transport={exchange:async()=>({scope:GMAIL_READ_SCOPE,access_token:'access',refresh_token:'refresh'}),refresh:async()=>({scope:GMAIL_READ_SCOPE,access_token:'access'}),profile:async()=>"owner@example.com",userLabels:async()=>{throw Error('gmail_unavailable: private provider body');},labels:async()=>[],list:async()=>({messages:[]}),listUserLabel:async()=>({messages:[]}),read:async()=>{throw Error('must not read');}};
+  const api=createGmailApi({getUser:async()=>({userId:'u',email:'owner@example.com'}),getDb:()=>h.db(),getTransport:()=>transport,getConfig:()=>config,now:()=>now});
+  const call=async(method,path,body)=>{const r=await api(new Request('https://app.local/api/gmail/'+path,{method,headers:body?{'content-type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})}));return{status:r.status,data:await r.json()};};
+  const started=await api(new Request('https://app.local/api/gmail/connect')),state=new URL(started.headers.get('location')).searchParams.get('state');assert.equal((await api(new Request('https://app.local/api/gmail/callback?code=ok&state='+state,{headers:{cookie:'yj_gmail_state='+state}}))).status,303);
+  await h.db().prepare("INSERT INTO life_projects(id,user_id,title,status,created_at,updated_at) VALUES('p','u','Project','active','1','1')").run();
+  await h.db().prepare("INSERT INTO gmail_project_bindings(user_id,label_id,label_name,project_id,category,active,version,created_at,updated_at) VALUES('u','Label_123','Daily','p','lam_study',1,1,1,1)").run();
+  const failed=await call('POST','sync-recent',{});assert.equal(failed.status,503);assert.equal(failed.data.code,'gmail_sync_label_list');assert.doesNotMatch(JSON.stringify(failed.data),/private provider body/);
+  const saved=await h.db().prepare("SELECT failure_code AS code FROM gmail_sync_controls WHERE user_id='u'").first();assert.equal(saved.code,'gmail_sync_label_list');
+ }finally{await h.close();}
+});

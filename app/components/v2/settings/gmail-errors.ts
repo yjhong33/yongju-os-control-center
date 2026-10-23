@@ -3,6 +3,12 @@
 const TEXT: Record<string, string> = {
   gmail_rate_limited: "Too many Gmail requests right now. Try again in a few minutes.",
   gmail_unavailable: "Gmail didn’t respond. Try again shortly.",
+  gmail_sync_token: "Gmail sync stopped while preparing its saved connection. Reconnect Gmail in Settings if this keeps happening.",
+  gmail_sync_label_list: "Gmail sync could not read the selected labels. Check the connection and retry after the wait interval.",
+  gmail_sync_message_list: "Gmail sync could not list messages for a selected label. Check that the label still exists, then retry after the wait interval.",
+  gmail_sync_message_import: "Gmail returned a message that the app could not safely import. Saved mail was kept; retry after the wait interval.",
+  gmail_sync_cursor_save: "Gmail mail was read, but the app could not save its sync position. Retry after the wait interval; existing materials are kept.",
+  gmail_sync_finalize: "Gmail mail was processed, but the app could not finish the sync status update. Check saved materials before retrying.",
   gmail_timeout: "Gmail took too long to respond. The app will wait before trying again.",
   gmail_network_error: "The app couldn’t reach Google’s Gmail service. Check the connection, then retry after the wait shown.",
   gmail_redirect_rejected: "Google returned an unexpected redirect. No mail was changed; retry later or contact support if it continues.",
