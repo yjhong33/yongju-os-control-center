@@ -1,7 +1,7 @@
 # TASK — UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합
 
 ## 상태
-- Partial — UX-18 frontend/backend 통합, 사용자 승인 원격 schema 적용, home 설정 실 API 검증 및 private Worker 배포 완료. Gmail 신규 학습자료 반영은 앱 동기화 실패 원인 단계 진단과 재확인 대기. Notion 목록 read는 성공하지만 기존 DB upsert가 403 권한 오류.
+- Partial — UX-18 frontend/backend 통합, 사용자 승인 원격 schema 적용, home 설정 실 API 검증 및 private Worker 배포 완료. 첫 Gmail phase code에서 `message_import` 실패를 확인했고 하위 parser/read/storage 단계를 진단 중. 실제 LAM 추가 반영은 미완료. Notion 목록 read는 성공하지만 기존 DB upsert가 403 권한 오류.
 - 기준 origin/codex/mobile-deploy 9328162, codex/ux-18-home-mail-learning 독립 worktree.
 - Codex: 데이터/API/규칙 파서/최종통합. Claude: frontend·디자인 독립 worktree.
 
@@ -35,7 +35,7 @@
 
 ## 통합 결과 (2026-10-23)
 - Claude 최종 `claude/UX-18-home-cards-grants` commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`를 직접 확인하고 통합 commit `3b4067ba72060871a7009d44050cc55d6d84093e`에 반영.
-- 승인 schema/첫 UX-18 배포 `c1216b2`, Korean 권한 상태 UI `8c45eb6`까지 배포 확인. `8c45eb6` Actions 39909115971 성공, Worker version `1a8ca8be`. 최신 Gmail safe phase diagnostics는 현재 worktree에서 513/513 검증·빌드·built Worker 검사 및 browser 검사 통과 후 배포 준비 중. 배포 증거가 생기면 이 문장을 갱신한다.
+- 승인 schema/UX-18 UI 배포 `8c45eb6` Actions 39909115971, Gmail 1차 phase 진단 `310a4ff` Actions 39910512020 모두 성공. 최신 Worker version `076dfe27-d345-4e8f-8f73-8a4cabf27fce`. 후속 sub-phase 진단은 현재 worktree에서 514/514, tsc, lint, validate, build 후 built Worker, strict audit, UX-18 browser/API 검사를 통과했으며 배포 전.
 - 원격 D1 `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`에 승인된 `account_display_settings`만 추가했고 migration 25번으로 기록됨. 최신 정의와 데이터는 `docs/results/UX-18-integration.md`, 승인 패킷의 적용 후 기록 참조.
-- 실제 Gmail에서 이전 아침 다이어리 20건과 독립 학습 메일 4건을 조사함. remote D1은 diary message 18, Daily briefing 0, learning sheet/LAM import 8/8이며 신규 lesson 저장은 확인되지 않음. 현재 앱 동기화 실패는 `gmail_unavailable`, connection은 `connected`, connection failure null. safe stage 진단은 구현·검증됐으며 아직 재배포/재시도 전이다. Gmail 전용 Cron 없음.
+- 실제 Gmail에서 이전 아침 다이어리 20건과 독립 학습 메일 4건을 조사함. remote D1은 diary message 18, Daily briefing 0, learning sheet/LAM import 8/8이며 신규 lesson 저장은 확인되지 않음. 1차 safe phase 적용 후 앱 sync가 `gmail_sync_message_import`로 실패했고 connection은 `connected`, connection failure null. 해당 한 번의 시도에서 message/lesson row는 0건 추가. 하위 read/parse/storage 진단은 배포 대기. Gmail 전용 Cron 없음.
 - 실제 Notion app GET은 `공고·기회` 5개 cache를 읽음. 자동 collection upsert가 `notion_permission_required` (403)로 실패함. 기존 앱 integration을 해당 DB에만 편집 권한으로 공유해야 함.

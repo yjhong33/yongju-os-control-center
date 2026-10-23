@@ -8,7 +8,8 @@
 - Claude 최종 frontend 로컬 branch `claude/UX-18-home-cards-grants`, commit `8ae29f5b08ef3880e2ced81f8aa486e0b7371142`를 직접 읽고 통합했다. 독립 frontend mock 검사와 실제 backend 시험 빌드를 구분했고, 최종 통합에서는 built Worker + 격리 D1 browser 검사를 직접 수행했다.
 - Codex backend 통합은 `codex/ux-18-home-mail-learning`에서 진행. 승인 D1·첫 통합 Worker 배포 source `c1216b200f066e70f72dfa323fcb7f6c9aec4670`, UI 안내 수정 source `8c45eb6be7c854a1dec9757811319615da506580`.
 - `8c45eb6`의 Actions run [39909115971](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39909115971)은 성공. 기존 private Worker version `1a8ca8be-7ad6-4f62-a744-5f1ad1406fa1`가 100% 트래픽으로 배포됐다. 사이트: [YH Manager private trial](https://yongju-os-private-trial.yongju5138.workers.dev/).
-- Gmail 단계 오류 안전 분류 추가분은 별도 commit/deployment 준비 중이며, 아직 실제 Worker에서 확인되지 않았다. 해당 배포 후 source SHA·Actions·Worker version을 이 문서에 추가한다.
+- Gmail의 첫 안전 단계 분류 source `310a4ffb775d3f268254fdd170891bcdec1b11b3`는 Actions [39910512020](https://github.com/yjhong33/yongju-os-control-center/actions/runs/39910512020) 성공, Worker version `076dfe27-d345-4e8f-8f73-8a4cabf27fce` 100%로 배포됐다.
+- 해당 버전에서 실제 실패는 `gmail_sync_message_import`로 좁혀졌고, 기존 자료는 보존됐다. 하위 message read/parse/LAM parse/storage 단계를 구분하는 후속 안전 계측은 현재 로컬 검사 통과 후 배포 준비 중이다.
 - main 병합은 하지 않았다.
 
 ## 변경 범위
@@ -32,8 +33,9 @@
 ## 실제 Gmail·LAM 자료 대조
 - Gmail 연결 도구로 2026-10-02 이후 실제 메일의 제목·보낸 도메인·본문·섹션·첨부를 확인했다. `[용주 아침 다이어리]` 형식 20건(10/3–10/23 범위에서 조회), 독립 학습 메일 4건을 조사했고, 조회 범위에서 새 이름 `Daily 브리핑`으로 된 메일은 발견되지 않았다. 일기 메일은 LAM 섹션이 있을 때만 후보가 되며 일반 일정·뉴스·브리핑 전체를 학습으로 저장하지 않는다. 실제 원문·주소·개인정보는 repo에 넣지 않았다.
 - 원격 앱 DB read-only 대조: `gmail_project_messages`에 아침 다이어리 18건, Daily 브리핑 0건; `library_items` 학습 시트 8건, `gmail_imports` 8건이다. 확인된 Connector 메일 20건과 앱 저장 자료는 다른 수치다. 앱에 있는 메시지 18건은 LAM lesson import 성공을 증명하지 않는다. LAM Onboarding 화면에는 기존 8개만 남아 있고 2026-10-02 이후 신규 lesson 저장·재조회·화면 표시 수는 0건 확인이다.
-- 실제 앱의 read-only 자동 sync는 `gmail_sync_controls.failure_code='gmail_unavailable'`, failure count 6, connection state `connected`, connection failure `NULL`로 종료했다. 마지막 실패 시점 2026-10-23 06:02:42 UTC, backoff 만료 06:18:48 UTC였다. 따라서 현재까지는 OAuth 만료/명시적 scope 거부로 판명되지 않았다. 외부 Gmail Connector가 읽을 수 있다는 점은 앱 OAuth/Worker path 성공을 뜻하지 않는다.
-- 미분류 internal error가 발생한 sync 단계만 기록하는 safe codes/UI mapping과 fixture test를 추가했다. 원문 예외·토큰·message 내용은 기록하지 않는다. 이 진단 코드는 아직 배포/실제 API 재확인 전이며, 따라서 Gmail 실패의 정확한 단계·상위 상태 코드는 미확인이다. 배포된 뒤 backoff를 존중해 단 한 번 다시 확인한다. 반복 재시도/연결 해제/권한 확대는 하지 않는다.
+- 실제 앱의 read-only sync는 첫 phase 진단에서 `gmail_sync_message_import`, failure count 6, connection state `connected`, connection failure `NULL`로 종료했다. 마지막 시도 2026-10-23 06:21:00.734 UTC, backoff 만료 06:37:06.604 UTC. OAuth 만료/명시적 scope 거부가 아니다. 외부 Gmail Connector가 읽을 수 있다는 점은 앱 OAuth/Worker path 성공을 뜻하지 않는다.
+- 해당 단 한 번의 앱 시도 전후 read-only D1 비교에서 새 `gmail_project_messages`, `learning_sheet`, `gmail_imports` 행이 0건이었다. 제목/본문은 기존 원본을 그대로 둔다. 배포된 UI에는 안전한 import 단계 오류가 표시됐다. 하위 단계를 더 좁히는 진단 source는 아직 배포 전이다.
+- 로컬 후속 계측은 read, metadata/message 저장, LAM parse/lookup/save, 일정 저장으로 제한된 단계 코드만 기록하며 원문 예외·토큰·message 내용을 기록하지 않는다. `message_read` 예외를 포함한 focused test에서 실제 예외 문자열이 응답에 노출되지 않는 것을 확인했다. 이 소스는 배포 및 실제 API 재확인 전이다. backoff 만료 2026-10-23 06:37:06.604 UTC 이후 단 한 번만 다시 확인한다.
 - 이전/새 일일 통합 제목과 독립 메일 parser는 실제 익명화 fixture로 검사했다. 제목 변형·다중 LAM section 분리·섹션 없는 일반 브리핑 제외·동일 원문/ID 중복방지·수신일과 명시 학습일 분리, Day/날짜 추정 금지, 사용자 답변·메모·완료 보존을 검증했다. 새 자료의 실제 앱 저장은 아직 미완료다.
 - 현재 browser foreground/resume 및 기존 5분 polling 동기화가 있다. Gmail/LAM 서버 전용 Cron은 없다. Worker Cron은 `0 1 * * 1`, `0 15 * * *` 두 개이며 Gmail/LAM sync를 호출하지 않는다. 앱이 닫혀 있는 동안 반영된다고 보고하지 않는다. 신규 서버 cron은 승인받지 않았다.
 - 이번 범위에서 Gmail 발송·삭제·읽음 변경, Calendar 외부 쓰기를 하지 않았다.
@@ -48,15 +50,15 @@
 | 명령/확인 | 결과 | 증거 요약 |
 |---|---|---|
 | `pnpm validate:project` | Pass | 프로젝트 문서 13개 |
-| `node --test --test-concurrency=1 tests/*.test.mjs` | Pass | Gmail 단계 진단 추가 소스 513/513, 실패/skip 0 |
+| `node --test --test-concurrency=1 tests/*.test.mjs` | Pass | 현재 local sub-phase source 514/514, 실패/skip 0 |
 | `pnpm exec tsc --noEmit` | Pass | 오류 0 |
 | `pnpm lint` | Pass | 오류 0, 기존 warning 34개 |
 | `pnpm build` → `node --test tests/ux18-worker.test.mjs` | Pass | 순차 실행, final built Worker test 1/1 |
 | `tests/ux18-account-layout.browser.mjs` | Pass | built Worker + 격리 D1, 실제 API 저장·재조회·공유·reload·CAS/failure/reset/소유권 |
 | `tests/ux18-home-cards-grants.browser.mjs` | Pass | Mail labels, grants, memo/LAM UI + isolated backend; Gmail/Notion upstream은 합성 |
 | `AUDIT_STRICT=1 tests/design-audit.browser.mjs` | Pass | 390/834/1440, light/dark, no findings |
-| Gmail/LAM focused tests | Pass | 21 tests, failure reason/backoff, Daily/이전 제목/독립 mail parser, idempotence |
-| GitHub Actions `39909115971` | Pass | 승인 D1 migration preflight/current history, build/test, 기존 Worker deploy, private gate |
+| Gmail/LAM focused tests | Pass | 22 tests, failure reason/backoff, safe message-read error redaction, Daily/이전 제목/독립 mail parser, idempotence |
+| GitHub Actions `39909115971`, `39910512020` | Pass | 승인 D1 migration preflight/current history, build/test, 기존 Worker deploy, private gate; second run deployed safe Gmail phase diagnostics |
 | Chromium 실제 배포 site | Pass/Partial | 인증된 Chrome UI에서 설정 연결/Gmail 실패 상태와 grants Korean permission message 확인. 이는 실기기가 아님 |
 | `git diff --check` | Pass | 최종 docs/runtime diff 검사, 추가 변경 뒤 재실행할 것 |
 
@@ -67,7 +69,7 @@
 - [x] 프로젝트 Gmail binding·label ID·메일 본문/첨부 경로·일정 후보·중복 보호 구현과 fixture 검증.
 - [x] 한국어 지원사업 통합 목록, 근거 기반 병합, memo soft delete/undo 구현·격리 검사.
 - [x] Daily 브리핑/이전 `[용주 아침 다이어리]`/독립 LAM 메일 분류·섹션 extraction fixture와 중복 검사.
-- [ ] 실제 앱 Gmail sync 후 10/2 이후 누락 자료를 저장·재조회하고 LAM 및 Calendar LAM Research에서 확인. 현재 앱 DB lesson은 기존 8건이며 신규 저장을 확인하지 못함.
+- [ ] 실제 앱 Gmail sync에서 현재 local sub-phase를 배포한 뒤 10/2 이후 누락 자료를 저장·재조회하고 LAM 및 Calendar LAM Research에서 확인. 현재 앱 DB lesson은 기존 8건이며 신규 저장을 확인하지 못함.
 - [ ] Notion 기존 integration의 기존 대상 database 편집 공유 후 실제 자동 upsert/목록 갱신 확인.
 - [ ] 앱이 닫혀 있어도 도는 Gmail/LAM 서버 cron. 기존 cron은 해당 자료를 sync하지 않으며 새 실행은 이번에 승인되지 않음.
 - [ ] 실기기 iOS/Android. 확인한 390px Chrome은 viewport emulation이다.
