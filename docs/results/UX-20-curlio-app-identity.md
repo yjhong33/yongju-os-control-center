@@ -14,7 +14,7 @@
 | 설치 이름 (manifest `name`/`short_name`, iOS `apple-mobile-web-app-title`, `<title>`) | YH manager | **Curlio** |
 | 홈 화면 아이콘 `public/app-icon-{192,512}.png`, maskable 2개 (같은 파일명) | YH | Moment 마크 `#E39A5B` on `#0E0F11` (any 40%, maskable 32% — 사용자 선택: 스플래시 심볼을 줄이려고) |
 | 시작 화면 `launch-screen.tsx` | YH 중앙 | Moment 마크 + "Curlio"(Fraunces 외곽선) 정중앙, 하단 "Moment Lab" |
-| 모션 (`app/layout.tsx` PAINT_BOOT) | 없음 | 첫 장면 = 시스템 스플래시(마크만 중앙, 약 77px) → 마크가 한 바퀴 돌며 작아져 자리로(100–800ms), 이름·하단 상승 → Home이 늦으면 대기(궤도 1.6s 반복 + "Just a moment") |
+| 모션 (`app/layout.tsx` PAINT_BOOT) | 없음 | 첫 장면 = 시스템 스플래시(마크만 중앙, 약 77px) → 마크가 한 바퀴 돌며 작아져 자리로(100–800ms), 이름·하단 상승 → Home이 늦으면 대기(마크만 1.6s 회전 반복 + "Just a moment") |
 
 헤더(Y + "Yongju Hong")와 favicon은 그대로.
 
@@ -33,3 +33,10 @@
 - 아이콘 속 심볼을 줄인 만큼 홈 화면 아이콘의 심볼도 작아진다(같은 파일). iOS는 any 아이콘(40%)을 쓴다.
 - 캔버스 배경 `#161616` 대신 앱 Midnight `#0E0F11`(한 색 이어짐). 대기 문구는 영문 UI 규칙으로 "Just a moment".
 - Backend 인계 없음. apple-touch-icon·iOS startup image를 추가하려면 인증 허용 목록(`lib/oidc/auth.mjs`) 변경이 필요 → Codex.
+
+## 배포 후 수정 (2026-10-24, 사용자 실기기 확인)
+
+- 증상: 대기 중 시작 화면 전체(마크 이동·이름 상승)가 처음부터 다시 재생됨.
+- 원인: Home 로딩 단계마다 시작 화면이 새로 마운트됨(첫 HTML → 코드 로딩 fallback → 데이터 로딩 → 페이드 cover). 새 요소는 CSS 애니메이션을 0부터 시작.
+- 수정: 모든 지연에서 `--launch-e`(첫 시작 화면 이후 경과 시간)를 빼고, 나중에 마운트된 복사본은 `useLayoutEffect`로 첫 복사본의 timeline에 맞춤 → 모션은 한 번만. 대기 중에는 마크 회전만(점 맥동·문구 숨쉬기 제거).
+- 검증: `ux20` 테스트가 Home 코드를 1.2s 늦춰 재마운트를 재현하고 매 프레임 감시(이름이 다시 사라지거나 마크가 다시 커지면 실패). 수정을 끈 빌드에서는 실패, 수정 후 통과. 회귀 ux14/15/18/19, 단위 527개 통과.

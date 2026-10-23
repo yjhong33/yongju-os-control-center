@@ -35,11 +35,19 @@ try{
  const cases=[{theme:'dark'},{theme:'light'},{theme:'dark',reduce:true}];
  for(const c of cases){const name=`${c.theme}${c.reduce?'-reduced':''}`,context=await ctx(c),p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let release;const gate=new Promise(r=>{release=r;});await p.route('**/api/life?view=home',async r=>{await gate;await r.continue();});
+  // A phone gets Home's code late: hold it 1.2 s so its loading step remounts the start screen after the name has risen.
+  await p.route('**/home-screen-*.js',async r=>{await new Promise(z=>setTimeout(z,1200));await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});await p.getByRole('status',{name:'Opening Curlio'}).waitFor();
   if(!c.reduce){const first=await p.evaluate(()=>{const as=document.getAnimations();as.forEach(a=>{a.pause();a.currentTime=0;});
    const r=document.querySelector('.yh-launch .yh-moment').getBoundingClientRect(),o={w:r.width,cx:Math.abs((r.left+r.right)/2-innerWidth/2),cy:Math.abs((r.top+r.bottom)/2-innerHeight/2),word:+getComputedStyle(document.querySelector('.yh-launch-word')).opacity};return o;});
    await p.screenshot({path:`${out}/start-${name}-first-frame.png`});await p.evaluate(()=>document.getAnimations().forEach(a=>a.play()));
    assert.ok(Math.abs(first.w-77)<=1&&first.cx<=1&&first.cy<=1&&first.word===0,'first frame = the splash: mark alone, centred, ~77px '+JSON.stringify(first));}
+  // Home's loading steps mount the start screen again; the motion must continue, never restart (user report after deploy).
+  const watch=p.evaluate(()=>new Promise(done=>{const seen=new WeakSet();let copies=0,wordDrop=0,markRegrow=0,wordUp=false,markIn=false;const t0=performance.now();
+   const tick=()=>{const l=document.querySelector('.yh-launch');if(l){if(!seen.has(l)){seen.add(l);copies++;}
+    const w=+getComputedStyle(l.querySelector('.yh-launch-word')).opacity,m=l.querySelector('.yh-moment').getBoundingClientRect().width;
+    if(w>=.95)wordUp=true;else if(wordUp)wordDrop++;if(m<=45)markIn=true;else if(markIn)markRegrow++;}
+    if(performance.now()-t0<3500)requestAnimationFrame(tick);else done({copies,wordDrop,markRegrow,wordUp,markIn});};tick();}));watch.catch(()=>{});
   await p.waitForTimeout(1500);const intro=await sample(p);await p.screenshot({path:`${out}/start-${name}-intro.png`});
   await p.waitForTimeout(1300);const wait=await sample(p);await p.screenshot({path:`${out}/start-${name}-waiting.png`});
   const tag=`${name} ${JSON.stringify({intro,wait})}`;
@@ -50,8 +58,10 @@ try{
   if(!c.reduce)assert.equal(intro.names,'curlio-settle|curlio-turn, curlio-spin','mark starts as the splash and turns into place: '+tag);
   assert.ok(wait.wait>=0.5,'waiting line shown while Home still loads: '+tag);
   if(c.reduce){assert.equal(wait.orbit,'none','reduced motion: the mark stays still: '+tag);}
-  else{assert.notEqual(wait.orbit,'none','the mark orbits while waiting: '+tag);assert.ok(wait.anims>=3,'waiting loop running: '+tag);}
+  else{assert.notEqual(wait.orbit,'none','the mark orbits while waiting: '+tag);assert.ok(wait.anims>=1,'waiting loop running: '+tag);}
+  const cont=await watch;assert.ok(cont.copies>=2,'the test sees a later loading step mount the start screen again: '+JSON.stringify(cont));
+  assert.ok(cont.wordUp&&cont.markIn&&cont.wordDrop===0&&cont.markRegrow===0,'motion continues across copies, never restarts: '+name+' '+JSON.stringify(cont));
   release();await p.locator('#pj-h').waitFor();await p.locator('.yh-launch').waitFor({state:'detached'});
   assert.deepEqual(errors,[],name);await context.close();}
- console.log('PASS: UX-20 Curlio manifest/iOS name/title, Moment-mark icons served, start screen centred with Moment Lab foot, splash-matched mark turns into place, name/foot rise → waiting (orbit + "Just a moment"), dark / Light tab / reduced motion, then Home');
+ console.log('PASS: UX-20 Curlio manifest/iOS name/title, Moment-mark icons served, start screen centred with Moment Lab foot, splash-matched mark turns into place, name/foot rise → waiting (only the mark turns + "Just a moment"), one timeline across remounted copies, dark / Light tab / reduced motion, then Home');
 }finally{await browser?.close();await h.close();}
