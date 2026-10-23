@@ -3,6 +3,7 @@
 ## Outcome
 
 - 상태: Completed — 로컬 통합·검증·검토 가능한 배포 준비 완료. 원격 0025/배포는 승인·대상 인증 대기로 미수행.
+- 통합 구현 commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab61` (카운트 수정·실행 증거·승인 패킷). 이 뒤 commit은 인계 식별자 문서만 갱신한다.
 - 통합 브랜치: `codex/ux-19-integration`, worktree `/Users/ray/Documents/ClaudeProjects/yongju-os-codex/.sites-runtime/ux-19-integration`.
 - Claude 최종: `claude/UX-19-cards-mail-confirm-start` / `dab2ea6ed929db52583efa57605a72d09707d0db`. Done TASK/최종 인계·커밋된 측정·스크린샷과 원본 clean 상태를 직접 확인했다. 실행 프로세스 존재만으로 완료를 판단하지 않았다. 실제 최종 인계는 `docs/results/UX-19-cards-mail-confirm-start.md`.
 - origin/codex/mobile-deploy는 `16ae9480a2af7a9169ed28160b0aa5444b93c7f8`. `git ls-remote`에서 Claude UX-19 원격 ref는 반환되지 않아 인계의 push 표현을 원격 전달 증거로 사용하지 않았다. 로컬 최종 ref/commit에서 독립 통합했다.

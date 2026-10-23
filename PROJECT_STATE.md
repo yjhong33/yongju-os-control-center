@@ -228,3 +228,5 @@ Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions3
 - 최종 527/527, validate/tsc/lint(오류0, 기존warning33)/build, 실제 built Worker UX19·UX06·UX09 browser Pass. 합성 D1/OIDC, Chrome emulation이며 실제 설치 앱 OS splash/실데이터 Confirm/새 배포 성공 주장이 아니다.
 - 기존 서비스 비로그인 gate만 실제 확인: home303→auth/login, attentionAPI401. remote schema SELECT/PRAGMA는 Cloudflare7403으로 미확인. 원격 migration0025 및 배포 미수행.
 - docs/results/UX-19-integration.md 및 docs/approvals/UX-19-0025.md에 정확한 대상/SQL/해시/활성 gate 보존/필요 승인·인증을 기록. 기존0024 승인과 코드 배포 승인을 새0025 승인으로 확대하지 않았다.
+
+UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab61`, branch `codex/ux-19-integration`. 승인 패킷/실제 확인 범위는 위 결과 문서를 기준으로 한다.
