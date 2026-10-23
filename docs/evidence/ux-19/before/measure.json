@@ -1,0 +1,170 @@
+{
+ "360": [
+  {
+   "name": "[합성] 특허 사업화",
+   "x": 16,
+   "h": 136,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Mckinsey",
+   "x": 185,
+   "h": 154,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 51,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] App 개발",
+   "x": 16,
+   "h": 98,
+   "topH": 40,
+   "titleToAction": 15,
+   "actionToBottom": 7,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Lam Onboarding",
+   "x": 185,
+   "h": 118,
+   "topH": 42,
+   "titleToAction": 2,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  }
+ ],
+ "390": [
+  {
+   "name": "[합성] 특허 사업화",
+   "x": 16,
+   "h": 136,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Mckinsey",
+   "x": 200,
+   "h": 154,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 51,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] App 개발",
+   "x": 16,
+   "h": 98,
+   "topH": 40,
+   "titleToAction": 15,
+   "actionToBottom": 7,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Lam Onboarding",
+   "x": 200,
+   "h": 116,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  }
+ ],
+ "430": [
+  {
+   "name": "[합성] 특허 사업화",
+   "x": 16,
+   "h": 116,
+   "topH": 40,
+   "titleToAction": 28,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Mckinsey",
+   "x": 220,
+   "h": 154,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 51,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] App 개발",
+   "x": 16,
+   "h": 98,
+   "topH": 40,
+   "titleToAction": 25,
+   "actionToBottom": 7,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Lam Onboarding",
+   "x": 220,
+   "h": 116,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  }
+ ],
+ "1440": [
+  {
+   "name": "[합성] 특허 사업화",
+   "x": 256,
+   "h": 116,
+   "topH": 40,
+   "titleToAction": 28,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Mckinsey",
+   "x": 494,
+   "h": 154,
+   "topH": 40,
+   "titleToAction": 28,
+   "actionToBottom": 51,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] App 개발",
+   "x": 732,
+   "h": 98,
+   "topH": 40,
+   "titleToAction": 25,
+   "actionToBottom": 7,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  },
+  {
+   "name": "[합성] Lam Onboarding",
+   "x": 256,
+   "h": 116,
+   "topH": 40,
+   "titleToAction": 18,
+   "actionToBottom": 33,
+   "padding": "10px 12px 8px",
+   "minH": "0px"
+  }
+ ]
+}

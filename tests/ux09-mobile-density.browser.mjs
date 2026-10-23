@@ -37,9 +37,11 @@ try{
   assert.ok(r.head<=r.barTop&&r.first<=r.barTop,`${w}×${hh}: Today/Next actions ${Math.round(r.head)}/${Math.round(r.first)} vs bar ${Math.round(r.barTop)}`);
   if(w===390)await p.screenshot({path:`${out}/home-first-390x664.png`});}
  assert.equal(await p.getByRole('heading',{name:/이번 주 도착|This week’s arrivals/}).count(),0);
- const total=Number((await p.locator('#new-h .v2-sec-count').innerText()).match(/(\d+)\s*$/)[1]);assert.ok(total>3,'seeded arrivals '+total);
+ // UX-19 (MAIL-CONFIRM): the heading reads "N to confirm · M total"; both numbers are the server's attention summary.
+ const [,open,total]=(await p.locator('#new-h .v2-sec-count').innerText()).match(/(\d+) to confirm · (\d+) total/).map(Number);assert.ok(total>3,'seeded arrivals '+total);
+ const summary=(await (await h.fetch('/api/library?view=attention')).json()).summary;assert.deepEqual({open,total},{open:summary.unconfirmed,total:summary.total},'count = server summary');
  const more=p.getByRole('button',{name:`Show ${total-3} more`});assert.equal(await p.locator('#must-list .v2-row').count(),3);await more.click();
- assert.equal(await p.locator('#must-list .v2-row').count(),total);assert.equal(await p.getByRole('button',{name:'Show less'}).getAttribute('aria-expanded'),'true');
+ assert.equal(await p.locator('#must-list .v2-row').count(),total);assert.equal(await p.locator('#must-list .v2-row .v2-arrival-btn').count(),open,'rows still to confirm = N');assert.equal(await p.getByRole('button',{name:'Show less'}).getAttribute('aria-expanded'),'true');
  // Weather MOCK (provider data): the line has no provider name; the CC BY credit is in the details.
  await p.route('**/api/weather',r=>r.fulfill({json:{ok:true,state:'fresh',location:{label:'화성시'},data:{temperature:18,feelsLike:17,precipitation:0,weatherCode:0,basisAt:new Date().toISOString(),source:'open_meteo',attribution:{name:'Open-Meteo',url:'https://open-meteo.com/',license:'CC BY 4.0'}}}}));
  await p.reload();const w=p.locator('.v2-weather');await w.locator('summary').waitFor();

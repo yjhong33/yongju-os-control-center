@@ -195,7 +195,7 @@ function MustCheck({ attention, error, retry }: { attention: AttentionData | nul
           <span className="v2-dot" aria-hidden="true" data-read={state === "done" ? "1" : undefined} />
           <div className="v2-row-main v2-arrival-main">
             <Link href={item.href} className="v2-arrival-title"><span className="v2-row-title v2-clamp-2">{state !== "done" && <span className="v2-sr-only">To confirm · </span>}{item.title}</span></Link>
-            <span className="v2-meta v2-num v2-arrival-meta"><span>{item.meta} · <span className="v2-sr-only">{item.timeLabel} </span>{formatArrival(item.on)}</span>{item.original && <span><a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-arrival-orig" aria-label={`Open the original of ${item.title} (new tab)`}>Original<ExternalLink size={12} aria-hidden="true" /></a></span>}</span>
+            <span className="v2-meta v2-num v2-arrival-meta"><span>{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>{item.original && <span><a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-arrival-orig" aria-label={`Open the original of ${item.title} (new tab)`}>Original<ExternalLink size={12} aria-hidden="true" /></a></span>}</span>
             {state === "failed" && !notice?.blocked && <span className="v2-meta v2-arrival-error" role="alert">Couldn’t save the confirmation. Try again.</span>}
           </div>
           <span className="v2-arrival-confirm">

@@ -49,7 +49,8 @@ try{
   // All of Home's first reads start together (no second wave after render) and tasks come from ONE request.
   assert.equal(apiCalls.filter(u=>u==='/api/tasks?status=open').length,1,'one task read for all projects');
   assert.equal(apiCalls.filter(u=>/^\/api\/projects\/[^/]+\/steps/.test(u)).length,0,'no per-project task requests');
-  for(const u of ['/api/life?view=home','/api/library'])assert.equal(apiCalls.filter(x=>x===u).length,1,`${u} once`);
+  // UX-19/MAIL-CONFIRM: Home's library read is the attention view (one read, same URL as the prefetch).
+  for(const u of ['/api/life?view=home','/api/library?view=attention'])assert.equal(apiCalls.filter(x=>x===u).length,1,`${u} once`);
   // Brand lockup: icon and wordmark share a centre line; the name is real text for assistive tech.
   const brand=await p.evaluate(()=>{const b=document.querySelector('.v2-mobile-top .yh-brand'),i=b.querySelector('.yh-icon').getBoundingClientRect(),w=b.querySelector('.yh-wordmark').getBoundingClientRect();
    return {dy:Math.abs((i.top+i.bottom)/2-(w.top+w.bottom)/2),wh:w.height,iw:i.width,gap:w.left-i.right};});
