@@ -8,7 +8,8 @@ export function kstToday(date = new Date()) {
 /** Every private read Home makes on first render (UX-15). One list, so priming and the screen always ask the same URLs. */
 export const HOME_URLS = {
   life: "/api/life?view=home",
-  library: "/api/library",
+  // MAIL-CONFIRM: this week's attention cohort with the server's confirmation summary (docs/contracts/mail-confirmation.md).
+  library: "/api/library?view=attention",
   tasks: "/api/tasks?status=open",
   calendar: (today: string) => `/api/calendar/events?from=${today}&to=${addDays(today, 1)}`,
   week: (today: string) => `/api/weekly-concepts?weekStart=${weekStartOf(today)}`,

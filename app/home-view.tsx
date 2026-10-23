@@ -1,13 +1,13 @@
 "use client";
-import type { HomeData, LibraryItem } from "./home-screen";
+import type { AttentionData, HomeData, LibraryItem } from "./home-screen";
 import Link from "next/link";
-import { FolderKanban, Inbox, LayoutList, Plus } from "lucide-react";
+import { Check, ExternalLink, FolderKanban, Inbox, LayoutList, Plus } from "lucide-react";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
@@ -15,7 +15,7 @@ import HomeEditor from "./components/v2/home/home-editor";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
-import { currentKstWeekWindow, isWithinWindow, timestampMillis } from "@/lib/home/arrival-window.mjs";
+import { timestampMillis } from "@/lib/home/arrival-window.mjs";
 
 const sourceLabels: Record<string, string> = { gmail: "Gmail", manual: "Saved by you", chatgpt: "ChatGPT", notion: "Notion" };
 type NowItem = ReturnType<typeof buildNowList>[number];
@@ -25,7 +25,14 @@ function formatKoreanDate(isoDate: string) {
 }
 const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
-type Arrival = { key: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; unread: boolean; original: string | null };
+type Arrival = { key: string; id: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; confirmed: boolean; original: string | null };
+/** One attention row. The server already limits to this KST week (arrival time), drops archived rows and sorts newest first. */
+function toArrival(item: LibraryItem): Arrival {
+  const original = item.originalUrl ?? item.sourceRef ?? null;
+  return { key: `l-${item.id}`, id: item.id, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "Received" : "Added",
+    confirmed: item.confirmed === true, original: original && /^https?:\/\//.test(original) ? original : null,
+    meta: [item.kind === "learning_sheet" ? "Lesson" : null, sourceLabels[item.sourceService ?? ""] ?? "Saved by you"].filter(Boolean).join(" · ") };
+}
 
 /**
  * Home (UX-09, reordered in UX-15). Reading order on every width: date · weather · Tasks → this week's theme → Today →
@@ -37,7 +44,7 @@ type Arrival = { key: string; title: string; href: string; meta: string; on: str
  * UX-18: section and card order come from the account's display settings (Edit Home at the bottom); "Save a material"
  * left Home (materials are still saved from a project's mail/material tabs and the library).
  */
-export default function HomeView({ life, lamEntries, library, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; library: LibraryItem[]; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
+export default function HomeView({ life, lamEntries, attention, attentionError = null, retryAttention, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; attention: AttentionData | null; attentionError?: number | null; retryAttention?: () => void; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
   const today = kstToday();
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
@@ -60,13 +67,7 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
   for (const task of tasks ?? []) tasksByProject.set(task.projectId, [...(tasksByProject.get(task.projectId) ?? []), task]);
   for (const list of tasksByProject.values()) list.sort((a, b) => Number(b.isNext) - Number(a.isNext) || (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999") || a.position - b.position);
 
-  const weekWindow = currentKstWeekWindow();
-  const arrivedThisWeek = library.filter(item => isWithinWindow(item.arrivalAt ?? item.receivedOn, weekWindow)).sort((a, b) => (timestampMillis(b.arrivalAt ?? b.receivedOn) ?? 0) - (timestampMillis(a.arrivalAt ?? a.receivedOn) ?? 0));
-  const arrivals: Arrival[] = [
-    ...arrivedThisWeek.map(item => ({ key: `l-${item.id}`, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "Received" : "Added", unread: !item.readAt, original: item.sourceRef && /^https?:\/\//.test(item.sourceRef) ? item.sourceRef : null,
-      meta: [item.kind === "learning_sheet" ? "Lesson" : null, sourceLabels[item.sourceService ?? ""] ?? "Saved by you"].filter(Boolean).join(" · ") })),
-  ].sort((a, b) => (timestampMillis(b.on) ?? 0) - (timestampMillis(a.on) ?? 0));
-  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && library.length === 0;
+  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && (attention?.summary.total ?? 0) === 0;
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next Actions</h2><Link href="/projects">All projects</Link></div>
@@ -91,7 +92,7 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
   const sections: Record<SectionKey, ReactNode> = {
     today: <HomeSchedule key="today" today={today} read={calendar} />,
     "next-actions": nextActions,
-    "needs-attention": <MustCheck key="needs-attention" arrivals={arrivals} />,
+    "needs-attention": <MustCheck key="needs-attention" attention={attention} error={attentionError} retry={retryAttention} />,
   };
 
   return (
@@ -117,24 +118,97 @@ export default function HomeView({ life, lamEntries, library, tasks = null, task
 }
 
 const MUST_FIRST = 3;
-/** 필수 확인: mail·materials that actually arrived this week and memos created this week. Unread first is not inferred; newest first. */
-function MustCheck({ arrivals }: { arrivals: Arrival[] }) {
+type ConfirmState = "saving" | "done" | "failed";
+const ATTENTION_PAGE = 100;
+/**
+ * 필수 확인 (UX-19, MAIL-CONFIRM contract): mail·materials that arrived this week, newest first.
+ * - A row is confirmed only with its Confirm button: POST /api/library/:id/confirm {} stores YONGJU OS's own confirmation
+ *   (D1 `confirmed_at`). It is not Gmail's read state and not an approval; opening the title or the original never confirms.
+ * - The heading count is the server's summary of the whole cohort (rows behind "Show more" and beyond the first page
+ *   included), never recounted here. After a save Home re-reads it.
+ * - A confirmed row stays (archiving is separate, from the Archive screen).
+ */
+function MustCheck({ attention, error, retry }: { attention: AttentionData | null; error: number | null; retry?: () => void }) {
   const [all, setAll] = useState(false);
+  // This tab's saves in flight or just answered; rows the server reports confirmed need no entry.
+  const [saves, setSaves] = useState<Record<string, ConfirmState>>({});
+  const [notice, setNotice] = useState<{ text: string; blocked?: boolean } | null>(null);
+  // Rows after the first server page (only when the cohort is larger than one page and the list is expanded).
+  const [later, setLater] = useState<{ items: LibraryItem[]; failed: boolean }>({ items: [], failed: false });
+  const firstPage = attention?.items.length ?? 0, hasMore = Boolean(attention?.page.hasMore);
+  useEffect(() => {
+    if (!all || !hasMore) return;
+    let alive = true;
+    (async () => {
+      const rows: LibraryItem[] = [];
+      for (let offset = firstPage; ; offset += ATTENTION_PAGE) {
+        const r = await fetch(`/api/library?view=attention&limit=${ATTENTION_PAGE}&offset=${offset}`, { cache: "no-store", credentials: "same-origin" });
+        if (!r.ok) throw new Error(String(r.status));
+        const page = await r.json() as AttentionData;
+        rows.push(...page.items);
+        if (!page.page.hasMore || page.items.length === 0) break;
+      }
+      if (alive) setLater({ items: rows, failed: false });
+    })().catch(() => { if (alive) setLater(l => ({ ...l, failed: true })); });
+    return () => { alive = false; };
+  }, [all, hasMore, firstPage, attention]);
+
+  if (!attention) return <section className="v2-home-sec v2-home-left v2-role-attention" aria-labelledby="new-h">
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention</h2><Link href="/archive">Archive</Link></div>
+    {error ? <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{error === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2F">Sign in again</a></> : <>Couldn’t load this week’s mail and materials. Nothing was changed. {retry && <button type="button" className="v2-link-btn" onClick={retry}>Try again</button>}</>}</p>
+      : <p className="v2-meta" role="status" style={{ margin: 0 }}>Loading…</p>}
+  </section>;
+
+  const arrivals = [...attention.items, ...(hasMore ? later.items : [])].map(toArrival);
+  const stateOf = (item: Arrival): ConfirmState | "open" => item.confirmed ? "done" : saves[item.id] ?? "open";
+  // Confirmed in this tab but not yet in the re-read summary: count them once so the heading and the rows agree.
+  const pendingDone = arrivals.filter(item => !item.confirmed && saves[item.id] === "done").length;
+  const unconfirmed = Math.max(0, attention.summary.unconfirmed - pendingDone), total = attention.summary.total;
+  const confirm = async (item: Arrival) => {
+    if (saves[item.id] === "saving" || notice?.blocked) return;
+    setSaves(s => ({ ...s, [item.id]: "saving" })); setNotice(null);
+    let status = 0, code = "";
+    try {
+      const r = await fetch(`/api/library/${encodeURIComponent(item.id)}/confirm`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" });
+      status = r.status;
+      const body = await r.json().catch(() => ({})) as { ok?: boolean; code?: string; item?: { confirmed?: boolean } };
+      code = body.code ?? "";
+      if (!r.ok || body.item?.confirmed !== true) throw new Error(code || String(status));
+      setSaves(s => ({ ...s, [item.id]: "done" }));
+      window.dispatchEvent(new Event("yongju-private-refresh"));
+    } catch {
+      setSaves(s => ({ ...s, [item.id]: "failed" }));
+      if (code === "schema_required") setNotice({ text: "Confirming isn’t available yet: the database update for it hasn’t been applied. Nothing was saved.", blocked: true });
+      else if (status === 401) setNotice({ text: "Your session has ended. Sign in again to confirm.", blocked: true });
+      // Gone or not yours (404), or the result is unknown (network): re-read so the list shows the server's state.
+      else if (status === 404 || status === 0) retry?.();
+    }
+  };
   const shown = all ? arrivals : arrivals.slice(0, MUST_FIRST);
-  const unread = arrivals.filter(item => item.unread).length;
   return <section className="v2-home-sec v2-home-left v2-role-attention" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{arrivals.length > 0 && <span className="v2-meta v2-num v2-sec-count"> {unread > 0 ? `${unread} unread · ` : ""}{arrivals.length}</span>}</h2><Link href="/archive">Archive</Link></div>
-    {arrivals.length === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list v2-tinted" id="must-list">
-      {shown.map(item => <div key={item.key} className="v2-row v2-arrival">
-        <span className="v2-dot" aria-hidden="true" data-read={item.unread ? undefined : "1"} />
-        <Link href={item.href} className="v2-row-main v2-arrival-main">
-          <span className="v2-row-title v2-clamp-2">{item.unread && <span className="v2-sr-only">Unread · </span>}{item.title}</span>
-          <span className="v2-meta v2-num">{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>
-        </Link>
-        {item.original && <a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost v2-arrival-src" aria-label={`Open the original of ${item.title}`}>Original</a>}
-      </div>)}
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{total > 0 && <span className="v2-meta v2-num v2-sec-count" data-must-count=""> {unconfirmed} to confirm · {total} total</span>}</h2><Link href="/archive">Archive</Link></div>
+    {notice && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{notice.text}</p>}
+    {total === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list v2-tinted" id="must-list">
+      {shown.map(item => {
+        const state = stateOf(item);
+        return <div key={item.key} className="v2-row v2-arrival" data-confirm={state}>
+          <span className="v2-dot" aria-hidden="true" data-read={state === "done" ? "1" : undefined} />
+          <div className="v2-row-main v2-arrival-main">
+            <Link href={item.href} className="v2-arrival-title"><span className="v2-row-title v2-clamp-2">{state !== "done" && <span className="v2-sr-only">To confirm · </span>}{item.title}</span></Link>
+            <span className="v2-meta v2-num v2-arrival-meta"><span>{item.meta} · <span className="v2-sr-only">{item.timeLabel} </span>{formatArrival(item.on)}</span>{item.original && <span><a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-arrival-orig" aria-label={`Open the original of ${item.title} (new tab)`}>Original<ExternalLink size={12} aria-hidden="true" /></a></span>}</span>
+            {state === "failed" && !notice?.blocked && <span className="v2-meta v2-arrival-error" role="alert">Couldn’t save the confirmation. Try again.</span>}
+          </div>
+          <span className="v2-arrival-confirm">
+            {state === "done" ? <span className="v2-arrival-done" role={saves[item.id] === "done" ? "status" : undefined}><Check size={14} aria-hidden="true" />Confirmed</span>
+              : <button type="button" className="v2-btn v2-arrival-btn" disabled={state === "saving" || notice?.blocked} aria-busy={state === "saving" || undefined}
+                aria-label={`${state === "failed" ? "Retry confirming" : state === "saving" ? "Saving confirmation of" : "Confirm"} ${item.title}`} onClick={() => void confirm(item)}>
+                {state === "saving" ? "Saving…" : state === "failed" && !notice?.blocked ? "Retry" : "Confirm"}</button>}
+          </span>
+        </div>;
+      })}
+      {all && hasMore && later.failed && <p className="v2-meta" role="alert" style={{ margin: 0, padding: "8px 2px" }}>Couldn’t load the rest of the list. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLater({ items: [], failed: false }); }}>Close and try again</button></p>}
     </div>}
-    {arrivals.length > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "Show less" : `Show ${arrivals.length - MUST_FIRST} more`}</button>}
+    {total > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "Show less" : `Show ${total - MUST_FIRST} more`}</button>}
   </section>;
 }
 
