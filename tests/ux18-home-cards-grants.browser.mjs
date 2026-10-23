@@ -44,6 +44,7 @@ const browser0=async()=>browser??=await chromium.launch({headless:true,executabl
 const api=async(p,b,m='POST')=>{const r=await h.fetch(p,{method:m,headers:J,body:JSON.stringify(b)});const t=await r.text();assert.ok(r.status<300,p+' '+r.status+' '+t);return JSON.parse(t);};
 try{
  assert.equal((await h.login()).status,303);
+ await h.db().exec('DROP TABLE account_display_settings');
  const s=await seedUx18(h);
  await browser0();
  // Real connect flows against the synthetic Google endpoints (server-side; no consent page is opened).
@@ -65,16 +66,15 @@ try{
  const prog2=(await api('/api/project-programs',{projectId:s.pat.id,title:'[합성] 창업성장기술개발 디딤돌',targetYear:2027,sourceUrl:'https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=999002',eligibilityChecklist:[],requiredMaterials:[]})).item;
  await api(`/api/project-programs/${prog2.id}`,{expectedVersion:prog2.version,applicationOpensOn:shift(today,10),applicationClosesOn:shift(today,30),datesConfirmed:true},'PATCH');
 
- // Codex's display-settings route, when present in this build: first the honest "not available" state before its pending
- // table exists (503 schema_required), then the table is created in this isolated D1 only (test setup, not a migration).
- const pending=new URL('../db/pending/0024_account_display_settings.sql',import.meta.url).pathname,realSettings=existsSync(pending);
+ // Simulate the pre-0024 schema before applying the exact migration to this isolated D1.
+ const migration=new URL('../drizzle/0024_ux_18_account_display_settings.sql',import.meta.url),realSettings=existsSync(migration);
  if(realSettings){assert.equal((await h.fetch('/api/display-settings')).status,503,'schema_required before the table exists');
   const b=await browser0();const c=await b.newContext({viewport:{width:390,height:844}}),ck0=h.session().split(';')[0],i0=ck0.indexOf('=');
   await c.addCookies([{name:ck0.slice(0,i0),value:ck0.slice(i0+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   const p=await c.newPage();await p.goto(origin+'/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'홈 화면 편집'}).click();
   await p.getByText('Saving your layout isn’t available yet, so Home uses the default order.').waitFor();assert.ok(await p.getByRole('button',{name:'Save',exact:true}).isDisabled(),'no fake save');
   await p.screenshot({path:`${out}/edit-home-schema-required-390.png`,fullPage:true});await c.close();
-  for(const stmt of readFileSync(pending,'utf8').split(';').map(x=>x.replace(/^--.*$/gm,'').trim()).filter(Boolean))await h.db().prepare(stmt).run();
+  await h.db().exec(readFileSync(migration,'utf8'));
   assert.equal((await h.fetch('/api/display-settings')).status,200,'real route after table setup');}
  const ids=(await (await h.fetch('/api/projects')).json()).items.map(p=>p.id),mock=createDisplaySettingsMock({projectIds:ids,listIds:async()=>(await (await h.fetch('/api/projects')).json()).items.map(p=>p.id)});
  // Both modes read the same way: the stored document (real route or mock), every PUT body the browser sent, one injected

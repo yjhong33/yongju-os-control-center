@@ -207,6 +207,7 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0021_ux_06_gmail_refresh_leases",
     "0022_ux_08_lam_reviews",
     "0023_ux_09_mail_metadata",
+    "0024_ux_18_account_display_settings",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 24 }, (_, index) => index));
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 25 }, (_, index) => index));
 });

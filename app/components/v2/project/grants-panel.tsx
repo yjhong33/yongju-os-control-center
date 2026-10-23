@@ -101,7 +101,9 @@ function trackingLine(t: Tracking | null, failed: boolean): { tone: "ok" | "warn
   if (failed) return { tone: "bad", text: "자동 추적 상태를 확인하지 못했어요", detail: "이전에 불러온 사업 정보는 그대로 보여요." };
   if (!t || !t.state || t.state === "not_checked") return { tone: "idle", text: "자동 추적 기록 없음", detail: null };
   const at = t.lastSuccessAt ? stamp(t.lastSuccessAt) : null;
-  if (t.state === "notion_permission_required" || t.errorCode === "notion_permission_required") return { tone: "bad", text: "자동 추적 · 권한 필요", detail: "Notion 연결에 지원 사업 데이터베이스 접근 권한이 필요해요." };
+  if (t.state === "notion_auth_expired" || t.errorCode === "notion_auth_expired") return { tone: "bad", text: "자동 추적 · 연결 갱신 필요", detail: "기존 Notion 서버 연결이 인증되지 않았어요. 기존 연결을 다시 인증한 뒤 확인해 주세요. 비밀값은 채팅으로 보내지 마세요." };
+  if (t.state === "notion_permission_required" || t.errorCode === "notion_permission_required") return { tone: "bad", text: "자동 추적 · 데이터베이스 권한 필요", detail: "기존 Notion 연결에 ‘공고·기회’ 데이터베이스의 읽기 권한이 필요해요. 데이터베이스 메뉴의 연결에서 기존 앱 연결을 추가해 주세요." };
+  if (t.state === "notion_source_missing" || t.errorCode === "notion_source_missing") return { tone: "bad", text: "자동 추적 · 데이터베이스 확인 필요", detail: "등록된 Notion ‘공고·기회’ 데이터 소스를 기존 앱 연결에서 찾지 못했어요. 데이터베이스 공유와 이동·삭제 여부를 확인해 주세요." };
   if (t.state === "notion_not_configured") return { tone: "bad", text: "자동 추적 · 설정 필요", detail: "서버에 Notion 연결이 설정되지 않았어요." };
   if (t.state === "error" || t.state === "expired" || t.state === "cache_invalid") return { tone: "bad", text: at ? `자동 추적 확인 필요 · 마지막 성공 ${at}` : "자동 추적 확인 필요", detail: `Notion을 읽지 못했어요${t.errorCode ? ` (${t.errorCode})` : ""}. 마지막으로 성공한 정보는 유지돼요.` };
   if (t.state === "partial") return { tone: "warn", text: at ? `자동 추적 일부 확인 필요 · ${at}` : "자동 추적 일부 확인 필요", detail: "Notion은 읽었지만 일부 공식 출처를 확인하지 못했어요." };

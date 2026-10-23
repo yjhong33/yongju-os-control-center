@@ -169,6 +169,13 @@
       "when": 1792555131817,
       "tag": "0023_ux_09_mail_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1792733101682,
+      "tag": "0024_ux_18_account_display_settings",
+      "breakpoints": true
     }
   ]
 }

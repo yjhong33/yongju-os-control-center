@@ -1,16 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {diaryLessonCandidates,lamLessonCandidate} from '../lib/gmail/content.mjs';
+import {diaryLessonCandidates,lamLessonCandidate,isLamDigestSubject} from '../lib/gmail/content.mjs';
 import {createGmailImportStore} from '../lib/gmail/import-store.mjs';
 import {extractMailSchedules,importMailSchedules} from '../lib/gmail/schedule-extract.mjs';
 import {harness} from './notion-http-fixture.mjs';
 
 // Anonymous fixture preserves observed diary section hierarchy, never personal source text.
-const message=(html,id='diary00001')=>({id,threadId:'thread0001',internalDate:String(Date.parse('2026-10-21T01:00:00Z')),payload:{mimeType:'text/html',headers:[{name:'Subject',value:'[용주 아침 다이어리] 2026-10-20'},{name:'From',value:'Digest <digest@example.invalid>'}],body:{data:Buffer.from(html).toString('base64url')}}});
+const message=(html,id='diary00001',subject='[용주 아침 다이어리] 2026-10-20')=>({id,threadId:'thread0001',internalDate:String(Date.parse('2026-10-21T01:00:00Z')),payload:{mimeType:'text/html',headers:[{name:'Subject',value:subject},{name:'From',value:'Daily digest <digest@example.invalid>'}],body:{data:Buffer.from(html).toString('base64url')}}});
 const fixture='<h1>용주 아침 다이어리 — 2026-10-20</h1><h2>개인 일정</h2><p>private general section</p><h1>오늘의 Lam FPE 스터디 — Day 26</h1><p><b>주제:</b> Fixture topic<br><b>상태:</b> 교안 생성</p><h2>0. 목표와 시간</h2><p>study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content study content </p><h2>8. 퀴즈 6문항</h2><ol><li>question</li></ol><h2>정답·해설</h2><p>answer</p><h2>출처</h2><p>https://example.invalid/source</p><h1>시장·프로젝트</h1><p>unrelated market data</p>';
 
 test('observed diary h1/h2 hierarchy extracts only lesson, quiz, answers and sources',()=>{
  const [lesson]=diaryLessonCandidates(message(fixture));assert.equal(lesson.dayNumber,26);assert.equal(lesson.lessonDate,'2026-10-20');assert.equal(lesson.receivedOn,'2026-10-21');assert.equal(lesson.topic,'Fixture topic');assert.match(lesson.body,/퀴즈/);assert.match(lesson.body,/answer/);assert.doesNotMatch(lesson.body,/private general|unrelated market/);assert.equal(lamLessonCandidate(message(fixture)),null);
+});
+test('Daily briefing subject variants import only bounded LAM sections with stable identity; unrelated briefings stay out',()=>{
+ const daily='<h1>Daily 브리핑 — 2026-10-20</h1><h2>뉴스</h2><p>Unrelated world news.</p><h1>Lam FPE 스터디 — Day 26</h1><p><b>주제:</b> Fixture topic</p><h2>1. 목표</h2><p>'+('learning fixture '.repeat(55))+'</p><h1>개인 일정</h1><p>Doctor appointment.</p>';
+ const first=diaryLessonCandidates(message(daily,'daily00001','Daily 브리핑 (2026-10-20)'));
+ const renamed=diaryLessonCandidates(message(daily,'daily00001','[ Daily   브리핑 ] 2026-10-20'));
+ assert.equal(first.length,1);assert.equal(first[0].lessonDate,'2026-10-20');assert.equal(first[0].sectionKey,renamed[0].sectionKey);assert.doesNotMatch(first[0].body,/world news|Doctor appointment/);
+ assert.equal(isLamDigestSubject('Daily 브리핑 (2026.10.23)'),true);
+ assert.deepEqual(diaryLessonCandidates(message('<h1>Daily 브리핑</h1><h2>뉴스</h2><p>LAM 연구소 채용 동향 요약입니다. Day 27 인터뷰 안내.</p><h2>개인 일정</h2><p>Day 28 여행 일정.</p>','daily00002','Daily 브리핑 2026.10.23')),[]);
+ assert.deepEqual(diaryLessonCandidates(message(daily,'daily00003','LAM 개인 연구 — Day 26')),[]);
 });
 test('multiple sections split; h2 retrospective boundary and invalid dates never become lesson content/dates',()=>{
  const input='<h1>용주 아침 다이어리 — 2026-02-30</h1><h2>Lam Day 10</h2><p>short lesson</p><h2>2026-10-18 일요일 7일 회고</h2><p>not a lesson</p><h2>Lam Day 11</h2><p>another lesson</p>';
@@ -76,6 +85,20 @@ test('late section import rolls back on caller connection/binding/lease guard fa
  await assert.rejects(store.importDiarySections({userId:'u',message:message(fixture),writeGuards:()=>[conditionGuard(db,'1=0',[])]}));
  assert.equal((await db.prepare("SELECT count(*) AS n FROM library_items WHERE user_id='u'").first()).n,0);
  }finally{await h.close();}
+});
+
+import {createGmailTransport} from '../lib/gmail/transport.mjs';
+test('Gmail transport classifies upstream HTTP/network/timeout/redirect/JSON errors without echoing provider payload',async()=>{
+ const response=(status,body)=>({status,ok:status>=200&&status<300,json:async()=>body});
+ for(const [status,body,code] of [[401,{error:'invalid_grant',error_description:'secret response text'},'gmail_auth_expired'],[403,{error:'access_denied'},'gmail_permission_error'],[429,{error:'rateLimitExceeded'},'gmail_rate_limited'],[503,{error:'private payload'},'gmail_http_503']]){
+  const transport=createGmailTransport({clientId:'x',clientSecret:'x',redirectUri:'https://app.invalid',fetchImpl:async()=>response(status,body)});
+  await assert.rejects(transport.profile('token'),error=>error.message===code&&!error.message.includes('private'));
+ }
+ const transportFor=fn=>createGmailTransport({clientId:'x',clientSecret:'x',redirectUri:'https://app.invalid',fetchImpl:fn});
+ await assert.rejects(transportFor(async()=>{throw new TypeError('do not expose URL token');}).profile('secret'),/gmail_network_error/);
+ await assert.rejects(transportFor(async()=>{const e=new Error('timed out');e.name='TimeoutError';throw e;}).profile('secret'),/gmail_timeout/);
+ await assert.rejects(transportFor(async()=>response(302,{})).profile('secret'),/gmail_redirect_rejected/);
+ await assert.rejects(transportFor(async()=>({status:200,ok:true,json:async()=>{throw new Error('body leaked');}})).profile('secret'),/gmail_invalid_response/);
 });
 test('diary section links exact independent lesson evidence without modifying the original',async()=>{
  const h=await harness();try{

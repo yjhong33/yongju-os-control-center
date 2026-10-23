@@ -11,6 +11,8 @@ GET `/api/project-programs/unified?projectId=<owned active patent project>`
 
 `tracking`은 기존 Notion cache state/시각/errorCode/sourceErrors를 유지한다. expired/error/미연결은 사업 없음이 아니다. unified GET은 원격 API 호출·수집을 수행하지 않는다. 기존 `/notion` GET/POST 경로가 갱신 담당이며 이 UI에서는 상태/갱신 동작만 제공하고 별도 목록을 중복 렌더하지 않는다. 스냅샷은 항상 과거 참고 자료이며 자동 추적이라고 표시하지 않는다.
 
+Notion upstream status is stored as a safe diagnostic without provider body: HTTP 401 → `notion_auth_expired`, 403 → `notion_permission_required`, 404 → `notion_source_missing`, 429 → `notion_rate_limited`. The grant UI keeps the last successful cache and distinguishes reauthentication, sharing the existing app integration to the `공고·기회` data source, and a missing/moved target. The registered data source is `b392145a-b62f-4149-9177-065f881365a0`; its application identity is `공고 키` + `App project ID`. No source title similarity is used for joins.
+
 앱 생성 한국어는 displayStatus/sourceLabel/categoryLabel, `grantStatusLabel`, `grantTrackingLabel` helper로 제공. enum과 원문 title/summary/기관명/URL은 유지한다.
 
 검증: 공고 ID/연도 연결, generic URL·유사 제목 미병합, 수정본 원본 보존, 사용자 확정 우선, owner/project 격리, cache 실패·만료 표시. 담당 Codex backend → Claude frontend → Codex 최종 통합.

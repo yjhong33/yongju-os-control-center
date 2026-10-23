@@ -3,8 +3,17 @@
 const TEXT: Record<string, string> = {
   gmail_rate_limited: "Too many Gmail requests right now. Try again in a few minutes.",
   gmail_unavailable: "Gmail didn’t respond. Try again shortly.",
+  gmail_timeout: "Gmail took too long to respond. The app will wait before trying again.",
+  gmail_network_error: "The app couldn’t reach Google’s Gmail service. Check the connection, then retry after the wait shown.",
+  gmail_redirect_rejected: "Google returned an unexpected redirect. No mail was changed; retry later or contact support if it continues.",
+  gmail_invalid_response: "Google returned a response the app couldn’t safely read. No mail was changed; retry later.",
+  gmail_token_unreadable: "The saved Gmail connection token can’t be read by this deployment. Reconnect Gmail in Settings; no permission was expanded.",
   gmail_auth_expired: "The Gmail connection expired. Reconnect it in Settings.",
   gmail_permission_error: "No Gmail read permission. Reconnect it in Settings.",
+  gmail_http_500: "Google’s Gmail service returned an internal error (HTTP 500). The app will retry after its wait interval.",
+  gmail_http_502: "Google’s Gmail service returned a gateway error (HTTP 502). The app will retry after its wait interval.",
+  gmail_http_503: "Google’s Gmail service is temporarily unavailable (HTTP 503). The app will retry after its wait interval.",
+  gmail_http_504: "Google’s Gmail service timed out (HTTP 504). The app will retry after its wait interval.",
   gmail_scope_insufficient: "Gmail read permission is insufficient. Reconnect it in Settings.",
   gmail_account_mismatch: "That Gmail account differs from the one you signed in with. Reconnect with the same account.",
   gmail_not_connected: "Gmail isn’t connected.",
@@ -24,4 +33,4 @@ const TEXT: Record<string, string> = {
   gmail_read_limit: "Too many mails in one check. Try again; it continues where it stopped.",
   invalid_contract: "The server didn’t accept this request. Refresh and try again.",
 };
-export const gmailErrorText = (code: string) => TEXT[code] ?? "Couldn’t complete the request. Try again shortly.";
+export const gmailErrorText = (code: string) => TEXT[code] ?? (/^gmail_http_5\d\d$/.test(code) ? `Gmail’s upstream service returned ${code.slice(-3)} (HTTP). The app will retry after its wait interval.` : "Couldn’t complete the request. Try again shortly.");

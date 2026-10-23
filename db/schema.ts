@@ -437,6 +437,12 @@ export const projectProgramEvents = sqliteTable('project_program_events', {
   check('project_program_events_type',sql`${t.eventType} IN ('source_changed','deadline_14d','deadline_7d','deadline_1d')`),
   check('project_program_events_state',sql`${t.state} IN ('unread','read','dismissed')`)]);
 
+// Account-owned display preferences shared by all devices.
+export const accountDisplaySettings = sqliteTable('account_display_settings', {
+  userId:text('user_id').primaryKey().notNull(), payload:text('payload').notNull(),
+  version:integer('version').notNull(), updatedAt:text('updated_at').notNull(),
+});
+
 export const projectReminderSettings = sqliteTable('project_reminder_settings', {
   userId:text('user_id').primaryKey(), timezone:text('timezone').notNull().default('Asia/Seoul'), weeklyCheckEnabled:integer('weekly_check_enabled',{mode:'boolean'}).notNull().default(true),
   deadlineOffsetsJson:text('deadline_offsets_json').notNull().default('[14,7,1]'), lastRunAt:integer('last_run_at'), lastSuccessAt:integer('last_success_at'), lastFailureCode:text('last_failure_code'), updatedAt:integer('updated_at').notNull(),

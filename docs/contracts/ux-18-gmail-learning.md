@@ -10,6 +10,10 @@ LAM 아침 다이어리는 메일 전체를 learning_sheet로 만들지 않는�
 
 상태·실패: 빈 labels는 연결 없음과 구분하며 `gmail_label_missing`, `gmail_auth_expired`, `version_conflict`, 일부 수집 성공과 실패를 표시한다. 실제 Cron 실행 여부는 별도 운영 증거를 따른다.
 
+2026-10-23 후속: 통합 메일 제목은 `[용주 아침 다이어리]`와 `Daily 브리핑`을 함께 인식한다(NFKC 정규화·괄호/공백 차이 허용). 제목만으로 learning_sheet를 만들지 않으며, 메일 본문에서 명시된 Lam Day 섹션 경계를 확인한다. 무관한 브리핑 섹션은 저장하지 않는다. 제목·섹션의 ISO/점표기/한국식 전체 날짜만 검증해 사용하며 수신일로 학습일을 대체하지 않는다. 섹션 키는 message ID·Day·학습일·주제 기반이라 같은 message ID의 제목 변경에도 안정적이다. 독립 학습 메일 parser도 유지한다.
+
+Gmail transport는 원문·응답 body·token을 노출하지 않고 `gmail_timeout`, `gmail_network_error`, `gmail_redirect_rejected`, `gmail_invalid_response`, `gmail_http_<status>`, 인증·권한 및 토큰 복호화 오류를 안전한 코드로 반환한다. sync control은 기존 exponential backoff에 코드를 저장하고 대기 중에는 Gmail 요청을 다시 보내지 않는다. 토큰 복호화 실패는 server key 미설정과 구분한다. Settings에서 인증·권한 오류가 확인될 때만 사용자가 누르는 `Reconnect Gmail (read-only)`를 제공한다. Gmail read-only scope는 바꾸지 않는다.
+
 ## 실형식 확장·검증
 본문 교안이 있는 h1/h2 LAM Day 구역은 다음 일반 다이어리·시장·회고 구역 전까지만 추출한다. 짧은 본문은 `completeness=partial_reference`이며 동일 회차의 본문 교안과 소개 요약이 함께 있으면 교안만 반영한다. 본문이 요약뿐이면 기존 read-only 첨부 경로에서 512KiB 이하 PPTX를 읽고 명시 LAM Day 제목 슬라이드의 텍스트만 추출한다. ZIP은 디스크에 풀지 않고 central directory·entry/expanded-size·deflate output 제한을 검증한다. 회고·복습 및 학습 완료 증거 슬라이드는 학습 완료 기록으로 취급하지 않는다. PPTX 결과는 `attachment_excerpt`, `sourceAttachmentId`, `sourceSlide`를 제공하며 교안 전체로 주장하지 않는다. 첨부의 다른 회차를 당일 수업으로 연결하지 않는다.
 

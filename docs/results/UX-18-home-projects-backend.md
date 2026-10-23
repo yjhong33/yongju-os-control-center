@@ -9,7 +9,7 @@
 |---|---|
 | lib/life/display-settings-api.mjs | 정확한 순열·계정 격리·버전 경쟁·membership 변경 방어, archive/restore 안정성, preset 기본값 |
 | app/api/display-settings/route.ts | 인증된 GET/PUT |
-| db/pending/0024_account_display_settings.sql | 별도 승인 필요한 schema 후보(공식 migration 체인 미포함) |
+| drizzle/0024_ux_18_account_display_settings.sql | 사용자 승인된 additive account display settings migration |
 | docs/contracts/ux-18-home-projects.md | Claude UI 계약 |
 | tests/ux18-display-settings.test.mjs | 저장·경쟁·격리·schema·preset 검증 |
 

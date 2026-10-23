@@ -91,6 +91,7 @@ export default function ProjectMailLabels({ projectId, module }: { projectId: st
             : <span className="v2-meta">Not read yet</span>}
         </div>
         {expired && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{gmailErrorText("gmail_auth_expired")} <Link href="/settings#connections">Settings</Link></p>}
+        {!expired&&s.syncFailure&&<p className="v2-meta" role="status" style={{ margin: 0 }}>{gmailErrorText(s.syncFailure)} Existing saved mail remains available.</p>}
         {missing.map(b => <p key={b.labelId} className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>“{b.labelName}” wasn’t found in Gmail (renamed or deleted?). Mail already saved stays. <button type="button" className="v2-link-btn" onClick={() => setUnlinking(b)}>Unlink</button></p>)}
         {mine.length > 0 && <ul className="v2-list v2-mail-label-list">{mine.map(b => <li key={b.labelId} className="v2-row v2-row-stack">
           <span className="v2-row-main"><span className="v2-row-title">{b.labelName}</span>

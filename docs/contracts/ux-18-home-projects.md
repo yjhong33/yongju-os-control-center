@@ -5,7 +5,7 @@
 ## 조사와 저장소
 기존 description PATCH와 journal archive/restore를 재사용한다. pinned는 프로젝트·Tasks 소비처가 있으므로 보존하되 새 홈 정렬에는 사용하지 않는다.
 공통 계정 설정 테이블은 없다. weather_settings는 좌표 전용, project_workspace_profiles는 patent CHECK가 있어 재사용 불가.
-신규 account_display_settings 단일 계정 JSON+version 테이블은 `db/pending/0024_account_display_settings.sql` 후보로만 제공하고 격리 SQLite에서 검증한다. 공식 drizzle/schema 체인과 배포 baseline은 변경하지 않는다. 원격 적용은 별도 승인 필요하며 미적용 API는 503 schema_required.
+계정별 `account_display_settings` JSON+version 테이블은 `drizzle/0024_ux_18_account_display_settings.sql`의 additive migration이다. 기존 migration 체인·schema 타입·검토 manifest에 포함한다. 원격 테이블 미적용 시 API는 503 `schema_required`를 반환한다.
 
 ## API
 `GET /api/display-settings` → `{ok:true,item:{version,sectionOrder,projectOrder,projectAppearance},defaultSectionOrder,iconPresets,colorPresets}`.
@@ -28,7 +28,7 @@ UI 문구는 "메모 삭제(보관)"와 복구 가능 안내; 성공 뒤 목록�
 ## 미적용 schema 승인·적용 절차 (실행 금지 상태)
 - 승인 요청은 기존 비공개 Worker의 DB binding `DB`가 가리키는 동일 D1 데이터베이스에 아래 단일 SQL 파일의 테이블 생성만 적용하는 범위로 묶는다. 비용·권한·외부 데이터 쓰기 확대는 없다. 정확한 DB 이름/ID는 운영 설정에서 확인해 승인 대상에 포함한다.
 - 조건: 현재 정식 migration 완료 확인, `account_display_settings`가 아직 없음을 읽기 전용으로 확인, 기존 DB 백업 또는 export 완료, 신규 API와 Worker gate 검증 통과, 이 원격 schema 변경에 대한 사용자 명시 승인.
-- 승인 후 실행할 단일 적용 명령(현재 실행하지 않음): `pnpm exec wrangler d1 execute <승인된-DB-이름-또는-ID> --remote --file=db/pending/0024_account_display_settings.sql`. 별도 inline SQL이나 다른 migration을 함께 실행하지 않는다.
+- 승인된 migration runner가 이 SQL을 25번째 D1 migration으로 적용하고 `d1_migrations` 이력을 기록한다. 다른 DDL·데이터 변환은 포함하지 않는다.
 - SQL 원문은 `CREATE TABLE account_display_settings (user_id TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, updated_at TEXT NOT NULL);` 하나다. 기존 테이블·사용자 데이터 변경이나 삭제는 없다.
 - 적용 후 읽기 전용 table_info 확인과 인증된 GET 응답 확인을 먼저 수행한다. 승인된 계정으로 순서 저장·재조회·동시 수정 409 검증을 진행한다. 테이블이 이미 있으면 재실행하지 않고 schema 비교 후 중단/조사한다. 복구를 위해 테이블을 DROP하거나 사용자 설정을 삭제하지 않는다.
 - `reset:true`는 순서만 초기화한다. 아이콘·색상 개별 기본화는 projectAppearance의 각 preset을 null로 지정한다.

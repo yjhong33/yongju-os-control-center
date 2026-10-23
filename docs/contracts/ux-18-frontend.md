@@ -24,7 +24,7 @@
 
 ## 2. Requests / notes for Codex
 
-1. **Account display-settings table** (`db/pending/0024_account_display_settings.sql`) is outside the deploy migration chain.
+1. **Account display-settings table** is defined by additive migration `drizzle/0024_ux_18_account_display_settings.sql` and is included in the existing reviewed-migration manifest and remote migration-history check.
    Until it is applied remotely (separate approval), production answers 503 `schema_required` and Edit Home stays
    disabled with that reason — by design, not a bug. Applying it is the one step needed to turn the feature on.
 2. **Section facts on `/api/gmail/lessons`** too, if Calendar ever reads lessons from there (today Calendar's LAM Research
