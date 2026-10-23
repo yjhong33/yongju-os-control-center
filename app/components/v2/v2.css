@@ -429,6 +429,18 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-arrival-main { color: var(--v2-text) !important; text-decoration: none !important; display: flex; flex-direction: column; }
 .v2-arrival-snippet { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .v2-arrival-src { flex: 0 0 auto; min-width: 44px; padding: 0 8px; font-size: 13px; }
+/* UX-19 Needs Attention row: [dot][title · meta · Original ↗][Confirm]. The title link keeps a 44px box (11px above and
+   below its first line) without adding height; the Original link is a small inline link in the meta line. The confirm
+   column has one fixed width so Confirm → Saving… → ✓ Confirmed / Retry never moves the title. */
+.v2-arrival-title { display: block; padding: 11px 0; margin: -11px 0; color: var(--v2-text) !important; text-decoration: none !important; }
+.v2-arrival-meta { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.v2-arrival-orig { position: relative; display: inline; color: var(--v2-primary) !important; font-weight: 600; white-space: nowrap; }
+.v2-arrival-orig svg { display: inline-block; margin-left: 2px; vertical-align: -1px; }
+.v2-arrival-error { color: var(--v2-danger); }
+.v2-arrival-confirm { flex: 0 0 80px; display: flex; justify-content: flex-end; align-self: center; }
+.v2-arrival-btn { width: 100%; padding: 0 6px; font-size: 13px; font-weight: 600; border-color: color-mix(in srgb, var(--v2-primary) 55%, var(--v2-input-line)); color: var(--v2-primary) !important; background: transparent; }
+.v2-arrival-btn:disabled { opacity: .7; cursor: progress; }
+.v2-arrival-done { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 44px; font-size: 12px; font-weight: 600; color: var(--v2-text-2); white-space: nowrap; }
 /* Today schedule */
 .v2-today { display: flex; flex-direction: column; gap: 8px; }
 .v2-today-state { margin: 0; padding: 10px 12px; border: 1px dashed var(--v2-input-line); border-radius: var(--v2-r-md); }
@@ -1022,7 +1034,6 @@ html, body { overscroll-behavior-x: none; }
 
 /* ===== UX-18 layer ===== */
 /* Start screen fade-out (launch-screen.tsx styles itself inline for the first paint). */
-.yh-launch .yh-icon { border-radius: 11px; }
 .yh-launch[data-leaving] { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .yh-launch[data-leaving] { transition: none; } }
 /* Today sync chip (home-calendar.tsx): sits beside the "Today" title; wraps under it only with very large text. Text is
@@ -1062,7 +1073,9 @@ html[data-theme="dark"] .v2-root {
    uses the full row. Cards keep their own height (rows align at the top; short cards aren't stretched). */
 .v2-pj-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(140px, 9.3em), 1fr)); gap: 10px; align-items: start; }
 @media (min-width: 600px) { .v2-pj-stack { grid-template-columns: repeat(auto-fit, minmax(max(200px, 13em), 1fr)); gap: 12px; } }
-.v2-pj-stack .v2-pj-card { min-width: 0; min-height: 0; padding: 10px 12px 8px; gap: 2px; border-radius: var(--v2-r-md); }
+/* UX-19: title → next action is one fixed 8px gap plus the action row's own text inset (≈18px text to text), whatever the
+   title's line count; the card's height follows its content (no min-heights in the title row). */
+.v2-pj-stack .v2-pj-card { min-width: 0; min-height: 0; padding: 10px 12px 8px; gap: 8px; border-radius: var(--v2-r-md); }
 .v2-pj-stack .v2-pj-card[data-pc] {
   background: color-mix(in srgb, var(--pc) 12%, var(--v2-surface));
   border-color: color-mix(in srgb, var(--pc) 32%, var(--v2-line));
@@ -1070,11 +1083,14 @@ html[data-theme="dark"] .v2-root {
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--pc) 26%, transparent), 0 10px 26px -14px color-mix(in srgb, var(--pc) 55%, transparent);
 }
 html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-mix(in srgb, var(--pc) 10%, #FFFFFF); border-color: color-mix(in srgb, var(--pc) 30%, var(--v2-line)); box-shadow: var(--v2-shadow-card); }
-.v2-pj-stack .v2-pj-top { gap: 4px; min-height: 40px; align-items: flex-start; }
-.v2-pj-stack .v2-pj-headline { align-items: flex-start; gap: 6px; padding-top: 2px; }
-.v2-pj-stack .v2-pj-headline .v2-pc-swatch { margin-top: 1px; width: 20px; height: 20px; border-radius: 6px; }
-.v2-pj-stack .v2-pj-headline .v2-pj-name { min-height: 44px; margin: -12px 0 -10px; padding: 0; align-items: center; font-size: 14px; line-height: 20px; color: var(--pc-ink, var(--v2-primary)) !important; }
-.v2-pj-stack .v2-pj-more { margin: -8px -10px 0 auto; }
+.v2-pj-stack .v2-pj-top { gap: 4px; min-height: 0; align-items: flex-start; }
+.v2-pj-stack .v2-pj-headline { align-items: flex-start; gap: 6px; padding-top: 0; }
+.v2-pj-stack .v2-pj-headline .v2-pc-swatch { margin-top: 0; width: 20px; height: 20px; border-radius: 6px; }
+/* The name keeps a 44px+ touch box (12px above and below its text) that takes only its text's height in the layout, so a
+   1-, 2- or 3-line name never adds empty space or runs into the next action. */
+.v2-pj-stack .v2-pj-headline .v2-pj-name { min-height: 44px; margin: -12px 0; padding: 12px 0; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--pc-ink, var(--v2-primary)) !important; }
+/* ⋯ stays 44px, centred on the name's first line, and takes one line of height. */
+.v2-pj-stack .v2-pj-more { margin: -12px -10px -12px auto; }
 .v2-pj-stack .v2-pj-tasks { margin: 0 0 0 -12px; }
 .v2-pj-stack .v2-pj-task { gap: 2px; }
 .v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { flex-basis: 44px; width: 44px; height: 44px; margin-right: -6px; }
@@ -1084,7 +1100,7 @@ html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-m
 .v2-pj-stack .v2-pj-step { margin-left: -12px; }
 .v2-pj-stack .v2-pj-step .v2-clamp { padding-top: 9px; }
 .v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: color-mix(in srgb, var(--pc, var(--v2-line)) 18%, var(--v2-line-soft)); }
-.v2-pj-stack .v2-pj-set { min-height: 44px; margin: -6px 0 -2px; font-size: 14px; color: var(--pc-ink, var(--v2-primary)) !important; }
+.v2-pj-stack .v2-pj-set { min-height: 44px; margin: -4px 0 -6px; font-size: 14px; color: var(--pc-ink, var(--v2-primary)) !important; }
 .v2-pj-stack .v2-pj-more-tasks { min-height: 40px; font-size: 13px; color: var(--pc-ink, var(--v2-primary)); }
 
 /* Home sections in the saved order: one column on phones; on wide screens Today takes the right column and the other
