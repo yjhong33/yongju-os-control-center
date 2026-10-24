@@ -56,7 +56,6 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   <div className="v2-home-sec-head">
    <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />{offset===0?"Today":offset===1?"Tomorrow":"Yesterday"}</h2><SyncStatus read={read}/></span>
    <span className="v2-home-sec-tools">
-    {offset!==0&&<button type="button" className="v2-link-btn" onClick={()=>move(0)}>Today</button>}
     <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${day}&view=day`}>Calendar</Link>
    </span>
