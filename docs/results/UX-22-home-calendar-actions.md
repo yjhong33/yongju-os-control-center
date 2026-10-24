@@ -1,7 +1,7 @@
 # Codex Result Report — UX-22 Home calendar actions
 
 ## Outcome
-- Status: Partial — local implementation and verification complete; existing private Worker delivery pending.
+- Status: Completed — implementation, local verification and existing private Worker deployment verified.
 - Home exposes edit and delete actions beside timed and all-day Google events. Edit uses the existing editor; delete opens a named confirmation with a no-undo warning.
 - Source base: `origin/codex/mobile-deploy` 6e16e1e. Branch: `codex/ux-22-home-calendar-actions`.
 
@@ -35,7 +35,7 @@ Screenshots are temporary local QA artifacts at `/tmp/ux22-delete-1440.png` and 
 ## Completion criteria
 - [x] Home edit/delete and named runtime confirmation implemented.
 - [x] Final checks pass.
-- [ ] Existing private Worker deployment verified.
+- [x] Existing private Worker deployment verified.
 
 ## Assumptions
 - Existing manual-edit authorization also gates explicit manual deletion; no OAuth permission is added. Every actual deletion still requires the user to confirm its named event in the app.
@@ -50,4 +50,12 @@ Screenshots are temporary local QA artifacts at `/tmp/ux22-delete-1440.png` and 
 - No secrets read or stored.
 
 ## Follow-up
-- Finish final verification and existing private Worker delivery.
+- No required user action. Real-account mutation and physical-device interaction remain untested.
+
+## Deployment evidence
+- Implementation source: `e31c198eaf7463f9378a0af283a5f3428569c6b4` on `codex/mobile-deploy`.
+- [GitHub Actions run 40114128106](https://github.com/yjhong33/yongju-os-control-center/actions/runs/40114128106): success; validation/typecheck/build/unit suite and existing D1 history preflight passed, no pending migrations. No migration executed.
+- Worker version: `935a04d6-a1f8-42fd-9999-13f1b9a6b0d4`.
+- [Private trial site](https://yongju-os-private-trial.yongju5138.workers.dev/).
+- Independent post-deploy smoke: `/` returned 303 to `/auth/login`; `/api/projects` returned 401. Personal event contents were not accessed or changed.
+- This closeout document is newer than the deployed implementation commit; no additional runtime change is required.

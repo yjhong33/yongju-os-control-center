@@ -1,7 +1,7 @@
 # TASK — UX-22 Home calendar edit and delete
 
 ## 상태
-- 상태: Partial — local implementation and verification complete; deployment pending.
+- 상태: Completed — implementation, validation and existing private Worker deployment verified.
 - 담당: Codex
 - Branch: `codex/ux-22-home-calendar-actions`, base `origin/codex/mobile-deploy` 6e16e1e.
 
@@ -30,7 +30,7 @@ Confirmation/permission/organizer/guests/recurrence/conflict boundaries, delete 
 ## 12. 완료조건
 - [x] Home edit/delete controls and named confirmation work.
 - [x] Unit/browser checks, project validation, typecheck, build pass.
-- [ ] Result and existing private Worker delivery recorded.
+- [x] Result and existing private Worker delivery recorded.
 ## 13. 범위 밖 항목
 Real account mutation during tests, recurrence/guest support, schema migration, main merge, AI calls.
 ## 14. 결과 보고 형식
@@ -39,3 +39,6 @@ CODEX_RESULT_TEMPLATE.md.
 Stop deployment on failing cost/schema gates; continue independent verification. Human OAuth remains human-only.
 ## 설계 검토
 Pass — Codex 2026-10-25. Reuses existing permission checks and operation ledger, explicit runtime confirmation, conditional deletion and requery-only unknown recovery. Google delete empty response and If-Match confirmed in official Events.delete and version-resources docs. No new OAuth scope or migration.
+
+## 증거
+531/531 tests, project validation, typecheck, build, 1440/390 synthetic Home browser, existing calendar-edit browser passed. Deployment run 40114128106 succeeded for e31c198; version 935a04d6-a1f8-42fd-9999-13f1b9a6b0d4. See `docs/results/UX-22-home-calendar-actions.md`.
