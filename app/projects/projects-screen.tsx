@@ -79,9 +79,10 @@ export default function ProjectsScreen() {
 
 function href(params: Params) { const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString(); return `/projects${q ? `?${q}` : ""}`; }
 /** Link that navigates in place but stays a real link (new tab, copy, keyboard). */
-export function NavLink({ to, navigate, className, children, label }: { to: Params; navigate: (p: Params) => void; className?: string; children: React.ReactNode; label?: string }) {
+export function NavLink({ to, navigate, className, children, label, pc }: { to: Params; navigate: (p: Params) => void; className?: string; children: React.ReactNode; label?: string; pc?: string }) {
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate(to); };
-  return <a href={href(to)} className={className} onClick={onClick} aria-label={label}>{children}</a>;
+  // pc: the project colour (data-pc) that the card's tint and glow read in v2.css.
+  return <a href={href(to)} className={className} onClick={onClick} aria-label={label} data-pc={pc}>{children}</a>;
 }
 
 function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
@@ -117,7 +118,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
-  return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" data-pc={appearanceFor(layout, project.id).color}>
+  return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {project.description ? <span className="v2-project-card-desc">{project.description}</span> : linked && <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span>}
     {linked && <span className="v2-meta v2-project-card-kind">{PROJECT_MODULES[linked].label}</span>}

@@ -365,6 +365,8 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-today-slide { animation: v2-today-in-next 240ms var(--v2-ease) both; }
 .v2-today-slide[data-dir="-1"] { animation-name: v2-today-in-prev; }
 @media (prefers-reduced-motion: reduce) { .v2-today-slide { animation: none; } }
+/* The slide starts outside the section; clip it there so the page itself never scrolls sideways (the bottom bar moved). */
+.v2-home-schedule { overflow-x: clip; }
 .v2-link-btn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--v2-primary); font-weight: 700; }
 .v2-text-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; }
 .v2-home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
