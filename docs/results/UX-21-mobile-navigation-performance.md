@@ -2,9 +2,9 @@
 
 ## Outcome
 
-- Status: Partial — implementation and local verification are complete; the approved `codex/mobile-deploy` release step is pending.
+- Status: Local implementation and final-source verification complete; deployment to the approved existing private Worker is pending.
 - Result: Home, Projects, Settings and swipe navigation now warm the destination route and safe local reads after direct intent, before screen transition. Unused read handoffs expire after 10 seconds and cannot become a settled private-data cache.
-- Branch: `codex/ux-21-mobile-navigation-performance`, based on `origin/codex/mobile-deploy` `863bfb99e648c6fd51a01143cc79bea354a9e93c`.
+- Branch: `codex/ux-21-mobile-navigation-performance`, containing the latest `origin/codex/mobile-deploy` UX-20 fixes through `095dd5d457a704440ae049a7d7972494de8c5dfb`.
 
 ## Changed files
 
@@ -25,12 +25,12 @@
 | Command/check | Result | Evidence |
 |---|---|---|
 | `pnpm validate:project` | Pass | Project documentation validation passed. |
-| `node --test tests/*.test.mjs` | Pass | 527 tests, 0 failures/skips. |
+| `node --test tests/*.test.mjs` | Pass | Final integrated source: 527 passed, 0 failed, 0 skipped. |
 | `pnpm exec tsc --noEmit` | Pass | No TypeScript diagnostics. |
 | `pnpm lint` | Pass | 0 errors; 33 existing repository warnings. Changed files also passed targeted ESLint. |
 | `pnpm build` | Pass | Vinext build completed for the private-trial Worker. |
 | `pnpm test:ui:navigation-performance` | Pass | Synthetic owner + isolated D1: 1440px focus and 390px horizontal swipe start preparation before navigation; local reads are reused once; hover starts no private reads; provider reads are excluded; unused Settings reads expire and are fetched fresh after ten seconds; no writes. |
-| Supplemental `tests/ux09-mobile-density.browser.mjs` | Fails on baseline and candidate | At 390×664, its initial bottom-bar assertion reports a 152px gap. Reproduced on the unchanged `origin/codex/mobile-deploy` baseline at `863bfb99`; this viewport discrepancy predates UX-21 and is not caused by route preparation. The focused 390×900 navigation test passes. |
+| Supplemental `tests/ux09-mobile-density.browser.mjs` | Pass | Reran against the integrated source: floating bottom nav, spacing, 44px targets, Home first-screen content, swipe/scroll boundaries, 360/390/430/1440 viewports and zoom/light/dark checks all pass. Latest UX-20 fixes are included. |
 | `git diff --check` | Pass | No whitespace errors. |
 
 ## Completion criteria
@@ -45,7 +45,7 @@
 - No milliseconds saved are claimed. The measurable result is that required screen/API work starts before navigation commits, so it can overlap the transition.
 - Browser checks use a synthetic owner and isolated D1, not a signed-in real account or physical phone.
 - Navigation-only prefetch excludes Calendar/Gmail/Notion/weather provider reads and performs no application writes.
-- The separate 390×664 UX-09 bar-gap failure was reproduced on the unchanged base; its viewport correction is outside this performance task.
+- The UX-09 mobile density suite passes on the integrated source after the latest UX-20 fixes.
 
 ## External impact and approval
 

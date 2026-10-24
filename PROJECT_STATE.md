@@ -230,3 +230,10 @@ Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions3
 - docs/results/UX-19-integration.md 및 docs/approvals/UX-19-0025.md에 정확한 대상/SQL/해시/활성 gate 보존/필요 승인·인증을 기록. 기존0024 승인과 코드 배포 승인을 새0025 승인으로 확대하지 않았다.
 
 UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab61`, branch `codex/ux-19-integration`. 승인 패킷/실제 확인 범위는 위 결과 문서를 기준으로 한다.
+
+## UX-21 mobile navigation performance (2026-10-24)
+
+- Codex 구현은 `codex/ux-21-mobile-navigation-performance`에 있으며, UX-20 최신 모바일 수정(`095dd5d`)과 통합했다. 명시적 탭/키보드/수평 스와이프 의도 때 Home·Projects·Settings 라우트와 허용된 same-origin 읽기를 미리 시작한다. Calendar/Gmail/Notion/weather provider fetch와 모든 쓰기는 제외한다.
+- 읽기 handoff는 최대 10초이며, 취소·소비·만료 때 정리한다. 준비된 기존 snapshot은 중복 갱신하지 않는다. UX-21 및 UX-09 반응형·탭 회귀 브라우저 검사 Pass.
+- 통합 최종 소스 전체 테스트 527/527, project docs validation, TypeScript, lint(오류 0·기존 warning 33), private Worker build Pass. 실제 기기·로그인 세션 검증은 하지 않았다.
+- 검토 가능한 통합 및 배포 증거는 `docs/results/UX-21-mobile-navigation-performance.md`; 같은 private trial Worker 배포는 기존 mobile workflow를 통한 검증 대기 중이며 D1 migration/변경은 없다.
