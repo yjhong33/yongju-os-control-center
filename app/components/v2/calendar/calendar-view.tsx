@@ -169,6 +169,9 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
 
       <div className="v2-cal-body">
         <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+          {/* The month as a quiet watermark behind the grid ("Oct."); decorative, the heading already names it. Keyed by month so a
+              new month fades in. */}
+          {view === "month" && <span key={date.slice(0, 7)} className="v2-cal-watermark" aria-hidden="true">{monthAbbr(date)}</span>}
           {view === "month" && (
             <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey}>
               <div role="row" className="v2-cal-month-row v2-cal-wd">{WD.map(name => <span key={name} role="columnheader">{name}</span>)}</div>
@@ -296,6 +299,8 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
 const hhmm = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 const fmt = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
 function formatMonth(iso: string) { return fmt(iso, { year: "numeric", month: "long" }); }
+/** "Oct."-style abbreviation for the month watermark; May has nothing to shorten. */
+function monthAbbr(iso: string) { const m = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."]; return m[Number(iso.slice(5, 7)) - 1]; }
 function formatDay(iso: string) { return fmt(iso, { weekday: "short", month: "short", day: "numeric" }); }
 function formatShort(iso: string) { return fmt(iso, { month: "short", day: "numeric" }); }
 
