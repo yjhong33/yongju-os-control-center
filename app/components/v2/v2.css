@@ -1267,7 +1267,7 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
 .v2-pj-stack .v2-pj-card { padding: 8px 12px 6px; gap: 2px; }
 .v2-pj-stack .v2-pj-task, .v2-pj-stack .v2-pj-step { min-height: 32px; }
 .v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { margin-top: -6px; margin-bottom: -6px; }
-.v2-pj-stack .v2-pj-set { min-height: 44px; margin: -4px 0 -8px; }
+.v2-pj-stack .v2-pj-set { min-height: 44px; margin: 5px 0 -17px; } /* text level with the task titles of the other cards */
 .v2-pj-stack .v2-pj-tasks[data-more]:not([data-dragging]) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); }
 
 /* .v2-root p sets text-wrap: pretty, which would turn wrapping back on; nowrap must win here. */
