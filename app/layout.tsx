@@ -22,9 +22,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0E0F11", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
-const THEME_BOOT = "try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F5F5F2')}}catch(e){document.documentElement.dataset.theme='dark'}";
+const THEME_BOOT = "try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F6F4FB')}}catch(e){document.documentElement.dataset.theme='dark'}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white. The same
-// values as v2.css (Midnight #0E0F11, Light #F5F5F2) and the manifest background, so splash → page → app is one colour.
+// values as v2.css (Midnight #0E0F11, Light #F6F4FB) and the manifest background, so splash → page → app is one colour.
 // UX-18: the start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before first
 // paint. An installed app (standalone) keeps it dark to continue Android's dark system splash, then fades into Light.
 // UX-20: the start screen's motion lives here too, so it runs from the first paint (launch-screen.tsx describes it).
@@ -38,7 +38,7 @@ const LAUNCH_MOTION = "@keyframes curlio-settle{from{transform:translateX(62px) 
   + `.yh-launch .yh-moment{animation:curlio-settle .7s ${D(.1)} cubic-bezier(.45,.05,.55,.95) both}.yh-launch .yh-moment-orbit{animation:curlio-turn .7s ${D(.1)} cubic-bezier(.45,.05,.55,.95) both,curlio-spin 1.6s ${D(1.4)} cubic-bezier(.45,.05,.55,.95) infinite}.yh-launch .yh-moment-dot{animation:curlio-pop .45s ${D(.75)} ease-in-out}`
   + `.yh-launch-word{animation:curlio-rise .6s ${D(.45)} cubic-bezier(.2,.8,.2,1) both}.yh-launch-foot{animation:curlio-rise .6s ${D(.7)} cubic-bezier(.2,.8,.2,1) both}.yh-launch-wait{animation:curlio-show .3s ${D(1.8)} both}`
   + `@media (prefers-reduced-motion:reduce){.yh-launch .yh-moment,.yh-launch .yh-moment-orbit,.yh-launch .yh-moment-dot,.yh-launch-word,.yh-launch-foot{animation:none}.yh-launch-wait{animation:curlio-show 1ms ${D(1.8)} both}}`;
-const PAINT_BOOT = "html{background:#0E0F11;color-scheme:dark}html[data-theme=light]{background:#F5F5F2;color-scheme:light}html[data-theme=light] .yh-launch{background:#F5F5F2!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#0E0F11!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
+const PAINT_BOOT = "html{background:#0E0F11;color-scheme:dark}html[data-theme=light]{background:#F6F4FB;color-scheme:light}html[data-theme=light] .yh-launch{background:#F6F4FB!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#0E0F11!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

@@ -1,47 +1,45 @@
-# Light mode design spec (2026-10-25)
+# Light mode design spec — "Daybreak" (2026-10-25)
 
-Implementation: `app/components/v2/theme-light.css`, every rule under `html[data-theme="light"]`, loaded after v2.css.
-Dark (Midnight) is untouched by construction.
+The owner asked for a Light mode that is its own bold identity, not a quieter copy of Midnight. Implementation:
+`app/components/v2/theme-light.css`, every rule under `html[data-theme="light"]`, loaded after v2.css. Midnight is untouched.
 
-## Principles
-1. **Content first** (Apple HIG: clarity, deference). Chrome recedes: no page glow, no outlines on cards.
-2. **Depth by shadow, not lines.** White surfaces on a warm neutral page; hairlines only inside a surface.
-3. **One accent.** Teal marks actions, selection and today — nothing decorative.
-4. **Colour means something.** Project colour = icon + name + a 5% whisper; calendar role colour = a 3px bar or dot.
-5. **Filled controls.** Neutral buttons, fields and segment tracks are soft fills (iOS); outlines appear only on focus.
+## Concept
+Morning light: a soft dawn aurora (peach · lilac · sky · rose) fixed behind frosted white surfaces; an indigo→violet
+accent used as a gradient on the few things that matter (main action, current tab, today, selected tab); projects shown
+as vivid widget cards in their own colour; confident type; gentle depth and motion.
 
-## Tokens (light)
-| Token | Before | After | Use |
-|---|---|---|---|
-| `--v2-bg` | #F2F2EF + glows | #F5F5F2, no glow | page |
-| `--v2-surface` | #FFFFFF | #FFFFFF | cards, sheets |
-| `--v2-fill` | — | #EDEDEA | neutral buttons, fields |
-| `--v2-seg-bg` | #E9EEEC | #EAEAE6 | segment track |
-| `--v2-line` / `-soft` | #E2E2DD / #ECECE8 | #E6E6E2 / #EFEFEC | separators inside a surface |
-| `--v2-text` | #17181A | #1C1C1E | 16.8:1 on white |
-| `--v2-text-2` | #424448 | #48484C | 9.0:1 |
-| `--v2-text-3` | #5C5F64 | #6E6E73 | 5.0:1 on white, 4.6:1 on page |
-| `--v2-primary` | #0F766E | #0F766E | 5.5:1 on white |
-| `--v2-primary-soft` | #E6F4F1 | #E8F3F1 | tinted buttons, selection |
-| `--v2-shadow-card` | outline + 2 shadows | 0.5px ring + 2 soft shadows | rest |
-| `--v2-shadow-pop` | teal-tinted | neutral | menus, dialogs |
-| calendar roles | #2F6FDB / #7C4DDB / #C27803 | #3A6FD8 / #7A55D6 / #C07A0E | bars, dots |
+## Tokens
+| Role | Value |
+|---|---|
+| Page | aurora on `#F6F4FB` (fixed layer; plain `#F6F4FB` with reduced transparency) |
+| Surface | white 86% + 1px inner light edge + indigo-tinted soft shadow, radius 22 |
+| Ink | `#15142B` · `#45435F` · `#66647F` (5.7:1 on white) |
+| Accent | `#4F46E5` (6.3:1), ink `#3B30C4`, soft `#ECEBFE`; gradient `#4F46E5 → #7C3AED → #A855F7` |
+| Status | done `#0E8A5F`, danger `#D12E4B` |
+| Shadows | card / pop, indigo-tinted; coloured glow only under gradient elements |
+| Calendar roles | event `#2F6BF0`, learn `#8B5CF6`, project `#F59E0B` |
 
 ## Components
-- **Cards / lists**: white, no border, `--v2-shadow-card`. Role tints removed in light.
-- **Section heads**: 17/22 700, no rule; icon in tertiary grey; trailing link 600 in accent ink.
-- **Buttons**: Filled (primary, max one per screen) · Tinted (`primary-soft` + accent ink) · Neutral (`fill` + ink) · Plain.
-  Disabled = neutral fill + #A3A3A8 text at full opacity.
-- **Confirm (Needs Attention)**: tinted, 36px visual, 44px hit area.
-- **Fields**: filled; focus = white + 1px accent border + 4px accent halo (no double outline).
-- **Segmented**: track `seg-bg`; selected = white thumb with soft shadow, ink label 600.
-- **Underline tabs**: no band; inactive tertiary 600, active ink + accent bar.
-- **Bottom bar**: white 80% material, hairline ring, soft lift; active = tinted pill.
-- **Menus / dialogs / sheets**: no border, neutral pop shadow, 16px menu radius, backdrop black 28%.
-- **Today**: all-day rows in a white card with a 3px event-blue bar; timed list in a white card.
-- **Next Actions / Projects**: white with 5% project tint, no border; name and icon carry the colour.
-- **Calendar**: event boxes = 7% role tint + 3px bar, no border; all-day pills 13% tint; nav arrows/Today on neutral fill.
+- **Titles**: page title 26/32 (30/36 ≥600px) 800; Home date in an ink→indigo→violet gradient.
+- **Section heads**: 19/26 (21/28 ≥600px) 800 with a 28px gradient icon tile in the section's role colour; no rule.
+  On phones a section count becomes a subtitle under the title.
+- **Buttons**: primary = gradient capsule with glow; tinted = indigo soft; neutral = frosted white with hairline;
+  danger = rose gradient; disabled = neutral fill, muted text (never a washed colour).
+- **Fields**: white with hairline; focus = indigo ring + 5px halo.
+- **Segmented**: translucent track, white thumb, indigo label.
+- **Tabs** (project, settings): capsule rail; current tab = gradient capsule.
+- **Bottom bar / sidebar**: frosted glass (blur 22px); current item = gradient capsule with glow.
+- **Menus / dialogs**: frosted, radius 18 / 28, blurred indigo backdrop.
+- **This week**: sunrise hero card (peach → pink → lilac).
+- **Today**: frosted cards; all-day with an indigo spine; times in indigo ink.
+- **Next Actions / Projects**: widget cards — project-colour gradient (deep end of the colour), soft top-right highlight,
+  coloured glow, white text and controls; lift on hover, press on tap.
+- **Needs Attention**: gradient unread dot with halo; Confirm as a tinted capsule (44px hit area).
+- **Calendar**: today = gradient circle; selected strip day = gradient; event boxes = role gradient wash + 4px bar;
+  "Oct." watermark in an indigo→pink gradient.
+- **Motion**: Home sections rise in once (0.5s, staggered 60ms). None with reduced motion.
 
-## Accessibility
-Text ≥ 4.5:1 (tertiary 5.0:1 on white), 44px targets unchanged, focus visible on every control, reduced motion respected
-(no new motion added).
+## Accessibility (measured)
+White on project widgets: blue 6.4→5.5, green 6.8→5.1, amber 6.1→4.5, violet 7.4→6.4, rose 7.3→6.1 (start→end of
+the gradient). Body text ≥ 5.7:1, accent text 6.3:1, tinted button text 8.7:1. 44px targets unchanged; reduced motion
+and reduced transparency respected.
