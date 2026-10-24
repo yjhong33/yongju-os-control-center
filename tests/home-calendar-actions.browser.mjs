@@ -17,6 +17,8 @@ const h=await oidcWorkerFixture({origin,port,bindings:{TRIAL_EXTERNAL_MODE:'read
  return null;
 }});
 async function seed(id,title,allDay=false){const r=await h.fetch('/api/calendar/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({intent:'manual_create',opId:'seed-'+id,eventId:id,title,allDay,start:allDay?today:today+'T09:00:00+09:00',end:allDay?new Date(Date.parse(today+'T00:00:00Z')+86400000).toISOString().slice(0,10):today+'T10:00:00+09:00',timeZone:'Asia/Seoul',sendUpdates:'none'})});assert.equal(r.status,201,await r.text());}
+// Each event has one ⋯ menu (Edit event / Delete…).
+const act=async(page,title,item)=>{await page.getByRole('button',{name:'Actions for '+title,exact:true}).click();await page.getByRole('menuitem',{name:item,exact:true}).click();};
 try{
  await h.login();const begin=await h.fetch('/api/calendar/connect'),state=new URL(begin.headers.get('location')).searchParams.get('state');assert.equal((await h.fetch('/api/calendar/callback?code=synthetic&state='+state,{headers:{cookie:h.session()+'; yj_calendar_state='+state}})).status,303);
  browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
@@ -24,12 +26,12 @@ try{
  const id='home'+width;await seed(id,'Synthetic '+width,width===390);
  const context=await browser.newContext({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390}),page=await context.newPage();page.setDefaultTimeout(12000);
  const ck=h.session().split(';')[0],eq=ck.indexOf('=');await context.addCookies([{name:ck.slice(0,eq),value:ck.slice(eq+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
- await page.goto(origin+'/');await page.getByRole('button',{name:'Edit Synthetic '+width,exact:true}).click();
+ await page.goto(origin+'/');await act(page,'Synthetic '+width,'Edit event');
  const dialog=page.getByRole('dialog',{name:'Edit event'});await dialog.getByRole('textbox',{name:'Title',exact:true}).fill('Updated '+width);await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.getByText('Saved to Google Calendar and confirmed.',{exact:true}).waitFor();
  assert.equal(remote.get(id).summary,'Updated '+width);await dialog.getByRole('button',{name:'Close',exact:true}).click();
- await page.getByRole('button',{name:'Delete Updated '+width,exact:true}).click();const confirm=page.getByRole('dialog',{name:'Delete event'});await confirm.getByText('Updated '+width,{exact:true}).waitFor();const bounds=await confirm.boundingBox();assert.ok(bounds.x>0&&bounds.y>0&&bounds.x+bounds.width<=width,"confirmation fits and is centered inside viewport");await page.screenshot({path:`/tmp/ux22-delete-${width}.png`,fullPage:true});await confirm.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(deletes,width===1440?0:1);
- await page.getByRole('button',{name:'Delete Updated '+width,exact:true}).click();failDelete=true;await confirm.getByRole('button',{name:'Delete event',exact:true}).click();await confirm.getByRole('alert').waitFor();assert.ok(remote.has(id));await confirm.getByRole('button',{name:'Cancel',exact:true}).click();failDelete=false;
- await page.getByRole('button',{name:'Delete Updated '+width,exact:true}).click();await confirm.getByRole('button',{name:'Delete event',exact:true}).click();await confirm.waitFor({state:'hidden'});await page.getByRole('button',{name:'Delete Updated '+width,exact:true}).waitFor({state:'hidden'});assert.ok(!remote.has(id));
+ await act(page,'Updated '+width,'Delete…');const confirm=page.getByRole('dialog',{name:'Delete event'});await confirm.getByText('Updated '+width,{exact:true}).waitFor();const bounds=await confirm.boundingBox();assert.ok(bounds.x>0&&bounds.y>0&&bounds.x+bounds.width<=width,"confirmation fits and is centered inside viewport");await page.screenshot({path:`/tmp/ux22-delete-${width}.png`,fullPage:true});await confirm.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(deletes,width===1440?0:1);
+ await act(page,'Updated '+width,'Delete…');failDelete=true;await confirm.getByRole('button',{name:'Delete event',exact:true}).click();await confirm.getByRole('alert').waitFor();assert.ok(remote.has(id));await confirm.getByRole('button',{name:'Cancel',exact:true}).click();failDelete=false;
+ await act(page,'Updated '+width,'Delete…');await confirm.getByRole('button',{name:'Delete event',exact:true}).click();await confirm.waitFor({state:'hidden'});await page.getByRole('button',{name:'Actions for Updated '+width,exact:true}).waitFor({state:'hidden'});assert.ok(!remote.has(id));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await context.close();
  }
  assert.equal(deletes,2);assert.equal(patches,2);console.log('PASS Home edit, all-day/timed delete, cancel, failure retention, cache refresh and no overflow at 1440/390; synthetic provider only.');

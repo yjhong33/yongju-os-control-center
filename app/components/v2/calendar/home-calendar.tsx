@@ -2,7 +2,8 @@
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
-import { AlertTriangle, CalendarDays, Check, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, Check, MoreHorizontal, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
+import PopoverMenu from "../popover-menu";
 import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
 import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
@@ -115,7 +116,12 @@ function SyncStatus({read}:{read:HomeCalendarRead}) {
  return <span className="v2-sync-chip v2-num" data-state={kind} role="status" aria-label={full} title={full}><Icon size={13} aria-hidden="true"/><span aria-hidden="true">{short}</span></span>;
 }
 
+/** One quiet ⋯ per event (the same menu as the Next Actions cards) instead of two icons on every row. */
 function EventButtons({event,onAction}:{event:GoogleEvent;onAction?:(event:GoogleEvent,mode:"edit"|"delete")=>void}) {
  if(!onAction)return null;
- return <span className="v2-home-event-tools" data-no-swipe>{(["edit","delete"] as const).map(mode=><button key={mode} type="button" className="v2-icon-btn" aria-label={`${mode==="edit"?"Edit":"Delete"} ${event.title||"(No title)"}`} title={mode==="edit"?"Edit event":"Delete event"} onClick={()=>onAction(event,mode)}>{mode==="edit"?<Pencil size={15} aria-hidden="true"/>:<Trash2 size={15} aria-hidden="true"/>}</button>)}</span>;
+ const title=event.title||"(No title)";
+ return <span className="v2-home-event-tools" data-no-swipe><PopoverMenu label={`Actions for ${title}`} title="Event actions" triggerClassName="v2-icon-btn v2-home-event-more" items={[
+  {key:"edit",label:"Edit event",icon:Pencil,onSelect:()=>onAction(event,"edit")},
+  {key:"delete",label:"Delete…",icon:Trash2,danger:true,separatorBefore:true,onSelect:()=>onAction(event,"delete")},
+ ]}><MoreHorizontal size={18} aria-hidden="true"/></PopoverMenu></span>;
 }
