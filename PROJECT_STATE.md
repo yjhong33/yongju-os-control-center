@@ -237,3 +237,7 @@ UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab
 - 읽기 handoff는 최대 10초이며, 취소·소비·만료 때 정리한다. 준비된 기존 snapshot은 중복 갱신하지 않는다. UX-21 및 UX-09 반응형·탭 회귀 브라우저 검사 Pass.
 - 통합 최종 소스 전체 테스트 527/527, project docs validation, TypeScript, lint(오류 0·기존 warning 33), private Worker build Pass. 실제 기기·로그인 세션 검증은 하지 않았다.
 - `codex/mobile-deploy` `30bcde0d4ed220e28c56e41b5f00571cabf29b13` 배포 완료. Actions `40102754355` 성공; Worker `8bf52b8a-a703-4c29-aa06-856108d55794` at `https://yongju-os-private-trial.yongju5138.workers.dev/`. 기존 D1 migration 사전검사 no-pending, 이번 workflow migration 미실행. 익명 Home 303→로그인 및 `/api/projects` 401 확인; 실기기·인증된 개인 흐름은 검증하지 않음. 전체 증거는 `docs/results/UX-21-mobile-navigation-performance.md`.
+
+## Next Actions cards release — 2026-10-25 KST
+
+Claude `c389a5e` deployed to the existing private Worker through `codex/mobile-deploy`; Actions `40111578715` success, Worker `42f77932-3417-447d-aeab-1d853b338775`. Fixed-height cards, overflow marquee and persisted long-press task reorder. Local and CI 527/527 tests passed; synthetic mobile/desktop browser checks passed. No migration; private gate check passed. Real-device/authenticated production UI not verified. Evidence: `docs/results/next-actions-cards-deployment.md`.
