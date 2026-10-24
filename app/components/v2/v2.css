@@ -123,7 +123,7 @@ html[data-theme="dark"] { background: #0E0F11; }
 .v2-root { --v2-tabbar-h: 56px; }
 .v2-main { flex: 1 1 auto; min-width: 0; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--v2-tabbar-h) + 20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .v2-content { width: 100%; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; touch-action: pan-y pinch-zoom; }
 /* Focus/scroll targets stay above the fixed tab bar (e.g. a save button with the keyboard open). Desktop resets below. */
 html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* UX-06: on-screen keyboard open (keyboard-tabs.tsx) → tabs step aside without changing layout. */

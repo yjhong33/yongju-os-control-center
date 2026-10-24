@@ -48,6 +48,12 @@ export function refreshDisplaySettings() {
   }, () => emit({ phase: "failed", item: snapshot.item }));
 }
 
+/** Start the first read on navigation intent without replacing a ready or explicitly unavailable snapshot. */
+export function warmDisplaySettings() {
+  if (snapshot.phase === "idle" || snapshot.phase === "failed") return refreshDisplaySettings();
+  return Promise.resolve();
+}
+
 /** The current shared snapshot (for code that just awaited refreshDisplaySettings). */
 export const readDisplaySettings = () => snapshot;
 

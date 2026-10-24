@@ -20,6 +20,7 @@
     "test:ui": "node tests/note-archive-ui.browser.mjs",
     "test:ui:v2": "node tests/v2-pages-ui.browser.mjs",
     "test:ui:v2-preview": "node tests/v2-archive-ui.browser.mjs",
+    "test:ui:navigation-performance": "node scripts/cloud-browser.mjs tests/mobile-navigation-performance.browser.mjs",
     "test:migrations": "node --test tests/migration-metadata.test.mjs",
     "test:life:d1": "node tests/journal-archive-d1-smoke.mjs",
     "test:ai": "node --test tests/ai-request.test.mjs",

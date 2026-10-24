@@ -4,18 +4,45 @@ import { useCallback, useEffect, useState } from "react";
 const pending = new Map<string, Promise<unknown>>();
 // UX-15: a screen may start its first reads while its code is still downloading. Each primed read is handed once to
 // the first component that asks for the same URL within a few seconds, then forgotten (never a cache of settled data).
-const primed = new Map<string, {task: Promise<unknown>; at: number}>();
+type PrimedRead = {task: Promise<unknown>; at: number; timeout: ReturnType<typeof setTimeout>; controller: AbortController};
+const primed = new Map<string, PrimedRead>();
 const PRIME_MS = 10000;
+function expirePrimed(now = Date.now()) {
+ for (const [url, entry] of primed) {
+  if (now - entry.at < PRIME_MS) continue;
+  primed.delete(url);
+  clearTimeout(entry.timeout);
+  if (pending.get(url) === entry.task) pending.delete(url);
+  entry.controller.abort();
+ }
+}
 export function primePrivateReads(urls: string[]) {
- for (const url of urls) if (!primed.has(url)) primed.set(url, {task: load(url), at: Date.now()});
+ const now = Date.now();
+ expirePrimed(now);
+ for (const url of urls) {
+  if (primed.has(url)) continue;
+  const controller = new AbortController();
+  const task = load(url, controller.signal);
+  // A route the user abandons must not retain settled private data or an unhandled rejected promise.
+  void task.catch(() => undefined);
+  const timeout = setTimeout(() => {
+   if (primed.get(url)?.task !== task) return;
+   primed.delete(url);
+   if (pending.get(url) === task) pending.delete(url);
+   controller.abort();
+  }, PRIME_MS);
+  const entry: PrimedRead = {task, at: now, timeout, controller};
+  primed.set(url, entry);
+ }
 }
 class ReadError extends Error { constructor(public status:number) { super("private_read_failed"); } }
-function load(url:string):Promise<unknown> {
+function load(url:string, signal?:AbortSignal):Promise<unknown> {
+ expirePrimed();
  const early = primed.get(url);
- if (early) {primed.delete(url); if (Date.now() - early.at < PRIME_MS) return early.task;}
+ if (early) {primed.delete(url); clearTimeout(early.timeout); if (Date.now() - early.at < PRIME_MS) return early.task;}
  const current = pending.get(url);
  if (current) return current;
- const task = fetch(url, {cache:"no-store", credentials:"same-origin", redirect:"error"})
+ const task = fetch(url, {cache:"no-store", credentials:"same-origin", redirect:"error", ...(signal ? {signal} : {})})
   // UX-18: an error response's body is cancelled, not left open (it kept the connection busy).
   .then(r => {if (!r.ok) {void r.body?.cancel().catch(() => undefined); throw new ReadError(r.status);} return r.json();})
   .finally(() => {if (pending.get(url) === task) pending.delete(url);});

@@ -20,6 +20,12 @@ export function refreshProjects() {
   );
 }
 
+/** Start the first read before a destination mounts, without refreshing already-ready page data. */
+export function warmProjects() {
+  if (snapshot.state === "idle" || snapshot.state === "failed") return refreshProjects();
+  return Promise.resolve();
+}
+
 export function putProject(item: ExecutionItem) {
   emit({ ...snapshot, items: { ...snapshot.items, [item.id]: item } });
 }
