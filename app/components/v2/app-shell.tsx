@@ -2,6 +2,7 @@ import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
 import VisibleNavigation from "./visible-navigation";
 import KeyboardAwareTabs from "./keyboard-tabs";
+import TabBarSwipe from "./tab-bar-swipe";
 import ScrollState from "./scroll-state";
 import Notice from "./notice";
 import type { ReactNode } from "react";
@@ -24,6 +25,8 @@ const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, 
 export default function AppShell({ active, children, maxWidth = 1100, skeleton = false }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
+  // Tabs that have a page, in bar order, so a swipe moves to the neighbouring tab.
+  const tabs = primary.flatMap(item => { const href = resolveNavHref(item); return href ? [{ key: item.key, href }] : []; });
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
@@ -51,9 +54,9 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>
         <Notice />
-        <nav className="v2-tabs" aria-label="Main">
+        <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
           {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
-        </nav>
+        </TabBarSwipe>
       </div>
     </div>
   );
