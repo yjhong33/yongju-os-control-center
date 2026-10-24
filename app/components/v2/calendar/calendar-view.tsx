@@ -2,7 +2,7 @@
 
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import LessonContent from "../lam/lesson-content";
@@ -111,6 +111,21 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
   };
   const rangeLabel = view === "month" ? formatMonth(date) : view === "day" ? formatDay(date) : `${formatShort(week[0])} – ${formatShort(week[6])}`;
 
+  // Swipe the calendar panel: left → next month / week / day, right → previous. Mostly-vertical drags stay a page scroll.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onSwipeStart = (event: TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+  const onSwipeEnd = (event: TouchEvent<HTMLElement>) => {
+    const start = swipeStart.current, touch = event.changedTouches[0];
+    swipeStart.current = null;
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    select(stepDate(date, view, dx < 0 ? 1 : -1));
+  };
+
   const onMonthKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
     if (delta === undefined && event.key !== "Enter") return;
@@ -153,7 +168,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
       {loadFailed && source === "learn" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
 
       <div className="v2-cal-body">
-        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`}>
+        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
           {view === "month" && (
             <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey}>
               <div role="row" className="v2-cal-month-row v2-cal-wd">{WD.map(name => <span key={name} role="columnheader">{name}</span>)}</div>
