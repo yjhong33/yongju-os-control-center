@@ -23,6 +23,9 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  const source=useMemo(()=>createCalendarHttpSource(),[]);
  const [adding,setAdding]=useState(false);
  const [offset,setOffset]=useState<-1|0|1>(0);
+ // Direction of the last move (1 = the next day slides in from the right), so the list enters from the side it came from.
+ const [dir,setDir]=useState<1|-1>(1);
+ const move=(next:-1|0|1)=>{if(next===offset)return;setDir(next>offset?1:-1);setOffset(next);};
  const day=addDays(today,offset);
  const dayWord=offset===0?"today":offset===1?"tomorrow":"yesterday";
  const swipe=useRef<{x:number;y:number}|null>(null);
@@ -38,7 +41,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   const dx=touch.clientX-from.x,dy=touch.clientY-from.y;
   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
   const next=offset+(dx<0?1:-1);
-  if(next>=-1&&next<=1)setOffset(next as -1|0|1);
+  if(next>=-1&&next<=1)move(next as -1|0|1);
  };
  const [status,setStatus]=useState<CalendarStatus|null>(null);
  useEffect(()=>{
@@ -53,7 +56,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   <div className="v2-home-sec-head">
    <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />{offset===0?"Today":offset===1?"Tomorrow":"Yesterday"}</h2><SyncStatus read={read}/></span>
    <span className="v2-home-sec-tools">
-    {offset!==0&&<button type="button" className="v2-link-btn" onClick={()=>setOffset(0)}>Today</button>}
+    {offset!==0&&<button type="button" className="v2-link-btn" onClick={()=>move(0)}>Today</button>}
     <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${day}&view=day`}>Calendar</Link>
    </span>
@@ -61,7 +64,8 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   {adding&&(status===null?<p role="status" className="v2-meta" style={{margin:0}}>Checking Google Calendar…</p>
    :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:day}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave permission={{canSave:permission.canCreate,reason:permission.reason,action:permission.action,canSelectCalendar:status?.canSelectCalendar,needsSelectionAuthorization:status?.needsCalendarSelectionAuthorization}}/></div>
    :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
-  <HomeCalendar today={day} dayWord={dayWord} read={read}/>
+  {/* Keyed by day: each change mounts the new day, which slides in from the side it was swiped toward. */}
+  <div key={day} className="v2-today-slide" data-dir={dir}><HomeCalendar today={day} dayWord={dayWord} read={read}/></div>
  </section>;
 }
 

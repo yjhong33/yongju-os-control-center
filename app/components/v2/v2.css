@@ -359,6 +359,12 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 /* ---- UX-01 home: one heading rhythm for every section; white lists only where items are listed. ---- */
 .v2-btn-soft { border: 1px solid var(--v2-primary-line); background: var(--v2-primary-soft); color: var(--v2-primary-ink) !important; font-weight: 700; }
 .v2-btn-soft:hover:not(:disabled) { background: var(--v2-primary-soft-hover); }
+/* Home Today: the day's list slides in from the side of the swipe (UX-21). The header text changes in place. */
+@keyframes v2-today-in-next { from { transform: translateX(28%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes v2-today-in-prev { from { transform: translateX(-28%); opacity: 0; } to { transform: none; opacity: 1; } }
+.v2-today-slide { animation: v2-today-in-next 240ms var(--v2-ease) both; }
+.v2-today-slide[data-dir="-1"] { animation-name: v2-today-in-prev; }
+@media (prefers-reduced-motion: reduce) { .v2-today-slide { animation: none; } }
 .v2-link-btn { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--v2-primary); font-weight: 700; }
 .v2-text-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; }
 .v2-home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
