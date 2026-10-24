@@ -2,9 +2,9 @@
 
 ## Outcome
 
-- Status: Local implementation and final-source verification complete; deployment to the approved existing private Worker is pending.
+- Status: Completed — validated UX-21 source deployed to the existing private trial Worker.
 - Result: Home, Projects, Settings and swipe navigation now warm the destination route and safe local reads after direct intent, before screen transition. Unused read handoffs expire after 10 seconds and cannot become a settled private-data cache.
-- Branch: `codex/ux-21-mobile-navigation-performance`, containing the latest `origin/codex/mobile-deploy` UX-20 fixes through `095dd5d457a704440ae049a7d7972494de8c5dfb`.
+- Branch/commit: `codex/mobile-deploy` at `30bcde0d4ed220e28c56e41b5f00571cabf29b13` (task branch `codex/ux-21-mobile-navigation-performance`, integration commit `8963bf9`, docs/final commit `30bcde0`).
 
 ## Changed files
 
@@ -38,7 +38,7 @@
 - [x] Primary destination route code and local reads start from explicit focus/pointer intent or horizontal swipe intent.
 - [x] In-flight reads are shared; ready shared snapshots are not redundantly refreshed; unused handoffs expire and are read fresh afterward.
 - [x] 1440px and 390px synthetic-browser scenarios and all 527 unit tests pass.
-- [ ] Fast-forward the verified change to the existing `codex/mobile-deploy` branch and verify its existing private Worker deployment workflow.
+- [x] Fast-forward the verified change to the existing `codex/mobile-deploy` branch and verify its existing private Worker deployment workflow.
 
 ## Assumptions and limits
 
@@ -53,7 +53,12 @@
 - Existing scope permits code delivery through the dedicated `codex/mobile-deploy` branch to the same private trial Worker, subject to its existing CI cost and schema gates.
 - No secrets were read or stored.
 
+## Deployment evidence
+
+- GitHub Actions: [run 40102754355](https://github.com/yjhong33/yongju-os-control-center/actions/runs/40102754355) — success. It passed project validation, typecheck, build, all 527 tests, existing Worker checks and D1 migration-history preflight (`no pending migrations`). The workflow ran no migration.
+- Worker: `https://yongju-os-private-trial.yongju5138.workers.dev/`, version `8bf52b8a-a703-4c29-aa06-856108d55794`.
+- Independent unauthenticated smoke: `/` returned 303 to `/auth/login`; `/api/projects` returned 401. This verifies the private gate. No authenticated personal-data flow or physical device was exercised.
+
 ## Follow-up
 
-- Complete the existing same-scope private Worker release and update this report with the exact branch commit, Actions run, Worker result and URL.
-- No main merge or database migration is part of this task.
+- No main merge or database migration was part of this task. Physical-device interaction and signed-in real-account measurement remain unverified.

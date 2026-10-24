@@ -236,4 +236,4 @@ UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab
 - Codex 구현은 `codex/ux-21-mobile-navigation-performance`에 있으며, UX-20 최신 모바일 수정(`095dd5d`)과 통합했다. 명시적 탭/키보드/수평 스와이프 의도 때 Home·Projects·Settings 라우트와 허용된 same-origin 읽기를 미리 시작한다. Calendar/Gmail/Notion/weather provider fetch와 모든 쓰기는 제외한다.
 - 읽기 handoff는 최대 10초이며, 취소·소비·만료 때 정리한다. 준비된 기존 snapshot은 중복 갱신하지 않는다. UX-21 및 UX-09 반응형·탭 회귀 브라우저 검사 Pass.
 - 통합 최종 소스 전체 테스트 527/527, project docs validation, TypeScript, lint(오류 0·기존 warning 33), private Worker build Pass. 실제 기기·로그인 세션 검증은 하지 않았다.
-- 검토 가능한 통합 및 배포 증거는 `docs/results/UX-21-mobile-navigation-performance.md`; 같은 private trial Worker 배포는 기존 mobile workflow를 통한 검증 대기 중이며 D1 migration/변경은 없다.
+- `codex/mobile-deploy` `30bcde0d4ed220e28c56e41b5f00571cabf29b13` 배포 완료. Actions `40102754355` 성공; Worker `8bf52b8a-a703-4c29-aa06-856108d55794` at `https://yongju-os-private-trial.yongju5138.workers.dev/`. 기존 D1 migration 사전검사 no-pending, 이번 workflow migration 미실행. 익명 Home 303→로그인 및 `/api/projects` 401 확인; 실기기·인증된 개인 흐름은 검증하지 않음. 전체 증거는 `docs/results/UX-21-mobile-navigation-performance.md`.

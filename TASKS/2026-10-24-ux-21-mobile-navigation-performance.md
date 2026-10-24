@@ -2,7 +2,7 @@
 
 ## Status
 
-- Status: Implementation complete; final validation/deployment evidence pending.
+- Status: Complete — implementation, final-source validation and existing private Worker deployment verified.
 - Owner: Codex (mobile cloud full-stack scope).
 - Branch/worktree: `codex/ux-21-mobile-navigation-performance`, `.sites-runtime/ux-21-mobile-navigation-performance`.
 - Base: `origin/codex/mobile-deploy` `863bfb99e648c6fd51a01143cc79bea354a9e93c`; integrated current UX-20 source through `095dd5d457a704440ae049a7d7972494de8c5dfb`.
@@ -86,7 +86,7 @@ Reduce perceived wait after an intentional mobile/desktop navigation action by s
 - [x] Intent prefetch improves first destination readiness without changing route behavior.
 - [x] Primed request lifecycle is bounded and stale data is never reused.
 - [x] TASK browser/unit tests, `pnpm validate:project`, required full test suite and `pnpm build` pass.
-- [ ] Result, source commit, branch and any remaining integration/deployment status are recorded.
+- [x] Result, source commit, branch and remaining physical-device verification limit are recorded.
 
 ## 13. Out of scope
 
