@@ -252,9 +252,8 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
   const [text, setText] = useState(query);
   const q = text.trim().toLowerCase();
   const linked = new Set(lessons.flatMap(l => l.records.map(r => r.id)));
-  // Newest first: highest Day on top, lessons without a Day after the numbered ones.
-  const matchLessons = lessons.filter(l => !q || `${l.title} ${l.topic ?? ""} ${l.snippet ?? ""}`.toLowerCase().includes(q)).sort((a, b) => (b.day ?? -1) - (a.day ?? -1) || (b.lessonDate ?? "").localeCompare(a.lessonDate ?? "") || a.relation.localeCompare(b.relation));
-  const matchEntries = entries.filter(e => !linked.has(e.id) && (!q || `${e.topic} ${e.answer}`.toLowerCase().includes(q))).sort((a, b) => b.studyDate.localeCompare(a.studyDate));
+  const matchLessons = lessons.filter(l => !q || `${l.title} ${l.topic ?? ""} ${l.snippet ?? ""}`.toLowerCase().includes(q)).sort((a, b) => (a.day ?? 999) - (b.day ?? 999) || a.relation.localeCompare(b.relation));
+  const matchEntries = entries.filter(e => !linked.has(e.id) && (!q || `${e.topic} ${e.answer}`.toLowerCase().includes(q)));
   return <div className="v2-section">
     <label className="v2-input"><Search size={16} aria-hidden="true" /><span className="v2-sr-only">Search lessons by title or topic</span><input type="search" value={text} onChange={e => { setText(e.target.value); setQuery(e.target.value); }} placeholder="Search lessons" /></label>
     {matchLessons.length + matchEntries.length === 0 ? <p className="v2-empty">{q ? `No lessons or records match “${text}”.` : "No lessons or study records yet."}</p> : <div className="v2-list">
