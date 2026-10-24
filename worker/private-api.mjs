@@ -33,11 +33,12 @@ export async function privateApi(request,env,user) {
  // Notion keeps its existing mode/allowlist. The separately approved Calendar
  // create path requires manual intent and verified grants; other writes stay gated.
  const notionReadOnly=!(syntheticWrites||manualNotionWrites);
- const manualCalendarCreate=true,manualCalendarEdit=true; // User-approved explicit manual create/update only; Notion mode is unchanged.
+ const manualCalendarCreate=true,manualCalendarEdit=true; // User-approved explicit manual create/update/delete only; Notion mode is unchanged.
  const calendarReadOnly=!(syntheticCalendarWrites||manualCalendarCreate);
  let manualRequest=false;
  if(manualCalendarCreate&&path==='/api/calendar/events'&&request.method==='POST'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_create';}catch{/* Invalid input stays closed. */}}
  if(manualCalendarEdit&&/^\/api\/calendar\/events\/[^/]+$/.test(path)&&request.method==='PATCH'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_update';}catch{/* Invalid input stays closed. */}}
+ if(manualCalendarEdit&&/^\/api\/calendar\/events\/[^/]+$/.test(path)&&request.method==='DELETE'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_delete';}catch{/* Invalid input stays closed. */}}
  if(path==='/api/account/export') return createPersonalExportHandler({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if((notionReadOnly&&path==='/api/notion/outbox/apply')||(!syntheticCalendarWrites&&!manualRequest&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});

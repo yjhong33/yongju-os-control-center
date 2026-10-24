@@ -618,6 +618,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-10-23-mail-confirmation.md",
+   "title": "MAIL-CONFIRM 메일 내부 확인 backend",
+   "date": "2026-10-23",
+   "status": "Completed — backend·데이터·API·로컬 검증 및 Claude 인계 범위. 화면 통합/원격 적용/배포는 미수행.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-mail-confirmation.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/2026-10-23-ux-18-gmail-learning.md",
    "title": "UX-18 Gmail·LAM backend",
    "date": "2026-10-23",
@@ -642,6 +651,60 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-home-mail-learning.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-19-cards-mail-confirm-start.md",
+   "title": "UX-19 Next Actions 카드 간격 · Needs Attention Confirm · 시작 화면 YH 통일 (frontend)",
+   "date": "2026-10-23",
+   "status": "Done(구현·로컬 검증) — 내부 설계 검토 Pass (2026-10-23, Claude). 원격 0025·배포·실기기 미수행. 결과: `docs/results/UX-19-cards-mail-confirm-start.md`.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-19-cards-mail-confirm-start.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-19-deploy.md",
+   "title": "UX-19 / 0025 승인 적용·기존 Worker 배포",
+   "date": "2026-10-23",
+   "status": "Ready — Codex 2026-10-23 내부 설계 검토 Pass. 기존 독립 codex/ux-19-integration에서 승인된 후속 적용.",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-19-deploy.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-19-integration.md",
+   "title": "UX-19 最終 UI/backend 통합",
+   "date": "2026-10-23",
+   "status": "Completed — Codex 2026-10-23 로컬 통합·검증·배포 준비 완료. 원격 적용·배포는 별도 승인/인증 대기. 구현 전 내부 Ready/설계 검토 Pass를 기록했다.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-19-integration.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-20-curlio-app-identity.md",
+   "title": "UX-20 설치형 앱 정체성: Curlio 이름 · Moment 아이콘 · 시작/대기 화면 (frontend)",
+   "date": "2026-10-23",
+   "status": "Done(구현·로컬 검증) — 내부 설계 검토 Pass (2026-10-23, Claude). 배포·실기기 미수행. 결과: `docs/results/UX-20-curlio-app-identity.md`.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-20-curlio-app-identity.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-24-ux-21-mobile-navigation-performance.md",
+   "title": "UX-21 mobile navigation and screen-read performance",
+   "date": "2026-10-24",
+   "status": "Complete — implementation, final-source validation and existing private Worker deployment verified.",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-24-ux-21-mobile-navigation-performance.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-25-ux-22-home-calendar-actions.md",
+   "title": "UX-22 Home calendar edit and delete",
+   "date": "2026-10-25",
+   "status": "Partial — local implementation and verification complete; deployment pending.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-25-ux-22-home-calendar-actions.md"
   },
   {
    "kind": "task",
@@ -779,6 +842,24 @@
    "status": "완료(로컬 통합 범위). 커밋·푸시·PR·병합·배포 없음. 운영 DB·외부 연결 없음.",
    "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/INT-01-archive-v2.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/MAIL-CONFIRM-claude-handoff.md",
+   "title": "MAIL-CONFIRM — Claude 직접 인계",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MAIL-CONFIRM-claude-handoff.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/MAIL-CONFIRM.md",
+   "title": "MAIL-CONFIRM",
+   "date": null,
+   "status": "Completed — 요청된 backend·데이터·API·계약·합성 검증 범위. Claude 화면 통합 및 실제 적용은 별도.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MAIL-CONFIRM.md"
   },
   {
    "kind": "result",
@@ -1061,6 +1142,60 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/UX-19-cards-mail-confirm-start.md",
+   "title": "UX-19 결과 — Next Actions 카드 간격 · Needs Attention Confirm · 시작 화면 YH 통일",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-19-cards-mail-confirm-start.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-19-deployment.md",
+   "title": "UX-19 approved deployment",
+   "date": null,
+   "status": "Partial — 승인된 0025 적용 완료, 기존 Worker 배포 진행.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-19-deployment.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-19-integration.md",
+   "title": "UX-19 integration",
+   "date": null,
+   "status": "Completed — 로컬 통합·검증·검토 가능한 배포 준비 완료. 원격 0025/배포는 승인·대상 인증 대기로 미수행.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-19-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-20-curlio-app-identity.md",
+   "title": "UX-20 결과 — 설치형 앱 정체성: Curlio",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-20-curlio-app-identity.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-21-mobile-navigation-performance.md",
+   "title": "UX-21 mobile navigation performance",
+   "date": null,
+   "status": "Completed — validated UX-21 source deployed to the existing private trial Worker.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-21-mobile-navigation-performance.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-22-home-calendar-actions.md",
+   "title": "UX-22 Home calendar actions",
+   "date": null,
+   "status": "Partial — local implementation and verification complete; existing private Worker delivery pending.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-22-home-calendar-actions.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/cf-google-oidc.md",
    "title": "Google OIDC private trial",
    "date": null,
@@ -1085,6 +1220,15 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/mobile-ui-pc-handoff.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/next-actions-cards.md",
+   "title": "Next Actions cards — fixed height, sliding titles, drag to reorder (2026-10-24)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/next-actions-cards.md"
   },
   {
    "kind": "result",

@@ -2,11 +2,13 @@
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
-import { AlertTriangle, CalendarDays, Check, Plus, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, CalendarDays, Check, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
 import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
 import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
 import EventEditor from "./event-editor";
+import HomeEventActions from "./home-event-actions";
+import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { createCalendarHttpSource } from "@/lib/integrations/calendar.mjs";
 
@@ -22,6 +24,7 @@ const hhmm=(iso:string)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",
 export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) {
  const source=useMemo(()=>createCalendarHttpSource(),[]);
  const [adding,setAdding]=useState(false);
+ const [selected,setSelected]=useState<{event:GoogleEvent;mode:"edit"|"delete"}|null>(null);
  const [offset,setOffset]=useState<-1|0|1>(0);
  // Direction of the last move (1 = the next day slides in from the right), so the list enters from the side it came from.
  const [dir,setDir]=useState<1|-1>(1);
@@ -32,7 +35,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  const onTouchStart=(event:TouchEvent<HTMLElement>)=>{
   const touch=event.touches[0];
   const inField=(event.target as Element).closest?.("input, textarea, select, [contenteditable='true'], [data-no-swipe]");
-  swipe.current=touch&&!adding&&!inField?{x:touch.clientX,y:touch.clientY}:null;
+  swipe.current=touch&&!adding&&!selected&&!inField?{x:touch.clientX,y:touch.clientY}:null;
  };
  const onTouchEnd=(event:TouchEvent<HTMLElement>)=>{
   const from=swipe.current,touch=event.changedTouches[0];
@@ -64,7 +67,8 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
    :permission.canCreate?<div className="v2-home-add"><EventEditor editor={{mode:"new",date:day}} source={source} onSaved={saved} onClose={()=>setAdding(false)} closeOnSave permission={{canSave:permission.canCreate,reason:permission.reason,action:permission.action,canSelectCalendar:status?.canSelectCalendar,needsSelectionAuthorization:status?.needsCalendarSelectionAuthorization}}/></div>
    :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
   {/* Keyed by day: each change mounts the new day, which slides in from the side it was swiped toward. */}
-  <div key={day} className="v2-today-slide" data-dir={dir}><HomeCalendar today={day} dayWord={dayWord} read={read}/></div>
+  <div key={day} className="v2-today-slide" data-dir={dir}><HomeCalendar today={day} dayWord={dayWord} read={read} onAction={(event,mode)=>{setAdding(false);setSelected({event,mode});}}/></div>
+  {selected&&<HomeEventActions key={googleEventKey(selected.event.eventId,selected.event.calendarId)+selected.mode} event={selected.event} mode={selected.mode} day={day} source={source} onSaved={saved} onClose={()=>setSelected(null)}/>}
  </section>;
 }
 
@@ -73,7 +77,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  * All-day events are one group; timed events show only their time. Not connected / errors are stated, never shown as an
  * empty success.
  */
-export default function HomeCalendar({today,dayWord="today",read}:{today:string;dayWord?:string;read:HomeCalendarRead}) {
+export default function HomeCalendar({today,dayWord="today",read,onAction}:{today:string;dayWord?:string;read:HomeCalendarRead;onAction?:(event:GoogleEvent,mode:"edit"|"delete")=>void}) {
  const c=read.data?.connection;
  const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:Date.parse(e.start)<Date.parse(addDays(today,1)+"T00:00:00+09:00")&&Date.parse(e.end)>Date.parse(today+"T00:00:00+09:00"));
  const allDay=events.filter(e=>e.allDay), timed=events.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
@@ -83,8 +87,8 @@ export default function HomeCalendar({today,dayWord="today",read}:{today:string;
   {c&&!shown&&<p className="v2-meta v2-today-state">{c.state==='error'?<><span style={{color:'var(--v2-danger)'}}>Check the Google Calendar connection</span> · <Link href="/settings#gcal-h">Settings</Link></>:c.state==='configured'?<>Google Calendar not synced yet · <Link href="/settings#gcal-h">Settings</Link></>:<>Google Calendar not connected · <Link href="/settings#gcal-h">{c.configured?'Connect':'Settings'}</Link></>}</p>}
   {shown&&<>
    {events.length===0&&<p className="v2-empty">Nothing scheduled {dayWord}.</p>}
-   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link></li>)}</ul></div>}
-   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link></li>)}</ol>}
+   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link><EventButtons event={e} onAction={onAction}/></li>)}</ul></div>}
+   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link><EventButtons event={e} onAction={onAction}/></li>)}</ol>}
    {c.source==='local_fixture'&&<p className="v2-meta v2-today-sync">Sample data</p>}
   </>}
  </div>;
@@ -109,4 +113,9 @@ function SyncStatus({read}:{read:HomeCalendarRead}) {
  if(kind==='none')return null;
  const Icon=kind==='syncing'?RefreshCw:kind==='failed'?AlertTriangle:Check;
  return <span className="v2-sync-chip v2-num" data-state={kind} role="status" aria-label={full} title={full}><Icon size={13} aria-hidden="true"/><span aria-hidden="true">{short}</span></span>;
+}
+
+function EventButtons({event,onAction}:{event:GoogleEvent;onAction?:(event:GoogleEvent,mode:"edit"|"delete")=>void}) {
+ if(!onAction)return null;
+ return <span className="v2-home-event-tools" data-no-swipe>{(["edit","delete"] as const).map(mode=><button key={mode} type="button" className="v2-icon-btn" aria-label={`${mode==="edit"?"Edit":"Delete"} ${event.title||"(No title)"}`} title={mode==="edit"?"Edit event":"Delete event"} onClick={()=>onAction(event,mode)}>{mode==="edit"?<Pencil size={15} aria-hidden="true"/>:<Trash2 size={15} aria-hidden="true"/>}</button>)}</span>;
 }

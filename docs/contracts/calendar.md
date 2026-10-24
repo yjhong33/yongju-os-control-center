@@ -230,3 +230,11 @@ Google 공식 확인: [event insert](https://developers.google.com/workspace/cal
 설정 UI는 `needsReauthorization:true`이면 연결됨 상태에서도 `/api/calendar/connect`의 명시적인 ‘Google Calendar 다시 연결’ 링크를 제공한다. 기존 연결 해제나 사이트 로그아웃을 선행하지 않는다. 설명에는 동일 계정 확인용 이메일 권한과 본인 primary 수동 생성만 밝히고 새 scope는 사용자가 직접 동의한다. 홈·캘린더 생성 불가 안내의 `/settings#gcal-h`가 이 재연결 동작으로 이어져야 한다.
 
 계정 확인/토큰 갱신이 event intent 저장 전에 timeout이면 `503 calendar_identity_unavailable`로 반환한다(외부 일정 전송 0, operation 없음). 이 경우 같은 draft로 다시 시도할 수 있다. 실제 event 전송 뒤의 timeout만 `calendar_unknown`과 기존 operation verify로 처리한다.
+
+## 2026-10-25 Home manual deletion (UX-22)
+
+Home reuses EventEditor for explicit manual updates. `GET /api/calendar/status` adds `canDelete`, requiring the same existing manual-edit grant/configuration and verified account/calendar as manual updates.
+
+`DELETE /api/calendar/events/:id` requires `{ intent: "manual_delete", calendarId, opId, etag, confirm: "DELETE_EVENT", scope: "single", sendUpdates: "none" }`. The server rejects missing confirmation, different origin/account, read-only calendars, stale etag, non-organizers, guests and recurrence before dispatch. Deletion is conditional via `If-Match`; no notification request is sent. No new OAuth scope or migration. The existing operation ledger records kind `delete`, identity/status metadata only; confirmed deletion removes the matching cached event. Operation replay cannot send a second delete. Unknown outcomes offer requery-only verification; a missing/cancelled remote event confirms deletion, while a still-present event remains unknown.
+
+The named runtime confirmation warns that this site cannot undo deletion. Development tests use synthetic provider events only. Reference: [Google Events.delete](https://developers.google.com/workspace/calendar/api/v3/reference/events/delete), [conditional modification](https://developers.google.com/workspace/calendar/api/guides/version-resources).

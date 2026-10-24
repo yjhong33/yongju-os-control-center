@@ -17,7 +17,7 @@ const dateOf = (iso: string) => (iso.includes("T")?seoul(iso):iso).slice(0, 10);
  * `closeOnSave` (home quick add): after the server re-reads the saved event, the form closes and a notice says so.
  */
 /** `permission`: whether this form may save (create needs canCreate, edit needs canWrite) and, if not, why — shown in the form. */
-export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; permission?: { canSave: boolean; reason: string | null; canSelectCalendar?: boolean; needsSelectionAuthorization?: boolean; action?: { href: string; label: string } | null } }) {
+export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, onLockChange, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; onLockChange?: (locked:boolean)=>void; permission?: { canSave: boolean; reason: string | null; canSelectCalendar?: boolean; needsSelectionAuthorization?: boolean; action?: { href: string; label: string } | null } }) {
   const [original,setOriginal] = useState<GoogleEvent | null>(() => editor.mode === "edit" ? editor.event : null);
   const [form, setForm] = useState(() => ({
     title: original?.title ?? "", location: original?.location ?? "", description: original?.description ?? "",
@@ -85,7 +85,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     request.then(result => {
       if(!advanceEdit(result)) return;
       onSaved();
-      if (closeOnSave) { notify(`Added “${form.title.trim()}” to Google Calendar.`); onClose(); return; }
+      if (closeOnSave) { notify(`${original ? "Updated" : "Added"} “${form.title.trim()}” ${original ? "in" : "to"} Google Calendar.`); onClose(); return; }
       setState({ phase: "idle", message: "Saved to Google Calendar and confirmed." });
     })
       .catch((error: unknown) => {
@@ -105,6 +105,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
 
   const busy = state.phase === "saving" || state.phase === "verifying";
   const locked = busy || state.phase === "unknown";
+  useEffect(()=>{onLockChange?.(locked);},[locked,onLockChange]);
   return (
     <form className="v2-weekly-form" aria-busy={busy || undefined} onSubmit={e => { e.preventDefault(); save(); }} noValidate>
       <h2 className="v2-h2">{original ? "Edit event" : "New event"}</h2>

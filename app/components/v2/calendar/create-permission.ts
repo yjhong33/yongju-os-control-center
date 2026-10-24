@@ -5,7 +5,7 @@
  * the form is never presented as if it saved.
  */
 export type CalendarStatus = {
-  state: string; configured?: boolean; canWrite?: boolean; canCreate?: boolean; canEdit?:boolean; manualEditEnabled?:boolean;
+  state: string; configured?: boolean; canWrite?: boolean; canCreate?: boolean; canEdit?:boolean; canDelete?:boolean; manualEditEnabled?:boolean;
   canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; manualCreateEnabled?: boolean; needsReauthorization?: boolean; lastSuccessAt?: string | null;
 };
 

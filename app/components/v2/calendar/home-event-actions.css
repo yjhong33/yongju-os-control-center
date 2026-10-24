@@ -1,0 +1,6 @@
+.v2-today-list > li,.v2-today-allday li {display:flex;align-items:center;gap:4px;min-width:0;}
+.v2-today-list .v2-today-item,.v2-today-allday li > a {flex:1;min-width:0;overflow-wrap:anywhere;}
+.v2-home-event-tools {display:flex;flex-shrink:0;}
+.v2-home-event-tools .v2-icon-btn {width:44px;min-height:44px;}
+.v2-home-event-dialog {margin:auto;box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--v2-line);border-radius:16px;background:var(--v2-surface,var(--v2-bg));color:var(--v2-text);padding:20px;}
+.v2-home-event-dialog::backdrop {background:rgb(0 0 0 / .45);}
