@@ -11,7 +11,8 @@ export const HOME_URLS = {
   // MAIL-CONFIRM: this week's attention cohort with the server's confirmation summary (docs/contracts/mail-confirmation.md).
   library: "/api/library?view=attention",
   tasks: "/api/tasks?status=open",
-  calendar: (today: string) => `/api/calendar/events?from=${today}&to=${addDays(today, 1)}`,
+  // Yesterday through tomorrow (the Today section swipes one day either way); `to` is exclusive.
+  calendar: (today: string) => `/api/calendar/events?from=${addDays(today, -1)}&to=${addDays(today, 2)}`,
   week: (today: string) => `/api/weekly-concepts?weekStart=${weekStartOf(today)}`,
 };
 export function homeReadUrls(today = kstToday()) {
