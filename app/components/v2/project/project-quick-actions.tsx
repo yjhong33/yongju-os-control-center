@@ -250,16 +250,28 @@ function TaskList({ projectId, name, tasks, disabled }: { projectId: string; nam
       setDrag({ id: task.id, from: index, to: index, offset: 0, row: p.row });
     }, HOLD_MS) };
   };
-  const move = (event: ReactPointerEvent<HTMLLIElement>) => {
+  const move = (event: PointerEvent | ReactPointerEvent<HTMLLIElement>) => {
     const p = press.current; if (!p || p.pointerId !== event.pointerId) return;
     if (!p.active) { if (Math.hypot(event.clientX - p.x, event.clientY - p.y) > SLOP) endPress(false); return; }
     event.preventDefault();
     const el = list.current; if (!el) return;
     const box = el.getBoundingClientRect();
-    if (event.clientY < box.top + 14) el.scrollTop -= 6; else if (event.clientY > box.bottom - 14) el.scrollTop += 6;
+    // The card shows about one row, so the list scrolls only once the finger leaves it.
+    if (event.clientY < box.top) el.scrollTop -= 4; else if (event.clientY > box.bottom) el.scrollTop += 4;
     const dy = event.clientY - p.y + (el.scrollTop - p.scroll);
     setDrag(d => d && { ...d, to: Math.max(0, Math.min(base.length - 1, d.from + Math.round(dy / p.row))), offset: dy });
   };
+
+  // Once a task is lifted, follow the finger anywhere: the card is short, and the lifted row can move in the DOM (losing
+  // pointer capture), so the drop is often outside every row.
+  useEffect(() => {
+    if (!drag) return;
+    const up = () => endPress(true), cancel = () => endPress(false);
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
+  });
 
   return <>
     <ul ref={list} className="v2-pj-tasks" id={listId} aria-label={`Open tasks in ${name}`} data-no-swipe="" data-more={more || undefined} data-dragging={drag ? "" : undefined}>
@@ -267,7 +279,7 @@ function TaskList({ projectId, name, tasks, disabled }: { projectId: string; nam
         const lifted = drag?.id === task.id;
         const shift = lifted && drag ? drag.offset - (drag.to - drag.from) * drag.row : 0;
         return <li key={task.id} className="v2-pj-task" data-next={task.isNext || undefined} data-lifted={lifted || undefined} style={lifted ? { transform: `translateY(${shift}px)` } : undefined}
-          onPointerDown={event => down(event, task, base.indexOf(task))} onPointerMove={move} onPointerUp={() => endPress(true)} onPointerCancel={() => endPress(false)}
+          onPointerDown={event => down(event, task, base.indexOf(task))} onPointerMove={event => { if (!press.current?.active) move(event); }} onPointerUp={() => { if (!press.current?.active) endPress(false); }} onPointerCancel={() => { if (!press.current?.active) endPress(false); }}
           onContextMenu={event => { if (press.current) event.preventDefault(); }}>
           <button type="button" className="v2-todo-check" disabled={disabled || busy !== null} onClick={() => void done(task)} aria-label={`Done: ${task.title}`} title="Done"><Check size={16} aria-hidden="true" /></button>
           <div className="v2-pj-task-main">

@@ -8,7 +8,7 @@ Owner request (Home › Next Actions):
 
 ## Visible changes
 - No `Due/Overdue/Planned` text on the card header or task rows (the task meta line is gone).
-- Cards are 132px tall (name line + two 44px task rows). The project name is one line with an ellipsis (full name in the link title).
+- Cards are 68px tall (name line + one 32px task row; the 44px check and ⋯ targets reach into the card padding). First shipped at 132px; halved on request. The project name is one line with an ellipsis (full name in the link title).
 - Task titles are one line. Only a title that does not fit runs a seamless right-to-left loop (~28px/s, short pause at the
   start, soft edge fade, full title as tooltip). `prefers-reduced-motion` shows a still one-line ellipsis instead.
 - More than two tasks scroll inside the card with a bottom fade; the "N more / Show fewer" toggle is removed.

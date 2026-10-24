@@ -57,11 +57,11 @@ try{
  const scroll0=await p.evaluate(()=>scrollY);
  await touch('touchStart',x,y);await p.waitForTimeout(650);
  assert.equal(await card(p).locator('[data-lifted]').count(),1,'long press lifts the task');
- for(let i=1;i<=9;i++){await touch('touchMove',x,y+i*5);await p.waitForTimeout(16);}
+ for(let i=1;i<=5;i++){await touch('touchMove',x,y+i*4);await p.waitForTimeout(16);}
  await card(p).screenshot({path:`${out}/dragging-390.png`});
  assert.equal(await p.evaluate(()=>scrollY),scroll0,'the page does not scroll while dragging');
  const saved=p.waitForResponse(r=>r.url().endsWith('/steps/reorder')&&r.request().method()==='POST');
- await touch('touchEnd',x,y+45);assert.equal((await saved).status(),200);
+ await touch('touchEnd',x,y+20);assert.equal((await saved).status(),200);
  await p.waitForTimeout(800);
  assert.deepEqual(await order(),[titles[1],titles[0],titles[2],titles[3]],'new order saved in D1');
  assert.deepEqual((await card(p).locator('.v2-marquee-text:not(.v2-marquee-copy)').allInnerTexts()).slice(0,2),[titles[1],titles[0]],'Home shows the new order');

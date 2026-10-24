@@ -1242,8 +1242,8 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
 .v2-grant-chevron { flex: 0 0 16px; width: 16px; height: 16px; transform-origin: 50% 50%; }
 .v2-grant-tools { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--v2-line-soft); }
 
-/* Next Actions, user request 2026-10-24: no dates; every card is the same fixed height (project name on one line, two
-   44px task rows); a long task title stays on one line and slowly slides in from the right; more tasks than fit scroll
+/* Next Actions, user request 2026-10-24: no dates; every card is the same fixed height (project name on one line, one
+   task row; see the half-height block below); a long task title stays on one line and slowly slides in from the right; more tasks than fit scroll
    inside the card with a soft fade; a long press lifts a task so it can be dragged into a new order. */
 .v2-pj-stack { --v2-pj-card-h: 132px; }
 .v2-pj-stack .v2-pj-card { height: var(--v2-pj-card-h); overflow: hidden; }
@@ -1261,6 +1261,14 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
 .v2-pj-stack .v2-pj-task[data-lifted] { z-index: 2; background: color-mix(in srgb, var(--pc, var(--v2-primary)) 26%, var(--v2-surface)); box-shadow: 0 8px 18px -6px rgb(0 0 0 / .45); border-top-color: transparent; }
 .v2-pj-stack .v2-pj-task[data-lifted] + .v2-pj-task { border-top-color: transparent; }
 .v2-pj-stack .v2-pj-note { flex: 0 0 auto; }
+/* User request 2026-10-24 (later): half the height — name line + one 32px task row (the 44px check and menu targets reach
+   into the card padding); further tasks scroll inside. */
+.v2-pj-stack { --v2-pj-card-h: 68px; }
+.v2-pj-stack .v2-pj-card { padding: 8px 12px 6px; gap: 2px; }
+.v2-pj-stack .v2-pj-task, .v2-pj-stack .v2-pj-step { min-height: 32px; }
+.v2-pj-stack .v2-pj-task .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { margin-top: -6px; margin-bottom: -6px; }
+.v2-pj-stack .v2-pj-set { min-height: 44px; margin: -4px 0 -8px; }
+.v2-pj-stack .v2-pj-tasks[data-more]:not([data-dragging]) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent); }
 
 /* .v2-root p sets text-wrap: pretty, which would turn wrapping back on; nowrap must win here. */
 .v2-root .v2-marquee { overflow: hidden; white-space: nowrap; text-wrap: nowrap; min-width: 0; }
