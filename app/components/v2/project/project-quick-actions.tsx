@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { CalendarClock, Check, CheckCheck, ChevronDown, MoreHorizontal, Plus } from "lucide-react";
+import { CalendarClock, Check, CheckCheck, MoreHorizontal, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
-import ClampTitle from "../home/clamp-title";
+import MarqueeTitle from "../home/marquee-title";
 import { keepDots } from "../text";
 import ProjectSwatch from "./project-swatch";
 import { appearanceFor, useDisplaySettings } from "../home/display-settings";
@@ -17,9 +17,8 @@ import { projectExecutionSource as source, refreshProjects, useProjects, type Ex
 type Step = { id: string; title: string; version: string };
 /** One open task from GET /api/tasks?status=open (project_steps, never a copy). */
 export type HomeTask = { id: string; projectId: string; title: string; status: string; isNext: boolean; position: number; dueOn: string | null; version: string };
-/** UX-18: two tasks preview in a half-width card; the rest open in place. */
-const TASKS_SHOWN = 2;
-const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+/** Hold this long on a task (without moving more than SLOP px) to pick it up and drag it to a new place. */
+const HOLD_MS = 450, SLOP = 8;
 
 /**
  * Home project card (UX-10). Header: project icon · project name · short date · ⋯ (popover). Body: a check
@@ -31,11 +30,14 @@ const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10
  * UX-18: one of two cards per row. The project is told apart by the card's colour and surface (its chosen preset, with
  * the name always shown); the icon is small. No pin (Home order is set in "Edit Home"; the stored pin value is left
  * untouched) and no "N open" count.
+ * User request 2026-10-24: no due dates on the card, and every card has the same fixed height whatever it holds. Titles
+ * stay on one line (a long one slides in from the right), extra tasks scroll inside the card, and a long press on a task
+ * picks it up to drag it into a new order.
  */
-export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, due, overdue, tasks = null, today }: {
-  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null; due: string | null; overdue: boolean;
-  /** UX-15: every open task of this project (next first). null = the task list is unavailable; fall back to the next action. */
-  tasks?: HomeTask[] | null; today?: string;
+export default function HomeProjectCard({ projectId, name, href, hasStep, actionTitle, tasks = null }: {
+  projectId: string; name: string; href: string; hasStep: boolean; actionTitle: string | null;
+  /** UX-15: every open task of this project, in its saved order. null = the task list is unavailable; fall back to the next action. */
+  tasks?: HomeTask[] | null;
 }) {
   const { state, items } = useProjects();
   const item = items[projectId];
@@ -112,8 +114,6 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
             <ProjectSwatch projectId={projectId} size={13} />
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
           </span>
-          {/* With a task list the dates sit on each task. */}
-          {!(tasks && tasks.length > 0) && due && <span className="v2-meta v2-num v2-pj-due" data-overdue={overdue || undefined}>{due}</span>}
         </span>
         {ready && !completed && <PopoverMenu label="Project actions" triggerClassName="v2-icon-btn v2-pj-more" items={[
           { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
@@ -121,10 +121,10 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}
       </div>
       {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
-        : tasks && tasks.length > 0 ? <TaskList projectId={projectId} name={name} tasks={tasks} today={today ?? ""} disabled={busy} />
+        : tasks && tasks.length > 0 ? <TaskList projectId={projectId} name={name} tasks={tasks} disabled={busy} />
         : actionTitle ? <div className="v2-pj-step">
           <button type="button" className="v2-todo-check" disabled={busy || !ready} onClick={() => void completeAction()} aria-label={`Done: ${actionTitle}`} title="Done"><Check size={16} aria-hidden="true" /></button>
-          <ClampTitle text={actionTitle} className="v2-pj-action" />
+          <MarqueeTitle text={actionTitle} className="v2-pj-action" />
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />Set the next task</Link>}
       {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
@@ -136,19 +136,49 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
 }
 
 /**
- * UX-15: a project's open tasks on Home. The next task comes first and is marked; up to two show (UX-18), the rest open in place
- * ("Show all tasks · N") in the normal page flow — no inner scroller. Each row finishes that one task (the same PATCH as the
- * project's 할 일 tab, with its version), disappears at once, and offers Undo. Titles wrap to two lines with "Show all".
+ * UX-15: a project's open tasks on Home. Each row finishes that one task (the same PATCH as the project's 할 일 tab, with
+ * its version), disappears at once, and offers Undo.
+ * User request 2026-10-24: every task shows on one line in the saved order; more than fit scroll inside the card (which keeps
+ * its height). Hold a task for a moment to pick it up, drag it up or down, and let go to save the new order with the
+ * project's reorder route (POST /api/projects/:id/steps/reorder, every step's version checked). Finished tasks keep their
+ * places among the project's steps; only the open ones move. The project page's Move up/down stays the keyboard path.
  */
-function TaskList({ projectId, name, tasks, today, disabled }: { projectId: string; name: string; tasks: HomeTask[]; today: string; disabled: boolean }) {
-  const [all, setAll] = useState(false);
+function TaskList({ projectId, name, tasks, disabled }: { projectId: string; name: string; tasks: HomeTask[]; disabled: boolean }) {
   const [hidden, setHidden] = useState<Record<string, true>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean; undo?: { id: string; version: string } } | null>(null);
-  const open = tasks.filter(t => !hidden[t.id]);
-  const shown = all ? open : open.slice(0, TASKS_SHOWN);
+  // The order shown after a drop, until the refreshed task list arrives.
+  const [saved, setSaved] = useState<{ from: HomeTask[]; ids: string[] } | null>(null);
+  const order = saved?.from === tasks ? saved.ids : null;
+  const [drag, setDrag] = useState<{ id: string; from: number; to: number; offset: number; row: number } | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const press = useRef<{ id: string; pointerId: number; x: number; y: number; scroll: number; row: number; timer: ReturnType<typeof setTimeout> | null; active: boolean } | null>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => () => { if (press.current?.timer) clearTimeout(press.current.timer); }, []);
+  // While a task is picked up the page must not scroll under the finger. This has to be a non-passive listener that is
+  // already in place when the touch starts, so the browser asks it before scrolling.
+  useEffect(() => {
+    const el = list.current; if (!el) return;
+    const hold = (event: TouchEvent) => { if (press.current?.active && event.cancelable) event.preventDefault(); };
+    el.addEventListener("touchmove", hold, { passive: false });
+    return () => el.removeEventListener("touchmove", hold);
+  }, []);
+
+  const byId = new Map(tasks.map(t => [t.id, t]));
+  const base = (order ? order.map(id => byId.get(id)).filter((t): t is HomeTask => Boolean(t)) : tasks).filter(t => !hidden[t.id]);
+  const shown = drag ? moveItem(base, drag.from, drag.to) : base;
   const listId = `pj-tasks-${projectId}`;
   const endpoint = `/api/projects/${encodeURIComponent(projectId)}/steps`;
+  // A soft fade at the bottom while more tasks are below.
+  useEffect(() => {
+    const el = list.current; if (!el) return;
+    const check = () => setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const observer = new ResizeObserver(check); observer.observe(el);
+    return () => { el.removeEventListener("scroll", check); observer.disconnect(); };
+  }, [shown.length]);
+
   const patch = async (id: string, version: string, body: Record<string, unknown>) => {
     const r = await fetch(`${endpoint}/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedUpdatedAt: version, ...body }) });
     const payload = await r.json().catch(() => ({})) as { item?: HomeTask; code?: string };
@@ -177,22 +207,83 @@ function TaskList({ projectId, name, tasks, today, disabled }: { projectId: stri
     catch { setNote({ text: "Couldn’t undo. Please check the project.", error: true }); }
     finally { setBusy(null); }
   };
+
+  // The open tasks take the slots they already hold among all of the project's steps, in their new order.
+  const saveOrder = async (ids: string[]) => {
+    setSaved({ from: tasks, ids }); setBusy("order"); setNote(null);
+    try {
+      const r = await fetch(endpoint, { cache: "no-store" });
+      const body = await r.json() as { items?: { id: string; version: string; position: number; archivedAt: string | null }[]; code?: string };
+      if (!r.ok || !body.items) throw new Error(body.code ?? "storage_unavailable");
+      const active = body.items.filter(s => !s.archivedAt).sort((a, b) => a.position - b.position);
+      const moving = new Set(ids);
+      if (active.filter(s => moving.has(s.id)).length !== ids.length) throw new Error("version_conflict");
+      const queue = [...ids];
+      const full = active.map(s => moving.has(s.id) ? queue.shift()! : s.id);
+      const saved = await fetch(`${endpoint}/reorder`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ order: full, expectedVersions: Object.fromEntries(active.map(s => [s.id, s.version])) }) });
+      const result = await saved.json().catch(() => ({})) as { code?: string };
+      if (!saved.ok) throw new Error(result.code ?? "storage_unavailable");
+      refresh();
+    } catch (error) {
+      setSaved(null);
+      const code = error instanceof Error ? error.message : "storage_unavailable";
+      setNote({ text: code === "version_conflict" ? "The tasks changed elsewhere. The latest order was reloaded." : "Couldn’t save the order. Please try again.", error: true });
+      refresh();
+    } finally { setBusy(null); }
+  };
+
+  const endPress = (commit: boolean) => {
+    const p = press.current; press.current = null;
+    if (p?.timer) clearTimeout(p.timer);
+    if (!p?.active) return;
+    const current = drag; setDrag(null);
+    if (commit && current && current.from !== current.to) void saveOrder(moveItem(base, current.from, current.to).map(t => t.id));
+  };
+  const down = (event: ReactPointerEvent<HTMLLIElement>, task: HomeTask, index: number) => {
+    if (disabled || busy !== null || base.length < 2 || event.button !== 0 || (event.target as Element).closest("button, a")) return;
+    const row = event.currentTarget, pointerId = event.pointerId;
+    press.current = { id: task.id, pointerId, x: event.clientX, y: event.clientY, scroll: list.current?.scrollTop ?? 0, row: row.offsetHeight, active: false, timer: setTimeout(() => {
+      const p = press.current; if (!p || p.id !== task.id) return;
+      p.active = true; p.timer = null;
+      try { row.setPointerCapture(pointerId); } catch { /* the pointer already ended */ }
+      navigator.vibrate?.(12);
+      setDrag({ id: task.id, from: index, to: index, offset: 0, row: p.row });
+    }, HOLD_MS) };
+  };
+  const move = (event: ReactPointerEvent<HTMLLIElement>) => {
+    const p = press.current; if (!p || p.pointerId !== event.pointerId) return;
+    if (!p.active) { if (Math.hypot(event.clientX - p.x, event.clientY - p.y) > SLOP) endPress(false); return; }
+    event.preventDefault();
+    const el = list.current; if (!el) return;
+    const box = el.getBoundingClientRect();
+    if (event.clientY < box.top + 14) el.scrollTop -= 6; else if (event.clientY > box.bottom - 14) el.scrollTop += 6;
+    const dy = event.clientY - p.y + (el.scrollTop - p.scroll);
+    setDrag(d => d && { ...d, to: Math.max(0, Math.min(base.length - 1, d.from + Math.round(dy / p.row))), offset: dy });
+  };
+
   return <>
-    <ul className="v2-pj-tasks" id={listId} aria-label={`Open tasks in ${name}`}>
+    <ul ref={list} className="v2-pj-tasks" id={listId} aria-label={`Open tasks in ${name}`} data-no-swipe="" data-more={more || undefined} data-dragging={drag ? "" : undefined}>
       {shown.map(task => {
-        const late = Boolean(task.dueOn && today && task.dueOn < today);
-        const meta = [task.isNext ? "Next" : null, task.status === "waiting" ? "Waiting" : task.status === "blocked" ? "Blocked" : null, task.dueOn ? `${late ? "Overdue" : "Due"} ${md(task.dueOn)}` : null].filter(Boolean);
-        return <li key={task.id} className="v2-pj-task" data-next={task.isNext || undefined}>
+        const lifted = drag?.id === task.id;
+        const shift = lifted && drag ? drag.offset - (drag.to - drag.from) * drag.row : 0;
+        return <li key={task.id} className="v2-pj-task" data-next={task.isNext || undefined} data-lifted={lifted || undefined} style={lifted ? { transform: `translateY(${shift}px)` } : undefined}
+          onPointerDown={event => down(event, task, base.indexOf(task))} onPointerMove={move} onPointerUp={() => endPress(true)} onPointerCancel={() => endPress(false)}
+          onContextMenu={event => { if (press.current) event.preventDefault(); }}>
           <button type="button" className="v2-todo-check" disabled={disabled || busy !== null} onClick={() => void done(task)} aria-label={`Done: ${task.title}`} title="Done"><Check size={16} aria-hidden="true" /></button>
           <div className="v2-pj-task-main">
-            <ClampTitle text={task.title} className="v2-pj-action" />
-            {meta.length > 0 && <span className="v2-meta v2-num v2-pj-task-meta" data-overdue={late || undefined}>{meta.join(" · ")}</span>}
+            <MarqueeTitle text={task.title} className="v2-pj-action" />
+            {task.status === "waiting" || task.status === "blocked" ? <span className="v2-sr-only">{task.status === "waiting" ? "Waiting" : "Blocked"}</span> : null}
           </div>
         </li>;
       })}
     </ul>
-    {open.length > TASKS_SHOWN && <button type="button" className="v2-link-btn v2-pj-more-tasks" aria-expanded={all} aria-controls={listId} aria-label={all ? `Show fewer tasks in ${name}` : `Show all ${open.length} tasks in ${name}`} onClick={() => setAll(v => !v)}>
-      {all ? "Show fewer" : `${open.length - TASKS_SHOWN} more`}<ChevronDown size={15} aria-hidden="true" data-open={all || undefined} /></button>}
-    {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" onClick={() => void undo()} disabled={busy !== null}>Undo</button></>}</p>}
+    {note && <p aria-live="polite" className="v2-meta v2-pj-note" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}{note.undo && <> <button type="button" className="v2-link-btn" onClick={() => void undo()} disabled={busy !== null}>Undo</button></>}</p>}
   </>;
+}
+
+function moveItem<T>(items: T[], from: number, to: number) {
+  const next = items.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
 }

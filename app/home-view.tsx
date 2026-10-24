@@ -23,7 +23,6 @@ type NowItem = ReturnType<typeof buildNowList>[number];
 function formatKoreanDate(isoDate: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
-const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
 type Arrival = { key: string; id: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; confirmed: boolean; original: string | null };
 /** One attention row. The server already limits to this KST week (arrival time), drops archived rows and sorts newest first. */
@@ -62,10 +61,10 @@ export default function HomeView({ life, lamEntries, attention, attentionError =
   // The order before "Restore default order", kept here so the Undo below survives the editor closing.
   const [resetFrom, setResetFrom] = useState<DisplaySettings | null>(null);
   const heldProjects = projects.filter(project => project.status === "paused");
-  // UX-15: open tasks per project from the one task read, next task first, then by due date, then saved order.
+  // UX-15: open tasks per project from the one task read, in the saved order (a long press on Home drags a task to a new place).
   const tasksByProject = new Map<string, HomeTask[]>();
   for (const task of tasks ?? []) tasksByProject.set(task.projectId, [...(tasksByProject.get(task.projectId) ?? []), task]);
-  for (const list of tasksByProject.values()) list.sort((a, b) => Number(b.isNext) - Number(a.isNext) || (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999") || a.position - b.position);
+  for (const list of tasksByProject.values()) list.sort((a, b) => a.position - b.position);
 
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && (attention?.summary.total ?? 0) === 0;
 
@@ -77,13 +76,11 @@ export default function HomeView({ life, lamEntries, attention, attentionError =
               <EmptyState icon={FolderKanban} title="No active projects" action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />New project</Link>} />
             ) : (
               <div className="v2-pj-stack" data-count={Math.min(activeProjects.length, 6)}>{activeProjects.slice(0, 6).map(project => {
-                // Card = project · its open tasks (next first) · a short date only when it exists · one small menu.
+                // Card = project · its open tasks in order · one small menu. No dates (user request 2026-10-24).
                 const step = project.execution?.nextStepTitle ?? null;
                 const action = step ?? project.nextAction ?? null;
-                const dueOn = step ? project.execution?.nextStepDueOn ?? null : null;
-                const due = dueOn ? `${dueOn < today ? "Overdue " : "Due "}${shortDate(dueOn)}` : action && project.plannedOn ? `Planned ${shortDate(project.plannedOn)}` : null;
-                return <HomeProjectCard key={project.id} projectId={project.id} name={project.title} href={projectHref(project.id)} hasStep={Boolean(step)} actionTitle={action} due={due} overdue={Boolean(dueOn && dueOn < today)}
-                  tasks={tasks ? tasksByProject.get(project.id) ?? [] : null} today={today} />;
+                return <HomeProjectCard key={project.id} projectId={project.id} name={project.title} href={projectHref(project.id)} hasStep={Boolean(step)} actionTitle={action}
+                  tasks={tasks ? tasksByProject.get(project.id) ?? [] : null} />;
               })}</div>
             )}
             {activeProjects.length > 6 && <Link href="/projects" className="v2-text-link">{activeProjects.length - 6} more in progress ›</Link>}

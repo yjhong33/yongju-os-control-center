@@ -1241,3 +1241,36 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
 /* Grant card chevron: a fixed box turning on its own centre. */
 .v2-grant-chevron { flex: 0 0 16px; width: 16px; height: 16px; transform-origin: 50% 50%; }
 .v2-grant-tools { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--v2-line-soft); }
+
+/* Next Actions, user request 2026-10-24: no dates; every card is the same fixed height (project name on one line, two
+   44px task rows); a long task title stays on one line and slowly slides in from the right; more tasks than fit scroll
+   inside the card with a soft fade; a long press lifts a task so it can be dragged into a new order. */
+.v2-pj-stack { --v2-pj-card-h: 132px; }
+.v2-pj-stack .v2-pj-card { height: var(--v2-pj-card-h); overflow: hidden; }
+.v2-pj-stack .v2-pj-name-text { display: block; white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; -webkit-line-clamp: unset; }
+.v2-pj-stack .v2-pj-headline .v2-pj-name { min-width: 0; max-width: 100%; }
+.v2-pj-stack .v2-pj-tasks { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; }
+.v2-pj-stack .v2-pj-tasks::-webkit-scrollbar { display: none; }
+.v2-pj-stack .v2-pj-tasks[data-more]:not([data-dragging]) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
+.v2-pj-stack .v2-pj-task { flex: 0 0 auto; align-items: center; min-height: 44px; position: relative; border-radius: var(--v2-r-sm); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.v2-pj-stack .v2-pj-tasks > .v2-pj-task:nth-child(n) .v2-pj-task-main { padding: 0; }
+.v2-pj-stack .v2-pj-tasks > .v2-pj-task:nth-child(n) .v2-todo-check, .v2-pj-stack .v2-pj-step .v2-todo-check { place-items: center; padding-top: 0; }
+.v2-pj-stack .v2-pj-step { align-items: center; min-height: 44px; }
+.v2-pj-stack .v2-pj-step .v2-marquee { flex: 1; min-width: 0; }
+.v2-pj-stack .v2-pj-tasks[data-dragging] { cursor: grabbing; }
+.v2-pj-stack .v2-pj-task[data-lifted] { z-index: 2; background: color-mix(in srgb, var(--pc, var(--v2-primary)) 26%, var(--v2-surface)); box-shadow: 0 8px 18px -6px rgb(0 0 0 / .45); border-top-color: transparent; }
+.v2-pj-stack .v2-pj-task[data-lifted] + .v2-pj-task { border-top-color: transparent; }
+.v2-pj-stack .v2-pj-note { flex: 0 0 auto; }
+
+/* .v2-root p sets text-wrap: pretty, which would turn wrapping back on; nowrap must win here. */
+.v2-root .v2-marquee { overflow: hidden; white-space: nowrap; text-wrap: nowrap; min-width: 0; }
+.v2-marquee-track { display: inline-flex; }
+.v2-marquee-copy { padding-left: var(--mq-gap); }
+.v2-marquee[data-run] { -webkit-mask-image: linear-gradient(to right, transparent, #000 6px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, transparent, #000 6px, #000 calc(100% - 16px), transparent); }
+.v2-marquee[data-run] .v2-marquee-track { animation: v2-marquee var(--mq-duration) linear infinite; will-change: transform; }
+@keyframes v2-marquee { 0%, 14% { transform: translateX(0); } 100% { transform: translateX(calc(-1 * var(--mq-distance))); } }
+@media (prefers-reduced-motion: reduce) {
+  .v2-marquee[data-run] { -webkit-mask-image: none; mask-image: none; }
+  .v2-marquee[data-run] .v2-marquee-track { display: block; overflow: hidden; text-overflow: ellipsis; animation: none; }
+  .v2-marquee-copy { display: none; }
+}
