@@ -230,3 +230,11 @@ Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions3
 - docs/results/UX-19-integration.md 및 docs/approvals/UX-19-0025.md에 정확한 대상/SQL/해시/활성 gate 보존/필요 승인·인증을 기록. 기존0024 승인과 코드 배포 승인을 새0025 승인으로 확대하지 않았다.
 
 UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab61`, branch `codex/ux-19-integration`. 승인 패킷/실제 확인 범위는 위 결과 문서를 기준으로 한다.
+
+## UX-19/UX-20 private trial live (2026-10-24)
+
+- 승인된 D1 `e04c7fec-66e9-439c-8c06-4ffd786b3bf1`에 migration `0025_mail_confirmation.sql` 단일 nullable column을 적용했다. 사전 백업·격리 복원 검증, 적용 history/schema와 기존 행 보존 증거는 `docs/results/UX-19-deployment.md`와 `docs/approvals/UX-19-0025.md`에 기록.
+- UX-19 backend와 Claude UX-19/UX-20, 이어진 모바일 캘린더·탭·Today 스와이프 변경을 `codex/ux-19-integration`에 fast-forward 통합했다. HEAD `863bfb99e648c6fd51a01143cc79bea354a9e93c`는 `origin/codex/mobile-deploy`와 같고 migration/release `112562e`의 후손이다.
+- 최신 Actions `40072838636` 성공: validate:project, TypeScript, build, 527/527 tests, D1 migration-history gate, 기존 Worker deploy 및 private access check. 기존 trial URL 최신 deployment `84ee4144-0c35-438d-b2b7-fdffdc748fa6`, version `6319699d-2f7d-4236-a7e0-c964073863ba` at 100%.
+- 실제 로그인 화면 read-only 확인: Curlio, Needs Attention `0 to confirm · 14 total`. Confirm·Archive·Gmail 읽음 쓰기는 수행하지 않았다. 이전 7/7과 다른 현재 집계 원인은 확인되지 않았다.
+- 실제 Android/iOS 설치 앱의 splash/아이콘 갱신·터치 제스처 확인은 남아 있다. 상세 결과·승인 범위는 `docs/results/UX-19-deployment.md`를 따른다.
