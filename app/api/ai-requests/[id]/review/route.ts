@@ -5,12 +5,12 @@ import { createAiRequestStore, validateAiReviewInput } from "@/lib/ai/ai-request
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getChatGPTUser();
-  if (!user) return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
-  if (!env.DB) return NextResponse.json({ error: "검토 저장소를 사용할 수 없습니다." }, { status: 503 });
+  if (!user) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+  if (!env.DB) return NextResponse.json({ error: "The review store is unavailable." }, { status: 503 });
   let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "입력 형식을 확인해 주세요." }, { status: 400 }); }
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Check the input format." }, { status: 400 }); }
   const parsed = validateAiReviewInput(body);
-  if (!parsed.ok) return NextResponse.json({ error: "검토 내용을 확인해 주세요.", fields: parsed.errors }, { status: 422 });
+  if (!parsed.ok) return NextResponse.json({ error: "Check the review details.", fields: parsed.errors }, { status: 422 });
   const { id: requestId } = await params;
   try {
     const review = await createAiRequestStore(env.DB).reviewRun({
@@ -22,9 +22,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
     return NextResponse.json({ review }, { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "검토할 실행 결과를 찾지 못했습니다." }, { status: 404 });
-    if (error instanceof Error && error.message === "NOT_REVIEWABLE") return NextResponse.json({ error: "현재 결과는 검토 대기 상태가 아닙니다." }, { status: 409 });
+    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "The result to review was not found." }, { status: 404 });
+    if (error instanceof Error && error.message === "NOT_REVIEWABLE") return NextResponse.json({ error: "This result is not awaiting review." }, { status: 409 });
     console.error("Internal AI run review failed", error);
-    return NextResponse.json({ error: "검토 결과를 저장하지 못했습니다. 다시 시도해 주세요." }, { status: 503 });
+    return NextResponse.json({ error: "Could not save the review. Try again." }, { status: 503 });
   }
 }

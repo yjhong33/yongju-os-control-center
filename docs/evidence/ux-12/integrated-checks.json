@@ -1,0 +1,102 @@
+{
+  "applicationSource": "e831f11e1fa839b92ef2f8b892b5e402bb1e67e7",
+  "frontendCode": "bcf8976",
+  "frontendHandoff": "f8a9949",
+  "integration": "5bb3210",
+  "releaseDelta": "Review/report/contract and generated developer-history metadata only; release source also tested as a whole before commit.",
+  "unit": {
+    "tests": 468,
+    "pass": 468,
+    "fail": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 29
+  },
+  "checks": [
+    {
+      "name": "docs",
+      "result": "pass",
+      "log": "/tmp/ux12-release-docs.log",
+      "sha256": "ecf8f3c76fc7ca7133912ea5abb6f216f80f80bc05d521068a450a823f7f54b5"
+    },
+    {
+      "name": "types",
+      "result": "pass",
+      "log": "/tmp/ux12-release-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "result": "pass",
+      "log": "/tmp/ux12-final-lint-v2.log",
+      "sha256": "e88396547ca7cc325b3593e22916f0f9dfef2053de549fd80557b5d8478554cb"
+    },
+    {
+      "name": "unit",
+      "result": "pass",
+      "log": "/tmp/ux12-release-unit.log",
+      "sha256": "27549ec0b136fa697155a43765cde6a717bfd40cd8687e49e803038329d007a6"
+    },
+    {
+      "name": "build",
+      "result": "pass",
+      "log": "/tmp/ux12-release-build.log",
+      "sha256": "1abf39321da4b33114e27b10e3d38d9c57c166cfe074b9fda58f32081aac3a61"
+    },
+    {
+      "name": "api",
+      "result": "pass",
+      "log": "/tmp/ux12-final-api.log",
+      "sha256": "75c85e7c3f4f6b12229d90d199ae360c242e4205ff3d8fe0f1673799ea313934"
+    },
+    {
+      "name": "mobile",
+      "result": "pass",
+      "log": "/tmp/ux12-integrated-mobile-v2.log",
+      "sha256": "fd25576c26fac525d1038926e889807a163d8051668a0ca80a2f78d609084b0c"
+    },
+    {
+      "name": "ux11-api",
+      "result": "pass",
+      "log": "/tmp/ux12-final-ux11-api.log",
+      "sha256": "5c840bfd2be3e53d4518779653ac60378706132c572efd90d36fc7ff1659622e"
+    },
+    {
+      "name": "ux04",
+      "result": "pass",
+      "log": "/tmp/ux12-final-ux04-work-projects.log",
+      "sha256": "214a264f717473073cafee0e14a780dde10c5057e707357e806a84160937ea6d"
+    },
+    {
+      "name": "ux08",
+      "result": "pass",
+      "log": "/tmp/ux12-stable-ux08-home-calendar-lam-settings.log",
+      "sha256": "5f718a1b6df00da490c07f125d7ea566762f43e1858613d5433dd7e079235135"
+    },
+    {
+      "name": "ux10",
+      "result": "pass",
+      "log": "/tmp/ux12-stable-ux10-design-english.log",
+      "sha256": "3579900685634ebbfc23bbcfa0c2ad6a6e21842abfb030acb7c0f8c5f1c62815"
+    },
+    {
+      "name": "ux11",
+      "result": "pass",
+      "log": "/tmp/ux12-stable-ux11-mobile-polish.log",
+      "sha256": "e66446359153f490ac2dc0aa7e102160e873ddc6503ab15f6c5b4d5468573bfc"
+    }
+  ],
+  "strictDesignAudit": {
+    "result": "pass",
+    "exitCode": 0,
+    "observedOutput": "no findings; DONE audit",
+    "note": "Initial independent run completed with exit0 (tool session68166). An unintended duplicate from the browser-suite loop overwrote its local log and was terminated; that incomplete log is not cited as a pass."
+  },
+  "limits": [
+    "Synthetic Google endpoints only; no personal event writes",
+    "Gmail actual mailbox8 lessons, lastDay8; authenticated app persistence unavailable",
+    "Chromium emulation only, not physical PWA/WebKit",
+    "No schema/migration/dependency/workflow change"
+  ]
+}

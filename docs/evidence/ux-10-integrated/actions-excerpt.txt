@@ -1,0 +1,6 @@
+2026-10-21T14:34:09.1835795Z ℹ tests 441
+2026-10-21T14:34:09.1837554Z ℹ pass 441
+2026-10-21T14:34:09.1838373Z ℹ fail 0
+2026-10-21T14:34:09.1839793Z ℹ skipped 0
+2026-10-21T14:34:11.5024017Z Existing private trial D1 has no pending migrations.
+2026-10-21T14:34:20.6158892Z Current Version ID: ba91b046-4fc5-4ec7-b4e7-899beade5285

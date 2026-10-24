@@ -187,3 +187,46 @@ CREATE INDEX calendar_write_ops_user_created_idx ON calendar_write_ops(user_id, 
 - 시간대: 종일(배타 종료), KST 경계, 다른 시간대 일정 표시.
 - 주최자 아님 → 수정·삭제 403.
 - 생성형 AI API 호출이 없음(이 기능은 Google Calendar API만 호출).
+
+## 2026-10-08 확정 backend 구현 — 위 제안보다 우선
+
+서버·격리 D1/mock 구현 완료, 실제 OAuth·Google 호출·Claude UI 연결은 아직 미검증이다. scope는 기존 calendar.events.owned 하나, 대상 primary, 자동 쓰기 없음. 이번 사용자 범위에서 삭제·알림·참석자·반복 원본 분할은 제외한다. 반복/참석자가 있는 일정은 읽고 Google 원문에서 편집하도록 안내한다. 해당 변경 요청은 명시적 오류로 차단하며 기능이 저장됐다고 표시하지 않는다.
+
+| endpoint | 확정 입력/결과 |
+|---|---|
+| GET /api/calendar/status | `{ok,state,calendarId:primary,lastSuccessAt,failure,canWrite,configured,source}` |
+| GET /api/calendar/connect | 동일 사이트에서 사용자 연결 버튼 → 302 Google 동의; PKCE와 10분 state |
+| GET /api/calendar/callback | 같은 로그인 사용자·HttpOnly/Lax cookie·1회 state 확인 → scope 검증·토큰 암호화 후 `/settings?calendar=connected` |
+| POST /api/calendar/disconnect | `{confirm:true}` → `{ok,revoked,state:not_connected,recordsPreserved:true}` |
+| POST /api/calendar/sync | `{from:YYYY-MM-DD,to:YYYY-MM-DD}` 배타 끝, 최대92일 → `{ok,state,changed,lastSuccessAt,source}`; bounded primary 읽기 |
+| GET /api/calendar/events?from&to | `{ok,connection,events}` 저장 캐시만 조회; 연결 전/철회 시 빈 목록 |
+| POST /api/calendar/events | `{opId,eventId,title,description?,location?,allDay,start,end,timeZone:Asia/Seoul,sendUpdates:none}` → `{ok,state,event,source,verificationBasis}` |
+| PATCH /api/calendar/events/:id | `{opId,etag,changes:{title?,description?,location?,allDay?,start?,end?,timeZone?},scope?:single,sendUpdates:none}` → 저장·재조회 결과 |
+| GET /api/calendar/operations/:id | 작업 state/result/code; owner 범위 |
+| POST /api/calendar/operations/:id/verify | `{}` → 재조회만, `{ok,state:succeeded|unknown,event,verificationBasis,dispatched:0}` |
+
+시간 필드를 수정하면 allDay/start/end/timeZone 모두 제공한다. 종일 end는 배타; 시간 지정은 offset 있는 RFC3339. eventId는 base32hex 소문자·0~9,5~1024자이며 UI가 최초 작성 시 생성·유지한다. opId는 사용자 저장 동작마다 생성하고 전송 재시도 동안 유지한다. 같은 opId 다른 digest/연결 generation은 idempotency_conflict409. 같은 대상 intent/unknown은 새 쓰기를 보류한다. 성공 replay는 dispatch0. 생성은 기본 알림도 끄고 sendUpdates=none, 수정은 기존 주최자 self와 다른 참석자 없음·비반복을 서버 재조회해 검사한다. 제목/설명/장소 이외 원문 필드는 PATCH에 넣지 않는다.
+
+새 표의 실제 저장 테이블은 0012 schema의 calendar_connection/oauth_states/events/write_ops다. generation은 OAuth 재연결·해제 때 증가하며 늦은 완료 저장을 차단한다. 연결 식별은 site owner와 grant generation으로 결합한다. Google sub 조회를 위해 별도 identity scope를 추가하지 않았다. refresh token/PKCE verifier는 서버32byte base64url 키의 AES-GCM, owner AAD로 암호화; access token은 요청 메모리에만 둔다. callback scope 누락/확대는 저장하지 않는다. 모의/실제 출처는 DB source=local_fixture/google_remote에 저장하고 다른 mode에서 재사용하지 않는다.
+
+작업 intent 저장 후 dispatch→재조회→결과 저장. timeout/5xx/dispatch 후 저장 실패는 unknown이며 재시작 후 자동 patch/insert를 반복하지 않는다. verify만 사용한다. 재조회 값이 같아도 remote exactly-once나 사이트·Google 원자성을 뜻하지 않는다. 로컬 write op의 desired_json은 사용자 입력 복구와 비교를 위한 값이며 토큰/참석자는 저장하지 않는다. 연결 해제는 기존 캐시/기록/암호화 토큰을 소프트 비활성화하여 보존하며 외부 grant revoke를 시도한다. revoke 실패는 응답 revoked=false, Google 계정 보안 설정에서 제거하도록 안내한다.
+
+오류 `{ok:false,error,code}`: unauthenticated401, calendar_auth_expired401, scope_insufficient/calendar_permission_error/not_organizer403, event_conflict409(+current), calendar_unknown409, idempotency_conflict409, calendar_not_connected409, rate_limited429, calendar_not_configured/storage_unavailable503, calendar_attendees_unsupported/calendar_recurring_unsupported/calendar_unsupported400. canWrite=false이면 UI 저장을 막고 입력을 보존한다. unknown은 GET operations→POST verify, 다시 저장하지 않는다.
+
+[Google scope](https://developers.google.com/workspace/calendar/api/auth), [OAuth web server](https://developers.google.com/identity/protocols/oauth2/web-server), [If-Match/412](https://developers.google.com/workspace/calendar/api/guides/version-resources), [생성](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [부분 수정](https://developers.google.com/workspace/calendar/api/v3/reference/events/patch)를 확인했다. Testing 게시의 일반 Calendar grant refresh token은7일 만료될 수 있다. 저장 응답의 source와 verificationBasis를 표시하며 사이트 날짜는 Google event로 자동 복제하지 않는다.
+
+## UX-08 수동 생성 활성화 (2026-10-21; 기존 제안보다 우선)
+
+기존 trial Worker의 Calendar만 manual create를 활성화한다. Notion 쓰기 모드·다른 외부 권한은 그대로다. `POST /api/calendar/events`에 기존 필드 + `intent:"manual_create"`를 보내야 일반 제목을 허용한다. `createCalendarHttpSource().create`가 이 값을 붙이므로 홈·캘린더 모두 동일 helper와 작성 흐름을 재사용한다. 다른 경로·자동 생성·수정·삭제·초대·알림을 확대하지 않는다. 기존 synthetic title의 생성/수정 가드는 유지한다.
+
+서버 status에는 `manualCreateEnabled`, `canCreate`, `canEdit:false`, `needsReauthorization`를 추가한다. UI는 일반 생성에 canCreate를 사용한다. `canWrite`는 기존 수정 UI 호환용이며 이번 수동 생성 전용 모드에서는 false다. 생성은 canCreate만 사용하고 기존 일반 일정의 수정 UI를 열지 않는다. 서버의 승인된 합성 일정 제한 경로는 별도로 유지한다. 계정 일치 검증을 위해 새 Calendar 연결은 `calendar.events.owned`와 `https://www.googleapis.com/auth/userinfo.email`만 요청한다(순서는 무관, 추가 scope 거부). 새 scope 동의는 사용자가 직접 한다. 기존 grant의 읽기는 계속 허용하며, email 권한이 없으면 일반 생성은 `403 scope_insufficient`; 재연결 후 활성화한다. 서버가 교환/갱신한 access token으로 Google userinfo의 verified_email을 확인하고 사이트 사용자 email과 일치해야 저장한다(`403 calendar_account_mismatch`). 클라이언트가 계정·calendarId를 선택할 수 없고 Google 대상은 항상 연결된 계정의 `primary`, owned scope로 제한한다.
+
+수동 생성도 기존 opId/eventId 원장·generation·unknown 보류·재조회 검증·캐시를 재사용한다. timeout/불명은 자동 재생성하지 않는다. verify로 같은 ID의 내용 및 owner/op 마커를 대조한다. 전송은 `sendUpdates=none`, 참석자 없음, reminders.useDefault=false. 종일 날짜 end는 배타, 시간은 offset 있는 RFC3339 + Asia/Seoul, 잘못된 날짜/시각/offset 거부. 실제 사용자 일정은 테스트로 생성하지 않는다.
+
+Google 공식 확인: [event insert](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), [account identity](https://developers.google.com/identity/openid-connect/openid-connect). userinfo.email은 동일 계정 검증에만 사용하고 다른 profile 데이터는 저장하지 않는다.
+
+생성·verify 재조회가 성공하면 확인된 event를 owner cache에 저장하고 연결의 마지막 성공 읽기 시각을 갱신한다. 이는 전체 기간의 완전한 동기화 보장이 아니라 해당 event의 Google 재조회 증거다. unknown 재전송 응답도 `code:calendar_unknown`을 반환하므로 UI는 생성 재시도 대신 기존 operation verify로 전환한다.
+
+설정 UI는 `needsReauthorization:true`이면 연결됨 상태에서도 `/api/calendar/connect`의 명시적인 ‘Google Calendar 다시 연결’ 링크를 제공한다. 기존 연결 해제나 사이트 로그아웃을 선행하지 않는다. 설명에는 동일 계정 확인용 이메일 권한과 본인 primary 수동 생성만 밝히고 새 scope는 사용자가 직접 동의한다. 홈·캘린더 생성 불가 안내의 `/settings#gcal-h`가 이 재연결 동작으로 이어져야 한다.
+
+계정 확인/토큰 갱신이 event intent 저장 전에 timeout이면 `503 calendar_identity_unavailable`로 반환한다(외부 일정 전송 0, operation 없음). 이 경우 같은 draft로 다시 시도할 수 있다. 실제 event 전송 뒤의 timeout만 `calendar_unknown`과 기존 operation verify로 처리한다.

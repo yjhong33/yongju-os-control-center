@@ -1,13 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
+import { applyProvenanceFixture, applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createSearchStore, validateSearchQuery } from "../lib/search/search-store.mjs";
 
 function createSearchDb() {
   const migrated = createMigratedD1();
-  for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql"]) {
+  for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_marvelous_ares.sql", "0006_journal_archive.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
+  // The search store also omits soft-archived projects from default results;
+  // that project column was appended after this deliberately short fixture chain.
+  migrated.sqlite.exec("ALTER TABLE life_projects ADD COLUMN archived_at TEXT");
+  applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
 
@@ -80,4 +84,29 @@ test("sorts combined results newest first", async () => {
   const dates = results.map((item) => item.occurredAt);
   const sorted = [...dates].sort().reverse();
   assert.deepEqual(dates, sorted);
+});
+
+test("preserves library search alongside archived journal flags and journal ordering", async () => {
+  const { sqlite, binding } = createSearchDb();
+  seed(sqlite);
+  sqlite.prepare("UPDATE life_journal_entries SET archived_at = ? WHERE id='journal-a'").run("2026-10-05T00:00:00.000Z");
+  sqlite.exec("INSERT INTO library_items (id,user_id,kind,title,source_service,dedupe_key,received_on,body,archived_at,created_at,updated_at) VALUES ('lib-a','owner-a','other','CVD 원문','manual','key','2026-09-01','자료 본문','2026-10-05','now','now')");
+  sqlite.exec("INSERT INTO library_items (id,user_id,kind,title,source_service,dedupe_key,received_on,body,created_at,updated_at) VALUES ('lib-b','owner-b','other','CVD 비공개','manual','key','2026-10-01','비공개','now','now')");
+  const results = (await createSearchStore(binding).search("owner-a", "CVD")).results;
+  assert.equal(results.at(-1).id, "journal-journal-a");
+  assert.equal(results.at(-1).archived, true);
+  assert.ok(results.some(x => x.id === "library-lib-a" && x.href === "/library/lib-a"));
+  assert.ok(!results.some(x => x.id === "library-lib-b"));
+});
+
+test("search keeps unknown owner records visible and excludes only explicitly confirmed synthetic records", async () => {
+  const { sqlite, binding } = createSearchDb();
+  seed(sqlite);
+  sqlite.prepare("INSERT INTO record_provenance(user_id,record_type,record_id,classification,evidence,created_at) VALUES(?,?,?,?,?,?)")
+    .run("owner-a", "project", "project-a", "synthetic_confirmed", "explicit test fixture", "now");
+  const results = (await createSearchStore(binding).search("owner-a", "말림")).results;
+  assert.deepEqual(results, []);
+  const unknown = (await createSearchStore(binding).search("owner-a", "CVD")).results;
+  assert.ok(unknown.some(item => item.id === "journal-journal-a"));
+  assert.ok(!unknown.some(item => item.id === "project-project-a"));
 });

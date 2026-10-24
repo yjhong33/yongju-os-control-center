@@ -1,0 +1,70 @@
+{
+  "calendarFix": "35cb086",
+  "coIntegratedMobileSource": "deafff72f735f74c7f2ba630497a835897283f7a",
+  "integration": "a4a41919c55e0d59dcdf00f7d97eed106fb67627",
+  "unit": {
+    "tests": 470,
+    "pass": 470,
+    "fail": 0,
+    "concurrency": 4
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 29
+  },
+  "checks": [
+    {
+      "name": "docs",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-docs.log",
+      "sha256": "ecf8f3c76fc7ca7133912ea5abb6f216f80f80bc05d521068a450a823f7f54b5"
+    },
+    {
+      "name": "types",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-lint.log",
+      "sha256": "876be3614c09256f581bf564d3e2dff5b56cc6619d6284f590725bc32806a3fa"
+    },
+    {
+      "name": "unit",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-unit.log",
+      "sha256": "56aecc514f7494d1ffbeb9a3c7b874f807fe866d823a797bf344e11ba5cbbdae"
+    },
+    {
+      "name": "build",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-build.log",
+      "sha256": "b201f0e9549308161b36308db9e0caf93f38f85e59ff9002358f9c6af395b2fc"
+    },
+    {
+      "name": "editBrowser",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-browser.log",
+      "sha256": "1647b761061883e645dbda77b3306f9cd68c00694bda8cc5fe20e0312aaefa2d"
+    },
+    {
+      "name": "navigationBrowser",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-nav-browser.log",
+      "sha256": "29178400653d216151300c89811d124afc485a460edf7cc169d3b478edb587b2"
+    },
+    {
+      "name": "regressionBrowser",
+      "result": "pass",
+      "log": "/tmp/calendar-edit-integrated-regression.log",
+      "sha256": "74e8d3b560a72d3b576b19a22438a3141fba68b7252580c84088fcdf18e203ec"
+    }
+  ],
+  "limits": [
+    "Browser Google endpoints are synthetic. No personal event modified.",
+    "Production stored grant/state read-only verified; actual desktop UI session unavailable.",
+    "User exact symptom clarification remains pending; reproduced repeat-save defect is proven, not assumed for every possible symptom."
+  ]
+}

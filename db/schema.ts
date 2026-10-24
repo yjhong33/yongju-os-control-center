@@ -1,4 +1,5 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const notionSnapshot = sqliteTable("notion_snapshot", {
   scope: text("scope").primaryKey(),
@@ -18,6 +19,21 @@ export const notionReadState = sqliteTable("notion_read_state", {
   lastSuccessAt: text("last_success_at"),
 });
 
+// Provenance is additive metadata: missing rows mean unknown, never synthetic.
+export const recordProvenance = sqliteTable("record_provenance", {
+  userId: text("user_id").notNull(),
+  recordType: text("record_type").notNull(),
+  recordId: text("record_id").notNull(),
+  classification: text("classification").notNull(),
+  evidence: text("evidence").notNull(),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.userId, table.recordType, table.recordId] }),
+  index("record_provenance_owner_class_idx").on(table.userId, table.classification, table.recordType),
+  check("record_provenance_type", sql`${table.recordType} IN ('goal','project','journal','library','lam','weekly')`),
+  check("record_provenance_class", sql`${table.classification} IN ('synthetic_confirmed','user_authored')`),
+]);
+
 export const lamJournalEntries = sqliteTable(
   "lam_journal_entries",
   {
@@ -36,7 +52,7 @@ export const lamJournalEntries = sqliteTable(
     nextDepth: text("next_depth"),
     createdAt: text("created_at").notNull(),
   },
-  (table) => [
+  (table) => [uniqueIndex("lam_owner_id_idx").on(table.userId,table.id),
     index("lam_journal_user_date_idx").on(
       table.userId,
       table.studyDate,
@@ -68,6 +84,7 @@ export const lifeGoals = sqliteTable(
     description: text("description"),
     targetDate: text("target_date"),
     status: text("status").notNull(),
+    archivedAt: text("archived_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -85,9 +102,47 @@ export const lifeProjects = sqliteTable(
     status: text("status").notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
+    nextAction: text("next_action"),
+    plannedOn: text("planned_on"),
+    targetDate: text("target_date"),
+    archivedAt: text("archived_at"),
+  pinned: integer("pinned").notNull().default(0),
   },
-  (table) => [index("life_projects_user_status_idx").on(table.userId, table.status)],
+  (table) => [index("life_projects_user_status_idx").on(table.userId, table.status), uniqueIndex("life_projects_owner_id_idx").on(table.userId, table.id)],
 );
+
+export const projectSteps = sqliteTable("project_steps", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  projectId: text("project_id").notNull(),
+  clientId: text("client_id"),
+  title: text("title").notNull(),
+  note: text("note"),
+  status: text("status").notNull(),
+  isNext: integer("is_next").notNull().default(0),
+  position: integer("position").notNull(),
+  dueOn: text("due_on"),
+  revisitOn: text("revisit_on"),
+  waitReason: text("wait_reason"),
+  verification: text("verification"),
+  evidenceKind: text("evidence_kind"),
+  evidenceRef: text("evidence_ref"),
+  evidenceNote: text("evidence_note"),
+  doneAt: text("done_at"),
+  archivedAt: text("archived_at"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  uniqueIndex("project_steps_owner_id_idx").on(table.userId, table.id),
+  uniqueIndex("project_steps_client_idx").on(table.userId, table.clientId).where(sql`${table.clientId} IS NOT NULL`),
+  uniqueIndex("project_steps_one_next_idx").on(table.userId, table.projectId).where(sql`${table.isNext} = 1 AND ${table.archivedAt} IS NULL`),
+  index("project_steps_user_project_idx").on(table.userId, table.projectId, table.position),
+  index("project_steps_user_due_idx").on(table.userId, table.status, table.dueOn),
+  foreignKey({ columns: [table.userId, table.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] }),
+  check("project_steps_status", sql`${table.status} IN ('todo','doing','waiting','blocked','done')`),
+  check("project_steps_verification", sql`${table.verification} IS NULL OR ${table.verification} IN ('unverified','verified')`),
+  check("project_steps_evidence_kind", sql`${table.evidenceKind} IS NULL OR ${table.evidenceKind} IN ('note','url','text','library')`),
+]);
 
 export const lifeJournalEntries = sqliteTable(
   "life_journal_entries",
@@ -101,8 +156,12 @@ export const lifeJournalEntries = sqliteTable(
     projectId: text("project_id"),
     sourceType: text("source_type").notNull(),
     createdAt: text("created_at").notNull(),
+    archivedAt: text("archived_at"),
   },
-  (table) => [index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt)],
+  (table) => [
+    index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt),
+    index("life_journal_user_archived_idx").on(table.userId, table.archivedAt, table.occurredAt),
+  ],
 );
 
 export const aiRequests = sqliteTable(
@@ -149,3 +208,257 @@ export const aiReviews = sqliteTable(
   },
   (table) => [index("ai_reviews_user_run_created_idx").on(table.userId, table.runId, table.createdAt)],
 );
+
+export const libraryItems = sqliteTable(
+  "library_items",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    sourceService: text("source_service").notNull(),
+    sourceRef: text("source_ref"),
+    dedupeKey: text("dedupe_key").notNull(),
+    receivedOn: text("received_on").notNull(),
+    topic: text("topic"),
+    summary: text("summary"),
+    body: text("body"),
+    goalId: text("goal_id"),
+    projectId: text("project_id"),
+    readAt: text("read_at"),
+    confirmedAt: text("confirmed_at"),
+    archivedAt: text("archived_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [uniqueIndex("library_owner_id_idx").on(table.userId,table.id),
+    uniqueIndex("library_items_user_dedupe_idx").on(table.userId, table.dedupeKey),
+    index("library_items_user_received_idx").on(table.userId, table.receivedOn, table.createdAt),
+  ],
+);
+
+// BE-8 local fixtures: these tables never establish remote capabilities.
+export const notionTargets = sqliteTable("notion_targets", {
+  userId: text("user_id").notNull(), id: text("id").notNull(), objectId: text("object_id").notNull(),
+  objectType: text("object_type").notNull(), status: text("status").notNull().default("active"),
+  verification: text("verification").notNull().default("unverified"), version: integer("version").notNull().default(1),
+  mappingRevision: integer("mapping_revision").notNull().default(0), schemaRevision: integer("schema_revision").notNull().default(0),
+  permissionRevision: integer("permission_revision").notNull().default(0), confirmationRevision: integer("confirmation_revision").notNull().default(0),
+  fixtureRead: integer("fixture_read", {mode:"boolean"}).notNull().default(false), fixtureWrite: integer("fixture_write", {mode:"boolean"}).notNull().default(false),
+  schemaJson: text("schema_json"),
+}, t => [primaryKey({columns:[t.userId,t.id]}), uniqueIndex("notion_targets_owner_object_idx").on(t.userId,t.objectType,t.objectId),
+ check("notion_target_type",sql`${t.objectType} IN ('data_source','page')`),check("notion_target_status",sql`${t.status} IN ('active','paused','removed')`),check("notion_target_verification",sql`${t.verification} = 'unverified'`)]);
+export const notionPropertyMaps = sqliteTable("notion_property_maps", {
+ userId:text("user_id").notNull(),id:text("id").notNull(),targetId:text("target_id").notNull(),appField:text("app_field").notNull(),propertyId:text("property_id").notNull(),notionType:text("notion_type").notNull(),version:integer("version").notNull(),confirmed:integer("confirmed",{mode:"boolean"}).notNull(),
+ optionsJson:text('options_json'),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex("notion_maps_owner_field_idx").on(t.userId,t.targetId,t.appField),uniqueIndex("notion_maps_owner_property_idx").on(t.userId,t.targetId,t.propertyId),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]}),check("notion_map_field",sql`${t.appField} IN ('status','next_action','planned_on')`)]);
+export const notionOptionMaps = sqliteTable("notion_option_maps", {
+ userId:text("user_id").notNull(),mapId:text("map_id").notNull(),appValue:text("app_value").notNull(),optionId:text("option_id").notNull(),
+},t=>[primaryKey({columns:[t.userId,t.mapId,t.appValue]}),foreignKey({columns:[t.userId,t.mapId],foreignColumns:[notionPropertyMaps.userId,notionPropertyMaps.id]})]);
+export const notionItemLinks = sqliteTable("notion_item_links", {
+ userId:text("user_id").notNull(),id:text("id").notNull(),targetId:text("target_id").notNull(),pageId:text("page_id").notNull(),projectId:text("project_id").notNull(),entityType:text("entity_type").notNull().default("project"),version:integer("version").notNull().default(1),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex("notion_links_owner_page_idx").on(t.userId,t.pageId),uniqueIndex("notion_links_owner_project_idx").on(t.userId,t.projectId),uniqueIndex("notion_links_owner_target_idx").on(t.userId,t.id,t.targetId),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),check("notion_link_project_only",sql`${t.entityType} = 'project'`)]);
+export const notionSyncBase = sqliteTable("notion_sync_base", {
+ userId:text("user_id").notNull(),itemId:text("item_id").notNull(),appField:text("app_field").notNull(),valueJson:text("value_json").notNull(),revision:integer("revision").notNull(),
+},t=>[primaryKey({columns:[t.userId,t.itemId,t.appField]}),foreignKey({columns:[t.userId,t.itemId],foreignColumns:[notionItemLinks.userId,notionItemLinks.id]}),check("notion_base_field",sql`${t.appField} IN ('status','next_action','planned_on')`)]);
+
+// BE-8.0c: owner-scoped local fixture execution.
+export const notionLeases = sqliteTable('notion_leases', {
+ userId:text('user_id').notNull(),targetId:text('target_id').notNull(),kind:text('kind').notNull(),
+ token:text('token').notNull(),fence:integer('fence').notNull(),expiresAt:integer('expires_at').notNull(),version:integer('version').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.targetId,t.kind]}),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]})]);
+export const notionCursors = sqliteTable('notion_cursors', {
+ userId:text('user_id').notNull(),targetId:text('target_id').notNull(),kind:text('kind').notNull(),watermark:integer('watermark').notNull().default(0),version:integer('version').notNull().default(0),
+},t=>[primaryKey({columns:[t.userId,t.targetId,t.kind]}),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]})]);
+export const notionRuns = sqliteTable('notion_runs', {
+ userId:text('user_id').notNull(),id:text('id').notNull(),targetId:text('target_id').notNull(),kind:text('kind').notNull(),token:text('token').notNull(),fence:integer('fence').notNull(),
+ state:text('state').notNull(),lowerBound:integer('lower_bound').notNull(),upperBound:integer('upper_bound').notNull(),checkpoint:text('checkpoint'),version:integer('version').notNull().default(1),source:text('source').notNull().default('local_fixture'),
+},t=>[primaryKey({columns:[t.userId,t.id]}),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]}),check('notion_run_source',sql`${t.source} = 'local_fixture'`)]);
+export const notionRunItems = sqliteTable('notion_run_items', {
+ userId:text('user_id').notNull(),runId:text('run_id').notNull(),pageId:text('page_id').notNull(),editedAt:integer('edited_at').notNull(),valueJson:text('value_json').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.runId,t.pageId]}),foreignKey({columns:[t.userId,t.runId],foreignColumns:[notionRuns.userId,notionRuns.id]})]);
+
+// BE-8.3a2: immutable revisions and append-only mock evidence.
+export const notionOutbox = sqliteTable('notion_outbox', {
+ userId:text('user_id').notNull(),id:text('id').notNull(),targetId:text('target_id').notNull(),itemId:text('item_id').notNull(),revision:integer('revision').notNull(),digest:text('digest').notNull(),state:text('state').notNull(),version:integer('version').notNull(),payload:text('payload').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),foreignKey({columns:[t.userId,t.itemId,t.targetId],foreignColumns:[notionItemLinks.userId,notionItemLinks.id,notionItemLinks.targetId]})]);
+export const notionOutboxRevisions = sqliteTable('notion_outbox_revisions', {
+ userId:text('user_id').notNull(),outboxId:text('outbox_id').notNull(),revision:integer('revision').notNull(),digest:text('digest').notNull(),entry:text('entry').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.outboxId,t.revision]}),foreignKey({columns:[t.userId,t.outboxId],foreignColumns:[notionOutbox.userId,notionOutbox.id]})]);
+export const notionRepositoryState = sqliteTable('notion_repository_state', {
+ userId:text('user_id').primaryKey(),version:integer('version').notNull().default(0),sequence:integer('sequence').notNull().default(0),
+});
+export const notionPreviews = sqliteTable('notion_previews', {
+ userId:text('user_id').notNull(),id:text('id').notNull(),expiresAt:integer('expires_at').notNull(),version:integer('version').notNull(),payload:text('payload').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]})]);
+export const notionPreviewItems = sqliteTable('notion_preview_items', {
+ userId:text('user_id').notNull(),previewId:text('preview_id').notNull(),outboxId:text('outbox_id').notNull(),consumed:integer('consumed',{mode:'boolean'}).notNull(),binding:text('binding').notNull(),payload:text('payload').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.previewId,t.outboxId]}),foreignKey({columns:[t.userId,t.previewId],foreignColumns:[notionPreviews.userId,notionPreviews.id]}),foreignKey({columns:[t.userId,t.outboxId],foreignColumns:[notionOutbox.userId,notionOutbox.id]})]);
+export const notionApplyRequests = sqliteTable('notion_apply_requests', {
+ userId:text('user_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),ids:text('ids').notNull(),result:text('result'),
+},t=>[primaryKey({columns:[t.userId,t.requestKey]})]);
+export const notionAttempts = sqliteTable('notion_attempts', {
+ userId:text('user_id').notNull(),outboxId:text('outbox_id').notNull(),attempt:integer('attempt').notNull(),revision:integer('revision').notNull(),intent:text('intent').notNull(),at:integer('at').notNull(),source:text('source').notNull().default('local_fixture'),
+},t=>[primaryKey({columns:[t.userId,t.outboxId,t.attempt]}),foreignKey({columns:[t.userId,t.outboxId],foreignColumns:[notionOutbox.userId,notionOutbox.id]}),check('notion_attempt_source',sql`${t.source}='local_fixture'`)]);
+export const notionResultLedger = sqliteTable('notion_result_ledger', {
+ userId:text('user_id').notNull(),outboxId:text('outbox_id').notNull(),version:integer('version').notNull(),state:text('state').notNull(),at:integer('at').notNull(),payload:text('payload').notNull(),source:text('source').notNull().default('local_fixture'),
+},t=>[primaryKey({columns:[t.userId,t.outboxId,t.version]}),foreignKey({columns:[t.userId,t.outboxId],foreignColumns:[notionOutbox.userId,notionOutbox.id]}),check('notion_ledger_source',sql`${t.source}='local_fixture'`)]);
+
+// BE-8 app API: actual transport mode evidence is separate from fixture-only history.
+export const notionApiConnections = sqliteTable('notion_api_connections', {
+ userId:text('user_id').notNull(),targetId:text('target_id').notNull(),mode:text('mode').notNull(),version:integer('version').notNull(),readState:text('read_state').notNull(),schemaJson:text('schema_json').notNull(),checkedAt:integer('checked_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.targetId]}),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]}),check('notion_api_mode',sql`${t.mode} IN ('mock','live')`)]);
+export const notionApiEvents = sqliteTable('notion_api_events', {
+ userId:text('user_id').notNull(),id:text('id').notNull(),targetId:text('target_id').notNull(),outboxId:text('outbox_id'),mode:text('mode').notNull(),kind:text('kind').notNull(),at:integer('at').notNull(),payload:text('payload').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),foreignKey({columns:[t.userId,t.targetId],foreignColumns:[notionTargets.userId,notionTargets.id]}),foreignKey({columns:[t.userId,t.outboxId],foreignColumns:[notionOutbox.userId,notionOutbox.id]}),check('notion_api_event_mode',sql`${t.mode} IN ('mock','live')`)]);
+
+// One directly authored concept per owner and KST Monday. No Notion duplicate.
+export const weeklyConcepts = sqliteTable("weekly_concepts", {
+ userId:text("user_id").notNull(),weekStart:text("week_start").notNull(),title:text("title").notNull(),body:text("body").notNull(),retrospective:text("retrospective").notNull().default(""),version:integer("version").notNull().default(1),createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),
+},t=>[primaryKey({columns:[t.userId,t.weekStart]})]);
+
+// Personal integrations: all state scoped to authenticated site owner.
+export const weatherSettings = sqliteTable('weather_settings', { userId:text('user_id').primaryKey(),label:text('label').notNull(),latitude: text('latitude').notNull(),longitude:text('longitude').notNull(),version:integer('version').notNull() });
+export const weatherCache = sqliteTable('weather_cache', { userId:text('user_id').primaryKey(),locationVersion:integer('location_version').notNull(),payload:text('payload'),fetchedAt:integer('fetched_at'),attemptAt:integer('attempt_at').notNull(),claimUntil:integer('claim_until').notNull(),claimToken:text('claim_token').notNull(),error:text('error') });
+export const calendarConnection = sqliteTable('calendar_connection', { source:text('source').notNull().default('unverified'),userId:text('user_id').primaryKey(),tokenEnc:text('token_enc').notNull(),scopes:text('scopes').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),lastSuccessAt:integer('last_success_at'),failure:text('failure') });
+export const calendarOauthStates = sqliteTable('calendar_oauth_states', { userId:text('user_id').notNull(),id:text('id').notNull(),verifierEnc:text('verifier_enc').notNull(),expiresAt:integer('expires_at').notNull(),consumedAt:integer('consumed_at'),generation:integer('generation').notNull() }, t=>[primaryKey({columns:[t.userId,t.id]})]);
+export const calendarEvents = sqliteTable('calendar_events', { source:text('source').notNull().default('unverified'),userId:text('user_id').notNull(),eventId:text('event_id').notNull(),payload:text('payload').notNull(),fetchedAt:integer('fetched_at').notNull(),generation:integer('generation').notNull() },t=>[primaryKey({columns:[t.userId,t.eventId]})]);
+export const calendarWriteOps = sqliteTable('calendar_write_ops', { source:text('source').notNull().default('unverified'),userId:text('user_id').notNull(),id:text('id').notNull(),eventId:text('event_id').notNull(),kind:text('kind').notNull(),digest:text('digest').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),expectedEtag:text('expected_etag'),desiredJson:text('desired_json').notNull(),resultJson:text('result_json'),at:integer('at').notNull(),error:text('error') }, t=>[primaryKey({columns:[t.userId,t.id]})]);
+
+export const weeklyConceptProjects=sqliteTable('weekly_concept_projects',{userId:text('user_id').notNull(),weekStart:text('week_start').notNull(),projectId:text('project_id').notNull(),active:integer('active').notNull().default(1)},t=>[primaryKey({columns:[t.userId,t.weekStart,t.projectId]}),foreignKey({columns:[t.userId,t.weekStart],foreignColumns:[weeklyConcepts.userId,weeklyConcepts.weekStart]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+export const lamInsightLinks=sqliteTable('lam_insight_links',{userId:text('user_id').notNull(),lamId:text('lam_id').notNull(),libraryId:text('library_id').notNull(),version:integer('version').notNull().default(1)},t=>[primaryKey({columns:[t.userId,t.lamId,t.libraryId]}),foreignKey({columns:[t.userId,t.lamId],foreignColumns:[lamJournalEntries.userId,lamJournalEntries.id]}),foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]})]);
+
+// UX-03 Gmail source tables retained in the canonical Drizzle schema.
+export const projectModuleLinks = sqliteTable('project_module_links', {
+  userId:text('user_id').notNull(), projectId:text('project_id').notNull(), moduleId:text('module_id').notNull(), version:integer('version').notNull().default(1), updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId]}),uniqueIndex('project_module_links_owner_module_idx').on(t.userId,t.moduleId),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),check('project_module_links_module',sql`${t.moduleId} IN ('lam','yongju-os')`)]);
+export const gmailConnection = sqliteTable('gmail_connection', { userId:text('user_id').primaryKey(),tokenEnc:text('token_enc').notNull(),scopes:text('scopes').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),lastReadAt:integer('last_read_at'),failure:text('failure') });
+export const gmailOauthStates = sqliteTable('gmail_oauth_states', { userId:text('user_id').notNull(),id:text('id').notNull(),verifierEnc:text('verifier_enc').notNull(),expiresAt:integer('expires_at').notNull(),consumedAt:integer('consumed_at'),generation:integer('generation').notNull() }, t=>[primaryKey({columns:[t.userId,t.id]})]);
+export const gmailSyncCursors = sqliteTable('gmail_sync_cursors', { userId:text('user_id').notNull(),labelName:text('label_name').notNull(),pageToken:text('page_token'),complete:integer('complete',{mode:'boolean'}).notNull().default(false),version:integer('version').notNull().default(1),updatedAt:integer('updated_at').notNull() }, t=>[primaryKey({columns:[t.userId,t.labelName]}),check('gmail_sync_cursors_label',sql`${t.labelName} IN ('Study','Daily')`)]);
+export const gmailImports = sqliteTable('gmail_imports', { userId:text('user_id').notNull(),messageId:text('message_id').notNull(),threadId:text('thread_id').notNull(),libraryId:text('library_id').notNull(),receivedAt:integer('received_at').notNull(),lessonDate:text('lesson_date'),dayNumber:integer('day_number'),relationKind:text('relation_kind').notNull(),relatedMessageId:text('related_message_id') }, t=>[
+  primaryKey({columns:[t.userId,t.messageId]}),uniqueIndex('gmail_imports_owner_library_idx').on(t.userId,t.libraryId),index('gmail_imports_owner_day_idx').on(t.userId,t.dayNumber,t.lessonDate,t.receivedAt),
+  foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]}),foreignKey({columns:[t.userId,t.relatedMessageId],foreignColumns:[t.userId,t.messageId]}),check('gmail_imports_relation',sql`${t.relationKind} IN ('original','supplement','update','unknown')`),
+]);
+export const projectWorkspaceProfiles = sqliteTable('project_workspace_profiles', {
+  userId:text('user_id').notNull(),projectId:text('project_id').notNull(),workspaceKind:text('workspace_kind').notNull(),version:integer('version').notNull().default(1),updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId]}),uniqueIndex('project_workspace_profile_owner_kind_idx').on(t.userId,t.workspaceKind),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),check('project_workspace_profile_kind',sql`${t.workspaceKind} IN ('patent')`)]);
+
+// UX-04: explicit owner-selected Gmail labels and project-linked read-only imports.
+export const gmailProjectBindings = sqliteTable('gmail_project_bindings', {
+  userId:text('user_id').notNull(), labelId:text('label_id').notNull(), labelName:text('label_name').notNull(),
+  projectId:text('project_id').notNull(), category:text('category').notNull(), active:integer('active',{mode:'boolean'}).notNull().default(true),
+  version:integer('version').notNull().default(1), createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.labelId]}),index('gmail_project_bindings_owner_project_idx').on(t.userId,t.projectId,t.active),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('gmail_project_binding_category',sql`${t.category} IN ('lam_onboarding','lam_study','patent','general_requests')`),
+  check('gmail_project_binding_label_id',sql`${t.labelId} GLOB 'Label_[0-9]*'`)]);
+
+export const gmailProjectCursors = sqliteTable('gmail_project_cursors', {
+  userId:text('user_id').notNull(), labelId:text('label_id').notNull(), pageToken:text('page_token'), complete:integer('complete',{mode:'boolean'}).notNull().default(false),
+  version:integer('version').notNull().default(1), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.labelId]}),foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]})]);
+
+// One owner/connection lease serializes recent refreshes across tabs and devices.
+export const gmailSyncControls = sqliteTable('gmail_sync_controls', {
+  userId:text('user_id').primaryKey(), generation:integer('generation').notNull(), leaseToken:text('lease_token'),
+  leaseExpiresAt:integer('lease_expires_at'), lastAttemptAt:integer('last_attempt_at'), lastSuccessAt:integer('last_success_at'),
+  failureCode:text('failure_code'), backoffUntil:integer('backoff_until'), failureCount:integer('failure_count').notNull().default(0), version:integer('version').notNull().default(1),
+},t=>[foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]})]);
+
+export const gmailProjectMessages = sqliteTable('gmail_project_messages', {
+  userId:text('user_id').notNull(), messageId:text('message_id').notNull(), threadId:text('thread_id').notNull(), labelId:text('label_id').notNull(),
+  projectId:text('project_id').notNull(), libraryId:text('library_id').notNull(), category:text('category').notNull(), receivedAt:integer('received_at').notNull(),
+  subject:text('subject').notNull(), originalUrl:text('original_url').notNull(), bodyHash:text('body_hash').notNull(), mappingState:text('mapping_state').notNull().default('mapped'),
+  hasAttachment:integer('has_attachment',{mode:'boolean'}).notNull().default(false), importedAt:integer('imported_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),uniqueIndex('gmail_project_messages_owner_library_idx').on(t.userId,t.libraryId),
+  index('gmail_project_messages_owner_project_date_idx').on(t.userId,t.projectId,t.receivedAt),
+  foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]}),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  foreignKey({columns:[t.userId,t.libraryId],foreignColumns:[libraryItems.userId,libraryItems.id]}),
+  check('gmail_project_messages_mapping',sql`${t.mappingState} IN ('mapped','project_conflict')`)]);
+
+// A single Gmail message can carry several user-selected label sources while
+// retaining one library/lesson record. Mapping conflicts are explicit metadata.
+export const gmailProjectMessageLabels = sqliteTable('gmail_project_message_labels', {
+  userId:text('user_id').notNull(), messageId:text('message_id').notNull(), labelId:text('label_id').notNull(),
+  mappingState:text('mapping_state').notNull().default('mapped'), linkedAt:integer('linked_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId,t.labelId]}),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  foreignKey({columns:[t.userId,t.labelId],foreignColumns:[gmailProjectBindings.userId,gmailProjectBindings.labelId]}),
+  check('gmail_project_message_labels_state',sql`${t.mappingState} IN ('mapped','project_conflict')`)]);
+
+export const gmailProjectAttachments = sqliteTable('gmail_project_attachments', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), messageId:text('message_id').notNull(), attachmentId:text('attachment_id').notNull(),
+  filename:text('filename').notNull(), mimeType:text('mime_type').notNull(), byteSize:integer('byte_size').notNull(), contentHash:text('content_hash'),
+  encryptedData:text('encrypted_data'), importedAt:integer('imported_at'), createdAt:integer('created_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('gmail_project_attachment_owner_source_idx').on(t.userId,t.messageId,t.attachmentId),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  check('gmail_project_attachment_size',sql`${t.byteSize} >= 0 AND ${t.byteSize} <= 524288`)]);
+
+export const projectMailActions = sqliteTable('project_mail_actions', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), projectId:text('project_id').notNull(), messageId:text('message_id').notNull(), actionKey:text('action_key').notNull(),
+  title:text('title').notNull(), evidenceExcerpt:text('evidence_excerpt').notNull(), dueOn:text('due_on'), dueState:text('due_state').notNull().default('none'), dueEvidence:text('due_evidence'),
+  state:text('state').notNull().default('candidate'), projectStepId:text('project_step_id'), createdBy:text('created_by').notNull().default('user'), version:integer('version').notNull().default(1),
+  createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_mail_action_owner_key_idx').on(t.userId,t.messageId,t.actionKey),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]}),
+  foreignKey({columns:[t.userId,t.projectStepId],foreignColumns:[projectSteps.userId,projectSteps.id]}),
+  check('project_mail_action_state',sql`${t.state} IN ('candidate','open','done','cancelled')`),
+  check('project_mail_action_due',sql`${t.dueState} IN ('none','uncertain','confirmed')`),
+  check('project_mail_action_creator',sql`${t.createdBy} IN ('user','agent_assisted')`)]);
+
+// UX-04: application tracking, official-source change notices and app-only reminders.
+export const projectPrograms = sqliteTable('project_programs', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), projectId:text('project_id').notNull(), title:text('title').notNull(), organizer:text('organizer'),
+  targetYear:integer('target_year').notNull(), sourceUrl:text('source_url').notNull(), formUrl:text('form_url'), applicationOpensOn:text('application_opens_on'),
+  applicationClosesOn:text('application_closes_on'), datesConfirmed:integer('dates_confirmed',{mode:'boolean'}).notNull().default(false), eligibilityJson:text('eligibility_json').notNull().default('[]'),
+  requiredMaterialsJson:text('required_materials_json').notNull().default('[]'), writingState:text('writing_state').notNull().default('not_started'), status:text('status').notNull().default('reference'),
+  version:integer('version').notNull().default(1), createdAt:integer('created_at').notNull(), updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),index('project_programs_owner_project_year_idx').on(t.userId,t.projectId,t.targetYear),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('project_programs_status',sql`${t.status} IN ('reference','monitoring','open','closed','unverified')`),
+  check('project_programs_writing',sql`${t.writingState} IN ('not_started','collecting','drafting','review')`)]);
+
+export const projectProgramSources = sqliteTable('project_program_sources', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), programId:text('program_id').notNull(), sourceUrl:text('source_url').notNull(),
+  lastCheckedAt:integer('last_checked_at'), lastSuccessAt:integer('last_success_at'), etag:text('etag'), lastModified:text('last_modified'), contentHash:text('content_hash'),
+  state:text('state').notNull().default('pending'), failureCount:integer('failure_count').notNull().default(0), nextCheckAt:integer('next_check_at'), lastErrorCode:text('last_error_code'),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_program_sources_owner_url_idx').on(t.userId,t.programId,t.sourceUrl),
+  foreignKey({columns:[t.userId,t.programId],foreignColumns:[projectPrograms.userId,projectPrograms.id]}),
+  check('project_program_sources_state',sql`${t.state} IN ('pending','ok','changed','error','paused')`),
+  check('project_program_sources_failure_count',sql`${t.failureCount} >= 0 AND ${t.failureCount} <= 3`)]);
+
+export const projectProgramEvents = sqliteTable('project_program_events', {
+  userId:text('user_id').notNull(), id:text('id').notNull(), programId:text('program_id').notNull(), sourceId:text('source_id'), eventKey:text('event_key').notNull(),
+  eventType:text('event_type').notNull(), dueAt:integer('due_at'), state:text('state').notNull().default('unread'), evidenceUrl:text('evidence_url'), createdAt:integer('created_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),uniqueIndex('project_program_events_owner_key_idx').on(t.userId,t.eventKey),
+  foreignKey({columns:[t.userId,t.programId],foreignColumns:[projectPrograms.userId,projectPrograms.id]}),
+  foreignKey({columns:[t.userId,t.sourceId],foreignColumns:[projectProgramSources.userId,projectProgramSources.id]}),
+  check('project_program_events_type',sql`${t.eventType} IN ('source_changed','deadline_14d','deadline_7d','deadline_1d')`),
+  check('project_program_events_state',sql`${t.state} IN ('unread','read','dismissed')`)]);
+
+// Account-owned display preferences shared by all devices.
+export const accountDisplaySettings = sqliteTable('account_display_settings', {
+  userId:text('user_id').primaryKey().notNull(), payload:text('payload').notNull(),
+  version:integer('version').notNull(), updatedAt:text('updated_at').notNull(),
+});
+
+export const projectReminderSettings = sqliteTable('project_reminder_settings', {
+  userId:text('user_id').primaryKey(), timezone:text('timezone').notNull().default('Asia/Seoul'), weeklyCheckEnabled:integer('weekly_check_enabled',{mode:'boolean'}).notNull().default(true),
+  deadlineOffsetsJson:text('deadline_offsets_json').notNull().default('[14,7,1]'), lastRunAt:integer('last_run_at'), lastSuccessAt:integer('last_success_at'), lastFailureCode:text('last_failure_code'), updatedAt:integer('updated_at').notNull(),
+});
+
+// Reading acknowledgement, independent from date certainty and task completion.
+export const lamSourceReviews = sqliteTable('lam_source_reviews', {
+  userId:text('user_id').notNull(), projectId:text('project_id').notNull(), sourceId:text('source_id').notNull(),
+  sourceRevision:text('source_revision').notNull(), reviewed:integer('reviewed',{mode:'boolean'}).notNull().default(false),
+  reviewedAt:text('reviewed_at'), version:integer('version').notNull().default(1), updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId,t.sourceId]}),
+  foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]}),
+  check('lam_source_reviews_reviewed',sql`${t.reviewed} IN (0,1)`)]);
+
+// UX-09: metadata only, independent of immutable imported body.
+export const gmailMessageMetadata=sqliteTable('gmail_message_metadata',{
+ userId:text('user_id').notNull(),messageId:text('message_id').notNull(),metadataJson:text('metadata_json').notNull(),checkedAt:integer('checked_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]})]);

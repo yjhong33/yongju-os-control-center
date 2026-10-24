@@ -1,0 +1,210 @@
+/* v2 캘린더 (REDESIGN-002 D2 desktop week/month/day, M2 mobile strip + list). v2 tokens only. */
+.v2-cal { display: flex; flex-direction: column; gap: 14px; }
+.v2-cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.v2-cal-head .v2-h1 { flex-basis: 100%; }
+.v2-cal-nav { display: flex; gap: 6px; }
+.v2-cal-icon { width: 44px; min-width: 44px; flex: 0 0 44px; padding: 0; }
+.v2-cal-seg { display: inline-flex; padding: 3px; border-radius: var(--v2-r-sm); background: var(--v2-seg-bg); }
+.v2-cal-seg > button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 14px; }
+.v2-cal-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-primary); font-weight: 700; }
+.v2-cal-add { margin-left: auto; }
+@media (min-width: 640px) { .v2-cal-head .v2-h1 { flex-basis: auto; margin-right: 4px; } }
+
+.v2-cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.v2-cal-bar .v2-chips { max-width: 100%; }
+.v2-cal-dot { width: 8px; height: 8px; border-radius: 50%; }
+.v2-cal-dot-project { background: var(--v2-primary); }
+.v2-cal-dot-learn { background: var(--v2-learn); }
+.v2-cal-dot-personal { background: var(--v2-text-3); }
+.v2-cal-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+
+.v2-cal-body { display: grid; gap: 16px; }
+@media (min-width: 1024px) { .v2-cal-body { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
+.v2-cal-main { padding: 12px; }
+.v2-cal-detail { gap: 10px; }
+.v2-cal-facts { display: grid; gap: 4px; margin: 0; font-size: 14px; }
+.v2-cal-facts > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.v2-cal-facts dt { color: var(--v2-text-3); }
+.v2-cal-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Month */
+.v2-cal-month { display: flex; flex-direction: column; }
+.v2-cal-month-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.v2-cal-wd > span { padding: 4px 0 8px; text-align: center; font-size: 12px; font-weight: 700; color: var(--v2-text-3); }
+.v2-cal-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 52px; padding: 6px 2px; border: 0; border-top: 1px solid var(--v2-line-soft); background: transparent; color: var(--v2-text); text-align: left; }
+.v2-cal-cell[data-out] { color: var(--v2-placeholder); }
+.v2-cal-cell[aria-selected="true"] { background: var(--v2-primary-soft); border-radius: var(--v2-r-sm); }
+.v2-cal-cell[aria-current="date"] .v2-cal-cell-n { background: var(--v2-primary); color: var(--v2-on-primary); }
+.v2-cal-cell-n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 13px; font-size: 14px; font-weight: 700; }
+.v2-cal-pill, .v2-cal-more { display: none; }
+.v2-cal-cell-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--v2-primary); }
+@media (min-width: 1024px) {
+  .v2-cal-cell { align-items: stretch; min-height: 96px; padding: 6px; }
+  .v2-cal-cell-n { align-self: flex-start; }
+  .v2-cal-cell-dot { display: none; }
+  .v2-cal-pill { display: block; padding: 1px 6px; border-radius: 6px; border: 1px dashed var(--v2-dash); font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v2-cal-pill[data-deadline] { border-color: var(--v2-deadline); }
+  .v2-cal-more { display: block; font-size: 12px; }
+}
+
+/* Week: mobile strip + list, desktop all-day row + hour grid */
+.v2-cal-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.v2-cal-strip-day { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; border: 0; border-radius: var(--v2-r-md); background: transparent; color: var(--v2-text); font-size: 12px; }
+.v2-cal-strip-day b { font-size: 17px; }
+.v2-cal-strip-day[aria-pressed="true"] { background: var(--v2-primary); color: var(--v2-on-primary); }
+.v2-cal-strip-day[aria-current="date"]:not([aria-pressed="true"]) b { color: var(--v2-primary); }
+.v2-cal-strip-dot { width: 5px; height: 5px; border-radius: 50%; }
+.v2-cal-strip-dot[data-has] { background: var(--v2-primary); }
+.v2-cal-strip-day[aria-pressed="true"] .v2-cal-strip-dot[data-has] { background: var(--v2-on-primary); }
+.v2-cal-week { display: none; }
+.v2-cal-week-mobile { margin-top: 12px; }
+@media (min-width: 1024px) {
+  .v2-cal-strip { margin-left: 56px; }
+  .v2-cal-strip-day { min-height: 52px; }
+  .v2-cal-week { display: block; }
+  .v2-cal-week-mobile { display: none; }
+}
+.v2-cal-week-row { display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); gap: 4px; padding: 8px 0; border-top: 1px solid var(--v2-line-soft); }
+.v2-cal-week-row > [role="rowheader"] { padding-top: 6px; }
+.v2-cal-week-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 44px; padding: 2px; border-radius: 8px; }
+.v2-cal-week-col[data-today] { background: var(--v2-today-bg); }
+.v2-cal-item { display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px dashed var(--v2-dash); border-radius: 8px; background: var(--v2-surface); color: var(--v2-text); text-align: left; }
+.v2-cal-item[data-deadline] { border-color: var(--v2-deadline); }
+.v2-cal-item[data-done] .v2-cal-item-title { text-decoration: line-through; color: var(--v2-text-3); }
+.v2-cal-item[aria-pressed="true"] { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-cal-item-title { font-size: 13px; font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
+.v2-cal-hours { position: relative; border-top: 1px solid var(--v2-line-soft); }
+.v2-cal-hour { height: 40px; padding-left: 4px; border-bottom: 1px dashed var(--v2-line-soft); }
+.v2-cal-hours-note { position: absolute; inset: 0 0 0 56px; display: grid; place-items: center; margin: 0; font-size: 13px; color: var(--v2-text-3); }
+
+/* Day list (mobile M2 list, desktop day view) */
+.v2-cal-day { display: flex; flex-direction: column; gap: 8px; }
+.v2-cal-day-list { list-style: none; margin: 0; padding: 0; }
+.v2-cal-day-list > li + li { border-top: 1px solid var(--v2-line-soft); }
+.v2-cal-day-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 0; border: 0; background: transparent; color: var(--v2-text); text-align: left; }
+.v2-cal-day-row[aria-pressed="true"] .v2-cal-day-box { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-cal-day-time { flex: 0 0 44px; font-size: 14px; color: var(--v2-text-3); }
+.v2-cal-day-time[data-deadline] { color: var(--v2-deadline); }
+.v2-cal-day-box { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 6px 10px; border: 1px dashed var(--v2-dash); border-radius: var(--v2-r-sm); }
+/* Google Calendar events: solid (app dates stay dashed) */
+.v2-cal-item[data-google], .v2-cal-day-box[data-google] { border-style: solid; border-color: var(--v2-primary); background: var(--v2-primary-soft); }
+/* UX-01: title and time first; one all-day group; detail closable and hidden on narrow screens until something is chosen. */
+.v2-cal-bar { justify-content: space-between; }
+.v2-cal-status { font-size: 13px; }
+.v2-cal-status a { display: inline-flex; align-items: center; min-height: 44px; }
+.v2-cal-group { display: flex; flex-direction: column; gap: 2px; }
+.v2-cal-group + .v2-cal-group { margin-top: 6px; }
+.v2-cal-group-label { margin: 0; font-size: 12px; font-weight: 700; color: var(--v2-text-3); }
+.v2-cal-day-row { min-height: 52px; padding: 6px 0; }
+.v2-cal-day-box[data-deadline] { border-color: var(--v2-deadline); }
+.v2-cal-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -8px -8px 0 0; }
+.v2-cal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.v2-cal-actions .v2-btn { padding: 0 12px; }
+.v2-cal-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.v2-cal-week-row > [role="rowheader"] { position: absolute; }
+.v2-cal-week-col { min-height: 120px; }
+@media (min-width: 1024px) { .v2-cal-strip { margin-left: 0; } }
+@media (max-width: 1023px) { .v2-cal-detail[data-empty] { display: none; } }
+/* Mobile header: title + add on one row, period nav + view switch on the next (no lone add-button row). */
+@media (max-width: 639px) {
+  .v2-cal-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: center; }
+  .v2-cal-head .v2-h1 { grid-column: 1; grid-row: 1; font-size: 20px; }
+  .v2-cal-head .v2-cal-add { grid-column: 2; grid-row: 1; margin-left: 0; justify-self: end; }
+  .v2-cal-head .v2-cal-nav { grid-column: 1; grid-row: 2; }
+  .v2-cal-head .v2-cal-seg { grid-column: 2; grid-row: 2; }
+}
+/* UX-09 detail hierarchy: date → title → 연결 자료 (open in app first, Gmail second). */
+.v2-cal-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 14px; }
+.v2-cal-material { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-md); background: var(--v2-bg); }
+.v2-cal-material-title { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-cal-material-title svg { flex: 0 0 auto; margin-top: 3px; color: var(--v2-learn); }
+.v2-cal-material .v2-cal-actions { align-items: center; }
+.v2-cal-daysum { display: flex; flex-direction: column; gap: 4px; }
+.v2-cal-target { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-sm); background: var(--v2-bg); font-size: 14px; }
+
+/* UX-11 month cells: short titles instead of a bare dot. UX-13: titles are 10px and wrap to at most 2 lines on mobile, and
+   11px on one line on desktop, each ending in an ellipsis, so more of each title fits. These previews are aria-hidden and are
+   the only text allowed below 12px;
+   all-day items are filled chips, timed items show a coloured dot, and a multi-day all-day event continues as a thin bar. Cells show 1 title below 380px, 2 up to desktop and 3 on desktop, with the matching "+N". The full titles are in
+   the cell's accessible name and in the day view. The date number, today and selected states are unchanged. */
+.v2-cal-cell { align-items: stretch; gap: 2px; min-height: 64px; padding: 4px 2px 6px; overflow: hidden; }
+.v2-cal-cell-n { align-self: center; }
+.v2-cal-cell-dot { display: none; }
+.v2-cal-pill { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; padding: 0 2px; border-radius: 4px; border: 0;
+  font-size: 10px; line-height: 13px; font-weight: 500; letter-spacing: -.01em; white-space: normal; overflow-wrap: anywhere; overflow: hidden; text-overflow: ellipsis; color: var(--v2-text); }
+.v2-cal-pill[data-allday] { background: var(--v2-surface-2); }
+.v2-cal-pill-learn[data-allday] { background: var(--v2-learn-bg); color: var(--v2-learn); }
+.v2-cal-pill-personal[data-allday] { background: color-mix(in srgb, var(--v2-role-schedule) 16%, var(--v2-surface)); }
+.v2-cal-pill:not([data-allday])::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 2px 1px 0; border-radius: 50%; background: var(--v2-role-schedule); vertical-align: middle; }
+.v2-cal-pill-learn:not([data-allday])::before { background: var(--v2-role-learn); }
+/* A multi-day all-day event continues as a thin bar in its colour on the following days (the title is on its first day). */
+.v2-cal-pill[data-cont] { height: 6px; margin: 5px 0; padding: 0; border-radius: 3px; background: color-mix(in srgb, var(--v2-role-schedule) 55%, transparent); }
+.v2-cal-pill-learn[data-cont] { background: color-mix(in srgb, var(--v2-role-learn) 55%, transparent); }
+.v2-cal-pill[data-cont]::before { content: none; }
+.v2-cal-pill[data-deadline] { box-shadow: inset 2px 0 0 var(--v2-deadline); }
+.v2-cal-more { display: none; font-size: 10px; line-height: 13px; padding-left: 2px; color: var(--v2-text-3); }
+.v2-cal-pill[data-n="2"], .v2-cal-pill[data-n="3"] { display: none; }
+.v2-cal-more[data-after="1"] { display: block; }
+@media (min-width: 380px) {
+  .v2-cal-pill[data-n="2"] { display: -webkit-box; }
+  .v2-cal-more[data-after="1"] { display: none; } .v2-cal-more[data-after="2"] { display: block; }
+}
+@media (min-width: 1024px) {
+  .v2-cal-cell { min-height: 104px; padding: 6px; }
+  .v2-cal-cell-n { align-self: flex-start; }
+  .v2-cal-pill { -webkit-line-clamp: 1; padding: 1px 4px; font-size: 11px; line-height: 16px; }
+  .v2-cal-more { font-size: 11px; }
+  .v2-cal-pill[data-n="3"] { display: -webkit-box; }
+  .v2-cal-more[data-after="2"] { display: none; } .v2-cal-more[data-after="3"] { display: block; }
+}
+.v2-cal-cell[data-out] .v2-cal-pill { opacity: .6; }
+
+/* UX-11 day/week items: neutral cards that stand off the calendar surface, with a 3px role accent on the left —
+   schedule (Google) or learning (LAM Research). The label text says the same, so colour is never the only cue. */
+.v2-cal-day-box, .v2-cal-item { border: 1px solid var(--v2-line); background: var(--v2-surface-2); box-shadow: inset 3px 0 0 var(--v2-role-schedule); padding-left: 12px; }
+.v2-cal-day-box.v2-cal-item-learn, .v2-cal-item.v2-cal-item-learn { box-shadow: inset 3px 0 0 var(--v2-role-learn); }
+.v2-cal-item[data-google], .v2-cal-day-box[data-google] { border-color: var(--v2-line); background: var(--v2-surface-2); }
+.v2-cal-day-box[data-deadline], .v2-cal-item[data-deadline] { border-color: var(--v2-deadline-line); }
+.v2-cal-record .v2-home-sec-head { margin-bottom: 4px; }
+.v2-perm-action { margin: 6px 0 0; padding: 0 14px; }
+/* UX-11: below 380px the ‹ Today › group and Month · Week · Day no longer fit on one row (the › button slid under the
+   view switch). The view switch takes its own full-width row there. */
+@media (max-width: 379px) {
+  .v2-cal-head .v2-cal-seg { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
+  .v2-cal-head .v2-cal-seg > button { flex: 1; }
+}
+
+/* UX-16 week strip on phones: each day shows up to three short titles like the month cells (same pill styles, 10px, up to
+   2 lines each) and "+N", so the week can be scanned without opening each day. The selected day uses the month's soft
+   highlight so titles stay readable; the date dot is replaced by the titles. Desktop keeps the full week grid instead. */
+@media (max-width: 1023px) {
+  .v2-cal-strip { align-items: stretch; }
+  .v2-cal-strip-day { justify-content: flex-start; align-items: stretch; min-height: 96px; padding: 6px 2px; overflow: hidden; text-align: left; }
+  .v2-cal-strip-day > span:first-child, .v2-cal-strip-day > b { align-self: center; }
+  .v2-cal-strip-day[aria-pressed="true"] { background: var(--v2-primary-soft); color: var(--v2-text); }
+  .v2-cal-strip-day[aria-pressed="true"] > b { color: var(--v2-primary); }
+  .v2-cal-strip-day .v2-cal-strip-dot { display: none; }
+  .v2-cal-strip .v2-cal-pill[data-n="2"], .v2-cal-strip .v2-cal-pill[data-n="3"] { display: -webkit-box; }
+  .v2-cal-strip .v2-cal-more { display: none; }
+  .v2-cal-strip .v2-cal-strip-more { display: block; }
+}
+@media (min-width: 1024px) { .v2-cal-strip .v2-cal-pill, .v2-cal-strip .v2-cal-more { display: none; } }
+
+/* ===== UX-18 calendar colour roles =====
+   One role per kind of item, used the same way in Month, Week and Day:
+   - event (Google Calendar): blue;  - learn (LAM Research): violet;  - project dates: amber.
+   Selected date and today keep the teal action colour (soft fill / filled number) and are never used for items.
+   All-day = a filled chip in the role colour with role ink text; timed = role-coloured dot + normal text; Week/Day
+   cards = a 4px role bar + a light tint. Labels ("All day", times, "LAM Research"/lesson text) carry the same meaning. */
+/* Role colour tokens (--v2-cal-*) live in v2.css so Home's Today uses the same roles. */
+.v2-cal-pill, .v2-cal-item, .v2-cal-day-box, .v2-cal-dot-personal { --cal: var(--v2-cal-event); --cal-ink: var(--v2-cal-event-ink); }
+.v2-cal-pill-learn, .v2-cal-item-learn, .v2-cal-dot-learn { --cal: var(--v2-cal-learn); --cal-ink: var(--v2-cal-learn-ink); }
+.v2-cal-pill-project, .v2-cal-item-project, .v2-cal-dot-project { --cal: var(--v2-cal-project); --cal-ink: var(--v2-cal-project-ink); }
+.v2-cal-dot { background: var(--cal); }
+.v2-cal-pill[data-allday] { background: color-mix(in srgb, var(--cal) 20%, var(--v2-surface)); color: var(--cal-ink); font-weight: 600; }
+.v2-cal-pill:not([data-allday])::before { background: var(--cal); width: 5px; height: 5px; }
+.v2-cal-pill[data-cont] { background: color-mix(in srgb, var(--cal) 60%, transparent); }
+.v2-cal-day-box, .v2-cal-item, .v2-cal-item[data-google], .v2-cal-day-box[data-google] {
+  background: color-mix(in srgb, var(--cal) 9%, var(--v2-surface-2)); border-color: color-mix(in srgb, var(--cal) 24%, var(--v2-line)); box-shadow: inset 4px 0 0 var(--cal); }
+.v2-cal-day-box .v2-cal-item-title, .v2-cal-item .v2-cal-item-title { color: var(--v2-text); }
+.v2-cal-day-box[data-deadline], .v2-cal-item[data-deadline] { border-color: var(--v2-deadline); }

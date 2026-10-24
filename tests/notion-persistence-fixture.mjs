@@ -1,0 +1,5 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {createRegistryStore} from '../lib/notion/registry-store.mjs';
+export function database(path=':memory:'){const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON');const j=JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json',import.meta.url)));for(const e of j.entries)db.exec(readFileSync(new URL('../drizzle/'+e.tag+'.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',''));return db;}
+export function fixture(db,{read=false}={}){const r=createRegistryStore(db);db.prepare('INSERT INTO life_projects(id,user_id,title,status,created_at,updated_at) VALUES(?,?,?,\'active\',1,1)').run('project','u','fixture');r.register({ownerId:'u',targetId:'t',objectId:'00000000-0000-4000-8000-000000000002',objectType:'data_source'});if(read)r.configureFixture({ownerId:'u',targetId:'t',expectedVersion:1,readAllowed:true,writeAllowed:false,schema:{dataSourceId:'00000000-0000-4000-8000-000000000002',properties:{}}});return r;}

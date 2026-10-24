@@ -188,6 +188,27 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0002_robust_colossus",
     "0003_freezing_black_panther",
     "0004_free_madame_masque",
+    "0005_marvelous_ares",
+    "0006_journal_archive",
+    "0007_notion_registry",
+    "0008_notion_coordination",
+    "0009_notion_outbox",
+    "0010_notion_app_api_evidence",
+    "0011_project_execution_weekly",
+    "0012_personal_integrations",
+    "0013_weekly_insight_relations",
+    "0014_project_steps_execution",
+    "0015_record_provenance",
+    "0016_confirmed_trial_provenance",
+    "0017_ux_03_gmail_project_links",
+    "0018_ux_03_gmail_sync_cursor",
+    "0019_ux_04_project_workspaces",
+    "0020_ux_04_patent_workspace_profile",
+    "0021_ux_06_gmail_refresh_leases",
+    "0022_ux_08_lam_reviews",
+    "0023_ux_09_mail_metadata",
+    "0024_ux_18_account_display_settings",
+    "0025_mail_confirmation",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4]);
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 26 }, (_, index) => index));
 });

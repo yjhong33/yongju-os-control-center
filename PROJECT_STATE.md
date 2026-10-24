@@ -1,5 +1,14 @@
 # Project State
 
+## UX-18 home, Gmail/LAM, grants integration (2026-10-23)
+
+- Claude final frontend `8ae29f5` and Codex UX-18 backend contracts `d151b21`, `e2e2d4f`, `d0b4763` are integrated in `codex/ux-18-home-mail-learning`. User-approved remote D1 schema and home settings API are deployed and verified.
+- Remote private trial D1 `e04c7fec-66e9-439c-8c06-4ffd786b3bf1` now has 25 migration rows through `0024_ux_18_account_display_settings.sql`. Before-apply export restored in isolation: integrity ok, FK violations 0, 61 existing app tables unchanged. Current account settings row version 3, 3 sections, 6 project IDs. Detailed evidence/backup hash is in `docs/results/UX-18-db-approval.md`.
+- Deployed Gmail safe phase sources `310a4ff` (Actions `39910512020`) and `77ffff5` (Actions `39911991596`) passed. Latest Worker version `df84fa89-6b8f-4122-b652-ef0b9415dd5a` is 100% on the private trial URL. The only completed provider sync diagnostic remains `gmail_sync_message_import`; read/parse/lesson/store subphases are now separately reported without raw errors. The post-cooldown browser action encountered an expired app login session before a provider sync; read-only D1 confirms the prior sync failure timestamp/count are unchanged. Direct app sign-in is needed before the single live sync can identify the subphase.
+- Actual Gmail audit found 20 old diary messages and 4 independent lesson mails; remote app D1 contains 18 diary messages, 0 `Daily 브리핑`, 8 lesson sheets/imports. New lesson import is not verified. Existing Daily/Study bindings and 8 user lesson records are preserved. Visible-app polling exists; there is no Gmail/LAM cron.
+- The deployed Notion app GET read 5 existing `공고·기회` records, while the existing collection upsert reports `notion_permission_required` (403). Existing integration needs edit permission on that database. The Korean grants UI correctly distinguishes list-read success from failed auto-save. No Notion write was issued in this session.
+- Current evidence and open user actions: `docs/results/UX-18-integration.md`, `docs/results/UX-18-db-approval.md`. Gmail app storage, Notion upsert after permission repair, offline Gmail cron, and physical-device verification remain incomplete.
+
 ## 현재
 
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
@@ -159,3 +168,65 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 
 - Task 26 실제 모델 실행 blocker: 운영 OPENAI_API_KEY 없음. OpenAI Developers 설치는 확인됐으나 이 실행 환경에 필수 trusted 키 생성 스킬이 제공되지 않아 키 발급 불가. production isolate 강제 재시작 제어는 제공되지 않아 adapter 재생성과 D1 재조회로 재시작을 모사했다. 실제 AI 모델 실행, Notion 쓰기, 외부 발송, 승인 큐 실데이터 연결은 계속 비활성화되어 있다.
 - Task 27 배포 blocker: 이 세션에 Cloudflare Sites 배포 자격 증명(`.openai/hosting.json`의 project 접근 권한)이 없어 owner-only 배포와 브라우저 실제 확인을 수행하지 못했다. 코드·테스트·빌드는 모두 통과했다.
+
+
+## 2026-10-20 모바일 클라우드 개발 소스 기준
+
+이 브랜치는 `.sites-runtime/cf-google-trial`의 최신 로컬 구현을 복사한 개발 기준이다. 위의 Sites v33 등은 과거 이력이며 현재 Cloudflare 앱의 상태를 대표하지 않는다. Cloudflare 구현·실사용 결과는 `docs/results/remaining-user-features.md`, 개발 환경은 `docs/CLOUD_ENVIRONMENT.md`를 따른다. Cloud 환경 게시 상태는 별도 검증 전까지 미완료다. main 병합·사이트 재배포·실제 DB/credential 이전은 이번 작업에서 하지 않는다.
+
+## 2026-10-21 UX-09 모바일 backend 진행 증거
+
+- 독립 `codex/ux-09-mobile-backend`에서 앱 진입 OIDC, 특허 확인/취소, 실제 메일 헤더·thread·안전한 본문, 기존 공식 출처/Cron 상태 및 선택적 신규 공고 수집 계약을 구현했다. Claude의 최종 `7e2f311` 및 인계를 직접 확인하고 `56c0569`로 통합했다. 최종 검사·배포 진행 중이며 아직 배포 완료로 보지 않는다.
+- 원격 0023 메일 metadata 추가 table 적용 완료, 24개 migration 이력 확인. 백업의 기존60개 table/393개 row 독립 복원·동일성·integrity·FK Pass. 기존 원문·학습·메모·외부 연결 삭제 없음. 세부 해시와 범위는 `docs/results/UX-09-mobile-backend.md`.
+- 실제 현재 Worker는 UX-08 `6ac38cf`, Actions `39495702718` 성공, version `ed738923-1439-4bb6-8712-0842300dd2ce` 100%. GitHub main `e6a7ef0`와 소스가 다름을 확인했으며 임의 main 병합이나 원본 Sites 이전은 하지 않았다.
+- UX-09 최종 통합 검사/배포와 실제 Google/OAuth·모바일 기기 확인은 남아 있다. 신규 공고 수집 서비스키는 현재 없으므로 구현·격리 mock과 실제 수집 성공을 구분한다. 본인 credential 입력은 `RUNBOOK.md`의 절차로만 수행한다.
+
+## UX-09 최종 통합 배포 확인 (2026-10-21)
+- Claude7e2f311 포함 production source420c239, 기존 Actions39568863829 success. 재개 시 중복 배포 없이 결과를 직접 확인했다. 전체432/432, 타입·문서·빌드·24 migration 사전검사·비인증 차단 Pass. Worker32a90b96-5dd6-40fa-a0ba-44752ab7fc6a 100%.
+- 로그인 자동진입, 날짜별 수업 자료, 특허 확인/취소/revision, 헤더 기반 메일/thread/안전한 상세, 기존5분 Gmail cached 갱신, 지원사업 출처 상태/등록 계약을 최종 UI에 연결했다. 사용자 원문/원장/날짜/연결 보존.
+- 실제 인증 복귀는 Chrome ERR_BLOCKED_BY_CLIENT로 보류, 기존 탭/세션 유지. 실제 Google 쓰기·Gmail 재조회·실기기와 신규 공고 키/실수집은 미검증. 자세한 증거·사용자 동작은 docs/results/UX-09-mobile-backend.md. main e6a7ef0은 production source와 다르며 임의 갱신하지 않았다.
+
+## UX-10 English backend checkpoint (2026-10-21)
+- Independent codex/ux-10-english-contract: English generated API/auth/validation text, unchanged codes/IDs/KST/scopes and source text; project-alert query scope and additive displayLabel. Backend through0f62303 pushed; no schema/migration/dependency or original-content translation.
+- Korean evidence/raw JSON preservation and identical boolean/hash dedup verified (new10/10, boundary36/36; other affected39/33 and programme/mail13 separate overlapping runs). Type/docs/targeted lint pass.
+- Claude604c5f1 is still WIP with further uncommitted changes and no final handoff; not merged/deployed. Final integrated full suite/build/browser checks pending. Production read confirms32a90b96-5dd6-40fa-a0ba-44752ab7fc6a100% / source420c239 / Actions39568863829 success; no UX-10 deployment or duplicate run. Browser tool unavailable; no user session logout/closure, actual auth checks unverified. Report: docs/results/UX-10-english-contract.md.
+
+## UX-10 final integration and private Worker deployment (2026-10-21)
+
+- Supersedes the historical UX-10 backend checkpoint above. Backendcafb7b4 + Claude frontend7d11864/final handoff5117cfa integrated; release2e0ecf4a5c070b3db3afdc2b032ad60ce1001219 pushed FF tocodex/mobile-deploy. No main merge or original Sites migration.
+- Final build/types/docs Pass; lint0errors/31existingwarnings;15 browser scripts including strict audit Pass on unchanged built runtime. CI exact release whole441/441 Pass,0fail/skip/cancel. Korean source/evidence/hash and user/account/project isolation preserved; no schema/migration/data backfill.
+- Actions39617441479 deploy job119282025520 completed success. Workerba91b046-4fc5-4ec7-b4e7-899beade5285 independently read at100%; source/version matched Actions output. Existing D1 has no pending migrations, none executed. Home303, Google redirect/no forced chooser, private API401 and English missing-session403/no loop confirmed at live URL.
+- Authenticated production UI, live Google writes/mailbox and native phone/PWA behavior remain unverified because browser connection unavailable. Existing tab/session not navigated, closed or logged out. Auth-only checks grouped in one follow-up session; no speculative repeated login request.
+- Main remains e6a7ef0, different from deployed private Worker source. Final report and durable evidence: docs/results/UX-10-english-contract.md, docs/evidence/ux-10-integrated/. Aggregate Actions run status recorded separately; proof docs are feature-only and do not trigger another deploy.
+
+## UX-11 integrated private Worker release (2026-10-22)
+
+- Latest private-Worker evidence supersedes earlier checkpoint/deploy-wait notes: release543dd7983cf853178259292c387f7c783e7dd812, Claude845f1b0/0670d4a, backend3e1766e + final wiringf25b1eb. Actions39708188598 success; actual Worker d8cd317d-8934-4628-a2ad-c9b080e1460f100%. Existing DB/bindings/secrets/privacy retained; no migration/new cost/resource/main merge.
+- Project-linked Tasks reuse project_steps, Notes/archive/export retained; verified selected Calendar/manual-create target and consent contract; shared LAM Research journal/date/material read plus revision-safe partial editor; multi-day KST month/day/Home data and intended Korean project tabs. Claude graphite/pinned bar/fade/swipe frontend is integrated.
+- Local/CI unit458 pass; projectdocs/types/build pass; lint0errors30warnings; UX01–11 affected browser catalogue and strict audit pass (UX04 selector corrected and rerun). Built API/D1 plus synthetic Google wiring proves persistence/roles/retries; it is not personal Google write evidence.
+- Anonymous HTML/API gates verified on release. A new tab using the available Chrome browser reaches Google account selection; no authenticated final screen or real Calendar grant/write success claimed. Original calendar tab and new login handoff are preserved; one bundled human login/Calendar-consent request issued, no logout/secret extraction.
+- Main remains distinct historical e6a7ef0; private production source is mobile-deploy543dd79. Proof-only follow-up docs do not deploy. Result: docs/results/UX-11-project-tasks.md; durable mapping: docs/evidence/ux-11/integration.md.
+
+
+## UX-12 integrated private Worker — 2026-10-22
+
+Release1de3f540de68cf6f36376974cb821abcad414923 on codex/mobile-deploy; Actions39718648558 success,468/468 tests. Worker f6b57714-2891-4d1a-b09d-c92d8ef2bdf0100% at the same private URL. Claude bcf8976/f8a9949 integrated in5bb3210, bounded Calendar callback/manual update and Tasks preserved-record CAS wired. My Note menu/editor removed; old data/shared tables/project memos retained, archive/old note paths lead into Tasks. Actual mailbox last verified Day8(8 messages), no Day27 found in documented scope; authenticated app import and human Calendar consent still unavailable pending owner sign-in. Fresh production navigation required Google account selection; old rendered home is not authenticated verification. No arbitrary personal calendar write, migration/new resource/cost/main merge. Main e6a7ef0 remains distinct. Full report: docs/results/UX-12-calendar-learning.md, exact source/version proof: docs/evidence/ux-12/deployment-proof.json. This is proof metadata, not another deployment.
+
+## MAIL-CONFIRM backend (2026-10-23, 로컬 완료)
+
+- 독립 `codex/mail-confirmation`은 최신 모바일 UX-18 `9537f5c` 기반. 원본 worktree 미커밋 변경 보존.
+- 기존 library ID/user-message dedupe를 재사용한 explicit Confirm, 별도 nullable confirmed_at, 인증·사용자별 범위·첫 시각 유지·no-store/first-primary를 구현했다. Gmail 쓰기·읽음 변경·승인/발송·자동 보관/숨김 없음.
+- GET /api/library 및 상세에 confirmed/confirmedAt, GET /api/library?view=attention에 이번 KST 주 전체 집계·서버 페이지, POST /api/library/:id/confirm. 모바일 Worker 직접 라우터도 같은 handler로 연결.
+- 최종 527/527 테스트, validate:project/tsc/lint(오류0·기존warning33)/build 및 변경 코드 lint/diff check Pass. 합성 D1/실제 built Worker 검증이며 실제 Gmail/운영 저장 검증은 아니다.
+- 계약: docs/contracts/mail-confirmation.md. 결과/Claude 직접 인계: docs/results/MAIL-CONFIRM.md, MAIL-CONFIRM-claude-handoff.md.
+- 새 migration 0025는 로컬만 검증, 원격 적용·배포 없음. 기존 0024 승인을 새 SQL 승인으로 확대하지 않는다. Claude UI 연결과 승인된 대상 migration/통합·배포가 남는다.
+
+## UX-19 local integration (2026-10-23)
+
+- Claude 최종 dab2ea6과 backend 7dbca7c의 patch-equivalent e58e14e를 직접 확인한 독립 codex/ux-19-integration. backend 중복 적용 없음. cf62f0e 문서만 a243b1d로 반영. 원본 미커밋 변경 보존.
+- 카드 간격·YH 시작/아이콘·실제 Confirm/D1/전체 집계 통합. 늦은 page 2 확인을 새 summary에서 이중 차감하는 UI 결함 수정. UX06 키보드 검사는 SSR 가시성 후 client 초기화가 끝나도록 안정화(단언 유지).
+- 최종 527/527, validate/tsc/lint(오류0, 기존warning33)/build, 실제 built Worker UX19·UX06·UX09 browser Pass. 합성 D1/OIDC, Chrome emulation이며 실제 설치 앱 OS splash/실데이터 Confirm/새 배포 성공 주장이 아니다.
+- 기존 서비스 비로그인 gate만 실제 확인: home303→auth/login, attentionAPI401. remote schema SELECT/PRAGMA는 Cloudflare7403으로 미확인. 원격 migration0025 및 배포 미수행.
+- docs/results/UX-19-integration.md 및 docs/approvals/UX-19-0025.md에 정확한 대상/SQL/해시/활성 gate 보존/필요 승인·인증을 기록. 기존0024 승인과 코드 배포 승인을 새0025 승인으로 확대하지 않았다.
+
+UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab61`, branch `codex/ux-19-integration`. 승인 패킷/실제 확인 범위는 위 결과 문서를 기준으로 한다.

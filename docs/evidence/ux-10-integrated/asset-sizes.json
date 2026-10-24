@@ -1,0 +1,27 @@
+{
+  "baseline420c239": {
+    "js": {
+      "files": 52,
+      "bytes": 941604,
+      "gzipBytes": 291425
+    },
+    "css": {
+      "files": 4,
+      "bytes": 223371,
+      "gzipBytes": 36821
+    }
+  },
+  "integrated": {
+    "js": {
+      "files": 53,
+      "bytes": 937826,
+      "gzipBytes": 287774
+    },
+    "css": {
+      "files": 4,
+      "bytes": 234140,
+      "gzipBytes": 39164
+    }
+  },
+  "note": "Sum of all generated JS/CSS assets, not initial-page transfer or native-device frame performance."
+}

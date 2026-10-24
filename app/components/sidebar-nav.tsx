@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Archive, Search } from "lucide-react";
 import { NAV_ITEMS, type NavKey } from "./nav-items";
 
 export default function SidebarNav({ active }: { active: NavKey | "search" }) {
@@ -19,6 +19,7 @@ export default function SidebarNav({ active }: { active: NavKey | "search" }) {
           </Link>
         );
       })}
+      <Link href="/archive" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/5"><Archive className="h-[18px] w-[18px]" /><span>메모 보관함</span></Link>
       <Link
         href="/search"
         aria-current={active === "search" ? "page" : undefined}

@@ -1,0 +1,10 @@
+import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import {existsSync} from 'node:fs';
+const file=process.argv[2];
+if(!file||!/^tests\/[a-zA-Z0-9_-]+\.browser\.mjs$/.test(file)||!existsSync(file))throw Error('Supply an existing tests/*.browser.mjs file');
+const library=resolve('.sites-runtime/cloud-tools/node_modules/playwright/index.mjs');
+if(!existsSync(library))throw Error('Run bash scripts/cloud-setup.sh --browser first');
+const result=spawnSync(process.execPath,[file,...process.argv.slice(3)],{stdio:'inherit',env:{...process.env,YONGJU_PLAYWRIGHT_PATH:library,WRANGLER_SEND_METRICS:'false'}});
+if(result.error)throw result.error;
+process.exit(result.status??1);

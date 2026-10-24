@@ -1,0 +1,28 @@
+{
+  "source": "2e0ecf4a5c070b3db3afdc2b032ad60ce1001219",
+  "backendCheckpoint": "cafb7b4",
+  "frontendCode": "7d118644cf9a40af741066841d3a50ef3674ede3",
+  "frontendHandoff": "5117cfa6d57d71977cbae258838462fe14231727",
+  "initialMerge": "ef487c2",
+  "worker": "yongju-os-private-trial",
+  "version": "ba91b046-4fc5-4ec7-b4e7-899beade5285",
+  "trafficPercent": 100,
+  "createdAt": "2026-10-21T14:34:18.640Z",
+  "actionsRun": 39617441479,
+  "actionsDeployJob": 119282025520,
+  "deployJobConclusion": "success",
+  "unit": {
+    "tests": 441,
+    "pass": 441,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "migrationPreflight": "Existing private trial D1 has no pending migrations.",
+  "migrationExecuted": false,
+  "main": "e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82",
+  "mainMatchesProduction": false,
+  "authenticatedProductionScreensVerified": false,
+  "browserSession": "Browser connection unavailable; no tab navigation/logout/closure or credential extraction",
+  "note": "Worker version matched Actions deploy output and separate Wrangler deployments read. Aggregate run API status is recorded independently in actions-status.json."
+}

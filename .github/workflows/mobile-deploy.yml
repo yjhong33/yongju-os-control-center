@@ -1,0 +1,81 @@
+name: Mobile trial deployment
+on:
+  push:
+    branches: [codex/mobile-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: existing-private-trial-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'yjhong33/yongju-os-control-center' && github.ref == 'refs/heads/codex/mobile-deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+    steps:
+      - name: Require confirmed free-only execution
+        env:
+          FREE_CONFIRMED: ${{ vars.MOBILE_DEPLOY_FREE_CONFIRMED }}
+        run: test "$FREE_CONFIRMED" = true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate D1 read credential input without displaying it
+        env:
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: node scripts/assert-mobile-d1-migrations.mjs --validate-token
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Validate source
+        run: |
+          pnpm validate:project
+          pnpm exec tsc --noEmit
+          git diff --exit-code
+      - name: Build without service secrets
+        run: pnpm build
+      - name: Test source and built Worker
+        run: node --test tests/*.test.mjs
+      - name: Prepare existing Worker only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/prepare-mobile-deploy.mjs
+      - name: Require existing trial D1 migration history to be current
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+        run: node scripts/assert-mobile-d1-migrations.mjs
+      - name: Deploy unchanged database bindings
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          pnpm exec wrangler deploy --config .sites-runtime/mobile-deploy/wrangler.json --keep-vars
+      - name: Check private access remains enforced
+        run: |
+          node --input-type=module <<'NODE'
+          const origin = 'https://yongju-os-private-trial.yongju5138.workers.dev';
+          const home = await fetch(origin, {redirect:'manual'});
+          if (![302,303,307,308].includes(home.status) || !new URL(home.headers.get('location'), origin).pathname.startsWith('/auth/')) throw Error('Private HTML gate failed');
+          const api = await fetch(origin + '/api/projects', {redirect:'manual'});
+          if (api.status !== 401) throw Error('Private API gate failed');
+          NODE
+      - name: Record deployed source
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          echo "Source: $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo 'URL: https://yongju-os-private-trial.yongju5138.workers.dev/' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No migration was executed during Worker deployment; the existing trial D1 history was checked before deploy.' >> "$GITHUB_STEP_SUMMARY"

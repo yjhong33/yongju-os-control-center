@@ -1,0 +1,88 @@
+// UX-10: the app's own UI text is English. This scans app-owned UI source for Hangul outside comments.
+// Korean user data, mail, documents and source titles are not UI text and stay as written, so they never fail this test:
+// they come from the server/D1 at run time, or live in the data files listed in NOT_UI below.
+// Server-generated messages (app/api, lib/* stores and APIs) belong to Codex and are tracked in
+// docs/contracts/ux-10-frontend.md rather than here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const HANGUL = /[가-힣ㄱ-ㆎ]/;
+
+// Files that are not app-owned UI text, with the reason.
+const NOT_UI = new Map([
+  ['app/components/v2/home/focus.mjs', 'ordering only: home-view uses buildNowList for card order; its badge/reason text is never rendered'],
+  ['app/components/sidebar-nav.tsx', 'legacy, not imported'],
+  ['app/components/mobile-nav.tsx', 'legacy, not imported'],
+  ['app/components/nav-items.ts', 'legacy, only imported by the legacy navs'],
+  ['app/components/search-link.tsx', 'legacy, not imported'],
+  ['app/home-briefing.tsx', 'legacy, not imported'],
+  ['app/components/v2/project/project-tab-labels.ts', 'intended Korean (UX-11): project detail tab labels; keys and URL values stay English'],
+  ['app/components/v2/project/grants-panel.tsx', 'intended Korean (UX-18): app text of the 지원 사업 tab only, by user request; other screens stay English'],
+  ['app/home-view.tsx', 'intended Korean (UX-18): the requested 홈 화면 편집 entry label; the rest of the home UI stays English'],
+]);
+const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
+// Lines that hold source data rather than UI text: Notion document titles linked from the dev log.
+const DATA_LINE = /notion\.so\//;
+
+// App-owned modules outside app/ whose strings are shown as UI labels.
+const UI_LIBS = [
+  'lib/integrations/calendar.mjs', 'lib/integrations/notion-settings.mjs', 'lib/integrations/project-execution.mjs',
+  'lib/integrations/weather.mjs', 'lib/integrations/weekly-concept.mjs', 'lib/roadmap/roadmap.mjs', 'lib/projects/project-modules.mjs',
+];
+
+function walk(dir) {
+  return readdirSync(dir).flatMap(name => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.(tsx|ts|mjs)$/.test(name) ? [path] : [];
+  });
+}
+
+// Blank out comments while keeping line numbers. Keeps `//` inside strings and URLs (preceded by : " ' ` or \).
+export function stripComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, m => m.replace(/[^\n]/g, ' '))
+    .replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1');
+}
+
+export function hangulLines(file) {
+  return stripComments(readFileSync(file, 'utf8')).split('\n')
+    .map((line, i) => ({ line: i + 1, text: line.trim() }))
+    .filter(({ text }) => HANGUL.test(text) && !DATA_LINE.test(text));
+}
+
+test('stripComments keeps strings and line numbers, drops comments', () => {
+  const out = stripComments('const a = "한국어";\n// 주석\n/* 블록\n주석 */ const url = "https://x.y/z";');
+  assert.equal(out.split('\n').length, 4);
+  assert.match(out, /"한국어"/);
+  assert.doesNotMatch(out, /주석|블록/);
+  assert.match(out, /https:\/\/x\.y\/z/);
+});
+
+test('app-owned UI text has no Hangul (Korean data and source text excluded)', () => {
+  const files = [...walk('app'), ...UI_LIBS]
+    .filter(f => !NOT_UI.has(f) && !NOT_UI_DIRS.some(d => f.startsWith(d)));
+  assert.ok(files.length > 80, `scanned ${files.length} files`);
+  const found = files.flatMap(f => hangulLines(f).map(({ line, text }) => `${f}:${line}: ${text.slice(0, 120)}`));
+  assert.deepEqual(found, [], `Korean UI text left in app-owned files:\n${found.join('\n')}`);
+});
+
+test('the allowlist only names files that exist and still need it', () => {
+  for (const [file, reason] of NOT_UI) {
+    assert.ok(reason.length > 0);
+    let text = '';
+    try { text = readFileSync(file, 'utf8'); } catch { continue; } // removed legacy file: nothing to allow
+    assert.ok(HANGUL.test(stripComments(text)), `${file} has no Korean any more; remove it from NOT_UI`);
+  }
+});
+
+test('Korean originals stay Korean: snapshot data and Korean source rendering are untouched', () => {
+  // These hold the user's own Korean records and must not be translated by the UI sweep.
+  for (const file of ['lib/projects/patent-snapshot.mjs', 'lib/projects/lam-onboarding-snapshot.mjs']) {
+    assert.ok(HANGUL.test(readFileSync(file, 'utf8')), `${file} should still contain the original Korean`);
+  }
+  // Korean server text shown inside the app is marked lang="ko" so it is read correctly.
+  assert.match(readFileSync('app/components/v2/project/project-workspace.tsx', 'utf8'), /lang="ko"/);
+});

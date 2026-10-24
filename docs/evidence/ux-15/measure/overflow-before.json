@@ -1,0 +1,242 @@
+[
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/projects?id=b184ebce-f524-49e7-908b-6f9e8dc3006c&pt=todo",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/projects?id=f9be186b-ad97-4c6c-89db-5b8daa6db97a",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/projects",
+  "scrollWidth": 316,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/calendar",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "wide",
+  "path": "/settings",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/projects?id=b184ebce-f524-49e7-908b-6f9e8dc3006c&pt=todo",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/projects?id=f9be186b-ad97-4c6c-89db-5b8daa6db97a",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/projects",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/calendar",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 320,
+  "font": "wide",
+  "path": "/settings",
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/projects?id=b184ebce-f524-49e7-908b-6f9e8dc3006c&pt=todo",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/projects?id=f9be186b-ad97-4c6c-89db-5b8daa6db97a",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/projects",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/calendar",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 360,
+  "font": "wide",
+  "path": "/settings",
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/projects?id=b184ebce-f524-49e7-908b-6f9e8dc3006c&pt=todo",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/projects?id=f9be186b-ad97-4c6c-89db-5b8daa6db97a",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/projects",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/calendar",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 390,
+  "font": "system",
+  "path": "/settings",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/projects?id=b184ebce-f524-49e7-908b-6f9e8dc3006c&pt=todo",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/projects?id=f9be186b-ad97-4c6c-89db-5b8daa6db97a",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/projects",
+  "scrollWidth": 311,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/calendar",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ },
+ {
+  "width": 300,
+  "font": "system",
+  "path": "/settings",
+  "scrollWidth": 300,
+  "clientWidth": 300,
+  "items": []
+ }
+]

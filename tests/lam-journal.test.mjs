@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
+import { applyProvenanceFixture, applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createLamJournalStore, validateLamJournalInput } from "../lib/lam/lam-journal-store.mjs";
 
 function createJournalDb() {
   const migrated = createMigratedD1();
   applySqlFile(migrated.sqlite, new URL("../drizzle/0001_material_mysterio.sql", import.meta.url));
+  applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
 
@@ -79,10 +80,12 @@ test("stores entries per user and returns newest study date first", async () => 
   assert.deepEqual(ownerEntries.map(({ id }) => id), ["entry-2", "entry-1"]);
   assert.equal(ownerEntries[0].topic, "둘째 기록");
   assert.equal(ownerEntries[0].quizScore, 5);
+  assert.equal(ownerEntries[0].provenance, "user_authored");
 });
 
 test("does not report a saved entry when D1 rejects the insert", async () => {
   const store = createLamJournalStore({
+    async batch(statements) { for (const statement of statements) await statement.run(); },
     prepare() {
       return { bind() { return { async run() { throw new Error("D1 unavailable"); } }; } };
     },
@@ -102,7 +105,7 @@ test("journal migration and rollback are additive to the Notion tables", () => {
     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
     ORDER BY name
   `).all().map(({ name }) => name);
-  assert.deepEqual(tablesAfterMigration, ["lam_journal_entries", "notion_read_state", "notion_snapshot"]);
+  assert.deepEqual(tablesAfterMigration, ["lam_journal_entries", "notion_read_state", "notion_snapshot", "record_provenance"]);
 
   applySqlFile(sqlite, new URL("../db/rollback/0001_lam_journal.sql", import.meta.url));
   const tablesAfterRollback = sqlite.prepare(`
@@ -110,5 +113,5 @@ test("journal migration and rollback are additive to the Notion tables", () => {
     WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
     ORDER BY name
   `).all().map(({ name }) => name);
-  assert.deepEqual(tablesAfterRollback, ["notion_read_state", "notion_snapshot"]);
+  assert.deepEqual(tablesAfterRollback, ["notion_read_state", "notion_snapshot", "record_provenance"]);
 });

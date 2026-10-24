@@ -1,0 +1,1598 @@
+{
+ "source": {
+  "repository": "https://github.com/yjhong33/yongju-os-control-center",
+  "branch": "codex/mobile-deploy"
+ },
+ "tasks": [
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-25-phase-0-completion.md",
+   "title": "Phase 0 완료 및 Codex 연결 준비",
+   "date": "2026-09-25",
+   "status": "Done",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-25-phase-0-completion.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-26-notion-read-integration.md",
+   "title": "Mission Control Notion 읽기 연결",
+   "date": "2026-09-26",
+   "status": "Ready to deploy",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-26-notion-read-integration.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-26-phase-1-github-codex-roundtrip.md",
+   "title": "Phase 1 GitHub·Codex Cloud 첫 왕복",
+   "date": "2026-09-26",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-26-phase-1-github-codex-roundtrip.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-27-notion-live-credential-smoke.md",
+   "title": "Notion live credential 연결 및 smoke test",
+   "date": "2026-09-27",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-27-notion-live-credential-smoke.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-27-notion-live-display-hardening.md",
+   "title": "Notion live 표시 범위 및 운영 안정화",
+   "date": "2026-09-27",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-27-notion-live-display-hardening.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-27-notion-live-runtime-design.md",
+   "title": "Notion 실시간 읽기 런타임 경로",
+   "date": "2026-09-27",
+   "status": "Completed (credential 연결 대기)",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-27-notion-live-runtime-design.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-27-notion-persistent-snapshot.md",
+   "title": "영속 Notion snapshot 및 읽기 감사 기록",
+   "date": "2026-09-27",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-27-notion-persistent-snapshot.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-command-draft-intake.md",
+   "title": "명령 초안 수신 계약",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-command-draft-intake.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-feature-evidence-source.md",
+   "title": "기능 최신성 근거 출처 분리",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-feature-evidence-source.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-intervention-boundary-summary.md",
+   "title": "사용자 개입 및 승인 경계 요약",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-intervention-boundary-summary.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-intervention-freshness.md",
+   "title": "사용자 행동 최신성",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-intervention-freshness.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-lam-learning-journal.md",
+   "title": "Lam 학습일지",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-lam-learning-journal.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-mission-control-activity-capabilities.md",
+   "title": "Mission Control 실행 이력 및 기능 상태",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-mission-control-activity-capabilities.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-notion-recovery-check.md",
+   "title": "Notion snapshot 비파괴 복구 점검 및 운영 이력",
+   "date": "2026-09-28",
+   "status": "In review",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-notion-recovery-check.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-notion-snapshot-observability-recovery.md",
+   "title": "Notion snapshot 운영 관측 및 복구 drill",
+   "date": "2026-09-28",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-notion-snapshot-observability-recovery.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-operational-focus.md",
+   "title": "지금 판단·최우선 행동",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-operational-focus.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-single-status-ledger.md",
+   "title": "단일 상태 원장",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-single-status-ledger.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-status-freshness-summary.md",
+   "title": "상태 최신성 및 검증 증거 요약",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-status-freshness-summary.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-28-today-execution-board.md",
+   "title": "오늘의 실행 보드",
+   "date": "2026-09-28",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-28-today-execution-board.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-29-ai-workroom-request-inbox.md",
+   "title": "AI Workroom Request Inbox",
+   "date": "2026-09-29",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-29-ai-workroom-request-inbox.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-29-life-data-core.md",
+   "title": "YONGJU OS Life Data Core",
+   "date": "2026-09-29",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-29-life-data-core.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-29-mobile-action-ux.md",
+   "title": "모바일 액션·탐색 UX 보강",
+   "date": "2026-09-29",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-29-mobile-action-ux.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-29-mobile-information-hierarchy.md",
+   "title": "모바일 정보 위계·페이지 인식 개선",
+   "date": "2026-09-29",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-29-mobile-information-hierarchy.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-09-29-yongju-os-life-operating-system.md",
+   "title": "YONGJU OS AI 라이프 운영체제 설계",
+   "date": "2026-09-29",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-09-29-yongju-os-life-operating-system.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-02-home-briefing-gemini-workroom-simplify.md",
+   "title": "홈 브리핑 재설계, Gemini 전환, AI 작업실 단순화, 메모 CRUD",
+   "date": "2026-10-02",
+   "status": "Partial (구현·검증 완료, owner-only 배포 미실행)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-02-home-briefing-gemini-workroom-simplify.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-02-internal-run-review.md",
+   "title": "내부 Run·결과·Review 흐름",
+   "date": "2026-10-02",
+   "status": "Completed",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-02-internal-run-review.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-02-mission-control-ia-cleanup.md",
+   "title": "Mission Control 정보 구조 정비",
+   "date": "2026-10-02",
+   "status": "Partial (구현·검증 완료, owner-only 배포 미실행)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-02-mission-control-ia-cleanup.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-02-openai-runtime.md",
+   "title": "OpenAI Runtime Vertical Slice",
+   "date": "2026-10-02",
+   "status": "Partial (구현 완료, 키 연결 및 live 실행 Blocked)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-02-openai-runtime.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-fe-0-v2-design-system-shell.md",
+   "title": "FE-0 v2 디자인 시스템·앱 셸·내비게이션",
+   "date": "2026-10-05",
+   "status": "In progress — 1단계(추가형 기반) 완료, 2단계(기존 화면 적용)는 착수 조건 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-fe-0-v2-design-system-shell.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-fe-1-v2-archive-ui.md",
+   "title": "FE-1 v2 보관함 화면 (IMPL-01 화면 부분: 보관·복원)",
+   "date": "2026-10-05",
+   "status": "In progress",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-fe-1-v2-archive-ui.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-impl-01-memo-archive-restore.md",
+   "title": "IMPL-01 메모 보관·복원과 영구 삭제 예외",
+   "date": "2026-10-05",
+   "status": "Ready (설계 검토 Conditional pass — 착수 조건은 아래 \"선행 작업\"과 \"설계 검토\" 참고)",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-impl-01-memo-archive-restore.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-impl-02-project-steps-next-action.md",
+   "title": "IMPL-02 프로젝트 단계와 다음 행동",
+   "date": "2026-10-05",
+   "status": "In Progress — 2026-10-19 local partial implementation; isolated migration/API/UI evidence below. Trial/production application and remaining…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-impl-02-project-steps-next-action.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-impl-03-today-briefing.md",
+   "title": "IMPL-03 오늘 브리핑 화면",
+   "date": "2026-10-05",
+   "status": "Ready (설계 검토 Conditional pass — IMPL-02 완료가 필수 선행)",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-impl-03-today-briefing.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-impl-04-ai-runtime-disable-records-preserve.md",
+   "title": "IMPL-04 생성형 AI 실행 경로 비활성화와 기존 AI 기록 보존",
+   "date": "2026-10-05",
+   "status": "Ready (설계 검토 Conditional pass — 착수 조건은 \"선행 작업\" 참고)",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-impl-04-ai-runtime-disable-records-preserve.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-05-impl-05-google-calendar-read-write.md",
+   "title": "IMPL-05 Google Calendar 연동: 조회·생성·수정·삭제",
+   "date": "2026-10-05",
+   "status": "Partial — 시험 Worker 제한 구현·배포 완료. 실제 Calendar write scope 재동의 및 합성 일정 live 흐름은 본인 세션 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-05-impl-05-google-calendar-read-write.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-06-be-8-http-api-draft.md",
+   "title": "BE-8 후속 HTTP/비동기 D1 adapter 초안",
+   "date": "2026-10-06",
+   "status": "Completed (사용자 승인 로컬 API·비동기 D1·mock 통합·backend 인계 범위)",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-06-be-8-http-api-draft.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-06-be-8-live-verification-draft.md",
+   "title": "BE-8 실제 연결 검증 초안",
+   "date": "2026-10-06",
+   "status": "Partial — 2026-10-19 제한 가드·0014·시험 Worker 배포 완료. live Notion 적용/Calendar write scope 재동의 및 실제 자료 export는 사용자 세션/공식 export 경로 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-06-be-8-live-verification-draft.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-06-fe-settings-calendar-local.md",
+   "title": "FE 설정·Notion·캘린더 실제 화면 (로컬 frontend, backend 대기)",
+   "date": "2026-10-06",
+   "status": "Ready (설계 검토 Conditional pass, 아래 \"설계 검토\")",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-06-fe-settings-calendar-local.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-06-int-01-archive-integration-fe0-stage2.md",
+   "title": "INT-01 보관함 실제 연동 + FE-0 2단계 (로컬 통합)",
+   "date": "2026-10-06",
+   "status": "Ready (설계 검토 Conditional pass, 아래 \"설계 검토\")",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-06-int-01-archive-integration-fe0-stage2.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-06-weekly-concept.md",
+   "title": "주간 컨셉 작성·조회",
+   "date": "2026-10-06",
+   "status": "Ready — 2026-10-08 사용자 로컬 backend 저장 승인",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-06-weekly-concept.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-16-cf-private-trial.md",
+   "title": "Cloudflare 비공개 시험 환경 로컬 이식",
+   "date": "2026-10-16",
+   "status": "In progress (2026-10-20 real-use provenance separation deployed; authenticated screen and post-change JSON file check await a fresh sign-in)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-16-cf-private-trial.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-17-cf-google-oidc.md",
+   "title": "Google OIDC 인증 이식 (로컬)",
+   "date": "2026-10-17",
+   "status": "Partial — real Google login, synthetic save/weather/mobile/logout verified; Free CPU tail risk and physical LTE pending",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-17-cf-google-oidc.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-calendar-foreground-sync.md",
+   "title": "CALENDAR-AUTO-01 화면 활성 중 5분 자동 동기화",
+   "date": "2026-10-20",
+   "status": "Ready",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-calendar-foreground-sync.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-cloud-mobile-environment.md",
+   "title": "CLOUD-01 모바일 클라우드 개발 환경",
+   "date": "2026-10-20",
+   "status": "Ready",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-cloud-mobile-environment.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-home-weekly-concept.md",
+   "title": "HOME-WEEKLY-01 홈에서 이번 주 컨셉 읽기",
+   "date": "2026-10-20",
+   "status": "Ready",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-home-weekly-concept.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-mobile-autodeploy.md",
+   "title": "MOBILE-DEPLOY 모바일 클라우드 배포",
+   "date": "2026-10-20",
+   "status": "Completed — user registered deployment token; hosted Actions run 39366173072 passed 371/371 tests, build, deploy and private-access smoke.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-mobile-autodeploy.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-mobile-ui-copy-cleanup.md",
+   "title": "MOBILE-UI-01 모바일 화면 문구 정리",
+   "date": "2026-10-20",
+   "status": "Ready",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-mobile-ui-copy-cleanup.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-ux-02-projects-settings-theme.md",
+   "title": "UX-02 프로젝트 화면·내비게이션·설정·테마",
+   "date": "2026-10-20",
+   "status": "Completed — 결과 `docs/results/UX-02-projects-settings-theme.md`",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-ux-02-projects-settings-theme.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-20-ux-04-real-project-workspaces.md",
+   "title": "UX-04 실제 프로젝트 작업공간",
+   "date": "2026-10-20",
+   "status": "Partial — D1 사전검사·UX-04 배포는 run `39453847842`에서 성공; Gmail 전용 OAuth 설정·본인 동의와 live 수집은 UX-05에 따라 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-20-ux-04-real-project-workspaces.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-d1-token-input.md",
+   "title": "D1-TOKEN — 배포 사전검사 자격증명 입력 처리",
+   "date": "2026-10-21",
+   "status": "Completed — hosted run 39453847842 passed credential normalization, 398/398 tests, build, exact read-only migration-history comparison, dep…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-d1-token-input.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-05-gmail-real-flow.md",
+   "title": "UX-05 Gmail 실제 연결과 업무 흐름",
+   "date": "2026-10-21",
+   "status": "Partial — UX-04 화면 런타임 오류·메일 원문 연결 수정과 로컬 통합 검증 완료; Gmail 전용 OAuth 설정·본인 동의·실제 수집 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-05-gmail-real-flow.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md",
+   "title": "UX-06 Gmail 최신화·프로젝트 관리·홈/캘린더 연결",
+   "date": "2026-10-21",
+   "status": "In Progress — 구현·합성 검증 완료; 실제 Worker 배포·Gmail label 확인과 정확한 사용자 프로젝트 보관 확인 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-06-gmail-refresh-projects-calendar.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-08-backend.md",
+   "title": "UX-08 backend·통합·비공개 배포",
+   "date": "2026-10-21",
+   "status": "Review — 구현·Claude 통합·로컬 검증·기존 D1 migration 완료; 동일 비공개 Worker 배포 및 실제 OAuth 확인 대기 (사용자 2026-10-21 승인)",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-08-backend.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-09-mobile-backend.md",
+   "title": "UX-09 — 모바일 진입·자료·사용자 확인 backend",
+   "date": "2026-10-21",
+   "status": "In progress — 구현·Claude 최종 통합·검증·420c239 동일 Worker 배포 완료, 사용자 인증 복귀/실기기 확인 보류",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-09-mobile-backend.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-09-mobile-density.md",
+   "title": "UX-09 모바일 정보 밀도·탐색 개선 (frontend)",
+   "date": "2026-10-21",
+   "status": "Review — frontend 구현·로컬 검증 완료(`docs/results/UX-09-mobile-density.md`). Codex 대기: `/api/patent-schedule`, 메일 발신자 필드, 날씨 출처 위치 확인(`docs/contr…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-09-mobile-density.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-10-design-system-english.md",
+   "title": "UX-10 디자인 시스템(Midnight)·영어 UI·캐러셀·팝오버 (frontend)",
+   "date": "2026-10-21",
+   "status": "Review — 구현·검증 완료(2026-10-21), Codex 통합 대기. 결과: `docs/results/UX-10-design-system-english.md`. 설계 검토 Pass(아래).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-10-design-system-english.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-21-ux-10-english-contract.md",
+   "title": "UX-10 — English UI data boundaries and backend integration",
+   "date": "2026-10-21",
+   "status": "Completed — backend + Claude7d11864/5117cfa integrated, final checks and approved private Worker deployment verified; authenticated product…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-21-ux-10-english-contract.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-grants-notion-sync.md",
+   "title": "GRANTS-NOTION-01",
+   "date": "2026-10-22",
+   "status": "Ready — 권한 연결 후 실제 왕복 검증 완료, 일간 실행의 KST 날짜 경계 보완",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-grants-notion-sync.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-11-mobile-polish.md",
+   "title": "UX-11 모바일 다듬기: 하단 바 고정·상단 페이드·Graphite 색·Tasks·캘린더·한국어 프로젝트 탭 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-11-mobile-polish.md`. 내부 설계 검토 Pass(§9).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-11-mobile-polish.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-11-project-tasks.md",
+   "title": "UX-11 — Project Tasks, selectable Calendar and LAM learning contracts",
+   "date": "2026-10-22",
+   "status": "Partial — implementation/integration/final checks and approved Worker deployment verified (release543dd79, Actions39708188598, Worker d8cd3…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-11-project-tasks.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-12-calendar-edit-fix.md",
+   "title": "UX-12 Calendar edit follow-up",
+   "date": "2026-10-22",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-calendar-edit-fix.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-12-calendar-learning.md",
+   "title": "UX-12 — Calendar write recovery, LAM learning coverage and retired My Note",
+   "date": "2026-10-22",
+   "status": "Review — implementation/Claude final integration and local checks complete; deployed1de3f54 / Workerf6b57714…100%; live owner auth/import a…",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-calendar-learning.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-12-mobile-width-swipe.md",
+   "title": "UX-12 모바일 폭·하단 바·스크롤 페이드·프로젝트 스와이프·Calendar 단일 소스·LAM 학습·My Note 제거 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 최종 통합5bb3210 및 후속 계약 연결 완료; 동일 비공개 Worker에1de3f54 배포 완료, 실제 인증 확인은 보류. 증거는 docs/results/UX-12-calendar…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-12-mobile-width-swipe.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-13-calendar-month-text.md",
+   "title": "UX-13 Calendar month cell text density (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22), Codex 통합 대기. 결과: `docs/results/UX-13-calendar-month-text.md`.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-13-calendar-month-text.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-13-visible-bottom-bar.md",
+   "title": "UX-13 visible mobile navigation and LAM title",
+   "date": "2026-10-22",
+   "status": "Review — 구현 및 로컬 검증 통과, 배포/실기기 확인은 결과 문서 참조",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-13-visible-bottom-bar.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-14-swipe-reopen.md",
+   "title": "UX-14 swipe stability, reopened next action and horizontal overscroll",
+   "date": "2026-10-22",
+   "status": "Review — 최종 빌드/타입/lint/471개 단위/모바일 브라우저 검사 통과; 배포 및 실기기 확인은 결과 문서 참조",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-14-swipe-reopen.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-15-launch-home-tasks.md",
+   "title": "UX-15 YH manager 시작 경험·브랜드 워드마크·홈 순서·프로젝트별 여러 태스크·반응성·가로 이동 (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — Codex 통합·gateway·최종 검증 통과, 동일 Worker 배포 진행. 이전 상태: Deploying — 구현·로컬 검증 완료(2026-10-22), 최신 배포 소스와 병합 후 CLAUDE.md 모바일 배포 예외로 fast-f…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-15-launch-home-tasks.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-22-ux-16-calendar-week-endtime.md",
+   "title": "UX-16 Calendar: compact month titles on the live source, week title previews, new-event end time (frontend)",
+   "date": "2026-10-22",
+   "status": "Review — 구현·검증 완료(2026-10-22). 결과: `docs/results/UX-16-calendar-week-endtime.md`.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-22-ux-16-calendar-week-endtime.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-gmail-learning.md",
+   "title": "UX-18 Gmail·LAM backend",
+   "date": "2026-10-23",
+   "status": "Review — 구현·영향 검증 완료, 상위 UX-18 통합 검증 대기",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-gmail-learning.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-home-cards-grants.md",
+   "title": "UX-18 홈·프로젝트 카드·캘린더 색·Mail Library·지원 사업·메모·LAM 학습 (frontend)",
+   "date": "2026-10-23",
+   "status": "Ready — 내부 설계 검토 Pass (2026-10-23, Claude). 결과: `docs/results/UX-18-home-cards-grants.md`.",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-home-cards-grants.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-10-23-ux-18-home-mail-learning.md",
+   "title": "UX-18 홈 편집·프로젝트·Gmail·지원사업·LAM 자료 통합",
+   "date": "2026-10-23",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-23-ux-18-home-mail-learning.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
+   "title": "READY-001 Codex 첫 왕복 상태 카드",
+   "date": null,
+   "status": "Ready",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/READY-001-codex-roundtrip-status-card.md"
+  }
+ ],
+ "results": [
+  {
+   "kind": "result",
+   "file": "docs/results/2026-10-20-calendar-foreground-sync.md",
+   "title": "CALENDAR-AUTO-01 결과",
+   "date": "2026-10-20",
+   "status": "구현·로컬 검증 완료, 운영 배포 미실행.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/2026-10-20-calendar-foreground-sync.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/2026-10-20-home-weekly-concept.md",
+   "title": "HOME-WEEKLY-01 결과",
+   "date": "2026-10-20",
+   "status": "구현·로컬 검증 완료, 실제 사이트 배포 미실행.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/2026-10-20-home-weekly-concept.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/2026-10-20-mobile-ui-copy-cleanup.md",
+   "title": "MOBILE-UI-01 결과",
+   "date": "2026-10-20",
+   "status": "Partial — 화면 문구 정리 완료, 운영 DB의 합성 테스트 기록 삭제와 실제 사이트 배포는 미수행.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/2026-10-20-mobile-ui-copy-cleanup.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/BE-8-app-api.md",
+   "title": "BE-8 앱 API",
+   "date": null,
+   "status": "Completed — 승인된 로컬 앱 API·mock HTTP/D1 검증·인계 범위. 실제 Notion 연결·운영 반영·frontend wiring 완료를 뜻하지 않는다.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/BE-8-app-api.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/BE-8-local-live-integration.md",
+   "title": "최종 통합 후보 검토 결과 — 최신",
+   "date": null,
+   "status": "Partial — 로컬 후보 완료, 운영 적용 차단.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/BE-8-local-live-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/CLOUD-01-environment.md",
+   "title": "CLOUD-01",
+   "date": null,
+   "status": "Partial — 소스/로컬 검사 완료, Cloud 게시 대기.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/CLOUD-01-environment.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/D1-TOKEN-2026-10-21.md",
+   "title": "D1-TOKEN",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/D1-TOKEN-2026-10-21.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/FE-settings-calendar-handoff.md",
+   "title": "FE 설정·캘린더 — 결과와 Codex 인계 (2026-10-06)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/FE-settings-calendar-handoff.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/GRANTS-NOTION-01.md",
+   "title": "GRANTS-NOTION-01",
+   "date": null,
+   "status": "실제 왕복 검증 완료 — 사용자 연결 후 read/write/양식/Notion 수정 반영 확인. KST 일간 경계 수정 배포 중.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/GRANTS-NOTION-01.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/IMPL-01-backend.md",
+   "title": "IMPL-01 (backend)",
+   "date": null,
+   "status": "Completed (이번 migration 통합 요청 기준). 원 IMPL-01 전체는 UI가 남아 Partial.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/IMPL-01-backend.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/IMPL-01-today-design-correction.md",
+   "title": "IMPL-01 / 오늘 목업 대조 보정",
+   "date": null,
+   "status": "Partial (오늘·보관함의 시각 구조 수정과 로컬 검증 완료, 아래 미지원 기능 차이는 남음).",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/IMPL-01-today-design-correction.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/IMPL-01-ui.md",
+   "title": "IMPL-01 UI",
+   "date": null,
+   "status": "Completed (최신 사용자 지정 보관·복원 UI 범위). 원 TASK의 영구 삭제 예외·운영 적용은 제외.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/IMPL-01-ui.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/IMPL-01-visual-review.md",
+   "title": "IMPL-01 시각 대조",
+   "date": null,
+   "status": "Completed (이번 보관·복원 UI 시각 수정 범위). 원 TASK의 영구 삭제·운영 적용은 제외 상태다.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/IMPL-01-visual-review.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/INT-01-archive-v2.md",
+   "title": "Result — INT-01 보관함 실제 연동 + FE-0 2단계 (로컬 통합)",
+   "date": null,
+   "status": "완료(로컬 통합 범위). 커밋·푸시·PR·병합·배포 없음. 운영 DB·외부 연결 없음.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/INT-01-archive-v2.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/MOBILE-AUTODEPLOY.md",
+   "title": "MOBILE-DEPLOY",
+   "date": null,
+   "status": "Completed. Dedicated GitHub deployment branch and workflow registered; actual GitHub-hosted deployment succeeded without a local runner.",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MOBILE-AUTODEPLOY.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-01-home-calendar-lam.md",
+   "title": "UX-01 홈·캘린더·프로젝트·Lam 학습 — 현재 상태",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-01-home-calendar-lam.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-02-projects-settings-theme.md",
+   "title": "UX-02 프로젝트·내비게이션·설정·테마 — 현재 상태",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-02-projects-settings-theme.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-04-real-project-workspaces.md",
+   "title": "UX-04",
+   "date": null,
+   "status": "Partial",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-04-real-project-workspaces.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-05-gmail-flow-verify.md",
+   "title": "UX-05 — Verifying the user flows after the real Gmail integration (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-05-gmail-flow-verify.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-05-gmail-real-flow.md",
+   "title": "UX-05",
+   "date": null,
+   "status": "Partial",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-05-gmail-real-flow.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-06-gmail-refresh-projects-home-calendar.md",
+   "title": "UX-06 — Gmail 최신화·프로젝트 관리·홈/캘린더 통합",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-06-gmail-refresh-projects-home-calendar.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-06-home-header-density.md",
+   "title": "UX-06 — Home, header and mobile input (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-06-home-header-density.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-07-design-review.md",
+   "title": "UX-07 — Full design review with UI UX Pro Max (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-07-design-review.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-08-backend-integration.md",
+   "title": "UX-08 backend·통합·배포 원장",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-08-backend-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-08-home-calendar-lam-settings.md",
+   "title": "UX-08 — Home, calendar, Lam project and settings (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-08-home-calendar-lam-settings.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-09-mobile-backend.md",
+   "title": "UX-09",
+   "date": null,
+   "status": "Partial — 구현·Claude 최종 통합·최종 검사·동일 비공개 Worker 배포 완료. 실제 인증 복귀/Google 쓰기·실기기 확인은 보류.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-09-mobile-backend.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-09-mobile-density.md",
+   "title": "UX-09 — Mobile density and navigation (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-09-mobile-density.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-10-design-system-english.md",
+   "title": "UX-10 — Midnight design system, English UI, carousel and popovers (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-10-design-system-english.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-10-english-contract.md",
+   "title": "UX-10",
+   "date": null,
+   "status": "Completed — backend/frontend integration, final validation and approved private Worker deployment. Authenticated production screens/live ex…",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-10-english-contract.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-11-mobile-polish.md",
+   "title": "UX-11 — Mobile polish: pinned bar, scroll fade, graphite colour, Tasks, calendar, Korean project tabs (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-mobile-polish.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-11-project-tasks.md",
+   "title": "UX-11",
+   "date": null,
+   "status": "Partial — implementation, final Claude integration, final checks and approved deployment complete; authenticated production screens, human …",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-11-project-tasks.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-12-calendar-edit-fix.md",
+   "title": "UX-12 Calendar edit fix",
+   "date": null,
+   "status": "Partial — demonstrated repeat-edit defect fixed and affected checks pass; final release checks/deployment recorded below. No arbitrary pers…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-calendar-edit-fix.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-12-calendar-learning.md",
+   "title": "UX-12",
+   "date": null,
+   "status": "Partial — implementation, Claude frontend integration, final checks and approved private Worker deployment complete; actual owner authentic…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-calendar-learning.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-12-mobile-width-swipe.md",
+   "title": "UX-12 — Mobile width, pinned bar, scroll fade, project pager, single-source Calendar, LAM detail, My Note removal (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-12-mobile-width-swipe.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-13-calendar-month-text.md",
+   "title": "UX-13 — Calendar month cell text density (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-13-calendar-month-text.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-13-visible-bottom-bar.md",
+   "title": "UX-13",
+   "date": null,
+   "status": "Partial — implementation/local browser verification complete; deployment and real-device check tracked below.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-13-visible-bottom-bar.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-14-swipe-reopen.md",
+   "title": "UX-14",
+   "date": null,
+   "status": "Partial — implementation and final local checks complete; deployment and actual device confirmation tracked below.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-14-swipe-reopen.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-15-integration.md",
+   "title": "UX-15 integration",
+   "date": null,
+   "status": "Partial — 로컬 Claude frontend 통합 및 gateway 구현 완료, 최종 검증 통과, 승인된 동일 Worker 배포 진행 중.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-15-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-15-launch-home-tasks.md",
+   "title": "UX-15 — Dark start, YH manager lockup, Home order, project task lists, responsiveness (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-15-launch-home-tasks.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-16-calendar-week-endtime.md",
+   "title": "UX-16 — Calendar week title previews, compact month titles, new-event end time (Claude → Codex handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-16-calendar-week-endtime.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-db-approval.md",
+   "title": "UX-18 — 원격 D1 schema 승인 패킷",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-db-approval.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-home-cards-grants.md",
+   "title": "UX-18 — Home, project cards, calendar colours, Mail Library, 지원 사업, notes, LAM sections (Claude → handoff)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-home-cards-grants.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-home-projects-backend.md",
+   "title": "UX-18 홈·프로젝트 backend 하위 작업",
+   "date": null,
+   "status": "Partial — backend 구현·격리 검증 완료, UI 통합과 승인된 원격 schema 적용은 미완료.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-home-projects-backend.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-integration.md",
+   "title": "UX-18",
+   "date": null,
+   "status": "Partial — 사용자 승인 범위의 D1 schema 적용, backend/frontend 통합, private Worker 배포 및 홈 설정 실 API 검증 완료. 실제 LAM 신규 메일 저장은 Gmail 동기화 실패로 미완료. Notion 자동…",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-integration.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/UX-18-source-audit.md",
+   "title": "UX-18 실제 자료 조사 (2026-10-23 KST)",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-18-source-audit.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/cf-google-oidc.md",
+   "title": "Google OIDC private trial",
+   "date": null,
+   "status": "Partial — 실제 본인 Google 로그인·합성 저장·화성시 날씨·390px 이동·로그아웃 검증 완료. Free CPU 상위 구간과 실기기 LTE는 남음. 아래 이전 단계 대기 기록은 마지막 실검증 결과로 대체한다.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/cf-google-oidc.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/cf-private-trial.md",
+   "title": "Cloudflare 비공개 시험 환경 — 로컬 이식 결과와 적용 안내",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/cf-private-trial.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/mobile-ui-pc-handoff.md",
+   "title": "모바일 UI 정리 PC 인계",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/mobile-ui-pc-handoff.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/remaining-deployment-plan.md",
+   "title": "최종 통합 후보 · 운영 적용 계획",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/remaining-deployment-plan.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/remaining-user-features.md",
+   "title": "남은 사용자 기능",
+   "date": null,
+   "status": "Partial — 로컬 backend 구현·검증 완료 범위와 외부 설정/UI/운영 적용을 구분한다.",
+   "state": "partial",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/remaining-user-features.md"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D-001",
+   "title": "설계 우선",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-002",
+   "title": "제품 본부와 개발팀",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-003",
+   "title": "비공개 기본값",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-004",
+   "title": "데이터 전환",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-005",
+   "title": "외부 행동",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-006",
+   "title": "Git 작업 계약",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-007",
+   "title": "연결 상태의 증거",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-008",
+   "title": "교차 저장소 배포 출처",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-009",
+   "title": "Notion 캐시의 정직한 표시",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-010",
+   "title": "Notion live 인증 경로",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-011",
+   "title": "Notion snapshot 영속 경로",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-012",
+   "title": "Persistence 관측 경계",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-013",
+   "title": "Recovery Check 실행 경계",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-014",
+   "title": "AI 모델 제공자: Gemini",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-015",
+   "title": "홈은 날짜 중심 개인 브리핑",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  },
+  {
+   "id": "D-016",
+   "title": "생성형 AI의 실행 위치",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/DECISIONS.md"
+  }
+ ],
+ "commits": {
+  "generatedAt": "2026-10-20",
+  "headAtSnapshot": "5fa9633a0d70deee19210a01a4ea816341a53632",
+  "items": [
+   {
+    "sha": "5fa9633a0d70deee19210a01a4ea816341a53632",
+    "date": "2026-10-20",
+    "subject": "feat: clarify home, calendar, projects and Lam learning flows (UX-01)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5fa9633a0d70deee19210a01a4ea816341a53632"
+   },
+   {
+    "sha": "e07359859505f15278e9c891c4e258f7b51c1700",
+    "date": "2026-10-20",
+    "subject": "docs: record successful hosted mobile deployment [skip ci]",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e07359859505f15278e9c891c4e258f7b51c1700"
+   },
+   {
+    "sha": "2b1af4ca10082893e4a2d9de765b51f6e3f4fe57",
+    "date": "2026-10-20",
+    "subject": "ci: build private Worker before integration tests",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/2b1af4ca10082893e4a2d9de765b51f6e3f4fe57"
+   },
+   {
+    "sha": "b7b086246908a16c7cadc924b2a5669081de9285",
+    "date": "2026-10-20",
+    "subject": "test: align deployment checks with shipped provenance schema",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b7b086246908a16c7cadc924b2a5669081de9285"
+   },
+   {
+    "sha": "cd7763f7dab551ee983f9ddf4203fcfc27d069e0",
+    "date": "2026-10-20",
+    "subject": "ci: deploy private trial from mobile without a local runner",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/cd7763f7dab551ee983f9ddf4203fcfc27d069e0"
+   },
+   {
+    "sha": "952e248137cd0a04d4775caded79474c3e2a7601",
+    "date": "2026-10-20",
+    "subject": "feat: show current weekly concept on home screen",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/952e248137cd0a04d4775caded79474c3e2a7601"
+   },
+   {
+    "sha": "c5889579fdcef3309b2361a574e1a78fe372fb8f",
+    "date": "2026-10-20",
+    "subject": "feat: refresh calendar every five minutes while viewing app",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/c5889579fdcef3309b2361a574e1a78fe372fb8f"
+   },
+   {
+    "sha": "8bb48eb8fa138bcc0c568c0400b51ddc5dfbec2e",
+    "date": "2026-10-20",
+    "subject": "fix: simplify mobile navigation and project labels",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/8bb48eb8fa138bcc0c568c0400b51ddc5dfbec2e"
+   },
+   {
+    "sha": "4b5610a2759d4d63d9be9a816d8ad290371c10a2",
+    "date": "2026-10-20",
+    "subject": "chore: preserve current app for private mobile cloud development",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/4b5610a2759d4d63d9be9a816d8ad290371c10a2"
+   },
+   {
+    "sha": "e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82",
+    "date": "2026-10-05",
+    "subject": "docs: 구현 준비 TASK — 메모 보관·복원, 프로젝트 단계, 오늘 브리핑, AI 실행 비활성화·기록 보존, Google Calendar 연동 (#44)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e6a7ef0e76c56d32ae2af64e78ff4baa14b5eb82"
+   },
+   {
+    "sha": "7593be9b3812b9c43371e71a0f3ae370fe684659",
+    "date": "2026-10-05",
+    "subject": "docs: REDESIGN-001 전면 재설계 설계 산출물과 Codex 계약 (설계 전용) (#42)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7593be9b3812b9c43371e71a0f3ae370fe684659"
+   },
+   {
+    "sha": "b9dc116ea48a3c6899c5946e49fd75b18d924e96",
+    "date": "2026-10-05",
+    "subject": "fix: align AGENTS.md doc check with agent collaboration section (#43)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b9dc116ea48a3c6899c5946e49fd75b18d924e96"
+   },
+   {
+    "sha": "9e6f16afa57f00792e47bb5191fc2c7d950f8b4e",
+    "date": "2026-10-05",
+    "subject": "Merge pull request #41 from yjhong33/codex/full-redesign-design-kit",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/9e6f16afa57f00792e47bb5191fc2c7d950f8b4e"
+   },
+   {
+    "sha": "f96ffcb1a8057e7635ccdd881a660249714fcf38",
+    "date": "2026-10-05",
+    "subject": "Merge pull request #40 from yjhong33/codex/agent-collaboration-plan",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f96ffcb1a8057e7635ccdd881a660249714fcf38"
+   },
+   {
+    "sha": "71c831e28bc0e4884f3675e352cb31224aebde81",
+    "date": "2026-10-05",
+    "subject": "docs: add full redesign prompt for Claude Code",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/71c831e28bc0e4884f3675e352cb31224aebde81"
+   },
+   {
+    "sha": "f9b27e4fdfb2866b53d44f1199772d31a4873ff7",
+    "date": "2026-10-05",
+    "subject": "docs: add prompts/CLAUDE_FRONTEND.md",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f9b27e4fdfb2866b53d44f1199772d31a4873ff7"
+   },
+   {
+    "sha": "11593624737fbeee2593779357872ecf18375b5e",
+    "date": "2026-10-05",
+    "subject": "docs: add prompts/CODEX_BACKEND.md",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/11593624737fbeee2593779357872ecf18375b5e"
+   },
+   {
+    "sha": "ae5ebf83d3315adc24c6fd68f57796c2852013de",
+    "date": "2026-10-05",
+    "subject": "docs: add docs/AI_COLLABORATION_WORKFLOW.md",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ae5ebf83d3315adc24c6fd68f57796c2852013de"
+   },
+   {
+    "sha": "2453f1bd90fa3561d6117b38c99e1c67264155f5",
+    "date": "2026-10-05",
+    "subject": "docs: add CLAUDE.md",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/2453f1bd90fa3561d6117b38c99e1c67264155f5"
+   },
+   {
+    "sha": "303c01ca5d04bb0c91aa985e43fe46dbf0cab63f",
+    "date": "2026-10-05",
+    "subject": "docs: update PROJECT_STATE.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/303c01ca5d04bb0c91aa985e43fe46dbf0cab63f"
+   },
+   {
+    "sha": "76ca9766cd329766a55462ff90d151655fe0deb1",
+    "date": "2026-10-05",
+    "subject": "docs: update DECISIONS.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/76ca9766cd329766a55462ff90d151655fe0deb1"
+   },
+   {
+    "sha": "b7034b4d71c72d9a70b4a8f141beee0a56b2c56f",
+    "date": "2026-10-05",
+    "subject": "docs: update DEVELOPMENT_POLICY.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b7034b4d71c72d9a70b4a8f141beee0a56b2c56f"
+   },
+   {
+    "sha": "6a442cf21df83c2fbaff7aadc980d1d7eaf01306",
+    "date": "2026-10-05",
+    "subject": "docs: update ARCHITECTURE.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6a442cf21df83c2fbaff7aadc980d1d7eaf01306"
+   },
+   {
+    "sha": "999fef56ac55b2172d85999de37a36203cffd87a",
+    "date": "2026-10-05",
+    "subject": "docs: update PRODUCT.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/999fef56ac55b2172d85999de37a36203cffd87a"
+   },
+   {
+    "sha": "1ad02d831d996c832a5d9c199819bc01634f522e",
+    "date": "2026-10-05",
+    "subject": "docs: update AGENTS.md for agent workflow",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/1ad02d831d996c832a5d9c199819bc01634f522e"
+   },
+   {
+    "sha": "5e15bed002a992a08164dd4d9356dfb884e3c7e0",
+    "date": "2026-10-03",
+    "subject": "Merge pull request #39 from yjhong33/claude/amazing-wozniak-h8cxwd",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5e15bed002a992a08164dd4d9356dfb884e3c7e0"
+   },
+   {
+    "sha": "01d651a52c450611e82425442a763c79d658dd6f",
+    "date": "2026-10-03",
+    "subject": "Add website-builder-setup project skill",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/01d651a52c450611e82425442a763c79d658dd6f"
+   },
+   {
+    "sha": "0b07c057205c684ab1e22c6a8d02bd1d2aacd20e",
+    "date": "2026-10-03",
+    "subject": "feat: reduce home density and add unified search",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/0b07c057205c684ab1e22c6a8d02bd1d2aacd20e"
+   },
+   {
+    "sha": "6566c0aae06c7309d19e70ce3aed7fce367de401",
+    "date": "2026-10-02",
+    "subject": "feat: connect AI workroom to bounded OpenAI runtime (#37)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6566c0aae06c7309d19e70ce3aed7fce367de401"
+   },
+   {
+    "sha": "ba49e466ddbc787677d0dcd4b00325ee70ea327b",
+    "date": "2026-09-29",
+    "subject": "docs: record Task 21 deployment",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ba49e466ddbc787677d0dcd4b00325ee70ea327b"
+   },
+   {
+    "sha": "1d9546db145e631108ac00ff3a3786af25a8adfa",
+    "date": "2026-09-29",
+    "subject": "feat: add YONGJU OS Life Data Core",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/1d9546db145e631108ac00ff3a3786af25a8adfa"
+   },
+   {
+    "sha": "4d2efe0656038708992df2684f91c5a6386991ce",
+    "date": "2026-09-29",
+    "subject": "docs: close Lam learning journal task",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/4d2efe0656038708992df2684f91c5a6386991ce"
+   },
+   {
+    "sha": "add4c3c1cc93e673a131573dae1c69abcfd86eee",
+    "date": "2026-09-29",
+    "subject": "feat: add Lam learning journal",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/add4c3c1cc93e673a131573dae1c69abcfd86eee"
+   },
+   {
+    "sha": "14b0ba236a12dd9f6561c13d78a10b5004b327c8",
+    "date": "2026-09-28",
+    "subject": "docs: close Task 17 and queue command drafts",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/14b0ba236a12dd9f6561c13d78a10b5004b327c8"
+   },
+   {
+    "sha": "b603c14283f6ca2a0f428a5868a6ee5914b8fcce",
+    "date": "2026-09-28",
+    "subject": "feat: derive Mission Control from one status ledger",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b603c14283f6ca2a0f428a5868a6ee5914b8fcce"
+   },
+   {
+    "sha": "d01a9a6f217f19466dffcde96ba52e0eb1421ef7",
+    "date": "2026-09-28",
+    "subject": "docs: close Task 16 and queue Task 17",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/d01a9a6f217f19466dffcde96ba52e0eb1421ef7"
+   },
+   {
+    "sha": "b68a0be7734c65e1a1531fd16ea786dc327c9d68",
+    "date": "2026-09-28",
+    "subject": "feat: expire stale intervention items",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b68a0be7734c65e1a1531fd16ea786dc327c9d68"
+   },
+   {
+    "sha": "3795e72bca617b40e98c7c6047cbfcba2d0e152e",
+    "date": "2026-09-28",
+    "subject": "feat: show current operational focus",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/3795e72bca617b40e98c7c6047cbfcba2d0e152e"
+   },
+   {
+    "sha": "507e1a3672d939a47c3fb6aca5eea89e923e83cf",
+    "date": "2026-09-28",
+    "subject": "feat: distinguish feature evidence sources",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/507e1a3672d939a47c3fb6aca5eea89e923e83cf"
+   },
+   {
+    "sha": "5a7e9fdcca405e51fc4166bd8b0cad3fda28d791",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 13 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/5a7e9fdcca405e51fc4166bd8b0cad3fda28d791"
+   },
+   {
+    "sha": "f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a",
+    "date": "2026-09-28",
+    "subject": "feat: summarize status freshness",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f192271c1d5e0d80a477bf6beb1eb75e0e2b9e6a"
+   },
+   {
+    "sha": "7fa844a6a51ac1d60a0689994f5ef3cd8d4dac4e",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 12 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7fa844a6a51ac1d60a0689994f5ef3cd8d4dac4e"
+   },
+   {
+    "sha": "43611e61e224c9f7d8ca6d2caddf25badcee6ac3",
+    "date": "2026-09-28",
+    "subject": "feat: summarize intervention and approval boundaries",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/43611e61e224c9f7d8ca6d2caddf25badcee6ac3"
+   },
+   {
+    "sha": "e07b4a5a1913e6c846b543a5723d256a80ce311a",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 11 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/e07b4a5a1913e6c846b543a5723d256a80ce311a"
+   },
+   {
+    "sha": "a72af281f8f1d34344513ee12bb73ff2117d122d",
+    "date": "2026-09-28",
+    "subject": "feat: add today's execution board",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a72af281f8f1d34344513ee12bb73ff2117d122d"
+   },
+   {
+    "sha": "99d50abc6d624d83c28df4b893b7c65b73902d45",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 10 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/99d50abc6d624d83c28df4b893b7c65b73902d45"
+   },
+   {
+    "sha": "35f04c0ed3b32eff2583bb676d296aacb208d09b",
+    "date": "2026-09-28",
+    "subject": "feat: show Mission Control activity and capability status",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/35f04c0ed3b32eff2583bb676d296aacb208d09b"
+   },
+   {
+    "sha": "7a0c3f5a1ed1546380527d461242cbec0959b421",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 09 deployment evidence",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/7a0c3f5a1ed1546380527d461242cbec0959b421"
+   },
+   {
+    "sha": "a5078b2780695fabcf07a8a09ca002d39bb37ba4",
+    "date": "2026-09-28",
+    "subject": "feat: add non-destructive Notion recovery check",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a5078b2780695fabcf07a8a09ca002d39bb37ba4"
+   },
+   {
+    "sha": "32b4332c4763eff0fc52afd9e6ccf852ea61d2bf",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 08 recovery evidence",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/32b4332c4763eff0fc52afd9e6ccf852ea61d2bf"
+   },
+   {
+    "sha": "fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf",
+    "date": "2026-09-28",
+    "subject": "feat: observe Notion snapshot health",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/fac97eacade9f24a0c7a3e23cdf87392cd2ce6bf"
+   },
+   {
+    "sha": "003db54f4ab20083c00d2ede124cf516eef9c8d8",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 07 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/003db54f4ab20083c00d2ede124cf516eef9c8d8"
+   },
+   {
+    "sha": "33eacd89861e0ff53df2b0eecc092d27b2a3c758",
+    "date": "2026-09-28",
+    "subject": "feat: persist Notion snapshot state",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/33eacd89861e0ff53df2b0eecc092d27b2a3c758"
+   },
+   {
+    "sha": "ef9fdf562238b21182bb29f43f192a725f8cebe3",
+    "date": "2026-09-28",
+    "subject": "docs: record Task 06 deployment provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ef9fdf562238b21182bb29f43f192a725f8cebe3"
+   },
+   {
+    "sha": "c44b20a8fc856e13e29779706f6eae03d95fa626",
+    "date": "2026-09-27",
+    "subject": "feat: limit and stabilize Notion live reads",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/c44b20a8fc856e13e29779706f6eae03d95fa626"
+   },
+   {
+    "sha": "b29e6c3d00093cb30a6715482f82b4d17c812bee",
+    "date": "2026-09-27",
+    "subject": "docs: record Notion live smoke provenance",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/b29e6c3d00093cb30a6715482f82b4d17c812bee"
+   },
+   {
+    "sha": "080933566308c7d6177079e37bb46222fb94e8e8",
+    "date": "2026-09-27",
+    "subject": "fix: classify Notion API failures safely",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/080933566308c7d6177079e37bb46222fb94e8e8"
+   },
+   {
+    "sha": "eb352c5a05f01a2f235bc5a94411624316ff0014",
+    "date": "2026-09-27",
+    "subject": "fix: execute Notion reads at request time (#7)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/eb352c5a05f01a2f235bc5a94411624316ff0014"
+   },
+   {
+    "sha": "0aa0b8f4dc50aa8981a91a95ca84725b08904960",
+    "date": "2026-09-27",
+    "subject": "docs: record Notion live adapter provenance (#6)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/0aa0b8f4dc50aa8981a91a95ca84725b08904960"
+   },
+   {
+    "sha": "3024efa7baabfda6d64cd8214546a2800d5e9ae2",
+    "date": "2026-09-27",
+    "subject": "feat: add Notion live read adapter contract (#5)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/3024efa7baabfda6d64cd8214546a2800d5e9ae2"
+   },
+   {
+    "sha": "ef49d123f7c43d325112ea1dd5368c8f69231956",
+    "date": "2026-09-27",
+    "subject": "docs: record Phase 2 deployment provenance (#4)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/ef49d123f7c43d325112ea1dd5368c8f69231956"
+   },
+   {
+    "sha": "d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f",
+    "date": "2026-09-27",
+    "subject": "feat: show cached Notion quest data (#3)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/d0615e2e1bab74b0ac4ffa9fe0c22932e3915a0f"
+   },
+   {
+    "sha": "80c45e89e51754bc608e7cc433c99a5a49531f0a",
+    "date": "2026-09-26",
+    "subject": "docs: record Phase 1 roundtrip evidence (#2)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/80c45e89e51754bc608e7cc433c99a5a49531f0a"
+   },
+   {
+    "sha": "a7db845d6968018009f18f209d9a8e44428489b6",
+    "date": "2026-09-26",
+    "subject": "feat: show verified Codex roundtrip status (#1)",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/a7db845d6968018009f18f209d9a8e44428489b6"
+   },
+   {
+    "sha": "373662ec090ead1a871392f26b724f3a87bc9538",
+    "date": "2026-09-26",
+    "subject": "Repair pnpm lockfile import",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/373662ec090ead1a871392f26b724f3a87bc9538"
+   },
+   {
+    "sha": "6083920c7b8a7ff344f47e91f662f8245da841cf",
+    "date": "2026-09-26",
+    "subject": "Import verified YONGJU OS Control Center source",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/6083920c7b8a7ff344f47e91f662f8245da841cf"
+   },
+   {
+    "sha": "f24fa3272df3042c65c43bcb2d618cd9edb28a7f",
+    "date": "2026-09-26",
+    "subject": "Initialize private repository",
+    "url": "https://github.com/yjhong33/yongju-os-control-center/commit/f24fa3272df3042c65c43bcb2d618cd9edb28a7f"
+   }
+  ]
+ }
+}

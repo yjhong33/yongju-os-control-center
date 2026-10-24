@@ -1,0 +1,109 @@
+/* v2 설정 · 연결 (REDESIGN-002 D8 desktop, M7 mobile). Uses v2 tokens only. */
+.v2-settings { display: flex; flex-direction: column; gap: 16px; }
+.v2-settings-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.v2-settings-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.v2-settings-head-action { margin-left: auto; }
+.v2-settings-logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--v2-text); color: var(--v2-on-primary); font-size: 14px; font-weight: 700; }
+.v2-settings .v2-panel[data-tone="conflict"] { border-color: var(--v2-deadline-line); }
+.v2-settings-grid { display: grid; gap: 16px; }
+@media (min-width: 1024px) { .v2-settings-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+
+.v2-settings-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-md); }
+.v2-settings-facts > div { min-width: 0; padding: 10px 12px; border-top: 1px solid var(--v2-line-soft); }
+.v2-settings-facts > div:nth-child(-n+2) { border-top: 0; }
+.v2-settings-facts > div:nth-child(2n) { border-left: 1px solid var(--v2-line-soft); }
+.v2-settings-facts dt { font-size: 12px; color: var(--v2-text-3); margin-bottom: 2px; }
+.v2-settings-facts dd { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.v2-settings-facts dd.v2-meta { font-weight: 400; }
+@media (min-width: 1024px) {
+  .v2-settings-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v2-settings-facts > div { border-top: 0; }
+  .v2-settings-facts > div + div { border-left: 1px solid var(--v2-line-soft); }
+}
+
+.v2-btn-danger-text { color: var(--v2-danger) !important; }
+.v2-settings-guide { flex-basis: 100%; }
+.v2-settings-guide ol { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.v2-settings-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; font-size: 14px; font-weight: 700; }
+.v2-settings-switch input { width: 20px; height: 20px; accent-color: var(--v2-primary); }
+
+.v2-settings-picker { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--v2-r-md); background: var(--v2-bg); border: 1px solid var(--v2-line-soft); }
+.v2-settings-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-settings-candidate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
+.v2-settings-candidate > .v2-btn { margin-left: auto; }
+
+/* Tables become stacked cards below 900px (same breakpoint as 보관함). */
+.v2-settings-table { display: flex; flex-direction: column; }
+.v2-settings-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 4px; border-top: 1px solid var(--v2-line-soft); min-width: 0; }
+.v2-settings-tr > span { min-width: 0; overflow-wrap: anywhere; }
+.v2-settings-tr > span:first-child { flex-basis: 100%; }
+.v2-settings-tr[data-selected] { background: var(--v2-today-bg); border-radius: var(--v2-r-sm); }
+.v2-settings-tr[data-warn] { background: var(--v2-unverified-bg); border-radius: var(--v2-r-sm); }
+.v2-settings-th { display: none; }
+.v2-settings-link { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--v2-text); font-size: 15px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--v2-input-line); text-underline-offset: 3px; }
+.v2-settings-link[aria-pressed="true"] { color: var(--v2-primary-ink); text-decoration-color: var(--v2-primary); }
+@media (min-width: 900px) {
+  .v2-settings-tr { display: grid; grid-template-columns: minmax(0, 1.6fr) 56px minmax(0, 1.2fr) 100px 170px minmax(0, 1.5fr); flex-wrap: nowrap; padding: 8px 10px; }
+  .v2-settings-map .v2-settings-tr { grid-template-columns: 120px minmax(0, 1.4fr) minmax(0, 1.4fr) 160px 130px; }
+  .v2-settings-th { display: grid; border-top: 0; font-size: 12px; font-weight: 700; color: var(--v2-text-3); }
+  .v2-settings-cell-label { display: none; }
+}
+
+.v2-settings-seg { display: inline-flex; padding: 3px; border-radius: var(--v2-r-sm); background: var(--v2-seg-bg); }
+.v2-settings-seg > button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font-size: 13px; }
+.v2-settings-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-primary); font-weight: 700; }
+.v2-settings-seg > button:disabled { cursor: not-allowed; }
+.v2-settings-seg > button:disabled[aria-pressed="false"] { opacity: .6; }
+.v2-settings-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.v2-settings-options { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px 16px; font-size: 14px; }
+@media (min-width: 640px) { .v2-settings-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.v2-settings-outbox { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--v2-line-soft); }
+.v2-settings-outbox:first-child { border-top: 0; }
+.v2-settings-outbox-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.v2-settings-compare { display: grid; gap: 4px; margin: 0; font-size: 14px; }
+.v2-settings-compare > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; }
+.v2-settings-compare dt { color: var(--v2-text-3); font-size: 13px; }
+.v2-settings-compare dd { margin: 0; overflow-wrap: anywhere; }
+.v2-settings-compare-2 > div { grid-template-columns: 130px minmax(0, 1fr); }
+.v2-settings-conflict { display: flex; flex-direction: column; gap: 8px; }
+.v2-settings-conflict .v2-settings-choices { flex-direction: column; }
+.v2-settings-conflict .v2-settings-choices > .v2-btn { justify-content: flex-start; text-align: left; }
+.v2-settings-other { display: grid; gap: 16px; }
+@media (min-width: 900px) { .v2-settings-other { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v2-settings-register { display: grid; gap: 10px; align-items: end; }
+@media (min-width: 900px) { .v2-settings-register { grid-template-columns: minmax(0, 1fr) 220px auto; } }
+.v2-settings-map-field { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--v2-line-soft); min-width: 0; }
+.v2-settings-map-field legend { padding: 0; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v2-settings-map-options { display: grid; gap: 8px; }
+@media (min-width: 900px) { .v2-settings-map-options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* UX-02 설정 groups */
+.v2-settings-section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.v2-settings-section + .v2-settings-section { margin-top: 10px; }
+.v2-settings-section-title { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--v2-line); font-size: 15px; line-height: 22px; font-weight: 700; color: var(--v2-text); }
+.v2-settings-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.v2-theme-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
+.v2-theme-option { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--v2-input-line); border-radius: var(--v2-r-md); background: var(--v2-surface); cursor: pointer; font-size: 14px; font-weight: 500; }
+.v2-theme-option[data-checked] { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
+.v2-theme-option input { position: absolute; opacity: 0; pointer-events: none; }
+.v2-theme-option:has(input:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-theme-swatch { height: 44px; border-radius: 8px; border: 1px solid var(--v2-line); }
+.v2-theme-swatch[data-theme-preview="light"] { background: linear-gradient(135deg, #F5F7F6 0 55%, #FFFFFF 55% 80%, #0F766E 80%); }
+.v2-theme-swatch[data-theme-preview="dark"] { background: radial-gradient(80% 90% at 0% 0%, rgb(255 255 255 / .08), transparent 70%), linear-gradient(135deg, #0E0F11 0 55%, #1F2023 55% 80%, #3CC6B2 80%); }
+/* 설정 › 메모 already has a 메모 보관함 button in its header. */
+#records .v2-notes-archive { display: none !important; }
+/* UX-08 tabs: one area at a time; the tab row stays reachable while scrolling a long area. */
+.v2-settings-tabs { position: sticky; top: 0; z-index: 6; margin: 0 -2px; padding: 0 2px; background: var(--v2-bg); }
+.v2-settings-tabs a.v2-tab-btn { color: var(--v2-text-3); text-decoration: none !important; }
+.v2-settings-tabs a.v2-tab-btn[aria-current="page"] { border-bottom-color: var(--v2-primary); color: var(--v2-text); font-weight: 700; }
+.v2-settings-section[hidden] { display: none; }
+.v2-settings-section + .v2-settings-section { margin-top: 0; }
+/* The tab already names the area; keep the heading for screen readers and in-page structure only. */
+.v2-settings-tabs ~ .v2-settings-section > .v2-settings-section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.v2-settings-section { scroll-margin-top: 56px; }
+.v2-settings-section [id] { scroll-margin-top: 56px; }
+.v2-admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-admin-list > li + li { border-top: 1px solid var(--v2-line-soft); }
+.v2-admin-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; }
+.v2-admin-title { font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-admin-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
