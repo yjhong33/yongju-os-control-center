@@ -1,45 +1,35 @@
-# Light mode design spec — "Daybreak" (2026-10-25)
+# Light mode design spec — "Siren" (2026-10-25)
 
-The owner asked for a Light mode that is its own bold identity, not a quieter copy of Midnight. Implementation:
-`app/components/v2/theme-light.css`, every rule under `html[data-theme="light"]`, loaded after v2.css. Midnight is untouched.
+Replaces "Daybreak" (too colourful). Soft and calm, after the Starbucks Korea app (reference: owner-supplied PDF of the
+wwit.design review). Brief: `prompts/CLAUDE_LIGHT_STARBUCKS_REDESIGN.md`. Implementation: `app/components/v2/theme-light.css`
+(all rules under `html[data-theme="light"]`, loaded after v2.css) plus two light-only elements: the floating New task
+button (`tasks/new-task-fab.tsx`) and the Needs Attention progress bar. Midnight is untouched; both elements are hidden there.
 
-## Concept
-Morning light: a soft dawn aurora (peach · lilac · sky · rose) fixed behind frosted white surfaces; an indigo→violet
-accent used as a gradient on the few things that matter (main action, current tab, today, selected tab); projects shown
-as vivid widget cards in their own colour; confident type; gentle depth and motion.
-
-## Tokens
+## Tokens (contrast on white)
 | Role | Value |
 |---|---|
-| Page | aurora on `#F6F4FB` (fixed layer; plain `#F6F4FB` with reduced transparency) |
-| Surface | white 86% + 1px inner light edge + indigo-tinted soft shadow, radius 22 |
-| Ink | `#15142B` · `#45435F` · `#66647F` (5.7:1 on white) |
-| Accent | `#4F46E5` (6.3:1), ink `#3B30C4`, soft `#ECEBFE`; gradient `#4F46E5 → #7C3AED → #A855F7` |
-| Status | done `#0E8A5F`, danger `#D12E4B` |
-| Shadows | card / pop, indigo-tinted; coloured glow only under gradient elements |
-| Calendar roles | event `#2F6BF0`, learn `#8B5CF6`, project `#F59E0B` |
+| Page / surface | `#FFFFFF`; bands and empty states `#F7F7F7` |
+| Text | `#1A1A1A` · `#5E5E5E` (6.5:1) · `#767676` (4.5:1) |
+| Green CTA | `#00874C` (white text 4.6:1); deep `#00704A` (6.2:1) for hover and small green text |
+| Green bright | `#00A862` (3.1:1) — fills only, never under text: progress, checks, unread dot, all-day mark |
+| Green tint | `#E6F4EC` |
+| Control edges | `#8F8F8F` (3.3:1): input underlines, check circles, unread-read ring |
+| Lines | `#E8E8E8` (decorative separators) |
+| Peach hero | `#FBE4D8` with `#3B2318` / `#5E4335` text |
+| Dark ink | `#2C2A29` (toast) · Gold `#8A6E45` (status text) · Danger `#D93025` (4.8:1) |
+| Project / calendar colours | muted; dots, icons and thin bars only |
 
 ## Components
-- **Titles**: page title 26/32 (30/36 ≥600px) 800; Home date in an ink→indigo→violet gradient.
-- **Section heads**: 19/26 (21/28 ≥600px) 800 with a 28px gradient icon tile in the section's role colour; no rule.
-  On phones a section count becomes a subtitle under the title.
-- **Buttons**: primary = gradient capsule with glow; tinted = indigo soft; neutral = frosted white with hairline;
-  danger = rose gradient; disabled = neutral fill, muted text (never a washed colour).
-- **Fields**: white with hairline; focus = indigo ring + 5px halo.
-- **Segmented**: translucent track, white thumb, indigo label.
-- **Tabs** (project, settings): capsule rail; current tab = gradient capsule.
-- **Bottom bar / sidebar**: frosted glass (blur 22px); current item = gradient capsule with glow.
-- **Menus / dialogs**: frosted, radius 18 / 28, blurred indigo backdrop.
-- **This week**: sunrise hero card (peach → pink → lilac).
-- **Today**: frosted cards; all-day with an indigo spine; times in indigo ink.
-- **Next Actions / Projects**: widget cards — project-colour gradient (deep end of the colour), soft top-right highlight,
-  coloured glow, white text and controls; lift on hover, press on tap.
-- **Needs Attention**: gradient unread dot with halo; Confirm as a tinted capsule (44px hit area).
-- **Calendar**: today = gradient circle; selected strip day = gradient; event boxes = role gradient wash + 4px bar;
-  "Oct." watermark in an indigo→pink gradient.
-- **Motion**: Home sections rise in once (0.5s, staggered 60ms). None with reduced motion.
-
-## Accessibility (measured)
-White on project widgets: blue 6.4→5.5, green 6.8→5.1, amber 6.1→4.5, violet 7.4→6.4, rose 7.3→6.1 (start→end of
-the gradient). Body text ≥ 5.7:1, accent text 6.3:1, tinted button text 8.7:1. 44px targets unchanged; reduced motion
-and reduced transparency respected.
+- Buttons: filled green pill (main), outline green pill (secondary — includes neutral `.v2-btn`), grey disabled pill;
+  forms in dialogs end with a full-width 48px green pill. Small outline pill for Confirm (44px hit area).
+- Box toggle (`.v2-seg`): bordered cells, chosen cell filled green — Tasks views, calendar source.
+- Underline tabs: project, settings and Month/Week/Day — ink 700 + 2px green underline.
+- Fields: underline style; textareas a 1px box; focus = green.
+- Lists flat with hairlines (no card shadow); cards only for Next Actions / project cards (white, 1px line, faint shadow).
+- Home: peach "This week" hero; Today as a flat list with green times; Next Actions white cards with a project-colour
+  icon, grey project name and round check; Needs Attention progress bar (confirmed / total).
+- Bottom bar: flat, white, pinned to the edge, hairline on top; current tab = green icon and label.
+- Sidebar: white, current item green text with a 3px green bar.
+- Floating New task: green pill above the bar on phones (Home, Calendar, Projects); shrinks to its icon while scrolling
+  down; hidden on desktop, on Settings, in Midnight and while a dialog is open.
+- No gradients, glows, blur or entrance animation (one-colour peach hero only).

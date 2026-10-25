@@ -1,227 +1,223 @@
-/* Light theme "Daybreak" (2026-10-25, docs/redesign-light/design-spec.md).
-   A separate identity from Midnight: a soft dawn aurora behind frosted white surfaces, an indigo→violet accent, projects
-   as vivid widget cards, gradient icon tiles and gentle motion. Every rule is scoped to html[data-theme="light"], so
-   Midnight (dark) is untouched. Loaded after v2.css. */
+/* Light theme "Siren" (2026-10-25, docs/redesign-light/design-spec.md, prompts/CLAUDE_LIGHT_STARBUCKS_REDESIGN.md).
+   Soft and calm, after the Starbucks Korea app: a white page, one green for "tap here / you are here", full-width pill
+   CTAs, small outline/filled pills, underline tabs, flat hairline lists and a flat bottom bar. Every rule below the two
+   light-only elements is scoped to html[data-theme="light"], so Midnight (dark) is untouched. Loaded after v2.css. */
+
+/* Light-only elements (the floating New task button and the Needs Attention progress bar) do not exist in Midnight. */
+.v2-fab, .v2-must-progress { display: none; }
 
 html[data-theme="light"] .v2-root {
-  /* Ink */
-  --v2-text: #15142B;
-  --v2-text-2: #45435F;
-  --v2-text-3: #66647F;            /* 5.6:1 on white, 4.9:1 on the page */
-  --v2-placeholder: #9896AE;
-  /* Page and surfaces */
-  --v2-bg: #F6F4FB;
+  --v2-text: #1A1A1A;
+  --v2-text-2: #5E5E5E;            /* 6.5:1 */
+  --v2-text-3: #767676;            /* 4.5:1 */
+  --v2-placeholder: #A0A0A0;
+  --v2-bg: #FFFFFF;
   --v2-surface: #FFFFFF;
-  --v2-surface-2: #F8F7FC;
+  --v2-surface-2: #F7F7F7;
   --v2-elevated: #FFFFFF;
-  --v2-glass: rgb(255 255 255 / .74);
-  --v2-glass-strong: rgb(255 255 255 / .86);
-  --v2-fill: rgb(21 20 43 / .06);
-  --v2-fill-strong: rgb(21 20 43 / .10);
-  --v2-seg-bg: rgb(21 20 43 / .065);
-  --v2-line: rgb(21 20 43 / .09);
-  --v2-line-soft: rgb(21 20 43 / .06);
-  --v2-input-line: rgb(21 20 43 / .14);
-  /* Accent: indigo → violet */
-  --v2-primary: #4F46E5;            /* 6.3:1 on white */
-  --v2-primary-hover: #4338CA;
-  --v2-primary-ink: #3B30C4;
-  --v2-primary-soft: #ECEBFE;
-  --v2-primary-soft-hover: #E1DFFD;
-  --v2-primary-line: #D4D1FB;
-  --v2-grad: linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #A855F7 100%);
-  --v2-selection: rgb(79 70 229 / .18);
-  --v2-hover: rgb(79 70 229 / .06); --v2-row-hover: rgb(79 70 229 / .04);
-  --v2-today-bg: #F1F0FE;
-  --v2-spin-track: #C9C5FA;
-  /* Status */
-  --v2-done: #0E8A5F; --v2-done-bg: #E6F7EF;
-  --v2-danger: #D12E4B; --v2-danger-bg: #FFF0F3;
-  /* Depth: indigo-tinted shadows */
-  --v2-shadow: rgb(40 30 110 / .12);
-  --v2-shadow-card: 0 0 0 1px rgb(255 255 255 / .7) inset, 0 1px 2px rgb(30 20 80 / .05), 0 10px 30px -8px rgb(60 45 160 / .14);
-  --v2-shadow-pop: 0 0 0 .5px rgb(30 20 80 / .08), 0 18px 48px -8px rgb(40 30 110 / .28), 0 4px 10px rgb(30 20 80 / .06);
-  --v2-pop-bg: rgb(255 255 255 / .9);
-  --v2-tabbar-bg: rgb(255 255 255 / .62);
+  --v2-band: #F7F7F7;
+  --v2-fill: #F4F4F4;
+  --v2-seg-bg: #FFFFFF;
+  --v2-line: #E8E8E8;
+  --v2-line-soft: #EFEFEF;
+  --v2-input-line: #8F8F8F;        /* control edges 3.3:1 */
+  /* Green: CTA #00874C (white text 4.6:1) · deep #00704A (6.2:1) · bright #00A862 fills only, never under text */
+  --v2-primary: #00874C;
+  --v2-primary-hover: #00704A;
+  --v2-primary-ink: #00704A;
+  --v2-primary-soft: #E6F4EC;
+  --v2-primary-soft-hover: #D6EDE0;
+  --v2-primary-line: #BFE3CF;
+  --v2-green-bright: #00A862;
+  --v2-gold: #8A6E45;
+  --v2-ink-dark: #2C2A29;
+  --v2-on-primary: #FFFFFF;
+  --v2-hover: #F4F4F4; --v2-row-hover: #FAFAFA;
+  --v2-today-bg: #F2FAF6;
+  --v2-selection: rgb(0 135 76 / .18);
+  --v2-spin-track: #BFE3CF;
+  --v2-danger: #D93025; --v2-danger-bg: #FDECEA; --v2-danger-line: #F5C2BD;
+  --v2-done: #00704A; --v2-done-bg: #E6F4EC;
+  --v2-unverified: #8A6E45; --v2-unverified-bg: #F7F1E8; --v2-unverified-line: #E6D7BF;
+  --v2-shadow: rgb(0 0 0 / .08);
+  --v2-shadow-card: 0 1px 4px rgb(0 0 0 / .08);
+  --v2-shadow-pop: 0 4px 16px rgb(0 0 0 / .14);
+  --v2-pop-bg: #FFFFFF;
+  --v2-tabbar-bg: #FFFFFF;
   --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
-  /* Card roles (icon tiles) */
-  --v2-role-week: #F97316; --v2-role-weather: #0EA5E9; --v2-role-attention: #F43F5E;
-  --v2-role-project: #4F46E5; --v2-role-learn: #8B5CF6; --v2-role-schedule: #2563EB;
-  /* Calendar roles */
-  --v2-cal-event: #2F6BF0; --v2-cal-event-ink: #1D4BB8;
-  --v2-cal-learn: #8B5CF6; --v2-cal-learn-ink: #5B2FC4;
-  --v2-cal-project: #F59E0B; --v2-cal-project-ink: #8A4B00;
-  color: var(--v2-text);
+  --v2-toast-bg: #2C2A29; --v2-toast-ink: #FFFFFF; --v2-toast-link: #8FD9B4;
+  /* Quiet roles: icons are grey; colour only where it carries meaning */
+  --v2-role-week: #767676; --v2-role-weather: #767676; --v2-role-attention: #767676;
+  --v2-role-project: #767676; --v2-role-learn: #767676; --v2-role-schedule: #767676;
+  --v2-cal-event: #4A7BB7; --v2-cal-event-ink: #2F5A8F;
+  --v2-cal-learn: #7E6BB0; --v2-cal-learn-ink: #5A4891;
+  --v2-cal-project: #B98A3E; --v2-cal-project-ink: #7A5A22;
+  /* Muted project colours: dots and thin marks only */
+  --v2-pc-blue: #5B8DC9; --v2-pc-blue-ink: #34669F; --v2-pc-green: #3E9C7C; --v2-pc-green-ink: #23725A;
+  --v2-pc-amber: #C99A4B; --v2-pc-amber-ink: #8A6326; --v2-pc-violet: #8F7CC2; --v2-pc-violet-ink: #62509A;
+  --v2-pc-rose: #CF7A86; --v2-pc-rose-ink: #A0495A;
+  accent-color: #00A862;
+  background: #FFFFFF;
 }
-/* The page root (not the overlay root that hosts app-wide dialogs) carries the aurora. */
-html[data-theme="light"] .v2-root:not(.v2-overlay-root) { position: relative; isolation: isolate; background: transparent; }
-html[data-theme="light"], html[data-theme="light"] body { background: #F6F4FB; }
+html[data-theme="light"], html[data-theme="light"] body { background: #FFFFFF; }
 
-/* ---------- The dawn aurora: fixed behind everything ---------- */
-html[data-theme="light"] .v2-root:not(.v2-overlay-root)::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(55% 40% at 8% 2%, rgb(255 196 170 / .55), transparent 70%),
-    radial-gradient(50% 38% at 96% 6%, rgb(196 181 253 / .55), transparent 70%),
-    radial-gradient(60% 45% at 85% 70%, rgb(165 214 255 / .40), transparent 70%),
-    radial-gradient(55% 45% at 0% 85%, rgb(251 207 232 / .45), transparent 70%),
-    linear-gradient(180deg, #FBF8FF 0%, #F4F3FC 55%, #F2F6FD 100%);
-}
-
-/* ---------- Surfaces: frosted white cards with a light edge and a soft indigo shadow ---------- */
-html[data-theme="light"] :is(.v2-panel, .v2-list, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block, .v2-today-list, .v2-today-allday, .v2-tinted) {
-  border-color: transparent; background: var(--v2-glass-strong); box-shadow: var(--v2-shadow-card); border-radius: 22px;
-}
-html[data-theme="light"] :is(.v2-list > .v2-row + .v2-row, .v2-list > * + .v2-row, .v2-today-list li + li) { border-top-color: var(--v2-line-soft); }
-
-/* ---------- Typography: bigger, tighter, more confident ---------- */
-html[data-theme="light"] .v2-h1 { font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -.025em; }
-@media (min-width: 600px) { html[data-theme="light"] .v2-h1 { font-size: 30px; line-height: 36px; } }
-html[data-theme="light"] .v2-home-date {
-  background: linear-gradient(100deg, #15142B 0%, #3B30C4 70%, #7C3AED 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-html[data-theme="light"] .v2-h2 { font-weight: 800; letter-spacing: -.015em; }
-
-/* Section heads: large title with a gradient icon tile, no rule. */
+/* ---------- Type ---------- */
+html[data-theme="light"] .v2-h1 { font-size: 24px; line-height: 31px; font-weight: 800; letter-spacing: -.02em; }
+html[data-theme="light"] .v2-h2 { font-weight: 700; }
 html[data-theme="light"] :is(.v2-home-sec-head, .v2-settings-section-title) { border-bottom: 0; padding-bottom: 0; }
-html[data-theme="light"] .v2-home-sec-head .v2-section-label { font-size: 19px; line-height: 26px; font-weight: 800; letter-spacing: -.02em; gap: 10px; white-space: nowrap; }
-@media (min-width: 600px) { html[data-theme="light"] .v2-home-sec-head .v2-section-label { font-size: 21px; line-height: 28px; } }
-/* On phones a section's count becomes a subtitle under its title instead of squeezing the row. */
-@media (max-width: 599px) {
-  html[data-theme="light"] .v2-home-sec-head .v2-section-label:has(.v2-sec-count) { flex-wrap: wrap; row-gap: 0; white-space: normal; }
-  html[data-theme="light"] .v2-home-sec-head .v2-sec-count { flex-basis: 100%; margin: -2px 0 0 38px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
-}
-html[data-theme="light"] .v2-sec-icon {
-  box-sizing: border-box; width: 28px; height: 28px; padding: 6px; border-radius: 9px; color: #FFFFFF;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--role, #4F46E5) 70%, #FFFFFF), var(--role, #4F46E5));
-  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--role, #4F46E5) 60%, transparent);
-}
-html[data-theme="light"] .v2-home-sec-head a { font-weight: 700; color: var(--v2-primary-ink) !important; }
+html[data-theme="light"] .v2-home-sec-head .v2-section-label { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; }
+html[data-theme="light"] .v2-sec-icon { color: var(--v2-text-3); }
+html[data-theme="light"] .v2-home-sec-head a { font-size: 13px; font-weight: 500; color: var(--v2-text-2) !important; }
+html[data-theme="light"] .v2-home-sec-head .v2-sec-add { color: var(--v2-primary) !important; }
+
+/* ---------- Surfaces: flat lists with hairlines; cards only where a card is the thing ---------- */
+html[data-theme="light"] :is(.v2-panel, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block) { border: 1px solid var(--v2-line); box-shadow: none; border-radius: 12px; background: #FFFFFF; }
+html[data-theme="light"] :is(.v2-list, .v2-today-list, .v2-tinted) { border: 0; border-top: 1px solid var(--v2-line); border-bottom: 1px solid var(--v2-line); border-radius: 0; box-shadow: none; background: #FFFFFF; padding-left: 0; padding-right: 0; }
+html[data-theme="light"] :is(.v2-list > .v2-row + .v2-row, .v2-list > * + .v2-row, .v2-today-list li + li) { border-top-color: var(--v2-line); }
+html[data-theme="light"] :is(.v2-empty, .v2-empty-state) { border: 0; background: var(--v2-band); border-radius: 12px; color: var(--v2-text-2); }
 
 /* ---------- Buttons ---------- */
-html[data-theme="light"] .v2-btn { border-color: transparent; background: var(--v2-glass-strong); color: var(--v2-text) !important; font-weight: 650; box-shadow: 0 0 0 1px var(--v2-line), 0 1px 2px rgb(30 20 80 / .05); }
-html[data-theme="light"] .v2-btn:hover:not(:disabled) { background: #FFFFFF; }
-html[data-theme="light"] .v2-btn-primary {
-  background: var(--v2-grad); color: #FFFFFF !important; font-weight: 700;
-  box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 10px 22px -8px rgb(91 60 230 / .65);
-}
-html[data-theme="light"] .v2-btn-primary:hover:not(:disabled) { background: var(--v2-grad); filter: brightness(1.06) saturate(1.05); }
-html[data-theme="light"] .v2-btn-soft { background: var(--v2-primary-soft); color: var(--v2-primary-ink) !important; box-shadow: none; }
-html[data-theme="light"] .v2-btn-soft:hover:not(:disabled) { background: var(--v2-primary-soft-hover); }
-html[data-theme="light"] .v2-btn-ghost { background: transparent; box-shadow: none; }
-html[data-theme="light"] .v2-btn-danger { background: linear-gradient(135deg, #E11D48, #BE123C); color: #FFFFFF !important; box-shadow: 0 10px 22px -10px rgb(225 29 72 / .6); }
-html[data-theme="light"] :is(.v2-btn, .v2-btn-primary, .v2-btn-soft, .v2-btn-danger):disabled { opacity: 1; background: var(--v2-fill); color: #A3A1B8 !important; box-shadow: none; filter: none; }
+html[data-theme="light"] .v2-btn { border: 1px solid var(--v2-primary); background: #FFFFFF; color: var(--v2-primary-ink) !important; font-weight: 600; box-shadow: none; }
+html[data-theme="light"] .v2-btn:hover:not(:disabled) { background: var(--v2-primary-soft); }
+html[data-theme="light"] .v2-btn-primary { border-color: var(--v2-primary); background: var(--v2-primary); color: #FFFFFF !important; font-weight: 700; }
+html[data-theme="light"] .v2-btn-primary:hover:not(:disabled) { border-color: var(--v2-primary-hover); background: var(--v2-primary-hover); }
+html[data-theme="light"] .v2-btn-soft { border-color: var(--v2-primary); background: #FFFFFF; color: var(--v2-primary-ink) !important; }
+html[data-theme="light"] .v2-btn-ghost { border-color: transparent; background: transparent; color: var(--v2-text-2) !important; }
+html[data-theme="light"] .v2-btn-danger { border-color: var(--v2-danger); background: var(--v2-danger); color: #FFFFFF !important; }
+html[data-theme="light"] :is(.v2-btn, .v2-btn-primary, .v2-btn-soft, .v2-btn-danger):disabled { opacity: 1; border-color: #E3E3E3; background: #E3E3E3; color: #A0A0A0 !important; }
+html[data-theme="light"] :is(.v2-btn, .v2-icon-btn, .v2-tab, .v2-seg-btn, .v2-capture-btn):active:not(:disabled) { transform: scale(.98); }
 html[data-theme="light"] .v2-icon-btn { color: var(--v2-text-2); }
-/* Needs Attention: Confirm as a crisp tinted capsule; the unread dot glows. */
-html[data-theme="light"] .v2-arrival-btn { min-height: 36px; padding: 0 16px; background: var(--v2-primary-soft); color: var(--v2-primary-ink) !important; box-shadow: none; font-size: 14px; position: relative; }
-html[data-theme="light"] .v2-arrival-btn::after { content: ""; position: absolute; inset: -4px 0; }
-html[data-theme="light"] .v2-dot:not([data-read]) { background: var(--v2-grad); box-shadow: 0 0 0 3px rgb(124 58 237 / .14); }
+/* Forms in dialogs and sheets end with a full-width green pill, as in the reference's bottom CTA. */
+html[data-theme="light"] :is(.v2-capture, .v2-home-event-dialog, .v2-weekly-form) .v2-form-actions .v2-btn-primary,
+html[data-theme="light"] .v2-tasks-form .v2-btn-primary { flex: 1 1 100%; min-height: 48px; font-size: 16px; }
+/* Needs Attention: Confirm is a small outline pill with a 44px hit area. */
+html[data-theme="light"] .v2-arrival-btn { min-height: 32px; padding: 0 14px; font-size: 13px; position: relative; }
+html[data-theme="light"] .v2-arrival-btn::after { content: ""; position: absolute; inset: -6px 0; }
+html[data-theme="light"] .v2-arrival-done { color: var(--v2-primary-ink); }
+html[data-theme="light"] .v2-dot:not([data-read]) { width: 6px; height: 6px; flex-basis: 6px; background: var(--v2-green-bright); }
+html[data-theme="light"] .v2-dot[data-read] { box-shadow: inset 0 0 0 1.5px var(--v2-input-line); }
+/* Chips: small rectangles, green when chosen. */
+html[data-theme="light"] .v2-chip { border-radius: 6px; border: 1px solid #CFCFCF; background: #FFFFFF; color: var(--v2-text-2); }
+html[data-theme="light"] :is(.v2-chip[aria-pressed="true"], .v2-chip[aria-current="page"]) { border-color: var(--v2-primary); background: var(--v2-primary); color: #FFFFFF; }
 
-/* ---------- Fields ---------- */
-html[data-theme="light"] :is(.v2-field > input, .v2-field > select, .v2-field > textarea, .v2-input) {
-  border-color: transparent; background: rgb(255 255 255 / .9); color: var(--v2-text); box-shadow: 0 0 0 1px var(--v2-input-line);
+/* ---------- Fields: underline style ---------- */
+html[data-theme="light"] :is(.v2-field > input, .v2-field > select, .v2-input) {
+  border: 0; border-bottom: 1px solid var(--v2-input-line); border-radius: 0; background: transparent; padding-left: 2px; padding-right: 2px; box-shadow: none;
 }
-html[data-theme="light"] :is(.v2-field > input, .v2-field > select, .v2-field > textarea):focus,
-html[data-theme="light"] .v2-input:focus-within { outline: none; background: #FFFFFF; box-shadow: 0 0 0 1.5px var(--v2-primary), 0 0 0 5px rgb(79 70 229 / .16); }
-html[data-theme="light"] :is(.v2-field input, .v2-field textarea, .v2-input input)::placeholder { color: var(--v2-placeholder); }
+html[data-theme="light"] .v2-field > textarea { border: 1px solid var(--v2-input-line); border-radius: 6px; background: #FFFFFF; box-shadow: none; }
+html[data-theme="light"] :is(.v2-field > input, .v2-field > select):focus,
+html[data-theme="light"] .v2-input:focus-within { outline: none; border-bottom: 2px solid var(--v2-primary); }
+html[data-theme="light"] .v2-field > textarea:focus { outline: none; border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
+html[data-theme="light"] .v2-field { color: var(--v2-text-2); }
 
-/* ---------- Segmented controls ---------- */
-html[data-theme="light"] :is(.v2-seg, .v2-cal-seg) { background: var(--v2-seg-bg); }
-html[data-theme="light"] :is(.v2-seg-btn[aria-selected="true"], .v2-seg-btn[aria-checked="true"], .v2-cal-seg > button[aria-pressed="true"]) {
-  background: #FFFFFF; color: var(--v2-primary-ink); font-weight: 700; box-shadow: 0 1px 2px rgb(30 20 80 / .08), 0 6px 14px -6px rgb(60 45 160 / .30);
+/* ---------- Box toggle (two or three cells, chosen one filled green): Tasks views, calendar source ---------- */
+html[data-theme="light"] .v2-seg { padding: 0; gap: 0; border: 1px solid var(--v2-primary); border-radius: 6px; background: #FFFFFF; overflow: hidden; }
+html[data-theme="light"] .v2-seg-btn { border-radius: 0; color: var(--v2-primary-ink); font-weight: 600; box-shadow: none; }
+html[data-theme="light"] .v2-seg-btn + .v2-seg-btn { box-shadow: inset 1px 0 0 var(--v2-primary); }
+html[data-theme="light"] :is(.v2-seg-btn[aria-selected="true"], .v2-seg-btn[aria-checked="true"]) { background: var(--v2-primary); color: #FFFFFF; font-weight: 700; box-shadow: none; }
+html[data-theme="light"] :is(.v2-seg-btn[aria-checked="true"], .v2-seg-btn[aria-selected="true"]) .v2-cal-dot { box-shadow: 0 0 0 2px #FFFFFF; }
+
+/* ---------- Underline tabs: project, settings, calendar Month/Week/Day ---------- */
+html[data-theme="light"] :is(.v2-project-tabs, .v2-settings-tabs) { background: #FFFFFF; border-bottom: 1px solid var(--v2-line); }
+html[data-theme="light"] .v2-tab-btn { color: var(--v2-text-3); font-weight: 500; }
+html[data-theme="light"] :is(.v2-tab-btn[aria-selected="true"], .v2-tab-btn[aria-current="page"]) { color: var(--v2-text); font-weight: 700; border-bottom-color: var(--v2-primary); }
+html[data-theme="light"] .v2-cal-seg { padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 var(--v2-line); }
+html[data-theme="light"] .v2-cal-seg > button { border-radius: 0; color: var(--v2-text-3); font-weight: 500; }
+html[data-theme="light"] .v2-cal-seg > button[aria-pressed="true"] { background: transparent; color: var(--v2-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--v2-primary); }
+
+/* ---------- Bottom bar: flat, white, pinned to the bottom edge; the current tab is green ---------- */
+html[data-theme="light"] .v2-root { --v2-tabbar-h: 58px; }
+html[data-theme="light"] .v2-tabs {
+  inset: auto 0 var(--v2-visible-lift, 0px) 0; max-width: none; margin: 0; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  gap: 0; border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: #FFFFFF; box-shadow: none;
 }
-html[data-theme="light"] :is(.v2-seg-btn, .v2-cal-seg > button) { color: var(--v2-text-2); }
+html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="light"] .v2-tab { border-radius: 0; color: #767676 !important; font-size: 11px; font-weight: 600; }
+html[data-theme="light"] .v2-tab[aria-current="page"] { background: transparent; color: var(--v2-primary) !important; }
+html[data-theme="light"] .v2-top-fade { display: none; }
 
-/* Underline tabs become a capsule rail. */
-html[data-theme="light"] :is(.v2-project-tabs, .v2-settings-tabs) { background: transparent; border-bottom: 0; }
-html[data-theme="light"] .v2-tab-btn { margin: 0 2px; border-bottom: 0; border-radius: 999px; color: var(--v2-text-3); font-weight: 650; }
-html[data-theme="light"] :is(.v2-tab-btn[aria-selected="true"], .v2-tab-btn[aria-current="page"]) { background: var(--v2-grad); color: #FFFFFF; box-shadow: 0 8px 18px -8px rgb(91 60 230 / .6); }
+/* ---------- Desktop sidebar ---------- */
+html[data-theme="light"] .v2-sidebar { background: #FFFFFF; border-right: 1px solid var(--v2-line); }
+html[data-theme="light"] .v2-nav { border-radius: 0; color: var(--v2-text-2) !important; }
+html[data-theme="light"] .v2-nav[aria-current="page"] { background: transparent; color: var(--v2-primary) !important; box-shadow: inset 3px 0 0 var(--v2-primary); }
 
-/* ---------- Bottom bar: frosted glass, the current tab is a glowing gradient capsule ---------- */
-html[data-theme="light"] .v2-tabs { border-color: rgb(255 255 255 / .8); background: var(--v2-tabbar-bg); box-shadow: 0 0 0 .5px rgb(30 20 80 / .08), 0 14px 40px -10px rgb(40 30 110 / .30); }
-html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
-html[data-theme="light"] .v2-tab { color: #6E6C88 !important; }
-html[data-theme="light"] .v2-tab[aria-current="page"] { background: var(--v2-grad); color: #FFFFFF !important; box-shadow: 0 10px 20px -8px rgb(91 60 230 / .65); }
-
-/* ---------- Menus, dialogs, sheets: frosted, lifted ---------- */
-html[data-theme="light"] .v2-pop { border-color: rgb(255 255 255 / .8); background: var(--v2-pop-bg); box-shadow: var(--v2-shadow-pop); border-radius: 18px;
-  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-html[data-theme="light"] :is(.v2-dialog-box, .v2-capture, .v2-home-event-dialog) { border-color: transparent; background: rgb(255 255 255 / .96); box-shadow: var(--v2-shadow-pop); border-radius: 28px; }
-html[data-theme="light"] :is(.v2-capture, .v2-dialog, .v2-home-event-dialog)::backdrop { background: rgb(35 25 90 / .22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-
-/* ---------- Chips and alerts ---------- */
-html[data-theme="light"] .v2-weather-pill { border-color: transparent; background: var(--v2-glass-strong); box-shadow: var(--v2-shadow-card); }
-html[data-theme="light"] .v2-sync-chip { background: var(--v2-glass-strong); box-shadow: 0 0 0 1px var(--v2-line); }
-html[data-theme="light"] :is(.v2-alert-danger, .v2-alert-info) { border-color: transparent; }
+/* ---------- Menus, dialogs, sheets, toasts ---------- */
+html[data-theme="light"] .v2-pop { border: 1px solid var(--v2-line); background: #FFFFFF; box-shadow: var(--v2-shadow-pop); border-radius: 8px; }
+html[data-theme="light"] :is(.v2-dialog-box, .v2-capture, .v2-home-event-dialog) { border: 0; background: #FFFFFF; box-shadow: var(--v2-shadow-pop); border-radius: 12px; }
+html[data-theme="light"] :is(.v2-capture, .v2-dialog, .v2-home-event-dialog)::backdrop { background: rgb(0 0 0 / .45); }
+html[data-theme="light"] .v2-dialog-actions .v2-btn { min-height: 36px; padding: 0 18px; font-size: 14px; }
+html[data-theme="light"] .v2-toast { border-radius: 8px; }
+html[data-theme="light"] :is(.v2-alert-danger, .v2-alert-info) { border: 0; border-radius: 8px; }
+html[data-theme="light"] .v2-weather-pill { border: 1px solid var(--v2-line); background: #FFFFFF; box-shadow: none; }
+html[data-theme="light"] .v2-weather-pill svg { color: var(--v2-text-2); }
+html[data-theme="light"] .v2-sync-chip { background: var(--v2-band); }
+html[data-theme="light"] .v2-theme-option[data-checked] { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
 
 /* ---------- Home ---------- */
-/* This week: a sunrise hero card. */
-html[data-theme="light"] .v2-weekly-card {
-  background: linear-gradient(120deg, #FFE7D6 0%, #FCD9EC 48%, #E3DCFF 100%); border-color: transparent;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / .7) inset, 0 16px 34px -14px rgb(236 72 153 / .35);
+/* This week: the soft peach hero banner. */
+html[data-theme="light"] .v2-weekly-card { border: 0; border-radius: 16px; background: #FBE4D8; box-shadow: none; }
+html[data-theme="light"] .v2-weekly-card .v2-section-label { color: #8A5A44; }
+html[data-theme="light"] .v2-weekly-card .v2-section-label .v2-meta { color: #8A5A44; }
+html[data-theme="light"] .v2-weekly-title { color: #3B2318; }
+html[data-theme="light"] .v2-weekly-card :is(.v2-meta, .v2-weekly-body) { color: #5E4335; }
+html[data-theme="light"] .v2-weekly-card .v2-icon-btn { color: #5E4335; }
+/* Tasks button: a small outline pill (the floating button is the main way to add). */
+html[data-theme="light"] .v2-capture-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
+/* Today: a flat list; times in green, all-day on a soft green mark. */
+html[data-theme="light"] .v2-today-allday { background: #FFFFFF; border: 0; border-radius: 0; box-shadow: inset 3px 0 0 var(--v2-green-bright); padding-left: 14px; }
+html[data-theme="light"] .v2-today-label { color: var(--v2-text-3); }
+html[data-theme="light"] .v2-today-list .v2-today-time { color: var(--v2-primary-ink); font-weight: 700; }
+/* Next Actions: white cards, project colour as a small mark, round check. */
+html[data-theme="light"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]) { background: #FFFFFF; border: 1px solid var(--v2-line); border-radius: 10px; box-shadow: var(--v2-shadow-card); color: var(--v2-text) !important; }
+html[data-theme="light"] .v2-pj-stack .v2-pj-headline .v2-pj-name { font-size: 12px; font-weight: 600; color: var(--v2-text-2) !important; }
+html[data-theme="light"] :is(.v2-pj-card[data-pc], .v2-project-card[data-pc]) .v2-pc-swatch { background: transparent; color: var(--pc); box-shadow: none; }
+html[data-theme="light"] .v2-pj-stack .v2-pj-card .v2-pj-action { color: var(--v2-text); font-weight: 600; }
+html[data-theme="light"] .v2-pj-stack .v2-pj-set { color: var(--v2-primary-ink) !important; }
+html[data-theme="light"] .v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: var(--v2-line-soft); }
+html[data-theme="light"] .v2-pj-stack .v2-pj-task[data-lifted] { background: var(--v2-primary-soft); }
+html[data-theme="light"] .v2-todo-check > svg { border-radius: 50%; border-color: var(--v2-input-line); }
+html[data-theme="light"] .v2-todo-check:is(:hover, :focus-visible) > svg { border-color: var(--v2-green-bright); background: var(--v2-green-bright); color: #FFFFFF; }
+/* Projects list. */
+html[data-theme="light"] .v2-project-card[data-pc] .v2-project-card-title { color: var(--v2-text); }
+html[data-theme="light"] .v2-project-card-module { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+/* Needs Attention progress ("star" bar): confirmed out of total, from the numbers already shown. */
+html[data-theme="light"] .v2-must-progress { display: block; height: 6px; margin: -2px 0 2px; border-radius: 999px; background: var(--v2-primary-soft); overflow: hidden; }
+html[data-theme="light"] .v2-must-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--v2-green-bright); transition: width .3s ease-out; }
+
+/* ---------- Floating New task button (phones, Home · Calendar · Projects) ---------- */
+html[data-theme="light"] .v2-fab {
+  position: fixed; z-index: var(--v2-z-bar, 30); right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--v2-tabbar-h) + 14px + env(safe-area-inset-bottom) + var(--v2-visible-lift, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; min-width: 48px; padding: 0 18px 0 14px;
+  border: 0; border-radius: 999px; background: var(--v2-primary); color: #FFFFFF; font-size: 15px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .18); overflow: hidden;
+  transition: padding .24s ease-out, transform .12s ease-out, background-color .12s ease-out;
 }
-html[data-theme="light"] .v2-weekly-card .v2-section-label { color: #7A3F64; }
-html[data-theme="light"] .v2-weekly-title { color: #2A1640; }
-/* Today: frosted cards; all-day carries an indigo spine; times in accent ink. */
-html[data-theme="light"] .v2-today-allday { box-shadow: inset 4px 0 0 #6366F1, var(--v2-shadow-card); }
-html[data-theme="light"] :is(.v2-today-label, .v2-today-list .v2-today-time) { color: var(--v2-primary-ink); }
-/* Next Actions and Projects: vivid widget cards in the project's colour, white text (deep ends keep ≥ 4.5:1). */
-html[data-theme="light"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]) {
-  border-color: transparent; color: #FFFFFF !important;
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / .16), transparent 55%),
-    linear-gradient(150deg, color-mix(in srgb, var(--pc-ink) 92%, var(--pc)) 0%, color-mix(in srgb, var(--pc-ink) 68%, var(--pc)) 100%);
-  box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 14px 26px -12px color-mix(in srgb, var(--pc) 75%, transparent);
-}
-html[data-theme="light"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]) :is(.v2-pj-name, .v2-pj-action, .v2-pj-set, .v2-pj-more, .v2-project-card-title, .v2-project-card-desc, .v2-project-card-line, .v2-meta, svg) {
-  color: #FFFFFF !important;
-}
-html[data-theme="light"] .v2-project-card[data-pc] :is(.v2-project-card-desc, .v2-project-card-line) { opacity: .9; }
-html[data-theme="light"] :is(.v2-pj-card[data-pc], .v2-project-card[data-pc]) .v2-pc-swatch { background: rgb(255 255 255 / .22); color: #FFFFFF; box-shadow: 0 0 0 1px rgb(255 255 255 / .25) inset; }
-html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] .v2-todo-check > svg { border-color: rgb(255 255 255 / .75); color: transparent !important; }
-html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] .v2-todo-check:is(:hover, :focus-visible) > svg { border-color: #FFFFFF; color: #FFFFFF !important; background: rgb(255 255 255 / .18); }
-html[data-theme="light"] .v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: rgb(255 255 255 / .2); }
-html[data-theme="light"] .v2-pj-stack .v2-pj-task[data-lifted] { background: rgb(255 255 255 / .2); }
-html[data-theme="light"] .v2-project-card-module { background: rgb(255 255 255 / .2); color: #FFFFFF; }
-/* Widgets lift a little under the pointer and press in under the finger. */
-html[data-theme="light"] :is(.v2-pj-card[data-pc], .v2-project-card[data-pc]) { transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s cubic-bezier(.2,.8,.2,1); }
-@media (hover: hover) {
-  html[data-theme="light"] :is(.v2-pj-card[data-pc], .v2-project-card[data-pc]):hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 20px 34px -12px color-mix(in srgb, var(--pc) 85%, transparent); }
-}
-html[data-theme="light"] .v2-project-card[data-pc]:active { transform: scale(.985); }
+html[data-theme="light"] .v2-fab:hover { background: var(--v2-primary-hover); }
+html[data-theme="light"] .v2-fab:active { transform: scale(.97); }
+html[data-theme="light"] .v2-fab:focus-visible { outline: 3px solid var(--v2-primary-line); outline-offset: 2px; }
+html[data-theme="light"] .v2-fab-label { display: inline-block; max-width: 120px; overflow: hidden; transition: max-width .24s ease-out, opacity .24s ease-out; }
+html[data-theme="light"] .v2-fab[data-compact] { padding: 0 12px; }
+html[data-theme="light"] .v2-fab[data-compact] .v2-fab-label { max-width: 0; opacity: 0; }
+@media (min-width: 1024px) { html[data-theme="light"] .v2-fab { display: none; } }
+html[data-theme="light"] body:has(dialog[open]) .v2-fab, html[data-keyboard="open"][data-theme="light"] .v2-fab { display: none; }
 
 /* ---------- Calendar ---------- */
-html[data-theme="light"] .v2-cal-icon { background: var(--v2-glass-strong); }
+html[data-theme="light"] .v2-cal-icon { border-color: #CFCFCF; color: var(--v2-text) !important; }
 html[data-theme="light"] .v2-cal-cell { border-top-color: var(--v2-line-soft); }
 html[data-theme="light"] .v2-cal-cell[aria-selected="true"] { background: var(--v2-primary-soft); }
-html[data-theme="light"] .v2-cal-cell[aria-current="date"] .v2-cal-cell-n { background: var(--v2-grad); color: #FFFFFF; box-shadow: 0 6px 12px -4px rgb(91 60 230 / .6); }
-html[data-theme="light"] .v2-cal-strip-day[aria-pressed="true"] { background: var(--v2-grad); color: #FFFFFF; box-shadow: 0 10px 20px -10px rgb(91 60 230 / .7); }
-html[data-theme="light"] .v2-cal-strip-day[aria-pressed="true"] > b { color: #FFFFFF; }
-html[data-theme="light"] .v2-cal-pill[data-allday] { background: color-mix(in srgb, var(--cal) 14%, #FFFFFF); }
+html[data-theme="light"] .v2-cal-cell[aria-current="date"] .v2-cal-cell-n { background: var(--v2-primary); color: #FFFFFF; }
+/* The chosen strip day holds its own event chips, so it gets the soft green with a green date, not a solid fill. */
+html[data-theme="light"] .v2-cal-strip-day[aria-pressed="true"] { background: var(--v2-primary-soft); color: var(--v2-text); box-shadow: inset 0 0 0 1px var(--v2-primary-line); }
+html[data-theme="light"] .v2-cal-strip-day[aria-pressed="true"] > b { color: var(--v2-primary-ink); }
+@media (max-width: 599px) { html[data-theme="light"] .v2-cal-head .v2-h1 { font-size: 21px; line-height: 28px; white-space: nowrap; } }
+html[data-theme="light"] .v2-cal-pill[data-allday] { background: color-mix(in srgb, var(--cal) 10%, #FFFFFF); }
 html[data-theme="light"] :is(.v2-cal-day-box, .v2-cal-item, .v2-cal-item[data-google], .v2-cal-day-box[data-google]) {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--cal) 12%, #FFFFFF), color-mix(in srgb, var(--cal) 4%, #FFFFFF)); border-color: transparent; box-shadow: inset 4px 0 0 var(--cal);
+  background: #FFFFFF; border: 1px solid var(--v2-line); box-shadow: inset 3px 0 0 var(--cal); border-radius: 6px;
 }
-html[data-theme="light"] .v2-cal-watermark {
-  background: linear-gradient(135deg, #6366F1, #A855F7 60%, #EC4899); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+html[data-theme="light"] .v2-cal-watermark { color: #1A1A1A; }
 
-/* ---------- Entrance: sections rise in once, one after another ---------- */
-@keyframes v2-daybreak-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-html[data-theme="light"] :is(.v2-home-grid > *, .v2-weekly-card) { animation: v2-daybreak-rise .5s cubic-bezier(.2,.8,.2,1) both; }
-html[data-theme="light"] .v2-home-grid > :nth-child(1) { animation-delay: .06s; }
-html[data-theme="light"] .v2-home-grid > :nth-child(2) { animation-delay: .12s; }
-html[data-theme="light"] .v2-home-grid > :nth-child(3) { animation-delay: .18s; }
+/* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme="light"] :is(.v2-home-grid > *, .v2-weekly-card) { animation: none; }
-  html[data-theme="light"] :is(.v2-pj-card[data-pc], .v2-project-card[data-pc]) { transition: none; }
+  html[data-theme="light"] :is(.v2-fab, .v2-fab-label, .v2-must-progress > span) { transition: none; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  html[data-theme="light"] .v2-root:not(.v2-overlay-root)::before { background: #F6F4FB; }
-  html[data-theme="light"] .v2-pop, html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  html[data-theme="light"] .v2-tabs { background: #FFFFFF; }
-}
-
-/* ---------- Desktop sidebar: frosted rail ---------- */
-html[data-theme="light"] .v2-sidebar { background: rgb(255 255 255 / .55); border-right-color: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
-html[data-theme="light"] .v2-nav[aria-current="page"] { background: var(--v2-grad); color: #FFFFFF !important; box-shadow: 0 10px 20px -10px rgb(91 60 230 / .6); }
-html[data-theme="light"] .v2-nav[aria-current="page"] svg { color: #FFFFFF; }

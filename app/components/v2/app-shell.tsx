@@ -12,6 +12,7 @@ import { CalendarDays, FolderKanban, Home, LogOut, Search, Settings, type Lucide
 import HeaderMenu from "./header-menu";
 import BrandLockup from "./brand";
 import SidebarTaskButton from "./tasks/sidebar-task-button";
+import NewTaskFab from "./tasks/new-task-fab";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "projects" | "archive" | "settings" | "none";
@@ -55,6 +56,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>
         <Notice />
+        {!skeleton && (current === "home" || current === "calendar" || current === "projects") && <NewTaskFab />}
         <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
           {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
         </TabBarSwipe>

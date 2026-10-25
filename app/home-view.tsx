@@ -184,6 +184,8 @@ function MustCheck({ attention, error, retry }: { attention: AttentionData | nul
   const shown = all ? arrivals : arrivals.slice(0, MUST_FIRST);
   return <section className="v2-home-sec v2-home-left v2-role-attention" aria-labelledby="new-h">
     <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{total > 0 && <span className="v2-meta v2-num v2-sec-count" data-must-count=""> {unconfirmed} to confirm · {total} total</span>}</h2><Link href="/archive">Archive</Link></div>
+    {/* Light theme: confirmed out of total as a progress bar (the numbers above say the same; decorative). */}
+    {total > 0 && <div className="v2-must-progress" aria-hidden="true"><span style={{ width: `${Math.round(((total - unconfirmed) / total) * 100)}%` }} /></div>}
     {notice && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{notice.text}</p>}
     {total === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No new mail, materials or notes this week.</EmptyState> : <div className="v2-list v2-tinted" id="must-list">
       {shown.map(item => {
