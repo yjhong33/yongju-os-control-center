@@ -1,0 +1,11 @@
+{
+  "automationId": "6ab2ae6d06b0819180913a6a3db5e928",
+  "name": "Daily 브리핑",
+  "schedule": "07:00 Asia/Seoul daily",
+  "active": true,
+  "oldContentPreserved": true,
+  "savedLabelStep": true,
+  "savedHeaderVerification": true,
+  "manualRunTriggered": false,
+  "testMailSent": false
+}

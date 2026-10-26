@@ -1,0 +1,35 @@
+[
+  {
+    "libraryId": "fc9623fe-e361-43cc-b707-b8c4ccf609c2",
+    "day": 31,
+    "lessonDate": "2026-10-26",
+    "sourceRef": "https://mail.google.com/mail/u/0/#all/1a17517236de6dc8",
+    "characters": 1857,
+    "bodyHash": "b69b6e93b672ef5a14385bf555aee35a384fa9f9ad927b05804c70957a44cc8f",
+    "noOtherSections": true,
+    "summary": "{\"version\":1,\"sourceKind\":\"morning_diary_lam_section\",\"sourceBodyHash\":\"b69b6e93b672ef5a14385bf555aee35a384fa9f9ad927b05804c70957a44cc8f\",\"relationKind\":\"original\",\"relatedLibraryId\":null,\"relatedGmailMessageId\":null,\"relationCandidateMessageId\":null,\"duplicateContent\":false,\"sourceMessageId\":\"1a17517236de6dc8\",\"sourceThreadId\":\"1a17517236de6dc8\",\"sectionKey\":\"day-31-2026-10-26-lesson\",\"sourceHeading\":\"D · Lam FPE 스터디 — Day 31\",\"sourceAttachmentId\":null,\"sourceSlide\":null,\"completeness\":\"inline_section\",\"receivedAt\":1792965812000,\"lessonDate\":\"2026-10-26\",\"dayNumber\":31}",
+    "createdAt": "2026-10-26T11:36:05.261Z"
+  },
+  {
+    "libraryId": "fafe2c78-56f5-4436-b0c1-f5d9e1a71b96",
+    "day": 30,
+    "lessonDate": "2026-10-25",
+    "sourceRef": "https://mail.google.com/mail/u/0/#all/1a16feb60be0203a",
+    "characters": 1290,
+    "bodyHash": "0b38180564a4b068549f4cfe0369dc8afc7991bcbd769e6c5b59989b2a281a1e",
+    "noOtherSections": true,
+    "summary": "{\"version\":1,\"sourceKind\":\"morning_diary_lam_section\",\"sourceBodyHash\":\"0b38180564a4b068549f4cfe0369dc8afc7991bcbd769e6c5b59989b2a281a1e\",\"relationKind\":\"original\",\"relatedLibraryId\":null,\"relatedGmailMessageId\":null,\"relationCandidateMessageId\":null,\"duplicateContent\":false,\"sourceMessageId\":\"1a16feb60be0203a\",\"sourceThreadId\":\"1a16feb60be0203a\",\"sectionKey\":\"day-30-2026-10-25-lesson\",\"sourceHeading\":\"D · Lam FPE — Day 30\",\"sourceAttachmentId\":null,\"sourceSlide\":null,\"completeness\":\"inline_section\",\"receivedAt\":1792879059000,\"lessonDate\":\"2026-10-25\",\"dayNumber\":30}",
+    "createdAt": "2026-10-26T11:36:07.649Z"
+  },
+  {
+    "libraryId": "816934e0-757b-4aa1-86c0-71f07caf4aba",
+    "day": 29,
+    "lessonDate": "2026-10-24",
+    "sourceRef": "https://mail.google.com/mail/u/0/#all/1a16ac830caa0a59",
+    "characters": 1589,
+    "bodyHash": "34503176d058d1354d18f3df29eecefb98dd96cf35742bc1233a488315f159aa",
+    "noOtherSections": true,
+    "summary": "{\"version\":1,\"sourceKind\":\"morning_diary_lam_section\",\"sourceBodyHash\":\"34503176d058d1354d18f3df29eecefb98dd96cf35742bc1233a488315f159aa\",\"relationKind\":\"original\",\"relatedLibraryId\":null,\"relatedGmailMessageId\":null,\"relationCandidateMessageId\":null,\"duplicateContent\":false,\"sourceMessageId\":\"1a16ac830caa0a59\",\"sourceThreadId\":\"1a16ac830caa0a59\",\"sectionKey\":\"day-29-2026-10-24-lesson\",\"sourceHeading\":\"D · Lam FPE 스터디 — Day 29\",\"sourceAttachmentId\":null,\"sourceSlide\":null,\"completeness\":\"inline_section\",\"receivedAt\":1792792867000,\"lessonDate\":\"2026-10-24\",\"dayNumber\":29}",
+    "createdAt": "2026-10-26T11:36:10.957Z"
+  }
+]

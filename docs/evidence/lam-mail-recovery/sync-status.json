@@ -1,0 +1,46 @@
+{
+  "allowedLabels": [
+    "Study",
+    "Daily"
+  ],
+  "configured": true,
+  "failure": null,
+  "historyLabels": [
+    {
+      "labelId": "Label_413614700346320847",
+      "labelName": "Patents",
+      "state": "complete",
+      "version": 1
+    },
+    {
+      "labelId": "Label_8534223289088987299",
+      "labelName": "Mckinsey",
+      "state": "complete",
+      "version": 1
+    },
+    {
+      "labelId": "Label_389247006650315073",
+      "labelName": "Study",
+      "state": "complete",
+      "version": 1
+    },
+    {
+      "labelId": "Label_6690988861499361239",
+      "labelName": "Daily",
+      "state": "complete",
+      "version": 2
+    }
+  ],
+  "lamProjectLinked": true,
+  "lastAttemptAt": 1793014549880,
+  "lastReadAt": 1793014602908,
+  "lastSuccessAt": 1793014602908,
+  "moreAvailable": false,
+  "nextAllowedAt": 1793014902908,
+  "ok": true,
+  "scope": "gmail.readonly",
+  "source": "site_db",
+  "state": "cached",
+  "syncFailure": null,
+  "syncInProgress": false
+}

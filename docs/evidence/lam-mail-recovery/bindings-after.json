@@ -1,0 +1,28 @@
+[
+  {
+    "active": 1,
+    "category": "lam_study",
+    "historyState": "complete",
+    "importedCount": 36,
+    "labelId": "Label_6690988861499361239",
+    "labelName": "Daily",
+    "lastSyncAt": 1792525045092,
+    "projectId": "ec57c3a0-84ca-4aa1-b2dd-54d243503cf8",
+    "scheduledSync": null,
+    "updatedAt": 1792516018500,
+    "version": 1
+  },
+  {
+    "active": 1,
+    "category": "lam_study",
+    "historyState": "complete",
+    "importedCount": 4,
+    "labelId": "Label_389247006650315073",
+    "labelName": "Study",
+    "lastSyncAt": 1792515827833,
+    "projectId": "ec57c3a0-84ca-4aa1-b2dd-54d243503cf8",
+    "scheduledSync": null,
+    "updatedAt": 1792515699612,
+    "version": 1
+  }
+]

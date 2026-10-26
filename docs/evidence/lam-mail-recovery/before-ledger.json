@@ -1,0 +1,119 @@
+{
+  "source": "site_db",
+  "lessons": [
+    {
+      "libraryId": "22a255b8-7900-4225-a9b0-af89ca6e1fef",
+      "messageId": "1a165a533b5f8f0f",
+      "day": 28,
+      "lessonDate": "2026-10-23"
+    },
+    {
+      "libraryId": "697a7f6f-08b3-4e01-940d-a6b9595f4aac",
+      "messageId": "1a1607f5a9f9758a",
+      "day": 27,
+      "lessonDate": "2026-10-22"
+    },
+    {
+      "libraryId": "f697e2b7-60ab-41c7-918b-939435bbda67",
+      "messageId": "1a1562f989b926d9",
+      "day": 26,
+      "lessonDate": "2026-10-20"
+    },
+    {
+      "libraryId": "4c213fe5-c2d4-4479-8911-869162c1fc64",
+      "messageId": "1a15111bce488ee1",
+      "day": 25,
+      "lessonDate": "2026-10-19"
+    },
+    {
+      "libraryId": "6956d534-fcdf-4af3-992a-d21b635e9d0e",
+      "messageId": "1a14be652784ae28",
+      "day": 24,
+      "lessonDate": "2026-10-18"
+    },
+    {
+      "libraryId": "19570f04-3215-4ef3-a41b-b6670387a02f",
+      "messageId": "1a146bf1d6db5b48",
+      "day": 23,
+      "lessonDate": "2026-10-17"
+    },
+    {
+      "libraryId": "43261e42-ac29-4399-8d3a-137e288e401c",
+      "messageId": "1a141975604d484d",
+      "day": 22,
+      "lessonDate": "2026-10-16"
+    },
+    {
+      "libraryId": "964141d1-080a-4cdc-9d1c-0c13f6a709e7",
+      "messageId": "1a13c7481f04252d",
+      "day": 21,
+      "lessonDate": "2026-10-15"
+    },
+    {
+      "libraryId": "bc013198-37f4-4ab1-9c9b-4dfbb694e666",
+      "messageId": "1a1374fc6c199daa",
+      "day": 20,
+      "lessonDate": "2026-10-14"
+    },
+    {
+      "libraryId": "400f4dd8-35ac-4cbc-8b71-3c0b8ccc8a3a",
+      "messageId": "1a103d73af307b78",
+      "day": 10,
+      "lessonDate": "2026-10-04"
+    },
+    {
+      "libraryId": "69ba69e9-a599-47c6-a0c3-cfd1ac7f9450",
+      "messageId": "1a0feb17ab8ae207",
+      "day": 9,
+      "lessonDate": "2026-10-03"
+    },
+    {
+      "libraryId": "6225e938-ada3-41f2-a61f-fb5af7b97744",
+      "messageId": "1a0f99c37c75f25d",
+      "day": 8,
+      "lessonDate": "2026-10-02"
+    },
+    {
+      "libraryId": "0bece5c7-1457-41a5-b585-b5290c864b37",
+      "messageId": "1a0f81905b797e47",
+      "day": 6,
+      "lessonDate": "2026-10-02"
+    },
+    {
+      "libraryId": "8b363301-9b05-44c8-8609-a9686a97acf5",
+      "messageId": "1a0f81ade8d4b5fa",
+      "day": 7,
+      "lessonDate": "2026-10-01"
+    },
+    {
+      "libraryId": "2bde7e8c-0c2b-4e32-8850-23612716be54",
+      "messageId": "1a0f81aba9bcbd41",
+      "day": 6,
+      "lessonDate": "2026-09-30"
+    },
+    {
+      "libraryId": "0ca47874-dfc9-4de9-9e3e-b9bd665c31df",
+      "messageId": "1a0ea23f9c45e2b4",
+      "day": 5,
+      "lessonDate": "2026-09-29"
+    },
+    {
+      "libraryId": "70327fa9-bd4d-4e53-afc3-a55d388641da",
+      "messageId": "1a0e5abc75fcaac4",
+      "day": 3,
+      "lessonDate": "2026-09-28"
+    },
+    {
+      "libraryId": "43f64e9e-987a-4a0e-8438-73b50b887e6f",
+      "messageId": "1a0e5abb7d084599",
+      "day": 4,
+      "lessonDate": "2026-09-28"
+    },
+    {
+      "libraryId": "c2795538-7031-49a9-9016-034c46dc900b",
+      "messageId": "1a0db498a4184e81",
+      "day": 1,
+      "lessonDate": "2026-09-26"
+    }
+  ]
+}

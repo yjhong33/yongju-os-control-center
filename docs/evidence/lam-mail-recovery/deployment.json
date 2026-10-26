@@ -1,0 +1,17 @@
+{
+  "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+  "sourceSha": "4e34ce50c4173c05833b67b0b0020959b7fcfcf3",
+  "actionsRun": 40315056642,
+  "actionsUrl": "https://github.com/yjhong33/yongju-os-control-center/actions/runs/40315056642",
+  "conclusion": "success",
+  "workerVersion": "81060d65-9ef2-4e3b-9ac2-13f273a335bd",
+  "migrationExecuted": false,
+  "evidenceLines": [
+    "deploy\tTest source and built Worker\t2026-10-26T11:30:38.1673787Z ℹ tests 536",
+    "deploy\tTest source and built Worker\t2026-10-26T11:30:38.1675924Z ℹ pass 536",
+    "deploy\tTest source and built Worker\t2026-10-26T11:30:38.1676538Z ℹ fail 0",
+    "deploy\tRequire existing trial D1 migration history to be current\t2026-10-26T11:30:40.0482390Z Existing private trial D1 has no pending migrations.",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T11:30:48.5092847Z Deployed yongju-os-private-trial triggers (1.02 sec)",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T11:30:48.5101294Z Current Version ID: 81060d65-9ef2-4e3b-9ac2-13f273a335bd"
+  ]
+}

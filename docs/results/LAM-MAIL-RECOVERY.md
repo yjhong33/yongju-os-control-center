@@ -2,8 +2,8 @@
 
 ## Outcome
 
-- 상태: Running — backend 수정·로컬 검증 완료, 동일 비공개 Worker 배포 및 운영 복구 진행.
-- 기준: 실제 배포 소스 `288799a0393e2a1913cbf8c7b82d565c7a5e368a`, Actions `40294472535` success. 독립 `codex/lam-mail-recovery`, `.sites-runtime/lam-mail-recovery`에서 진행. 기존 원본 Codex dirty worktree 및 Claude UX-24의 미커밋 `lam-project.tsx`/`v2.css` 보존.
+- 상태: Running — backend 배포·운영 3건 복구 완료, Claude UX-24 최종 통합본 배포 진행.
+- 기준: 실제 배포 소스 `288799a0393e2a1913cbf8c7b82d565c7a5e368a`, Actions `40294472535` success. 독립 `codex/lam-mail-recovery`, `.sites-runtime/lam-mail-recovery`에서 진행. 기존 원본 Codex dirty worktree 및 Claude UX-24의 당시 미커밋 `lam-project.tsx`/`v2.css`를 보존했다. 후속 완성 커밋 `809ff54`/`1f64e2e`를 직접 읽고 `9f528d6`/`7ed132c`로 그대로 통합했다.
 - 최신 배포 계열은 main과 다르다. 이번 UI 재작성·schema/migration·provider 권한·외부 발송 추가 없음.
 
 ## 변경 파일
@@ -54,7 +54,26 @@
 
 ## 배포 및 운영 복구
 
-배포 source/Actions/Worker version, 복구 전후 원장 및 목록/상세 검증은 실행 후 이 절에 기록한다. 수동 복구 endpoint는 source=google_remote라도 scheduledRun=false다.
+### Backend 배포·복구 (실제 운영)
+
+- source `4e34ce50c4173c05833b67b0b0020959b7fcfcf3`, [Actions 40315056642](https://github.com/yjhong33/yongju-os-control-center/actions/runs/40315056642) success, Worker `81060d65-9ef2-4e3b-9ac2-13f273a335bd`, 2026-10-26 11:30 UTC. CI536/536 및 인증 smoke Pass, no pending migration/SQL 미실행. 증거 `deployment.json`.
+- 배포 후 기존 전경 갱신 경로가 11:36:05–11:36:10 UTC에 3개 원장을 먼저 추가했다. 앱 sync control은 attempt 11:35:49.880 / success 11:36:42.908 UTC이며 Daily/Study scheduledSync는 여전히 null. **전경 수집 성공**이며 Cron 성공 증거가 아니다.
+- 이 후 명시 3개 ID 수동 재처리와 동일 재시도 모두 **추가 0·중복 3**, 같은 library ID 유지. `manual_recovery_completed`, `source=google_remote`, `scheduledRun=false`. 수동 신규 추가 3건으로 주장하지 않는다.
+- 운영 원장·UI는 **19→22 lessons**, 기존 19 ID 및 모든 기존 metadata 동일, records **0→0**. 수동 재처리 직전 22개 자료 metadata도 이후 동일 hash. 배포 이전 본문 전체 hash를 미리 확보한 것은 아니며, 기존 원문 불변성은 append-only 코드/회귀와 metadata 비교로 검증했다.
+
+| 학습일 | Day | 저장 library ID | 저장 본문 |
+|---|---:|---|---:|
+| 2026-10-24 | 29 | 816934e0-757b-4aa1-86c0-71f07caf4aba | 1589자 |
+| 2026-10-25 | 30 | fafe2c78-56f5-4436-b0c1-f5d9e1a71b96 | 1290자 |
+| 2026-10-26 | 31 | fc9623fe-e361-43cc-b707-b8c4ccf609c2 | 1857자 |
+
+- 각 `/api/library/:id` 본문 SHA-256이 실제 Gmail에서 추출한 학습 구간과 정확히 일치. source_ref도 해당 Gmail ID와 일치. 원문→저장원장(`/api/gmail/lessons`, `/api/lam-journal`)→운영 22건 목록→세 상세를 직접 열어 확인. 모든 복구자료 completed=false이며 학습 완료를 만들지 않았다.
+
+### Claude 최종 통합
+
+- 작업 중 뒤늦게 도착한 로컬 완료 브랜치 `claude/UX-24-lam-mail-coverage`의 TASK·계약·인계·검증을 직접 읽었다. 원본 화면을 다시 작성하지 않고 지정 2커밋을 적용. 상태 패널이 기존 coverage/status/bindings 사실만 표시한다. 기존 API 필드 변화 없음.
+- 최종 통합 소스536/536, docs/types/changed ESLint/build/UX24/UX03 Pass. 이전 Claude 보고의 'backend 없음/Day29–31 미복구'는 과거 기록이며 이 결과가 우선한다.
+- 최종 통합 source/Actions/version 및 운영 상태 패널 증거는 배포 완료 후 아래에 추가한다.
 
 ## 완료조건 판정
 
@@ -62,8 +81,8 @@
 - [x] Daily 라벨 2건 보정 및 기존 발송 예약/수신 필터 경로 보강
 - [x] 제한적 재처리·message/section dedupe·기존 원장 보존·별도 수정본
 - [x] Claude 미커밋 UI 보존, 데이터 계약 문서화
-- [ ] 동일 Worker 코드 배포 및 운영 원문→저장→목록→상세 검증
-- [ ] 변경 이후 실제 자연 정기 실행 성공 관찰 — 현재 미확인
+- [x] 동일 Worker backend 코드 배포 및 운영 원문→저장→목록→상세 검증
+- [x] 코드 배포/전경 수집/수동 재처리/실제 정기 실행을 분리 보고 — 정기 실행은 미확인
 
 ## 가정
 
@@ -83,4 +102,10 @@
 
 ## 후속 작업
 
-운영 복구 readback과 배포 증거를 아래에 추가한다. 자연 정기 실행 미관찰은 수동 성공과 분리 보고한다.
+- 실제 자연 trigger의 첫 성공 확인은 남아 있다. 기존 Worker는 00:00 KST, 생성 예약은 07:00 KST를 유지하며 이번에 즉시 실행/시험 메일을 만들지 않았다.
+- Claude 표시 보완: 실제 Day29/31 본문에 복습 질문이 있지만 기존 Quiz 섹션은 "No quiz section found"로, Day30의 inline 질문/답은 별도 Answers가 "not in the mail"로 표시된다. 저장 본문에는 모두 있으며 유실이 아니다. 별도 Quiz/Answers 분류는 Claude 학습 화면 후속 범위로 계약에 기록했고 이번에 재작성하지 않았다.
+- coverage.throughDay는 기존27 기준을 그대로 유지(Claude UI가 범위를 표시). Day31 저장 성공을 Day1–31 전체가 있음으로 해석하지 않는다.
+
+## 운영 화면과 증거
+
+실제 브라우저에서 확인·저장: `docs/evidence/lam-mail-recovery/`의 before/after-lessons.jpg, day-29/30/31-detail.jpg, daily-filter.jpg, manual-reprocess.jpg. JSON 원장·hash·동일 ID·자동화/배포 증거도 같은 폴더. 합성 검사는 checks/ 로그로 별도 구분. 실기기 검증 주장은 없다.

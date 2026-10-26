@@ -1,0 +1,65 @@
+{
+  "lessons": [
+    {
+      "dayNumber": 31,
+      "deliveryKind": "original",
+      "lessonDate": "2026-10-26",
+      "lessonHref": "/projects?id=ec57c3a0-84ca-4aa1-b2dd-54d243503cf8&pt=learning&lesson=fc9623fe-e361-43cc-b707-b8c4ccf609c2",
+      "libraryId": "fc9623fe-e361-43cc-b707-b8c4ccf609c2",
+      "messageId": "1a17517236de6dc8",
+      "relatedLibraryId": null,
+      "sectionKey": "day-31-2026-10-26-lesson"
+    },
+    {
+      "dayNumber": 30,
+      "deliveryKind": "original",
+      "lessonDate": "2026-10-25",
+      "lessonHref": "/projects?id=ec57c3a0-84ca-4aa1-b2dd-54d243503cf8&pt=learning&lesson=fafe2c78-56f5-4436-b0c1-f5d9e1a71b96",
+      "libraryId": "fafe2c78-56f5-4436-b0c1-f5d9e1a71b96",
+      "messageId": "1a16feb60be0203a",
+      "relatedLibraryId": null,
+      "sectionKey": "day-30-2026-10-25-lesson"
+    },
+    {
+      "dayNumber": 29,
+      "deliveryKind": "original",
+      "lessonDate": "2026-10-24",
+      "lessonHref": "/projects?id=ec57c3a0-84ca-4aa1-b2dd-54d243503cf8&pt=learning&lesson=816934e0-757b-4aa1-86c0-71f07caf4aba",
+      "libraryId": "816934e0-757b-4aa1-86c0-71f07caf4aba",
+      "messageId": "1a16ac830caa0a59",
+      "relatedLibraryId": null,
+      "sectionKey": "day-29-2026-10-24-lesson"
+    }
+  ],
+  "ok": true,
+  "recordsPreserved": true,
+  "results": [
+    {
+      "duplicate": true,
+      "duplicateSections": 1,
+      "imported": false,
+      "importedSections": 0,
+      "messageId": "1a16ac830caa0a59",
+      "sectionCount": 1
+    },
+    {
+      "duplicate": true,
+      "duplicateSections": 1,
+      "imported": false,
+      "importedSections": 0,
+      "messageId": "1a16feb60be0203a",
+      "sectionCount": 1
+    },
+    {
+      "duplicate": true,
+      "duplicateSections": 1,
+      "imported": false,
+      "importedSections": 0,
+      "messageId": "1a17517236de6dc8",
+      "sectionCount": 1
+    }
+  ],
+  "scheduledRun": false,
+  "source": "google_remote",
+  "state": "manual_recovery_completed"
+}
