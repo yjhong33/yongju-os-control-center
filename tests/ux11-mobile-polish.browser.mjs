@@ -160,10 +160,10 @@ try{
  await det.getByText(/Materials not linked/).first().waitFor();assert.match(await det.locator('.v2-cal-record').innerText(),/Revisit/);
  await p.unrouteAll({behavior:'wait'});await c.unrouteAll({behavior:'wait'});
 
- // 9. No accidental zoom: no scale lock in the viewport, double-tap zoom off via touch-action, text fields ≥16px on touch.
+ // 9. No zoom: the viewport locks scale 1, pinch/double-tap zoom off via touch-action, text fields ≥16px on touch.
  await p.goto(origin+'/');const vp=await p.locator('meta[name="viewport"]').getAttribute('content');
- assert.ok(!/maximum-scale|user-scalable\s*=\s*(no|0)/i.test(vp),'user zoom is not locked: '+vp);
- assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).touchAction),'manipulation');
+ assert.ok(/maximum-scale=1/i.test(vp)&&/user-scalable=(no|0)/i.test(vp),'zoom is locked: '+vp);
+ assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).touchAction),'pan-x pan-y');
  await p.getByRole('button',{name:'New task'}).first().click();await dlg.waitFor();
  const fs=await p.evaluate(()=>[...document.querySelectorAll('.v2-tasks input, .v2-tasks select, .v2-tasks textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize)));assert.ok(fs.length>=3&&fs.every(v=>v>=16),'Tasks fields ≥16px '+fs);
  await p.keyboard.press('Escape');

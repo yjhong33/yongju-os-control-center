@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { nextNavigationLift } from "@/lib/mobile-navigation.mjs";
+import { navigationBaseGap, nextNavigationLift } from "@/lib/mobile-navigation.mjs";
 
 /** Some installed Android browsers retain a taller layout viewport than the visible screen.
  * Measure the actual bar instead of assuming position:fixed implies it is fully visible. */
@@ -17,7 +17,7 @@ export default function VisibleNavigation() {
       }
       // Keep the same safe-area gap as the CSS base bottom. Subtract the previous lift.
       const style = getComputedStyle(bar);
-      const baseGap = Math.max(0, (parseFloat(style.bottom) || 8) - lift);
+      const baseGap = navigationBaseGap(style.bottom, lift);
       // UX-20: after the keyboard closes the tabs slide back in (transform transition). Measure the bar's place, not the
       // mid-slide offset, or the slide reads as clipping and the bar is left floating.
       const slide = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;

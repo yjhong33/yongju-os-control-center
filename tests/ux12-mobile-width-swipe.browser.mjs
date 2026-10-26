@@ -36,7 +36,7 @@ try{
  for(const w of [360,390,430]){await p.setViewportSize({width:w,height:844});
   for(const path of ['/',`/calendar?date=${today}&view=month`,`/calendar?date=${today}&view=day&show=lam`,'/projects',`/projects?id=${pat.id}&pt=todo`,`/projects?id=${pat.id}&pt=materials&mail=t-b`,`/projects?id=${lam.id}&pt=learning`,'/settings#more']){
    await p.goto(origin+path);await p.waitForLoadState('networkidle');await p.waitForTimeout(250);
-   const r=await p.evaluate(widthProbe);assert.equal(r.metas,1,'one viewport meta');assert.ok(!/maximum-scale|user-scalable\s*=\s*(no|0)/i.test(r.meta),'zoom not locked');
+   const r=await p.evaluate(widthProbe);assert.equal(r.metas,1,'one viewport meta');assert.ok(/maximum-scale=1/i.test(r.meta)&&/user-scalable=(no|0)/i.test(r.meta),'zoom locked');
    assert.equal(r.sw,r.W,`${w} ${path}: page width = screen width`);assert.deepEqual(r.out,[],`${w} ${path}: nothing sticks out`);}}
  await p.setViewportSize({width:390,height:844});
  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).webkitTextSizeAdjust||getComputedStyle(document.documentElement).textSizeAdjust),'100%','no iOS landscape text inflation');

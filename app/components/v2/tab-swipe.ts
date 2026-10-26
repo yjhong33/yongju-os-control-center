@@ -6,8 +6,7 @@ const EDGE = 24, LOCK = 10, MIN = 56, FLICK = 0.45;
 /**
  * Left/right swipe on tab content moves to the neighbouring tab (UX-09; shared by project tabs and Settings since UX-11;
  * a real pager gesture since UX-12).
- * - The area is `touch-action: pan-y pinch-zoom` (see [data-swipe] in v2.css): the browser keeps vertical scrolling and
- *   pinch-zoom, and leaves horizontal pans to us, so a slightly diagonal swipe isn't swallowed by a touchcancel.
+ * - The area is `touch-action: pan-y` (see [data-swipe] in v2.css): the browser keeps vertical scrolling, and leaves horizontal pans to us, so a slightly diagonal swipe isn't swallowed by a touchcancel.
  *   Inner scrollers (wide tables, chip rows, carousels) are their own scroll containers and still pan sideways.
  * - Direction is decided once, after 10px: clearly horizontal (|dx| > 1.5·|dy|) follows the finger with damping (more
  *   resistance where there is no next tab); anything else is left to vertical scrolling.

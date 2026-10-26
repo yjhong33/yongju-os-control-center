@@ -18,11 +18,12 @@ export const metadata: Metadata = {
   },
 };
 
-/** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). Pinch zoom stays allowed (no maximum-scale). */
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0E0F11", colorScheme: "dark light" };
+/** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). The app does not zoom (user request, 2026-10-26):
+ * maximum-scale=1 + user-scalable=no, plus touch-action and the gesturestart guard below for iOS, which ignores the meta. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#0E0F11", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
-const THEME_BOOT = "try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F4F3EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
+const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F4F3EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white. The same
 // values as v2.css (Midnight #0E0F11, Light #FFFFFF) and the manifest background, so splash → page → app is one colour.
 // UX-18: the start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before first

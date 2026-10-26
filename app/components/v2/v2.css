@@ -123,7 +123,7 @@ html[data-theme="dark"] { background: #0E0F11; }
 .v2-root { --v2-tabbar-h: 56px; }
 .v2-main { flex: 1 1 auto; min-width: 0; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--v2-tabbar-h) + 20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .v2-content { width: 100%; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; touch-action: pan-y pinch-zoom; }
+.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; touch-action: pan-y; }
 /* Focus/scroll targets stay above the fixed tab bar (e.g. a save button with the keyboard open). Desktop resets below. */
 html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* UX-06: on-screen keyboard open (keyboard-tabs.tsx) → tabs step aside without changing layout. */
@@ -669,7 +669,7 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-prog-row[data-reviewed] .v2-row-title { color: var(--v2-text-2); }
 .v2-list > .v2-prog-row + .v2-prog-row { border-top: 1px solid var(--v2-line-soft); }
 /* UX-08: iOS Safari zooms the page when a focused field is under 16px. Every v2 field (including shared form components
-   such as the Lam record form) uses 16px on touch-size screens. Pinch zoom stays allowed (no maximum-scale). */
+   such as the Lam record form) uses 16px on touch-size screens. The viewport is also locked at scale 1. */
 @media (max-width: 1023px) {
   .v2-root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) { font-size: 16px; }
 }
@@ -920,9 +920,9 @@ html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-t
 .v2-sec-icon { flex: 0 0 auto; color: var(--role, var(--v2-text-3)); }
 .v2-sec-title { display: inline-flex; align-items: center; gap: 8px; }
 
-/* No accidental zoom: double-tap zoom is removed (manipulation keeps panning and pinch-zoom for accessibility), and
-   every text field is at least 16px on touch screens so iOS never zooms on focus. Nothing blocks user scaling. */
-.v2-root { touch-action: manipulation; }
+/* No zoom (user request, 2026-10-26): pan-x pan-y keeps scrolling and swipes but removes pinch and double-tap zoom; the
+   viewport meta locks scale 1, and every text field is at least 16px on touch screens so iOS never zooms on focus. */
+html, .v2-root { touch-action: pan-x pan-y; }
 @media (pointer: coarse) { .v2-root :is(input, select, textarea) { font-size: max(16px, 1em); } }
 
 /* Weekly theme hierarchy (UX-11): "This week · dates" is a small label; the theme itself is the headline; the note
@@ -955,9 +955,9 @@ html[data-theme="dark"] .v2-panel, html[data-theme="dark"] .v2-list, html[data-t
 @supports not (background: color-mix(in srgb, red 10%, blue)) {
   .v2-top-fade { background: linear-gradient(to bottom, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
 }
-/* Tab pager (tab-swipe.ts): the browser keeps vertical scroll + pinch-zoom, horizontal pans drive the tab change. The
+/* Tab pager (tab-swipe.ts): the browser keeps vertical scroll, horizontal pans drive the tab change. The
    visible panel follows the finger while dragging; the incoming panel stays opaque. Reduced motion: no movement. */
-[data-swipe] { touch-action: pan-y pinch-zoom; overflow-x: clip; overflow-y: visible; }
+[data-swipe] { touch-action: pan-y; overflow-x: clip; overflow-y: visible; }
 [data-swipe] > :not([hidden]) { will-change: auto; }
 [data-swipe][data-dragging] > :not([hidden]) { transform: translateX(var(--v2-drag, 0)); transition: none; }
 [data-swipe]:not([data-dragging]) > :not([hidden]) { transition: transform 160ms var(--v2-ease); }
