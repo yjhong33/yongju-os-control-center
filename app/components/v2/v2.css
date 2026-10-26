@@ -1338,3 +1338,17 @@ html[data-theme="dark"] :is(.v2-project-tabs, .v2-settings-tabs) { background: r
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html[data-theme="dark"] :is(.v2-project-tabs, .v2-settings-tabs) { background: rgb(24 32 58 / .3); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
 }
+
+/* ===== UX-25 denser Next Actions cards (Midnight; user request 2026-10-26) =====
+   The 68px tiles read loose on a phone: wide gutters, a 20px radius and a 24px icon tile crowd the name. Cards are now
+   64px with 8px gutters, a 16px radius, a 22px icon and 10px side padding, so more of each name and task fits and the
+   grid reads as one block. Every 44px target (name, ⋯, check, "Set the next task") keeps its size. */
+html[data-theme="dark"] .v2-pj-stack { --v2-pj-card-h: 64px; gap: 8px; }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-card[data-pc] { padding: 8px 10px 4px; gap: 2px; border-radius: 16px; }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-headline { gap: 6px; }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 22px; height: 22px; margin: -1px 0; border-radius: 7px; }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-more { margin-right: -10px; }
+html[data-theme="dark"] .v2-pj-stack :is(.v2-pj-tasks, .v2-pj-step) { margin-left: -10px; }
+html[data-theme="dark"] .v2-pj-stack :is(.v2-pj-task, .v2-pj-step) { min-height: 30px; }
+html[data-theme="dark"] .v2-pj-stack :is(.v2-pj-task, .v2-pj-step) .v2-todo-check { margin-top: -7px; margin-bottom: -7px; margin-right: -8px; }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-set { margin: 4px 0 -18px; }
