@@ -496,6 +496,9 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-lam-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 13px; }
 .v2-lam-facts > div { display: flex; gap: 6px; align-items: center; }
 .v2-lam-facts dt { color: var(--v2-text-3); }
+/* UX-24: "Where lessons come from" — one API fact per line (coverage, Gmail read, Daily/Study import). */
+.v2-lam-source-facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 21px; color: var(--v2-text-2); }
+.v2-lam-source-facts strong { color: var(--v2-text); font-weight: 600; }
 .v2-lam-facts dd { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--v2-text-2); }
 .v2-chip[aria-current="page"] { border-color: var(--v2-primary); background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
 .v2-lam-dates .v2-chip { min-height: 44px; padding: 0 12px; font-size: 13px; }

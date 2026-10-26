@@ -14,6 +14,7 @@ import LessonContent, { Block, Text } from "./lesson-content";
 import { keepDots } from "../text";
 import { diarySection } from "./lesson-source";
 import { usePrivateRead, PrivateReadState } from "../private-read";
+import { gmailErrorText } from "../settings/gmail-errors";
 import { buildLessonIndex } from "@/lib/lam/lesson-parse.mjs";
 import { ONBOARDING_ITEMS, ONBOARDING_SURVEY } from "@/lib/projects/lam-onboarding-snapshot.mjs";
 
@@ -35,7 +36,7 @@ export default function LamProject({ projectId, lamEntries: initialEntries, libr
   // `base` keeps the surrounding screen state (project id and its tab) in every Lam URL so back/refresh return here.
   const base: Params = baseParams ?? (projectId ? { id: projectId } : { module: "lam" });
   const view = params.lv === "content" ? "content" : "date";
-  const learning=usePrivateRead<{entries:LamEntry[];lessons:Lesson[];unlinked:Lesson[]}>("/api/lam-journal"+(projectId?"?projectId="+encodeURIComponent(projectId):""));
+  const learning=usePrivateRead<{entries:LamEntry[];lessons:Lesson[];unlinked:Lesson[];coverage?:Coverage}>("/api/lam-journal"+(projectId?"?projectId="+encodeURIComponent(projectId):""));
   const lamEntries=learning.data?.entries??initialEntries;
   const lessons = useMemo(() => learning.data?[...learning.data.lessons,...learning.data.unlinked]:buildLessonIndex(library.filter(item => item.kind === "learning_sheet"&&(!item.projectId||item.projectId===projectId)),lamEntries) as Lesson[], [library,lamEntries,projectId,learning.data]);
   // Same request as the project screen (in-flight reads are shared); only used to tell loading/failure from "no materials".
@@ -75,11 +76,12 @@ export default function LamProject({ projectId, lamEntries: initialEntries, libr
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "date"} onClick={() => go({ lv: "date" }, true)}>By date</button>
         <button type="button" role="tab" className="v2-seg-btn" aria-selected={view === "content"} onClick={() => go({ lv: "content", lq: params.lq ?? "" }, true)}>By topic</button>
       </div>
+      {/* UX-24: above the list, so a failed check or a missing Daily/Study label isn’t buried under every lesson. */}
+      <LessonSource read={libraryRead} lessons={lessons} coverage={learning.data?.coverage ?? null} />
       {view === "date" ? <ByDate lessons={lessons} entries={lamEntries} open={openDetail} scrollKey={`date:${params.lq ?? ""}`} />
         : <ByContent lessons={lessons} entries={lamEntries} query={params.lq ?? ""} setQuery={q => go({ lv: "content", lq: q }, true)} open={openDetail} scrollKey={`content:${params.lq ?? ""}`} />}
       {view === "date" && lessons.some(l=>!l.lessonDate) && <section className="v2-section"><h3 className="v2-section-label">Class date not linked</h3><p className="v2-meta">These saved materials have no verified class date.</p><div className="v2-list">{lessons.filter(l=>!l.lessonDate).map(l=><button type="button" key={l.id} className="v2-row" onClick={()=>openDetail({lesson:l.id})}>{l.topic??l.title}</button>)}</div></section>}
       <PrivateReadState read={learning}/>
-      <LessonSource read={libraryRead} lessons={lessons} />
       <details className="v2-details v2-inline-panel" id="new-entry">
         <summary>Log a study session</summary>
         <p className="v2-meta" style={{ margin: 0 }}>Study date, topic and your answer are required. Enter a Day to link it to that Day’s lesson. Receiving or opening a mail never creates a study record.</p>
@@ -320,20 +322,62 @@ function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel
   );
 }
 
+type Coverage = { throughDay: number; basis: string; lastImportedDay: number | null; days: Array<{ day: number; state: "imported" | "not_in_ledger"; materialCount: number }>; beyondRequestedRange: number[]; unclearCount: number };
+type GmailStatus = { state: string; lastSuccessAt?: number | null; lastAttemptAt?: number | null; syncFailure?: string | null; syncInProgress?: boolean; moreAvailable?: boolean; failure?: string | null };
+type Scheduled = { lastAttemptAt?: number | null; lastSuccessAt?: number | null; imported?: number; failureCode?: string | null; warningCode?: string | null; pending?: boolean };
+type LearningBinding = { labelId: string; labelName: string; active: boolean; scheduledSync?: Scheduled | null };
+type Tone = Parameters<typeof StatusBadge>[0]["tone"];
+const when = (ms: number) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+/** [2, 9, 10, 11, 14] → "2, 9–11, 14". */
+const dayRanges = (days: number[]) => days.reduce<number[][]>((runs, d) => { const last = runs[runs.length - 1]; if (last && d === last[last.length - 1] + 1) last.push(d); else runs.push([d]); return runs; }, []).map(r => r.length > 1 ? `${r[0]}–${r[r.length - 1]}` : `${r[0]}`).join(", ");
+
 /**
- * Where lessons come from (UX-08): the real Gmail state from GET /api/gmail/status, not a fixed "미연결". Lessons from
- * Gmail are refreshed while the app is open; nothing here claims collection while the app is closed.
+ * Where lessons come from (UX-24). Every line is a fact from an API, never a conclusion that everything arrived:
+ * saved-material coverage from GET /api/lam-journal (`coverage`: Days 1–throughDay present or not among saved materials —
+ * not proof that a mail exists or not), the owner's Gmail read state and last failure from GET /api/gmail/status, and the
+ * daily import of the Daily/Study labels from GET /api/gmail/bindings (the scheduled import reads only labels with those
+ * names). "Connected" or a recent success is shown as a time, not as "all lessons are in". Arrival ≠ study.
  */
-function LessonSource({ read, lessons }: { read: { data: { items: LibraryItem[] } | null; error: number | null; loading: boolean; retry: () => void }; lessons: Lesson[] }) {
-  const gmail = usePrivateRead<{ state: string; lastSuccessAt?: number | string | null }>("/api/gmail/status");
+function LessonSource({ read, lessons, coverage }: { read: { data: { items: LibraryItem[] } | null; error: number | null; loading: boolean; retry: () => void }; lessons: Lesson[]; coverage: Coverage | null }) {
+  const gmail = usePrivateRead<GmailStatus>("/api/gmail/status");
+  const bindingsRead = usePrivateRead<{ bindings: LearningBinding[] }>("/api/gmail/bindings");
   if (read.error) return <div className="v2-alert v2-alert-danger" role="alert"><strong>Couldn’t load lessons.</strong> Saved materials and study records are safe. <button type="button" className="v2-link-btn" onClick={read.retry}>Try again</button></div>;
   if (!read.data) return <PrivateReadState read={read} />;
-  const fromGmail = lessons.filter(l => l.sourceService === "gmail").length;
-  const state = gmail.data?.state;
-  const [tone, label]: [Parameters<typeof StatusBadge>[0]["tone"], string] = gmail.error ? ["danger", "Gmail status unavailable"] : !state ? ["neutral", "Checking"]
-    : state === "not_connected" ? ["unverified", "Gmail not connected"] : state === "error" ? ["danger", "Check Gmail connection"] : state === "authorized_read_pending" ? ["unverified", "Gmail not read yet"] : ["done", "Gmail connected"];
-  return <details className="v2-details">
+  // /api/lam-journal doesn't return sourceService; /api/library (already loaded here) does.
+  const gmailIds = new Set(read.data.items.filter(i => i.sourceService === "gmail").map(i => i.id));
+  const fromGmail = lessons.filter(l => l.sourceService === "gmail" || gmailIds.has(l.id)).length;
+  const s = gmail.data, state = s?.state;
+  const learning = bindingsRead.data ? bindingsRead.data.bindings.filter(b => b.active && (b.labelName === "Daily" || b.labelName === "Study")) : null;
+  const connected = Boolean(state && state !== "not_connected");
+  const labelFailed = learning?.some(b => b.scheduledSync?.failureCode) ?? false;
+  const queued = Boolean(s?.moreAvailable) || (learning?.some(b => b.scheduledSync?.pending) ?? false);
+  const [tone, label]: [Tone, string] = gmail.error ? ["danger", "Gmail status unavailable"] : !state ? ["neutral", "Checking"]
+    : state === "not_connected" ? ["unverified", "Gmail not connected"] : state === "error" ? ["danger", "Check Gmail connection"]
+    : s?.syncFailure || labelFailed ? ["danger", "Last check failed"] : state === "authorized_read_pending" ? ["unverified", "Gmail not read yet"]
+    : learning && learning.length === 0 ? ["unverified", "No Daily/Study label"] : queued ? ["unverified", "More mail to check"]
+    : state === "connected" ? ["done", "Read recently"] : ["neutral", "Read earlier"];
+  const gaps = coverage ? coverage.days.filter(d => d.state === "not_in_ledger").map(d => d.day) : [];
+  const latest = coverage?.lastImportedDay ?? null;
+  const latestLesson = latest !== null ? lessons.filter(l => l.day === latest).sort((a, b) => (b.lessonDate ?? "").localeCompare(a.lessonDate ?? ""))[0] : undefined;
+  const failedAttempt = s?.syncFailure && s.lastAttemptAt ? s.lastAttemptAt : null;
+  // A failure, an unread mailbox or a missing learning label opens the panel so it is not hidden behind a green badge.
+  const attention = tone === "danger" || (learning !== null && learning.length === 0 && connected);
+  return <details className="v2-details v2-lam-source" open={attention || undefined}>
     <summary><span>Where lessons come from</span><StatusBadge tone={tone}>{label}</StatusBadge></summary>
-    <p className="v2-meta" style={{ margin: 0 }}>{lessons.length === 0 ? "No saved lessons yet." : `${lessons.length} saved lessons${fromGmail ? ` · ${fromGmail} from Gmail` : ""}.`} {state && state !== "not_connected" ? "While the app is open, new mail in the chosen labels is checked." : <>Connect Gmail in <Link href="/settings#connections">Settings › Connections</Link>.</>}</p>
+    <ul className="v2-lam-source-facts">
+      <li>{lessons.length === 0 ? "No saved lessons yet." : `${lessons.length} saved lessons${fromGmail ? ` · ${fromGmail} from Gmail` : ""}.`}{latest !== null && <> Latest saved: <strong className="v2-num">Day {latest}</strong>{latestLesson?.lessonDate ? <span className="v2-num"> ({md(latestLesson.lessonDate)})</span> : null}.</>}</li>
+      {coverage && <li>{gaps.length ? <>Not among saved materials (Day 1–{coverage.throughDay}): <span className="v2-num">Day {dayRanges(gaps)}</span>.</> : <>Day 1–{coverage.throughDay}: each has a saved material.</>}{coverage.beyondRequestedRange.length > 0 && <> Later Days saved: <span className="v2-num">{dayRanges(coverage.beyondRequestedRange)}</span>.</>} This lists what is saved here; it can’t tell whether a mail exists in Gmail.</li>}
+      {coverage && coverage.unclearCount > 0 && <li>{coverage.unclearCount} saved {coverage.unclearCount === 1 ? "material has" : "materials have"} no Day number.</li>}
+      {gmail.error ? <li role="alert">Couldn’t read the Gmail status. Saved lessons are unchanged.</li>
+        : s && connected && <li>{s.lastSuccessAt ? <>Gmail last read <span className="v2-num">{when(s.lastSuccessAt)}</span>.</> : "Gmail hasn’t been read yet."}
+          {failedAttempt && <> Last check <span className="v2-num">{when(failedAttempt)}</span> failed: {gmailErrorText(s.syncFailure!)}</>}
+          {!failedAttempt && s.syncFailure && <> Last check failed: {gmailErrorText(s.syncFailure)}</>}
+          {s.syncInProgress && " Checking now."}{s.moreAvailable && " Some labels still have older mail to check."}</li>}
+      {connected && bindingsRead.error && <li>Couldn’t read the Gmail label links.</li>}
+      {connected && learning && learning.length === 0 && <li>No Gmail label named Daily or Study is linked, so learning mail isn’t imported each day. Link one in <Link href="/settings#connections">Settings › Connections</Link>.</li>}
+      {connected && learning?.map(b => { const x = b.scheduledSync; return <li key={b.labelId}><strong>{b.labelName}</strong> label · daily import: {!x ? "not run yet." : <>{x.lastSuccessAt ? <>last done <span className="v2-num">{when(x.lastSuccessAt)}</span>, {x.imported ?? 0} new</> : "not completed yet"}{x.pending ? " · more queued for the next run" : ""}{x.failureCode ? ` · last run failed: ${gmailErrorText(x.failureCode)}` : ""}{x.warningCode ? ` · attachment needs review: ${gmailErrorText(x.warningCode)}` : ""}.</>}</li>; })}
+      {!connected && state && <li>Connect Gmail in <Link href="/settings#connections">Settings › Connections</Link>.</li>}
+      <li>A received or saved lesson isn’t studied: it counts as studied only after you log a session with its Day.</li>
+    </ul>
   </details>;
 }
