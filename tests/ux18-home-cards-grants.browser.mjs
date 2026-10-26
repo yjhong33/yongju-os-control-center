@@ -102,7 +102,7 @@ try{
   // UX-20: the start screen has no Y icon; the mark + name lockup is checked for centring.
   const start=await p.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-launch-lockup').getBoundingClientRect(),i=m;
    return {bg:getComputedStyle(l).backgroundColor,html:getComputedStyle(document.documentElement).backgroundColor,iconLeft:i.right<=m.left,dy:Math.abs((i.top+i.bottom)/2-(m.top+m.bottom)/2),cx:Math.abs((i.left+m.right)/2-innerWidth/2),cy:Math.abs((i.top+i.bottom)/2-innerHeight/2)};});
-  assert.equal(start.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: start screen in the page colour`);assert.equal(start.bg,start.html,'no colour jump from page to start screen');
+  assert.equal(start.bg,theme==='dark'?'rgb(20, 26, 46)':'rgb(242, 242, 239)',`${theme}: start screen in the page colour`);assert.equal(start.bg,start.html,'no colour jump from page to start screen');
   assert.equal(await p.locator('.yh-launch .yh-icon').count(),0,'no Y icon on the start screen');assert.ok(start.dy<=2&&start.cx<=2&&start.cy<=2,JSON.stringify(start));
   await p.screenshot({path:`${out}/start-${theme}-390.png`});
   release();await p.locator('#pj-h').waitFor();await p.locator('.yh-launch').waitFor({state:'detached'});

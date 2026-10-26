@@ -127,7 +127,7 @@ try{
   await p2.locator('.v2-role-attention').screenshot({path:`${out}/attention-${w}.png`});await c2.close();}
 
  // 3. Start screen: YH only (no Y icon), centred, on the page colour; manifest icons are the YH artwork (same files).
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.background_color,'#0E0F11');
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.background_color,'#141A2E');
  for(const icon of manifest.icons){const r=await h.fetch(icon.src);assert.equal(r.status,200,icon.src);assert.match(r.headers.get('content-type')??'',/png/);
   assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(new URL(`../public${icon.src}`,import.meta.url)),'served icon = repository Moment icon '+icon.src);}
  const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'static shell starts with the start screen');
@@ -135,7 +135,7 @@ try{
  for(const theme of ['dark','light']){const c3=await ctx(390,theme),p3=await c3.newPage();let open;const g=new Promise(r=>{open=r;});
   await p3.route('**/api/life?view=home',async r=>{await g;await r.continue();});await p3.goto(origin+'/',{waitUntil:'domcontentloaded'});await p3.locator('.yh-launch').waitFor();
   const st=await p3.evaluate(()=>{const l=document.querySelector('.yh-launch'),m=l.querySelector('.yh-launch-lockup').getBoundingClientRect();return {icons:l.querySelectorAll('.yh-icon').length,bg:getComputedStyle(l).backgroundColor,cx:Math.abs((m.left+m.right)/2-innerWidth/2),cy:Math.abs((m.top+m.bottom)/2-innerHeight/2),w:m.width};});
-  assert.equal(st.icons,0,'no Y icon');assert.ok(st.cx<=1&&st.cy<=1,'centred '+JSON.stringify(st));assert.equal(st.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)');
+  assert.equal(st.icons,0,'no Y icon');assert.ok(st.cx<=1&&st.cy<=1,'centred '+JSON.stringify(st));assert.equal(st.bg,theme==='dark'?'rgb(20, 26, 46)':'rgb(242, 242, 239)');
   await p3.screenshot({path:`${out}/start-${theme}-390.png`});open();await p3.locator('#pj-h').waitFor();await p3.locator('.yh-launch').waitFor({state:'detached'});
   await p3.getByRole('link',{name:'Projects'}).last().click();await p3.waitForURL(/\/projects/);await p3.getByRole('link',{name:'Home'}).last().click();await p3.locator('#pj-h').waitFor();
   assert.equal(await p3.locator('.yh-launch').count(),0,'shown once per cold start');await c3.close();}

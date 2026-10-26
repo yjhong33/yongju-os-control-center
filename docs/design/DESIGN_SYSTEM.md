@@ -169,6 +169,14 @@ those tabs, stays English. `tests/ui-english.test.mjs` allows exactly that file.
 | LAM Research detail | `calendar-view.tsx`, `lam/lesson-content.tsx` | Day · topic, lesson date / arrived / studied kept apart, **Read the lesson** (the same `LessonContent` as LAM Onboarding › 학습), linked material, study record status (Studied / Scheduled / No study record yet; revisit planned / today / passed), Log a session, Open LAM Onboarding. "Materials not linked", "no class date yet" and "couldn’t load" are three different states. |
 | Calendar source & permission | `calendar-view.tsx`, `create-permission.ts`, `calendar-settings.tsx` | Source is a single-select radio group: **Google Calendar \| LAM Research**, with arrow keys, `?show=google\|lam`, and date and view kept. "+ Event" appears only for Google. One access badge: not set up / not connected / reconnect to add events / read only / can add events. After returning from Google consent the status is re-read before anything is claimed. |
 
+### Navy Midnight (UX-24)
+
+Midnight's page is a deep navy (`--v2-bg` #141A2E, also the overscroll, status-bar, manifest and start-screen colour)
+that brightens toward indigo lower down (#1A2342 at 420px → #27356A at the end, painted on the root, no fixed layer).
+Cards stay near-black graphite (#1B1D25 → #23262F → #2B2E39 elevated) so they read as solid tiles on the blue, like a
+smart-home dashboard. Role-tinted cards (This week, Needs Attention) keep only a faint role-coloured top edge; sticky
+tab rows are translucent navy with blur. Teal stays the single action colour.
+
 ### Calm cards, friendly icons (Midnight, UX-23)
 
 Next Actions and project cards are one quiet graphite surface (`--v2-surface`, 20px corners, a faint white hairline and

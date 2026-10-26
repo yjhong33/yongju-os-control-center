@@ -43,7 +43,7 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
   return <div ref={ref} className="yh-launch" role="status" aria-label="Opening Curlio" data-private-shell-loading="" data-leaving={leaving || undefined}
-    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: "#0E0F11", color: "#F5F2EC", colorScheme: "dark", ["--curlio-accent" as string]: "#E39A5B" }}>
+    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: "#141A2E", color: "#F5F2EC", colorScheme: "dark", ["--curlio-accent" as string]: "#E39A5B" }}>
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
     <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 14 }}>
       <MomentMark size={44} />

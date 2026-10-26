@@ -7,7 +7,7 @@ const port=5344,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 const api=async(path,body,method='POST')=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.status<300,JSON.stringify(value));return value;};
 try {
  await h.login();
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'Curlio');assert.equal(manifest.background_color,'#0E0F11'); // UX-15: same colour as the Midnight page
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'Curlio');assert.equal(manifest.background_color,'#141A2E'); // UX-15: same colour as the Midnight page
  const {item:project}=await api('/api/life',{type:'project',title:'특허 사업화',status:'active'});
  await api('/api/project-modules/'+project.id,{module:'patent',expectedVersion:null},'PUT');
  const {item:step}=await api(`/api/projects/${project.id}/steps`,{clientId:'ux14-reopen',title:'UX14 reopened patent action',makeNext:true});

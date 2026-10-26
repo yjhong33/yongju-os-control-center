@@ -73,24 +73,24 @@
    action colour; other hues appear only as small role accents (see "Card roles" below). Chosen in Settings › Display,
    stored per browser, applied before first paint. */
 html[data-theme="dark"] .v2-root {
-  --v2-bg: #0E0F11; --v2-surface: #17181B; --v2-surface-2: #1F2023; --v2-elevated: #26272B;
-  --v2-line: #2C2D31; --v2-line-soft: #222327; --v2-input-line: #3B3C41;
-  --v2-text: #ECECEE; --v2-text-2: #C4C5C9; --v2-text-3: #9C9EA3;
+  --v2-bg: #141A2E; --v2-surface: #1B1D25; --v2-surface-2: #23262F; --v2-elevated: #2B2E39;
+  --v2-line: #313546; --v2-line-soft: #262937; --v2-input-line: #474C61;
+  --v2-text: #EEEFF3; --v2-text-2: #C7CAD4; --v2-text-3: #A2A7B6;
   --v2-primary: #3CC6B2; --v2-primary-hover: #62D5C4; --v2-primary-soft: #183230; --v2-primary-ink: #A2E8DC; --v2-on-primary: #05231F;
   --v2-deadline: #F5B97A; --v2-deadline-bg: #33261A; --v2-danger: #F4A3A0; --v2-danger-bg: #36201F;
   --v2-waiting: #C9B8F5; --v2-waiting-bg: #2A2438; --v2-done: #7FDCA4; --v2-done-bg: #17301F;
-  --v2-unverified: #F0CF6A; --v2-unverified-bg: #322A15; --v2-learn: #C1B0F4; --v2-learn-bg: #272235; --v2-neutral-bg: #232428;
-  --v2-hover: #232428; --v2-row-hover: #1C1D20;
+  --v2-unverified: #F0CF6A; --v2-unverified-bg: #322A15; --v2-learn: #C1B0F4; --v2-learn-bg: #272235; --v2-neutral-bg: #262935;
+  --v2-hover: #262935; --v2-row-hover: #20232D;
   --v2-danger-hover: #FBD0CE; --v2-danger-line: #5E2C2B; --v2-unverified-line: #5E5023; --v2-deadline-line: #5E4126;
   --v2-sample-line: #D08A3C; --v2-sample-bg: #3A2A12; --v2-sample-ink: #F3C98B;
   --v2-primary-line: #24504A; --v2-primary-soft-hover: #1E3B37; --v2-spin-track: #24504A;
-  --v2-placeholder: #7D7F85; --v2-seg-bg: #1F2023; --v2-dash: #3B3C41; --v2-today-bg: #1A2A28;
-  --v2-toast-bg: #ECECEE; --v2-toast-ink: #0E0F11; --v2-toast-link: #0F766E;
+  --v2-placeholder: #80869A; --v2-seg-bg: #23262F; --v2-dash: #41465C; --v2-today-bg: #1A2A28;
+  --v2-toast-bg: #ECECEE; --v2-toast-ink: #141A2E; --v2-toast-link: #0F766E;
   --v2-selection: rgb(60 198 178 / 28%); --v2-shadow: rgb(0 0 0 / .55);
-  --v2-pop-bg: rgb(38 39 43 / .97); --v2-tabbar-bg: rgb(30 31 34 / .94);
+  --v2-pop-bg: rgb(43 46 57 / .97); --v2-tabbar-bg: rgb(27 29 37 / .94);
   --v2-shadow-card: 0 1px 0 rgb(255 255 255 / .035) inset, 0 8px 24px rgb(0 0 0 / .32);
   --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .06);
-  --v2-glow-1: rgb(255 255 255 / .035); --v2-glow-2: rgb(60 198 178 / .055); --v2-glow-3: rgb(240 180 90 / .035);
+  --v2-glow-1: rgb(150 165 255 / .07); --v2-glow-2: rgb(120 140 240 / .10); --v2-glow-3: rgb(110 130 230 / .16);
   --v2-role-week: #E9B65C; --v2-role-weather: #86C3DE; --v2-role-attention: #EE8F82; --v2-role-project: #3CC6B2;
   --v2-role-learn: #B9A6F2; --v2-role-schedule: #8FB3EC;
   color-scheme: dark;
@@ -104,7 +104,7 @@ html[data-theme="dark"] .v2-root {
 /* iOS enlarges text in landscape unless told not to, which can push lines wider than the screen. Keep the authored size
    (user text-size and zoom settings still apply). */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html[data-theme="dark"] { background: #0E0F11; }
+html[data-theme="dark"] { background: #141A2E; }
 
 .v2-root a { color: var(--v2-primary); text-decoration: none; }
 .v2-root a:hover { color: var(--v2-primary-hover); text-decoration: underline; }
@@ -236,7 +236,7 @@ html[data-keyboard="open"] .v2-notice { bottom: 12px; }
 }
 /* Page background follows the theme set on <html> before first paint (see app/layout.tsx). */
 html, html body { background: #F2F2EF; }
-html[data-theme="dark"], html[data-theme="dark"] body { background: #0E0F11; } /* Midnight base, also the overscroll colour */
+html[data-theme="dark"], html[data-theme="dark"] body { background: #141A2E; } /* Midnight base, also the overscroll colour */
 .v2-root ::selection { background: var(--v2-selection); color: inherit; }
 
 /* Layout helpers */
@@ -773,7 +773,7 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-cal-seg { border-radius: var(--v2-r-pill) !important; }
 .v2-cal-seg > button { border-radius: var(--v2-r-pill) !important; }
 .v2-nav { border-radius: var(--v2-r-pill); }
-html[data-theme="dark"] .v2-sidebar { background: rgb(23 24 27 / .86); border-right-color: var(--v2-line-soft); }
+html[data-theme="dark"] .v2-sidebar { background: rgb(27 29 37 / .86); border-right-color: var(--v2-line-soft); }
 html[data-theme="dark"] .v2-root .v2-btn-primary { box-shadow: 0 6px 18px rgb(60 198 178 / .18); }
 
 /* Floating, rounded bottom bar (UX-10): 5 + 48 + 5px tall, 8px above the home indicator, the active item is a capsule.
@@ -1309,8 +1309,29 @@ html[data-theme="dark"] .v2-preset-face { background: linear-gradient(145deg, co
 html[data-theme="dark"] .v2-sec-title { gap: 10px; }
 html[data-theme="dark"] .v2-sec-icon {
   box-sizing: border-box; width: 28px; height: 28px; padding: 6px; border-radius: 9px; color: #FFFFFF; stroke-width: 2.4;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--role, #8B8D94) 78%, #2A2B30), color-mix(in srgb, var(--role, #8B8D94) 48%, #17181B));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--role, #8B8D94) 78%, #2B2E39), color-mix(in srgb, var(--role, #8B8D94) 48%, #1B1D25));
   box-shadow: 0 3px 8px rgb(0 0 0 / .3);
 }
 /* The next-action icon on a project card keeps its size when the text wraps to a second line (both themes). */
 .v2-project-card-line > svg { flex: 0 0 auto; }
+
+/* ===== UX-24 navy Midnight (user request 2026-10-26, after a smart-home app reference) =====
+   The page is a deep navy that brightens toward indigo lower down; cards stay near-black graphite on top of it, so they
+   read as solid tiles without coloured borders. The gradient is painted on the root (scrolls with the page, no fixed
+   layer, see UX-12) over the navy base, which is also the overscroll / status-bar / start-screen colour. */
+html[data-theme="dark"] .v2-root {
+  background: radial-gradient(110% 60% at 0% 0%, var(--v2-glow-1), transparent 60%) no-repeat 0 0 / 100% 900px,
+    radial-gradient(120% 70% at 100% 100%, var(--v2-glow-3), transparent 70%) no-repeat 0 100% / 100% 1200px,
+    linear-gradient(180deg, #141A2E 0, #1A2342 420px, #27356A 100%), var(--v2-bg);
+}
+/* Role-tinted cards (This week, Needs Attention) drop their warm wash, which turns muddy on navy: plain graphite with a
+   faint role-coloured top edge, like every other card. */
+@media (prefers-contrast: no-preference) {
+  html[data-theme="dark"] .v2-tinted { background: var(--v2-surface); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--role) 26%, transparent), var(--v2-shadow-card); }
+}
+/* Sticky tab rows sit on the gradient: a translucent navy with blur instead of a solid block that shows as a darker
+   rectangle. Without backdrop-filter support they fall back to the near-opaque navy. */
+html[data-theme="dark"] :is(.v2-project-tabs, .v2-settings-tabs) { background: rgb(22 29 52 / .94); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme="dark"] :is(.v2-project-tabs, .v2-settings-tabs) { background: rgb(24 32 58 / .3); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+}

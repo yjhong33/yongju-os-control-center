@@ -13,13 +13,13 @@ try{
  await h.login();const s=await seedUx15(h);
  // Static shell: the page colour is set before any stylesheet; no launch page; the brand lockup is in the shell.
  const shell=await (await h.fetch('/')).text();
- assert.ok(shell.indexOf('<style>html{background:#0E0F11')<shell.indexOf('</head>')&&/<meta name="color-scheme" content="dark light"/.test(shell),'page colour and colour scheme in <head>');
- assert.match(shell,/<style>html\{background:#0E0F11;color-scheme:dark\}html\[data-theme=light\]\{background:#F2F2EF;color-scheme:light\}/,'pre-paint page colour');
+ assert.ok(shell.indexOf('<style>html{background:#141A2E')<shell.indexOf('</head>')&&/<meta name="color-scheme" content="dark light"/.test(shell),'page colour and colour scheme in <head>');
+ assert.match(shell,/<style>html\{background:#141A2E;color-scheme:dark\}html\[data-theme=light\]\{background:#F2F2EF;color-scheme:light\}/,'pre-paint page colour');
  // UX-20 (user request): the cold start is the centred Moment mark + Curlio start screen, inline-styled in the first HTML.
  assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'start screen in the first HTML');
  assert.ok(!/[가-힣]{2,}|합성/.test(shell),'shell has no user data');
  const manifest=await (await h.fetch('/manifest.webmanifest')).json();
- assert.equal(manifest.name,'Curlio');assert.equal(manifest.background_color,'#0E0F11');assert.equal(manifest.theme_color,'#0E0F11');
+ assert.equal(manifest.name,'Curlio');assert.equal(manifest.background_color,'#141A2E');assert.equal(manifest.theme_color,'#141A2E');
  assert.ok(manifest.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'),'maskable icon');
  for(const i of manifest.icons)assert.equal((await h.fetch(i.src)).status,200,i.src);
 
@@ -39,8 +39,8 @@ try{
   await p.getByRole('status',{name:'Opening Curlio'}).waitFor();
   const frame=await p.evaluate(()=>({bg:getComputedStyle(document.documentElement).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,
    icons:[...document.querySelectorAll('.yh-icon')].filter(e=>e.getBoundingClientRect().width>0).length,launch:!!document.querySelector('.yh-launch'),launchBg:getComputedStyle(document.querySelector('.yh-launch')).backgroundColor}));
-  assert.equal(frame.bg,theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',`${theme}: frame page colour`);
-  assert.equal(frame.meta,theme==='dark'?'#0E0F11':'#F2F2EF',`${theme}: status bar colour`);
+  assert.equal(frame.bg,theme==='dark'?'rgb(20, 26, 46)':'rgb(242, 242, 239)',`${theme}: frame page colour`);
+  assert.equal(frame.meta,theme==='dark'?'#141A2E':'#F2F2EF',`${theme}: status bar colour`);
   assert.equal(frame.icons,0,'UX-19/20: no Y icon on the start screen');assert.equal(await p.locator('.yh-launch .yh-mark').count(),1,'one logo on screen');assert.ok(frame.launch&&frame.launchBg===frame.bg,'start screen in the page colour');
   if(theme==='dark')await p.screenshot({path:`${out}/start-frame-dark-390.png`});
   release();await p.locator('#pj-h').waitFor();await p.unroute('**/api/life?view=home');await p.locator('.yh-launch').waitFor({state:'detached'});

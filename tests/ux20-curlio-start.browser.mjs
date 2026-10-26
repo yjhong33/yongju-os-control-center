@@ -13,7 +13,7 @@ try{
  assert.equal((await h.login()).status,303);
  // 1. Install identity.
  const manifest=await (await h.fetch('/manifest.webmanifest')).json();
- assert.equal(manifest.name,'Curlio');assert.equal(manifest.short_name,'Curlio');assert.equal(manifest.background_color,'#0E0F11');
+ assert.equal(manifest.name,'Curlio');assert.equal(manifest.short_name,'Curlio');assert.equal(manifest.background_color,'#141A2E');
  for(const icon of manifest.icons){const r=await h.fetch(icon.src);assert.equal(r.status,200,icon.src);
   assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(new URL(`../public${icon.src}`,import.meta.url)),'served icon = repository Moment icon '+icon.src);}
  const shell=await (await h.fetch('/')).text();
@@ -52,7 +52,7 @@ try{
   await p.waitForTimeout(1300);const wait=await sample(p);await p.screenshot({path:`${out}/start-${name}-waiting.png`});
   const tag=`${name} ${JSON.stringify({intro,wait})}`;
   assert.equal(intro.yIcons,0,'no Y icon: '+tag);assert.ok(intro.cx<=1&&intro.cy<=1,'lockup at the true centre: '+tag);assert.ok(Math.abs(intro.footGap-72)<=1,'Moment Lab 72px above the bottom: '+tag);
-  assert.equal(intro.bg,intro.html,'start screen in the page colour: '+tag);assert.equal(intro.bg,c.theme==='dark'?'rgb(14, 15, 17)':'rgb(242, 242, 239)',tag);
+  assert.equal(intro.bg,intro.html,'start screen in the page colour: '+tag);assert.equal(intro.bg,c.theme==='dark'?'rgb(20, 26, 46)':'rgb(242, 242, 239)',tag);
   assert.equal(intro.accent,c.theme==='dark'?'rgb(227, 154, 91)':'rgb(196, 99, 58)','mark colour: '+tag);
   assert.ok(intro.word>=0.95,'name has risen: '+tag);assert.ok(intro.foot>=0.95,'Moment Lab has risen: '+tag);assert.equal(intro.wait,0,'no waiting line during the intro: '+tag);
   if(!c.reduce)assert.equal(intro.names,'curlio-settle|curlio-turn, curlio-spin','mark starts as the splash and turns into place: '+tag);

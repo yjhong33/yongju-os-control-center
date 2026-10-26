@@ -27,7 +27,7 @@ try{
  await p.goto(origin+'/');await p.getByRole('heading',{name:/Needs Attention/}).waitFor();
  const doc=await p.evaluate(()=>({lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,
   glow:getComputedStyle(document.querySelector('.v2-root')).backgroundImage})); // UX-12: the gradient is part of the root background, no fixed layer
- assert.equal(doc.lang,'en');assert.equal(doc.theme,'dark','Midnight by default');assert.equal(doc.bg,'rgb(14, 15, 17)','graphite base (UX-11)');assert.match(doc.glow,/gradient/,'background gradient layer');
+ assert.equal(doc.lang,'en');assert.equal(doc.theme,'dark','Midnight by default');assert.equal(doc.bg,'rgb(20, 26, 46)','graphite base (UX-11)');assert.match(doc.glow,/gradient/,'background gradient layer');
 
  // 2. Home next actions (UX-15 replaced the UX-10 carousel): project cards stack in the page flow, each a full-width card
  //    with a colour icon tile; nothing scrolls sideways.
@@ -103,5 +103,5 @@ try{
  {const probe='화면표시검사용라벨';const data=norm(corpus.join('\n'));assert.ok((probe.match(RUN)??[]).some(r=>!data.includes(r)),'the missing-English rule can fail');}
  assert.ok(HANGUL.test(corpus.join('')),'the check really saw Korean data');
  assert.deepEqual(errors,[],'page errors');assert.deepEqual([...new Set(externalRequests)],[],'no third-party image, font or tracking requests across all screens');
- console.log('PASS: Midnight default (lang=en, graphite #0E0F11, gradient layer); stacked project cards without a sideways carousel (UX-15); colour icon tiles; popover menu keyboard (Enter/arrows/End/wrap/Escape focus return), outside tap, 12px margin; confirm dialog (Cancel first, Escape writes nothing, focus return); floating bar 8px gap + capsule tab; weather capsule centred with its link, not clipped; Needs Attention above the bar at 360/390/430; 16 screens × 360/390/430/1440 × Midnight/Light: no overflow, no white in Midnight, no Korean app labels (Korean data kept)');
+ console.log('PASS: Midnight default (lang=en, navy #141A2E, gradient layer); stacked project cards without a sideways carousel (UX-15); colour icon tiles; popover menu keyboard (Enter/arrows/End/wrap/Escape focus return), outside tap, 12px margin; confirm dialog (Cancel first, Escape writes nothing, focus return); floating bar 8px gap + capsule tab; weather capsule centred with its link, not clipped; Needs Attention above the bar at 360/390/430; 16 screens × 360/390/430/1440 × Midnight/Light: no overflow, no white in Midnight, no Korean app labels (Korean data kept)');
 }finally{await browser?.close();await h.close();}

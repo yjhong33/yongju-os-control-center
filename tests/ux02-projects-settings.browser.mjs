@@ -100,7 +100,7 @@ try{
  await p.getByText('Midnight',{exact:true}).click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark');
  await p.reload();await p.getByRole('heading',{name:'Settings',level:1}).waitFor();
  assert.equal(await p.evaluate(()=>window.__firstTheme),'dark','Midnight before hydration');
- const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(bg,'rgb(14, 15, 17)','Midnight graphite base #0E0F11 (UX-11)');
+ const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.equal(bg,'rgb(20, 26, 46)','Midnight navy base #141A2E (UX-11)');
 
  for(const theme of ['dark','light']){
   await p.evaluate(t=>localStorage.setItem('yj-theme',t),theme);

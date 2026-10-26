@@ -61,11 +61,12 @@ try{
   const root=getComputedStyle(document.querySelector('.v2-root'));const bg=root.getPropertyValue('--v2-bg').trim(),card=root.getPropertyValue('--v2-surface').trim(),el=root.getPropertyValue('--v2-elevated').trim();
   const hex=h=>`rgb(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)})`;
   const wk=document.querySelector('.v2-weekly-card'),lab=wk.querySelector('.v2-section-label'),ttl=wk.querySelector('.v2-weekly-title');
-  return {bg,card,el,steps:[L(hex(bg)),L(hex(card)),L(hex(el))],tint:getComputedStyle(wk).backgroundImage,attention:getComputedStyle(document.querySelector('#must-list')).backgroundImage,
+  return {bg,card,el,steps:[L(hex(bg)),L(hex(card)),L(hex(el))],tint:getComputedStyle(wk).boxShadow,attention:getComputedStyle(document.querySelector('#must-list')).boxShadow,
    label:parseFloat(getComputedStyle(lab).fontSize),title:parseFloat(getComputedStyle(ttl).fontSize),titleWeight:Number(getComputedStyle(ttl).fontWeight),titleText:ttl.textContent,
    bodyClamp:getComputedStyle(wk.querySelector('.v2-weekly-body')).webkitLineClamp,wkH:wk.getBoundingClientRect().height};});
- assert.equal(surf.bg.toUpperCase(),'#0E0F11','graphite base');assert.ok(surf.steps[0]<surf.steps[1]&&surf.steps[1]<surf.steps[2],'page < card < elevated '+JSON.stringify(surf.steps));
- assert.match(surf.tint,/gradient/,'weekly card role tint');assert.match(surf.attention,/gradient/,'Needs Attention role tint');
+ assert.equal(surf.bg.toUpperCase(),'#141A2E','graphite base');assert.ok(surf.steps[0]<surf.steps[1]&&surf.steps[1]<surf.steps[2],'page < card < elevated '+JSON.stringify(surf.steps));
+ // UX-24: on navy the role shows as a coloured top edge (inset shadow), not a warm background wash.
+ assert.match(surf.tint,/inset/,'weekly card role edge');assert.match(surf.attention,/inset/,'Needs Attention role edge');
  assert.ok(surf.label<=12&&surf.title>=surf.label*1.5&&surf.titleWeight>=700,'theme title leads the label '+JSON.stringify([surf.label,surf.title]));
  assert.equal(surf.titleText,LONG_THEME,'the theme is shown in full (wraps, not cut)');assert.equal(String(surf.bodyClamp),'3','note clamped to 3 lines');
  await p.setViewportSize({width:390,height:664});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();
@@ -172,7 +173,7 @@ try{
  for(const theme of ['dark','light']){const v=await ctx({},theme);const vp2=await v.newPage();vp2.on('pageerror',e=>errors.push(e.message));
   for(const w of [360,390,430,1440])for(const path of ['/','/settings',`/calendar?date=${today}&view=month&show=google,lam`,`/projects?id=${pat.id}&pt=todo`]){await vp2.setViewportSize({width:w,height:844});await vp2.goto(origin+path);await vp2.waitForLoadState('networkidle');
    assert.equal(await vp2.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`overflow ${theme} ${w} ${path}`);}
-  if(theme==='light')assert.notEqual((await vp2.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).getPropertyValue('--v2-bg'))).trim().toUpperCase(),'#0E0F11');
+  if(theme==='light')assert.notEqual((await vp2.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).getPropertyValue('--v2-bg'))).trim().toUpperCase(),'#141A2E');
   await v.close();}
  assert.deepEqual(errors,[],'page errors');
  console.log('PASS: bar pinned on 4 screens (no fixed-breaking ancestors, same size, 8px gap, content clears), fade<bar<notice<popover, keyboard hides bar; top fade off→on→off, no taps; graphite page<card<elevated, role tints, weekly theme leads; Today + Next actions first screen (UX-15); Tasks: project choice, injected failure keeps input + retry, idempotent save with read-back, All tasks with project+status+link, unsaved-exit confirm, ⋯ New task preselects project; Notes kept in Tasks › Earlier notes + linkable; Settings 3 tabs + swipe; Korean project tabs (lang=ko, URL values unchanged), English nav; MOCK Google month titles 1/2/2/3 + "+N" at 10px/2 lines (mobile) · 11px/1 line (desktop), multi-day bars, read-only + Grant calendar access; LAM Research study record (Studied / Materials not linked, Log a session, Open LAM Onboarding); no zoom lock, touch-action manipulation, 16px fields; 360/390/430/1440 × Midnight/Light no overflow');
