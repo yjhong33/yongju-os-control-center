@@ -1,0 +1,24 @@
+{
+  "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+  "sourceSha": "8f7586249f7ee06a0b1e0b7f53693794e0f37409",
+  "backendSourceSha": "4e34ce50c4173c05833b67b0b0020959b7fcfcf3",
+  "claudeCommits": [
+    "809ff54",
+    "1f64e2e"
+  ],
+  "actionsRun": 40320784631,
+  "actionsUrl": "https://github.com/yjhong33/yongju-os-control-center/actions/runs/40320784631",
+  "conclusion": "success",
+  "workerVersion": "19029d9c-f68e-48c7-a84e-d85846a1238e",
+  "migrationExecuted": false,
+  "evidenceLines": [
+    "deploy\tTest source and built Worker\t2026-10-26T12:16:48.3962885Z ℹ tests 536",
+    "deploy\tTest source and built Worker\t2026-10-26T12:16:48.3963786Z ℹ pass 536",
+    "deploy\tTest source and built Worker\t2026-10-26T12:16:48.3964174Z ℹ fail 0",
+    "deploy\tRequire existing trial D1 migration history to be current\t2026-10-26T12:16:50.6167531Z Existing private trial D1 has no pending migrations.",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T12:16:59.8678957Z Deployed yongju-os-private-trial triggers (0.85 sec)",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T12:16:59.8681564Z   schedule: 0 1 * * 1",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T12:16:59.8682761Z   schedule: 0 15 * * *",
+    "deploy\tDeploy unchanged database bindings\t2026-10-26T12:16:59.8683673Z Current Version ID: 19029d9c-f68e-48c7-a84e-d85846a1238e"
+  ]
+}

@@ -1,5 +1,13 @@
 # Project State
 
+## LAM mail recovery + UX-24 integration (2026-10-26)
+
+- Latest verified private Worker source `8f7586249f7ee06a0b1e0b7f53693794e0f37409`, Actions `40320784631` success, Worker `19029d9c-f68e-48c7-a84e-d85846a1238e`. Backend4e34ce5 plus Claude809ff54/1f64e2e integrated; no main merge/schema/new scope/cost/provider send. Original worktrees preserved.
+- Actual owner ledger/UI19→22: Day29 10/24, Day30 10/25, Day31 10/26. Existing foreground sync inserted them; two explicit bounded manual reprocess calls returned0new/3duplicates with stable IDs. Original19 metadata/IDs preserved, records0→0; all3 stored body hashes match original Gmail section extraction. Final list/source panel and three details verified.
+- Self-addressed Daily mail labels corrected for10/25–26; existing07:00KST cloud briefing prompt and narrow Gmail delivery filter now verify/apply Daily. No test email/manual generator run. Daily/Study scheduledSync still null/not run yet: actual future Cron and updated generator success unverified. Legacy Quiz/Answers classification remains a Claude follow-up; stored question/answer content is intact.
+- Exact integrated536/536, docs/types/lint/build and UX24/UX03 browser regressions Pass; CI private auth gate and no-pending-migration gate Pass. Report/proof: `docs/results/LAM-MAIL-RECOVERY.md`, `docs/evidence/lam-mail-recovery/`. Follow-up proof-only commits do not deploy.
+
+
 ## UX-18 home, Gmail/LAM, grants integration (2026-10-23)
 
 - Claude final frontend `8ae29f5` and Codex UX-18 backend contracts `d151b21`, `e2e2d4f`, `d0b4763` are integrated in `codex/ux-18-home-mail-learning`. User-approved remote D1 schema and home settings API are deployed and verified.

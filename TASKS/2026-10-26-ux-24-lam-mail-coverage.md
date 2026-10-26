@@ -76,3 +76,7 @@ LAM 학습 탭이 API가 주는 저장 범위·수집 상태를 그대로 보여
 - 검토 문서: `DESIGN_REVIEW_CHECKLIST.md`
 - 판정: Pass — 읽기 전용 UI, 데이터·권한 영향 없음, 롤백 = 커밋 revert.
 - 발견 결함과 수정: 테스트 중 앱의 자동 Gmail 확인이 시드 상태를 바꿈 → 시드에 서버 backoff 설정(앱 동작 변경 없음). "Daily daily import" 문구 정리.
+
+## Codex 통합 운영 확인 — 2026-10-26
+
+위 미배포/Day29–31 미복구 표시는 Claude 작성 당시 기록이다. backend4e34ce5와 frontend809ff54/1f64e2e를 통합한8f75862가 동일 비공개 Worker에 배포됐다(Actions40320784631 success). 운영22건/Latest saved31/Daily·Study not run yet/세 상세 확인. 사용자 기록·원장 보존. 실제 자연 Cron 미관찰과 Quiz/Answers 표시분류 제한은 docs/results/LAM-MAIL-RECOVERY.md에 기록했다.

@@ -1,7 +1,7 @@
 # TASK — LAM-MAIL-RECOVERY
 
 ## 상태
-Ready — 2026-10-26 Codex 내부 설계 검토 Pass. 사용자 명시 승인으로 동일 비공개 Worker 배포, 본인 Daily 브리핑 라벨 보정과 누락 학습 복구 포함.
+Done — 2026-10-26 내부 설계 Pass/Ready 후 구현·운영 복구·최종 통합 배포 완료. 사용자 명시 승인으로 동일 비공개 Worker 배포, 본인 Daily 브리핑 라벨 보정과 누락 학습 복구 포함.
 
 ## 목표와 근거
 최신 배포 288799a / Actions 40294472535 success. 운영 UI 19 lessons, latest 2026-10-23 Day28 재확인. 10/24 Day29 Daily 라벨 있음; 10/25 Day30·10/26 Day31 없음. 원문 h2 `D · Lam FPE 스터디 — Day 29`, `D · Lam FPE — Day 30` 변형을 기존 파서가 누락.
@@ -29,3 +29,10 @@ backend parser, bounded reprocessing, dedupe preservation, synthetic tests, fron
 
 ## 설계 검토
 Pass: bounded owner recovery, existing labels only, no secret/schema/cost/new provider; UI contract only; immutable existing records with append-only revisions and per-section identity. 롤백은 Worker 이전 version, 복구 원장은 삭제하지 않음.
+
+## 최종 결과
+
+- backend4e34ce5 배포 후 기존 전경 수집이 Day29(10/24)·30(10/25)·31(10/26)을 저장, 19→22. 수동 명시 재처리/재시도는0추가3중복, 기존19 metadata/ID 및 사용자 기록0→0 보존. 실제 원문 학습구간 SHA-256과 저장본문3건 일치.
+- Claude 최종809ff54/1f64e2e 그대로 통합. 최종8f75862 Actions40320784631 success / Worker19029d9c-f68e-48c7-a84e-d85846a1238e. 전체536/536·docs/types/lint/build·UX24/UX03 Pass. migration/new scope/cost/mail send 없음.
+- 운영 최종 목록22건/Latest saved31/세 상세 직접 확인. 기존 생성예약 라벨단계와 Gmail본인브리핑필터 보강. 실제 미래 Cron/예약 실행 성공은 미확인으로 분리.
+- 결과/원장/화면/잔여 Quiz표시 분류 인계: docs/results/LAM-MAIL-RECOVERY.md, docs/contracts/lam-mail-recovery.md.

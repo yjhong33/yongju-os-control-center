@@ -1,0 +1,26 @@
+[
+  {
+    "day": 31,
+    "libraryId": "fc9623fe-e361-43cc-b707-b8c4ccf609c2",
+    "heading": true,
+    "sourceLink": true,
+    "bodyLoaded": true,
+    "notStudied": true
+  },
+  {
+    "day": 30,
+    "libraryId": "fafe2c78-56f5-4436-b0c1-f5d9e1a71b96",
+    "heading": true,
+    "sourceLink": true,
+    "bodyLoaded": true,
+    "notStudied": true
+  },
+  {
+    "day": 29,
+    "libraryId": "816934e0-757b-4aa1-86c0-71f07caf4aba",
+    "heading": true,
+    "sourceLink": true,
+    "bodyLoaded": true,
+    "notStudied": true
+  }
+]

@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Running — backend 배포·운영 3건 복구 완료, Claude UX-24 최종 통합본 배포 진행.
+- 상태: Completed — backend 수정·라벨 경로 보강·운영 3건 복구·Claude UX-24 통합 배포 완료. 변경 후 실제 자연 정기 실행은 아직 미확인으로 분리 보고한다.
 - 기준: 실제 배포 소스 `288799a0393e2a1913cbf8c7b82d565c7a5e368a`, Actions `40294472535` success. 독립 `codex/lam-mail-recovery`, `.sites-runtime/lam-mail-recovery`에서 진행. 기존 원본 Codex dirty worktree 및 Claude UX-24의 당시 미커밋 `lam-project.tsx`/`v2.css`를 보존했다. 후속 완성 커밋 `809ff54`/`1f64e2e`를 직접 읽고 `9f528d6`/`7ed132c`로 그대로 통합했다.
 - 최신 배포 계열은 main과 다르다. 이번 UI 재작성·schema/migration·provider 권한·외부 발송 추가 없음.
 
@@ -73,14 +73,18 @@
 
 - 작업 중 뒤늦게 도착한 로컬 완료 브랜치 `claude/UX-24-lam-mail-coverage`의 TASK·계약·인계·검증을 직접 읽었다. 원본 화면을 다시 작성하지 않고 지정 2커밋을 적용. 상태 패널이 기존 coverage/status/bindings 사실만 표시한다. 기존 API 필드 변화 없음.
 - 최종 통합 소스536/536, docs/types/changed ESLint/build/UX24/UX03 Pass. 이전 Claude 보고의 'backend 없음/Day29–31 미복구'는 과거 기록이며 이 결과가 우선한다.
-- 최종 통합 source/Actions/version 및 운영 상태 패널 증거는 배포 완료 후 아래에 추가한다.
+- 최종 통합 release **8f7586249f7ee06a0b1e0b7f53693794e0f37409**, [Actions 40320784631](https://github.com/yjhong33/yongju-os-control-center/actions/runs/40320784631) success, Worker **19029d9c-f68e-48c7-a84e-d85846a1238e**, 2026-10-26 12:16 UTC. CI exact-source536/536·types/docs/build·private gate Pass, no pending migrations/SQL 미실행. 원래 trigger 두 개 유지. `integrated-deployment.json`.
+- 최종 운영 UI에서 **22 saved lessons · 22 from Gmail · Latest saved Day31 (10/26)**, Daily/Study daily import **not run yet**를 직접 확인. Day29–31 세 상세를 최종 빌드에서 다시 열어 본문·정확한 source link·Not yet 상태 확인(`final-details.json`, `final-day-*-detail.jpg`).
+- 성공 구분: **코드 배포 성공 / 기존 전경 수집으로 3건 복구 성공 / 제한 수동 재처리 두 차례 성공(0추가·3중복) / 실제 자연 Cron 및 수정한 생성 예약의 다음 실행 효과 미확인**.
+- 원본 사용자 홈 편집 탭을 새로고침/종료/로그아웃하지 않았으며, 복구용 탭의 만료된15분 세션만 같은 계정 기존 로그인 절차로 갱신했다. 복구된 LAM 목록 탭을 결과로 남겼다.
+- 이 배포 후의 상태·증거 갱신 커밋은 문서/캡처만이며 추가 배포를 유발하지 않는다. 배포 runtime source는 위 8f75862다.
 
 ## 완료조건 판정
 
 - [x] 실제 메일·최신 코드·운영 목록 비교 및 파서 원인 확정
 - [x] Daily 라벨 2건 보정 및 기존 발송 예약/수신 필터 경로 보강
 - [x] 제한적 재처리·message/section dedupe·기존 원장 보존·별도 수정본
-- [x] Claude 미커밋 UI 보존, 데이터 계약 문서화
+- [x] Claude 미커밋 UI 보존 후 최종 인계 직접 확인·원본 그대로 통합, 데이터 계약 문서화
 - [x] 동일 Worker backend 코드 배포 및 운영 원문→저장→목록→상세 검증
 - [x] 코드 배포/전경 수집/수동 재처리/실제 정기 실행을 분리 보고 — 정기 실행은 미확인
 
@@ -108,4 +112,4 @@
 
 ## 운영 화면과 증거
 
-실제 브라우저에서 확인·저장: `docs/evidence/lam-mail-recovery/`의 before/after-lessons.jpg, day-29/30/31-detail.jpg, daily-filter.jpg, manual-reprocess.jpg. JSON 원장·hash·동일 ID·자동화/배포 증거도 같은 폴더. 합성 검사는 checks/ 로그로 별도 구분. 실기기 검증 주장은 없다.
+실제 브라우저에서 확인·저장: `docs/evidence/lam-mail-recovery/`의 before/after-lessons.jpg, final-day-29/30/31-detail.jpg, daily-filter.jpg, manual-reprocess.jpg. JSON 원장·hash·동일 ID·자동화/배포 증거도 같은 폴더. 합성 검사는 checks/ 로그로 별도 구분. 실기기 검증 주장은 없다.

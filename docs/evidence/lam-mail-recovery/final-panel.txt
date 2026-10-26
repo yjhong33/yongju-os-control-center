@@ -1,0 +1,16 @@
+				26 text 22  lessons ·  0  records
+					31 button (expanded) › Where lessons come from Read earlier, Secondary Actions: Collapse
+						34 text Read earlier
+							37 text 22 saved lessons · 22 from Gmail.  Latest saved:  Day  31  ( 10/26 ) .
+							39 text Not among saved materials (Day 1– 27 ):  Day  2, 11–19 .  Later Days saved:  28–31 .  This lists what is saved here; it can’t tell whether a mail exists in Gmail.
+							41 text Gmail last read  10/26, 20:57 .
+							43 text Daily  label · daily import:  not run yet.
+							45 text Study  label · daily import:  not run yet.
+					328 button Day 31 2026-10-26 | Day 31 Morning diary section · Mail received 10/26 · Not studied yet
+						329 text Day 31
+						330 text 2026-10-26 | Day 31
+					460 button Day 10 2026-10-04 | Day 10 Morning diary section · Mail received 10/4 · Not studied yet
+						461 text Day 10
+						462 text 2026-10-04 | Day 10
+					548 button Day 1 증착 장비와 가스 이동 Mail received 9/26 · Not studied yet
+						549 text Day 1
