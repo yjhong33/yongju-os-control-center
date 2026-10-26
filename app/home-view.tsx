@@ -68,7 +68,7 @@ export default function HomeView({ life, lamEntries, attention, attentionError =
 
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && (attention?.summary.total ?? 0) === 0;
 
-  const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left" aria-labelledby="pj-h">
+  const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next Actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}

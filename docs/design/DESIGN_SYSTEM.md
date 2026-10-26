@@ -169,6 +169,14 @@ those tabs, stays English. `tests/ui-english.test.mjs` allows exactly that file.
 | LAM Research detail | `calendar-view.tsx`, `lam/lesson-content.tsx` | Day · topic, lesson date / arrived / studied kept apart, **Read the lesson** (the same `LessonContent` as LAM Onboarding › 학습), linked material, study record status (Studied / Scheduled / No study record yet; revisit planned / today / passed), Log a session, Open LAM Onboarding. "Materials not linked", "no class date yet" and "couldn’t load" are three different states. |
 | Calendar source & permission | `calendar-view.tsx`, `create-permission.ts`, `calendar-settings.tsx` | Source is a single-select radio group: **Google Calendar \| LAM Research**, with arrow keys, `?show=google\|lam`, and date and view kept. "+ Event" appears only for Google. One access badge: not set up / not connected / reconnect to add events / read only / can add events. After returning from Google consent the status is re-read before anything is claimed. |
 
+### Calm cards, friendly icons (Midnight, UX-23)
+
+Next Actions and project cards are one quiet graphite surface (`--v2-surface`, 20px corners, a faint white hairline and
+a neutral shadow): no project-coloured border, tint or glow, and the project name in normal text. The project colour
+appears only in the icon tile, a filled gradient of the project colour with a white 2.4px rounded glyph (24px in Next
+Actions, 28px on project cards). Section titles (Today, Next Actions, Needs Attention) use the same filled tile in their
+role colour. Tiles are decorative; the name or label is always beside them. Light ("Siren") keeps its own rules.
+
 ### No zoom
 
 The app does not zoom (user request, 2026-10-26; replaces the earlier "pinch stays allowed" rule). The viewport sets

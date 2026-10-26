@@ -330,8 +330,8 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 
 /* Search (D10·M9) */
 .v2-search-form { display: flex; gap: 8px; align-items: stretch; }
-.v2-search-input { flex: 1; min-height: 48px; border-width: 2px; border-color: var(--v2-primary); }
-.v2-search-form .v2-btn { min-height: 48px; }
+.v2-search-input { flex: 1; min-width: 0; min-height: 48px; border-width: 2px; border-color: var(--v2-primary); }
+.v2-search-form .v2-btn { flex: 0 0 auto; min-height: 48px; }
 .v2-search-snippet { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 /* Inputs wrapped in .v2-input show one focus ring on the wrapper. */
 .v2-root .v2-input input:focus-visible { outline: none; }
@@ -1284,3 +1284,33 @@ html[data-theme="dark"] .v2-root { --v2-cal-event: #6EA2F7; --v2-cal-event-ink: 
   .v2-marquee[data-run] .v2-marquee-track { display: block; overflow: hidden; text-overflow: ellipsis; animation: none; }
   .v2-marquee-copy { display: none; }
 }
+
+/* ===== UX-23 calm cards, friendly icons (Midnight only; user request 2026-10-26) =====
+   Next Actions and project cards read as one quiet graphite surface: no coloured border, no coloured glow underneath,
+   the name in normal text. The project colour lives in one place, a small filled icon tile (white rounded glyph on the
+   project colour), the way a smart-home app marks its devices. Section titles get the same filled tile in their role
+   colour. Decorative only: names and labels stay next to every tile. Light ("Siren") keeps its own rules. */
+html[data-theme="dark"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]) {
+  background: var(--v2-surface); border-color: rgb(255 255 255 / .05); border-radius: 20px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .03) inset, 0 6px 18px rgb(0 0 0 / .28);
+}
+html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pj-name { color: var(--v2-text) !important; font-weight: 700; }
+html[data-theme="dark"] .v2-project-card[data-pc] .v2-project-card-title { color: var(--v2-text); }
+html[data-theme="dark"] .v2-pj-stack .v2-pj-task + .v2-pj-task { border-top-color: var(--v2-line-soft); }
+html[data-theme="dark"] .v2-pc-swatch {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--pc) 92%, #FFFFFF), color-mix(in srgb, var(--pc) 62%, #000000));
+  color: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .3);
+}
+html[data-theme="dark"] .v2-pc-swatch svg { stroke-width: 2.4; }
+/* In a Next Actions card the tile is 24px (so the name keeps its width), centred on the name's first 20px line. */
+html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 24px; height: 24px; margin: -2px 2px -2px 0; border-radius: 8px; }
+html[data-theme="dark"] .v2-project-card-top .v2-pc-swatch { width: 28px; height: 28px; border-radius: 9px; }
+html[data-theme="dark"] .v2-preset-face { background: linear-gradient(145deg, color-mix(in srgb, var(--pc) 92%, #FFFFFF), color-mix(in srgb, var(--pc) 62%, #000000)); color: #FFFFFF; }
+html[data-theme="dark"] .v2-sec-title { gap: 10px; }
+html[data-theme="dark"] .v2-sec-icon {
+  box-sizing: border-box; width: 28px; height: 28px; padding: 6px; border-radius: 9px; color: #FFFFFF; stroke-width: 2.4;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--role, #8B8D94) 78%, #2A2B30), color-mix(in srgb, var(--role, #8B8D94) 48%, #17181B));
+  box-shadow: 0 3px 8px rgb(0 0 0 / .3);
+}
+/* The next-action icon on a project card keeps its size when the text wraps to a second line (both themes). */
+.v2-project-card-line > svg { flex: 0 0 auto; }
