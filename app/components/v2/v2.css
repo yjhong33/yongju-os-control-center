@@ -1392,36 +1392,59 @@ html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 20px
 .v2-read-table th { white-space: nowrap; }
 
 /* ===== UX-28 Glass Home, light only (user request 2026-10-27, after a glassmorphism dashboard reference) =====
-   The Home page sits on a warm beige backdrop, like a softly blurred room: a cream light top-left, tan and taupe pools
-   lower down (static gradients that scroll with the page; no fixed layer, no animation). The big surfaces (Today,
-   Next Actions cards, Needs Attention, the weather pill) are frosted white panes: translucent fill, background blur, a
-   bright hairline border and a lit top edge. The backdrop stays light enough for secondary text on it (4.5:1). Without
-   backdrop-filter, or with "reduce transparency", the panes are solid white. Dark mode and other pages are unchanged. */
+   Three layers, as in the reference:
+   1. Backdrop: a softly blurred warm room. Cream window light at the top, caramel and walnut pools, a darker floor
+      tone lower down (static gradients that scroll with the page; no fixed layer, no animation).
+   2. One large frosted panel holding the whole Home page.
+   3. Milkier cards inside it (Today, Next Actions, Needs Attention, weather, This week), plus a frosted tab bar.
+   Text on the panel uses darker warm greys so it keeps 4.5:1 over the backdrop. Without backdrop-filter, or with
+   "reduce transparency", the panel and cards turn solid. Dark mode and other pages are unchanged. */
 html[data-theme="light"] .v2-root[data-page="home"] {
-  --v2-glass: linear-gradient(150deg, rgb(255 255 255 / .80), rgb(255 255 255 / .52) 60%);
-  --v2-glass-line: rgb(255 255 255 / .85); --v2-glass-edge: rgb(255 255 255 / 1);
-  --v2-glass-shadow: 0 1px 2px rgb(90 60 30 / .06), 0 14px 32px -12px rgb(110 75 40 / .30);
-  --v2-glass-blur: blur(20px) saturate(140%);
-  --v2-text-3: #5F5850;            /* warm grey, 4.5:1+ on the beige backdrop */
+  --v2-text-2: #4A443E; --v2-text-3: #524B44;
+  --v2-primary: #006B42; --v2-primary-hover: #005A37; --v2-primary-ink: #005A37; /* greens darkened for the glass */
+  --v2-pane: rgb(255 255 255 / .34); --v2-pane-line: rgb(255 255 255 / .55);
+  --v2-glass: linear-gradient(150deg, rgb(255 255 255 / .72), rgb(255 255 255 / .46) 65%);
+  --v2-glass-line: rgb(255 255 255 / .75); --v2-glass-edge: rgb(255 255 255 / .95);
+  --v2-glass-shadow: 0 1px 2px rgb(70 45 25 / .06), 0 12px 28px -14px rgb(70 45 25 / .35);
   background:
-    radial-gradient(80% 420px at 0% 0%, rgb(255 250 242 / .95), transparent 70%) no-repeat,
-    radial-gradient(70% 360px at 100% 520px, rgb(196 156 116 / .38), transparent 70%) no-repeat,
-    radial-gradient(80% 380px at 0% 1100px, rgb(214 176 140 / .40), transparent 70%) no-repeat,
-    radial-gradient(70% 340px at 100% 1600px, rgb(170 150 135 / .30), transparent 70%) no-repeat,
-    linear-gradient(180deg, #F3ECE3 0, #ECE3D8 520px, #E9DFD3 100%), var(--v2-bg);
+    linear-gradient(180deg, rgb(92 64 42 / .28) 0, transparent 90px) no-repeat,
+    radial-gradient(55% 300px at 50% 120px, rgb(255 246 232 / .85), transparent 75%) no-repeat,
+    radial-gradient(60% 420px at 100% 460px, rgb(168 118 76 / .60), transparent 72%) no-repeat,
+    radial-gradient(55% 380px at 0% 780px, rgb(110 78 52 / .45), transparent 72%) no-repeat,
+    radial-gradient(60% 360px at 85% 1180px, rgb(232 210 182 / .80), transparent 72%) no-repeat,
+    radial-gradient(70% 420px at 10% 1560px, rgb(128 96 70 / .45), transparent 72%) no-repeat,
+    linear-gradient(180deg, #E4D5C3 0, #D3BEA6 520px, #C4AA8E 100%), var(--v2-bg);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* 2. The big panel. On phones it reaches 8px from the screen edge, so the content keeps about its old width. */
+  @media (max-width: 1023px) { html[data-theme="light"] .v2-root[data-page="home"] .v2-main { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); } }
+  html[data-theme="light"] .v2-root[data-page="home"] .v2-content {
+    padding: 16px 10px 20px; border-radius: 28px; background: var(--v2-pane); border: 1px solid var(--v2-pane-line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 24px 60px -24px rgb(60 38 20 / .45);
+    -webkit-backdrop-filter: blur(28px) saturate(130%); backdrop-filter: blur(28px) saturate(130%);
+  }
+  /* 3. Cards inside it. */
   html[data-theme="light"] .v2-root[data-page="home"] :is(.v2-home-sec > .v2-list, .v2-pj-stack .v2-pj-card[data-pc], .v2-weather-pill) {
     background: var(--v2-glass); border: 1px solid var(--v2-glass-line);
     box-shadow: inset 0 1px 0 var(--v2-glass-edge), var(--v2-glass-shadow);
-    -webkit-backdrop-filter: var(--v2-glass-blur); backdrop-filter: var(--v2-glass-blur);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
   }
-  /* Next Actions cards keep their project-colour left edge inside the glass. */
+  /* Next Actions cards keep their project-colour left edge. */
   html[data-theme="light"] .v2-root[data-page="home"] .v2-pj-stack .v2-pj-card[data-pc] { border-left: 3px solid color-mix(in srgb, var(--pc) 70%, transparent); }
-  /* The peach "This week" banner keeps its illustration and gains a lit edge and more lift. */
-  html[data-theme="light"] .v2-root[data-page="home"] .v2-weekly-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 14px 32px -12px rgb(170 90 50 / .38); }
+  /* This week: a peach-tinted pane instead of a solid peach block; the sun stays. */
+  html[data-theme="light"] .v2-root[data-page="home"] .v2-weekly-card {
+    background: linear-gradient(150deg, rgb(255 236 224 / .82), rgb(248 212 192 / .58) 70%);
+    border: 1px solid rgb(255 255 255 / .7); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), var(--v2-glass-shadow);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  }
+  /* The tab bar on Home is frosted too. */
+  html[data-theme="light"] .v2-root[data-page="home"] .v2-tabs {
+    background: rgb(250 246 241 / .94); border-top-color: rgb(255 255 255 / .8);
+    -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+  }
 }
-/* "Reduce transparency": the panes go back to solid white. */
+/* "Reduce transparency": solid panel and cards. */
 @media (prefers-reduced-transparency: reduce) {
-  html[data-theme="light"] .v2-root[data-page="home"] { --v2-glass: var(--v2-surface); --v2-glass-blur: none; }
+  html[data-theme="light"] .v2-root[data-page="home"] { --v2-pane: rgb(255 255 255 / .9); --v2-glass: var(--v2-surface); }
+  html[data-theme="light"] .v2-root[data-page="home"] .v2-tabs { background: #FFFFFF; }
 }
