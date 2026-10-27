@@ -1393,8 +1393,7 @@ html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 20px
 
 /* ===== UX-28 Glass Home, light only (user request 2026-10-27, after a glassmorphism dashboard reference) =====
    As in the reference, the glass reads because the backdrop has real light and shadow, and the panes differ:
-   1. Backdrop: a blurred warm room. Dark walnut beams at the top, deep shadow at the sides, a bright warm centre
-      (static gradients that scroll with the page; no fixed layer, no animation).
+   1. Backdrop: the owner's photo under a warm veil (scrolls with the page; no fixed layer, no animation).
    2. One large frosted panel holding the Home page.
    3. Panes in three kinds: milky cards with dark text (Today, Needs Attention, project cards), a smoky tray behind the
       Next Actions group, and one solid teal accent card with white text (This week). The weather chip is smoky with
@@ -1402,24 +1401,21 @@ html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 20px
    Every label keeps 4.5:1 against what is painted behind it (checked on the rendered page). Without backdrop-filter,
    or with "reduce transparency", the panes turn solid. Dark mode and other pages are unchanged. */
 html[data-theme="light"] .v2-root[data-page="home"] {
-  --v2-text: #191512; --v2-text-2: #3F3832; --v2-text-3: #4A423B;
-  --v2-primary: #006B42; --v2-primary-hover: #005A37; --v2-primary-ink: #005A37;
-  --v2-pane: rgb(238 230 220 / .46); --v2-pane-line: rgb(255 255 255 / .5);
+  --v2-text: #16120F; --v2-text-2: #332D28; --v2-text-3: #3B352F;
+  --v2-primary: #005A37; --v2-primary-hover: #004A2D; --v2-primary-ink: #004A2D;
+  --v2-pane: rgb(242 236 229 / .60); --v2-pane-line: rgb(255 255 255 / .5);
   --v2-glass: linear-gradient(155deg, rgb(255 255 255 / .86), rgb(246 242 237 / .70) 70%);
   --v2-glass-line: rgb(255 255 255 / .8); --v2-glass-edge: rgb(255 255 255 / 1);
   --v2-glass-shadow: 0 1px 2px rgb(40 25 15 / .08), 0 14px 30px -14px rgb(40 25 15 / .45);
   --v2-tray: rgb(96 84 74 / .22); --v2-tray-line: rgb(255 255 255 / .32);
+  /* The owner's photo (public/home-bg.webp, served only after sign-in; see lib/oidc/auth.mjs), softened by a warm veil. */
   background:
-    linear-gradient(180deg, #2E2119 0, #4A3526 34px, #2E2119 40px, #6B5040 74px, #3A2A1F 80px, transparent 150px) no-repeat,
-    linear-gradient(90deg, rgb(40 28 20 / .55) 0, transparent 22%, transparent 78%, rgb(40 28 20 / .55) 100%) no-repeat,
-    radial-gradient(60% 340px at 50% 300px, rgb(255 236 210 / .95), transparent 75%) no-repeat,
-    radial-gradient(55% 420px at 100% 760px, rgb(150 104 66 / .70), transparent 72%) no-repeat,
-    radial-gradient(55% 420px at 0% 1150px, rgb(92 64 44 / .65), transparent 72%) no-repeat,
-    radial-gradient(60% 360px at 60% 1500px, rgb(236 212 182 / .85), transparent 72%) no-repeat,
-    linear-gradient(180deg, #CBB59C 0, #B39675 600px, #8E7158 100%), var(--v2-bg);
+    /* The photo is width-fitted (3:4, so 133.33vw tall) and fades into its own bottom tone, which continues below. */
+    linear-gradient(180deg, transparent calc(133.33vw - 180px), #837166 133.33vw) no-repeat,
+    linear-gradient(180deg, rgb(255 248 240 / .08), rgb(60 40 25 / .14)) no-repeat,
+    url("/home-bg.webp") 50% 0 / 100% auto no-repeat,
+    linear-gradient(180deg, #837166 0, #7A675C 70%, #6C5A50 100%);
 }
-/* The top bar sits on the dark beams: light brand text and icons there. */
-html[data-theme="light"] .v2-root[data-page="home"] .v2-mobile-top :is(.v2-brand, .v2-brand *, .v2-icon-link, .v2-icon-btn, button) { color: #FFF8EF !important; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   /* 2. The big panel. On phones it reaches 8px from the screen edge, so the content keeps about its old width. */
   @media (max-width: 1023px) { html[data-theme="light"] .v2-root[data-page="home"] .v2-main { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); } }
@@ -1462,6 +1458,8 @@ html[data-theme="light"] .v2-root[data-page="home"] .v2-mobile-top :is(.v2-brand
     -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
   }
 }
+/* Today's empty and connection states get a light glass fill so their text and links read over the photo. */
+html[data-theme="light"] .v2-root[data-page="home"] :is(.v2-today-state, .v2-today .v2-empty) { background: rgb(255 255 255 / .55); border-color: rgb(80 60 45 / .35); }
 /* Crisper section labels. */
 html[data-theme="light"] .v2-root[data-page="home"] .v2-home-sec-head .v2-section-label { color: var(--v2-text); font-weight: 800; }
 html[data-theme="light"] .v2-root[data-page="home"] .v2-home-sec-head a { font-weight: 600; }
