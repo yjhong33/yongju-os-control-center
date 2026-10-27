@@ -256,7 +256,7 @@ function TaskList({ projectId, name, tasks, disabled }: { projectId: string; nam
     event.preventDefault();
     const el = list.current; if (!el) return;
     const box = el.getBoundingClientRect();
-    // The card shows about one row, so the list scrolls only once the finger leaves it.
+    // The card shows up to three rows, so the list scrolls only once the finger leaves it.
     if (event.clientY < box.top) el.scrollTop -= 4; else if (event.clientY > box.bottom) el.scrollTop += 4;
     const dy = event.clientY - p.y + (el.scrollTop - p.scroll);
     setDrag(d => d && { ...d, to: Math.max(0, Math.min(base.length - 1, d.from + Math.round(dy / p.row))), offset: dy });
