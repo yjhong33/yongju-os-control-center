@@ -52,7 +52,7 @@ export default function LibraryDetail({ id }: { id: string }) {
       <section className="v2-panel" aria-labelledby="lib-body">
         <h2 id="lib-body" className="v2-h2">Saved text</h2>
         {item.summary && <p className="v2-text v2-plain">{item.summary}</p>}
-        {item.body ? <div className="v2-ai-output"><RichText text={item.body} /></div> : <p className="v2-meta" style={{ margin: 0 }}>No saved text.</p>}
+        {item.body ? <RichText text={item.body} variant="reading" /> : <p className="v2-meta" style={{ margin: 0 }}>No saved text.</p>}
         <p className="v2-meta" style={{ margin: 0 }}>A copy saved on this site. The original isn’t re-fetched and Notion content isn’t copied.</p>
       </section>
       <section className="v2-panel" aria-labelledby="lib-links">

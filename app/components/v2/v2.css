@@ -1365,3 +1365,28 @@ html[data-theme="dark"] .v2-pj-stack { --v2-pj-row: 30px; }
 .v2-pj-stack :is(.v2-pj-task, .v2-pj-step) .v2-pj-action { font-size: 13px; line-height: 18px; }
 .v2-pj-stack .v2-pj-set { font-size: 13px; }
 html[data-theme="dark"] .v2-pj-stack .v2-pj-headline .v2-pc-swatch { width: 20px; height: 20px; margin: 0; border-radius: 6px; }
+
+/* ===== UX-27 reading layout for saved mail (library detail; user request 2026-10-27) =====
+   Plain stored mail text rebuilt into the mail's own shape: an intro card, one card per lettered section, bold numbered
+   points, hanging-indent bullets with bold labels, compact tables. 14px body on a 1.6 line height, Korean kept whole. */
+.v2-read { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--v2-text-2); word-break: keep-all; overflow-wrap: anywhere; }
+.v2-read p { margin: 0; text-wrap: pretty; }
+.v2-read strong { color: var(--v2-text); font-weight: 700; }
+.v2-read-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--v2-r-md); background: var(--v2-neutral-bg); border: 1px solid var(--v2-line-soft); }
+.v2-read-card[data-intro] { border-top: 2px solid color-mix(in srgb, var(--v2-primary) 55%, transparent); }
+.v2-read-eyebrow { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .14em; color: var(--v2-primary); }
+.v2-read-title { font-size: 19px; line-height: 1.35; font-weight: 800; color: var(--v2-text); }
+.v2-read-meta { font-size: 12.5px; color: var(--v2-text-3, var(--v2-text-2)); margin-top: -4px !important; }
+.v2-read-sec { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; padding-bottom: 8px; border-bottom: 1px solid var(--v2-line); font-size: 16px; line-height: 1.4; font-weight: 800; color: var(--v2-text); }
+.v2-read-key { flex: 0 0 auto; min-width: 22px; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--v2-primary) 18%, transparent); color: var(--v2-primary); font-size: 13px; line-height: 22px; text-align: center; }
+.v2-read-point { display: flex; gap: 8px; margin-top: 4px !important; font-size: 14.5px; line-height: 1.5; font-weight: 700; color: var(--v2-text); }
+.v2-read-num { flex: 0 0 auto; color: var(--v2-primary); font-variant-numeric: tabular-nums; }
+.v2-read-num::after { content: "."; }
+.v2-read-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0 0 0 22px; list-style: disc outside; }
+.v2-read-list li { display: list-item; }
+.v2-read-list li { padding-left: 2px; }
+.v2-read-list li::marker { color: var(--v2-text-3, var(--v2-text-2)); }
+.v2-read-p + .v2-read-p { margin-top: 2px; }
+.v2-read-rule { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--v2-line); }
+.v2-read-table th, .v2-read-table td { min-width: 0; font-size: 13px; }
+.v2-read-table th { white-space: nowrap; }
