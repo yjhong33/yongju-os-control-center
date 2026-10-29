@@ -2,9 +2,9 @@
  * Brand (UX-18). Each brand position has its own name:
  *  - installed app / document title: "Curlio" (UX-20; manifest, layout metadata);
  *  - header (mobile top bar and desktop sidebar): the app icon (Moment mark tile, UX-20) + "Yongju Hong";
- *  - startup: dashboard shell immediately; no additional full-screen brand animation (MOBILE-STARTUP);
- *  - installed-app icons (public/app-icon*.png, also Android's system splash): restored YH initials; the header icon and
- *    the browser-tab favicon show it on a tile (UX-20).
+ *  - start (launch-screen.tsx): the Moment mark (open ring + dot) + "Curlio", "Moment Lab" below (UX-26 design);
+ *  - installed-app icons (public/app-icon*.png, also Android's system splash): the Moment mark on the design's #161616
+ *    tile (UX-26); the header icon and the browser-tab favicon show it on the same tile colour.
  * "Yongju Hong" is Source Serif 4 Medium (SIL Open Font License 1.1, © Adobe) and "Curlio" is Fraunces at wght 500 /
  * opsz 40 (SIL OFL 1.1, © The Fraunces Project Authors); licences in docs/design/fonts. Both are converted to outlines,
  * so no font file loads and nothing shifts when they appear. Visible names stay real text for assistive tech.
@@ -16,7 +16,7 @@ const CURLIO = "M1316 -366Q1314 -294 1276 -223Q1237 -152 1166 -93Q1095 -34 995 1
  *  larger here than in the installed-app icons (56% of the tile, not 32–40%) so it reads at header size. */
 export function YIcon({ size = 28 }: { size?: number }) {
   return <svg className="yh-icon" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <rect width="64" height="64" rx="16" fill="#1A1C20" /><g transform="translate(14.08 14.08) scale(.7467)"><path d="M31.61 7.69A18 18 0 1 1 16.39 7.69" fill="none" stroke="#E39A5B" strokeWidth="4.5" strokeLinecap="round" /><circle cx="24" cy="6" r="4" fill="#E39A5B" /></g>
+    <rect width="64" height="64" rx="16" fill="#161616" /><g transform="translate(14.08 14.08) scale(.7467)"><path d="M31.61 7.69A18 18 0 1 1 16.39 7.69" fill="none" stroke="#E39A5B" strokeWidth="4.5" strokeLinecap="round" /><circle cx="24" cy="6" r="4" fill="#E39A5B" /></g>
   </svg>;
 }
 

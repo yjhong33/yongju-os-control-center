@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { endLaunch } from "./launch-screen";
 
 /**
  * UX-11: marks <html data-scrolled> once the page has scrolled past 8px, which shows the top scroll fade
@@ -8,6 +9,7 @@ import { useEffect } from "react";
  */
 export default function ScrollState() {
   useEffect(() => {
+    endLaunch(); // UX-18: once any app screen is up, later loads use the skeleton, never the start screen again.
     const root = document.documentElement;
     let frame = 0, scrolled: boolean | null = null;
     const read = () => {

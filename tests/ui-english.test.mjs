@@ -20,6 +20,7 @@ const NOT_UI = new Map([
   ['app/home-briefing.tsx', 'legacy, not imported'],
   ['app/components/v2/project/project-tab-labels.ts', 'intended Korean (UX-11): project detail tab labels; keys and URL values stay English'],
   ['app/components/v2/project/grants-panel.tsx', 'intended Korean (UX-18): app text of the 지원 사업 tab only, by user request; other screens stay English'],
+  ['app/components/v2/launch-screen.tsx', 'intended Korean (UX-26): the start screen design\'s waiting line 잠시만 기다려 주세요; the rest stays English'],
   ['app/home-view.tsx', 'intended Korean (UX-18): the requested 홈 화면 편집 entry label; the rest of the home UI stays English'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
