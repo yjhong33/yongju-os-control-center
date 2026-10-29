@@ -1,0 +1,68 @@
+{
+  "manifest": {
+    "id": "/",
+    "name": "Curlio",
+    "short_name": "Curlio",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#0E0F10",
+    "theme_color": "#141A2E",
+    "icons": [
+      {
+        "src": "/app-icon-192.png?v=yh-20261029",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "/app-icon-512.png?v=yh-20261029",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "/app-icon-maskable-192.png?v=yh-20261029",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "maskable"
+      },
+      {
+        "src": "/app-icon-maskable-512.png?v=yh-20261029",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ]
+  },
+  "status": 200,
+  "cacheControl": "public, no-cache",
+  "icons": [
+    {
+      "src": "/app-icon-192.png?v=yh-20261029",
+      "status": 200,
+      "sha256": "6426f963406f99eed4882a77c07a76c1c32b27564c2a8712973fbba51a6db2a6",
+      "matchesLocal": true
+    },
+    {
+      "src": "/app-icon-512.png?v=yh-20261029",
+      "status": 200,
+      "sha256": "9605dbd1858a7662e23e5fddda39f5d3028a1963d622f2864f93072e42183d70",
+      "matchesLocal": true
+    },
+    {
+      "src": "/app-icon-maskable-192.png?v=yh-20261029",
+      "status": 200,
+      "sha256": "85450379ad1ff19c9478238b0102e61f16fe0c7fd5af3088ebf5cfbc4def9454",
+      "matchesLocal": true
+    },
+    {
+      "src": "/app-icon-maskable-512.png?v=yh-20261029",
+      "status": 200,
+      "sha256": "7c4343506c50bfb42f412571ee6f7dc5da02473cfc441029b848889d6c0216cb",
+      "matchesLocal": true
+    }
+  ],
+  "anonymousHome": 303,
+  "anonymousApi": 401
+}

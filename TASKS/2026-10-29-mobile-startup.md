@@ -1,7 +1,7 @@
 # TASK — MOBILE-STARTUP
 
 ## 상태
-- 상태: Validated (Ready/설계 Pass 후 구현, 배포 확인 중)
+- 상태: Done — 구현·로컬/CI 검증·동일 비공개 Worker 배포·운영 브라우저 확인 완료; 실제 설치OS cold/resume 미검증.
 - 담당: Codex
 - 목표 완료일: 2026-10-29
 
@@ -30,7 +30,7 @@ AGENTS/AUTONOMOUS, 제품·아키텍처·결정·운영·개발·품질 문서, 
 ## 12. 완료조건
 - [x] 내부 중복 로고 제거와 지역 로딩
 - [x] pnpm validate:project; pnpm exec tsc --noEmit; node --test tests/*.test.mjs; pnpm build; startup browser 검사
-- [ ] 실제 가능한 화면 확인과 설치환경 미검증 구분, 결과/상태 갱신
+- [x] 실제 가능한 화면 확인과 설치환경 미검증 구분, 결과/상태 갱신
 ## 13. 범위 밖 항목
 Claude 밝은 배경, 업무데이터/인증 재작성, native wrapper 생성, 신규서비스/원격schema.
 ## 14. 결과 보고 형식
@@ -39,3 +39,6 @@ CODEX_RESULT_TEMPLATE.md / docs/results/MOBILE-STARTUP.md
 필수검사 실패 시 배포 중단. 로그인/실기기 부재는 해당 확인만 미검증. 승인 거절 우회 금지.
 ## 설계 검토
 2026-10-29 Codex Pass: 목적·자산·최소권한·로딩/오류·회귀·증거·rollback 점검. 기존YH binary 재사용, 버전 query로 icon 재검사 유도, manifest no-cache 재검증. 기존 Worker 이전 version rollback, 사용자 데이터 불변.
+
+## 최종 증거
+배포af2ecdb / Actions40829860027 success / Worker b8c76f78-38ef-4265-9cf1-86b14f6da2d8. 전체536/536, docs/types/lint/build/startup browser Pass. 운영 manifest·4개YH icon bytes와 private303/401 확인. 결과: docs/results/MOBILE-STARTUP.md.

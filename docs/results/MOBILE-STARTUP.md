@@ -1,7 +1,7 @@
 # Codex Result Report — MOBILE-STARTUP
 
 ## Outcome
-- 상태: Validated — local gates passed; deployment verification pending.
+- 상태: Completed — 구현·검증·동일 비공개 Worker 배포 완료. 실제 Android/iOS 설치 검증은 미수행으로 분리.
 - 내부 중복 전체화면을 제거, 과거 YH 설치아이콘 복원. 실제 Android/iOS OS 시작은 미검증.
 
 ## 변경 파일
@@ -28,7 +28,7 @@ Android는 manifest icon/background/theme로 OS splash를 생성함. 웹앱에�
 | 명령/확인 | 결과 | 증거 |
 |---|---|---|
 | pnpm validate:project | Pass | docs/evidence/mobile-startup/validate.log |
-| node --test tests/*.test.mjs | Pass 536/536 | full-tests.log, final built Worker used |
+| node --test tests/*.test.mjs | Pass 536/536 | full-tests.log, final built Worker used (CI exact commit also536/536) |
 | pnpm exec tsc --noEmit | Pass | types.log (exit0) |
 | targeted eslint | Pass | lint.log (exit0) |
 | pnpm build | Pass | build.log, 6 data-free private shells; existing Vinext classification/legacy-manifest warnings |
@@ -36,12 +36,19 @@ Android는 manifest icon/background/theme로 OS splash를 생성함. 웹앱에�
 
 동일 최종 runtime 파일 SHA-256은 validated-source-sha256.json. code/core/ancillary gates, reload/reentry,401/503, 익명asset/401경계, no horizontal overflow 확인. 합성D1/OIDC만 사용, 실사용 자료와 구분. 최종 dark-390-code-loading.png에서 placeholder 즉시표시 확인, light-390-regional-loading.png에서 Home과 두 지역Loading 병행 확인. 이 증거는 OS splash 촬영이 아님.
 
+## 배포 및 운영 증거
+- 실제 source `af2ecdb2b879be80161a15e6cf9423f04e138ae3` → [Actions40829860027 success](https://github.com/yjhong33/yongju-os-control-center/actions/runs/40829860027), 동일SHA docs/types/build/536tests 전부 통과.
+- Worker `b8c76f78-38ef-4265-9cf1-86b14f6da2d8`, 2026-10-29 06:36:16UTC. 기존 https://yongju-os-private-trial.yongju5138.workers.dev/ 적용, 원격 migration 실행 없음.
+- 운영 새 Chrome 탭에서 header/tabs/Loading 직접 관측 후 Home 정상.390×844 가로넘침 없음, Calendar→Home과 새로고침 후 인증 유지/중복overlay 없음. 실제모바일OS가 아닌 MacChrome의 viewport 검사.
+- production-assets.json: 익명 manifest200/no-cache, versionURL4개 아이콘의 운영bytes=검증소스SHA-256 일치, 홈303/API401.
+- 운영 화면은 개인정보를 포함해 Git에 올리지 않고 로컬 `.sites-runtime/live-mobile.jpg`에 보관. 합성 screenshot은 docs/evidence/mobile-startup/에 버전관리. 운영 Calendar 연결경고는 변경전에도 있던 별도 장애로 그대로 남음.
+
 ## 완료조건 판정
 - [x] 내부 로고·고정 cover timer 제거; dashboard 구조/지역 loading
 - [x] 설치 아이콘이 홈 아이콘도 변경한다는 영향 명시
 - [x] 최종 필수검사
-- [ ] 배포 증거
-- [ ] 운영 브라우저 화면 확인
+- [x] 배포 증거
+- [x] 운영 브라우저 화면 확인
 - 실제 Android/iOS 설치 cold launch/resume: 미검증(기기 연결 없음). standalone matchMedia 에뮬레이션은 OS 검증으로 간주하지 않음.
 
 ## 가정

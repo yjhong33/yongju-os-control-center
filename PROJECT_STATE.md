@@ -3,7 +3,7 @@
 ## Mobile startup flow (2026-10-29)
 
 - Independent codex/mobile-startup-flow from actual deployed70d7852. Internal Curlio full-screen launch removed, dashboard skeleton immediately visible, tasks/materials load regionally. Existing YH install icons restored with version URL and manifest revalidation; no storage/session reset, no Claude light theme rewrite.
-- Local final536/536, docs/types/lint/build/startup browser Pass. Deployment and real OS cold/resume status: docs/results/MOBILE-STARTUP.md.
+- Local final536/536, docs/types/lint/build/startup browser Pass. Deployedaf2ecdb, Actions40829860027 success, Workerb8c76f78-38ef-4265-9cf1-86b14f6da2d8. Live Chrome390 entry/re-entry/reload authenticated, no overlay/overflow; real Android/iOS cold/resume unverified. Evidence: docs/results/MOBILE-STARTUP.md.
 
 
 ## LAM mail recovery + UX-24 integration (2026-10-26)

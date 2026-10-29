@@ -1,0 +1,29 @@
+{
+  "source": "af2ecdb2b879be80161a15e6cf9423f04e138ae3",
+  "actionsRun": 40829860027,
+  "conclusion": "success",
+  "url": "https://yongju-os-private-trial.yongju5138.workers.dev/",
+  "workerVersion": "b8c76f78-38ef-4265-9cf1-86b14f6da2d8",
+  "deployedAtUTC": "2026-10-29T06:36:16Z",
+  "ciTests": {
+    "tests": 536,
+    "pass": 536,
+    "fail": 0
+  },
+  "migrationExecuted": false,
+  "liveBrowser": {
+    "newEntry": "header/tabs/loading directly observed then dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "homeCalendarHome": true,
+    "reloadAuthenticated": true,
+    "launchOverlay": false,
+    "horizontalOverflow": false,
+    "existingCalendarConnectionWarning": "pre-existing, not repaired in this task"
+  },
+  "realInstalledAndroid": "unverified",
+  "realInstalledIOS": "unverified",
+  "slowNetwork": "synthetic request gates only; not production throttled"
+}
