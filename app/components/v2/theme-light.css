@@ -1,55 +1,82 @@
 /* Light theme "Siren" (2026-10-25, docs/redesign-light/design-spec.md, prompts/CLAUDE_LIGHT_STARBUCKS_REDESIGN.md).
    Soft and calm, after the Starbucks Korea app: a white page, one green for "tap here / you are here", full-width pill
    CTAs, small outline/filled pills, underline tabs, flat hairline lists and a flat bottom bar. Every rule below the two
-   light-only elements is scoped to html[data-theme="light"], so Midnight (dark) is untouched. Loaded after v2.css. */
+   light-only elements is scoped to html[data-theme="light"], so Midnight (dark) is untouched. Loaded after v2.css.
+   UX-25 (2026-10-29, docs/design/light-glass-room.md) keeps Siren's green, buttons, tabs and layout and changes the
+   materials: a softly lit room painted in CSS gradients behind everything, and panels made of frosted glass tokens
+   (--v2-room, --v2-glass*) that fall back to solid panels without backdrop-filter or with reduced transparency. */
 
 /* Light-only elements (the floating New task button and the Needs Attention progress bar) do not exist in Midnight. */
 .v2-fab, .v2-must-progress { display: none; }
 
 html[data-theme="light"] .v2-root {
-  --v2-text: #1A1A1A;
-  --v2-text-2: #5E5E5E;            /* 6.5:1 */
-  --v2-text-3: #767676;            /* 4.5:1 */
-  --v2-placeholder: #A0A0A0;
-  --v2-bg: #F4F3EF;                /* warm light grey page: white cards stand out on it */
-  --v2-surface: #FFFFFF;
-  --v2-surface-2: #F7F7F7;
+  /* UX-25 "glass room": text and green are one step deeper than Siren so they keep AA on the warm room and its glass.
+     Contrast is measured against the darkest room tone (#EBE5DB) with no glass in between. */
+  --v2-text: #1C1B19;
+  --v2-text-2: #4D4943;            /* 7.1:1 on #EBE5DB */
+  --v2-text-3: #66615A;            /* 4.9:1 on #EBE5DB */
+  --v2-placeholder: #9A958D;
+  --v2-bg: #F3EFE8;                /* room wall tone: sticky rows and anything that paints "the page" */
+  --v2-surface: #FFFFFF;           /* controls and inputs stay solid white */
+  --v2-surface-2: #F8F6F1;
   --v2-elevated: #FFFFFF;
-  --v2-band: #F7F7F7;
-  --v2-fill: #F4F4F4;
+  --v2-band: rgb(120 105 80 / .06);
+  --v2-fill: rgb(120 105 80 / .07);
   --v2-seg-bg: #FFFFFF;
-  --v2-line: #E8E8E8;
-  --v2-line-soft: #EFEFEF;
-  --v2-input-line: #8F8F8F;        /* control edges 3.3:1 */
-  /* Green: CTA #00874C (white text 4.6:1) · deep #00704A (6.2:1) · bright #00A862 fills only, never under text */
-  --v2-primary: #00874C;
-  --v2-primary-hover: #00704A;
-  --v2-primary-ink: #00704A;
-  --v2-primary-soft: #E6F4EC;
-  --v2-primary-soft-hover: #D6EDE0;
-  --v2-primary-line: #BFE3CF;
+  --v2-line: rgb(110 95 70 / .16);
+  --v2-line-soft: rgb(110 95 70 / .11);
+  --v2-input-line: #7E7A73;        /* control edges 3.9:1 on glass */
+  /* Green: CTA #00753F (white text 5.8:1, 4.6:1 as text on the room) · deep #00663A · bright #00A862 fills only */
+  --v2-primary: #00753F;
+  --v2-primary-hover: #00663A;
+  --v2-primary-ink: #00663A;
+  --v2-primary-soft: #E3F1E8;
+  --v2-primary-soft-hover: #D3EADC;
+  --v2-primary-line: #B5DCC5;
+  /* Room: a bright window up and to the left, diffuse light falling across a warm ivory wall, a soft wall/floor seam
+     and a slightly deeper floor. Painted once on the root's own background (scrolls with the page, no fixed layer and
+     no image), sized to the first screen; below it the page continues in the floor tone. */
+  --v2-room-floor: #EEE9E1;
+  --v2-room:
+    radial-gradient(18% 34% at 12% 16%, rgb(255 255 255 / .9), rgb(255 255 255 / .35) 55%, transparent 80%) no-repeat 0 0 / 100% 100vh,
+    radial-gradient(75% 55% at 8% 0%, rgb(255 252 244 / .85), transparent 70%) no-repeat 0 0 / 100% 100vh,
+    linear-gradient(118deg, transparent 22%, rgb(255 255 255 / .3) 30%, transparent 38%, rgb(255 255 255 / .2) 44%, transparent 52%) no-repeat 0 0 / 100% 100vh,
+    radial-gradient(42% 60% at 106% 40%, rgb(170 150 120 / .15), transparent 75%) no-repeat 0 0 / 100% 100vh,
+    radial-gradient(34% 8% at 32% 82%, rgb(255 255 255 / .38), transparent 75%) no-repeat 0 0 / 100% 100vh,
+    linear-gradient(180deg, transparent 0 57%, rgb(255 255 255 / .2) 61%, rgb(200 186 162 / .08) 65%, rgb(200 186 162 / .2) 100%) no-repeat 0 0 / 100% 100vh,
+    linear-gradient(180deg, #FAF7F2 0, #F3EFE8 58%, var(--v2-room-floor) 100%) no-repeat 0 0 / 100% 100vh,
+    var(--v2-room-floor);
+  --v2-neutral-bg: #F4F1EB;
+  /* Glass. Solid by default; translucent only where backdrop-filter works and transparency isn't reduced (below).
+     glass = section panels (blurred) · soft = cards loose on the page or inside a panel (no blur) · read = long text and
+     tables · bar = bottom bar, sidebar, sticky tab rows, menus. */
+  --v2-glass: #FFFDFA; --v2-glass-soft: #FFFDFA; --v2-glass-read: #FFFEFC; --v2-glass-bar: #FFFDFA;
+  --v2-glass-blur: none; --v2-glass-bar-blur: none;
+  --v2-glass-edge: rgb(255 255 255 / .85);
+  --v2-glass-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(110 95 70 / .07), 0 1px 2px rgb(60 48 30 / .04), 0 12px 32px -12px rgb(60 48 30 / .16);
+  --v2-glass-shadow-soft: 0 0 0 1px rgb(110 95 70 / .08), 0 1px 2px rgb(60 48 30 / .05), 0 6px 16px -8px rgb(60 48 30 / .12);
   --v2-green-bright: #00A862;
   --v2-gold: #8A6E45;
   --v2-ink-dark: #2C2A29;
   --v2-on-primary: #FFFFFF;
   --v2-hover: #F4F4F4; --v2-row-hover: #FAFAFA;
-  --v2-today-bg: #F2FAF6;
-  --v2-selection: rgb(0 135 76 / .18);
-  --v2-spin-track: #BFE3CF;
-  --v2-danger: #D93025; --v2-danger-bg: #FDECEA; --v2-danger-line: #F5C2BD;
-  --v2-done: #00704A; --v2-done-bg: #E6F4EC;
+  --v2-today-bg: rgb(0 117 63 / .06);
+  --v2-selection: rgb(0 117 63 / .18);
+  --v2-spin-track: #B5DCC5;
+  --v2-danger: #C5281C; --v2-danger-bg: #FDECEA; --v2-danger-line: #F5C2BD;
+  --v2-done: #00663A; --v2-done-bg: #E3F1E8;
   --v2-unverified: #8A6E45; --v2-unverified-bg: #F7F1E8; --v2-unverified-line: #E6D7BF;
-  --v2-shadow: rgb(0 0 0 / .08);
-  --v2-shadow-card: 0 1px 2px rgb(40 35 25 / .05), 0 6px 18px -4px rgb(40 35 25 / .08);
-  --v2-shadow-lift: 0 2px 4px rgb(40 35 25 / .06), 0 12px 28px -6px rgb(40 35 25 / .14);
-  --v2-shadow-pop: 0 4px 16px rgb(0 0 0 / .14);
-  --v2-pop-bg: #FFFFFF;
-  --v2-tabbar-bg: #FFFFFF;
+  --v2-shadow: rgb(60 48 30 / .1);
+  --v2-shadow-card: var(--v2-glass-shadow);
+  --v2-shadow-lift: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(110 95 70 / .08), 0 2px 4px rgb(60 48 30 / .06), 0 16px 36px -12px rgb(60 48 30 / .22);
+  --v2-shadow-pop: 0 0 0 1px rgb(110 95 70 / .08), 0 12px 36px -8px rgb(60 48 30 / .24);
+  --v2-pop-bg: var(--v2-glass-bar);
+  --v2-tabbar-bg: var(--v2-glass-bar);
   --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
   --v2-toast-bg: #2C2A29; --v2-toast-ink: #FFFFFF; --v2-toast-link: #8FD9B4;
   /* Quiet roles: icons are grey; colour only where it carries meaning */
-  --v2-role-week: #767676; --v2-role-weather: #767676; --v2-role-attention: #767676;
-  --v2-role-project: #767676; --v2-role-learn: #767676; --v2-role-schedule: #767676;
+  --v2-role-week: #66615A; --v2-role-weather: #66615A; --v2-role-attention: #66615A;
+  --v2-role-project: #66615A; --v2-role-learn: #66615A; --v2-role-schedule: #66615A;
   --v2-cal-event: #4A7BB7; --v2-cal-event-ink: #2F5A8F;
   --v2-cal-learn: #7E6BB0; --v2-cal-learn-ink: #5A4891;
   --v2-cal-project: #B98A3E; --v2-cal-project-ink: #7A5A22;
@@ -58,9 +85,29 @@ html[data-theme="light"] .v2-root {
   --v2-pc-amber: #C99A4B; --v2-pc-amber-ink: #8A6326; --v2-pc-violet: #8F7CC2; --v2-pc-violet-ink: #62509A;
   --v2-pc-rose: #CF7A86; --v2-pc-rose-ink: #A0495A;
   accent-color: #00A862;
-  background: var(--v2-bg);
+  background: var(--v2-room);
 }
+/* The document colour stays #F4F3EF: app/layout.tsx (boot paint, start screen, theme-color) uses the same value, so the
+   start screen hands over without a colour jump. The room starts within a step of it. */
 html[data-theme="light"], html[data-theme="light"] body { background: #F4F3EF; }
+/* Translucent glass only where the blur exists. Reduced transparency (Settings › Accessibility on Apple devices, where
+   the browser exposes it) brings back the solid panels. Safari and Firefox don't expose that setting yet, so the solid
+   values are restored by a "reduce" query instead of gating the glass on "no-preference". */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme="light"] .v2-root {
+    --v2-glass: rgb(255 254 251 / .64); --v2-glass-soft: rgb(255 254 251 / .58); --v2-glass-read: rgb(255 254 251 / .93);
+    --v2-glass-bar: rgb(252 250 246 / .74);
+    --v2-glass-blur: blur(14px) saturate(120%); --v2-glass-bar-blur: blur(20px) saturate(130%);
+  }
+  /* Phones blur less: it reads the same at this size and costs less while scrolling. */
+  @media (max-width: 599px) { html[data-theme="light"] .v2-root { --v2-glass-blur: blur(10px) saturate(115%); } }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="light"] .v2-root {
+    --v2-glass: #FFFDFA; --v2-glass-soft: #FFFDFA; --v2-glass-read: #FFFEFC; --v2-glass-bar: #FFFDFA;
+    --v2-glass-blur: none; --v2-glass-bar-blur: none;
+  }
+}
 
 /* ---------- Type ---------- */
 html[data-theme="light"] .v2-h1 { font-size: 24px; line-height: 31px; font-weight: 800; letter-spacing: -.02em; }
@@ -79,14 +126,25 @@ html[data-theme="light"] .v2-sec-title { gap: 10px; }
 html[data-theme="light"] .v2-home-sec-head a { font-size: 13px; font-weight: 500; color: var(--v2-text-2) !important; }
 html[data-theme="light"] .v2-home-sec-head .v2-sec-add { color: var(--v2-primary) !important; }
 
-/* ---------- Surfaces: flat lists with hairlines; cards only where a card is the thing ---------- */
-/* White cards on the warm grey page, a soft two-layer shadow, no outline; rows inside keep 16px side padding. */
+/* ---------- Surfaces: glass panels over the room (UX-25) ---------- */
+/* Three steps. Section panels are blurred glass with a bright rim (the inset highlight in --v2-glass-shadow, so the box
+   keeps its size). A panel inside a panel, and cards loose on the page, are "soft": a lighter fill with no blur of their
+   own, so the effect never stacks. Long text and tables sit on near-solid "read" glass. Text is never filtered. */
 html[data-theme="light"] :is(.v2-panel, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block, .v2-list, .v2-today-list, .v2-tinted) {
-  border: 0; border-radius: 16px; background: #FFFFFF; box-shadow: var(--v2-shadow-card);
+  border: 0; border-radius: 18px; background: var(--v2-glass); box-shadow: var(--v2-glass-shadow);
+  -webkit-backdrop-filter: var(--v2-glass-blur); backdrop-filter: var(--v2-glass-blur);
 }
+html[data-theme="light"] :is(.v2-panel, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block, .v2-list, .v2-today-list, .v2-tinted)
+  :is(.v2-panel, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block, .v2-list, .v2-today-list, .v2-tinted) {
+  border-radius: 14px; background: var(--v2-glass-soft); box-shadow: var(--v2-glass-shadow-soft); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme="light"] :is(.v2-mail-msg, .v2-lam-block, .v2-panel:has(.v2-read, .v2-lam-table, .v2-mail-body)) {
+  background: var(--v2-glass-read); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme="light"] .v2-read-card { background: #FAF8F4; border-color: var(--v2-line-soft); }
 html[data-theme="light"] :is(.v2-list, .v2-today-list) { padding: 2px 16px; }
 html[data-theme="light"] :is(.v2-list > .v2-row + .v2-row, .v2-list > * + .v2-row, .v2-today-list li + li) { border-top-color: var(--v2-line-soft); }
-html[data-theme="light"] :is(.v2-empty, .v2-empty-state) { border: 1px dashed #D9D6CE; background: rgb(255 255 255 / .6); border-radius: 16px; color: var(--v2-text-2); }
+html[data-theme="light"] :is(.v2-empty, .v2-empty-state) { border: 1px dashed rgb(110 95 70 / .26); background: var(--v2-glass-soft); border-radius: 16px; color: var(--v2-text-2); }
 
 /* ---------- Buttons ---------- */
 html[data-theme="light"] .v2-btn { border: 1px solid var(--v2-primary); background: #FFFFFF; color: var(--v2-primary-ink) !important; font-weight: 600; box-shadow: none; }
@@ -109,7 +167,7 @@ html[data-theme="light"] .v2-arrival-done { color: var(--v2-primary-ink); }
 html[data-theme="light"] .v2-dot:not([data-read]) { width: 6px; height: 6px; flex-basis: 6px; background: var(--v2-green-bright); }
 html[data-theme="light"] .v2-dot[data-read] { box-shadow: inset 0 0 0 1.5px var(--v2-input-line); }
 /* Chips: small rectangles, green when chosen. */
-html[data-theme="light"] .v2-chip { border-radius: 6px; border: 1px solid #CFCFCF; background: #FFFFFF; color: var(--v2-text-2); }
+html[data-theme="light"] .v2-chip { border-radius: 6px; border: 1px solid rgb(110 95 70 / .24); background: #FFFFFF; color: var(--v2-text-2); }
 html[data-theme="light"] :is(.v2-chip[aria-pressed="true"], .v2-chip[aria-current="page"]) { border-color: var(--v2-primary); background: var(--v2-primary); color: #FFFFFF; }
 
 /* ---------- Fields: underline style ---------- */
@@ -130,37 +188,41 @@ html[data-theme="light"] :is(.v2-seg-btn[aria-selected="true"], .v2-seg-btn[aria
 html[data-theme="light"] :is(.v2-seg-btn[aria-checked="true"], .v2-seg-btn[aria-selected="true"]) .v2-cal-dot { box-shadow: 0 0 0 2px #FFFFFF; }
 
 /* ---------- Underline tabs: project, settings, calendar Month/Week/Day ---------- */
-html[data-theme="light"] :is(.v2-project-tabs, .v2-settings-tabs) { background: var(--v2-bg); border-bottom: 1px solid #E2E0D9; }
+html[data-theme="light"] :is(.v2-project-tabs, .v2-settings-tabs) { background: var(--v2-glass-bar); border-bottom: 1px solid var(--v2-line);
+  -webkit-backdrop-filter: var(--v2-glass-bar-blur); backdrop-filter: var(--v2-glass-bar-blur); }
 html[data-theme="light"] .v2-tab-btn { color: var(--v2-text-3); font-weight: 500; }
 html[data-theme="light"] :is(.v2-tab-btn[aria-selected="true"], .v2-tab-btn[aria-current="page"]) { color: var(--v2-text); font-weight: 700; border-bottom-color: var(--v2-primary); }
-html[data-theme="light"] .v2-cal-seg { padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 #E2E0D9; }
+html[data-theme="light"] .v2-cal-seg { padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 var(--v2-line); }
 html[data-theme="light"] .v2-cal-seg > button { border-radius: 0; color: var(--v2-text-3); font-weight: 500; }
 html[data-theme="light"] .v2-cal-seg > button[aria-pressed="true"] { background: transparent; color: var(--v2-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--v2-primary); }
 
-/* ---------- Bottom bar: flat, white, pinned to the bottom edge; the current tab is green ---------- */
+/* ---------- Bottom bar: pinned to the bottom edge, frosted glass; the current tab is green ---------- */
 html[data-theme="light"] .v2-root { --v2-tabbar-h: 58px; }
 html[data-theme="light"] .v2-tabs {
   inset: auto 0 var(--v2-visible-lift, 0px) 0; max-width: none; margin: 0; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  gap: 0; border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: #FFFFFF; box-shadow: none;
+  gap: 0; border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: var(--v2-glass-bar); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7);
 }
-html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-theme="light"] .v2-tab { border-radius: 0; color: #767676 !important; font-size: 11px; font-weight: 600; }
+/* The blur stays on the bar's own pseudo-element (v2.css UX-11 note: WebKit drops a fixed bar that blurs itself). */
+html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: var(--v2-glass-bar-blur); backdrop-filter: var(--v2-glass-bar-blur); }
+html[data-theme="light"] .v2-tab { border-radius: 0; color: var(--v2-text-3) !important; font-size: 11px; font-weight: 600; }
 html[data-theme="light"] .v2-tab[aria-current="page"] { background: transparent; color: var(--v2-primary) !important; }
 html[data-theme="light"] .v2-top-fade { display: none; }
 
 /* ---------- Desktop sidebar ---------- */
-html[data-theme="light"] .v2-sidebar { background: #FFFFFF; border-right: 1px solid var(--v2-line); }
+html[data-theme="light"] .v2-sidebar { background: var(--v2-glass-bar); border-right: 1px solid var(--v2-line); box-shadow: inset -1px 0 0 rgb(255 255 255 / .6);
+  -webkit-backdrop-filter: var(--v2-glass-bar-blur); backdrop-filter: var(--v2-glass-bar-blur); }
 html[data-theme="light"] .v2-nav { border-radius: 0; color: var(--v2-text-2) !important; }
 html[data-theme="light"] .v2-nav[aria-current="page"] { background: transparent; color: var(--v2-primary) !important; box-shadow: inset 3px 0 0 var(--v2-primary); }
 
 /* ---------- Menus, dialogs, sheets, toasts ---------- */
-html[data-theme="light"] .v2-pop { border: 1px solid var(--v2-line); background: #FFFFFF; box-shadow: var(--v2-shadow-pop); border-radius: 8px; }
-html[data-theme="light"] :is(.v2-dialog-box, .v2-capture, .v2-home-event-dialog) { border: 0; background: #FFFFFF; box-shadow: var(--v2-shadow-pop); border-radius: 12px; }
-html[data-theme="light"] :is(.v2-capture, .v2-dialog, .v2-home-event-dialog)::backdrop { background: rgb(0 0 0 / .45); }
+html[data-theme="light"] .v2-pop { border: 1px solid var(--v2-glass-edge); background: var(--v2-glass-read); box-shadow: var(--v2-shadow-pop); border-radius: 12px; }
+/* Dialogs hold forms, so they stay solid; the dimmed room behind them is warm rather than black. */
+html[data-theme="light"] :is(.v2-dialog-box, .v2-capture, .v2-home-event-dialog) { border: 0; background: #FFFEFC; box-shadow: var(--v2-shadow-pop); border-radius: 16px; }
+html[data-theme="light"] :is(.v2-capture, .v2-dialog, .v2-home-event-dialog)::backdrop { background: rgb(44 36 24 / .4); }
 html[data-theme="light"] .v2-dialog-actions .v2-btn { min-height: 36px; padding: 0 18px; font-size: 14px; }
 html[data-theme="light"] .v2-toast { border-radius: 8px; }
 html[data-theme="light"] :is(.v2-alert-danger, .v2-alert-info) { border: 0; border-radius: 8px; }
-html[data-theme="light"] .v2-weather-pill { border: 1px solid var(--v2-line); background: #FFFFFF; box-shadow: none; }
+html[data-theme="light"] .v2-weather-pill { border: 1px solid var(--v2-line); background: var(--v2-glass-soft); box-shadow: none; }
 html[data-theme="light"] .v2-weather-pill svg { color: var(--v2-text-2); }
 html[data-theme="light"] .v2-sync-chip { background: var(--v2-band); }
 html[data-theme="light"] .v2-theme-option[data-checked] { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
@@ -188,14 +250,15 @@ html[data-theme="light"] .v2-weekly-card .v2-icon-btn { color: #5E4335; }
 /* Tasks button: a small outline pill (the floating button is the main way to add). */
 html[data-theme="light"] .v2-capture-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
 /* Today: a flat list; times in green, all-day on a soft green mark. */
-html[data-theme="light"] .v2-today-allday { background: #EEF7F2; border: 0; border-radius: 16px; box-shadow: inset 4px 0 0 var(--v2-green-bright), var(--v2-shadow-card); padding: 10px 16px 10px 18px; }
+html[data-theme="light"] .v2-today-allday { background: linear-gradient(rgb(0 117 63 / .07), rgb(0 117 63 / .07)), var(--v2-glass-soft); border: 0; border-radius: 16px;
+  box-shadow: inset 4px 0 0 var(--v2-green-bright), var(--v2-glass-shadow-soft); padding: 10px 16px 10px 18px; }
 html[data-theme="light"] .v2-today-label { color: var(--v2-text-3); }
 html[data-theme="light"] .v2-today-list .v2-today-time { color: var(--v2-primary-ink); font-weight: 700; }
-/* Next Actions: white cards, project colour as a small mark, round check. */
-/* White cards with a slim project-colour stripe on the left; the icon sits on a soft tile of the same colour. */
+/* Next Actions: soft glass cards (no blur of their own) with a slim project-colour stripe on the left; the icon sits on a
+   soft tile of the same colour; round check. */
 html[data-theme="light"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]) {
-  background: #FFFFFF; border: 0; border-radius: 14px; color: var(--v2-text) !important;
-  box-shadow: inset 4px 0 0 var(--pc), var(--v2-shadow-card); transition: box-shadow .2s ease-out, transform .2s ease-out;
+  background: var(--v2-glass-soft); border: 0; border-radius: 14px; color: var(--v2-text) !important;
+  box-shadow: inset 4px 0 0 var(--pc), var(--v2-glass-shadow-soft); transition: box-shadow .2s ease-out, transform .2s ease-out;
 }
 @media (hover: hover) { html[data-theme="light"] :is(.v2-pj-stack .v2-pj-card[data-pc], .v2-project-card[data-pc]):hover { box-shadow: inset 4px 0 0 var(--pc), var(--v2-shadow-lift); transform: translateY(-1px); } }
 html[data-theme="light"] .v2-pj-stack .v2-pj-headline .v2-pj-name { font-size: 12px; font-weight: 600; color: var(--v2-text-2) !important; }
@@ -210,7 +273,7 @@ html[data-theme="light"] .v2-todo-check:is(:hover, :focus-visible) > svg { borde
 html[data-theme="light"] .v2-project-card[data-pc] .v2-project-card-title { color: var(--v2-text); }
 html[data-theme="light"] .v2-project-card-module { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
 /* Needs Attention progress ("star" bar): confirmed out of total, from the numbers already shown. */
-html[data-theme="light"] .v2-must-progress { display: block; height: 6px; margin: -2px 2px 2px; border-radius: 999px; background: #E4E1D8; overflow: hidden; }
+html[data-theme="light"] .v2-must-progress { display: block; height: 6px; margin: -2px 2px 2px; border-radius: 999px; background: rgb(110 95 70 / .14); overflow: hidden; }
 html[data-theme="light"] .v2-must-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--v2-green-bright); transition: width .3s ease-out; }
 
 /* ---------- Floating New task button (phones, Home · Calendar · Projects) ---------- */
@@ -232,7 +295,7 @@ html[data-theme="light"] .v2-fab[data-compact] .v2-fab-label { max-width: 0; opa
 html[data-theme="light"] body:has(dialog[open]) .v2-fab, html[data-keyboard="open"][data-theme="light"] .v2-fab { display: none; }
 
 /* ---------- Calendar ---------- */
-html[data-theme="light"] .v2-cal-icon { border-color: #CFCFCF; color: var(--v2-text) !important; }
+html[data-theme="light"] .v2-cal-icon { border-color: rgb(110 95 70 / .24); color: var(--v2-text) !important; }
 html[data-theme="light"] .v2-cal-cell { border-top-color: var(--v2-line-soft); }
 html[data-theme="light"] .v2-cal-cell[aria-selected="true"] { background: var(--v2-primary-soft); }
 html[data-theme="light"] .v2-cal-cell[aria-current="date"] .v2-cal-cell-n { background: var(--v2-primary); color: #FFFFFF; }
@@ -242,7 +305,7 @@ html[data-theme="light"] .v2-cal-strip-day[aria-pressed="true"] > b { color: var
 @media (max-width: 599px) { html[data-theme="light"] .v2-cal-head .v2-h1 { font-size: 21px; line-height: 28px; white-space: nowrap; } }
 html[data-theme="light"] .v2-cal-pill[data-allday] { background: color-mix(in srgb, var(--cal) 10%, #FFFFFF); }
 html[data-theme="light"] :is(.v2-cal-day-box, .v2-cal-item, .v2-cal-item[data-google], .v2-cal-day-box[data-google]) {
-  background: #FFFFFF; border: 1px solid var(--v2-line); box-shadow: inset 3px 0 0 var(--cal); border-radius: 6px;
+  background: var(--v2-glass-read); border: 1px solid var(--v2-line); box-shadow: inset 3px 0 0 var(--cal); border-radius: 6px;
 }
 html[data-theme="light"] .v2-cal-watermark { color: #1A1A1A; }
 
