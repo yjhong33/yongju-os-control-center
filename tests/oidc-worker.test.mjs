@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {wri
 test('real built Workers OIDC round-trip and private D1 project/weekly persistence',async()=>{
  const h=await oidcWorkerFixture(),timings=[];try{
  for(const path of ['/manifest.webmanifest','/app-icon-192.png','/app-icon-512.png','/app-icon-maskable-192.png','/app-icon-maskable-512.png','/favicon.svg']){
-  const r=await h.fetch(path);assert.equal(r.status,200,path);assert.equal(r.headers.get('cache-control'),'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
+  const r=await h.fetch(path);assert.equal(r.status,200,path);assert.equal(r.headers.get('cache-control'),path==='/manifest.webmanifest'?'public, no-cache':'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
   assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync('public'+path),'public build asset bytes match');
   const head=await h.fetch(path,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');assert.equal(head.headers.get('set-cookie'),null);
  }

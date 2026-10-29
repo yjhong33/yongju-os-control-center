@@ -1,0 +1,57 @@
+{
+  "source": "synthetic built Worker",
+  "cases": [
+    {
+      "theme": "dark",
+      "width": 390,
+      "codeLoading": true,
+      "coreLoading": true,
+      "regionalLoading": true,
+      "reentry": true,
+      "reload": true,
+      "overflow": false,
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "codeLoading": true,
+      "coreLoading": true,
+      "regionalLoading": true,
+      "reentry": true,
+      "reload": true,
+      "overflow": false,
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "codeLoading": true,
+      "coreLoading": true,
+      "regionalLoading": true,
+      "reentry": true,
+      "reload": true,
+      "overflow": false,
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "reduce": true,
+      "standalone": true,
+      "codeLoading": true,
+      "coreLoading": true,
+      "regionalLoading": true,
+      "reentry": true,
+      "reload": true,
+      "overflow": false,
+      "pageErrors": []
+    }
+  ],
+  "errors": [
+    401,
+    503
+  ],
+  "realAndroid": false,
+  "realIOS": false
+}

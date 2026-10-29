@@ -1,0 +1,2 @@
+$ node scripts/validate-project-docs.mjs
+Project documentation validation passed (13 files).

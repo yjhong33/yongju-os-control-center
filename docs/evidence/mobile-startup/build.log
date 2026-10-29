@@ -1,0 +1,89 @@
+$ node scripts/build-private-trial.mjs
+
+  vinext build  (Vite 8.0.13)
+
+[1/5] analyze client references...
+[2Ktransforming...✓ 428 modules transformed.
+rendering chunks...
+✓ built in 1.35s
+[2/5] analyze server references...
+[2Ktransforming...✓ 335 modules transformed.
+rendering chunks...
+✓ built in 630ms
+[3/5] build rsc environment...
+[2Ktransforming...✓ 425 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 943ms
+[4/5] build client environment...
+[2Ktransforming...✓ 2149 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.84s
+[5/5] build ssr environment...
+[2Ktransforming...✓ 337 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.01s
+[0m
+  Route (app)
+  ┌ ○ /                          
+  ├ λ /api/account/export        
+  ├ λ /api/ai-requests           
+  ├ λ /api/ai-requests/:id       
+  ├ λ /api/ai-requests/:id/review
+  ├ λ /api/ai-requests/:id/run   
+  ├ λ /api/calendar/:path*       
+  ├ λ /api/display-settings      
+  ├ λ /api/gmail/:path*          
+  ├ λ /api/goals/:id             
+  ├ λ /api/lam-journal           
+  ├ λ /api/lam-journal/:id       
+  ├ λ /api/lam-onboarding/:path* 
+  ├ λ /api/lam/:id/insight-links 
+  ├ λ /api/library               
+  ├ λ /api/library/:id           
+  ├ λ /api/library/:id/confirm   
+  ├ λ /api/life                  
+  ├ λ /api/life/domains/:id      
+  ├ λ /api/life/journal/:id      
+  ├ λ /api/life/journal/archived 
+  ├ λ /api/notion/:path*         
+  ├ λ /api/patent-schedule/:path*
+  ├ λ /api/project-modules/:path*
+  ├ λ /api/projects/:path*       
+  ├ λ /api/tasks                 
+  ├ λ /api/weather/:path*        
+  ├ λ /api/weekly-concepts       
+  ├ ? /archive                   
+  ├ ƒ /calendar                  
+  ├ ƒ /lam-journal               
+  ├ ƒ /library/:id               
+  ├ ○ /life                      
+  ├ ○ /projects                  
+  ├ ƒ /search                    
+  ├ ○ /settings                  
+  ├ ? /test-data                 
+  ├ ƒ /v2-preview/archive        
+  ├ ƒ /v2-preview/settings       
+  ├ ƒ /v2-preview/weekly         
+  ├ ○ /weekly                    
+  └ ƒ /workroom                  
+
+  λ API  ƒ Dynamic  ○ Static  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+
+[vinext] Production server for prerendering running at http://127.0.0.1:59600
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+[vinext] Legacy manifest detected: missing `fallback` flag for route. Using bracket heuristic for fallback-shell detection. A concrete URL containing literal brackets may be misclassified as a fallback shell.
+Prepared data-free private HTML/RSC shells: 6

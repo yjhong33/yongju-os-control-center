@@ -1,5 +1,11 @@
 # Project State
 
+## Mobile startup flow (2026-10-29)
+
+- Independent codex/mobile-startup-flow from actual deployed70d7852. Internal Curlio full-screen launch removed, dashboard skeleton immediately visible, tasks/materials load regionally. Existing YH install icons restored with version URL and manifest revalidation; no storage/session reset, no Claude light theme rewrite.
+- Local final536/536, docs/types/lint/build/startup browser Pass. Deployment and real OS cold/resume status: docs/results/MOBILE-STARTUP.md.
+
+
 ## LAM mail recovery + UX-24 integration (2026-10-26)
 
 - Latest verified private Worker source `8f7586249f7ee06a0b1e0b7f53693794e0f37409`, Actions `40320784631` success, Worker `19029d9c-f68e-48c7-a84e-d85846a1238e`. Backend4e34ce5 plus Claude809ff54/1f64e2e integrated; no main merge/schema/new scope/cost/provider send. Original worktrees preserved.

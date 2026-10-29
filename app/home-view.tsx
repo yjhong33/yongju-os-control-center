@@ -43,7 +43,7 @@ function toArrival(item: LibraryItem): Arrival {
  * UX-18: section and card order come from the account's display settings (Edit Home at the bottom); "Save a material"
  * left Home (materials are still saved from a project's mail/material tabs and the library).
  */
-export default function HomeView({ life, lamEntries, attention, attentionError = null, retryAttention, tasks = null, tasksFailed = false, retryTasks }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; attention: AttentionData | null; attentionError?: number | null; retryAttention?: () => void; tasks?: HomeTask[] | null; tasksFailed?: boolean; retryTasks?: () => void }) {
+export default function HomeView({ life, lamEntries, attention, attentionError = null, retryAttention, tasks = null, tasksFailed = false, retryTasks, tasksLoading = false }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; attention: AttentionData | null; attentionError?: number | null; retryAttention?: () => void; tasks?: HomeTask[] | null; tasksFailed?: boolean; tasksLoading?: boolean; retryTasks?: () => void }) {
   const today = kstToday();
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
@@ -66,11 +66,12 @@ export default function HomeView({ life, lamEntries, attention, attentionError =
   for (const task of tasks ?? []) tasksByProject.set(task.projectId, [...(tasksByProject.get(task.projectId) ?? []), task]);
   for (const list of tasksByProject.values()) list.sort((a, b) => a.position - b.position);
 
-  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && (attention?.summary.total ?? 0) === 0;
+  const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && attention !== null && attention.summary.total === 0;
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next Actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
+            {tasksLoading && <p role="status" className="v2-meta">Loading tasks…</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
               <EmptyState icon={FolderKanban} title="No active projects" action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />New project</Link>} />

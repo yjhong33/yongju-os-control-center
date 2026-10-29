@@ -1,7 +1,5 @@
 "use client";
 import ShellSkeleton from "./components/v2/shell-skeleton";
-import LaunchScreen, { launch } from "./components/v2/launch-screen";
-import { useCallback, useState } from "react";
 import type { HomeTask } from "./components/v2/project/project-quick-actions";
 import { HOME_URLS } from "./home-reads";
 import HomeView from "./home-view";
@@ -25,17 +23,13 @@ export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
  const library = usePrivateRead<AttentionData>(HOME_URLS.library, refreshKey);
  const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
- // UX-18: on a cold start the start screen stays until Home's first data is in, then fades over the ready Home.
- const [launching, setLaunching] = useState(() => !launch.done);
- const gone = useCallback(() => setLaunching(false), []);
  // UX-18: wait for the first display-settings answer too (ready or not), so cards never jump from the default order to the
  // saved one after Home appears.
  const layout = useDisplaySettings();
  const layoutPending = layout.phase === "idle" || layout.phase === "loading";
- if ((!life.data && life.loading) || (!library.data && library.loading) || (!tasks.data && tasks.loading) || layoutPending) return launching ? <LaunchScreen /> : <ShellSkeleton active="home" />;
- const cover = launching && <LaunchScreen leaving onGone={gone} />;
- if (!life.data) return <>{cover}<AppShell active="home"><PrivateReadState read={life} /></AppShell></>;
+ if ((!life.data && life.loading) || layoutPending) return <ShellSkeleton active="home" />;
+ if (!life.data) return <AppShell active="home"><PrivateReadState read={life} /></AppShell>;
  // UX-19: a failed attention read (e.g. 503 schema_required before the confirmation column exists) no longer blanks Home;
  // Needs Attention shows its own error and retry, and nothing pretends to be confirmed or empty.
- return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} attention={library.data} attentionError={library.error} retryAttention={library.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} /></>;
+ return <HomeView life={life.data.life} lamEntries={life.data.lamEntries} attention={library.data} attentionError={library.error} retryAttention={library.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} tasksLoading={tasks.loading && !tasks.data} />;
 }

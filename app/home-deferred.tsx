@@ -1,7 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "./components/v2/shell-skeleton";
-import LaunchScreen, { launch } from "./components/v2/launch-screen";
 import { primePrivateReads } from "./components/v2/private-read";
 import { refreshProjects } from "./components/v2/project/project-store";
 import { refreshDisplaySettings } from "./components/v2/home/display-settings";
@@ -13,7 +12,6 @@ if (typeof window !== "undefined") { primePrivateReads(homeReadUrls()); void ref
 
 const Screen = dynamic(() => import("./home-screen"), {
   ssr: false,
-  // UX-18: a cold start shows the [Y][YH] start screen; later in-app loads (and errors) show the shell skeleton.
-  loading: ({error, retry}) => error || launch.done ? <ShellSkeleton active="home" error={error} retry={retry} /> : <LaunchScreen />,
+  loading: ({error, retry}) => <ShellSkeleton active="home" error={error} retry={retry} />,
 });
 export default function Deferred({refreshKey}:{refreshKey:number}) { return <Screen refreshKey={refreshKey} />; }

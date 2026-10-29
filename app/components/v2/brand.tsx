@@ -2,8 +2,8 @@
  * Brand (UX-18). Each brand position has its own name:
  *  - installed app / document title: "Curlio" (UX-20; manifest, layout metadata);
  *  - header (mobile top bar and desktop sidebar): the app icon (Moment mark tile, UX-20) + "Yongju Hong";
- *  - start (launch-screen.tsx): the Moment mark (open ring + dot) + "Curlio", "Moment Lab" below (UX-20);
- *  - installed-app icons (public/app-icon*.png, also Android's system splash): the Moment mark alone; the header icon and
+ *  - startup: dashboard shell immediately; no additional full-screen brand animation (MOBILE-STARTUP);
+ *  - installed-app icons (public/app-icon*.png, also Android's system splash): restored YH initials; the header icon and
  *    the browser-tab favicon show it on a tile (UX-20).
  * "Yongju Hong" is Source Serif 4 Medium (SIL Open Font License 1.1, © Adobe) and "Curlio" is Fraunces at wght 500 /
  * opsz 40 (SIL OFL 1.1, © The Fraunces Project Authors); licences in docs/design/fonts. Both are converted to outlines,
