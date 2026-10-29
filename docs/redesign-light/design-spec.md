@@ -1,5 +1,8 @@
 # Light mode design spec — "Siren" (2026-10-25)
 
+> 2026-10-29 UX-25: the materials changed to a CSS-painted room with frosted glass panels (`docs/design/light-glass-room.md`).
+> Components, green and layout below still apply; the "no gradients, glows, blur" line and the white page/surface tokens are superseded.
+
 Replaces "Daybreak" (too colourful). Soft and calm, after the Starbucks Korea app (reference: owner-supplied PDF of the
 wwit.design review). Brief: `prompts/CLAUDE_LIGHT_STARBUCKS_REDESIGN.md`. Implementation: `app/components/v2/theme-light.css`
 (all rules under `html[data-theme="light"]`, loaded after v2.css) plus two light-only elements: the floating New task
