@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   other: {
     "codex-preview": "development",
   },
-  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "YONGJU OS",
@@ -38,6 +37,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" suppressHydrationWarning>
+      <head>
+        {/* owner-only 배포라 로그인 쿠키 없이 받으면 매니페스트 대신 로그인 화면이 온다. 쿠키를 함께 보내야 홈 화면 아이콘·시작 화면이 적용된다. */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+      </head>
       <body className="antialiased">
         <MotionBootScript />
         <AppSplash />
