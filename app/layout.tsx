@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AppSplash, MotionBootScript } from "./components/motion-boot";
+import NavProgress from "./components/nav-progress";
 
 export const metadata: Metadata = {
   title: "YONGJU OS Control Center",
@@ -35,8 +37,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className="antialiased">{children}</body>
+    <html lang="ko" suppressHydrationWarning>
+      <body className="antialiased">
+        <MotionBootScript />
+        <AppSplash />
+        <NavProgress />
+        {children}
+      </body>
     </html>
   );
 }

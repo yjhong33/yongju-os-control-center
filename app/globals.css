@@ -23,3 +23,93 @@
 button,textarea{font:inherit}.status-pill{border-radius:999px;padding:.3rem .65rem;font-size:.75rem;font-weight:600}
 .status-pill.blue{background:rgb(34 211 238 / 10%);color:#67e8f9}.status-pill.amber{background:rgb(251 191 36 / 10%);color:#fcd34d}.status-pill.rose{background:rgb(251 113 133 / 10%);color:#fda4af}
 ::selection{background:rgb(34 211 238 / 28%);color:white}
+
+/* ── Motion system ─────────────────────────────────────────────
+   모든 이동·확대 모션은 prefers-reduced-motion: no-preference일 때만 켠다.
+   reduce일 때는 투명도 전환만 남긴다(design-spec §7). */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --dur-fast:160ms; --dur-base:460ms; --dur-slow:720ms;
+  --stagger:70ms;
+}
+@keyframes motion-rise{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes motion-fade{from{opacity:0}to{opacity:1}}
+@keyframes motion-pop{0%{opacity:0;transform:scale(.55)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes motion-bounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-4px) scale(1.14)}70%{transform:translateY(1px) scale(.96)}100%{transform:none}}
+@keyframes motion-sheen{0%,62%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes motion-aurora{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
+@keyframes motion-drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-14px,10px,0) scale(1.12)}}
+@keyframes motion-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes motion-halo{0%{box-shadow:0 0 0 0 rgb(34 211 238 / .38)}100%{box-shadow:0 0 0 14px rgb(34 211 238 / 0)}}
+@keyframes motion-halo-amber{0%{box-shadow:0 0 0 0 rgb(252 211 77 / .45)}100%{box-shadow:0 0 0 6px rgb(252 211 77 / 0)}}
+@keyframes motion-progress{0%{transform:scaleX(0)}20%{transform:scaleX(.35)}60%{transform:scaleX(.7)}100%{transform:scaleX(.92)}}
+
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+
+  /* 화면 진입: 페이지 상단 블록 */
+  .motion-page{animation:motion-rise var(--dur-slow) var(--ease-out) both}
+
+  /* 자식 순차 진입 */
+  .motion-stagger>*{animation:motion-rise var(--dur-base) var(--ease-out) both}
+  .motion-list{--stagger:40ms}
+  .motion-list>*{animation:motion-pop 420ms var(--ease-spring) both}
+  :is(.motion-stagger,.motion-list)>:nth-child(2){animation-delay:calc(var(--stagger)*1)}
+  :is(.motion-stagger,.motion-list)>:nth-child(3){animation-delay:calc(var(--stagger)*2)}
+  :is(.motion-stagger,.motion-list)>:nth-child(4){animation-delay:calc(var(--stagger)*3)}
+  :is(.motion-stagger,.motion-list)>:nth-child(5){animation-delay:calc(var(--stagger)*4)}
+  :is(.motion-stagger,.motion-list)>:nth-child(6){animation-delay:calc(var(--stagger)*5)}
+  :is(.motion-stagger,.motion-list)>:nth-child(7){animation-delay:calc(var(--stagger)*6)}
+  :is(.motion-stagger,.motion-list)>:nth-child(8){animation-delay:calc(var(--stagger)*7)}
+  :is(.motion-stagger,.motion-list)>:nth-child(n+9){animation-delay:calc(var(--stagger)*8)}
+
+  /* 스크롤 진입: motion-boot 스크립트가 화면에 들어온 요소에 data-revealed를 붙인다 */
+  .motion-ready .motion-reveal:not([data-revealed]){opacity:0;transform:translate3d(0,22px,0)}
+  .motion-ready .motion-reveal[data-revealed]{animation:motion-rise var(--dur-slow) var(--ease-out) both;animation-delay:var(--reveal-delay,0ms)}
+
+  /* 펼침 콘텐츠 */
+  details[open]>:not(summary){animation:motion-rise var(--dur-base) var(--ease-out) both}
+
+  /* 장식 루프 */
+  .motion-aurora{background-size:260% 260%;animation:motion-aurora 16s ease-in-out infinite}
+  .motion-drift{animation:motion-drift 11s ease-in-out infinite}
+  .motion-drift-slow{animation:motion-drift 17s ease-in-out -6s infinite reverse}
+  .motion-float{animation:motion-float 4.2s ease-in-out infinite}
+  .motion-halo{animation:motion-halo 2.6s var(--ease-out) infinite}
+  .motion-halo-amber{animation:motion-halo-amber 2.2s var(--ease-out) infinite}
+  .motion-list>.motion-halo-amber{animation:motion-pop 420ms var(--ease-spring) both,motion-halo-amber 2.2s var(--ease-out) 900ms infinite}
+  .motion-bounce{animation:motion-bounce 520ms var(--ease-spring) both}
+  .motion-sheen{position:relative;overflow:hidden;isolation:isolate}
+  .motion-sheen::after{content:"";position:absolute;inset:-20% auto -20% 0;width:38%;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .55),transparent);mix-blend-mode:soft-light;pointer-events:none;animation:motion-sheen 5.2s var(--ease-out) 1.2s infinite}
+
+  /* 누름 피드백 */
+  .tap{transition:transform var(--dur-fast) var(--ease-out),background-color .2s,color .2s,box-shadow .2s}
+  .tap:active{transform:scale(.97)}
+
+  /* 화면 이동 진행 막대 */
+  .nav-progress[data-state="loading"]>span{animation:motion-progress 2.4s var(--ease-out) forwards}
+}
+@media (prefers-reduced-motion:reduce){
+  .motion-page,.motion-stagger>*,.motion-list>*,.motion-reveal[data-revealed],details[open]>:not(summary){animation:motion-fade 200ms ease-out both}
+}
+
+/* 화면 이동 진행 막대 */
+.nav-progress{position:fixed;inset:0 0 auto;z-index:90;height:2px;pointer-events:none;opacity:0;transition:opacity .3s}
+.nav-progress>span{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#22d3ee,#a5f3fc 70%,#fbbf24);box-shadow:0 0 12px rgb(34 211 238 / .7)}
+.nav-progress[data-state="loading"]{opacity:1}
+.nav-progress[data-state="done"]{opacity:0;transition:opacity .35s .15s}
+.nav-progress[data-state="done"]>span{transform:scaleX(1);transition:transform .25s var(--ease-out)}
+
+/* 홈 화면 앱 실행 시 시작 애니메이션(세션당 1회). OS 시작 화면과 같은 배경·로고에서 이어진다. */
+.app-splash{display:none}
+.splash-on .app-splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#07101f;pointer-events:none;animation:splash-out .5s var(--ease-out) 1.25s forwards}
+.app-splash svg{width:112px;height:112px;overflow:visible}
+.app-splash .splash-ring{transform-origin:32px 32px;opacity:0;animation:splash-ring 1.1s var(--ease-out) .35s both}
+.app-splash .splash-y{stroke-dasharray:150;stroke-dashoffset:150;fill-opacity:0;animation:splash-draw .6s var(--ease-out) .05s forwards,splash-fill .35s ease-out .5s forwards}
+.app-splash .splash-dot{transform-box:fill-box;transform-origin:center;opacity:0;animation:motion-pop .5s var(--ease-spring) .62s both}
+.app-splash .splash-word{opacity:0;animation:motion-rise .5s var(--ease-out) .75s both}
+@keyframes splash-draw{to{stroke-dashoffset:0}}
+@keyframes splash-fill{to{fill-opacity:1;stroke-opacity:0}}
+@keyframes splash-ring{0%{opacity:.55;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes splash-out{to{opacity:0;visibility:hidden;transform:scale(1.04)}}

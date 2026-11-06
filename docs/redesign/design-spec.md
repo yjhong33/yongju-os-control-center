@@ -127,8 +127,11 @@
 
 ## 7. 움직임
 
-- 길이 150–200ms, `ease-out`. 상태 변화(완료 체크, 시트 열림)에만 쓴다.
-- `prefers-reduced-motion: reduce`이면 이동 없이 투명도만 바꾼다. 현재 framer-motion 사용처도 같은 원칙을 따른다.
+- 누름·토글 같은 즉각 반응은 150–200ms `ease-out`, 화면·카드 진입은 450–720ms expo-out(`--ease-out`), 탭 표시 이동은 스프링(`--ease-spring`).
+- 모션 토큰과 클래스는 `app/globals.css`의 Motion system에 모은다: `motion-page`(화면 진입), `motion-stagger`/`motion-list`(순차 진입), `motion-reveal`(스크롤 진입, `app/components/motion-boot.tsx`가 처리), `tap`(누름), `motion-sheen`·`motion-aurora`·`motion-drift`·`motion-halo`(장식 루프).
+- 장식 루프는 대표 행동 1개와 페이지 머리 영역에만 쓴다. 본문 목록에는 진입 모션만 쓴다.
+- 홈 화면 앱 실행 시 시작 애니메이션은 세션당 1회, 1.8초 이내로 끝나고 입력을 막지 않는다.
+- `prefers-reduced-motion: reduce`이면 이동 없이 투명도만 바꾼다. framer-motion 사용처도 `useReducedMotion`으로 같은 원칙을 따른다.
 
 ## 8. 문구 원칙 (UX copy)
 

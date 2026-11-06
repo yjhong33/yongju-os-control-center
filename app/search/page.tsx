@@ -57,7 +57,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             autoFocus
             className="h-12 flex-1 rounded-xl border border-white/10 bg-[#0b1729] px-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
           />
-          <button type="submit" className="flex h-12 items-center gap-2 rounded-xl bg-cyan-300 px-4 text-sm font-semibold text-[#07101f] hover:bg-cyan-200">
+          <button type="submit" className="tap flex h-12 items-center gap-2 rounded-xl bg-cyan-300 px-4 text-sm font-semibold text-[#07101f] hover:bg-cyan-200">
             <Search className="h-4 w-4" />검색
           </button>
         </form>
@@ -66,7 +66,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {!storageAvailable && <p className="rounded-2xl border border-rose-300/20 bg-rose-400/[.05] p-5 text-sm text-rose-100">검색 저장소를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>}
 
           {storageAvailable && !query.trim() && (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[.02] px-5 py-10 text-center text-sm text-slate-500">검색어를 입력하면 기록을 찾아 보여줍니다.</div>
+            <div className="motion-page rounded-2xl border border-dashed border-white/10 bg-white/[.02] px-5 py-10 text-center text-sm text-slate-500">검색어를 입력하면 기록을 찾아 보여줍니다.</div>
           )}
 
           {storageAvailable && query.trim() && results.length === 0 && (
@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <div className="space-y-3">
               <p className="text-xs text-slate-500">{results.length}건 · &ldquo;{query}&rdquo;</p>
               {results.map((item) => (
-                <Link key={item.id} href={item.href} className="block rounded-2xl border border-white/8 bg-[#0b1729] p-4 transition hover:border-cyan-300/30 hover:bg-[#0d1c33] sm:p-5">
+                <Link key={item.id} href={item.href} className="tap motion-reveal block rounded-2xl border border-white/8 bg-[#0b1729] p-4 hover:border-cyan-300/30 hover:bg-[#0d1c33] sm:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="rounded-full border border-cyan-400/15 bg-cyan-400/[.06] px-2.5 py-0.5 text-xs text-cyan-300">{item.typeLabel}</span>
                     <time className="text-xs text-slate-500">{formatDate(item.occurredAt)}</time>

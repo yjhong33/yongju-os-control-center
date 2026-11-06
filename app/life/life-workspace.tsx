@@ -14,7 +14,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
       <div className="space-y-6">
-        <section id="goals" className="scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+        <section id="goals" className="motion-reveal scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
           <SectionHeading icon={<Target className="h-4 w-4" />} eyebrow="방향" title="영역과 목표" detail="원하는 삶의 영역과 이루고 싶은 결과를 정리합니다." />
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <CreateForm type="domain" label="영역 만들기" button="영역 저장"><Field name="name" label="영역 이름" placeholder="예: 학습과 역량" required /></CreateForm>
@@ -31,7 +31,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
           {data.goals.length > 0 && <div className="mt-5 border-t border-white/8 pt-5"><h3 className="mb-3 text-sm font-medium text-slate-300">목표 목록</h3><div className="space-y-2">{data.goals.map((goal) => <article key={goal.id} className="flex items-start gap-3 rounded-xl bg-white/[.025] p-3"><CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" /><div className="min-w-0"><p className="font-medium text-slate-200">{goal.title}</p><p className="mt-1 text-sm text-slate-500">{data.domains.find((domain) => domain.id === goal.domainId)?.name ?? "영역 미지정"}{goal.targetDate ? ` · ${goal.targetDate}까지` : ""}</p>{goal.description && <p className="mt-2 text-sm leading-6 text-slate-400">{goal.description}</p>}</div></article>)}</div></div>}
         </section>
 
-        <section id="projects" className="scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+        <section id="projects" className="motion-reveal scroll-mt-5 rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
           <SectionHeading icon={<FolderKanban className="h-4 w-4" />} eyebrow="실행" title="프로젝트" detail="목표를 앞으로 움직일 프로젝트를 추가합니다." />
           <div className="mt-5"><CreateForm type="project" label="프로젝트 추가" button="프로젝트 저장">
             <Field name="title" label="프로젝트 이름" placeholder="예: CVD 장비 핵심 용어 익히기" required />
@@ -45,7 +45,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
       </div>
 
       <div className="space-y-6">
-        <section id="footsteps" className="scroll-mt-5 rounded-3xl border border-cyan-300/12 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.08),transparent_42%),#0b1729] p-5 sm:p-6">
+        <section id="footsteps" className="motion-reveal scroll-mt-5 rounded-3xl border border-cyan-300/12 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.08),transparent_42%),#0b1729] p-5 sm:p-6">
           <SectionHeading icon={<History className="h-4 w-4" />} eyebrow="기록" title="나의 발자취" detail="한 일과 배운 점을 날짜순으로 남깁니다." />
           <div className="mt-5"><CreateForm type="journal" label="오늘 기록하기" button="발자취 저장">
             <Field name="title" label="오늘 남길 제목" placeholder="예: 장비 교육에서 알게 된 점" required />

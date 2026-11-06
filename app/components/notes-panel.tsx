@@ -38,7 +38,7 @@ export default function NotesPanel({ notes, today }: { notes: Note[]; today: str
         <textarea name="body" required maxLength={5000} rows={2} placeholder="무엇을 했나요? 자유롭게 남겨 보세요." className="w-full resize-y rounded-xl border border-white/10 bg-[#07101f] px-3 py-2 text-base leading-6 text-slate-100 placeholder:text-slate-600 focus:border-amber-300/50 focus:outline-none" />
         <input type="hidden" name="occurredAt" value={today} />
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={pending} className="min-h-11 bg-amber-300 text-[#07101f] hover:bg-amber-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}오늘 날짜로 남기기</Button>
+          <Button type="submit" disabled={pending} className="motion-sheen min-h-11 bg-amber-300 text-[#07101f] hover:bg-amber-200">{pending ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}오늘 날짜로 남기기</Button>
           {message && <p role="status" aria-live="polite" className="text-sm text-slate-300">{message}</p>}
         </div>
       </form>
@@ -91,7 +91,7 @@ function NoteRow({ note }: { note: Note }) {
 
   if (editing) {
     return (
-      <form onSubmit={save} className="rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-3">
+      <form onSubmit={save} className="motion-page rounded-xl border border-amber-300/20 bg-amber-300/[.04] p-3">
         <input name="occurredAt" type="date" defaultValue={note.occurredAt} required className="mb-2 min-h-10 rounded-lg border border-white/10 bg-[#07101f] px-2.5 text-sm text-slate-100" />
         <input name="title" defaultValue={note.title} required maxLength={160} className="mb-2 min-h-10 w-full rounded-lg border border-white/10 bg-[#07101f] px-2.5 text-sm text-slate-100" />
         <textarea name="body" defaultValue={note.body} required maxLength={5000} rows={2} className="w-full resize-y rounded-lg border border-white/10 bg-[#07101f] px-2.5 py-1.5 text-sm leading-6 text-slate-100" />
@@ -105,7 +105,7 @@ function NoteRow({ note }: { note: Note }) {
   }
 
   return (
-    <div className="group flex items-start gap-3 rounded-xl border border-white/6 bg-white/[.025] p-3">
+    <div className="motion-reveal group flex items-start gap-3 rounded-xl border border-white/6 bg-white/[.025] p-3 transition-colors hover:border-amber-300/20">
       <div className="min-w-0 flex-1">
         <time className="inline-flex items-center gap-1.5 text-xs text-amber-200"><CalendarDays className="h-3 w-3" />{note.occurredAt}</time>
         <p className="mt-1 font-medium text-slate-200">{note.title}</p>

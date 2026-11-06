@@ -74,7 +74,7 @@ export default function WorkroomWorkspace({ requests, goals, projects, runtimeCo
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-      <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="new-request-title">
+      <section className="motion-reveal rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="new-request-title">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-300/10 text-cyan-200"><Plus className="h-5 w-5" /></span>
           <div>
@@ -94,7 +94,7 @@ export default function WorkroomWorkspace({ requests, goals, projects, runtimeCo
         </form>
       </section>
 
-      <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="inbox-title">
+      <section className="motion-reveal rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="inbox-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.15em] text-cyan-300/80"><SearchCheck className="h-4 w-4" />작업 목록</p><h2 id="inbox-title" className="mt-2 text-xl font-semibold">내 요청함</h2></div>
           <span className="text-sm text-slate-500">최근 100건</span>

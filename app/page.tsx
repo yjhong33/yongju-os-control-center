@@ -15,6 +15,7 @@ import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
 import SearchLink from "@/app/components/search-link";
 import SidebarNav from "@/app/components/sidebar-nav";
+import CountUp from "@/app/components/count-up";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -138,14 +139,14 @@ export default async function Home() {
             <HomeBriefing todayLabel={formatKoreanDate(today)} today={briefing.today} tomorrow={briefing.tomorrow} days={briefing.days} />
 
             {isFirstRun && (
-              <section className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5 sm:p-6">
+              <section className="motion-reveal rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5 sm:p-6">
                 <h2 className="font-semibold text-cyan-100">처음이시군요 — 이렇게 시작해 보세요</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">아직 저장된 기록이 없습니다. 먼저 삶의 영역과 목표를 하나 만들거나, 바로 아래에서 오늘 한 일을 메모로 남겨 보세요. 입력한 내용만 여기 쌓이고, 확인 전까지는 아무것도 지어내지 않습니다.</p>
                 <Button asChild className="mt-4 bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/life#goals">첫 목표 만들기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
               </section>
             )}
 
-            <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+            <section className="motion-reveal rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
               <div className="flex items-center gap-2"><NotebookPen className="h-5 w-5 text-amber-300" /><h2 className="font-semibold">자유롭게 기록 남기기</h2></div>
               <p className="mt-1.5 text-sm leading-6 text-slate-400">한 일, 느낀 점, 다음에 할 일을 날짜와 함께 남깁니다. 수정·삭제도 바로 할 수 있습니다.</p>
               {storageAvailable ? <div className="mt-4"><NotesPanel notes={life.journal.slice(0, 8)} today={today} /></div> : <p className="mt-4 rounded-xl border border-rose-300/15 bg-rose-300/[.05] p-4 text-sm text-rose-200">기록 저장소를 불러오지 못했습니다. 새로고침해 다시 시도해 주세요.</p>}
@@ -153,26 +154,26 @@ export default async function Home() {
             </section>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <section className="motion-reveal rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><BookOpenCheck className="h-5 w-5 text-indigo-300" /><h2 className="font-semibold">학습 현황 · Lam</h2></div><Link href="/lam-journal" className="text-sm text-cyan-300 hover:underline">전체 보기</Link></div>
                 {lamEntries.length === 0 ? (
                   <p className="mt-4 text-sm text-slate-500">아직 쌓인 학습 기록이 없습니다.</p>
                 ) : (
                   <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
-                    <div><dt className="text-xs text-slate-500">누적 학습</dt><dd className="mt-1 text-lg font-semibold text-slate-100">{lamEntries.length}회</dd></div>
+                    <div><dt className="text-xs text-slate-500">누적 학습</dt><dd className="mt-1 text-lg font-semibold text-slate-100"><CountUp value={lamEntries.length} suffix="회" /></dd></div>
                     <div><dt className="text-xs text-slate-500">최근 학습</dt><dd className="mt-1 text-sm font-medium text-slate-200">{lamLastEntry ? formatKst(lamLastEntry.createdAt) : "없음"}</dd></div>
-                    <div><dt className="text-xs text-slate-500">복습 대기</dt><dd className="mt-1 text-lg font-semibold text-amber-300">{lamReviewDue}건</dd></div>
+                    <div><dt className="text-xs text-slate-500">복습 대기</dt><dd className="mt-1 text-lg font-semibold text-amber-300"><CountUp value={lamReviewDue} suffix="건" /></dd></div>
                   </dl>
                 )}
                 <p className="mt-3 text-xs text-slate-600">정해진 커리큘럼 총량이 없어 진행률(%)은 계산하지 않습니다 — 실제 기록된 횟수만 보여줍니다.</p>
               </section>
 
-              <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+              <section className="motion-reveal rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2"><FolderKanban className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">진행 중 프로젝트</h2></div><Link href="/life#projects" className="text-sm text-cyan-300 hover:underline">전체 보기</Link></div>
                 <div className="mt-4 space-y-2">
                   {life.projects.length === 0 && <p className="text-sm text-slate-500">아직 만든 프로젝트가 없습니다.</p>}
                   {life.projects.slice(0, 4).map((project) => (
-                    <div key={project.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[.025] px-3 py-2.5">
+                    <div key={project.id} className="motion-reveal flex items-center justify-between gap-3 rounded-xl bg-white/[.025] px-3 py-2.5">
                       <div className="min-w-0"><p className="truncate text-sm text-slate-200">{project.title}</p><p className="text-xs text-slate-500">{life.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"}</p></div>
                       <Badge variant="outline" className="shrink-0 border-white/10 text-slate-300">{project.status}</Badge>
                     </div>
@@ -181,7 +182,7 @@ export default async function Home() {
               </section>
             </div>
 
-            <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+            <section className="motion-reveal rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
               <div className="flex items-center gap-2"><Map className="h-5 w-5 text-emerald-300" /><h2 className="font-semibold">YONGJU OS 다음 개선 로드맵</h2></div>
               <p className="mt-1.5 text-sm leading-6 text-slate-400">이 사이트 자체를 어떻게 발전시킬지에 대한 계획입니다. 실제로 시작/완료된 항목만 상태를 바꿉니다.</p>
               <div className="mt-4 space-y-4">
@@ -190,7 +191,7 @@ export default async function Home() {
                     <p className="text-xs font-semibold uppercase tracking-[.14em] text-slate-500">{group.period}</p>
                     <div className="mt-2 space-y-2">
                       {group.items.map((item) => (
-                        <div key={item.id} className="flex items-start justify-between gap-3 rounded-xl bg-white/[.025] p-3">
+                        <div key={item.id} className="motion-reveal flex items-start justify-between gap-3 rounded-xl bg-white/[.025] p-3">
                           <div><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-0.5 text-xs text-slate-500">{item.detail}</p></div>
                           <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${roadmapStatusTones[item.status as keyof typeof roadmapStatusTones]}`}>{roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</span>
                         </div>
@@ -201,13 +202,13 @@ export default async function Home() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+            <section className="motion-reveal rounded-2xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
               <div className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-cyan-300" /><h2 className="font-semibold">AI에게 맡길 작업</h2></div>
               <p className="mt-2 text-sm leading-6 text-slate-400">조사, 문서 초안, 요약처럼 AI가 글을 만들어야 하는 요청만 여기로. 일정 챙기기는 위 메모를 이용해 주세요.</p>
-              <Button asChild className="mt-4 bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
+              <Button asChild className="motion-sheen mt-4 bg-cyan-300 text-[#07101f] hover:bg-cyan-200"><Link href="/workroom">작업실 열기 <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
             </section>
 
-            <details className="rounded-2xl border border-white/6 bg-white/[.015] p-4">
+            <details className="motion-reveal rounded-2xl border border-white/6 bg-white/[.015] p-4">
               <summary className="cursor-pointer list-none text-xs text-slate-500 [&::-webkit-details-marker]:hidden">시스템 연결 상태 (개발용) · 자세히</summary>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                 <span>Notion <Badge className={`${connectionTones[connectionStatus]} ml-1 hover:bg-transparent`}>{connectionLabels[connectionStatus]}</Badge></span>

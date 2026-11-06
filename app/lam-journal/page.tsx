@@ -8,6 +8,7 @@ import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
 import { LamJournalForm } from "./lam-journal-form";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
+import CountUp from "@/app/components/count-up";
 import SearchLink from "@/app/components/search-link";
 import SidebarNav from "@/app/components/sidebar-nav";
 
@@ -77,22 +78,22 @@ export default async function LamJournalPage() {
           <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow="현재 위치 · Lam 학습일지" title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>
 
           <div className="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-7">
-            <section className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:p-7">
+            <section className="motion-reveal overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:p-7">
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[.18em] text-cyan-300/70">Lam Learning Log</p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">지금까지의 학습 현황</h2>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">정해진 커리큘럼 총량이 없어 진행률(%)은 계산하지 않습니다. 실제 기록된 횟수와 시간만 보여줍니다.</p>
                 </div>
-                <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                  <Metric icon={BookOpenCheck} label="기록" value={`${entries.length}회`} />
-                  <Metric icon={Clock3} label="학습" value={`${totalMinutes}분`} />
-                  <Metric icon={CalendarCheck2} label="복습" value={`${reviewCount}건`} />
+                <div className="motion-stagger grid grid-cols-3 gap-2 sm:gap-3">
+                  <Metric icon={BookOpenCheck} label="기록" value={<CountUp value={entries.length} suffix="회" />} />
+                  <Metric icon={Clock3} label="학습" value={<CountUp value={totalMinutes} suffix="분" />} />
+                  <Metric icon={CalendarCheck2} label="복습" value={<CountUp value={reviewCount} suffix="건" />} />
                 </div>
               </div>
             </section>
 
-            <details className="group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+            <details className="motion-reveal group rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
               <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden" id="new-entry-title">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300"><NotebookPen className="h-5 w-5" /></span>
                 <div className="flex-1"><h2 className="font-semibold">오늘의 답변 직접 기록하기</h2><p className="mt-1 text-sm text-slate-500">자동 수집 전까지는 직접 남겨야 history에 쌓입니다. 필수 항목은 날짜, 주제, 내 답변.</p></div>
@@ -127,14 +128,14 @@ export default async function LamJournalPage() {
   );
 }
 
-function Metric({ icon: Icon, label, value }: { icon: typeof BookOpenCheck; label: string; value: string }) {
+function Metric({ icon: Icon, label, value }: { icon: typeof BookOpenCheck; label: string; value: React.ReactNode }) {
   return <div className="min-w-20 rounded-2xl border border-white/8 bg-black/10 p-3 sm:min-w-28"><Icon className="h-4 w-4 text-cyan-300" /><p className="mt-3 text-lg font-semibold text-slate-100">{value}</p><p className="text-xs text-slate-500">{label}</p></div>;
 }
 
 function JournalCard({ entry, today }: { entry: JournalEntry; today: string }) {
   const reviewDue = Boolean(entry.reviewDate && entry.reviewDate <= today);
   return (
-    <article className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
+    <article className="motion-reveal rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
