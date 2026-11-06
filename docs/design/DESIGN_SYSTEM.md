@@ -89,6 +89,11 @@ scroll, and no blur on the page itself. Content never sits on the gradient alone
 - Shadows `--v2-shadow-card` (cards), `--v2-shadow-pop` (popover, dialog, bottom bar).
 - Motion `--v2-ease cubic-bezier(.2,.8,.2,1)`, `--v2-dur-fast 150ms`, `--v2-dur 220ms`. Under `prefers-reduced-motion`,
   transitions are off and carousel scrolling jumps.
+- Motion layer (UX-27, `motion.css`): `--v2-ease-out cubic-bezier(.22,1,.36,1)` for entrances, `--v2-ease-spring
+  cubic-bezier(.34,1.56,.64,1)` for releases and the tab marker, `--v2-dur-enter 420ms`, `--v2-stagger 45ms`. Page blocks
+  and card lists rise in (fill backwards only); the bottom-bar marker slides to a tapped tab before the next screen;
+  press-in 90ms, springy release; dialogs, menus and notices enter; a 2px route progress bar. Only transform/opacity
+  move (individual translate/scale). Never animated: the Curlio start screen, the loading frame, swipe panels.
 - Targets ≥44×44px on touch (audited). A visible focus ring (`2px solid var(--v2-primary)`, offset 2) on every control.
 
 ## 2. Components

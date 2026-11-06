@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./components/v2/v2.css";
 import "./components/v2/theme-light.css";
+import "./components/v2/motion.css";
 import TaskComposer from "./components/v2/tasks/task-composer";
+import NavProgress from "./components/v2/nav-progress";
 
 export const metadata: Metadata = {
   title: "Curlio",
@@ -54,7 +56,7 @@ export default function RootLayout({
       <body className="antialiased">{children}
         {/* UX-11: the Tasks dialog lives outside the page tree, so a data refresh (e.g. the 5-minute Gmail check) that
             re-renders a screen can never close it or drop a typed draft. The wrapper only provides the design tokens. */}
-        <div className="v2-root v2-overlay-root"><TaskComposer /></div>
+        <div className="v2-root v2-overlay-root"><TaskComposer /><NavProgress /></div>
       </body>
     </html>
   );

@@ -1,0 +1,95 @@
+/* ===== UX-27 motion layer (docs/design/DESIGN_SYSTEM.md "Motion") =====
+   Moves only transform/opacity (the individual translate/scale properties, so existing transforms such as the desktop
+   toast's centring and the keyboard-hidden tab bar are never overwritten). Entrance animations fill backwards only,
+   so nothing keeps a transform once it has played. Not touched: the Curlio start screen and its motion (app/layout.tsx),
+   the loading frame (still on its first frame), and swipe panels (UX-14: no opacity entrance there).
+   Reduced motion: v2.css already shortens every animation and transition inside .v2-root to ~0. */
+.v2-root {
+  --v2-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --v2-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --v2-dur-enter: 420ms;
+  --v2-stagger: 45ms;
+}
+
+@keyframes v2-enter { from { opacity: 0; translate: 0 12px; } }
+@keyframes v2-enter-card { from { opacity: 0; translate: 0 10px; scale: .97; } }
+@keyframes v2-sheet-in { from { opacity: 0; translate: 0 28px; scale: .98; } }
+@keyframes v2-backdrop-in { from { opacity: 0; } }
+@keyframes v2-notice-in { from { opacity: 0; translate: 0 16px; scale: .94; } }
+@keyframes v2-tab-hop { 35% { translate: 0 -3px; scale: 1.14; } 70% { translate: 0 1px; scale: .96; } }
+@keyframes v2-fab-in { from { opacity: 0; scale: .4; rotate: -90deg; } }
+@keyframes v2-bar-grow { from { scale: 0 1; } }
+@keyframes v2-check-pop { 50% { scale: 1.22; } }
+
+/* 1. Page entrance: the page's top-level blocks rise in one after another (header, cards, sections). */
+.v2-content > :not(.v2-skeleton) { animation: v2-enter var(--v2-dur-enter) var(--v2-ease-out) backwards; }
+.v2-content > :nth-child(2) { animation-delay: calc(var(--v2-stagger) * 1); }
+.v2-content > :nth-child(3) { animation-delay: calc(var(--v2-stagger) * 2); }
+.v2-content > :nth-child(4) { animation-delay: calc(var(--v2-stagger) * 3); }
+.v2-content > :nth-child(5) { animation-delay: calc(var(--v2-stagger) * 4); }
+.v2-content > :nth-child(n+6) { animation-delay: calc(var(--v2-stagger) * 5); }
+
+/* 2. Card lists (Next actions, Projects, list rows) cascade in after their section. Inside swipe panels they stay still. */
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > * { animation: v2-enter-card 380ms var(--v2-ease-out) backwards; animation-delay: 120ms; }
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > :nth-child(2) { animation-delay: calc(120ms + var(--v2-stagger) * 1); }
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > :nth-child(3) { animation-delay: calc(120ms + var(--v2-stagger) * 2); }
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > :nth-child(4) { animation-delay: calc(120ms + var(--v2-stagger) * 3); }
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > :nth-child(5) { animation-delay: calc(120ms + var(--v2-stagger) * 4); }
+:is(.v2-pj-stack, .v2-project-grid, .v2-list) > :nth-child(n+6) { animation-delay: calc(120ms + var(--v2-stagger) * 5); }
+[data-swipe] :is(.v2-pj-stack, .v2-project-grid, .v2-list) > * { animation: none; }
+
+/* 3. Opening a section: Disclosure panels and <details> content settle in. */
+.v2-disc-panel:not([hidden]), .v2-root details[open] > :not(summary) { animation: v2-enter 300ms var(--v2-ease-out) backwards; }
+.v2-disc-chev { transition: transform 260ms var(--v2-ease-spring); }
+
+/* 4. Press: quick press-in, springy release (v2.css UX-15 sets the pressed scale). */
+.v2-btn, .v2-icon-btn, .v2-tab, .v2-icon-link, .v2-seg-btn, .v2-capture-btn, .v2-todo-check {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: 420ms, 120ms, 120ms, 120ms, 120ms;
+  transition-timing-function: var(--v2-ease-spring), ease-out, ease-out, ease-out, ease-out;
+}
+:is(.v2-btn, .v2-icon-btn, .v2-tab, .v2-icon-link, .v2-seg-btn, .v2-capture-btn, .v2-todo-check):active { transition-duration: 90ms; transition-timing-function: ease-out; }
+.v2-todo-check svg { transition: border-color 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out; }
+.v2-todo-check:active:not(:disabled) svg { border-color: var(--v2-primary); background: var(--v2-primary-soft); color: var(--v2-primary); animation: v2-check-pop 260ms var(--v2-ease-spring); }
+
+/* 5. Bottom bar: the current-tab marker slides to the tapped tab (tab-bar-swipe.tsx), and the new tab's icon hops once. */
+.v2-tabs { isolation: isolate; }
+.v2-tab-ink { position: absolute; z-index: -1; top: 0; left: 0; width: 0; height: 0; border-radius: var(--v2-r-pill); background: var(--v2-primary-soft); pointer-events: none; opacity: 0; }
+.v2-tabs[data-ink] .v2-tab-ink { opacity: 1; }
+.v2-tabs[data-ink] .v2-tab[aria-current="page"] { background: transparent; }
+.v2-tabs[data-ink-ready] .v2-tab-ink { transition: translate 460ms var(--v2-ease-spring), width 460ms var(--v2-ease-spring); }
+.v2-tab[aria-current="page"] svg, :is([data-pending-tab="0"] > .v2-tab:nth-child(1), [data-pending-tab="1"] > .v2-tab:nth-child(2), [data-pending-tab="2"] > .v2-tab:nth-child(3), [data-pending-tab="3"] > .v2-tab:nth-child(4)) svg { animation: v2-tab-hop 520ms var(--v2-ease-spring); }
+/* While the next screen loads, the tapped tab (by position) already reads as current. */
+.v2-tabs[data-pending-tab] .v2-tab[aria-current="page"] { color: var(--v2-text-3) !important; }
+.v2-tabs:is([data-pending-tab="0"] > .v2-tab:nth-child(1), [data-pending-tab="1"] > .v2-tab:nth-child(2), [data-pending-tab="2"] > .v2-tab:nth-child(3), [data-pending-tab="3"] > .v2-tab:nth-child(4)) { color: var(--v2-primary-ink) !important; }
+/* Light: the current tab is green text over a clear bar, so the marker is a short green line at the top edge. */
+html[data-theme="light"] .v2-tab-ink { background: transparent; }
+html[data-theme="light"] .v2-tab-ink::after { content: ""; position: absolute; top: -4px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--v2-primary); }
+html[data-theme="light"] .v2-tabs:is([data-pending-tab="0"] > .v2-tab:nth-child(1), [data-pending-tab="1"] > .v2-tab:nth-child(2), [data-pending-tab="2"] > .v2-tab:nth-child(3), [data-pending-tab="3"] > .v2-tab:nth-child(4)) { color: var(--v2-primary) !important; }
+html[data-keyboard="open"] .v2-tab-ink { display: none; }
+
+/* 6. Dialogs rise in over a fading backdrop; popovers spring open; notices and toasts bounce up from the bar. */
+:is(.v2-capture, .v2-dialog, .v2-home-event-dialog)[open] { animation: v2-sheet-in 320ms var(--v2-ease-out); }
+:is(.v2-capture, .v2-dialog, .v2-home-event-dialog)[open]::backdrop { animation: v2-backdrop-in 240ms ease-out; }
+.v2-pop { animation-duration: 260ms; animation-timing-function: var(--v2-ease-spring); }
+.v2-notice p, .v2-toast { animation: v2-notice-in 380ms var(--v2-ease-spring) backwards; }
+
+/* 7. New-task button pops in; progress bars fill from the left. */
+.v2-fab { animation: v2-fab-in 460ms var(--v2-ease-spring) 240ms backwards; }
+.v2-fab svg { transition: rotate 300ms var(--v2-ease-spring); }
+.v2-fab:active svg { rotate: 90deg; }
+.v2-must-progress > span { transform-origin: left center; animation: v2-bar-grow 760ms var(--v2-ease-out) 260ms backwards; }
+
+/* 8. Route progress: a thin bar under the status bar from the tap until the next screen is drawn (nav-progress.tsx). */
+.v2-nav-progress { position: fixed; z-index: 90; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; opacity: 0; transition: opacity 300ms ease-out 120ms; }
+.v2-nav-progress > span { display: block; height: 100%; background: var(--v2-primary); transform-origin: left center; scale: 0 1; }
+.v2-nav-progress[data-state="loading"] { opacity: 1; transition-delay: 0ms; }
+.v2-nav-progress[data-state="loading"] > span { animation: v2-nav-load 2.4s var(--v2-ease-out) forwards; }
+.v2-nav-progress[data-state="done"] > span { scale: 1 1; transition: scale 220ms var(--v2-ease-out); }
+@keyframes v2-nav-load { 0% { scale: 0 1; } 30% { scale: .4 1; } 100% { scale: .9 1; } }
+@media (display-mode: standalone) { .v2-nav-progress { top: env(safe-area-inset-top); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-tab-ink, .v2-tabs[data-ink-ready] .v2-tab-ink { transition: none; }
+  .v2-nav-progress > span { animation: none !important; }
+}
