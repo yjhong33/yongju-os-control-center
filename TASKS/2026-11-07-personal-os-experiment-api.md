@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready
+- 상태: Completed (사용자 요청 보완·로컬 검증, PR #50 검토 대기)
 - 담당: Codex (backend). 화면 연결은 후속 Claude TASK
 - 목표 완료일: 2026-11-14
 - 관련 이슈/실행 ID: Issue #48, 선행 PR `claude/nifty-ramanujan-nzd9wb`
@@ -87,9 +87,9 @@
 
 ## 12. 완료조건
 
-- [ ] 로컬에서 기록 → 새로고침 → 같은 값(API 수준 테스트로 증명)
-- [ ] 위 테스트·빌드 통과 로그
-- [ ] `docs/contracts/personal-os.md`, `PROJECT_STATE.md` 갱신
+- [x] 로컬에서 기록 → 새로고침 → 같은 값(API 수준 테스트로 증명)
+- [x] 위 테스트·빌드 통과 로그
+- [x] `docs/contracts/personal-os.md`, `PROJECT_STATE.md` 갱신
 
 ## 13. 범위 밖 항목
 
@@ -109,5 +109,17 @@
 ## 설계 검토
 
 - 검토 문서: `DESIGN_REVIEW_CHECKLIST.md`
-- 판정: 미검토
+- 판정: Pass (2026-11-07, Codex 자체 설계 검토; 아래 조건 해소)
 - 발견 결함과 수정:
+
+- 설계 검토 보완: PR #49의 미해결 UI 결함으로 main 병합은 하지 않았다. 사용자 지시 대안대로 선행 브랜치 86fc673을 API 브랜치 기반에 포함한다. 기존 작업 이력은 merge로 보존하고 PR #50의 base를 선행 브랜치로 바꿔 API 변경만 제시한다. 화면 파일은 해당 base와 동일하며 수정하지 않는다.
+- 원자성: mutation 응답 원장과 데이터 변경을 D1 batch 한 트랜잭션으로 저장하고, 동일 사용자 UUID 경쟁은 유일 제약으로 첫 결과를 재생한다.
+- 계약 보완: bootstrap POST는 UUID로 seed와 최초 응답을 원자적으로 저장한다. GET은 생성하지 않는다. load 응답은 demo와 동일하게 유지하며 Day N·습관 목록은 별도 metadata GET으로 제공한다.
+
+- 검증 증거: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`. 운영 migration·배포·화면 연결·병합은 하지 않음.
+
+- 재검토(사용자 보완 요청): 과제 UPDATE/DELETE 경쟁 시 복원·유실 방지, 초기화 POST에도 UUID 멱등 적용, 요청 단위 KST 시각 고정. 성공 응답과 shared model은 유지하고 추가 회귀 테스트로 검증한다.
+
+- 보완 검증 완료: 신규 회귀 7개 포함 `test:personal-os` 35/35, Life 6/6, Lam 5/5, Search 7/7, 문서 검증·빌드·변경 코드 ESLint 통과. additive migration과 화면 파일은 변경하지 않았다.
+
+- 선행 PR 재검토·기반 정합성: `docs/personal-os/PR49_REVIEW.md` 참조. main·선행 PR·API PR 병합 및 운영 변경 없음.
