@@ -24,7 +24,7 @@ const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, 
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
  * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled.
  * UX-15: the brand slot is the YH manager lockup (Y icon + serif wordmark), and the same shell is the loading frame. */
-export default function AppShell({ active, children, maxWidth = 1100, skeleton = false }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean }) {
+export default function AppShell({ active, children, maxWidth = 1100, skeleton = false, newTask = true }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean; newTask?: boolean }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
   // Tabs that have a page, in bar order, so a swipe moves to the neighbouring tab.
@@ -56,7 +56,8 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>
         <Notice />
-        {!skeleton && (current === "home" || current === "calendar" || current === "projects") && <NewTaskFab />}
+        {/* newTask={false}: screens with their own task list (Personal OS) hide the project-task button to avoid two kinds of “New task”. */}
+        {!skeleton && newTask && (current === "home" || current === "calendar" || current === "projects") && <NewTaskFab />}
         <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
           {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
         </TabBarSwipe>

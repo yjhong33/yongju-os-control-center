@@ -16,6 +16,12 @@ import ProjectTitle from "@/app/components/v2/project/project-title";
 import ConfirmDialog from "@/app/components/v2/confirm-dialog";
 import { EmptyState } from "@/app/components/v2/icon-tile";
 import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
+import dynamic from "next/dynamic";
+import ShellSkeleton from "@/app/components/v2/shell-skeleton";
+import { EXPERIMENT, dayLabel } from "@/lib/personal-os/model.mjs";
+// Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
+const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
+const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 
 export type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance: string };
 type Goal = { id: string; title: string; archivedAt: string | null };
@@ -58,6 +64,8 @@ export default function ProjectsScreen() {
   const moduleLinksRead=usePrivateRead<{ok:boolean;links:ModuleLink[]}>('/api/project-modules');
   const moduleLinks=moduleLinksRead.data?.links??null;
 
+  // Active Curlio project names, offered as the experiment task's project label (it stays a label until the API links ids).
+  if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} projectTitles={(life.data?.life.projects ?? []).filter(p => !p.archivedAt && p.status === "active").map(p => p.title)} />;
   if (!life.data) return <AppShell active="projects"><PrivateReadState read={life} /></AppShell>;
   const { projects, goals, journal } = life.data.life;
   const libraryItems = library.data?.items ?? [];
@@ -105,6 +113,10 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
       <h1 className="v2-h1">Projects</h1>
       <button type="button" className="v2-btn v2-btn-primary" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "Close" : "New project"}</button>
     </header>
+    <NavLink to={{ view: "experiment" }} navigate={navigate} className="v2-panel v2-pos-entry" label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(kstToday())}. Open today`}>
+      <span className="v2-row-main"><span className="v2-meta" lang="ko">{EXPERIMENT.goalTitle}</span><b className="v2-row-title" lang="ko">{EXPERIMENT.title}</b><span className="v2-meta v2-num">{dayLabel(kstToday())}</span></span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </NavLink>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>

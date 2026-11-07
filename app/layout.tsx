@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./components/v2/v2.css";
 import "./components/v2/theme-light.css";
+import "./components/v2/personal-os/personal-os.css";
 import TaskComposer from "./components/v2/tasks/task-composer";
 
 export const metadata: Metadata = {

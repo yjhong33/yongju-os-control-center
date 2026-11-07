@@ -14,3 +14,12 @@ export const PROJECT_TAB_LABEL = {
   learning: "학습",
   dev: "개발 기록",
 } as const;
+
+/** Personal OS experiment tabs (same Korean-tab rule as project tabs). Keys are the `pt=` URL values. */
+export const PERSONAL_OS_TAB_LABEL = {
+  today: "오늘",
+  tasks: "할 일",
+  habits: "습관",
+  reflection: "회고",
+  insights: "인사이트",
+} as const;
