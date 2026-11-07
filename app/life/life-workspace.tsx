@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, ReactNode, useState } from "react";
-import { Archive, CalendarDays, CircleDashed, FolderKanban, History, LoaderCircle, Plus, Target } from "lucide-react";
+import { Archive, ArrowRight, CalendarDays, CircleDashed, FlaskConical, FolderKanban, History, LoaderCircle, Plus, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Domain = { id: string; name: string; archivedAt: string | null };
@@ -38,6 +39,12 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
             <SelectField name="goalId" label="연결할 목표 (선택)" options={data.goals.map(({ id, title }) => ({ id, name: title }))} placeholder="목표 없이 시작" />
             <Field name="description" label="프로젝트 설명 (선택)" placeholder="무엇을 해내려는 프로젝트인가요?" />
           </CreateForm></div>
+          <Link href="/life/experiment" className="mt-5 flex min-h-16 items-center gap-3 rounded-2xl border border-cyan-300/25 bg-cyan-300/[.05] p-4 transition-colors hover:border-cyan-300/50 motion-reduce:transition-none">
+            <FlaskConical aria-hidden className="h-5 w-5 shrink-0 text-cyan-300" />
+            <span className="min-w-0 flex-1"><span className="block font-medium text-slate-100">10년 계획 · 첫 30일 실험</span><span className="mt-0.5 block text-sm text-slate-400">11.6 – 12.5 · Today · 습관 · 회고 · Insights</span></span>
+            <span className="rounded-full bg-amber-300/14 px-2 py-1 text-[10px] font-extrabold tracking-[.06em] text-amber-300">DEMO</span>
+            <ArrowRight aria-hidden className="h-4 w-4 text-slate-400" />
+          </Link>
           <div className="mt-5 space-y-2">
             {data.projects.length === 0 ? <Empty title="진행 중인 프로젝트가 없습니다" detail="프로젝트를 만들면 목표와 기록을 한곳에서 따라갈 수 있습니다." /> : data.projects.map((project) => <article key={project.id} className="rounded-xl border border-white/6 bg-white/[.025] p-4"><div className="flex items-start gap-3"><FolderKanban className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" /><div><h3 className="font-medium text-slate-200">{project.title}</h3><p className="mt-1 text-sm text-slate-500">{data.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"}</p>{project.description && <p className="mt-2 text-sm leading-6 text-slate-400">{project.description}</p>}</div></div></article>)}
           </div>
@@ -76,7 +83,7 @@ function CreateForm({ type, label, button, children }: { type: string; label: st
     try {
       const response = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...values, type }) });
       const result = await response.json();
-      if (!response.ok) { setMessage(result.error ?? "저장하지 못했습니다. 입력 내용을 확인해 주세요."); return; }
+      if (!response.ok) { setMessage((typeof result === "object" && result !== null && "error" in result && typeof result.error === "string" ? result.error : undefined) ?? "저장하지 못했습니다. 입력 내용을 확인해 주세요."); return; }
       form.reset(); setMessage("저장했습니다."); router.refresh();
     } catch { setMessage("연결이 잠시 끊겼습니다. 입력 내용은 남아 있으니 다시 시도해 주세요."); }
     finally { setPending(false); }
@@ -106,7 +113,7 @@ function DomainRow({ domain, goals }: { domain: Domain; goals: Goal[] }) {
     try {
       const response = await fetch(`/api/life/domains/${encodeURIComponent(domain.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const result = await response.json();
-      if (!response.ok) { setMessage(result.error ?? "변경하지 못했습니다."); return false; }
+      if (!response.ok) { setMessage((typeof result === "object" && result !== null && "error" in result && typeof result.error === "string" ? result.error : undefined) ?? "변경하지 못했습니다."); return false; }
       router.refresh(); setEditing(false); return true;
     } catch { setMessage("연결을 확인하고 다시 시도해 주세요."); return false; }
   }
