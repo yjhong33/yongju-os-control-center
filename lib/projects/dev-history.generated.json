@@ -708,42 +708,6 @@
   },
   {
    "kind": "task",
-   "file": "TASKS/2026-10-26-lam-mail-recovery.md",
-   "title": "LAM-MAIL-RECOVERY",
-   "date": "2026-10-26",
-   "status": null,
-   "state": "unknown",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-26-lam-mail-recovery.md"
-  },
-  {
-   "kind": "task",
-   "file": "TASKS/2026-10-26-ux-24-lam-mail-coverage.md",
-   "title": "UX-24 LAM 학습 메일 누락: frontend 점검·최소 수정",
-   "date": "2026-10-26",
-   "status": "Done(frontend 구현·로컬 검증). 전체 복구는 미완료 — backend(Codex) 복구 미배포.",
-   "state": "done",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-26-ux-24-lam-mail-coverage.md"
-  },
-  {
-   "kind": "task",
-   "file": "TASKS/2026-10-29-mobile-startup.md",
-   "title": "MOBILE-STARTUP",
-   "date": "2026-10-29",
-   "status": "Validated (Ready/설계 Pass 후 구현, 배포 확인 중)",
-   "state": "unknown",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-29-mobile-startup.md"
-  },
-  {
-   "kind": "task",
-   "file": "TASKS/2026-10-29-ux-25-light-glass-room.md",
-   "title": "UX-25 밝은 모드 \"유리 방\" (공간감 배경 + 반투명 유리 패널)",
-   "date": "2026-10-29",
-   "status": "Done(frontend 구현·로컬 검증). 배포하지 않음.",
-   "state": "done",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-10-29-ux-25-light-glass-room.md"
-  },
-  {
-   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,
@@ -881,15 +845,6 @@
   },
   {
    "kind": "result",
-   "file": "docs/results/LAM-MAIL-RECOVERY.md",
-   "title": "LAM-MAIL-RECOVERY",
-   "date": null,
-   "status": "Completed — backend 수정·라벨 경로 보강·운영 3건 복구·Claude UX-24 통합 배포 완료. 변경 후 실제 자연 정기 실행은 아직 미확인으로 분리 보고한다.",
-   "state": "done",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/LAM-MAIL-RECOVERY.md"
-  },
-  {
-   "kind": "result",
    "file": "docs/results/MAIL-CONFIRM-claude-handoff.md",
    "title": "MAIL-CONFIRM — Claude 직접 인계",
    "date": null,
@@ -914,15 +869,6 @@
    "status": "Completed. Dedicated GitHub deployment branch and workflow registered; actual GitHub-hosted deployment succeeded without a local runner.",
    "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MOBILE-AUTODEPLOY.md"
-  },
-  {
-   "kind": "result",
-   "file": "docs/results/MOBILE-STARTUP.md",
-   "title": "MOBILE-STARTUP",
-   "date": null,
-   "status": "Validated — local gates passed; deployment verification pending.",
-   "state": "unknown",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MOBILE-STARTUP.md"
   },
   {
    "kind": "result",
@@ -1247,24 +1193,6 @@
    "status": "Partial — local implementation and verification complete; existing private Worker delivery pending.",
    "state": "partial",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-22-home-calendar-actions.md"
-  },
-  {
-   "kind": "result",
-   "file": "docs/results/UX-24-lam-mail-coverage.md",
-   "title": "UX-24 LAM 학습 메일 누락 (frontend)",
-   "date": null,
-   "status": "Partial — frontend 점검·최소 수정·로컬 검증 완료. backend 복구(제목 형식·Daily 라벨·재처리·원장)는 아직 없고 배포되지 않아 Day 29–31 표시는 복구되지 않았다.",
-   "state": "partial",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-24-lam-mail-coverage.md"
-  },
-  {
-   "kind": "result",
-   "file": "docs/results/UX-25-light-glass-room.md",
-   "title": "UX-25 밝은 모드 \"유리 방\"",
-   "date": null,
-   "status": "Completed(frontend). 배포하지 않음.",
-   "state": "done",
-   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/UX-25-light-glass-room.md"
   },
   {
    "kind": "result",
