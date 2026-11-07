@@ -1,0 +1,165 @@
+"use client";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { Check, LoaderCircle, Minus, MoreHorizontal, Star, TriangleAlert, X } from "lucide-react";
+import * as M from "@/lib/personal-os/model.mjs";
+import { StatusBadge } from "../ui";
+import { HABIT_ORDER, HABIT_STATE_META, type Habit, type HabitLog, type HabitState, type RowStatus, type Task } from "./types";
+
+export const cx = (...v: Array<string | false | null | undefined>) => v.filter(Boolean).join(" ");
+
+/** Inline “Saving… / Saved” next to a row's meta line. */
+export function RowNote({ status }: { status?: RowStatus }) {
+  if (!status || status.kind === "error") return null;
+  return status.kind === "saving"
+    ? <span className="v2-pos-saving"><LoaderCircle size={12} aria-hidden="true" className="v2-pos-spin" />Saving…</span>
+    : <span className="v2-pos-saved">Saved</span>;
+}
+
+/** Failed save: the value is already restored; offer the one action that can help (retry / reload / sign in). */
+export function RowError({ status }: { status?: RowStatus }) {
+  if (!status || status.kind !== "error") return null;
+  return <div role="alert" className="v2-pos-row-error">
+    <TriangleAlert size={14} aria-hidden="true" />
+    <span className="v2-pos-row-error-text">{status.message}</span>
+    {status.retry && <button type="button" className="v2-btn v2-pos-mini" onClick={status.retry}>Try again</button>}
+    {status.reload && <button type="button" className="v2-btn v2-pos-mini" onClick={status.reload}>Reload</button>}
+    {status.signInHref && <a className="v2-btn v2-pos-mini" href={status.signInHref}>Sign in again</a>}
+  </div>;
+}
+
+function StateGlyph({ state, size = 20 }: { state: HabitState; size?: number }) {
+  if (state === "success") return <Check size={size} strokeWidth={3} aria-hidden="true" />;
+  if (state === "failure") return <X size={size} strokeWidth={3} aria-hidden="true" />;
+  if (state === "not_applicable") return <Minus size={size} strokeWidth={3} aria-hidden="true" />;
+  return null;
+}
+
+/**
+ * Habit row. The round button is the one-tap path and only ever moves Not logged ⇄ Done — Missed can never come from
+ * a stray tap. “More” opens an inline radiogroup with all four states, and Missed shows optional cause chips.
+ */
+export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggleExpand, onPick, onToggleCause }: {
+  habit: Habit; log: HabitLog; streak: number; expanded: boolean; status?: RowStatus;
+  onTap: () => void; onToggleExpand: () => void; onPick: (state: HabitState) => void; onToggleCause: (cause: string) => void;
+}) {
+  const pickerId = useId();
+  const meta = HABIT_STATE_META[log.state];
+  const detail = log.state === "failure" && log.causes.length ? log.causes.join(", ") : streak > 1 ? `${streak}-day streak before` : "";
+  return <li className="v2-pos-habit" data-state={log.state}>
+    <div className="v2-pos-habit-line">
+      <button type="button" className="v2-pos-dot" data-state={log.state} onClick={onTap}
+        aria-label={`${habit.name} — ${log.state === "success" ? "undo done" : "mark done"} (now ${meta.label})`}>
+        <StateGlyph state={log.state} />
+      </button>
+      <span className="v2-pos-habit-main">
+        <span className="v2-row-title" lang="ko">{habit.name}</span>
+        <span className="v2-pos-meta">
+          <b className="v2-pos-state" data-state={log.state}>{meta.label}</b>
+          {detail && <span lang="ko">· {detail}</span>}
+          <RowNote status={status} />
+        </span>
+      </span>
+      <button type="button" className="v2-btn v2-btn-ghost v2-pos-more" aria-expanded={expanded} aria-controls={pickerId} onClick={onToggleExpand}>
+        {expanded ? "Close" : "More"}<span className="v2-sr-only"> states for {habit.name}</span>
+      </button>
+    </div>
+    <RowError status={status} />
+    {expanded && <div id={pickerId} className="v2-pos-picker">
+      <div role="radiogroup" aria-label={`${habit.name} state`} className="v2-pos-states">
+        {HABIT_ORDER.map(state => <button key={state} type="button" role="radio" aria-checked={log.state === state} data-state={state}
+          className="v2-pos-state-btn" onClick={() => onPick(state)}>
+          <span aria-hidden="true">{HABIT_STATE_META[state].symbol}</span>{HABIT_STATE_META[state].label}
+        </button>)}
+      </div>
+      {log.state === "failure" && <div className="v2-pos-causes">
+        <span className="v2-meta">Why? Optional — pick any.</span>
+        <div className="v2-chips">{(M.FAILURE_CAUSES as readonly string[]).map(cause => <button key={cause} type="button" lang="ko"
+          className="v2-pos-cause" aria-pressed={log.causes.includes(cause)} onClick={() => onToggleCause(cause)}>{cause}</button>)}</div>
+      </div>}
+    </div>}
+  </li>;
+}
+
+/** To-do row: one tap completes (a binary state, so a check is the right control); hold, due date and delete live in the sheet. */
+export function TaskRow({ task, today, status, onToggle, onEdit }: { task: Task; today: string; status?: RowStatus; onToggle: () => void; onEdit: () => void }) {
+  const done = task.status === "completed";
+  const overdue = M.overdueDays(task, today) as number;
+  const due = !task.dueDate ? "No date" : task.dueDate === today ? "Today" : task.dueDate === M.addDays(today, 1) ? "Tomorrow" : shortDate(task.dueDate);
+  return <li className="v2-pos-task" data-done={done || undefined}>
+    <div className="v2-pos-task-line">
+      <button type="button" className="v2-todo-check v2-pos-check" aria-pressed={done} onClick={onToggle} aria-label={`${task.title} — ${done ? "mark not done" : "mark done"}`}>
+        <span className="v2-pos-check-ring">{done && <Check size={14} strokeWidth={3.2} aria-hidden="true" />}</span>
+      </button>
+      <span className="v2-pos-task-main">
+        <span className="v2-row-title v2-pos-task-title" lang="ko">{task.title}</span>
+        <span className="v2-pos-meta">
+          {task.priority && !done && <span className="v2-pos-priority"><Star size={12} aria-hidden="true" />Top priority</span>}
+          {overdue > 0 && <StatusBadge tone="danger">Overdue {overdue}d</StatusBadge>}
+          {task.status === "on_hold" && <StatusBadge tone="waiting">On hold</StatusBadge>}
+          <span>{due}</span>
+          {task.source && <span lang="ko">· {task.source}</span>}
+          <RowNote status={status} />
+        </span>
+      </span>
+      <button type="button" className="v2-icon-btn" onClick={onEdit} aria-label={`Edit, hold or delete ${task.title}`}><MoreHorizontal size={18} aria-hidden="true" /></button>
+    </div>
+    <RowError status={status} />
+  </li>;
+}
+
+export function shortDate(iso: string) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+}
+export function longDate(iso: string) {
+  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+}
+
+/** Last 7 days × habits. Each cell is a 44px button that moves the screen to that date with the habit's picker open. */
+export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
+  habits: Habit[]; logs: Record<string, HabitLog>; selected: string; today: string; minDate: string; onPick: (day: string, habitId: string) => void;
+}) {
+  const days: string[] = [];
+  for (let i = 6; i >= 0; i -= 1) { const day = M.addDays(today, -i) as string; if (day >= minDate) days.push(day); }
+  const weekday = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "narrow", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  return <section className="v2-panel v2-pos-week" aria-labelledby="pos-week-h">
+    <div className="v2-pos-sec-head"><h2 id="pos-week-h" className="v2-h2">Last 7 days</h2><span className="v2-meta">Tap a cell to edit that day</span></div>
+    <div className="v2-pos-week-scroll">
+      <table className="v2-pos-week-table">
+        <thead><tr><th scope="col"><span className="v2-sr-only">Habit</span></th>{days.map(day => <th key={day} scope="col" data-selected={day === selected || undefined}>
+          <span aria-hidden="true">{weekday(day)} {Number(day.slice(8))}</span><span className="v2-sr-only">{longDate(day)}</span></th>)}</tr></thead>
+        <tbody>{habits.map(habit => <tr key={habit.id}>
+          <th scope="row" lang="ko">{habit.short}</th>
+          {days.map(day => {
+            const log = M.getHabitLog(logs, habit.id, day) as HabitLog;
+            return <td key={day}><button type="button" className="v2-pos-cell" data-state={log.state} data-selected={day === selected || undefined}
+              aria-label={`${habit.name}, ${longDate(day)}: ${HABIT_STATE_META[log.state].label}. Edit this day`} onClick={() => onPick(day, habit.id)}>
+              <span aria-hidden="true">{HABIT_STATE_META[log.state].symbol}</span></button></td>;
+          })}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="v2-meta" style={{ margin: 0 }}>✓ Done · ✕ Missed · – N/A · ○ Not logged. Not logged is never counted as missed.</p>
+  </section>;
+}
+
+/**
+ * Bottom sheet on phones, centred dialog from 640px. Native modal <dialog>: the page behind is inert, focus stays inside,
+ * Escape and a backdrop tap close it, and focus returns to the control that opened it.
+ */
+export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null), returnTo = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = ref.current; if (!d) return;
+    if (open && !d.open) { returnTo.current = document.activeElement as HTMLElement | null; d.showModal(); }
+    if (!open && d.open) { d.close(); returnTo.current?.focus(); }
+  }, [open]);
+  return <dialog ref={ref} className="v2-pos-sheet" aria-labelledby={titleId}
+    onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>
+    {open && <div className="v2-pos-sheet-box">
+      <span className="v2-pos-sheet-grip" aria-hidden="true" />
+      <div className="v2-pos-sheet-head"><h2 id={titleId} className="v2-h2">{title}</h2><button type="button" className="v2-btn v2-btn-ghost" onClick={onClose}>Cancel</button></div>
+      {children}
+    </div>}
+  </dialog>;
+}
