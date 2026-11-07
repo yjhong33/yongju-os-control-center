@@ -6,7 +6,7 @@ Status: implemented for local verification; production migration, deployment and
 
 The branch starts at main `e6a7ef0`. The frontend predecessor (`claude/nifty-ramanujan-nzd9wb`, through `86fc673`) is not merged into main. Its flow specification, `lib/personal-os/model.mjs`, `demo-adapter.mjs` and original 17 tests are copied verbatim. No `app/life/experiment/*` files are added or changed. Merge shared files with the predecessor by retaining identical source. This PR can be reviewed without the frontend, but the screen needs the frontend predecessor and a subsequent HTTP adapter.
 
-1. `GET /api/life/personal-os/bootstrap` once when entering the experiment. Authenticated, private, no-store; creates the user's goal (only if no exact-title goal exists), experiment project, 5 habits and empty decision once. Never seeds demo tasks. An existing goal is reused without modification. Concurrent/repeated initialization is safe. This initialization is the sole GET with side effects; it is a deterministic, transactional seed, not a user mutation.
+1. `POST /api/life/personal-os/bootstrap` with a new `clientMutationId` UUID once when entering the experiment. Authenticated, private, no-store; creates the user's goal (only if no exact-title goal exists), experiment project, 5 habits and empty decision once. Never seeds demo tasks. An existing goal is reused without modification. Concurrent/repeated initialization is safe. Initialization and its first response use the same UUID receipt transaction as every other write. GET on this path returns 405 with Allow: POST and creates nothing.
 2. Use the returned `projectId` and `decisionId`. Default habit IDs remain `wake`, `water`, `nails`, `no-lying`, `exercise`, isolated by user. Additional habits have UUID IDs.
 3. `GET /api/life/projects/:id/day?date=2026-11-09` supplies exactly `adapter.load()`'s shape. It returns the complete project task list and saved log/reflection maps, preserving the demo adapter's client filtering and week grid. `date` validates the selection; it does not discard other dates.
 4. All mutation responses directly match their corresponding demo adapter methods (no `{ item }` envelope). All successes use HTTP 200.
@@ -17,9 +17,9 @@ The proposal's Day N / period / habits metadata is deliberately provided separat
 
 Routes use the existing `getChatGPTUser` session guard (same trusted authentication mechanism as Life routes, no auth redesign). Caller-supplied user fields are rejected. Every domain lookup/write and mutation receipt query is session-user-scoped; foreign IDs produce 404, without revealing existence. Fixed seed habit IDs select the current user's corresponding habit. No email, source text or internal exceptions are logged.
 
-Server `kstToday(new Date())` defines today; request `today` cannot override it. Record dates (habit logs, reflection dates, completedOn, selected day and log ranges) must be ISO calendar dates between `firstNavigableDate(period)` (period start minus three days) and server today, inclusive. Future records are rejected. Task due dates and project periods can be future dates (otherwise future planning and the 30-day period would be impossible); they still require valid ISO calendar dates. Period must be ordered and no longer than 3651 days. Changing period does not delete existing records; older source records remain stored. Logs outside a newly narrowed readable date interval are excluded from day/log responses.
+Each request captures one server instant, then shared `kstToday` defines today consistently throughout validation, completion and metadata even across KST midnight; request `today` cannot override it. Record dates (habit logs, reflection dates, completedOn, selected day and log ranges) must be ISO calendar dates between `firstNavigableDate(period)` (period start minus three days) and server today, inclusive. Future records are rejected. Task due dates and project periods can be future dates (otherwise future planning and the 30-day period would be impossible); they still require valid ISO calendar dates. Period must be ordered and no longer than 3651 days. Changing period does not delete existing records; older source records remain stored. Logs outside a newly narrowed readable date interval are excluded from day/log responses.
 
-Every non-GET requires JSON object body with `clientMutationId` UUID, including DELETE. `(user_id, client_mutation_id)` is unique. The first **successful** response and domain writes commit together using transactional D1 `batch`; duplicate transactions roll back, then read the committed first response. Concurrent retries, delete-after-delete, different requests/endpoints with the same UUID and later retries after intervening edits all return the original response without writing again. A retry must keep its UUID; a new user action, including undo, must use a new UUID. Failed validation/storage does not consume the UUID. There is no automatic retry, external call, expiration or receipt cleanup in this task.
+Every non-GET requires JSON object body with `clientMutationId` UUID, including DELETE. UUIDs are normalized to lowercase; `(user_id, client_mutation_id)` is unique. The first **successful** response and domain writes commit together using transactional D1 `batch`; duplicate transactions roll back, then read the committed first response. Concurrent retries, delete-after-delete, different requests/endpoints with the same UUID and later retries after intervening edits all return the original response without writing again. A retry must keep its UUID; a new user action, including undo, must use a new UUID. Failed validation/storage does not consume the UUID. There is no automatic retry, external call, expiration or receipt cleanup in this task.
 
 All responses use `Cache-Control: private, no-store`. Errors:
 
@@ -27,7 +27,7 @@ All responses use `Cache-Control: private, no-store`. Errors:
 {"error":{"code":"invalid_input","message":"입력값을 확인해 주세요."}}
 ```
 
-400 `invalid_input` or `invalid_json`; 401 `unauthorized`; 404 `not_found`; 500 `internal_error` with a generic message (includes unavailable DB). Text requests are limited to 200000 characters; titles/source 300 characters, each source text field 20000 characters. Unknown fields are rejected. Causes must belong to shared `FAILURE_CAUSES`. No generated interpretation, AI summary or LLM request exists.
+400 `invalid_input` or `invalid_json`; 401 `unauthorized`; 404 `not_found`; 405 `method_not_allowed` for bootstrap GET; 409 `conflict` for a stale task edit; 500 `internal_error` with a generic message (includes unavailable DB). Text requests are limited to 200000 characters; titles/source 300 characters, each source text field 20000 characters. Unknown fields are rejected. Causes must belong to shared `FAILURE_CAUSES`. No generated interpretation, AI summary or LLM request exists.
 
 ## Routes and examples
 
@@ -35,7 +35,13 @@ Below `:id` denotes the bootstrap project ID, `:taskId` a created task UUID, and
 
 ### Bootstrap, metadata, day
 
-`GET /api/life/personal-os/bootstrap` → example (IDs shortened here only):
+`POST /api/life/personal-os/bootstrap` request:
+
+```json
+{"clientMutationId":"8a8933ca-15d2-4a5a-9e0b-26cedb92dc00"}
+```
+
+Response (IDs shortened here only):
 
 ```json
 {"projectId":"experiment-<sha256-session-subject>","decisionId":"experiment-<sha256-session-subject>","period":{"id":"first-30-days","title":"첫 30일 실험","goalTitle":"10년 계획","start":"2026-11-06","end":"2026-12-05","length":30,"timeZone":"Asia/Seoul"},"habits":[{"id":"wake","name":"06:35 기상","short":"기상","slot":"morning","order":0}],"today":"2026-11-09"}
@@ -83,7 +89,15 @@ Optional `status` defaults to `open`; `dueDate` null, `priority` false, `source`
 {"status":"completed","completedOn":"2026-11-09","clientMutationId":"8a8933ca-15d2-4a5a-9e0b-26cedb92dc03"}
 ```
 
-Response = same task shape with `status: "completed", completedOn: "2026-11-09"`. Editable fields: title, dueDate (including null), priority, source, status, completedOn. Entering completed defaults to server today if absent; reopening/holding clears completedOn. All three statuses are explicitly user-settable. No automatic completion/failure/overdue writes.
+Response = same task shape with `status: "completed", completedOn: "2026-11-09"`. Editable fields: title, dueDate (including null), priority, source, status, completedOn. Entering completed defaults to server today if absent; reopening/holding clears completedOn. All three statuses are explicitly user-settable. Null/non-string status values are rejected. No automatic completion/failure/overdue writes.
+
+Concurrent task updates use an optimistic guard on the previously read persisted JSON. The receipt INSERT checks that guard inside the transaction; a failed check violates its NOT NULL response constraint and rolls back the batch before writing the task. UPDATE never upserts a missing task. A concurrently deleted task returns 404, and another successful edit returns 409 with the same `{ error: { code, message } }` shape:
+
+```json
+{"error":{"code":"conflict","message":"과제가 다른 요청에서 변경되었습니다. 새로 불러온 뒤 다시 저장해 주세요."}}
+```
+
+The losing request has no mutation receipt. Reload before retrying or resubmitting edits. Duplicate UUID retries still replay the first successful response. This adds a conflict error only; all successful adapter responses are unchanged.
 
 `DELETE /api/life/tasks/:taskId` request body:
 
@@ -149,6 +163,6 @@ Habits array abbreviated to one example; actual contains all project habits. Suc
 
 `drizzle/0005_fixed_sersi.sql` adds nullable period_start/period_end to life_projects and six new personal_os_* tables: tasks, habits, habit_logs, reflections, decisions, mutations. All primary keys begin with user_id; task/habit/log indexes start with user_id and project_id. No old columns/rows are altered and no DROP/DELETE/data backfill exists in the migration. Old Life queries continue using their explicit unchanged column lists. Drizzle snapshot and migration journal are included.
 
-Tests: `node --test tests/personal-os-api.test.mjs` uses real in-memory SQLite through the existing transactional D1 helper and the same HTTP request boundary the route modules invoke. It covers TASK §11, persistence/recreation, source preservation, first-entry/concurrent seed, auth/foreign IDs, duplicate/cross-endpoint UUIDs, deletion/undo, rollback with fault injection, invalid payloads, KST midnight, model parity and additive legacy-data preservation. `pnpm test:personal-os` includes these plus the predecessor's original rule/adapter tests. Build verifies actual route modules; tests inject session lookup rather than impersonating a live Sites session.
+Tests: `node --test tests/personal-os-api.test.mjs` uses real in-memory SQLite through the existing transactional D1 helper and the same HTTP request boundary the route modules invoke. It covers TASK §11, persistence/recreation, source preservation, UUID-idempotent POST/concurrent seed and its rollback, auth/foreign IDs, duplicate/cross-endpoint/case-normalized UUIDs, deletion/undo, deliberately interleaved edits/deletes and conflicts, rollback with fault injection, invalid payloads, per-request KST midnight consistency, model parity and additive legacy-data preservation. `pnpm test:personal-os` includes these plus the predecessor's original rule/adapter tests. Build verifies actual route modules; tests inject session lookup rather than impersonating a live Sites session.
 
 Rollback before deployment: revert this code change; no production action has taken place. After a future approved migration, rolling back Worker code can leave the additive tables/columns in place without deleting data. Test rollback retains stored source rows. Do not apply destructive down migrations or clean up mutation receipts automatically. A future production application requires an approved backup/migration procedure. No production D1, LLM, mail, external connector or deployment is touched.

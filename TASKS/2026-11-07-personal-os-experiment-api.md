@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Completed (로컬 구현·검증, PR 검토 대기)
+- 상태: Completed (사용자 요청 보완·로컬 검증, PR #50 검토 대기)
 - 담당: Codex (backend). 화면 연결은 후속 Claude TASK
 - 목표 완료일: 2026-11-14
 - 관련 이슈/실행 ID: Issue #48, 선행 PR `claude/nifty-ramanujan-nzd9wb`
@@ -114,6 +114,10 @@
 
 - 설계 검토 보완: 선행 PR 미병합으로 main에 없는 문서·모델·demo adapter·규칙 테스트만 86fc673에서 원문 복사한다. 화면은 포함하지 않는다.
 - 원자성: mutation 응답 원장과 데이터 변경을 D1 batch 한 트랜잭션으로 저장하고, 동일 사용자 UUID 경쟁은 유일 제약으로 첫 결과를 재생한다.
-- 계약 보완: bootstrap GET은 seed를 수행하는 유일한 읽기 예외다. load 응답은 demo와 동일하게 유지하며 Day N·습관 목록은 별도 metadata GET으로 제공한다.
+- 계약 보완: bootstrap POST는 UUID로 seed와 최초 응답을 원자적으로 저장한다. GET은 생성하지 않는다. load 응답은 demo와 동일하게 유지하며 Day N·습관 목록은 별도 metadata GET으로 제공한다.
 
 - 검증 증거: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`. 운영 migration·배포·화면 연결·병합은 하지 않음.
+
+- 재검토(사용자 보완 요청): 과제 UPDATE/DELETE 경쟁 시 복원·유실 방지, 초기화 POST에도 UUID 멱등 적용, 요청 단위 KST 시각 고정. 성공 응답과 shared model은 유지하고 추가 회귀 테스트로 검증한다.
+
+- 보완 검증 완료: 신규 회귀 7개 포함 `test:personal-os` 35/35, Life 6/6, Lam 5/5, Search 7/7, 문서 검증·빌드·변경 코드 ESLint 통과. additive migration과 화면 파일은 변경하지 않았다.
