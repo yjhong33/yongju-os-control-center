@@ -114,24 +114,26 @@ export function longDate(iso: string) {
   return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** Last 7 days × habits. Each cell is a 44px button that moves the screen to that date with the habit's picker open. */
+/**
+ * Last 7 days. Rows are days (oldest → today), columns are habits, so five habits fit a 360px phone with real 44px
+ * cells and no sideways scrolling. Each cell moves the screen to that date with the habit's picker open.
+ */
 export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
   habits: Habit[]; logs: Record<string, HabitLog>; selected: string; today: string; minDate: string; onPick: (day: string, habitId: string) => void;
 }) {
   const days: string[] = [];
   for (let i = 6; i >= 0; i -= 1) { const day = M.addDays(today, -i) as string; if (day >= minDate) days.push(day); }
-  const weekday = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "narrow", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const weekday = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   return <section className="v2-panel v2-pos-week" aria-labelledby="pos-week-h">
     <div className="v2-pos-sec-head"><h2 id="pos-week-h" className="v2-h2">Last 7 days</h2><span className="v2-meta">Tap a cell to edit that day</span></div>
     <div className="v2-pos-week-scroll">
       <table className="v2-pos-week-table">
-        <thead><tr><th scope="col"><span className="v2-sr-only">Habit</span></th>{days.map(day => <th key={day} scope="col" data-selected={day === selected || undefined}>
-          <span aria-hidden="true">{weekday(day)} {Number(day.slice(8))}</span><span className="v2-sr-only">{longDate(day)}</span></th>)}</tr></thead>
-        <tbody>{habits.map(habit => <tr key={habit.id}>
-          <th scope="row" lang="ko">{habit.short}</th>
-          {days.map(day => {
+        <thead><tr><th scope="col"><span className="v2-sr-only">Day</span></th>{habits.map(habit => <th key={habit.id} scope="col" lang="ko"><span className="v2-pos-week-habit">{habit.short}</span></th>)}</tr></thead>
+        <tbody>{days.map(day => <tr key={day} data-selected={day === selected || undefined}>
+          <th scope="row"><span aria-hidden="true">{weekday(day)} {Number(day.slice(8))}</span><span className="v2-sr-only">{longDate(day)}</span></th>
+          {habits.map(habit => {
             const log = M.getHabitLog(logs, habit.id, day) as HabitLog;
-            return <td key={day}><button type="button" className="v2-pos-cell" data-state={log.state} data-selected={day === selected || undefined}
+            return <td key={habit.id}><button type="button" className="v2-pos-cell" data-state={log.state} data-selected={day === selected || undefined}
               aria-label={`${habit.name}, ${longDate(day)}: ${HABIT_STATE_META[log.state].label}. Edit this day`} onClick={() => onPick(day, habit.id)}>
               <span aria-hidden="true">{HABIT_STATE_META[log.state].symbol}</span></button></td>;
           })}

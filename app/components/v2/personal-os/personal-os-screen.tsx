@@ -344,8 +344,8 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     </div>
   </header>;
 
-  if (loadState === "loading" && !snapshot) return <AppShell active="projects">{head}<p role="status" className="v2-meta">Loading the experiment…</p></AppShell>;
-  if (!snapshot) return <AppShell active="projects">{head}
+  if (loadState === "loading" && !snapshot) return <AppShell active="projects" newTask={false}>{head}<p role="status" className="v2-meta">Loading the experiment…</p></AppShell>;
+  if (!snapshot) return <AppShell active="projects" newTask={false}>{head}
     <div role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><span>
       Couldn’t load the experiment{loadError ? ` (${loadError.reason})` : ""}. {loadError?.signIn ? "Sign in again and your records will be there." : "Saved records are safe."}
     </span></div>
@@ -457,7 +457,7 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     return insights && <div className="v2-pos-narrow"><InsightsPanel insights={insights as never} range={range} onRange={setRange} onCreateAction={t => createTask({ title: t, dueDate: M.addDays(today, 1) as string }).then(f => f === null)} /></div>;
   };
 
-  return <AppShell active="projects">
+  return <AppShell active="projects" newTask={false}>
     {head}
     <div className="v2-pos-sticky">
       <div className="v2-pos-date">

@@ -96,12 +96,14 @@ html[data-theme="dark"] .v2-pos-sticky { background: rgb(22 29 52 / .94); }
 
 /* ---- week grid ---- */
 .v2-pos-week { display: flex; flex-direction: column; gap: 10px; }
-.v2-pos-week-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
-.v2-pos-week-table { width: 100%; min-width: 300px; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
-.v2-pos-week-table th { font-size: 12px; font-weight: 500; color: var(--v2-text-3); text-align: center; white-space: nowrap; }
-.v2-pos-week-table th[scope="row"] { width: 64px; text-align: left; color: var(--v2-text-2); overflow: hidden; text-overflow: ellipsis; }
-.v2-pos-week-table thead th:first-child { width: 64px; }
-.v2-pos-week-table th[data-selected] { color: var(--v2-primary-ink); font-weight: 800; }
+.v2-pos-week-scroll { position: relative; overflow-x: auto; }
+.v2-pos-week-table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.v2-pos-week-table th { font-size: 12px; font-weight: 500; color: var(--v2-text-3); text-align: center; line-height: 15px; vertical-align: bottom; }
+.v2-pos-week-table thead th:first-child { width: 42px; }
+.v2-pos-week-table td { min-width: 44px; }
+.v2-pos-week-habit { display: block; overflow-wrap: anywhere; color: var(--v2-text-2); }
+.v2-pos-week-table th[scope="row"] { text-align: left; white-space: nowrap; vertical-align: middle; }
+.v2-pos-week-table tr[data-selected] th[scope="row"] { color: var(--v2-primary-ink); font-weight: 800; }
 .v2-pos-cell { width: 100%; height: 44px; padding: 0; border-radius: 10px; border: 1.5px dashed var(--v2-dash); background: transparent; color: var(--v2-text-3); font-size: 14px; font-weight: 800; }
 .v2-pos-cell[data-state="success"] { border: 0; background: var(--v2-primary); color: var(--v2-on-primary); }
 .v2-pos-cell[data-state="failure"] { border: 0; background: var(--v2-danger); color: var(--pos-fail-ink); }
@@ -130,6 +132,7 @@ html[data-theme="dark"] .v2-pos-sticky { background: rgb(22 29 52 / .94); }
 .v2-pos-boxed { flex: 0 0 44px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-sm); }
 .v2-pos-reflect-cta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; color: var(--v2-text); border-style: dashed; border-color: color-mix(in srgb, var(--v2-learn) 55%, var(--v2-line)); background: var(--v2-learn-bg); }
 .v2-pos-reflect-cta svg { color: var(--v2-learn); }
+.v2-pos-reflect-cta .v2-row-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .v2-pos-block { display: block; }
 
 /* ---- sheet: bottom on phones, centred from 640px ---- */

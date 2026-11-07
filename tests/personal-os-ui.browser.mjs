@@ -1,0 +1,273 @@
+// Personal OS (30-day experiment) UI on the built Worker with a synthetic Google owner and isolated D1 (no real Google).
+// Part A uses the Demo adapter (this branch's default). Part B switches the screen to the live HTTP adapter on 127.0.0.1
+// and answers /api/life/* from an in-test mock shaped exactly like docs/contracts/personal-os.md, to exercise the adapter,
+// error recovery (400/401/404/409/500/network) and reload. Neither part creates anything in a real database.
+// Run: pnpm build && YONGJU_PLAYWRIGHT_PATH=<playwright> node tests/personal-os-ui.browser.mjs
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { oidcWorkerFixture } from './oidc-worker-fixture.mjs';
+
+const pw = process.env.YONGJU_PLAYWRIGHT_PATH ? await import(pathToFileURL(process.env.YONGJU_PLAYWRIGHT_PATH).href) : await import('playwright');
+const { chromium } = pw.default ?? pw;
+const port = Number(process.env.YONGJU_UI_TEST_PORT ?? 5268), origin = `http://127.0.0.1:${port}`;
+const out = '.sites-runtime/personal-os-ui'; mkdirSync(out, { recursive: true });
+const h = await oidcWorkerFixture({ origin, port });
+const kst = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
+const TODAY = kst(new Date()), addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const results = [];
+const check = (name, ok, extra = '') => { results.push({ name, ok: Boolean(ok) }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${extra && !ok ? ' — ' + extra : ''}`); };
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, String(e.message).split('\n')[0].slice(0, 200)); } };
+let browser;
+
+async function ctx(viewport = { width: 390, height: 844 }, theme = 'dark', init = {}) {
+  const c = await browser.newContext({ viewport, colorScheme: theme });
+  const ck = h.session(), i = ck.indexOf('=');
+  await c.addCookies([{ name: ck.slice(0, i), value: ck.slice(i + 1), domain: '127.0.0.1', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' }]);
+  await c.addInitScript(([t, extra]) => { try { localStorage.setItem('yj-theme', t); for (const [k, v] of Object.entries(extra)) if (!localStorage.getItem(k + ':set')) { localStorage.setItem(k, v); } } catch {} }, [theme === 'dark' ? 'dark' : 'light', init]);
+  return c;
+}
+const habitBtn = (p, name) => p.locator(`button.v2-pos-dot[aria-label^="${name} —"]`).first();
+const habitState = async (p, name) => (await habitBtn(p, name).getAttribute('aria-label')).match(/\(now (.+)\)$/)[1];
+const settled = p => p.waitForFunction(() => !document.body.innerText.includes('Saving…'), null, { timeout: 8000 }).then(() => p.waitForTimeout(120));
+const open = async (p, q = '') => { await p.goto(`${origin}/projects?view=experiment${q}`); await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor({ timeout: 20000 }); };
+
+try {
+  assert.equal((await h.login()).status, 303);
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+
+  // ---------- Part A: Demo adapter ----------
+  const c = await ctx(); const p = await c.newPage();
+  const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+
+  await step('entry from Projects', async () => {
+    await p.goto(origin + '/projects'); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor({ timeout: 20000 });
+    await p.evaluate(() => { window.__sameDoc = 1; });
+    await p.getByRole('link', { name: /첫 30일 실험, (Day \d+ \/ 30|D-\d+|Experiment ended|실험)/ }).first().click();
+    await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();
+    check('Projects card opens the experiment in the same document', await p.evaluate(() => window.__sameDoc === 1) && p.url().includes('view=experiment'));
+    await p.getByRole('link', { name: 'Projects' }).first().click(); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor();
+    check('Back link returns to the Projects list', !p.url().includes('view=experiment'));
+  });
+  await step('entry from Home', async () => {
+    await p.goto(origin + '/'); const card = p.getByRole('link', { name: /첫 30일 실험, .*Open today/ });
+    await card.waitFor({ timeout: 20000 }); await card.click(); await p.waitForURL(/view=experiment&pt=today/);
+    await p.getByRole('tab', { name: '오늘', selected: true }).waitFor();
+    check('Home Day N card → 오늘 tab', true);
+  });
+
+  await open(p);
+  check('Demo badge is shown (records are not saved)', await p.getByText('Demo · not saved').count() === 1);
+  const habit = '06:35 기상';
+
+  await step('habit one-tap', async () => {
+    await habitBtn(p, habit).click();
+    check('one tap: Saving… appears in the row', await p.getByText('Saving…').count() > 0);
+    await settled(p);
+    check('one tap → Done', await habitState(p, habit) === 'Done');
+    await p.getByRole('button', { name: 'Undo', exact: true }).click(); await settled(p);
+    check('Undo → Not logged', await habitState(p, habit) === 'Not logged');
+  });
+  await step('habit 4 states', async () => {
+    const row = p.locator('li.v2-pos-habit', { has: habitBtn(p, habit) });
+    await row.getByRole('button', { name: /More/ }).click();
+    const group = row.getByRole('radiogroup', { name: `${habit} state` });
+    await group.getByRole('radio', { name: /Missed/ }).click(); await settled(p);
+    await row.getByRole('button', { name: '피곤' }).click(); await settled(p);
+    check('Missed + cause chip pressed', await habitState(p, habit) === 'Missed' && await row.getByRole('button', { name: '피곤' }).getAttribute('aria-pressed') === 'true' && (await row.innerText()).includes('피곤'));
+    await group.getByRole('radio', { name: /N\/A/ }).click(); await settled(p);
+    check('N/A clears causes', await habitState(p, habit) === 'N/A' && await row.getByRole('button', { name: '피곤' }).count() === 0);
+    await group.getByRole('radio', { name: /Not logged/ }).click(); await settled(p);
+    check('Not logged', await habitState(p, habit) === 'Not logged');
+    check('picker is a radiogroup with aria-checked', await group.getByRole('radio', { checked: true }).count() === 1);
+  });
+  await step('task one-tap complete', async () => {
+    const t = p.locator('button.v2-pos-check').first(); const label = await t.getAttribute('aria-label');
+    await t.click(); await settled(p);
+    const name = label.split(' — ')[0];
+    check('task completes in one tap (aria-pressed)', await p.locator(`button.v2-pos-check[aria-label^="${name} —"]`).first().getAttribute('aria-pressed') === 'true');
+    await p.getByRole('button', { name: 'Undo', exact: true }).click(); await settled(p);
+    check('task Undo reopens', await p.locator(`button.v2-pos-check[aria-label^="${name} —"]`).first().getAttribute('aria-pressed') === 'false');
+  });
+  await step('date change and past edit', async () => {
+    await p.getByRole('button', { name: 'Previous day' }).click();
+    check('past-date notice', await p.getByText(/^Editing /).count() === 1 && p.url().includes(`date=${addDays(TODAY, -1)}`));
+    await habitBtn(p, '매일 운동하기').click(); await settled(p);
+    const pastOk = await habitState(p, '매일 운동하기') === 'Done';
+    await p.getByRole('button', { name: 'Back to today' }).click();
+    check('past-date edit kept apart from today', pastOk && await habitState(p, '매일 운동하기') === 'Not logged');
+    await p.goBack(); await p.getByText(/^Editing /).waitFor();
+    check('browser Back returns to the previous date', p.url().includes(`date=${addDays(TODAY, -1)}`));
+    await p.getByRole('button', { name: 'Back to today' }).click();
+  });
+  await step('week grid → day', async () => {
+    await p.getByRole('tab', { name: '습관' }).click();
+    const cell = p.getByRole('button', { name: new RegExp(`^매일 운동하기, .*: Done\\. Edit this day$`) });
+    await cell.first().click();
+    check('week cell opens that day with the picker expanded', p.url().includes('date=') && await p.locator('li.v2-pos-habit', { has: habitBtn(p, '매일 운동하기') }).getByRole('radiogroup').count() === 1);
+    await p.getByRole('button', { name: 'Back to today' }).click();
+  });
+  await step('add habit', async () => {
+    await p.getByRole('tab', { name: '습관' }).click();
+    await p.getByRole('button', { name: 'Add a habit' }).click();
+    const dlg = p.getByRole('dialog', { name: 'New habit' }); await dlg.waitFor();
+    await dlg.getByLabel('Habit').fill('자기 전 10분 읽기'); await dlg.getByRole('radio', { name: 'Evening' }).click();
+    await dlg.getByRole('button', { name: 'Add habit' }).click(); await dlg.waitFor({ state: 'hidden' });
+    check('new habit appears as Not logged, also in the week grid', await habitState(p, '자기 전 10분 읽기') === 'Not logged' && await p.getByRole('columnheader', { name: '자기 전 10분 읽기' }).count() === 1);
+  });
+  await step('tasks + sheet', async () => {
+    await p.getByRole('tab', { name: '할 일' }).click();
+    await p.getByLabel('Quick add a task').fill('E2E 빠른 과제'); await p.keyboard.press('Enter'); await settled(p);
+    const titled = () => p.locator('.v2-pos-task-title', { hasText: 'E2E 빠른 과제' });
+    check('quick add', await titled().count() === 1);
+    await p.getByRole('button', { name: 'Add a task with details' }).click();
+    const dlg = p.getByRole('dialog', { name: 'New task' }); await dlg.waitFor();
+    check('sheet: focus moves into the dialog', await p.evaluate(() => document.activeElement?.closest('dialog') !== null));
+    await p.keyboard.press('Escape'); await dlg.waitFor({ state: 'hidden' });
+    check('sheet: Escape closes', true);
+    await p.getByRole('button', { name: 'Edit, hold or delete E2E 빠른 과제' }).click();
+    const ed = p.getByRole('dialog', { name: 'Edit task' });
+    await ed.getByRole('radio', { name: 'On hold' }).click(); await ed.getByRole('switch', { name: /Top priority/ }).click();
+    await ed.getByRole('button', { name: 'Save' }).click(); await ed.waitFor({ state: 'hidden' });
+    await p.getByRole('button', { name: /^On hold \d+/ }).click();
+    check('sheet edit → On hold filter', await titled().count() === 1);
+    await p.getByRole('button', { name: 'Edit, hold or delete E2E 빠른 과제' }).click();
+    await p.getByRole('dialog', { name: 'Edit task' }).getByRole('button', { name: 'Delete' }).click();
+    check('delete is undoable', await p.getByRole('button', { name: 'Undo', exact: true }).count() === 1 && await titled().count() === 0);
+    await p.getByRole('button', { name: 'Undo', exact: true }).click();
+    check('Undo restores the deleted task', await titled().count() === 1);
+    await p.mouse.click(5, 5);
+  });
+  await step('reflection draft + save', async () => {
+    await p.getByRole('tab', { name: '회고' }).click();
+    const q1 = p.getByLabel(/^1\. /); await q1.fill('E2E 원문\n둘째 줄');
+    check('draft status', await p.getByText('Draft · not saved yet').count() > 0);
+    const p2 = await c.newPage(); await p2.goto(`${origin}/projects?view=experiment&pt=reflection`); await p2.getByLabel(/^1\. /).waitFor();
+    check('draft survives leaving and reopening', await p2.getByLabel(/^1\. /).inputValue() === 'E2E 원문\n둘째 줄'); await p2.close();
+    await p.getByRole('button', { name: 'Save reflection' }).click(); await p.getByRole('button', { name: 'Saved' }).waitFor();
+    check('reflection saved (verbatim)', await q1.inputValue() === 'E2E 원문\n둘째 줄');
+    await p.getByRole('radio', { name: 'Decision journal' }).click();
+    await p.getByLabel('선택지').fill('삼성디스플레이 / Lam Research');
+    await p.getByRole('button', { name: 'Save decision journal' }).click(); await p.getByRole('button', { name: 'Saved' }).waitFor();
+    check('decision journal opens and saves', true);
+  });
+  await step('insights', async () => {
+    await p.getByRole('tab', { name: '인사이트' }).click();
+    check('insights shows rates with sample sizes', await p.getByRole('heading', { name: 'Habit success' }).count() === 1 && await p.getByText(/logged \d+\/\d+ days/).count() > 0);
+    await p.getByRole('radio', { name: 'Last 30 days' }).click();
+    check('range switch', await p.getByRole('radio', { name: 'Last 30 days', checked: true }).count() === 1);
+  });
+  await step('keyboard tabs', async () => {
+    await p.getByRole('tab', { name: '인사이트' }).focus(); await p.keyboard.press('Home');
+    check('Home key → first tab', await p.getByRole('tab', { name: '오늘', selected: true }).count() === 1);
+    await p.keyboard.press('ArrowRight');
+    check('ArrowRight → next tab', await p.getByRole('tab', { name: '할 일', selected: true }).count() === 1);
+  });
+  await step('demo reload resets (not persisted)', async () => {
+    await p.reload(); await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();
+    await p.getByRole('tab', { name: '할 일' }).click();
+    check('demo data is not persisted across reload (honest Demo)', await p.locator('.v2-pos-task-title', { hasText: 'E2E 빠른 과제' }).count() === 0);
+  });
+  await step('local fault (demo) → restore + retry', async () => {
+    await p.evaluate(() => localStorage.setItem('personal-os:fault', 'writes:500'));
+    await p.getByRole('tab', { name: '오늘' }).click();
+    await habitBtn(p, habit).click(); await settled(p);
+    const row = p.locator('li.v2-pos-habit', { has: habitBtn(p, habit) });
+    check('500: value restored + Try again', await habitState(p, habit) === 'Not logged' && await row.getByRole('alert').getByRole('button', { name: 'Try again' }).count() === 1);
+    await p.evaluate(() => localStorage.removeItem('personal-os:fault'));
+    await row.getByRole('button', { name: 'Try again' }).click(); await settled(p);
+    check('retry succeeds', await habitState(p, habit) === 'Done');
+  });
+  check('no console errors (demo)', errors.length === 0, errors.slice(0, 2).join(' | '));
+  await c.close();
+
+  // ---------- responsive / theme / touch ----------
+  for (const theme of ['dark', 'light']) for (const [w, hgt] of [[360, 780], [390, 844], [430, 932], [834, 1112], [1440, 1000]]) {
+    await step(`layout ${theme} ${w}`, async () => {
+      const cc = await ctx({ width: w, height: hgt }, theme); const pp = await cc.newPage();
+      const bad = [];
+      for (const tab of ['today', 'tasks', 'habits', 'reflection', 'insights']) {
+        await open(pp, `&pt=${tab}`);
+        const r = await pp.evaluate(mobile => {
+          const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const small = mobile ? [...document.querySelectorAll('.v2-content button, .v2-content a[href], .v2-content input, .v2-content textarea')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.v2-sr-only, [hidden]') && (b.height < 44 || (b.width < 44 && e.tagName !== 'A')); }).map(e => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30)) : [];
+          return { over, small };
+        }, w < 1024);
+        if (r.over > 0) bad.push(`${tab}: overflow ${r.over}px`);
+        if (r.small.length) bad.push(`${tab}: <44px ${r.small.slice(0, 3).join(' | ')}`);
+        if (w === 390) await pp.screenshot({ path: `${out}/${tab}-${theme}-390.png`, fullPage: true });
+      }
+      check(`no sideways scroll, targets ≥44px · ${theme} ${w}px`, bad.length === 0, bad.join(' ; '));
+      await cc.close();
+    });
+  }
+  await step('reduced motion', async () => {
+    const cc = await ctx(); const pp = await cc.newPage(); await pp.emulateMedia({ reducedMotion: 'reduce' });
+    await open(pp); await habitBtn(pp, habit).click();
+    const durations = await pp.evaluate(() => getComputedStyle(document.querySelector('.v2-pos-dot')).transitionDuration);
+    await pp.getByRole('button', { name: 'Add a task with details' }).click();
+    const anim = await pp.evaluate(() => getComputedStyle(document.querySelector('.v2-pos-sheet-box')).animationName);
+    check('reduced motion: no transitions or sheet animation', parseFloat(durations) < 0.01 && anim === 'none', `${durations} ${anim}`);
+    await cc.close();
+  });
+
+  // ---------- Part B: live HTTP adapter against a contract-shaped mock ----------
+  await step('live adapter', async () => {
+    const cc = await ctx({ width: 390, height: 844 }, 'dark', { 'personal-os:source': 'live' }); const pp = await cc.newPage();
+    const db = { tasks: [], logs: {}, refl: {}, decision: { options: '', hard: '', gaveUp: '', criteria: '', process: '', learned: '' }, savedAt: null, receipts: new Map(), habits: [['wake', '06:35 기상', '기상', 'morning'], ['water', '기상 직후 물 마시기', '물', 'morning'], ['nails', '손톱 물어뜯지 않기', '손톱', 'allday'], ['no-lying', '퇴근 후 바로 눕지 않기', '눕지 않기', 'evening'], ['exercise', '매일 운동하기', '운동', 'evening']].map(([id, name, short, slot], order) => ({ id, name, short, slot, order })) };
+    let fail = null; const calls = [];
+    await pp.route('**/api/life/**', async route => {
+      const req = route.request(), url = new URL(req.url()), path = url.pathname.replace('/api/life/', ''), method = req.method();
+      const body = method === 'GET' ? {} : JSON.parse(req.postData() || '{}');
+      calls.push(`${method} ${path}`);
+      const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'cache-control': 'private, no-store' }, body: JSON.stringify(data) });
+      if (fail && method !== 'GET' && !path.startsWith('personal-os/bootstrap')) { const f = fail; fail = null; if (f === 'network') return route.abort('internetdisconnected'); return json({ error: { code: { 400: 'invalid_input', 401: 'unauthorized', 404: 'not_found', 409: 'conflict', 500: 'internal_error' }[f], message: 'x' } }, f); }
+      if (body.clientMutationId && db.receipts.has(body.clientMutationId)) return json(db.receipts.get(body.clientMutationId));
+      const done = r => { if (body.clientMutationId) db.receipts.set(body.clientMutationId, r); return json(r); };
+      if (path === 'personal-os/bootstrap') return done({ projectId: 'p1', decisionId: 'd1', period: {}, habits: db.habits, today: TODAY });
+      if (path === 'projects/p1/day') return json({ tasks: db.tasks, habitLogs: db.logs, reflections: db.refl, decision: db.decision, decisionSavedAt: db.savedAt });
+      let m;
+      if ((m = path.match(/^habits\/([^/]+)\/logs\/(\d{4}-\d{2}-\d{2})$/))) { const k = `${m[1]}:${m[2]}`; if (body.state === 'unknown') delete db.logs[k]; else db.logs[k] = { state: body.state, causes: body.state === 'failure' ? [...new Set(body.causes ?? [])] : [] }; return done(db.logs[k] ?? { state: 'unknown', causes: [] }); }
+      if (path === 'projects/p1/tasks' && method === 'POST') { const t = { id: crypto.randomUUID(), title: body.title.trim(), status: body.status ?? 'open', dueDate: body.dueDate ?? null, priority: Boolean(body.priority), source: '30일 실험', completedOn: body.status === 'completed' ? TODAY : null }; db.tasks.unshift(t); return done(t); }
+      if ((m = path.match(/^tasks\/(.+)$/)) && method === 'PATCH') { const t = db.tasks.find(x => x.id === m[1]); if (!t) return json({ error: { code: 'not_found', message: 'x' } }, 404); const { clientMutationId, ...patch } = body; Object.assign(t, patch); if (t.status !== 'completed') t.completedOn = null; return done({ ...t }); }
+      if ((m = path.match(/^tasks\/(.+)$/)) && method === 'DELETE') { db.tasks = db.tasks.filter(x => x.id !== m[1]); return done({ id: m[1], deleted: true }); }
+      if (path === 'projects/p1/habits' && method === 'POST') { const hb = { id: crypto.randomUUID(), name: body.name, short: body.name, slot: body.slot, order: body.order }; db.habits.push(hb); return done(hb); }
+      if ((m = path.match(/^projects\/p1\/reflections\/(.+)$/))) { db.refl[m[1]] = { answers: body.answers, freeText: body.freeText }; return done(db.refl[m[1]]); }
+      if (path === 'decisions/d1' && method === 'PUT') { const { clientMutationId, ...d } = body; db.decision = { ...db.decision, ...d }; db.savedAt = new Date().toISOString(); return done({ decision: db.decision, savedAt: db.savedAt }); }
+      return json({ error: { code: 'not_found', message: 'x' } }, 404);
+    });
+    await open(pp);
+    check('live: no Demo badge', await pp.getByText('Demo · not saved').count() === 0);
+    check('live: bootstrap then day load', calls[0] === 'POST personal-os/bootstrap' && calls.includes('GET projects/p1/day'));
+    await habitBtn(pp, habit).click(); await settled(pp);
+    await pp.getByLabel('Quick add a task').fill('실 API 과제'); await pp.keyboard.press('Enter'); await settled(pp);
+    await pp.reload(); await pp.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();
+    check('live: record → reload → same values', await habitState(pp, habit) === 'Done' && await pp.locator('.v2-pos-task-title', { hasText: '실 API 과제' }).count() === 1);
+    for (const [code, action] of [[500, 'Try again'], ['network', 'Try again'], [409, 'Try again'], [401, 'Sign in again'], [404, 'Reload'], [400, 'Reload']]) {
+      fail = code; await habitBtn(pp, '기상 직후 물 마시기').click(); await settled(pp);
+      const row = pp.locator('li.v2-pos-habit', { has: habitBtn(pp, '기상 직후 물 마시기') });
+      const alert = row.getByRole('alert');
+      const ok = await habitState(pp, '기상 직후 물 마시기') === 'Not logged' && await alert.getByText(action, { exact: true }).count() === 1 && (action === 'Try again' || await alert.getByRole('button', { name: 'Try again' }).count() === 0);
+      check(`live ${code}: restored + “${action}”`, ok);
+      if (code === 500) { const before = calls.length; await alert.getByRole('button', { name: 'Try again' }).click(); await settled(pp); check('live: retry reuses the same clientMutationId and saves', await habitState(pp, '기상 직후 물 마시기') === 'Done' && calls.length === before + 1); await habitBtn(pp, '기상 직후 물 마시기').click(); await settled(pp); }
+      if (code === 401) check('live 401 link keeps the return path', (await alert.getByText('Sign in again').getAttribute('href')).startsWith('/auth/login?returnTo=%2Fprojects'));
+    }
+    await pp.getByRole('tab', { name: '회고' }).click();
+    fail = 500; await pp.getByLabel(/^1\. /).fill('실패할 회고'); await pp.getByRole('button', { name: 'Save reflection' }).click();
+    await pp.getByRole('alert').filter({ hasText: 'kept on this device' }).waitFor();
+    check('live: reflection save failure keeps the draft', await pp.getByLabel(/^1\. /).inputValue() === '실패할 회고');
+    await pp.getByRole('button', { name: 'Save again' }).click(); await pp.getByRole('button', { name: 'Saved' }).waitFor();
+    check('live: Save again stores the verbatim text', db.refl[TODAY]?.answers[0] === '실패할 회고');
+    // load failures
+    const p3 = await cc.newPage(); await p3.route('**/api/life/**', r => r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":{"code":"unauthorized","message":"x"}}' }));
+    await p3.goto(`${origin}/projects?view=experiment`); await p3.getByRole('alert').waitFor({ timeout: 20000 });
+    check('live: load 401 → Sign in again', await p3.getByRole('link', { name: 'Sign in again' }).count() === 1);
+    await cc.close();
+  });
+} finally {
+  await browser?.close(); await h.close();
+  const failed = results.filter(r => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} passed`);
+  if (failed.length) process.exitCode = 1;
+}

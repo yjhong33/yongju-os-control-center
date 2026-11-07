@@ -1,0 +1,149 @@
+# Personal OS · 첫 30일 실험 — Curlio 프론트엔드 구현 명세와 인계
+
+브랜치 `claude/personal-os-curlio-ui` (기준 `codex/mobile-deploy`, 배포 없음). 디자인 근거: `PERSONAL_OS_FLOWS.md` v1.0 → v1.1, Claude 디자인 캔버스(Stage 1–5).
+
+## 1. 상태 요약
+
+| 항목 | 상태 |
+|---|---|
+| 화면 5개(오늘·할 일·습관·회고·인사이트) | 구현됨, Curlio v2 셸·토큰 사용 |
+| 진입점 | Projects 목록 카드, Home “Day N/30” 카드 |
+| 데이터 | **Demo 어댑터(브라우저 탭 메모리)**. 화면에 “Demo · not saved” 표시. 새로고침하면 사라짐(회고·결정 초안만 기기 보관) |
+| 실 API 어댑터 | 구현·테스트됨(`lib/personal-os/http-adapter.mjs`). 이 브랜치에는 API 라우트·테이블이 없어 기본값은 꺼짐 |
+| 실 API 전환 | `app/components/v2/personal-os/data-source.ts`의 `PERSONAL_OS_SOURCE`를 `"live"`로 바꾸는 한 줄. Codex API가 이 배포 브랜치에 들어온 같은 변경에서 바꾼다 |
+
+## 2. 라우팅
+
+- `/projects?view=experiment` — 새 경로를 만들지 않고 기존 `/projects` 셸 안에 둔다. 운영 Worker(`worker/cloudflare.ts`)는 셸 허용 목록(`/`, `/projects` …)만 서빙하므로 `/projects/experiment` 같은 새 경로는 배포 시 404가 된다(서버 파일 변경 필요 → 피함).
+- URL 상태: `pt=today|tasks|habits|reflection|insights`(탭, 기록 대체), `date=YYYY-MM-DD`(오늘이면 생략, 날짜 이동은 기록 추가 → 뒤로 가기로 이전 날짜).
+- `ProjectsScreen`이 `params.view === "experiment"`이면 `PersonalOsScreen`을 지연 로드한다(`next/dynamic`, 로딩은 `ShellSkeleton`). 뒤로 가기 링크는 같은 셸이라 `navigate({})`로 제자리 이동한다.
+
+## 3. 컴포넌트 트리
+
+```
+ProjectsScreen (app/projects/projects-screen.tsx)
+├─ ProjectsList ─ NavLink.v2-pos-entry  → ?view=experiment         (추가)
+└─ PersonalOsScreen (personal-os/personal-os-screen.tsx)             (신규)
+   └─ AppShell active="projects" newTask={false}
+      ├─ header: ← Projects · h1 · StatusBadge("Demo · not saved")
+      ├─ .v2-pos-sticky: 날짜 스테퍼(‹ Day N/30 › + date input) · tablist(.v2-tabbar, 한국어 탭)
+      ├─ 지난 날짜 띠 / 실험 전·후 안내
+      ├─ .v2-project-panels (useTabSwipe) → panelFor(tab)
+      │  ├─ 오늘: Now 카드 · HabitList(HabitRow×n) · 회고 카드 · 오늘 할 일(quick add + TaskRow×n)
+      │  ├─ 할 일: 필터 칩 · quick add · TaskRow×n
+      │  ├─ 습관: WeekGrid · HabitList · “Add a habit”
+      │  ├─ 회고: 세그먼트(일일|결정) → ReflectionPanel | DecisionPanel
+      │  └─ 인사이트: InsightsPanel(기간 세그먼트, 성공률, 원인, 회피 원문, 다음 행동→할 일)
+      ├─ Sheet(<dialog>) → TaskSheetBody | HabitSheetBody
+      ├─ Toast (feedback.tsx, Undo)
+      └─ aria-live 영역
+HomeView (app/home-view.tsx) ─ IntentLink.v2-pos-entry → /projects?view=experiment&pt=today (추가)
+```
+
+| 파일 | 역할 |
+|---|---|
+| `personal-os-screen.tsx` | 상태·어댑터·URL·낙관적 저장·복원·재시도·초안 |
+| `parts.tsx` | `HabitRow`, `TaskRow`, `RowNote`, `RowError`, `WeekGrid`, `Sheet` |
+| `panels.tsx` | `ReflectionPanel`, `DecisionPanel`, `InsightsPanel`, `TaskSheetBody`, `HabitSheetBody` |
+| `types.ts` | 타입·라벨(영어 UI) |
+| `data-source.ts` | Demo/Live 선택, 로컬 전용 장애 재현 |
+| `personal-os.css` | `--v2-*` 토큰만 사용 |
+| `lib/personal-os/*.mjs` | `model`(규칙, Codex와 공유), `demo-adapter`, `http-adapter`, `experiment-content`(사용자 원문 데이터) |
+
+재사용한 기존 부품: `AppShell`, `.v2-tabbar/.v2-tab-btn`(프로젝트 탭), `useTabSwipe`, `Toast`, `StatusBadge`, `.v2-btn*`, `.v2-seg/.v2-seg-btn`, `.v2-todo-check`, `.v2-panel/.v2-list/.v2-row`, `.v2-control`, `.v2-alert`, `ShellSkeleton`, `IntentLink`, `NavLink`. 공용 파일 변경은 둘뿐: `AppShell`에 `newTask` 옵션(기본 true, 기존 화면 동작 동일), `project-tab-labels.ts`에 한국어 탭 라벨.
+
+## 4. 디자인 토큰
+
+새 색을 만들지 않는다. 습관 상태 채움만 지역 토큰 2개로 대비를 보장한다.
+
+| 의미 | 토큰 |
+|---|---|
+| Done | `--v2-primary` 채움 + `--v2-on-primary` |
+| Missed | `--v2-danger` 채움 + `--pos-fail-ink`(Light #FFF / Midnight #2B0B12) |
+| N/A | `--pos-na-bg`(Light #D2D2CC / Midnight #474C61) + `--pos-na-ink` |
+| Not logged | 점선 `--v2-text-3`, 채움 없음 |
+| 기한 초과 | `StatusBadge tone="danger"` |
+| 저장 중/됨/실패 | `--v2-text-3` / `--v2-primary-ink` / `--v2-danger` |
+| 회고 카드 | `--v2-learn`, `--v2-learn-bg` |
+
+반경 `--v2-r-*`, 모션 150/220ms(`prefers-reduced-motion`이면 전부 끔), 그림자 `--v2-shadow-card`. 글로우·그라데이션·바운스 없음.
+
+## 5. TypeScript 인터페이스
+
+`app/components/v2/personal-os/types.ts`가 기준이다. 핵심: `Snapshot`(= `GET /projects/:id/day` 응답), `Habit`, `HabitLog`, `Task`, `TaskPatch`, `Reflection`, `Decision`, `PersonalOsAdapter`(두 어댑터 공통), `RowStatus`(`saving | saved | error{retry?|reload?|signInHref?}`), `ErrorInfo`.
+
+## 6. UI 상태 관리
+
+- 서버 상태: `snapshot`(ref + state; 롤백은 항상 최신 ref 기준), `habits`.
+- 행 상태: `rows[key]`, key = `habit:<id>:<date>` / `task:<id>`. 변경 즉시 반영 → `Saving…` → 응답 시 `Saved`(1.4초) / 실패 시 이전 값 복원 + 원인별 버튼.
+- 재시도는 **같은 `clientMutationId`**(서버 중복 제거), 새 사용자 동작(Undo 포함)은 새 ID. 회고·결정은 같은 텍스트 재전송이면 같은 ID.
+- 삭제: 화면에서 바로 빼고 5초 Undo. 서버 DELETE는 Undo 창이 지난 뒤 전송, 404면 이미 삭제된 것으로 처리.
+- 초안: 회고 `personal-os:draft:reflection:<date>`, 결정 `personal-os:draft:decision`(localStorage). 서버가 같은 텍스트를 확인한 뒤에만 지움. 저장 안 된 글이 있으면 `beforeunload` 경고.
+- 시트: `null | task(new|edit) | habit`. 새 과제 시트를 닫으면 입력한 제목을 빠른 추가 칸으로 돌려놓는다.
+
+## 7. API 연동 계약 (docs/contracts/personal-os.md)
+
+| 어댑터 메서드 | 요청 |
+|---|---|
+| (최초) | `POST /api/life/personal-os/bootstrap` {clientMutationId} → projectId, decisionId, habits |
+| `load(date)` | `GET /api/life/projects/:id/day?date=` |
+| `getHabits()` | bootstrap 응답의 habits(+추가분) |
+| `createHabit` | `POST /api/life/projects/:id/habits` {name, slot, order} |
+| `setHabitLog` | `PUT /api/life/habits/:habitId/logs/:date` {state, causes(실패일 때만)} |
+| `createTask` / `updateTask` / `deleteTask` | `POST /projects/:id/tasks`, `PATCH /tasks/:taskId`, `DELETE /tasks/:taskId` |
+| `saveReflection` | `PUT /projects/:id/reflections/:date` {answers[6], freeText} |
+| `saveDecision` | `PUT /decisions/:decisionId` |
+
+오류 → 화면: 0(네트워크)·409·500 → **Try again**, 401 → **Sign in again**(`/auth/login?returnTo=`), 400·404 → **Reload**. 불러오기 실패는 화면 전체 안내(401이면 로그인 링크), 이미 화면이 있으면 유지하고 토스트만.
+
+## 8. 반응형 기준
+
+- <640px: 한 열, 시트는 하단 시트(최대 92dvh, safe-area 포함). 탭은 가로 스크롤 가능한 한 줄.
+- ≥640px: 시트는 가운데 대화상자(최대 480px).
+- ≥1024px: Curlio 사이드바. 오늘·습관 탭은 2열(습관 | 할 일, 표 | 습관 목록).
+- 7일 표: 행=날짜, 열=습관. 습관 5개는 360px에서 44px 칸으로 들어감. 6개 이상이면 표 안에서만 가로 스크롤.
+
+## 9. 접근성 요구사항(구현·검증됨)
+
+- 모든 조작 대상 44×44px 이상(360/390/430px 측정).
+- 습관 원형 버튼: aria-label에 현재 상태. 4상태 선택기는 `role=radiogroup`/`radio aria-checked`, 원인 칩·필터는 `aria-pressed`, 과제 체크는 `aria-pressed`, 최우선은 `role=switch`.
+- 탭: `role=tablist/tab/tabpanel`, ←/→/Home/End, 좌우 스와이프.
+- 시트: 네이티브 모달 `<dialog>`(뒤 화면 비활성, Esc·바깥 탭으로 닫기, 포커스 복귀).
+- 상태는 색 + 모양(채움/회색/점선) + 글자로 표시. 저장 결과는 aria-live로 읽음.
+- 한국어 데이터에 `lang="ko"`, 앱 UI는 Curlio 규칙대로 영어(테스트 `ui-english` 통과). 한국어 탭 라벨은 허용된 `project-tab-labels.ts`에 둠.
+
+## 10. 실제 동작하는 인터랙션(E2E로 확인)
+
+Projects 카드·Home 카드 진입과 뒤로 가기 · 습관 원탭 완료/Undo · 4상태 변경 + 원인 칩 · 과제 원탭 완료/Undo · 날짜 이동·지난 기록 수정·브라우저 뒤로 · 7일 표 칸 → 해당 날짜 + 선택기 · 습관 추가(시트) · 빠른 추가 · 상세 추가 시트 열기/Esc · 편집 시트(보류·최우선) · 삭제 + Undo · 회고 초안 → 다른 탭에서 복구 → 저장 · 결정 일지 저장 · 인사이트 7/30일 · 탭 키보드 · 저장 실패 복원 + 재시도.
+
+## 11. 테스트 결과
+
+| 검사 | 결과 |
+|---|---|
+| `pnpm test:personal-os` (규칙 17 + 어댑터 6) | 23/23 |
+| 저장소 전체 `node --test tests/*.test.mjs` | 559/559 |
+| `tests/personal-os-ui.browser.mjs` (빌드된 Worker, 합성 Google 로그인) | 61/61 — Demo 흐름, 360/390/430/834/1440 × Light/Dark 가로 넘침·44px, reduced motion, **실 HTTP 어댑터 + 계약 모양 mock**(기록→새로고침, 400/401/404/409/500/네트워크, 같은 ID 재시도, 회고 실패 후 재저장, 불러오기 401) |
+| `tests/design-audit.browser.mjs` (UI UX Pro Max 체크리스트, 새 화면 5개 추가) | 새 화면에만 해당하는 지적 0건. 남은 12건은 기존 공용/다른 화면(하단 탭 11px 글자, Home·Archive 작은 버튼, unverified 배지 대비, 검색 입력 포커스) |
+| `ux01-home-projects`, `new-task-fab` | 통과 |
+| `next-actions-cards` | 실패 — **기준 브랜치에서도 같은 실패**(360px 카드 높이 68×4, 130×1). 이번 변경과 무관 |
+| `pnpm validate:project`, `tsc --noEmit`, eslint(변경 파일), `pnpm build` | 통과 |
+
+미검증: 실제 Codex API·D1에 연결한 동작(이 브랜치에 API 없음), 실기기 iOS/Android(브라우저 에뮬레이션만), VoiceOver/TalkBack 실제 낭독, 실제 Google 로그인, 운영 환경.
+
+## 12. Codex 요구사항 (API·DB)
+
+1. **PR #50을 `codex/mobile-deploy` 기준으로 다시 올리기.** 지금 PR #50은 main(0005) 기준이라 배포 브랜치(마이그레이션 0025까지)와 `drizzle/0005_*`, `_journal.json`, `db/schema.ts`(`life_projects`의 `archived_at`, `pinned`, `next_action` 등)에서 충돌한다. Personal OS 마이그레이션은 **0026 이후 번호**로 새로 생성해야 한다.
+2. **bootstrap이 만드는 `life_projects` 행이 Curlio Projects 목록에 일반 프로젝트로 보일지 결정.** 화면은 별도 진입 카드가 있으므로, 목록에서 중복으로 보이지 않게 구분(예: 모듈 링크 또는 플래그)이 필요하다. 어느 쪽이든 프론트 계약을 알려 주면 맞춘다.
+3. 라우트는 Worker의 `privateApi`(`worker/private-api.mjs`)에 연결되어야 한다. 배포 브랜치는 페이지·API를 이 경로로만 서빙한다.
+4. 인증: 배포 브랜치는 Google OIDC(`sessionUser`)다. PR #50의 `getChatGPTUser` 가드를 같은 세션 경계로 바꿔야 한다.
+5. 반복 과제(recurrence)는 계속 미지원으로 둔다(화면에서 숨김). 필요해지면 별도 TASK.
+6. 머지 순서: Codex API(배포 브랜치 기준) → 이 브랜치에서 `PERSONAL_OS_SOURCE = "live"` → 실 API로 `personal-os-ui` 테스트(현재 mock 구간을 실제 응답으로) 재실행.
+
+## 13. 남은 작업과 우선순위
+
+1. (P0, Codex) 위 1–4 — 실제 저장의 선행 조건.
+2. (P0, Claude) API가 들어온 뒤 live 전환, 실 D1로 E2E 재실행, 실기기 확인.
+3. (P1, 결정 필요) 실험 프로젝트를 Projects 목록에 어떻게 보일지(12-2).
+4. (P1) 기존 공용 지적: 하단 탭 11px 글자, Home “New task” 36px·자료 확인 32px 버튼, unverified 배지 대비 4.25:1 — Curlio 전체 디자인 작업으로.
+5. (P2) `next-actions-cards` 기존 실패 정리, 습관 순서 바꾸기·보관(API 없음).
+6. (참고) main 기준 `claude/personal-os-live-api` 브랜치는 운영 화면(Curlio v2)이 아닌 예전 UI에 붙인 작업이라 이 브랜치로 대체한다. 그 브랜치의 `http-adapter`와 테스트는 이 브랜치로 옮겨졌다.

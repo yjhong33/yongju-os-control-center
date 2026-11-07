@@ -112,12 +112,12 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
       <h1 className="v2-h1">Projects</h1>
       <button type="button" className="v2-btn v2-btn-primary" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "Close" : "New project"}</button>
     </header>
+    <NavLink to={{ view: "experiment" }} navigate={navigate} className="v2-panel v2-pos-entry" label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(kstToday())}. Open today`}>
+      <span className="v2-row-main"><span className="v2-meta" lang="ko">{EXPERIMENT.goalTitle}</span><b className="v2-row-title" lang="ko">{EXPERIMENT.title}</b><span className="v2-meta v2-num">{dayLabel(kstToday())}</span></span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </NavLink>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
-      <NavLink to={{ view: "experiment" }} navigate={navigate} className="v2-panel v2-pos-entry" label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(kstToday())}. Open today`}>
-        <span className="v2-row-main"><span className="v2-meta" lang="ko">{EXPERIMENT.goalTitle}</span><b className="v2-row-title" lang="ko">{EXPERIMENT.title}</b><span className="v2-meta v2-num">{dayLabel(kstToday())}</span></span>
-        <ChevronRight size={18} aria-hidden="true" />
-      </NavLink>
       <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>
     </>}
     {rest.length > 0 && <details className="v2-details"><summary>On hold, complete or archived · {rest.length}</summary><div className="v2-project-grid">{rest.map(card)}</div></details>}
