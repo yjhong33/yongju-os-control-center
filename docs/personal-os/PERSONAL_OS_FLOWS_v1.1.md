@@ -3,7 +3,7 @@
 **Status:** Design proposal. Supersedes nothing; v1.0 (user-supplied `PERSONAL_OS_FLOWS.md`) stays the baseline.
 **Scope:** 나의 삶(/life) → 목표 "10년 계획" → 프로젝트 "첫 30일 실험" (2026-11-06 ~ 2026-12-05, Asia/Seoul).
 **Design canvas:** https://claude.ai/artifact/UTtJRQUu1cFuhWhcR1TaeJ (private until shared).
-**Not implemented:** no route, schema, API or component in this repo was changed. The canvas prototype runs on demo data only.
+**Implementation status (frontend, DEMO):** `/life/experiment` is implemented with an in-memory demo adapter (see "Frontend implementation" below). No server route, D1 schema, migration, auth or deployment setting was changed. Data does not persist across reloads until the API below is built.
 
 ## 0. Facts verified in code (2026-11-06)
 
@@ -194,3 +194,19 @@ Logical entities (physical names are Codex's call after schema review): experime
 6. 7d/30d rates exclude unknown and N/A; coverage reported separately.
 7. Day N correct at KST midnight; D-n before 11-06, ended after 12-05.
 8. Keyboard (Tab, arrows in radio groups, Esc closes sheet), 44 px targets, `prefers-reduced-motion`.
+
+## Frontend implementation (DEMO adapter)
+
+| Path | Role |
+| --- | --- |
+| `app/life/experiment/page.tsx` | Auth-guarded route (`requireChatGPTUser`, full query kept in `return_to`); computes KST date server-side; `?today=YYYY-MM-DD` demo-only preview |
+| `app/life/experiment/personal-os.tsx` | State, optimistic mutations with row-level revert/retry, 5 s undo, URL `?tab=&date=` sync, draft guard |
+| `app/life/experiment/ui.tsx` | HabitRow (one-tap + 4-state radio picker + cause chips), TaskRow, TaskSheet, Segmented, ToastBar |
+| `app/life/experiment/views.tsx` | Habits week grid, Reflection (6 questions + free text), Decision Journal, Insights |
+| `lib/personal-os/model.mjs` | Pure rules: KST date, Day N, overdue, task lists, metrics |
+| `lib/personal-os/demo-adapter.mjs` | In-memory adapter mirroring the API contract; `clientMutationId` idempotency; failure simulation |
+| `app/life/life-workspace.tsx` | Entry card in /life → 프로젝트 (only addition to existing UI) |
+
+Swap point for Codex: replace `createDemoAdapter` with an adapter that calls the routes above and returns the same shapes; then remove the DEMO badge, the `?today` override and the failure-simulation switch.
+
+Verification: `pnpm test:personal-os` (17 unit tests) and a Playwright run of 26 browser checks against `pnpm dev` (habit 4 states, undo, failed-save revert and retry, sheet, past-date edit, URL history, reflection draft recovery after reload, insights empty state, 44 px targets, no overflow at 360/390/430/1280, reduced motion, /life regression, sign-in redirect).
