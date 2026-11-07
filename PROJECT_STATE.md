@@ -2,6 +2,11 @@
 
 ## 현재
 
+- 2026-11-07 Personal OS API: `codex/personal-os-api`에서 사용자별 D1 저장 API·UUID 멱등 POST seed·과제/습관/회고/결정 원문 저장·공유 모델 기반 Insights를 구현하고 로컬 검증했다. 과제 동시 수정 충돌은 409, 삭제와 겹친 수정은 404로 거절해 기록 유실·재생성을 막고 요청별 KST 시각을 고정했다. PR #50에 후속 보완을 반영한다. 계약: `docs/contracts/personal-os.md`, 결과: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`.
+- 이 변경의 운영 D1 적용·배포·화면 연결·main 병합은 하지 않았다. additive migration은 `drizzle/0005_fixed_sersi.sql`이며 기존 데이터 보존과 이전 Life 조회 호환성을 임시 SQLite에서 확인했다.
+- 선행 화면 PR #49는 아직 main에 없다. API 브랜치는 main `e6a7ef0`에서 시작하고 선행 브랜치 `86fc673`의 모델·demo adapter·규칙 테스트·기준 문서만 재사용했다. `app/life/experiment/*` 변경 없음.
+- Personal OS 검증: `pnpm test:personal-os` 35/35(규칙 17 + API 18), `test:life` 6/6, `test:lam` 5/5, `test:search` 7/7, `pnpm validate:project`, `pnpm build` 통과. 실제 운영 세션/D1 smoke test와 UI 연결은 후속 검증 대상이다.
+
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
 - AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.
