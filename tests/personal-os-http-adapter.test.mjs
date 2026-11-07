@@ -167,3 +167,11 @@ test('local fault injection: only listed statuses, optional writes-only scope', 
   await assert.rejects(live.load(TODAY), e => e.status === 401 && e.code === 'unauthorized');
   assert.equal(calls, 0, 'an injected fault never reaches the server');
 });
+
+test('writes-only fault keeps loading (incl. bootstrap POST) working and fails saves only', async t => {
+  const { state } = setup(t);
+  const fetchImpl = async (url, init) => handlePersonalOsRequest(new Request(new URL(url, 'https://example.test'), init), { db: state.db, getUser: async () => ({ userId: 'alice' }), now });
+  const live = createHttpAdapter({ fetchImpl, fault: parseFaultSpec('writes:500') });
+  assert.deepEqual((await live.load(TODAY)).tasks, []);
+  await assert.rejects(live.setHabitLog({ habitId: 'wake', date: TODAY, state: 'success' }), e => e.status === 500);
+});
