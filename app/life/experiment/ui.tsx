@@ -222,29 +222,33 @@ export function TaskSheet({ sheet, dueOptions, onChange, onClose, onSave, onDele
   onSave: () => void;
   onDelete: () => void;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const headingId = useId();
   const nameId = useId();
+  // Native modal dialog: the browser keeps Tab inside the sheet and makes the rest of the page inert.
   useEffect(() => {
+    const dialog = dialogRef.current;
     const opener = document.activeElement as HTMLElement | null;
+    if (dialog && !dialog.open) dialog.showModal();
     titleRef.current?.focus();
-    return () => opener?.focus?.();
+    return () => {
+      if (dialog?.open) dialog.close();
+      opener?.focus?.();
+    };
   }, []);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
   const canSave = sheet.draft.title.trim().length > 0 && !sheet.saving;
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
-      <button type="button" aria-label="시트 닫기" onClick={onClose} className="absolute inset-0 bg-[#02060f]/65 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" />
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={headingId}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      className="m-0 mx-auto mb-0 mt-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto bg-transparent p-0 text-slate-100 backdrop:bg-[#02060f]/65 sm:mb-auto motion-safe:animate-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-200"
+    >
       <form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={headingId}
         onSubmit={(event) => { event.preventDefault(); if (canSave) onSave(); }}
-        className="relative w-full max-w-lg space-y-4 rounded-t-3xl border-t border-white/12 bg-[#0f1d33] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 motion-safe:animate-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-200 sm:rounded-3xl sm:border sm:p-6"
+        className="w-full space-y-4 rounded-t-3xl border-t border-white/12 bg-[#0f1d33] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:rounded-3xl sm:border sm:p-6"
       >
         <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-slate-600 sm:hidden" />
         <h2 id={headingId} className="text-base font-extrabold">{sheet.mode === "new" ? "새 과제" : "과제 편집"}</h2>
@@ -265,7 +269,7 @@ export function TaskSheet({ sheet, dueOptions, onChange, onClose, onSave, onDele
           <button type="submit" disabled={!canSave} className="min-h-12 flex-1 rounded-2xl bg-cyan-400 text-sm font-extrabold text-[#07101f] disabled:cursor-not-allowed disabled:opacity-45">{sheet.saving ? "저장 중…" : sheet.error ? "다시 저장" : "저장"}</button>
         </div>
       </form>
-    </div>
+    </dialog>
   );
 }
 

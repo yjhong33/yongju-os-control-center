@@ -102,11 +102,27 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
   const [tab, setTab] = useState<Tab>(initialTab);
   const [date, setDate] = useState<string>(initialDate);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetState | null>(null);
+  // An open overlay (task sheet or habit picker) owns one history entry, so Back closes it before leaving.
+  const overlayEntry = useRef(false);
+  const pushOverlay = () => {
+    if (overlayEntry.current) return;
+    overlayEntry.current = true;
+    window.history.pushState({ personalOsOverlay: true }, "", window.location.href);
+  };
+  const popOverlay = () => {
+    if (!overlayEntry.current) return;
+    overlayEntry.current = false;
+    window.history.back();
+  };
   const writeUrl = (nextTab: Tab, nextDate: string, mode: "push" | "replace") => {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", nextTab);
     if (nextDate === today) url.searchParams.delete("date"); else url.searchParams.set("date", nextDate);
-    window.history[mode === "push" ? "pushState" : "replaceState"](null, "", url);
+    // Navigating while an overlay entry is on top reuses that entry instead of stacking another one.
+    const replace = mode === "replace" || overlayEntry.current;
+    overlayEntry.current = false;
+    window.history[replace ? "replaceState" : "pushState"](null, "", url);
   };
   const changeTab = (next: Tab) => { setTab(next); setExpanded(null); writeUrl(next, date, "replace"); };
   const changeDate = (next: string, focusHabit: string | null = null) => {
@@ -117,6 +133,13 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
   };
   useEffect(() => {
     const onPop = () => {
+      if (overlayEntry.current) {
+        // Back pressed while a sheet/picker is open: close it and stay on the same tab and date.
+        overlayEntry.current = false;
+        setSheet(null);
+        setExpanded(null);
+        return;
+      }
       const params = new URL(window.location.href).searchParams;
       const nextDate = params.get("date");
       setTab(parseTab(params.get("tab")));
@@ -238,11 +261,21 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
   const [filter, setFilter] = useState<TaskFilter>("open");
 
   // ---- task sheet ----
-  const [sheet, setSheet] = useState<SheetState | null>(null);
-  const openSheet = (task?: Task) => setSheet(task
-    ? { mode: "edit", taskId: task.id, draft: { title: task.title, dueDate: task.dueDate, status: task.status, priority: task.priority }, saving: false, error: null }
-    : { mode: "new", taskId: null, draft: { title: quick.trim(), dueDate: date, status: "open", priority: false }, saving: false, error: null });
-  const closeSheet = () => setSheet(null);
+  const openSheet = (task?: Task) => {
+    pushOverlay();
+    setSheet(task
+      ? { mode: "edit", taskId: task.id, draft: { title: task.title, dueDate: task.dueDate, status: task.status, priority: task.priority }, saving: false, error: null }
+      : { mode: "new", taskId: null, draft: { title: quick.trim(), dueDate: date, status: "open", priority: false }, saving: false, error: null });
+  };
+  const closeSheet = () => {
+    setSheet(null);
+    if (!expanded) popOverlay(); // an open picker keeps sharing the entry
+  };
+  const toggleHabitPicker = (habitId: string) => {
+    if (expanded === habitId) { setExpanded(null); popOverlay(); return; }
+    pushOverlay();
+    setExpanded(habitId);
+  };
   function saveSheet() {
     if (!sheet) return;
     const { draft } = sheet;
@@ -252,7 +285,7 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
       adapter.createTask({ title: draft.title, dueDate: draft.dueDate, priority: draft.priority, status: draft.status, clientMutationId: newId() }).then((created) => {
         update((s) => ({ ...s, tasks: [created as Task, ...s.tasks] }));
         if (draft.title.trim() === quick.trim()) setQuick("");
-        setSheet(null);
+        closeSheet();
         showToast(`${draft.title.trim()} · 추가됨`);
       }, fail);
       return;
@@ -261,7 +294,7 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     const patch = { title: draft.title, dueDate: draft.dueDate, status: draft.status, priority: draft.priority, completedOn: draft.status === "completed" ? existing?.completedOn ?? date : null };
     adapter.updateTask(sheet.taskId!, patch, newId()).then((saved) => {
       update((s) => ({ ...s, tasks: s.tasks.map((task) => (task.id === sheet.taskId ? (saved as Task) : task)) }));
-      setSheet(null);
+      closeSheet();
       setLive("과제 저장됨");
     }, fail);
   }
@@ -271,7 +304,7 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     const index = current.tasks.findIndex((task) => task.id === sheet.taskId);
     const task = current.tasks[index];
     if (!task) return;
-    setSheet(null);
+    closeSheet();
     update((s) => ({ ...s, tasks: s.tasks.filter((item) => item.id !== task.id) }));
     const restore = () => update((s) => { const tasks = [...s.tasks]; tasks.splice(Math.min(index, tasks.length), 0, task); return { ...s, tasks }; });
     let undone = false;
@@ -443,7 +476,7 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
             expanded={expanded === habit.id}
             status={rows[`habit:${M.habitLogKey(habit.id, date)}`]}
             onTap={() => setHabit(habit, date, M.nextOneTapState(habitStates[index]) as HabitState)}
-            onToggleExpand={() => setExpanded((current) => (current === habit.id ? null : habit.id))}
+            onToggleExpand={() => toggleHabitPicker(habit.id)}
             onPick={(state) => setHabit(habit, date, state)}
             onToggleCause={(cause) => toggleCause(habit, date, cause)}
           />
