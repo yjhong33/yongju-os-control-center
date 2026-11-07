@@ -8,7 +8,13 @@ export type HabitLog = { state: HabitState; causes: string[] };
 
 export type TaskStatus = "open" | "completed" | "on_hold";
 export type Task = { id: string; title: string; status: TaskStatus; dueDate: string | null; priority: boolean; source: string; completedOn: string | null };
-export type TaskPatch = Partial<Pick<Task, "title" | "dueDate" | "status" | "priority" | "completedOn">>;
+export type TaskPatch = Partial<Pick<Task, "title" | "dueDate" | "status" | "priority" | "source" | "completedOn">>;
+
+/**
+ * Proposed, NOT connected: the current API rejects any non-null `recurrence` (docs/contracts/personal-os.md).
+ * The sheet shows these options disabled with a “not available yet” note; see docs/contracts/personal-os-recurrence-proposal.md.
+ */
+export type TaskRecurrence = { rule: "daily" | "weekdays" | "weekly"; weekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6; until?: string | null };
 
 export type Reflection = { answers: string[]; freeText: string };
 export type Decision = Record<string, string>;
@@ -28,7 +34,7 @@ export interface PersonalOsAdapter {
   getHabits(): Promise<Habit[]>;
   createHabit(input: { name: string; slot: HabitSlot; clientMutationId?: string }): Promise<Habit>;
   setHabitLog(input: { habitId: string; date: string; state: HabitState; causes?: string[]; clientMutationId?: string }): Promise<HabitLog>;
-  createTask(input: { title: string; dueDate?: string | null; priority?: boolean; status?: TaskStatus; clientMutationId?: string }): Promise<Task>;
+  createTask(input: { title: string; dueDate?: string | null; priority?: boolean; status?: TaskStatus; source?: string; clientMutationId?: string }): Promise<Task>;
   updateTask(id: string, patch: TaskPatch, clientMutationId?: string): Promise<Task>;
   deleteTask(id: string, clientMutationId?: string): Promise<{ id: string; deleted: true }>;
   saveReflection(date: string, reflection: Reflection, clientMutationId?: string): Promise<Reflection>;

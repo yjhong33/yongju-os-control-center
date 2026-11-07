@@ -79,7 +79,10 @@ HomeView (app/home-view.tsx) ─ IntentLink.v2-pos-entry → /projects?view=expe
 - 재시도는 **같은 `clientMutationId`**(서버 중복 제거), 새 사용자 동작(Undo 포함)은 새 ID. 회고·결정은 같은 텍스트 재전송이면 같은 ID.
 - 삭제: 화면에서 바로 빼고 5초 Undo. 서버 DELETE는 Undo 창이 지난 뒤 전송, 404면 이미 삭제된 것으로 처리.
 - 초안: 회고 `personal-os:draft:reflection:<date>`, 결정 `personal-os:draft:decision`(localStorage). 서버가 같은 텍스트를 확인한 뒤에만 지움. 저장 안 된 글이 있으면 `beforeunload` 경고.
-- 시트: `null | task(new|edit) | habit`. 새 과제 시트를 닫으면 입력한 제목을 빠른 추가 칸으로 돌려놓는다.
+- 시트: `null | task(new|edit) | habit`. 열 때 history entry를 하나 추가해 **브라우저/안드로이드 Back이 시트를 먼저 닫는다**(날짜·페이지는 그대로). 화면에서 닫거나 저장하면 그 entry를 되돌려 Back이 한 번 더 필요하지 않다. 새 과제 시트를 닫으면 입력한 제목을 빠른 추가 칸으로 돌려놓는다. 포커스 가두기·배경 비활성은 네이티브 모달 `<dialog>`(PR49_REVIEW 지적 2건 해소).
+- 할 일 정렬: 최우선·기한 초과 우선(기본) / 기한순 / 최근 추가순.
+- 프로젝트 연결: 시트의 Project 선택(30일 실험 + Curlio 활성 프로젝트 이름)을 `source`에 **이름으로** 저장한다. ID 링크는 API 제안 상태.
+- 반복 규칙: API가 `recurrence`를 거부하므로 시트에 비활성 상태로 “Not available yet”을 표시한다(저장 시도 없음). 제안: `docs/contracts/personal-os-recurrence-proposal.md`.
 
 ## 7. API 연동 계약 (docs/contracts/personal-os.md)
 
@@ -114,7 +117,7 @@ HomeView (app/home-view.tsx) ─ IntentLink.v2-pos-entry → /projects?view=expe
 
 ## 10. 실제 동작하는 인터랙션(E2E로 확인)
 
-Projects 카드·Home 카드 진입과 뒤로 가기 · 습관 원탭 완료/Undo · 4상태 변경 + 원인 칩 · 과제 원탭 완료/Undo · 날짜 이동·지난 기록 수정·브라우저 뒤로 · 7일 표 칸 → 해당 날짜 + 선택기 · 습관 추가(시트) · 빠른 추가 · 상세 추가 시트 열기/Esc · 편집 시트(보류·최우선) · 삭제 + Undo · 회고 초안 → 다른 탭에서 복구 → 저장 · 결정 일지 저장 · 인사이트 7/30일 · 탭 키보드 · 저장 실패 복원 + 재시도.
+Projects 카드·Home 카드 진입과 뒤로 가기 · 습관 원탭 완료/Undo · 4상태 변경 + 원인 칩 · 과제 원탭 완료/Undo · 날짜 이동·지난 기록 수정·브라우저 뒤로 · 7일 표 칸 → 해당 날짜 + 선택기 · 습관 추가(시트) · 빠른 추가 · 상세 추가 시트 열기/Esc · 편집 시트(보류·최우선) · 삭제 + Undo · 회고 초안 → 다른 탭에서 복구 → 저장 · 결정 일지 저장 · 인사이트 7/30일(할 일 완료율·최장 연속·기록률 포함) · 회고 저장된 날짜 칩으로 이동 · Back으로 시트 닫기 · 할 일 정렬 · 프로젝트 라벨 · 반복 규칙 미연결 표시 · 탭 키보드 · 저장 실패 복원 + 재시도.
 
 ## 11. 테스트 결과
 
@@ -122,7 +125,7 @@ Projects 카드·Home 카드 진입과 뒤로 가기 · 습관 원탭 완료/Und
 |---|---|
 | `pnpm test:personal-os` (규칙 17 + 어댑터 6) | 23/23 |
 | 저장소 전체 `node --test tests/*.test.mjs` | 559/559 |
-| `tests/personal-os-ui.browser.mjs` (빌드된 Worker, 합성 Google 로그인) | 61/61 — Demo 흐름, 360/390/430/834/1440 × Light/Dark 가로 넘침·44px, reduced motion, **실 HTTP 어댑터 + 계약 모양 mock**(기록→새로고침, 400/401/404/409/500/네트워크, 같은 ID 재시도, 회고 실패 후 재저장, 불러오기 401) |
+| `tests/personal-os-ui.browser.mjs` (빌드된 Worker, 합성 Google 로그인) | 71/71 — Demo 흐름, 360/390/430/834/1440 × Light/Dark 가로 넘침·44px, reduced motion, **실 HTTP 어댑터 + 계약 모양 mock**(기록→새로고침, 400/401/404/409/500/네트워크, 같은 ID 재시도, 회고 실패 후 재저장, 불러오기 401) |
 | `tests/design-audit.browser.mjs` (UI UX Pro Max 체크리스트, 새 화면 5개 추가) | 새 화면에만 해당하는 지적 0건. 남은 12건은 기존 공용/다른 화면(하단 탭 11px 글자, Home·Archive 작은 버튼, unverified 배지 대비, 검색 입력 포커스) |
 | `ux01-home-projects`, `new-task-fab` | 통과 |
 | `next-actions-cards` | 실패 — **기준 브랜치에서도 같은 실패**(360px 카드 높이 68×4, 130×1). 이번 변경과 무관 |
@@ -136,7 +139,7 @@ Projects 카드·Home 카드 진입과 뒤로 가기 · 습관 원탭 완료/Und
 2. **bootstrap이 만드는 `life_projects` 행이 Curlio Projects 목록에 일반 프로젝트로 보일지 결정.** 화면은 별도 진입 카드가 있으므로, 목록에서 중복으로 보이지 않게 구분(예: 모듈 링크 또는 플래그)이 필요하다. 어느 쪽이든 프론트 계약을 알려 주면 맞춘다.
 3. 라우트는 Worker의 `privateApi`(`worker/private-api.mjs`)에 연결되어야 한다. 배포 브랜치는 페이지·API를 이 경로로만 서빙한다.
 4. 인증: 배포 브랜치는 Google OIDC(`sessionUser`)다. PR #50의 `getChatGPTUser` 가드를 같은 세션 경계로 바꿔야 한다.
-5. 반복 과제(recurrence)는 계속 미지원으로 둔다(화면에서 숨김). 필요해지면 별도 TASK.
+5. 반복 과제(recurrence)와 프로젝트 ID 링크: `docs/contracts/personal-os-recurrence-proposal.md` 제안 검토. 지금 화면은 반복을 “Not available yet”(비활성)으로, 프로젝트는 이름 라벨로만 처리한다.
 6. 머지 순서: Codex API(배포 브랜치 기준) → 이 브랜치에서 `PERSONAL_OS_SOURCE = "live"` → 실 API로 `personal-os-ui` 테스트(현재 mock 구간을 실제 응답으로) 재실행.
 
 ## 13. 남은 작업과 우선순위

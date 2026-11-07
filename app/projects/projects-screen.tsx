@@ -64,7 +64,8 @@ export default function ProjectsScreen() {
   const moduleLinksRead=usePrivateRead<{ok:boolean;links:ModuleLink[]}>('/api/project-modules');
   const moduleLinks=moduleLinksRead.data?.links??null;
 
-  if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} />;
+  // Active Curlio project names, offered as the experiment task's project label (it stays a label until the API links ids).
+  if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} projectTitles={(life.data?.life.projects ?? []).filter(p => !p.archivedAt && p.status === "active").map(p => p.title)} />;
   if (!life.data) return <AppShell active="projects"><PrivateReadState read={life} /></AppShell>;
   const { projects, goals, journal } = life.data.life;
   const libraryItems = library.data?.items ?? [];

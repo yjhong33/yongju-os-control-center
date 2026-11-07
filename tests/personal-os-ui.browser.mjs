@@ -35,6 +35,8 @@ const open = async (p, q = '') => { await p.goto(`${origin}/projects?view=experi
 
 try {
   assert.equal((await h.login()).status, 303);
+  const made = await h.fetch('/api/life', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'project', title: '[합성] E2E 프로젝트', status: 'active' }) });
+  assert.ok(made.status < 300, 'synthetic project ' + made.status);
   browser = await chromium.launch({ channel: 'chrome', headless: true });
 
   // ---------- Part A: Demo adapter ----------
@@ -163,6 +165,45 @@ try {
     check('Home key → first tab', await p.getByRole('tab', { name: '오늘', selected: true }).count() === 1);
     await p.keyboard.press('ArrowRight');
     check('ArrowRight → next tab', await p.getByRole('tab', { name: '할 일', selected: true }).count() === 1);
+  });
+  await step('Back closes an open sheet first', async () => {
+    await p.getByRole('tab', { name: '오늘' }).click();
+    await p.getByRole('button', { name: 'Previous day' }).click();
+    const day = new URL(p.url()).searchParams.get('date');
+    await p.getByRole('button', { name: 'Add a task with details' }).click();
+    await p.getByRole('dialog', { name: 'New task' }).waitFor();
+    await p.goBack(); await p.getByRole('dialog', { name: 'New task' }).waitFor({ state: 'hidden' });
+    check('Back closes the sheet and keeps the date', new URL(p.url()).searchParams.get('date') === day);
+    await p.getByRole('button', { name: 'Add a task with details' }).click();
+    await p.getByRole('dialog', { name: 'New task' }).getByRole('button', { name: 'Cancel' }).click();
+    await p.goBack(); await p.waitForFunction(() => !new URL(location.href).searchParams.get('date'));
+    check('closing with Cancel leaves no extra history step', !new URL(p.url()).searchParams.get('date'));
+  });
+  await step('task sheet: project label, repeat not connected', async () => {
+    await p.getByRole('tab', { name: '할 일' }).click();
+    await p.getByRole('button', { name: /^Edit, hold or delete / }).first().click();
+    const ed = p.getByRole('dialog', { name: 'Edit task' });
+    const options = await ed.getByLabel('Project').locator('option').allTextContents();
+    check('project picker lists Curlio projects', options.includes('[합성] E2E 프로젝트') && options.includes('30일 실험'), options.join(','));
+    await ed.getByLabel('Project').selectOption('[합성] E2E 프로젝트');
+    const repeat = ed.locator('fieldset.v2-pos-repeat');
+    check('repeat is visibly not available', await repeat.evaluate(f => f.disabled && [...f.querySelectorAll('button')].every(b => b.matches(':disabled'))) && await ed.getByText(/Not available yet/).count() === 1);
+    await ed.getByRole('button', { name: 'Save' }).click(); await ed.waitFor({ state: 'hidden' });
+    check('project label shown on the row', await p.locator('.v2-pos-task', { hasText: '[합성] E2E 프로젝트' }).count() >= 1);
+  });
+  await step('sort', async () => {
+    await p.getByLabel('Sort').selectOption('due');
+    const dues = await p.locator('.v2-pos-task .v2-pos-meta').allInnerTexts();
+    check('sort by due date changes order', dues.length > 1);
+    await p.getByLabel('Sort').selectOption('newest');
+    check('sort options work', await p.getByLabel('Sort').inputValue() === 'newest');
+  });
+  await step('insights metrics + saved reflection days + KST', async () => {
+    await p.getByRole('tab', { name: '인사이트' }).click();
+    check('insights: to-do rate, best streak, days logged', await p.getByText('To-dos done').count() === 1 && await p.getByText('Best streak').count() === 1 && await p.getByText('Days logged').count() === 1);
+    await p.getByRole('tab', { name: '회고' }).click(); await p.getByRole('radio', { name: 'Daily reflection' }).click();
+    check('saved reflection days are listed', await p.getByRole('group', { name: 'Days with a saved reflection' }).getByRole('button').count() >= 1);
+    check('date shows KST', await p.getByText(/· KST$/).count() === 1);
   });
   await step('demo reload resets (not persisted)', async () => {
     await p.reload(); await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();

@@ -82,7 +82,7 @@ type Insights = {
   causes: { failures: number; ready: boolean; top: Array<{ cause: string; count: number }> }; avoidance: Array<{ date: string; text: string }>;
 };
 
-export function InsightsPanel({ insights, range, onRange, onCreateAction }: { insights: Insights; range: 7 | 30; onRange: (r: 7 | 30) => void; onCreateAction: (title: string) => Promise<boolean> }) {
+export function InsightsPanel({ habits, insights, range, onRange, onCreateAction }: { habits: Habit[]; insights: Insights; range: 7 | 30; onRange: (r: 7 | 30) => void; onCreateAction: (title: string) => Promise<boolean> }) {
   const [action, setAction] = useState("");
   const [actionState, setActionState] = useState<"idle" | "saving" | "error">("idle");
   const actionId = useId();
@@ -92,6 +92,14 @@ export function InsightsPanel({ insights, range, onRange, onCreateAction }: { in
       {([7, 30] as const).map(r => <button key={r} type="button" role="radio" aria-checked={range === r} className="v2-seg-btn" onClick={() => onRange(r)}>Last {r} days</button>)}
     </div>
     <p className="v2-meta" style={{ margin: 0 }}>{first ? `${shortDate(first)} – ${shortDate(last)}` : "Before the experiment"} · {insights.recordedDays} of {insights.days.length} days have records</p>
+    <dl className="v2-pos-metrics">
+      <div className="v2-panel"><dt className="v2-meta">To-dos done</dt><dd className="v2-num">{insights.tasks.total ? `${Math.round((insights.tasks.completed / insights.tasks.total) * 100)}%` : "—"}</dd>
+        <dd className="v2-meta">{insights.tasks.total ? `${insights.tasks.completed} of ${insights.tasks.total} due in range` : "No to-dos due in range"}</dd></div>
+      <div className="v2-panel"><dt className="v2-meta">Best streak</dt><dd className="v2-num">{insights.bestStreak.length ? `${insights.bestStreak.length} day${insights.bestStreak.length === 1 ? "" : "s"}` : "—"}</dd>
+        <dd className="v2-meta" lang="ko">{habits.find(h => h.id === insights.bestStreak.habitId)?.name ?? "No Done days yet"}</dd></div>
+      <div className="v2-panel"><dt className="v2-meta">Days logged</dt><dd className="v2-num">{insights.days.length ? `${Math.round((insights.recordedDays / insights.days.length) * 100)}%` : "—"}</dd>
+        <dd className="v2-meta">{insights.recordedDays} of {insights.days.length} days</dd></div>
+    </dl>
     {!insights.ready && <section className="v2-panel v2-pos-dashed-panel">
       <b>Patterns appear after {M.MIN_RECORDED_DAYS} recorded days</b>
       <span className="v2-meta">{insights.recordedDays} so far. A habit’s rate stays hidden until it has {M.MIN_RATE_SAMPLES} Done or Missed days, so one bad day can’t look like a trend.</span>
@@ -99,7 +107,7 @@ export function InsightsPanel({ insights, range, onRange, onCreateAction }: { in
     </section>}
     <section className="v2-panel" aria-labelledby="pos-rate-h">
       <div className="v2-pos-sec-head"><h2 id="pos-rate-h" className="v2-h2">Habit success</h2><span className="v2-meta">Done ÷ (Done + Missed)</span></div>
-      <ul className="v2-list">{insights.habits.map(h => <li key={h.habitId} className="v2-row v2-pos-rate">
+      <ul className="v2-pos-plain">{insights.habits.map(h => <li key={h.habitId} className="v2-row v2-pos-rate">
         <span className="v2-row-main">
           <span className="v2-pos-rate-top"><span lang="ko">{h.name}</span><b className="v2-num">{h.rate === null ? "Not enough data" : `${Math.round(h.rate * 100)}%`}</b></span>
           <span className="v2-pos-bar" aria-hidden="true"><span style={{ width: `${h.rate === null ? 0 : Math.round(h.rate * 100)}%` }} /></span>
@@ -116,7 +124,7 @@ export function InsightsPanel({ insights, range, onRange, onCreateAction }: { in
     <section className="v2-panel" aria-labelledby="pos-avoid-h">
       <h2 id="pos-avoid-h" className="v2-h2">What you avoided — in your words</h2>
       {insights.avoidance.length
-        ? <ul className="v2-list">{insights.avoidance.map(a => <li key={a.date} className="v2-row"><span className="v2-row-main"><span className="v2-body" lang="ko">“{a.text}”</span><span className="v2-meta">{shortDate(a.date)}</span></span></li>)}</ul>
+        ? <ul className="v2-pos-plain">{insights.avoidance.map(a => <li key={a.date} className="v2-row"><span className="v2-row-main"><span className="v2-body" lang="ko">“{a.text}”</span><span className="v2-meta">{shortDate(a.date)}</span></span></li>)}</ul>
         : <p className="v2-meta" style={{ margin: 0 }}>Nothing written for question 4 in this range.</p>}
     </section>
     <form className="v2-panel v2-pos-action" onSubmit={async e => {
@@ -134,10 +142,10 @@ export function InsightsPanel({ insights, range, onRange, onCreateAction }: { in
   </div>;
 }
 
-export type TaskDraft = { title: string; dueDate: string | null; status: TaskStatus; priority: boolean };
+export type TaskDraft = { title: string; dueDate: string | null; status: TaskStatus; priority: boolean; source: string };
 
-export function TaskSheetBody({ draft, dueOptions, saving, error, canDelete, onChange, onSave, onDelete }: {
-  draft: TaskDraft; dueOptions: Array<{ value: string | null; label: string }>; saving: boolean; error: string | null; canDelete: boolean;
+export function TaskSheetBody({ draft, dueOptions, projectOptions, saving, error, canDelete, onChange, onSave, onDelete }: {
+  draft: TaskDraft; dueOptions: Array<{ value: string | null; label: string }>; projectOptions: string[]; saving: boolean; error: string | null; canDelete: boolean;
   onChange: (patch: Partial<TaskDraft>) => void; onSave: () => void; onDelete: () => void;
 }) {
   const id = useId();
@@ -152,6 +160,16 @@ export function TaskSheetBody({ draft, dueOptions, saving, error, canDelete, onC
     <div role="radiogroup" aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
       {(["open", "on_hold", "completed"] as TaskStatus[]).map(s => <button key={s} type="button" role="radio" aria-checked={draft.status === s} className="v2-seg-btn" onClick={() => onChange({ status: s })}>{TASK_STATUS_LABEL[s]}</button>)}
     </div>
+    <label htmlFor={`${id}-p`} className="v2-label">Project</label>
+    <select id={`${id}-p`} className="v2-control" lang="ko" value={draft.source} onChange={e => onChange({ source: e.target.value })}>
+      {[...new Set([draft.source, ...projectOptions].filter(Boolean))].map(o => <option key={o} value={o}>{o}</option>)}
+    </select>
+    <span className="v2-meta">Saved as the task’s project label. A live link to the project needs the API (see handoff).</span>
+    <fieldset className="v2-pos-repeat" disabled aria-describedby={`${id}-r`}>
+      <legend className="v2-label">Repeat</legend>
+      <div className="v2-seg v2-pos-seg">{["Never", "Daily", "Weekdays", "Weekly"].map((label, i) => <button key={label} type="button" role="radio" aria-checked={i === 0} className="v2-seg-btn">{label}</button>)}</div>
+      <span id={`${id}-r`} className="v2-meta">Not available yet — the API doesn’t store repeat rules, so nothing here is saved.</span>
+    </fieldset>
     <button type="button" role="switch" aria-checked={draft.priority} className="v2-pos-switch-row" onClick={() => onChange({ priority: !draft.priority })}>
       <span>Top priority<span className="v2-meta v2-pos-block">Shown first in the day’s list and the Now card</span></span><span className="v2-pos-switch" aria-hidden="true" />
     </button>

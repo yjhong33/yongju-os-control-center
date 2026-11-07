@@ -43,6 +43,14 @@ type SheetState =
   | { kind: "task"; mode: "new" | "edit"; taskId: string | null; draft: TaskDraft; saving: boolean; error: string | null }
   | { kind: "habit"; saving: boolean; error: string | null };
 type ToastState = { id: number; text: string; undo?: () => void };
+type TaskSort = "smart" | "due" | "newest";
+/** smart = model order (top priority, overdue, then due date); due = due date, no date last; newest = API order (newest first). */
+function sortList(filtered: Task[], all: Task[], sort: TaskSort): Task[] {
+  if (sort === "smart") return filtered;
+  if (sort === "due") return [...filtered].sort((a, b) => (a.dueDate ?? "9999-99-99").localeCompare(b.dueDate ?? "9999-99-99"));
+  const ids = new Set(filtered.map(t => t.id));
+  return all.filter(t => ids.has(t.id));
+}
 
 /**
  * Personal OS · first 30-day experiment (/projects/experiment). Curlio v2 shell and tokens; 5 Korean tabs like a project
@@ -50,7 +58,7 @@ type ToastState = { id: number; text: string; undo?: () => void };
  * restores the previous value and offers the action that can help. Reflection and decision text are saved explicitly and
  * kept as a device draft until the server confirms.
  */
-export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
+export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBack?: () => void; projectTitles?: string[] }) {
   const today = useMemo(() => M.kstToday(new Date()) as string, []);
   const hour = useMemo(() => M.kstHour(new Date()) as number, []);
   const minDate = M.firstNavigableDate() as string;
@@ -201,39 +209,58 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     if (failure) { setQuick(cur => cur || title); setQuickError(`Couldn’t add the task (${failure.reason}). Your text is back in the box.${hint(failure)}`); }
   }
   const [filter, setFilter] = useState<TaskFilter>("open");
+  const [sort, setSort] = useState<TaskSort>("smart");
 
   // ---- sheets ----
-  const [sheet, setSheet] = useState<SheetState | null>(null);
-  const openTaskSheet = (task?: Task) => setSheet(task
-    ? { kind: "task", mode: "edit", taskId: task.id, draft: { title: task.title, dueDate: task.dueDate, status: task.status, priority: task.priority }, saving: false, error: null }
-    : { kind: "task", mode: "new", taskId: null, draft: { title: quick.trim(), dueDate: date, status: "open", priority: false }, saving: false, error: null });
-  const closeSheet = () => {
-    // A typed new-task title is not thrown away: it goes back into the quick-add box.
-    if (sheet?.kind === "task" && sheet.mode === "new" && sheet.draft.title.trim() && !quick.trim()) setQuick(sheet.draft.title);
-    setSheet(null);
+  // Opening a sheet adds a history entry, so the browser/Android Back closes the sheet first (flow E′) instead of
+  // changing the date or leaving the page. Closing it from the UI goes back over that entry.
+  const [sheet, setSheetState] = useState<SheetState | null>(null);
+  const sheetRef = useRef<SheetState | null>(null);
+  const setSheet = (next: SheetState | null | ((cur: SheetState | null) => SheetState | null)) => setSheetState(cur => { const value = typeof next === "function" ? next(cur) : next; sheetRef.current = value; return value; });
+  const openSheet = (value: SheetState) => {
+    if (!(window.history.state as { posSheet?: boolean } | null)?.posSheet) window.history.pushState({ ...(window.history.state ?? {}), posSheet: true }, "", window.location.href);
+    setSheet(value);
   };
+  /** Close without restoring anything (after a save), and drop the sheet's history entry. */
+  const dismissSheet = () => {
+    sheetRef.current = null; setSheet(null);
+    if ((window.history.state as { posSheet?: boolean } | null)?.posSheet) window.history.back();
+  };
+  /** A typed new-task title is not thrown away: it goes back into the quick-add box. */
+  const keepTypedTitle = (value: SheetState | null) => {
+    if (value?.kind === "task" && value.mode === "new" && value.draft.title.trim()) { const title = value.draft.title; setQuick(cur => (cur.trim() ? cur : title)); }
+  };
+  const closeSheet = () => { keepTypedTitle(sheetRef.current); dismissSheet(); };
+  useEffect(() => {
+    const onPopSheet = () => { if (sheetRef.current) { keepTypedTitle(sheetRef.current); sheetRef.current = null; setSheetState(null); } };
+    window.addEventListener("popstate", onPopSheet);
+    return () => window.removeEventListener("popstate", onPopSheet);
+  }, []);
+  const openTaskSheet = (task?: Task) => openSheet(task
+    ? { kind: "task", mode: "edit", taskId: task.id, draft: { title: task.title, dueDate: task.dueDate, status: task.status, priority: task.priority, source: task.source }, saving: false, error: null }
+    : { kind: "task", mode: "new", taskId: null, draft: { title: quick.trim(), dueDate: date, status: "open", priority: false, source: DEFAULT_TASK_SOURCE }, saving: false, error: null });
   function saveTaskSheet() {
     if (sheet?.kind !== "task") return;
     const { draft } = sheet;
     setSheet({ ...sheet, saving: true, error: null });
     const fail = (error: unknown) => { const info = describeApiError(error) as ErrorInfo; setSheet(cur => cur && { ...cur, saving: false, error: `Couldn’t save (${info.reason}).` }); };
     if (sheet.mode === "new") {
-      adapter.createTask({ title: draft.title.trim(), dueDate: draft.dueDate, priority: draft.priority, status: draft.status, clientMutationId: newId() }).then(task => {
-        update(s => ({ ...s, tasks: [task, ...s.tasks] })); setQuick(""); setSheet(null); showToast(`${task.title} · added`);
+      adapter.createTask({ title: draft.title.trim(), dueDate: draft.dueDate, priority: draft.priority, status: draft.status, source: draft.source, clientMutationId: newId() }).then(task => {
+        update(s => ({ ...s, tasks: [task, ...s.tasks] })); setQuick(""); dismissSheet(); showToast(`${task.title} · added`);
       }, fail);
       return;
     }
     const existing = snapRef.current?.tasks.find(t => t.id === sheet.taskId);
-    const patch: TaskPatch = { title: draft.title.trim(), dueDate: draft.dueDate, status: draft.status, priority: draft.priority, completedOn: draft.status === "completed" ? existing?.completedOn ?? date : null };
+    const patch: TaskPatch = { title: draft.title.trim(), dueDate: draft.dueDate, status: draft.status, priority: draft.priority, source: draft.source, completedOn: draft.status === "completed" ? existing?.completedOn ?? date : null };
     adapter.updateTask(sheet.taskId!, patch, newId()).then(saved => {
-      update(s => ({ ...s, tasks: s.tasks.map(t => (t.id === saved.id ? saved : t)) })); setSheet(null); setLive("Task saved");
+      update(s => ({ ...s, tasks: s.tasks.map(t => (t.id === saved.id ? saved : t)) })); dismissSheet(); setLive("Task saved");
     }, fail);
   }
   function deleteTask() {
     if (sheet?.kind !== "task" || !sheet.taskId || !snapRef.current) return;
     const index = snapRef.current.tasks.findIndex(t => t.id === sheet.taskId);
     const task = snapRef.current.tasks[index]; if (!task) return;
-    setSheet(null);
+    dismissSheet();
     update(s => ({ ...s, tasks: s.tasks.filter(t => t.id !== task.id) }));
     const restore = () => update(s => { const tasks = [...s.tasks]; tasks.splice(Math.min(index, tasks.length), 0, task); return { ...s, tasks }; });
     let undone = false;
@@ -252,7 +279,7 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     if (sheet?.kind !== "habit") return;
     setSheet({ ...sheet, saving: true, error: null });
     adapter.createHabit({ name, slot, clientMutationId: newId() }).then(habit => {
-      setHabits(list => [...list, habit]); setSheet(null); showToast(`${habit.name} · added`);
+      setHabits(list => [...list, habit]); dismissSheet(); showToast(`${habit.name} · added`);
     }, error => { const info = describeApiError(error) as ErrorInfo; setSheet(cur => cur && { ...cur, saving: false, error: `Couldn’t add the habit (${info.reason}).` }); });
   }
 
@@ -364,10 +391,12 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
   const missedNames = habits.filter((_, i) => states[i] === "failure").map(h => h.name);
   const priorityTask = snapshot.tasks.find(t => t.priority && t.status !== "completed");
   const dayTasks = M.tasksForDay(snapshot.tasks, date, today) as Task[];
-  const listTasks = M.filterTasks(snapshot.tasks, filter, today) as Task[];
+  const filtered = M.filterTasks(snapshot.tasks, filter, today) as Task[];
+  const listTasks = sortList(filtered, snapshot.tasks, sort);
   const counts = M.taskCounts(snapshot.tasks, today) as Record<TaskFilter, number>;
   const reflState = textStatus(reflectionStatus[date] ?? "idle", reflectionDirty, Boolean(savedReflection));
   const reflFilled = M.reflectionFilledCount(reflectionDraft) as number;
+  const savedDays = Object.keys(snapshot.reflections).filter(day => M.reflectionFilledCount(snapshot.reflections[day]) > 0 || snapshot.reflections[day].freeText.trim()).sort().reverse().slice(0, 14);
   const openReflection = () => { setReflectionKind("daily"); changeTab("reflection"); };
   const dueOptions: Array<{ value: string | null; label: string }> = [
     { value: date, label: isToday ? "Today" : shortDate(date) }, { value: M.addDays(date, 1) as string, label: isToday ? "Tomorrow" : shortDate(M.addDays(date, 1) as string) }, { value: null, label: "No date" },
@@ -431,6 +460,11 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
         {([["open", "Open"], ["overdue", "Overdue"], ["on_hold", "On hold"], ["completed", "Done"]] as Array<[TaskFilter, string]>).map(([value, label]) =>
           <button key={value} type="button" className="v2-pos-chip" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label} <span className="v2-num">{counts[value]}</span></button>)}
       </div>
+      <label className="v2-pos-sort"><span className="v2-meta">Sort</span>
+        <select className="v2-control" value={sort} onChange={e => setSort(e.target.value as TaskSort)}>
+          <option value="smart">Top priority & overdue first</option><option value="due">Due date</option><option value="newest">Recently added</option>
+        </select>
+      </label>
       {taskQuickAdd}
       {listTasks.length ? <ul className="v2-panel v2-pos-list">{listTasks.map(t => <TaskRow key={t.id} task={t} today={today} status={rows[`task:${t.id}`]} onToggle={() => toggleTask(t)} onEdit={() => openTaskSheet(t)} />)}</ul>
         : <p className="v2-empty">No tasks in this filter.</p>}
@@ -439,13 +473,17 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     if (key === "habits") return <div className="v2-pos-cols">
       <div className="v2-pos-col"><WeekGrid habits={habits} logs={logs} selected={date} today={today} minDate={minDate} onPick={(day, habitId) => changeDate(day, habitId)} /></div>
       <div className="v2-pos-col">{habitList}
-        <button type="button" className="v2-btn v2-pos-wide" onClick={() => setSheet({ kind: "habit", saving: false, error: null })}><Plus size={16} aria-hidden="true" />Add a habit</button></div>
+        <button type="button" className="v2-btn v2-pos-wide" onClick={() => openSheet({ kind: "habit", saving: false, error: null })}><Plus size={16} aria-hidden="true" />Add a habit</button></div>
     </div>;
     if (key === "reflection") return <div className="v2-pos-narrow">
       <div role="radiogroup" aria-label="Reflection type" className="v2-seg v2-pos-seg">
         <button type="button" role="radio" aria-checked={reflectionKind === "daily"} className="v2-seg-btn" onClick={() => setReflectionKind("daily")}>Daily reflection</button>
         <button type="button" role="radio" aria-checked={reflectionKind === "decision"} className="v2-seg-btn" onClick={() => setReflectionKind("decision")}>Decision journal</button>
       </div>
+      {reflectionKind === "daily" && savedDays.length > 0 && <div className="v2-pos-saved-days" role="group" aria-label="Days with a saved reflection">
+        <span className="v2-meta">Saved</span>
+        {savedDays.map(day => <button key={day} type="button" className="v2-pos-chip" aria-pressed={day === date} onClick={() => changeDate(day)}>{shortDate(day)}</button>)}
+      </div>}
       {reflectionKind === "daily"
         ? <ReflectionPanel date={date} draft={reflectionDraft} dirty={reflectionDirty} hasSaved={Boolean(savedReflection)} status={reflectionStatus[date] ?? "idle"}
           errorReason={reflectionError[date]?.reason ?? null} signInHref={reflectionError[date]?.signIn ? signInHref : null} missedHabits={missedNames}
@@ -454,7 +492,7 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
         : <DecisionPanel draft={decisionValue} dirty={decisionDirty} hasSaved={Boolean(snapshot.decisionSavedAt)} status={decisionStatus}
           errorReason={decisionError?.reason ?? null} signInHref={decisionError?.signIn ? signInHref : null} onEdit={editDecision} onSave={saveDecision} />}
     </div>;
-    return insights && <div className="v2-pos-narrow"><InsightsPanel insights={insights as never} range={range} onRange={setRange} onCreateAction={t => createTask({ title: t, dueDate: M.addDays(today, 1) as string }).then(f => f === null)} /></div>;
+    return insights && <div className="v2-pos-narrow"><InsightsPanel habits={habits} insights={insights as never} range={range} onRange={setRange} onCreateAction={t => createTask({ title: t, dueDate: M.addDays(today, 1) as string }).then(f => f === null)} /></div>;
   };
 
   return <AppShell active="projects" newTask={false}>
@@ -464,7 +502,7 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
         <button type="button" className="v2-icon-btn" aria-label="Previous day" disabled={date <= minDate} onClick={() => changeDate(M.addDays(date, -1) as string)}><ChevronLeft size={20} aria-hidden="true" /></button>
         <label className="v2-pos-date-label">
           <b className="v2-num">{M.dayLabel(date) as string}</b>
-          <span className="v2-meta">{longDate(date)}{isToday ? " · Today" : ""}</span>
+          <span className="v2-meta">{longDate(date)}{isToday ? " · Today" : ""} · KST</span>
           <input type="date" aria-label="Choose a date" min={minDate} max={today} value={date} onChange={e => { if (M.isIsoDate(e.target.value)) changeDate(e.target.value); }} />
         </label>
         <button type="button" className="v2-icon-btn" aria-label="Next day" disabled={date >= today} onClick={() => changeDate(M.addDays(date, 1) as string)}><ChevronRight size={20} aria-hidden="true" /></button>
@@ -481,7 +519,7 @@ export default function PersonalOsScreen({ onBack }: { onBack?: () => void }) {
     </div>
     {isDemo && <p className="v2-meta v2-pos-demo-note">Demo: records live only in this tab and disappear on reload. Reflection drafts are kept in this browser. Server saving turns on when the Personal OS API is connected.</p>}
     <Sheet open={sheet !== null} title={sheet?.kind === "habit" ? "New habit" : sheet?.kind === "task" && sheet.mode === "new" ? "New task" : "Edit task"} onClose={closeSheet}>
-      {sheet?.kind === "task" && <TaskSheetBody draft={sheet.draft} dueOptions={dueOptions} saving={sheet.saving} error={sheet.error} canDelete={sheet.mode === "edit"}
+      {sheet?.kind === "task" && <TaskSheetBody draft={sheet.draft} dueOptions={dueOptions} projectOptions={[DEFAULT_TASK_SOURCE, ...projectTitles.filter(t => t !== DEFAULT_TASK_SOURCE)]} saving={sheet.saving} error={sheet.error} canDelete={sheet.mode === "edit"}
         onChange={patch => setSheet(cur => (cur?.kind === "task" ? { ...cur, draft: { ...cur.draft, ...patch }, error: null } : cur))} onSave={saveTaskSheet} onDelete={deleteTask} />}
       {sheet?.kind === "habit" && <HabitSheetBody habits={habits} saving={sheet.saving} error={sheet.error} onSave={saveHabitSheet} />}
     </Sheet>
