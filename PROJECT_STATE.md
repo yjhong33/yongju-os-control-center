@@ -2,6 +2,11 @@
 
 ## 현재
 
+- 2026-11-07 Curlio Personal OS 통합: 독립 `codex/personal-os-integration`에서 API 9a731a0와 Claude live UI f5c023b를 통합했다. 초기 사용자 과제 8개·습관 5개, 반복 규칙/날짜별 결과, 습관 편집, 원문 회고/결정, 사용자별 초안과 실제 HTTP 연결을 구현했다. 이전 Personal OS API 단계 기록은 아래 이력으로 보존한다.
+- 실제 로컬 D1에 migration 0000–0006을 --local 적용하고, 브라우저 기록→새로고침 및 서버 프로세스 재시작→새 브라우저 재접속에서 동일한 투두 완료/회고 원문을 확인했다. DB 백업·schema와 테스트 결과/스크린샷은 ignored outputs/curlio에 있다. 운영 DB 변경·배포·PR 병합은 하지 않았다.
+- 통합 검증: Personal OS 55/55, 전체 node tests 159/159, typecheck·lint·validate:project·build 통과, 실제 API 브라우저 20개 시나리오 통과. 상세/제한/재실행: `docs/personal-os/INTEGRATION_RESULT.md`, 계약: `docs/contracts/personal-os.md`.
+- 생성형 분석은 구현하지 않는다. 별도 reflection_analysis 테이블은 비어 있으며 source와 분리된 향후 확장 지점이다. 반복은 daily/weekly를 날짜 방문 시 생성하며 background cron은 없다.
+
 - 2026-11-07 Personal OS API: `codex/personal-os-api`에서 사용자별 D1 저장 API·UUID 멱등 POST seed·과제/습관/회고/결정 원문 저장·공유 모델 기반 Insights를 구현하고 로컬 검증했다. 과제 동시 수정 충돌은 409, 삭제와 겹친 수정은 404로 거절해 기록 유실·재생성을 막고 요청별 KST 시각을 고정했다. PR #50에 후속 보완을 반영한다. 계약: `docs/contracts/personal-os.md`, 결과: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`.
 - 이 변경의 운영 D1 적용·배포·화면 연결·main 병합은 하지 않았다. additive migration은 `drizzle/0005_fixed_sersi.sql`이며 기존 데이터 보존과 이전 Life 조회 호환성을 임시 SQLite에서 확인했다.
 - 선행 화면 PR #49(head `86fc673`) 재검토: 과제 시트 Back 처리·포커스 제한 결함이 남아 main에 병합하지 않았다. 사용자 지시의 대안에 따라 기존 `codex/personal-os-api`에 `claude/nifty-ramanujan-nzd9wb`를 병합해 선행 브랜치를 기반에 포함하고, PR #50 기준도 해당 브랜치로 변경한다. 이력 재작성 없음. 화면 파일은 선행 소스와 바이트 단위로 동일하다. 검토: `docs/personal-os/PR49_REVIEW.md`.

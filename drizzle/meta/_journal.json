@@ -43,6 +43,13 @@
       "when": 1794019363588,
       "tag": "0005_fixed_sersi",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1794059936390,
+      "tag": "0006_next_master_chief",
+      "breakpoints": true
     }
   ]
 }

@@ -34,7 +34,7 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload.error || "저장하지 못했습니다. 다시 시도해 주세요.");
+        throw new Error((typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string" ? payload.error : undefined) || "저장하지 못했습니다. 다시 시도해 주세요.");
       }
 
       form.reset();

@@ -10,7 +10,7 @@ const now = () => new Date('2026-11-09T12:00:00Z');
 const mutation = (body = {}) => ({ ...body, clientMutationId: crypto.randomUUID() });
 function setup(t) {
   const { sqlite, binding } = createMigratedD1();
-  for (const file of readdirSync(new URL('../drizzle/', import.meta.url)).filter(f => /^000[1-5].*\.sql$/.test(f)).sort()) applySqlFile(sqlite, new URL('../drizzle/' + file, import.meta.url));
+  for (const file of readdirSync(new URL('../drizzle/', import.meta.url)).filter(f => /^000[1-6].*\.sql$/.test(f)).sort()) applySqlFile(sqlite, new URL('../drizzle/' + file, import.meta.url));
   t.after(() => sqlite.close());
   const store = createPersonalOsStore(binding, 'alice', { now });
   const call = async (path, method = 'GET', body, user = 'alice', database = binding, clock = now) => {
@@ -20,14 +20,15 @@ function setup(t) {
   return { sqlite, binding, store, call };
 }
 
-test('bootstrap is concurrent-safe, user-isolated and never seeds demo tasks', async t => {
+test('bootstrap is concurrent-safe, user-isolated and seeds only the eight user-supplied tasks', async t => {
   const { store, sqlite, binding } = setup(t);
   const seeds = await Promise.all([store.bootstrap(mutation()), store.bootstrap(mutation())]);
   assert.deepEqual(seeds[0], seeds[1]);
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM life_projects').get().n, 1);
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_habits').get().n, 5);
   const data = await store.load(seeds[0].projectId);
-  assert.deepEqual(data, await createDemoAdapter({ today: '2026-11-09', seed: false, latencyMs: 0 }).load());
+  assert.equal(data.tasks.length, 8);
+  assert.deepEqual({ ...data, tasks: [] }, await createDemoAdapter({ today: '2026-11-09', seed: false, latencyMs: 0 }).load());
   const bob = await createPersonalOsStore(binding, 'bob', { now }).bootstrap(mutation());
   assert.notEqual(bob.projectId, seeds[0].projectId);
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_habits').get().n, 10);
@@ -49,7 +50,7 @@ test('API persists adapter-compatible task, habit, reflection and decision after
   const decision = { ...emptyDecision(), options: '  A\nB  ' };
   const saved = await call(`decisions/${id}`, 'PUT', mutation(decision)); assert.deepEqual(saved.data.decision, decision);
   const loaded = await createPersonalOsStore(binding, 'alice', { now }).load(id);
-  assert.deepEqual(loaded.tasks, [completed.data]); assert.deepEqual(loaded.reflections['2026-11-09'], reflection);
+  assert.deepEqual(loaded.tasks.find(t => t.id === completed.data.id), completed.data); assert.deepEqual(loaded.reflections['2026-11-09'], reflection);
   assert.deepEqual(loaded.reflections['2026-11-08'], yesterday);
   assert.deepEqual(loaded.habitLogs['wake:2026-11-08'], { state: 'failure', causes: ['피곤'] });
   assert.deepEqual(loaded.habitLogs['wake:2026-11-09'], { state: 'success', causes: [] });
@@ -80,7 +81,7 @@ test('same mutation UUID replays first result across retries, races, endpoints a
   const input = mutation({ title: 'once' });
   const results = await Promise.all([store.createTask(id, input), store.createTask(id, input)]); assert.deepEqual(results[0], results[1]);
   assert.deepEqual(await store.createTask(id, { ...input, title: 'changed' }), results[0]);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_tasks').get().n, 1);
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_tasks').get().n, 9);
   const del = mutation(); const [a, b] = await Promise.all([call(`tasks/${results[0].id}`, 'DELETE', del), call(`tasks/${results[0].id}`, 'DELETE', del)]); assert.deepEqual(a, b); assert.equal(a.status, 200);
   assert.deepEqual(await store.saveDecision(id, { ...input }), results[0]);
   const bob = createPersonalOsStore(binding, 'bob', { now }); const seed = await bob.bootstrap(mutation());
@@ -165,7 +166,7 @@ test('period edits, habit creation, task filters and state transitions persist; 
   await store.updateTask(task.id, mutation({ status: 'completed' }));
   const reopened = await store.updateTask(task.id, mutation({ status: 'open' })); assert.equal(reopened.completedOn, null);
   const held = await store.updateTask(task.id, mutation({ status: 'on_hold' })); assert.equal(held.completedOn, null);
-  assert.equal((await store.tasks(id, { overdue: 'true' })).length, 0);
+  assert.equal((await store.tasks(id, { overdue: 'true' })).some(t => t.id === task.id), false);
 });
 
 test('migration is additive and preserves pre-migration legacy data and old queries', async t => {
@@ -179,6 +180,7 @@ test('migration is additive and preserves pre-migration legacy data and old quer
   const sql = readFileSync(new URL('../drizzle/' + file, import.meta.url), 'utf8');
   assert.doesNotMatch(sql, /\b(DROP|DELETE|UPDATE|RENAME)\b/i);
   applySqlFile(sqlite, new URL('../drizzle/' + file, import.meta.url));
+  applySqlFile(sqlite, new URL('../drizzle/0006_next_master_chief.sql', import.meta.url));
   const { period_start, period_end, ...after } = sqlite.prepare("SELECT * FROM life_projects WHERE id = 'legacy'").get();
   assert.deepEqual(after, { ...before }); assert.equal(period_start, null); assert.equal(period_end, null);
   const store = createPersonalOsStore(binding, 'alice', { now }); const seed = await store.bootstrap(mutation());
@@ -233,7 +235,7 @@ test('UUID upper/lowercase are one mutation; no duplicate creation', async t => 
   const a = await call(`projects/${id}/tasks`, 'POST', input);
   const b = await call(`projects/${id}/tasks`, 'POST', { ...input, clientMutationId: input.clientMutationId.toUpperCase() });
   assert.deepEqual(a.data, b.data); assert.equal(b.status, 200);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_tasks').get().n, 1);
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_tasks').get().n, 9);
 });
 
 test('a delayed task edit cannot resurrect a concurrently deleted task or consume its UUID', async t => {
@@ -246,7 +248,7 @@ test('a delayed task edit cannot resurrect a concurrently deleted task or consum
   assert.equal((await call(`tasks/${task.id}`, 'DELETE', mutation())).status, 200);
   pause.release();
   assert.equal((await edit).status, 404);
-  assert.deepEqual(await store.tasks(id), []);
+  assert.equal((await store.tasks(id)).length, 8);
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_mutations WHERE user_id = ? AND client_mutation_id = ?').get('alice', input.clientMutationId).n, 0);
 });
 
@@ -281,5 +283,5 @@ test('task creation accepts only explicit enum strings; null cannot bypass valid
   for (const status of [null, false, 0, '', 'overdue', 'success']) {
     assert.equal((await call(`projects/${id}/tasks`, 'POST', mutation({ title: 'invalid status', status }))).status, 400);
   }
-  assert.deepEqual(await store.tasks(id), []);
+  assert.equal((await store.tasks(id)).length, 8);
 });

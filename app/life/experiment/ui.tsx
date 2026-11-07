@@ -25,7 +25,9 @@ export function RowError({ status }: { status?: RowStatus }) {
     <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-rose-300">
       <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
       <span>{status.message}</span>
-      <button type="button" onClick={status.retry} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 시도</button>
+      {status.retry && <button type="button" onClick={status.retry} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 시도</button>}
+      {status.reload && <button type="button" onClick={status.reload} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">새로 불러오기</button>}
+      {status.signInHref && <a href={status.signInHref} className="inline-flex min-h-11 items-center rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 로그인</a>}
     </div>
   );
 }
@@ -223,6 +225,7 @@ export function TaskSheet({ sheet, dueOptions, onChange, onClose, onSave, onDele
   onDelete: () => void;
 }) {
   const titleRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLFormElement>(null);
   const headingId = useId();
   const nameId = useId();
   useEffect(() => {
@@ -231,15 +234,34 @@ export function TaskSheet({ sheet, dueOptions, onChange, onClose, onSave, onDele
     return () => opener?.focus?.();
   }, []);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); onClose(); }
+      if (event.key === "Tab") {
+        const nodes = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]') ?? []);
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  useEffect(() => {
+    const changed: Array<[HTMLElement, boolean]> = [];
+    let node = dialogRef.current?.parentElement;
+    while (node?.parentElement) {
+      for (const sibling of Array.from(node.parentElement.children)) if (sibling !== node && sibling instanceof HTMLElement) { changed.push([sibling, sibling.inert]); sibling.inert = true; }
+      node = node.parentElement;
+      if (node === document.body) break;
+    }
+    return () => changed.forEach(([element, inert]) => { element.inert = inert; });
+  }, []);
   const canSave = sheet.draft.title.trim().length > 0 && !sheet.saving;
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <button type="button" aria-label="시트 닫기" onClick={onClose} className="absolute inset-0 bg-[#02060f]/65 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" />
       <form
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}

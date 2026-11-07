@@ -1,6 +1,6 @@
 export type HabitState = "success" | "failure" | "not_applicable" | "unknown";
 export type HabitLog = { state: HabitState; causes: string[] };
-export type Habit = { id: string; name: string; short: string; slot: "morning" | "allday" | "evening" };
+export type Habit = { order?: number; id: string; name: string; short: string; slot: "morning" | "allday" | "evening" };
 
 export type TaskStatus = "open" | "completed" | "on_hold";
 export type Task = {
@@ -10,6 +10,8 @@ export type Task = {
   dueDate: string | null;
   priority: boolean;
   source: string;
+  priorityLevel?: "critical";
+  recurrenceId?: string;
   completedOn: string | null;
 };
 
@@ -40,7 +42,7 @@ export type TaskFilter = "open" | "overdue" | "on_hold" | "completed";
 export type RowStatus =
   | { kind: "saving" }
   | { kind: "saved" }
-  | { kind: "error"; message: string; retry: () => void };
+  | { kind: "error"; message: string; retry?: () => void; reload?: () => void; signInHref?: string };
 
 export type TextSaveStatus = "idle" | "saving" | "saved" | "error";
 

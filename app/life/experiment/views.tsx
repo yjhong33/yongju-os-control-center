@@ -15,7 +15,8 @@ const cellClass: Record<HabitState, string> = {
   unknown: "border-2 border-dashed border-slate-600 text-transparent",
 };
 
-export function HabitsWeekGrid({ logs, selected, today, minDate, onPick }: {
+export function HabitsWeekGrid({ habits = HABITS, logs, selected, today, minDate, onPick }: {
+  habits?: Habit[];
   logs: Snapshot["habitLogs"];
   selected: string;
   today: string;
@@ -62,7 +63,7 @@ export function HabitsWeekGrid({ logs, selected, today, minDate, onPick }: {
             </tr>
           </thead>
           <tbody>
-            {HABITS.map((habit) => (
+            {habits.map((habit) => (
               <tr key={habit.id}>
                 <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-[#0b1729] pl-1 pr-2 text-left text-xs font-medium text-slate-300">{habit.short}</th>
                 {days.map((day) => {
@@ -103,7 +104,16 @@ export function reflectionStatusText(status: TextSaveStatus, dirty: boolean, has
   return statusText(status, dirty, hasSaved);
 }
 
-export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHabits, onEdit, onSave, onTomorrowTask }: {
+function SaveFailure({ errorText, signInHref }: { errorText: string | null; signInHref: string | null }) {
+  return (
+    <span>
+      서버 저장에 실패했습니다{errorText ? ` (${errorText})` : ""}. 작성한 글은 이 기기에 초안으로 남아 있습니다.
+      {signInHref && <> <a href={signInHref} className="font-bold underline underline-offset-2">다시 로그인</a>하면 초안이 그대로 복구됩니다.</>}
+    </span>
+  );
+}
+
+export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHabits, onEdit, onSave, onTomorrowTask, errorText = null, signInHref = null }: {
   date: string;
   draft: Reflection;
   dirty: boolean;
@@ -113,6 +123,8 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHa
   onEdit: (patch: Partial<Reflection>) => void;
   onSave: () => void;
   onTomorrowTask: (title: string) => void;
+  errorText?: string | null;
+  signInHref?: string | null;
 }) {
   const baseId = useId();
   const state = statusText(status, dirty, hasSaved);
@@ -147,21 +159,23 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHa
         <label htmlFor={`${baseId}-free`} className="block text-sm font-semibold">자유 일기</label>
         <textarea id={`${baseId}-free`} value={draft.freeText} onChange={(event) => onEdit({ freeText: event.target.value })} rows={4} placeholder="원문은 그대로 보관되고, 해석은 별도 기록으로만 만들어집니다." className="min-h-[88px] w-full resize-y rounded-xl border border-white/10 bg-[#07101f] px-3 py-2.5 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus-visible:border-cyan-300 focus-visible:outline-none" />
       </div>
-      {status === "error" && dirty && <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />서버 저장에 실패했습니다. 작성한 글은 이 기기에 초안으로 남아 있습니다.</p>}
+      {status === "error" && dirty && <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /><SaveFailure errorText={errorText} signInHref={signInHref} /></p>}
       <button type="submit" disabled={!dirty || status === "saving"} className="min-h-12 w-full rounded-2xl bg-cyan-400 text-[15px] font-extrabold text-[#07101f] disabled:cursor-not-allowed disabled:opacity-45">
-        {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "회고 저장" : "저장됨"}
+        {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "회고 저장" : hasSaved ? "저장됨" : "작성 후 저장"}
       </button>
     </form>
   );
 }
 
-export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave }: {
+export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave, errorText = null, signInHref = null }: {
   draft: Decision;
   dirty: boolean;
   hasSaved: boolean;
   status: TextSaveStatus;
   onEdit: (key: string, value: string) => void;
   onSave: () => void;
+  errorText?: string | null;
+  signInHref?: string | null;
 }) {
   const baseId = useId();
   const state = statusText(status, dirty, hasSaved);
@@ -180,9 +194,9 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave }
         </div>
       ))}
       <p className="rounded-2xl border border-dashed border-slate-700 p-3 text-[13px] leading-5 text-slate-400">분석 · 해석: 아직 없음. 해석은 원문을 수정하지 않고, 근거 문장을 연결한 별도 기록으로만 추가됩니다.</p>
-      {status === "error" && dirty && <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200">서버 저장에 실패했습니다. 작성한 글은 이 기기에 초안으로 남아 있습니다.</p>}
+      {status === "error" && dirty && <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><SaveFailure errorText={errorText} signInHref={signInHref} /></p>}
       <button type="submit" disabled={!dirty || status === "saving"} className="min-h-12 w-full rounded-2xl bg-cyan-400 text-[15px] font-extrabold text-[#07101f] disabled:cursor-not-allowed disabled:opacity-45">
-        {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "결정 일지 저장" : "저장됨"}
+        {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "결정 일지 저장" : hasSaved ? "저장됨" : "작성 후 저장"}
       </button>
     </form>
   );
@@ -190,7 +204,8 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave }
 
 type Insights = ReturnType<typeof M.computeInsights>;
 
-export function InsightsPanel({ insights, range, onRange, today, onCreateAction }: {
+export function InsightsPanel({ habits = HABITS, insights, range, onRange, today, onCreateAction }: {
+  habits?: Habit[];
   insights: Insights;
   range: 7 | 30;
   onRange: (range: 7 | 30) => void;
@@ -202,7 +217,7 @@ export function InsightsPanel({ insights, range, onRange, today, onCreateAction 
   const actionId = useId();
   const days = insights.days as string[];
   const best = insights.bestStreak as { length: number; habitId: string | null };
-  const bestHabit = HABITS.find((habit) => habit.id === best.habitId);
+  const bestHabit = habits.find((habit) => habit.id === best.habitId);
   const percent = (value: number | null) => (value == null ? "준비 중" : `${Math.round(value * 100)}%`);
   return (
     <div className="space-y-3">
@@ -237,6 +252,7 @@ export function InsightsPanel({ insights, range, onRange, today, onCreateAction 
         <div className="rounded-2xl border border-white/7 bg-[#0b1729] p-4"><p className="text-xs text-slate-400">과제 완료</p><p className="text-2xl font-extrabold tabular-nums">{insights.tasks.total ? `${insights.tasks.completed} / ${insights.tasks.total}` : "–"}</p><p className="text-xs text-slate-400">기간 내 기한 과제 · 보류 제외</p></div>
         <div className="rounded-2xl border border-white/7 bg-[#0b1729] p-4"><p className="text-xs text-slate-400">최장 연속 완료</p><p className="text-2xl font-extrabold tabular-nums">{best.length ? `${best.length}일` : "–"}</p><p className="text-xs text-slate-400">{bestHabit ? bestHabit.short : "아직 없음"}</p></div>
       </div>
+      <p className="rounded-2xl border border-white/10 p-4 text-sm text-slate-300">회고 {insights.reflections.recorded}/{insights.reflections.days}일 기록 · 과제 완료율 {insights.taskRate == null ? "준비 중" : `${Math.round(insights.taskRate * 100)}%`}</p>
       <section aria-labelledby="causes-heading" className="space-y-2 rounded-2xl border border-white/7 bg-[#0b1729] p-4">
         <h2 id="causes-heading" className="text-sm font-bold">반복되는 실패 원인</h2>
         {insights.causes.ready ? (
