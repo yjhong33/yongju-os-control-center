@@ -4,7 +4,7 @@
 
 - 상태: Completed (로컬 구현·검증; PR 검토 대기)
 - 한 줄 결과: 세션 사용자별 실험 API와 additive D1 스키마를 구현하고 초기화 UUID 멱등·과제 동시 변경 보호·요청 단위 KST 일관성을 보완했다. demo adapter의 성공 응답 모양과 공유 모델 규칙은 유지했다.
-- PR: https://github.com/yjhong33/yongju-os-control-center/pull/50 (미병합), 브랜치 `codex/personal-os-api`; 최신 origin/main은 시작 기준선 e6a7ef0와 동일해 기존 PR에 후속 커밋을 추가한다.
+- PR: https://github.com/yjhong33/yongju-os-control-center/pull/50 (미병합), 브랜치 `codex/personal-os-api`; PR #49의 미해결 결함으로 사용자 지정 대안을 적용했다. 선행 브랜치 86fc673을 merge로 기반에 포함하고 PR #50의 base를 claude/nifty-ramanujan-nzd9wb로 바꾼다.
 
 ## 변경 파일
 
@@ -16,7 +16,8 @@
 | `tests/personal-os-api.test.mjs`, `package.json` | TASK §11의 실제 SQLite·HTTP 경계 테스트 18개와 명령 |
 | `docs/contracts/personal-os.md` | 실제 경로·요청/응답·오류·재시도·롤백·화면 인계 계약 |
 | `PROJECT_STATE.md`, `TASKS/2026-11-07-personal-os-experiment-api.md` | 상태·설계 검토·완료 증거 |
-| `lib/personal-os/{model,demo-adapter}.mjs`, `tests/personal-os.test.mjs`, `docs/personal-os/PERSONAL_OS_FLOWS_v1.1.md` | 미병합 선행 PR의 기준 자산을 86fc673에서 원문 재사용 |
+| `lib/personal-os/{model,demo-adapter}.mjs`, `tests/personal-os.test.mjs`, `docs/personal-os/PERSONAL_OS_FLOWS_v1.1.md` | 선행 base 86fc673 원문을 그대로 재사용; 최종 API diff에 변경 없음 |
+| `docs/personal-os/PR49_REVIEW.md` | 선행 PR 미병합 근거, 사용자 지정 fallback과 API PR base 기록 |
 
 ## 검증 결과
 
@@ -46,7 +47,7 @@
 
 ## 가정
 
-- main에는 선행 PR #49가 없어 공유 자산만 원문 복사했다. 프론트 파일은 추가/수정하지 않았다. 선행 PR과 합칠 때 동일 모델 소스를 유지한다.
+- PR #49는 main에 병합하지 않았다. 사용자 지정 fallback을 적용해 선행 브랜치가 API 브랜치의 조상이 되도록 merge하고 PR #50의 base를 해당 선행 브랜치로 바꿨다. 화면 파일은 선택한 base와 바이트 단위로 동일하다. 기존 공개 API 커밋을 강제 rebase하거나 force push하지 않는다.
 - 과제 기한·프로젝트 기간은 미래 계획이 가능해야 하므로 미래 ISO 날짜를 허용한다. 기록 날짜는 서버 KST 오늘을 넘을 수 없다.
 - load는 demo와 동일한 전체 snapshot이다. proposal의 Day N/기간/습관 metadata는 별도 GET으로 분리했다. 성공 응답 차이는 없다.
 - 초기화도 쓰기 요청이므로 `POST /api/life/personal-os/bootstrap`와 UUID가 필요하다. GET은 405와 Allow: POST를 반환하고 생성하지 않는다. 과제 충돌에 409 오류를 추가한 이유·요청 예시는 최종 계약에 기록했다.
@@ -66,7 +67,7 @@
 
 ## 후속 작업
 
-- PR 코드 검토 및 사용자 병합 결정
+- PR #49의 UI 결함 수정·검토·사용자 병합 결정, 이후 PR #50을 main으로 retarget하고 API diff 재검토
 - Claude: 선행 화면 결함 수정, HTTP adapter 연결, DEMO/override 제거와 UI 회귀 검증
 - 별도 승인 후 운영 migration/배포 및 인증·영속성 smoke test
 - 롤백: 코드 revert, additive table/nullable column은 남겨 원문 보존. 자동 down migration/삭제 없음.

@@ -4,7 +4,7 @@
 
 - 2026-11-07 Personal OS API: `codex/personal-os-api`에서 사용자별 D1 저장 API·UUID 멱등 POST seed·과제/습관/회고/결정 원문 저장·공유 모델 기반 Insights를 구현하고 로컬 검증했다. 과제 동시 수정 충돌은 409, 삭제와 겹친 수정은 404로 거절해 기록 유실·재생성을 막고 요청별 KST 시각을 고정했다. PR #50에 후속 보완을 반영한다. 계약: `docs/contracts/personal-os.md`, 결과: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`.
 - 이 변경의 운영 D1 적용·배포·화면 연결·main 병합은 하지 않았다. additive migration은 `drizzle/0005_fixed_sersi.sql`이며 기존 데이터 보존과 이전 Life 조회 호환성을 임시 SQLite에서 확인했다.
-- 선행 화면 PR #49는 아직 main에 없다. API 브랜치는 main `e6a7ef0`에서 시작하고 선행 브랜치 `86fc673`의 모델·demo adapter·규칙 테스트·기준 문서만 재사용했다. `app/life/experiment/*` 변경 없음.
+- 선행 화면 PR #49(head `86fc673`) 재검토: 과제 시트 Back 처리·포커스 제한 결함이 남아 main에 병합하지 않았다. 사용자 지시의 대안에 따라 기존 `codex/personal-os-api`에 `claude/nifty-ramanujan-nzd9wb`를 병합해 선행 브랜치를 기반에 포함하고, PR #50 기준도 해당 브랜치로 변경한다. 이력 재작성 없음. 화면 파일은 선행 소스와 바이트 단위로 동일하다. 검토: `docs/personal-os/PR49_REVIEW.md`.
 - Personal OS 검증: `pnpm test:personal-os` 35/35(규칙 17 + API 18), `test:life` 6/6, `test:lam` 5/5, `test:search` 7/7, `pnpm validate:project`, `pnpm build` 통과. 실제 운영 세션/D1 smoke test와 UI 연결은 후속 검증 대상이다.
 
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
