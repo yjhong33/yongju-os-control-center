@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
 import { cx, Segmented } from "./ui";
@@ -22,27 +22,40 @@ export function HabitsWeekGrid({ logs, selected, today, minDate, onPick }: {
   minDate: string;
   onPick: (date: string, habitId: string) => void;
 }) {
+  // Up to 7 days ending near the selected date. Prep days (before Day 1) only appear when one is selected.
+  const floor: string = selected < M.EXPERIMENT.start ? minDate : M.EXPERIMENT.start;
   let end: string = M.addDays(selected, 3) > today ? today : M.addDays(selected, 3);
   let start: string = M.addDays(end, -6);
-  if (start < minDate) {
-    start = minDate;
+  if (start < floor) {
+    start = floor;
     end = M.addDays(start, 6) > today ? today : M.addDays(start, 6);
   }
   const days: string[] = [];
   for (let day = start; day <= end; day = M.addDays(day, 1)) days.push(day);
+
+  // On narrow screens the table scrolls inside its box; keep the selected (usually today's) column in view.
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const column = scroller?.querySelector<HTMLElement>("th[data-selected]");
+    if (!scroller || !column) return;
+    const overflow = column.offsetLeft + column.offsetWidth - (scroller.scrollLeft + scroller.clientWidth);
+    if (overflow > 0) scroller.scrollLeft += overflow + 4;
+    else if (column.offsetLeft < scroller.scrollLeft + 64) scroller.scrollLeft = Math.max(0, column.offsetLeft - 64);
+  }, [selected, start, end]);
   return (
     <section aria-labelledby="week-grid-heading" className="min-w-0 rounded-3xl border border-white/8 bg-[#0b1729] p-3 sm:p-5">
       <div className="mb-2 flex items-baseline justify-between px-1">
         <h2 id="week-grid-heading" className="text-[15px] font-bold">주간 기록</h2>
         <p className="text-xs text-slate-400">칸을 누르면 그 날짜로 이동해 고칩니다</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[360px] border-separate border-spacing-0 text-center">
+      <div ref={scrollerRef} className="overflow-x-auto">
+        <table className="w-full border-separate border-spacing-0 text-center">
           <thead>
             <tr>
-              <th scope="col" className="w-16 text-left text-xs font-normal text-slate-500"><span className="sr-only">습관</span></th>
+              <th scope="col" className="sticky left-0 z-10 bg-[#0b1729] text-left text-xs font-normal text-slate-500"><span className="sr-only">습관</span></th>
               {days.map((day) => (
-                <th key={day} scope="col" className={cx("pb-1 text-[11px] leading-4", day === selected ? "font-extrabold text-cyan-300" : "font-medium text-slate-400")}>
+                <th key={day} scope="col" data-selected={day === selected ? "" : undefined} className={cx("pb-1 text-[11px] leading-4", day === selected ? "font-extrabold text-cyan-300" : "font-medium text-slate-400")}>
                   {M.weekdayLabel(day)}<br />{Number(day.slice(8))}
                 </th>
               ))}
@@ -51,7 +64,7 @@ export function HabitsWeekGrid({ logs, selected, today, minDate, onPick }: {
           <tbody>
             {HABITS.map((habit) => (
               <tr key={habit.id}>
-                <th scope="row" className="pl-1 text-left text-xs font-medium text-slate-300">{habit.short}</th>
+                <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-[#0b1729] pl-1 pr-2 text-left text-xs font-medium text-slate-300">{habit.short}</th>
                 {days.map((day) => {
                   const state = M.getHabitState(logs, habit.id, day) as HabitState;
                   return (
