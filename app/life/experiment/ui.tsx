@@ -25,7 +25,9 @@ export function RowError({ status }: { status?: RowStatus }) {
     <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-rose-300">
       <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
       <span>{status.message}</span>
-      <button type="button" onClick={status.retry} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 시도</button>
+      {status.retry && <button type="button" onClick={status.retry} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 시도</button>}
+      {status.reload && <button type="button" onClick={status.reload} className="min-h-11 rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">새로 불러오기</button>}
+      {status.signInHref && <a href={status.signInHref} className="inline-flex min-h-11 items-center rounded-lg border border-rose-300/50 px-2.5 font-semibold hover:bg-rose-400/10">다시 로그인</a>}
     </div>
   );
 }

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, FlaskConical, LoaderCircle, Plus, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, LoaderCircle, Plus } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
-import { createDemoAdapter } from "@/lib/personal-os/demo-adapter.mjs";
+import { createHttpAdapter, describeApiError, parseFaultSpec } from "@/lib/personal-os/http-adapter.mjs";
 import { cx, HabitRow, Segmented, TaskRow, TaskSheet, ToastBar } from "./ui";
 import { DecisionPanel, HabitsWeekGrid, InsightsPanel, ReflectionPanel, reflectionStatusText } from "./views";
 import {
@@ -13,16 +13,28 @@ import {
   type Snapshot, type Tab, type Task, type TaskDraft, type TaskFilter, type TextSaveStatus, type Toast,
 } from "./types";
 
-type Adapter = ReturnType<typeof createDemoAdapter>;
-type Props = { today: string; initialTab: Tab; initialDate: string; hour: number; todayOverridden: boolean };
+type Adapter = ReturnType<typeof createHttpAdapter>;
+type ErrorInfo = ReturnType<typeof describeApiError>;
+type Props = { today: string; initialTab: Tab; initialDate: string; hour: number; signInHref: string };
 
 const HABITS = M.HABITS as unknown as Habit[];
-const DRAFT_PREFIX = "personal-os:demo:";
+// Live drafts use their own prefix so leftover DEMO drafts are never offered as real text.
+const DRAFT_PREFIX = "personal-os:live:";
+// Local-only failure reproduction (inactive in production builds). In DevTools:
+//   localStorage.setItem("personal-os:fault", "writes:500")   // network | 400 | 401 | 404 | 409 | 500, "writes:" = saves only
+//   localStorage.removeItem("personal-os:fault")
+const FAULT_KEY = "personal-os:fault";
 const UNDO_MS = 5000;
 const SAVED_MS = 1500;
 
 function newId() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+function localFault(method: string) {
+  if (process.env.NODE_ENV === "production") return null;
+  let spec: string | null = null;
+  try { spec = window.localStorage.getItem(FAULT_KEY); } catch { /* storage unavailable */ }
+  return parseFaultSpec(spec)?.(method) ?? null;
 }
 function readLocal<T>(key: string): T | null {
   try { const raw = window.localStorage.getItem(DRAFT_PREFIX + key); return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
@@ -53,14 +65,15 @@ function omit<T>(record: Record<string, T>, key: string) {
   return next;
 }
 
-export default function PersonalOs({ today, initialTab, initialDate, hour, todayOverridden }: Props) {
-  const [adapter] = useState<Adapter>(() => createDemoAdapter({ today }));
+export default function PersonalOs({ today, initialTab, initialDate, hour, signInHref }: Props) {
+  const [adapter] = useState<Adapter>(() => createHttpAdapter({ fault: localFault }));
   const minDate: string = M.firstNavigableDate();
 
   // ---- snapshot (kept in a ref too, so rollbacks always use the latest value) ----
   const snapRef = useRef<Snapshot | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [loadError, setLoadError] = useState<ErrorInfo | null>(null);
   const update = useCallback((fn: (s: Snapshot) => Snapshot) => {
     if (!snapRef.current) return;
     snapRef.current = fn(snapRef.current);
@@ -78,7 +91,13 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
         setDecisionDraft(readLocal<Decision>("decision"));
         setLoadState("ready");
       },
-      () => setLoadState("error"),
+      (error) => {
+        const info = describeApiError(error);
+        // A failed refresh keeps the data already on screen instead of blanking it.
+        if (snapRef.current) { setLoadState("ready"); showToast(`새로 불러오지 못했습니다 (${info.reason}).`, undefined, "error"); return; }
+        setLoadError(info);
+        setLoadState("error");
+      },
     );
   }, [adapter]);
   useEffect(() => { fetchSnapshot(); }, [fetchSnapshot]);
@@ -140,13 +159,18 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     return () => { observer.disconnect(); root.style.scrollPaddingTop = ""; };
   }, [loadState]);
 
-  // ---- demo failure simulation ----
-  const [failMode, setFailMode] = useState(false);
-  const toggleFail = (value: boolean) => { adapter.setFailMode(value); setFailMode(value); };
-
   // ---- optimistic mutation with row-level status, revert and retry ----
   const [rows, setRows] = useState<Record<string, RowStatus>>({});
   const setRow = (key: string, status?: RowStatus) => setRows((current) => (status ? { ...current, [key]: status } : omit(current, key)));
+  // 401 → sign-in link (retry cannot help), 400/404 → reload (the row is stale or invalid),
+  // network/409/500 → retry with the same clientMutationId so the server deduplicates it.
+  const errorRow = (key: string, info: ErrorInfo, retry: () => void): RowStatus => ({
+    kind: "error",
+    message: info.message,
+    retry: info.retryable ? retry : undefined,
+    signInHref: info.signIn ? signInHref : undefined,
+    reload: !info.retryable && !info.signIn ? () => { setRow(key); load(); } : undefined,
+  });
   function runMutation(key: string, apply: (s: Snapshot) => Snapshot, revert: (s: Snapshot) => Snapshot, call: (mutationId: string) => Promise<unknown>, label: string, onDone?: () => void, mutationId = newId()) {
     update(apply);
     setRow(key, { kind: "saving" });
@@ -157,10 +181,11 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
         later(() => setRows((current) => (current[key]?.kind === "saved" ? omit(current, key) : current)), SAVED_MS);
         onDone?.();
       },
-      () => {
+      (error) => {
         update(revert);
-        setRow(key, { kind: "error", message: "저장 실패 · 이전 상태로 복원됨", retry: () => runMutation(key, apply, revert, call, label, onDone, mutationId) });
-        setLive(`${label} 저장 실패`);
+        const info = describeApiError(error);
+        setRow(key, errorRow(key, info, () => runMutation(key, apply, revert, call, label, onDone, mutationId)));
+        setLive(`${label} 저장 실패. ${info.message}`);
       },
     );
   }
@@ -202,7 +227,8 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
       showToast(`${task.title} · ${done ? "완료 취소" : "완료"}`, () =>
         runMutation(`task:${task.id}`, patchLocal(task.id, before), patchLocal(task.id, patch), (mutationId) => adapter.updateTask(task.id, before, mutationId), task.title)));
   }
-  function createTask(input: { title: string; dueDate: string | null; priority?: boolean; status?: Task["status"] }): Promise<boolean> {
+  /** Resolves to null on success, or the failure description (the temp row is already removed). */
+  function createTask(input: { title: string; dueDate: string | null; priority?: boolean; status?: Task["status"] }): Promise<ErrorInfo | null> {
     const tempId = `tmp-${newId()}`;
     const temp: Task = { id: tempId, title: input.title, status: input.status ?? "open", dueDate: input.dueDate, priority: Boolean(input.priority), source: "30일 실험", completedOn: input.status === "completed" ? date : null };
     update((s) => ({ ...s, tasks: [temp, ...s.tasks] }));
@@ -215,16 +241,18 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
         setRow(`task:${task.id}`, { kind: "saved" });
         later(() => setRows((current) => (current[`task:${task.id}`]?.kind === "saved" ? omit(current, `task:${task.id}`) : current)), SAVED_MS);
         setLive(`${task.title} 추가됨`);
-        return true;
+        return null;
       },
-      () => {
+      (error) => {
+        const info = describeApiError(error);
         update((s) => ({ ...s, tasks: s.tasks.filter((item) => item.id !== tempId) }));
         setRow(`task:${tempId}`);
-        setLive(`${input.title} 추가 실패`);
-        return false;
+        setLive(`${input.title} 추가 실패. ${info.message}`);
+        return info;
       },
     );
   }
+  const loginHint = (info: ErrorInfo) => (info.signIn ? " 로그인이 만료되었습니다 — 다시 로그인한 뒤 시도해 주세요." : info.retryable ? " 다시 시도해 주세요." : " 새로 불러온 뒤 다시 시도해 주세요.");
   const [quick, setQuick] = useState("");
   const [quickError, setQuickError] = useState<string | null>(null);
   async function submitQuick() {
@@ -232,8 +260,8 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     if (!title) return;
     setQuick("");
     setQuickError(null);
-    const ok = await createTask({ title, dueDate: date });
-    if (!ok) { setQuick((current) => current || title); setQuickError("과제를 추가하지 못했습니다. 입력을 되돌려 두었습니다 — 다시 시도해 주세요."); }
+    const failure = await createTask({ title, dueDate: date });
+    if (failure) { setQuick((current) => current || title); setQuickError(`과제를 추가하지 못했습니다. 입력을 되돌려 두었습니다.${loginHint(failure)}`); }
   }
   const [filter, setFilter] = useState<TaskFilter>("open");
 
@@ -247,7 +275,10 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     if (!sheet) return;
     const { draft } = sheet;
     setSheet({ ...sheet, saving: true, error: null });
-    const fail = () => setSheet((current) => current && { ...current, saving: false, error: "저장하지 못했습니다." });
+    const fail = (error: unknown) => {
+      const info = describeApiError(error);
+      setSheet((current) => current && { ...current, saving: false, error: `저장하지 못했습니다 (${info.reason}).` });
+    };
     if (sheet.mode === "new") {
       adapter.createTask({ title: draft.title, dueDate: draft.dueDate, priority: draft.priority, status: draft.status, clientMutationId: newId() }).then((created) => {
         update((s) => ({ ...s, tasks: [created as Task, ...s.tasks] }));
@@ -279,13 +310,31 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     // Server delete happens only after the undo window closes.
     later(() => {
       if (undone) return;
-      adapter.deleteTask(task.id, newId()).catch(() => { restore(); showToast("삭제하지 못해 과제를 되살렸습니다.", undefined, "error"); });
+      adapter.deleteTask(task.id, newId()).catch((error) => {
+        const info = describeApiError(error);
+        // 404: the task is already gone on the server, so the delete outcome is what the user wanted.
+        if (info.status === 404) return;
+        restore();
+        showToast(`삭제하지 못해 과제를 되살렸습니다 (${info.reason}).`, undefined, "error");
+      });
     }, UNDO_MS);
   }
 
   // ---- reflection (local draft + explicit save) ----
   const [reflectionTab, setReflectionTab] = useState<"daily" | "decision">("daily");
   const [reflectionStatus, setReflectionStatus] = useState<Record<string, TextSaveStatus>>({});
+  const [reflectionError, setReflectionError] = useState<Record<string, ErrorInfo>>({});
+  // A retry of the exact same text reuses its clientMutationId (contract: retries keep their UUID);
+  // edited text is a new user action and gets a new one.
+  const pendingText = useRef<Record<string, { body: string; id: string }>>({});
+  const mutationIdFor = (slot: string, value: unknown) => {
+    const body = JSON.stringify(value);
+    const pending = pendingText.current[slot];
+    if (pending && pending.body === body) return pending.id;
+    const id = newId();
+    pendingText.current[slot] = { body, id };
+    return id;
+  };
   const savedReflection = snapshot?.reflections[date];
   const reflectionDraft = (reflectionDrafts[date] ?? M.normalizeReflection(savedReflection)) as Reflection;
   const reflectionDirty: boolean = M.isReflectionDirty(reflectionDraft, savedReflection);
@@ -298,7 +347,9 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     const day = date;
     const value = reflectionDraft;
     setReflectionStatus((current) => ({ ...current, [day]: "saving" }));
-    adapter.saveReflection(day, value, newId()).then((saved) => {
+    adapter.saveReflection(day, value, mutationIdFor(`reflection:${day}`, value)).then((saved) => {
+      delete pendingText.current[`reflection:${day}`];
+      setReflectionError((current) => omit(current, day));
       update((s) => ({ ...s, reflections: { ...s.reflections, [day]: saved as Reflection } }));
       setReflectionDrafts((current) => {
         // Keep anything typed while the request was in flight.
@@ -308,13 +359,16 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
       });
       setReflectionStatus((current) => ({ ...current, [day]: "saved" }));
       setLive("회고 저장됨");
-    }, () => {
+    }, (error) => {
+      const info = describeApiError(error);
+      setReflectionError((current) => ({ ...current, [day]: info }));
       setReflectionStatus((current) => ({ ...current, [day]: "error" }));
-      setLive("회고 저장 실패. 초안은 이 기기에 남아 있습니다");
+      setLive(`회고 저장 실패 (${info.reason}). 초안은 이 기기에 남아 있습니다`);
     });
   }
 
   const [decisionStatus, setDecisionStatus] = useState<TextSaveStatus>("idle");
+  const [decisionError, setDecisionError] = useState<ErrorInfo | null>(null);
   const savedDecision = snapshot?.decision ?? (M.emptyDecision() as Decision);
   const decisionValue = decisionDraft ?? savedDecision;
   const decisionDirty = JSON.stringify({ ...M.emptyDecision(), ...decisionValue }) !== JSON.stringify({ ...M.emptyDecision(), ...savedDecision });
@@ -326,7 +380,9 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
   function saveDecision() {
     const value = decisionValue;
     setDecisionStatus("saving");
-    adapter.saveDecision(value, newId()).then((result) => {
+    adapter.saveDecision(value, mutationIdFor("decision", value)).then((result) => {
+      delete pendingText.current.decision;
+      setDecisionError(null);
       const saved = (result as { decision: Decision; savedAt: string });
       update((s) => ({ ...s, decision: saved.decision, decisionSavedAt: saved.savedAt }));
       setDecisionDraft((current) => {
@@ -336,7 +392,12 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
       });
       setDecisionStatus("saved");
       setLive("결정 일지 저장됨");
-    }, () => { setDecisionStatus("error"); setLive("결정 일지 저장 실패"); });
+    }, (error) => {
+      const info = describeApiError(error);
+      setDecisionError(info);
+      setDecisionStatus("error");
+      setLive(`결정 일지 저장 실패 (${info.reason}). 초안은 이 기기에 남아 있습니다`);
+    });
   }
 
   // Never silently drop unsaved text.
@@ -372,7 +433,12 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
     return (
       <div role="alert" className="mx-auto mt-10 max-w-md rounded-3xl border border-rose-300/20 bg-rose-400/[.05] p-5 text-rose-100">
         <p className="font-semibold">실험 데이터를 불러오지 못했습니다</p>
-        <button type="button" onClick={load} className="mt-4 min-h-11 rounded-xl border border-rose-200/30 px-4 text-sm font-bold">다시 시도</button>
+        {loadError && <p className="mt-1 text-sm text-rose-200/80">{loadError.signIn ? "로그인이 만료되었습니다. 다시 로그인하면 기록이 그대로 보입니다." : loadError.status === 0 ? "네트워크 연결을 확인해 주세요." : loadError.reason}</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {loadError?.signIn
+            ? <a href={signInHref} className="inline-flex min-h-11 items-center rounded-xl border border-rose-200/30 px-4 text-sm font-bold">다시 로그인</a>
+            : <button type="button" onClick={load} className="min-h-11 rounded-xl border border-rose-200/30 px-4 text-sm font-bold">다시 시도</button>}
+        </div>
       </div>
     );
   }
@@ -458,11 +524,6 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link href="/life#projects" className="inline-flex min-h-11 items-center gap-1 rounded-xl pr-2 text-sm text-slate-400 hover:text-slate-100"><ArrowLeft aria-hidden className="h-4 w-4" />나의 삶</Link>
           <p className="min-w-0 flex-1 truncate text-sm font-bold"><span className="hidden text-slate-400 sm:inline">{M.EXPERIMENT.goalTitle} · </span>{M.EXPERIMENT.title}</p>
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-slate-400">
-            <input type="checkbox" role="switch" checked={failMode} onChange={(event) => toggleFail(event.target.checked)} className="h-4 w-4 accent-rose-400" />
-            오류 시뮬레이션
-          </label>
-          <span className="rounded-full bg-amber-300/14 px-2 py-1 text-[10px] font-extrabold tracking-[.06em] text-amber-300" title="서버에 저장되지 않습니다">DEMO</span>
         </div>
         <div className="mt-1 flex items-center gap-1">
           <button type="button" aria-label="이전 날짜" disabled={date <= minDate} onClick={() => changeDate(M.addDays(date, -1))} className="grid h-11 w-11 place-items-center rounded-xl text-slate-300 hover:bg-white/5 disabled:opacity-30"><ChevronLeft aria-hidden className="h-5 w-5" /></button>
@@ -478,7 +539,6 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
         <div className="mt-1"><Segmented<Tab> label="Personal OS 섹션" options={TAB_OPTIONS} value={tab} onChange={changeTab} /></div>
       </div>
 
-      {todayOverridden && <p className="mt-3 rounded-xl border border-amber-300/30 bg-amber-300/[.06] px-3 py-2 text-xs text-amber-200">Demo 기준일을 {M.formatKoreanDate(today)}로 바꿔 보는 중입니다 (?today).</p>}
       {!isToday && (
         <div className="mt-3 flex items-center gap-2 rounded-2xl border border-amber-300/25 bg-amber-300/[.08] py-1.5 pl-4 pr-1.5 text-[13px] text-amber-200">
           <span className="flex-1">{M.formatKoreanDate(date)} 기록 수정 중</span>
@@ -540,26 +600,23 @@ export default function PersonalOs({ today, initialTab, initialDate, hour, today
                 failedHabits={failedHabits}
                 onEdit={editReflection}
                 onSave={saveReflection}
-                onTomorrowTask={async (title) => { const ok = await createTask({ title, dueDate: M.addDays(date, 1) }); showToast(ok ? `${M.formatShortDate(M.addDays(date, 1))} 과제로 추가됨` : "과제를 추가하지 못했습니다. 다시 시도해 주세요.", undefined, ok ? "default" : "error"); }}
+                onTomorrowTask={async (title) => { const failure = await createTask({ title, dueDate: M.addDays(date, 1) }); showToast(failure ? `과제를 추가하지 못했습니다 (${failure.reason}).${loginHint(failure)}` : `${M.formatShortDate(M.addDays(date, 1))} 과제로 추가됨`, undefined, failure ? "error" : "default"); }}
+                errorText={reflectionError[date] ? reflectionError[date].reason : null}
+                signInHref={reflectionError[date]?.signIn ? signInHref : null}
               />
             ) : (
-              <DecisionPanel draft={decisionValue} dirty={decisionDirty} hasSaved={Boolean(snapshot.decisionSavedAt)} status={decisionStatus} onEdit={editDecision} onSave={saveDecision} />
+              <DecisionPanel draft={decisionValue} dirty={decisionDirty} hasSaved={Boolean(snapshot.decisionSavedAt)} status={decisionStatus} errorText={decisionError?.reason ?? null} signInHref={decisionError?.signIn ? signInHref : null} onEdit={editDecision} onSave={saveDecision} />
             )}
           </div>
         )}
 
         {tab === "insights" && insights && (
           <div className="mx-auto max-w-2xl">
-            <InsightsPanel insights={insights} range={range} onRange={setRange} today={today} onCreateAction={(title) => createTask({ title, dueDate: M.addDays(today, 1) })} />
+            <InsightsPanel insights={insights} range={range} onRange={setRange} today={today} onCreateAction={(title) => createTask({ title, dueDate: M.addDays(today, 1) }).then((failure) => failure === null)} />
           </div>
         )}
       </div>
 
-      <p className="mt-8 flex items-start gap-2 text-xs leading-5 text-slate-500">
-        <FlaskConical aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-        DEMO 미리보기: 과제·습관·회고는 이 탭의 메모리에만 있고 새로고침하면 사라집니다. 회고 초안만 이 브라우저에 임시 보관됩니다. 서버 저장(D1)은 API 연결 후 활성화됩니다.
-      </p>
-      {failMode && <p className="mt-2 flex items-center gap-2 text-xs text-rose-300"><TriangleAlert aria-hidden className="h-3.5 w-3.5" />오류 시뮬레이션 켜짐 — 모든 저장이 실패합니다.</p>}
 
       {sheet && <TaskSheet sheet={sheet} dueOptions={dueOptions} onChange={(patch: Partial<TaskDraft>) => setSheet((current) => current && { ...current, draft: { ...current.draft, ...patch }, error: null })} onClose={closeSheet} onSave={saveSheet} onDelete={deleteTask} />}
       <ToastBar toast={toast} onUndo={() => { toast?.undo?.(); setToast(null); }} onDismiss={() => setToast(null)} />

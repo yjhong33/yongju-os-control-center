@@ -40,7 +40,7 @@ export type TaskFilter = "open" | "overdue" | "on_hold" | "completed";
 export type RowStatus =
   | { kind: "saving" }
   | { kind: "saved" }
-  | { kind: "error"; message: string; retry: () => void };
+  | { kind: "error"; message: string; retry?: () => void; reload?: () => void; signInHref?: string };
 
 export type TextSaveStatus = "idle" | "saving" | "saved" | "error";
 

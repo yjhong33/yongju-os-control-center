@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { env } from "cloudflare:workers";
-import { BookOpenCheck, ChevronRight, FolderKanban, Gauge, Layers3, LockKeyhole, Map, NotebookPen, Sparkles } from "lucide-react";
+import { BookOpenCheck, ChevronRight, FlaskConical, FolderKanban, Gauge, Layers3, LockKeyhole, Map, NotebookPen, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireChatGPTUser } from "@/app/chatgpt-auth";
@@ -9,6 +9,7 @@ import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
 import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
 import { buildDailyBriefing } from "@/lib/home/daily-briefing.mjs";
 import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
+import { EXPERIMENT, dayLabel, experimentDay } from "@/lib/personal-os/model.mjs";
 import HomeBriefing from "./home-briefing";
 import NotesPanel from "@/app/components/notes-panel";
 import MobileNav from "@/app/components/mobile-nav";
@@ -98,6 +99,9 @@ export default async function Home() {
 
   const briefing = buildDailyBriefing({ goals: life.goals, journal: life.journal, lamEntries, todayIso: today });
   const roadmapGroups = groupRoadmapByPeriod(ROADMAP_ITEMS);
+  // Day N is pure date math (KST) from the experiment period — no records are read or implied here.
+  const experiment = experimentDay(today) as { phase: "before" | "active" | "ended"; dayN: number | null };
+  const experimentProgress = experiment.phase === "active" && experiment.dayN ? Math.round((experiment.dayN / EXPERIMENT.length) * 100) : experiment.phase === "ended" ? 100 : 0;
   const lamReviewDue = lamEntries.filter((entry) => entry.reviewDate && entry.reviewDate <= today).length;
   const lamLastEntry = lamEntries[0];
   const isFirstRun = storageAvailable && life.domains.length === 0 && life.goals.length === 0 && life.journal.length === 0 && lamEntries.length === 0;
@@ -136,6 +140,17 @@ export default async function Home() {
 
           <div className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-7">
             <HomeBriefing todayLabel={formatKoreanDate(today)} today={briefing.today} tomorrow={briefing.tomorrow} days={briefing.days} />
+
+            <Link href="/life/experiment?tab=today" aria-label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(today)} — 오늘 기록 열기`} className="group flex min-h-16 items-center gap-4 rounded-2xl border border-cyan-300/18 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.08),transparent_45%),#0b1729] px-5 py-4 transition-colors duration-150 hover:border-cyan-300/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 motion-reduce:transition-none">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-400/12 text-cyan-300"><FlaskConical aria-hidden className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-slate-400">{EXPERIMENT.goalTitle} · {EXPERIMENT.title}</span>
+                <span className="mt-0.5 block text-lg font-extrabold tabular-nums text-slate-100">{dayLabel(today)}</span>
+                <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-white/8"><span className="block h-full rounded-full bg-cyan-400" style={{ width: `${experimentProgress}%` }} /></span>
+              </span>
+              <span className="hidden shrink-0 text-sm font-semibold text-cyan-300 sm:inline">오늘 기록</span>
+              <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-cyan-300 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            </Link>
 
             {isFirstRun && (
               <section className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5 sm:p-6">

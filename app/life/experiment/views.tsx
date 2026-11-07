@@ -103,7 +103,16 @@ export function reflectionStatusText(status: TextSaveStatus, dirty: boolean, has
   return statusText(status, dirty, hasSaved);
 }
 
-export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHabits, onEdit, onSave, onTomorrowTask }: {
+function SaveFailure({ errorText, signInHref }: { errorText: string | null; signInHref: string | null }) {
+  return (
+    <span>
+      서버 저장에 실패했습니다{errorText ? ` (${errorText})` : ""}. 작성한 글은 이 기기에 초안으로 남아 있습니다.
+      {signInHref && <> <a href={signInHref} className="font-bold underline underline-offset-2">다시 로그인</a>하면 초안이 그대로 복구됩니다.</>}
+    </span>
+  );
+}
+
+export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHabits, onEdit, onSave, onTomorrowTask, errorText = null, signInHref = null }: {
   date: string;
   draft: Reflection;
   dirty: boolean;
@@ -113,6 +122,8 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHa
   onEdit: (patch: Partial<Reflection>) => void;
   onSave: () => void;
   onTomorrowTask: (title: string) => void;
+  errorText?: string | null;
+  signInHref?: string | null;
 }) {
   const baseId = useId();
   const state = statusText(status, dirty, hasSaved);
@@ -147,7 +158,7 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHa
         <label htmlFor={`${baseId}-free`} className="block text-sm font-semibold">자유 일기</label>
         <textarea id={`${baseId}-free`} value={draft.freeText} onChange={(event) => onEdit({ freeText: event.target.value })} rows={4} placeholder="원문은 그대로 보관되고, 해석은 별도 기록으로만 만들어집니다." className="min-h-[88px] w-full resize-y rounded-xl border border-white/10 bg-[#07101f] px-3 py-2.5 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus-visible:border-cyan-300 focus-visible:outline-none" />
       </div>
-      {status === "error" && dirty && <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />서버 저장에 실패했습니다. 작성한 글은 이 기기에 초안으로 남아 있습니다.</p>}
+      {status === "error" && dirty && <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /><SaveFailure errorText={errorText} signInHref={signInHref} /></p>}
       <button type="submit" disabled={!dirty || status === "saving"} className="min-h-12 w-full rounded-2xl bg-cyan-400 text-[15px] font-extrabold text-[#07101f] disabled:cursor-not-allowed disabled:opacity-45">
         {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "회고 저장" : "저장됨"}
       </button>
@@ -155,13 +166,15 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, failedHa
   );
 }
 
-export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave }: {
+export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave, errorText = null, signInHref = null }: {
   draft: Decision;
   dirty: boolean;
   hasSaved: boolean;
   status: TextSaveStatus;
   onEdit: (key: string, value: string) => void;
   onSave: () => void;
+  errorText?: string | null;
+  signInHref?: string | null;
 }) {
   const baseId = useId();
   const state = statusText(status, dirty, hasSaved);
@@ -180,7 +193,7 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, onEdit, onSave }
         </div>
       ))}
       <p className="rounded-2xl border border-dashed border-slate-700 p-3 text-[13px] leading-5 text-slate-400">분석 · 해석: 아직 없음. 해석은 원문을 수정하지 않고, 근거 문장을 연결한 별도 기록으로만 추가됩니다.</p>
-      {status === "error" && dirty && <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200">서버 저장에 실패했습니다. 작성한 글은 이 기기에 초안으로 남아 있습니다.</p>}
+      {status === "error" && dirty && <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-3 py-2.5 text-[13px] text-rose-200"><SaveFailure errorText={errorText} signInHref={signInHref} /></p>}
       <button type="submit" disabled={!dirty || status === "saving"} className="min-h-12 w-full rounded-2xl bg-cyan-400 text-[15px] font-extrabold text-[#07101f] disabled:cursor-not-allowed disabled:opacity-45">
         {status === "saving" ? "저장 중…" : status === "error" && dirty ? "다시 저장" : dirty ? "결정 일지 저장" : "저장됨"}
       </button>
