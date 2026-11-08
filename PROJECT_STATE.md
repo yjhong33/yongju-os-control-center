@@ -268,3 +268,10 @@ UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab
 - 읽기 handoff는 최대 10초이며, 취소·소비·만료 때 정리한다. 준비된 기존 snapshot은 중복 갱신하지 않는다. UX-21 및 UX-09 반응형·탭 회귀 브라우저 검사 Pass.
 - 통합 최종 소스 전체 테스트 527/527, project docs validation, TypeScript, lint(오류 0·기존 warning 33), private Worker build Pass. 실제 기기·로그인 세션 검증은 하지 않았다.
 - `codex/mobile-deploy` `30bcde0d4ed220e28c56e41b5f00571cabf29b13` 배포 완료. Actions `40102754355` 성공; Worker `8bf52b8a-a703-4c29-aa06-856108d55794` at `https://yongju-os-private-trial.yongju5138.workers.dev/`. 기존 D1 migration 사전검사 no-pending, 이번 workflow migration 미실행. 익명 Home 303→로그인 및 `/api/projects` 401 확인; 실기기·인증된 개인 흐름은 검증하지 않음. 전체 증거는 `docs/results/UX-21-mobile-navigation-performance.md`.
+
+
+## Personal OS production release (2026-11-08)
+- PR #53 squash-merged to `codex/mobile-deploy`: `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd`. Existing Actions workflow 42446949473 succeeded; Worker `1eb8f9b0-66d5-4ce2-8916-6f1fcd824bb0` at 100%; prior rollback version `cdfd2dc3-cfe1-476c-b838-e858ec0bccc8`.
+- Additive `drizzle/0026_personal_os.sql` applied to production D1. Pre-migration export was independently restored and validated (62 legacy tables unchanged, integrity ok, FK violations 0); export hash and procedure: `docs/results/PERSONAL-OS-FINAL-QA.md`. No production user records were changed.
+- Post-deploy anonymous gate: Home 303 to `/auth/login`, bootstrap POST 403. Authenticated production CRUD/reload and mobile UI remain unverified because no dedicated test account was available.
+- Full code QA and local isolated-D1 E2E passed before release; exact test evidence and remaining gates: `docs/results/PERSONAL-OS-FINAL-QA.md`.

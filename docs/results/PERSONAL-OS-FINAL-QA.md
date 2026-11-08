@@ -6,7 +6,7 @@ Target PR base: `codex/mobile-deploy` (the production Worker deployment branch)
 
 ## A. Overall Status
 
-**Partially complete — locally integrated and verified; not deployed.** The Worker-backed Curlio Personal OS is wired to authenticated, user-scoped persistent D1 APIs in the local build. The branch has not been merged to the production branch. The production D1 does not yet contain migration 0026; no production writes or deployment were made. The required approval boundary remains before applying migration and publishing the Worker.
+**Partially complete — integrated, production migration and deployment verified; authenticated user-flow verification remains blocked.** PR #53 was squash-merged into `codex/mobile-deploy`, additive migration 0026 was applied after backup/restore verification, and the existing Worker deployment workflow succeeded. No authenticated production record was created or edited because no dedicated test account was available.
 
 ## B. Implemented Features
 
@@ -21,7 +21,9 @@ Target PR base: `codex/mobile-deploy` (the production Worker deployment branch)
 | Reflection raw text and separate decision journal | Implemented & Verified (local) | Original whitespace/newlines, edit, refresh and separation tested |
 | Insights 7/30, success/coverage/streak/todo/data-insufficient | Implemented & Verified (local) | Shared model metrics and browser/API tests |
 | Ownership/authentication | Implemented & Verified (local) | OIDC Worker tests include anonymous/foreign owner boundaries; production anonymous gate verified |
-| Production D1 migration and authenticated live records | Blocked | Migration 0026 not applied; no dedicated production test account; awaiting PR/review/approval |
+| Production D1 migration | Implemented & Verified | Additive 0026 applied after backup restore drill; 10 new tables verified; no pending migrations |
+| Production deployment | Implemented & Verified | Existing GitHub Actions deploy run 42446949473 succeeded for source SHA `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd` |
+| Authenticated production records and UI persistence | Blocked | No dedicated production test account; no writes made to the owner account |
 | Screen reader and Claude canvas visual comparison | Implemented but Untested | DOM accessibility roles/labels, keyboard and reduced motion exercised; no screen-reader device/session or private canvas available |
 
 The production v2 screen at `/projects?view=experiment` uses the HTTP adapter and server bootstrap, not browser-memory demo data. `/life/experiment` forwards legacy bookmarks into the v2 view. The Home shortcut opens Today. The authenticated Worker dispatches the Personal OS paths through the existing Google OIDC session guard. The API reuses the shared date/Day/metrics model and keeps the adapter's snapshot and mutation response envelopes unchanged.
@@ -47,15 +49,15 @@ Rollback plan: restore the prior Worker version while leaving the additive schem
 
 ## E. Deployment
 
-At QA time, the current Worker deployment was version `cdfd2dc3-cfe1-476c-b838-e858ec0bccc8` at 100% (2026-10-29). No deployment or production D1 migration had occurred at QA time; migration is applied and release action recorded in the deployment follow-up below once completed. The live deployment workflow runs only for pushes/workflow dispatch on `codex/mobile-deploy`; a PR branch push does not trigger it. It checks migration history but does not apply migrations. Release order after approval is: merge the reviewed PR to the deployment branch, apply additive migration 0026 to the existing Worker D1, confirm migration history, run the existing protected deployment workflow, then smoke-test authenticated behavior. Worker CLI credential lacked `workers:write`; deployment should run through the repository's protected GitHub workflow after permissions and its configured gates are confirmed. No secrets were read into this report.
+PR #53 squash merge: `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd`. GitHub Actions run [42446949473](https://github.com/yjhong33/yongju-os-control-center/actions/runs/42446949473) completed successfully on 2026-11-08; deploy job succeeded. Worker version `1eb8f9b0-66d5-4ce2-8916-6f1fcd824bb0` is at 100% (deployed 2026-11-08T04:32:48Z). Previous version `cdfd2dc3-cfe1-476c-b838-e858ec0bccc8` remains the rollback target. Deployment used the existing protected workflow; no Worker was created.
 
 ## F. Production Verification
 
-Public GET to the supplied Worker URL redirected to `/auth/login`; anonymous `POST /api/life/personal-os/bootstrap` returned 401. This confirms anonymous access remains gated only. Authenticated production session, personal records, migration 0026, all data mutations, mobile UX and post-deployment persistence were not tested because the production D1 and deployment were intentionally left untouched.
+Post-deploy read-only checks on 2026-11-08: `GET /` returned 303 to `/auth/login`; anonymous `POST /api/life/personal-os/bootstrap` returned 403. These confirm the private boundary only. Authenticated production UI/data persistence and mobile UX were not tested; no production personal data writes were attempted.
 
 ## G. Remaining Issues
 
-- Waiting for reviewed PR and explicit authorization to apply production migration and deploy.
+- Authenticated production UI and persistence verification requires a dedicated test account and isolated test data; do not use the owner account.
 - No dedicated production test account was available; do not write test records into the owner's account.
 - Actual screen-reader hardware/software validation and access to the original Claude canvas remain outstanding.
 - The task model links records to the Personal OS experiment project; arbitrary linking to other existing Curlio projects is not supported. Daily/weekly recurrence is supported; other recurrence schedules are not in this UI.
@@ -63,13 +65,10 @@ Public GET to the supplied Worker URL redirected to `/auth/login`; anonymous `PO
 
 ## H. Next Actions
 
-1. Review and merge the PR into `codex/mobile-deploy` only after normal repository review.
-2. Approve/apply `0026_personal_os.sql` to the production D1 after confirming the secured export and rollback plan.
-3. Run the protected Worker deployment workflow, then test with a dedicated account and isolated test project/data.
-4. Verify authenticated Tasks, Habits, Reflection, Decision Journal, Insights, reload persistence and existing Projects behavior at the production URL; clean only test-owned data if applicable.
-5. Complete screen-reader QA and add missing recurrence/project-link features only if product scope requires them.
+1. Provision a dedicated production test account and isolated test project/data, then verify authenticated CRUD, refresh persistence, Insights and existing Projects behavior.
+2. Complete screen-reader QA and add recurrence/project-link features only if product scope requires them.
 
 
 ## Deployment follow-up
 
-Production apply/deploy actions, if executed after the reviewed PR passed the release gate, are recorded here with the exact schema migration, workflow run, Worker version and authenticated verification status.
+Production release evidence (2026-11-08): migration `drizzle/0026_personal_os.sql` applied to the existing D1 after export `outputs/curlio-release/pre-personal-os-20261108.sql` was restored to isolated SQLite and checked (62 legacy tables preserved, integrity `ok`, foreign-key violations 0). Export SHA-256: `ed08d68c0224709e362f676c3f2225b730be1963d8e9b3906506173b11e9edd3`; local ignored file mode 0600. The live migration ledger has no pending migrations. Deployment: Actions 42446949473 success, Worker 1eb8f9b0-66d5-4ce2-8916-6f1fcd824bb0 at 100%; rollback version cdfd2dc3-cfe1-476c-b838-e858ec0bccc8. Public auth gate was checked; authenticated app data flow remains unverified pending a dedicated test account. No owner records were written.
