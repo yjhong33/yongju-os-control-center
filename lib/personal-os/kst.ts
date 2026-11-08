@@ -75,3 +75,12 @@ export function todayMode(now: Date | number = Date.now(), override?: TodayMode 
   if (override) return override;
   return kstHour(now) >= 17 ? "evening" : "morning";
 }
+
+/** Past experiment dates open in evening review mode; future dates open in planning mode. */
+export function modeForDate(date: string, today: string, now: Date | number = Date.now(), override?: TodayMode | null): TodayMode {
+  if (!isIsoDate(date) || !isIsoDate(today)) throw new RangeError("Invalid date");
+  if (override) return override;
+  if (date < today) return "evening";
+  if (date > today) return "morning";
+  return todayMode(now);
+}

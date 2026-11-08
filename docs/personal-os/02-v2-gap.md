@@ -1,46 +1,40 @@
-# Personal OS v2 design gap review
+# Personal OS v2 디자인 대조표
 
-Audit target: current `feature/personal-os-v2` screen after this update. This is a provisional item-by-item comparison against the checklist supplied in the task message. The task names `PERSONAL_OS_DESIGN_HANDOFF_v2.md` §1–§5 and `prototype-v2-reference.html`, but neither file is present in this worktree or the current remote PR #57 HEAD (`1c41650`). The complete prose, exact component specifications, and §3 color values therefore cannot yet be checked. Once those source files arrive, this table must be reconciled against their actual wording and measurements.
+검토 대상은 PR #57 `feature/personal-os-v2`의 `/life/experiment` 구현이며, 승인 기준은 [PERSONAL_OS_DESIGN_HANDOFF_v2.md](PERSONAL_OS_DESIGN_HANDOFF_v2.md) §1–§5 및 [prototype-v2-reference.html](prototype-v2-reference.html)이다. 상태와 계산 규칙은 [PERSONAL_OS_FLOWS_v1.1.md](PERSONAL_OS_FLOWS_v1.1.md), [PERSONAL_OS_DESIGN_HANDOFF_v1.1.md](PERSONAL_OS_DESIGN_HANDOFF_v1.1.md), [PERSONAL_OS_FLOWS.md](PERSONAL_OS_FLOWS.md)를 유지한다.
 
-| Area | Target / checklist item | Current implementation | Result | Remaining gap / reason |
+| 항목 | v2 명세 | 현재 구현 | 판정 | 이유 |
 |---|---|---|---|---|
-| Route and shell | Five Personal OS sections within Curlio | `/life/experiment`, authenticated with the existing helper; retains the existing Life mobile nav and adds five top section tabs | 의도적으로 유지함 | Main has no project detail route. Existing Life route is the least disruptive parent. The bottom nav remains; section tabs are above content. |
-| Today hero | “오늘의 초점” | Hero title changed to “오늘의 초점”; priority task and fast completion appear in the hero | 수정함 | Exact hero hierarchy, dimensions and copy await handoff comparison. |
-| Today mode | Auto KST 17:00 switch plus manual override | Server passes request time and KST date; client updates the clock each minute; manual morning/evening and automatic reset controls are present | 일치 (체크리스트 기준) | Exact icon/segmented control treatment and mode transition remain unverified without prototype. |
-| Today block order | Morning/evening use different block order | Morning order: focus → tasks → habits → reflection. Evening order: focus → reflection → habits → tasks | 수정함 | This sequence follows the supplied checklist intent, but the canonical order cannot be confirmed without the handoff. |
-| Habit row | 48px one-tap check and ⋯ state picker | Primary control is 48px, toggles success ↔ unknown only; 44px More control opens a bottom sheet | 수정함 | None from supplied checklist; exact row spacing and state glyph shapes await the source. |
-| Habit state sheet | 2×2 states; success/N/A/unknown save immediately; failure waits for cause then explicit save | Two-column state picker; non-failure states save and close immediately; failure shows optional cause chips and “실패로 기록” | 수정함 | Needs interaction verification in browser beyond screenshot coverage. |
-| Habits section | 7-day strip, date selection, four states, failure causes, streak | Seven day buttons change selected date; rows show status, cause and streak; More sheet supports all four states and causes | 수정함 | Exact strip layout and any per-habit filters await the handoff. |
-| Task state controls | In progress / On hold / Completed segments | Three `aria-pressed` segment buttons | 수정함 | Labels and counts are included; exact visual tokens await handoff. |
-| Open tasks | Overdue / Today / Upcoming groups | Open status is grouped by overdue, today, and upcoming (including undated tasks) | 수정함 | Automatic overdue status changes remain disabled. |
-| Task edit | Confirm “Discard changes?” before losing edits | Radix AlertDialog asks “변경 내용을 버릴까요?” when an edited task sheet closes dirty | 수정함 | No server writes exist by design; behavior is demo memory. |
-| Reflection flow | One prompt per step, seven progress cells, previous/skip/next/finish | Six prompt steps plus a seventh finish step, with a seven-cell progress bar and back/skip/next/finish actions | 수정함 | Exact wording and whether skipped answers are shown as blank or a named skip state await source review. |
-| Reflection finish | Answer preview, free journal, add answer 6 to tomorrow | Finish step previews all six answers, edits free journal, and can add answer 6 as a tomorrow task | 일치 (체크리스트 기준) | Draft remains device-local; persistent API is outside this demo-only PR. |
-| Decision journal | Six accordions, completion state, blank interpretation | Six expandable fields with per-field “작성됨/작성 전”, total completion count, and empty interpretation | 수정함 | Exact accordion ordering and title copy await source review. |
-| Insights readiness | 3 recorded days / 7 or 10 / 30 before showing rates | Pure metric helper hides rates until those thresholds; unknown excluded; N/A excluded from success denominator | 일치 (체크리스트 기준) | Rate formulas are covered by unit tests; visual rule still awaits source comparison. |
-| Insights summary | Average success and record rate cards | Two summary cards average metrics from habits that meet the readiness threshold | 수정함 | Average weighting/empty-state language should be verified against handoff definitions. |
-| Habit history | Per-habit 30-day grid, 15×2; state shape and screen-reader summary | Each habit has 30 individually labeled 44×44 targets in a horizontally scrollable 15-column grid; glyphs distinguish success/failure/N/A/unknown; selecting a day changes date and section | 수정함 | Playwright confirms grid dimensions, target sizes, labels and page-level horizontal overflow. |
-| Status colors | §3 exact light/dark values; retain Curlio primary/font | Existing cyan primary and font remain; provisional semantic colors plus a QA-only light rendering currently use approximations | 차이 | Exact values cannot be read because the handoff file is absent. Do not treat this as v2 token compliance until source is present. |
-| Motion | 120/160/180/240ms tokens | Four CSS custom properties added; transitions use 160ms for controls, 180ms for content and 240ms for sheets | 부분 일치 | 120ms token exists but is not yet assigned to an interaction. Reduced motion remains honored. |
-| Typography and touch | 16px body; 44px minimum; primary checks 48px | Main body inherits 16px; primary habit check is 48×48; date strips, segments, actions and grid targets are at least 44px | 부분 일치 | General target scan passed for covered controls; exact §1–§5 prototype dimensions still need comparison when source files are available. |
-| Light/dark screenshots | 360/390/430px × light/dark, all five tabs | Playwright screenshot suite captures viewport screenshots; light is a QA fixture while production app remains Curlio dark-only | 수정함 | 30 committed screenshot files are generated; light rendering is visual QA only, not a production theme implementation. |
-| Persistence boundary | Demo adapter, never imply server save | In-memory Demo adapter remains; reflection draft is localStorage; Demo badge and language identify non-server persistence | 의도적으로 유지함 | API/D1 and production integration are explicitly out of scope. |
+| 화면 골격 | 60px 앱바, 하단 3px 진행 바, 공유 날짜바, 5개 탭, 5초 live 토스트, 닫기/Esc/스크림/포커스 가능한 시트 | `/life/experiment` 인증 페이지. AppBar/진행 바와 기존 Curlio 하단 내비 유지. 날짜바는 오늘·습관·회고에서만 공유하고 5개 섹션은 상단 탭. Sonner/Radix 기반 sheet/dialog와 aria-live 토스트 | 수정함 | Curlio에 시스템 하단 내비가 이미 있어 두 번째 하단 탭바 대신 상단 탭을 사용한다. 기존 앱 구조와 접근성 패턴을 재사용한다. |
+| 라우트 및 부모 | 실험 상세 라우트, `/life`에서 한 진입점 | `/life/experiment`; 기존 `/life`의 단일 Personal OS 링크 유지 | 의도적으로 유지함 | 기존 Life 경로와 인증을 보존하며 중복 프로젝트 내비를 만들지 않는다. |
+| 앱바 | 뒤로, “첫 30일 실험”, “10년 계획 · Day N 진행 중”, DEMO, ⋯ 설정 | 뒤로가기, 축약 제목/Day 라벨, DEMO 배지, Demo 설정 시트 버튼 | 수정함 | 현재 Curlio AppBar와 폭을 맞추면서 명세 정보를 유지한다. |
+| 날짜 및 모드 | KST 오늘 17시 기준 자동; 과거 저녁, 미래 아침; 수동 전환; 범위 11/06–12/05 | `modeForDate`가 날짜와 KST 시각으로 결정하고 Today의 아침/저녁/자동 버튼 제공. 날짜 범위를 실험 기간으로 제한 | 수정함 | KST 규칙은 `lib/personal-os/kst.ts`에서 공유하며 미래 날짜는 계획만 가능하다. |
+| Today 히어로 | “오늘의 초점”, Day N/30, 습관·할 일 카운트와 진행바, 모드별 주 행동 | Day, 성공 습관 수, 완료 할 일 수, 진행 바; 아침은 최우선 할 일 또는 지정 시트, 저녁은 회고 시작/이어 쓰기 | 수정함 | 데모 수치와 버튼을 실제 UI 상태에 연결한다. 할 일 집계에서 보류는 제외한다. |
+| Today 블록 순서 | 아침 습관→할 일→종일·저녁 습관; 저녁은 남은 습관→기록한 습관→할 일 | 아침·저녁 분기에서 명세 순서대로 렌더링; 실패와 미확인을 “남은 습관”에 둔다 | 수정함 | 실패를 성공 기록 그룹으로 숨기지 않으며 미확인과 실패 상태는 구분한다. |
+| 습관 행/시트 | 48px 완료↔미확인 체크, 44px ⋯, 2×2 시트; 완료/N/A/미확인 즉시, 실패는 원인 선택 후 기록 | 버튼 크기·aria-pressed·상태 라벨, 2열 4상태 시트, 실패 원인 칩 및 명시적 저장 버튼 | 수정함 | 미래 날짜는 체크/시트 입력을 막는다. 실패 원인은 피곤함·일정 충돌·잊어버림·회피·기타다. |
+| 습관 탭 | 습관별 이름·시간대·연속일, 7일 선택 스트립, 4상태 세그먼트, 원인 칩, 범례 | `HabitRecordCard`별 7일 버튼/상태 세그먼트/실패 칩/연속 기록; “미확인은 실패가 아니에요” 안내 | 수정함 | 선택일은 날짜 컨텍스트를 갱신한다. 미래 날짜는 비활성. |
+| 할 일 | 빠른 추가와 상세 추가, 진행/보류/완료 개수, 열린 과제의 초과/오늘/예정 그룹, 반복, 폐기 확인 | 인라인 빠른 추가, 상세 편집 시트, 상태 세그먼트/그룹, 반복 없음·매일·평일, 변경 폐기 확인; 초과 과제는 open 유지 | 수정함 | 초과는 파생 표시일 뿐 상태를 자동 변경하지 않는다. 외부 원본 표기를 유지한다. |
+| 회고 | 6문항+마무리 7칸, 이전·건너뛰기/다음·마무리, 답 미리보기 점프, 자유 일기, 내일 할 일 생성 | 문항 단계, 7칸 진행, 비어 있을 때 건너뛰기, 입력 후 다음/마무리, 클릭 가능한 미리보기, 자유 일기와 6번 과제 추가 | 수정함 | 초안은 localStorage에 원문 그대로 보관하고 탭 배지로 표시한다. 실제 저장 API가 없어 “반영됨 · Demo”로 표기한다. |
+| 결정 기록 | 지정된 이직 제목, 6개 아코디언과 작성 여부, aria-expanded, 별도 해석 빈 상태 | 회고 탭 내 별도 결정 세그먼트, 6개 버튼형 아코디언, aria-expanded/작성 수, “해석 · 별도 기록” 빈 상태 | 수정함 | 결정은 날짜별 회고와 분리된 계획 단위로 보이며 AI 해석을 만들지 않는다. |
+| 인사이트 준비 상태 | 7일 3일, 30일 10일 미만이면 비율을 숨기고 진행 상태 표시 | 지표 모델이 임계값 미만 비율을 숨김. 샘플 보기 토글과 별도 배너 추가 | 수정함 | 샘플은 UI 전용 결정적 fixture이며 실제 상태를 변경하지 않는다. |
+| 인사이트 집계 | 평균 성공률/기록률, 30일 15×2 상태 그리드와 SR 요약, 보류 제외 완료율, 2회 이상 원인, 회피 원문, 리뷰→과제 프리필 | 성공/기록률 카드, compact 15×2 시각화, 행별 전체 날짜 SR 요약, 보류 제외율, 반복 원인 필터, 회피 원문, 리뷰 액션 | 수정함 | 상세 리뷰에서 선택한 근거 문구를 과제 시트의 제목/출처로 프리필한다. |
+| 상태 토큰 | §3 상태색 값 고정, primary·폰트는 Curlio 기존 값 | success/failure/N/A/unknown Light·Dark 값은 아래 표 그대로 CSS custom property에 설정; Curlio cyan primary와 Pretendard 폰트 유지 | 일치 | light 화면은 테스트용 fixture이며 현재 Curlio 운영 테마 선택기를 추가하지 않는다. |
+| 모션·타이포·터치 | .97/120ms, 상태 160ms, 화면 180ms, 시트 240ms, reduced motion 즉시; 본문 16px, 메타 14px, 44/48px 타깃 | CSS tokens 적용, reduced motion에서 duration/press transform 제거, 체크 48px·조작부 44px 이상, 본문 16px 설정 | 수정함 | 기존 폰트와 primary 유지 우선 규칙에 따른다. |
+| 저장 피드백 | optimistic→saving→반영/undo, 실패 복원 및 재시도; Demo는 “반영됨 · Demo” | 행 상태, 실패 복원/재시도, 5초 aria-live 토스트, Demo 배너/설정의 메모리 경계 안내 | 수정함 | 서버 영속화는 PR 범위 밖이므로 “저장됨”이라고 표시하지 않는다. |
+| 프로토타입 런타임 | 캔버스 전용 JS를 명세로 사용 | React state, 기존 UI primitives, 기존 KST/metrics helpers에 동작을 이식 | 의도적으로 유지함 | 특수 런타임을 가져오지 않고 기존 프레임워크의 인증/내비/컴포넌트와 맞춘다. |
 
-## PR #51 overlap review (no merge performed)
+## 상태 토큰 및 대비
 
-PR #51 (`claude/personal-os-curlio-ui` against `codex/mobile-deploy`) is a separate, larger Curlio-v2-shell implementation and is currently `DIRTY` against its base. Its UI overlaps the five-section experiment, task/habit/reflection/decision/insights flows, memory adapter, and responsive/accessibility treatment. This PR was not merged or cherry-picked.
+HANDOFF §3의 색 값은 아래와 같다. 계산은 WCAG 상대 휘도 대비 공식으로 수행했다. 본문 텍스트 쌍은 4.5:1 이상, 상태 아이콘/경계 쌍은 3:1 이상이어야 한다. 성공 채움 위의 흰 기호는 텍스트가 아니라 3:1 기준의 아이콘이다.
 
-Useful PR #51-only items for a later, deliberate follow-up:
+| 토큰 쌍 | Light | 대비 | Dark | 대비 | 기준 |
+|---|---|---:|---|---:|---|
+| Success fill / on | `#059669` / `#FFFFFF` | 3.77:1 | `#34D399` / `#052E1F` | 7.71:1 | 아이콘 ≥3 |
+| Success text / surface | `#047857` / `#FFFFFF` | 5.48:1 | `#6EE7B7` / `#1A1D23` | 11.08:1 | 텍스트 ≥4.5 |
+| Failure text / weak | `#B91C1C` / `#FEE2E2` | 5.30:1 | `#FCA5A5` / `#3B1414` | 8.54:1 | 텍스트 ≥4.5 |
+| Failure line / weak | `#DC2626` / `#FEE2E2` | 3.95:1 | `#F87171` / `#3B1414` | 5.86:1 | 경계 ≥3 |
+| N/A text / bg | `#475569` / `#F1F5F9` | 6.92:1 | `#CBD5E1` / `#232830` | 9.98:1 | 텍스트 ≥4.5 |
+| Unknown dashed / card | `#64748B` / `#FFFFFF` | 4.76:1 | `#8B95A3` / `#1A1D23` | 5.57:1 | 경계 ≥3 |
 
-- Tab swipe/keyboard navigation, URL `pt`/`date` restoration on browser Back, and focus-return behavior for native modal sheets.
-- Error-specific actions: retry for retryable failures, reload for stale state, and sign-in link for auth failures.
-- Smart/due/newest task sorting and project-source labeling; recurrence is explicitly marked unavailable instead of silently simulated.
-- Habit add/edit flow and a clear 7-day history interaction.
-- Saved reflection-date shortcuts and stronger device-draft recovery.
-- Broader built-worker E2E coverage across server error cases and motion/accessibility checks.
+## 화면 캡처
 
-Those changes are not copied automatically because they depend on PR #51's `/projects?view=experiment` route, alternate Curlio v2 shell, existing v1.1 API model/adapters, and a different base branch. Review and port individual, compatible ideas after deciding whether #51 or this main-based route is the canonical UI.
-
-## Captures
-
-The screenshot suite writes 30 viewport-sized files to [`screenshots/`](screenshots/), one for every combination of five tabs, widths 360/390/430, and light/dark QA themes. For example: [Today, 360px, light](screenshots/today-360-light.png), [Habits, 390px, dark](screenshots/habits-390-dark.png), and [Insights, 430px, light](screenshots/insights-430-light.png). Viewport captures keep the fixed app bottom navigation at the screen edge rather than overlaying a long-page capture. The images are local QA evidence; the light rendering is not a production theme implementation.
+Playwright가 5개 탭 × 360/390/430px × 라이트/다크와 습관 상태 시트·할 일 편집 시트 조합을 `screenshots/`에 저장한다. 예: [Today 360px light](screenshots/today-360-light.png), [Habit sheet 390px dark](screenshots/habit-sheet-390-dark.png), [Task edit sheet 430px light](screenshots/task-edit-sheet-430-light.png). 가로 스크롤은 각 뷰포트 테스트에서 문서 전체 너비로 검사한다.

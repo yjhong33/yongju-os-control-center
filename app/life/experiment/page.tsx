@@ -15,6 +15,6 @@ export default async function PersonalOsPage({ searchParams }: { searchParams: P
   const sectionParam = typeof params.pt === "string" ? params.pt : "today";
   const sections = ["today", "tasks", "habits", "reflection", "insights"] as const;
   const section = sections.includes(sectionParam as (typeof sections)[number]) ? sectionParam as (typeof sections)[number] : "today";
-  const dateParam = typeof params.date === "string" && isIsoDate(params.date) && params.date <= today ? params.date : today;
+  const dateParam = typeof params.date === "string" && isIsoDate(params.date) && params.date >= "2026-11-06" && params.date <= "2026-12-05" ? params.date : today;
   return <PersonalOsScreen today={today} initialNow={now} initialDate={dateParam} initialSection={section} />;
 }

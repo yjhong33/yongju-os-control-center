@@ -41,8 +41,8 @@ function emptyDecision(id: string): Decision {
 export function createDemoAdapter(now: Date | number = Date.now(), hooks: { beforeWrite?: (name: string) => void | Promise<void> } = {}): PersonalOsAdapter {
   const today = kstDateKey(now);
   let nextId = 1;
-  const initialTask = (id: string, title: string, dueDate: string | null, priority = false, status: Task["status"] = "open"): Task => ({
-    id, title, status, dueDate, priority, completedOn: status === "completed" ? today : null, source: "Demo example", createdAt: nextId++,
+  const initialTask = (id: string, title: string, dueDate: string | null, priority = false, status: Task["status"] = "open", repeat: Task["repeat"] = "none"): Task => ({
+    id, title, status, dueDate, priority, completedOn: status === "completed" ? today : null, source: "Demo example", createdAt: nextId++, repeat,
   });
   const state: Snapshot = {
     source: "demo",
@@ -50,7 +50,7 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
     habitLogs: {},
     tasks: [
       initialTask("demo-task-1", "Review today's priority", today, true),
-      initialTask("demo-task-2", "Plan one small next step", addCalendarDays(today, 1)),
+      initialTask("demo-task-2", "Plan one small next step", addCalendarDays(today, 1), false, "open", "daily"),
     ],
     reflections: {},
     decisions: [emptyDecision("demo-decision-1")],
@@ -90,9 +90,11 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
       const dueDate = input.dueDate ?? null;
       if (dueDate !== null && !isIsoDate(dueDate)) return Promise.reject(new DemoAdapterError("invalid_date", "기한 날짜가 올바르지 않습니다."));
       const status = input.status ?? "open";
+      const repeat = input.repeat ?? "none";
+      if (!(["none", "daily", "weekday"] as const).includes(repeat)) return Promise.reject(new DemoAdapterError("invalid_repeat", "반복 규칙이 올바르지 않습니다."));
       if (!(["open", "completed", "on_hold"] as const).includes(status)) return Promise.reject(new DemoAdapterError("invalid_status", "과제 상태가 올바르지 않습니다."));
       return mutate("createTask", input.clientMutationId, () => {
-        const task = initialTask(`demo-task-${nextId}`, title, dueDate, Boolean(input.priority), status);
+        const task = initialTask(`demo-task-${nextId}`, title, dueDate, Boolean(input.priority), status, input.repeat ?? "none");
         task.source = input.source?.trim() || "30-day experiment";
         state.tasks.unshift(task);
         return task;
@@ -100,6 +102,7 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
     },
     updateTask(id: string, patch: TaskPatch, clientMutationId?: string) {
       if (patch.title !== undefined && !patch.title.trim()) return Promise.reject(new DemoAdapterError("invalid_title", "과제 이름을 입력해 주세요."));
+      if (patch.repeat !== undefined && !(["none", "daily", "weekday"] as const).includes(patch.repeat)) return Promise.reject(new DemoAdapterError("invalid_repeat", "반복 규칙이 올바르지 않습니다."));
       if (patch.dueDate !== undefined && patch.dueDate !== null && !isIsoDate(patch.dueDate)) return Promise.reject(new DemoAdapterError("invalid_date", "기한 날짜가 올바르지 않습니다."));
       if (patch.status !== undefined && !(["open", "completed", "on_hold"] as const).includes(patch.status)) return Promise.reject(new DemoAdapterError("invalid_status", "과제 상태가 올바르지 않습니다."));
       return mutate("updateTask", clientMutationId, () => {

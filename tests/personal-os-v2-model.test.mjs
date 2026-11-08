@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addCalendarDays, calendarDayDifference, experimentDay, experimentRangeEnd, isIsoDate, kstDateKey, kstHour, todayMode } from "../lib/personal-os/kst.ts";
+import { addCalendarDays, calendarDayDifference, experimentDay, experimentRangeEnd, isIsoDate, kstDateKey, kstHour, modeForDate, todayMode } from "../lib/personal-os/kst.ts";
 import { habitMetrics, successStreak } from "../lib/personal-os/metrics.ts";
 import { createDemoAdapter } from "../lib/personal-os/demo-adapter.ts";
 
@@ -11,6 +11,15 @@ test("KST date and hour obey UTC boundary and local DST is irrelevant", () => {
   assert.equal(todayMode(Date.parse("2026-11-05T07:59:59.999Z")), "morning");
   assert.equal(todayMode(Date.parse("2026-11-05T08:00:00.000Z")), "evening");
   assert.equal(todayMode(Date.parse("2026-11-05T21:00:00.000Z"), "morning"), "morning");
+});
+
+test("date mode uses KST 17:00, past evening, future morning, and manual override", () => {
+  const today = "2026-11-06";
+  assert.equal(modeForDate(today, today, Date.parse("2026-11-06T07:59:59.999Z")), "morning");
+  assert.equal(modeForDate(today, today, Date.parse("2026-11-06T08:00:00.000Z")), "evening");
+  assert.equal(modeForDate("2026-11-05", today, Date.parse("2026-11-06T03:00:00Z")), "evening");
+  assert.equal(modeForDate("2026-11-07", today, Date.parse("2026-11-06T03:00:00Z")), "morning");
+  assert.equal(modeForDate("2026-11-05", today, Date.now(), "morning"), "morning");
 });
 
 test("ISO dates and calendar arithmetic reject invalid values and cross month/year boundaries", () => {
@@ -61,6 +70,19 @@ test("rates remain hidden until 3/7 or 10/30 dates are recorded", () => {
   assert.equal(habitMetrics(monthLogs, "h", monthDates, 30).ready, true);
 });
 
+test("insight readiness changes exactly at the 3-day and 10-day record boundaries", () => {
+  const seven = Array.from({ length: 7 }, (_, i) => addCalendarDays("2026-11-01", i));
+  const thirty = Array.from({ length: 30 }, (_, i) => addCalendarDays("2026-11-01", i));
+  const logs7 = { h: Object.fromEntries(seven.slice(0, 2).map((day) => [day, "success"])) };
+  assert.equal(habitMetrics(logs7, "h", seven, 7).ready, false);
+  logs7.h[seven[2]] = "not_applicable";
+  assert.equal(habitMetrics(logs7, "h", seven, 7).ready, true);
+  const logs30 = { h: Object.fromEntries(thirty.slice(0, 9).map((day) => [day, "success"])) };
+  assert.equal(habitMetrics(logs30, "h", thirty, 30).ready, false);
+  logs30.h[thirty[9]] = "failure";
+  assert.equal(habitMetrics(logs30, "h", thirty, 30).ready, true);
+});
+
 test("success streak stops at unknown, failure, and N/A records", () => {
   const dates = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
   assert.equal(successStreak({ h: { "2026-11-02": "success", "2026-11-03": "success", "2026-11-04": "success" } }, "h", dates), 3);
@@ -87,6 +109,14 @@ test("Demo writes are idempotent and overdue open tasks never change status auto
   assert.equal(first.id, duplicate.id);
   assert.equal((await adapter.getSnapshot()).tasks.filter((task) => task.id === first.id).length, 1);
   assert.equal((await adapter.getSnapshot()).tasks.find((task) => task.id === first.id)?.status, "open");
+});
+
+test("Demo task repeat rules survive create and update", async () => {
+  const adapter = createDemoAdapter();
+  const created = await adapter.createTask({ title: "Every weekday", repeat: "weekday", clientMutationId: "repeat-create" });
+  assert.equal(created.repeat, "weekday");
+  const updated = await adapter.updateTask(created.id, { repeat: "daily" }, "repeat-update");
+  assert.equal(updated.repeat, "daily");
 });
 
 test("Demo reflection preserves exact source text; decision interpretation remains empty", async () => {

@@ -32,4 +32,15 @@ Playwright viewport captures at 360, 390, and 430px. Light captures apply a QA-o
 - 390px: [Light](insights-390-light.png) · [Dark](insights-390-dark.png)
 - 430px: [Light](insights-430-light.png) · [Dark](insights-430-dark.png)
 
+## 상태 시트
+
+- 360px: [Light](habit-sheet-360-light.png) · [Dark](habit-sheet-360-dark.png)
+- 390px: [Light](habit-sheet-390-light.png) · [Dark](habit-sheet-390-dark.png)
+- 430px: [Light](habit-sheet-430-light.png) · [Dark](habit-sheet-430-dark.png)
+
+## 할 일 편집 시트
+
+- 360px: [Light](task-edit-sheet-360-light.png) · [Dark](task-edit-sheet-360-dark.png)
+- 390px: [Light](task-edit-sheet-390-light.png) · [Dark](task-edit-sheet-390-dark.png)
+- 430px: [Light](task-edit-sheet-430-light.png) · [Dark](task-edit-sheet-430-dark.png)
 

@@ -1,6 +1,7 @@
 export type HabitState = "success" | "failure" | "not_applicable" | "unknown";
 export type HabitSlot = "morning" | "allday" | "evening";
 export type TaskStatus = "open" | "completed" | "on_hold";
+export type TaskRepeat = "none" | "daily" | "weekday";
 export type Reflection = { answers: string[]; freeText: string };
 export type Decision = {
   id: string;
@@ -24,6 +25,7 @@ export type Task = {
   completedOn: string | null;
   source: string;
   createdAt: number;
+  repeat: TaskRepeat;
 };
 export type Snapshot = {
   source: "demo";
@@ -33,8 +35,8 @@ export type Snapshot = {
   reflections: Record<string, Reflection>;
   decisions: Decision[];
 };
-export type TaskInput = Pick<Task, "title"> & Partial<Pick<Task, "status" | "dueDate" | "priority" | "source">>;
-export type TaskPatch = Partial<Pick<Task, "title" | "status" | "dueDate" | "priority" | "source">>;
+export type TaskInput = Pick<Task, "title"> & Partial<Pick<Task, "status" | "dueDate" | "priority" | "source" | "repeat">>;
+export type TaskPatch = Partial<Pick<Task, "title" | "status" | "dueDate" | "priority" | "source" | "repeat">>;
 
 export interface PersonalOsAdapter {
   readonly mode: "demo";

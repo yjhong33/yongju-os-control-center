@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, MoreHorizontal, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import MobileNav from "@/app/components/mobile-nav";
-import { addCalendarDays, experimentDay, isIsoDate, kstDateKey, todayMode, type TodayMode } from "@/lib/personal-os/kst";
+import { addCalendarDays, experimentDay, isIsoDate, kstDateKey, modeForDate, type TodayMode } from "@/lib/personal-os/kst";
 import { habitMetrics, successStreak } from "@/lib/personal-os/metrics";
 import { createDemoAdapter } from "@/lib/personal-os/demo-adapter";
-import type { Decision, Habit, HabitState, PersonalOsAdapter, Reflection, Snapshot, Task, TaskPatch } from "@/lib/personal-os/types";
-import { DateBar, HabitRow, HabitStateSheet, HabitWeek, SectionTabs, StateLegend, TaskRow, TaskSheet, Toast, type SectionId, type TaskDraft } from "./parts";
+import type { Decision, Habit, HabitState, PersonalOsAdapter, Reflection, Snapshot, Task, TaskInput, TaskPatch } from "@/lib/personal-os/types";
+import { DateBar, DemoSettingsSheet, HabitRecordCard, HabitRow, HabitStateSheet, SectionTabs, StateLegend, TaskRow, TaskSheet, Toast, type SectionId, type TaskDraft } from "./parts";
 
 const DRAFT_KEY = "personal-os-v2-reflection-draft";
 const REFLECTION_QUESTIONS = ["오늘 앞으로 나아갔는가?", "오늘 무엇을 느꼈는가?", "무엇이 불편했는가?", "무엇을 회피했는가?", "무엇을 실패했고 이유는 무엇인가?", "내일 무엇을 바꿀 것인가?"];
@@ -27,6 +27,7 @@ const newMutationId = () => crypto.randomUUID();
 const clone = <T,>(value: T): T => structuredClone(value);
 const logKey = (habit: string, date: string) => `${habit}:${date}`;
 const blankReflection = (): Reflection => ({ answers: REFLECTION_QUESTIONS.map(() => ""), freeText: "" });
+const STATE_LABEL = (state: HabitState) => state === "success" ? "완료" : state === "failure" ? "실패" : state === "not_applicable" ? "해당 없음" : "미확인";
 const messageForError = (error: unknown) => error instanceof Error ? error.message : "반영하지 못했습니다. 다시 시도해 주세요.";
 
 function readDrafts(): Record<string, Reflection> {
@@ -46,16 +47,23 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   const [section, setSection] = useState<SectionId>(initialSection);
   const [date, setDate] = useState(isIsoDate(initialDate) ? initialDate! : today);
   const [modeOverride, setModeOverride] = useState<TodayMode | null>(null);
+  const [demoSettingsOpen, setDemoSettingsOpen] = useState(false);
+  const [failNext, setFailNext] = useState(false);
+  const [sampleInsights, setSampleInsights] = useState(false);
+  const [reflectionView, setReflectionView] = useState<"daily" | "decision">("daily");
+  const [decisionOpen, setDecisionOpen] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(initialNow);
   const [savedReflections, setSavedReflections] = useState<Record<string, Reflection>>({});
-  const [drafts, setDrafts] = useState<Record<string, Reflection>>(() => readDrafts());
+  const [drafts, setDrafts] = useState<Record<string, Reflection>>({});
+  const [draftsHydrated, setDraftsHydrated] = useState(false);
   const [reflectionSteps, setReflectionSteps] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
-  const [taskSheet, setTaskSheet] = useState<{ open: boolean; task?: Task; dirty?: boolean }>({ open: false });
+  const [taskSheet, setTaskSheet] = useState<{ open: boolean; task?: Task; prefill?: Partial<TaskInput>; dirty?: boolean }>({ open: false });
   const [habitSheet, setHabitSheet] = useState<{ open: boolean; habit: Habit | null }>({ open: false, habit: null });
   const [taskFilter, setTaskFilter] = useState<"open" | "on_hold" | "completed">("open");
+  const [quickTaskTitle, setQuickTaskTitle] = useState("");
   const [insightWindow, setInsightWindow] = useState<7 | 30>(7);
 
   const reflection = savedReflections[date] ?? drafts[date] ?? blankReflection();
@@ -63,8 +71,17 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   const setReflectionStep = (next: number | ((value: number) => number)) => setReflectionSteps((current) => ({ ...current, [date]: typeof next === "function" ? next(current[date] ?? 0) : next }));
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDrafts(readDrafts());
+      setDraftsHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!draftsHydrated) return;
     try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch { /* draft remains in memory */ }
-  }, [drafts]);
+  }, [drafts, draftsHydrated]);
 
   useEffect(() => {
     if (!toast) return;
@@ -77,7 +94,7 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     return () => window.clearInterval(timer);
   }, []);
 
-  const activeMode = todayMode(now, modeOverride);
+  const activeMode = modeForDate(date, today, now, modeOverride);
   const dayInfo = experimentDay(date);
   const dayText = dayInfo.phase === "active" ? `Day ${dayInfo.dayN}/30` : dayInfo.phase === "before" ? `시작까지 ${dayInfo.daysUntil}일` : "30일 실험 종료";
   const selectedLog = useCallback((habit: string, forDate = date): { state: HabitState; causes: string[] } => {
@@ -98,7 +115,8 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   };
 
   const changeDate = (next: string) => {
-    if (!isIsoDate(next) || next > today || next < "2026-11-03") return;
+    if (!isIsoDate(next) || next < "2026-11-06" || next > "2026-12-05") return;
+    setModeOverride(null);
     setDate(next);
     const url = new URL(window.location.href);
     url.searchParams.set("pt", section);
@@ -106,15 +124,16 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     window.history.pushState(null, "", url);
   };
 
-  const saveHabit = async (habitId: string, state: HabitState, causes: string[] = [], forDate = date) => {
+  const saveHabit = async (habitId: string, state: HabitState, causes: string[] = [], forDate = date, withUndo = true) => {
     const key = logKey(habitId, forDate), previous = clone(snapshot);
     const optimistic = clone(snapshot);
     if (state === "unknown") delete optimistic.habitLogs[key];
     else optimistic.habitLogs[key] = { state, causes: state === "failure" ? [...causes] : [] };
     setSnapshot(optimistic); setSavingFor(key, true); setErrorFor(key);
     try {
+      if (failNext) { setFailNext(false); throw new Error("Demo 오류를 재현했습니다. 다시 시도해 주세요."); }
       await adapter.setHabitLog({ habitId, date: forDate, state, causes, clientMutationId: newMutationId() });
-      await refreshSnapshot(); setToast({ message: "반영됨 · Demo" });
+      await refreshSnapshot(); setToast({ message: withUndo ? "반영됨 · Demo" : "실행을 취소했습니다 · Demo", undo: withUndo ? () => { const prior = previous.habitLogs[key]; void saveHabit(habitId, prior?.state ?? "unknown", prior?.causes ?? [], forDate, false); } : undefined });
     } catch (error) {
       setSnapshot(previous); setErrorFor(key, messageForError(error));
     } finally { setSavingFor(key, false); }
@@ -126,13 +145,14 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     const previous = clone(snapshot), mutationId = newMutationId(), key = draft.id ?? "new-task";
     setSavingFor(key, true); setErrorFor(key);
     const optimistic = clone(snapshot);
-    if (draft.id) optimistic.tasks = optimistic.tasks.map((task) => task.id === draft.id ? { ...task, title: draft.title, dueDate: draft.dueDate ?? null, priority: Boolean(draft.priority), status: draft.status ?? task.status } : task);
-    else optimistic.tasks.unshift({ id: `demo-pending-${mutationId}`, title: draft.title, dueDate: draft.dueDate ?? null, priority: Boolean(draft.priority), status: draft.status ?? "open", completedOn: null, source: draft.source ?? "30-day experiment", createdAt: Date.now() });
+    if (draft.id) optimistic.tasks = optimistic.tasks.map((task) => task.id === draft.id ? { ...task, title: draft.title, dueDate: draft.dueDate ?? null, priority: Boolean(draft.priority), status: draft.status ?? task.status, repeat: draft.repeat ?? task.repeat } : task);
+    else optimistic.tasks.unshift({ id: `demo-pending-${mutationId}`, title: draft.title, dueDate: draft.dueDate ?? null, priority: Boolean(draft.priority), status: draft.status ?? "open", completedOn: null, source: draft.source ?? "30-day experiment", createdAt: Date.now(), repeat: draft.repeat ?? "none" });
     setSnapshot(optimistic);
     try {
+      if (failNext) { setFailNext(false); throw new Error("Demo 오류를 재현했습니다. 다시 시도해 주세요."); }
       if (draft.id) await adapter.updateTask(draft.id, draft as TaskPatch, mutationId);
       else await adapter.createTask({ ...draft, clientMutationId: mutationId });
-      await refreshSnapshot(); setTaskSheet({ open: false }); setToast({ message: "반영됨 · Demo" });
+      await refreshSnapshot(); setTaskSheet({ open: false }); if (!draft.id && draft.source === "빠른 추가") setQuickTaskTitle(""); setToast({ message: "반영됨 · Demo" });
     } catch (error) { setSnapshot(previous); setErrorFor(key, messageForError(error)); }
     finally { setSavingFor(key, false); }
   };
@@ -165,6 +185,7 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   };
 
   const setReflectionField = (field: "answer" | "freeText", value: string, index = reflectionStep) => {
+    if (date > today) return;
     const next = clone(reflection);
     if (field === "answer") next.answers[index] = value; else next.freeText = value;
     setDrafts((current) => ({ ...current, [date]: next }));
@@ -197,67 +218,75 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   };
 
   const displayDate = useMemo(() => new Date(`${date}T00:00:00.000Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", month: "long", day: "numeric", weekday: "long" }), [date]);
-  const overdueTasks = snapshot.tasks.filter((task) => task.status === "open" && task.dueDate !== null && task.dueDate < today);
-  const priorityTask = snapshot.tasks.find((task) => task.priority && task.status === "open") ?? overdueTasks[0] ?? snapshot.tasks.find((task) => task.status === "open");
+  const priorityTask = snapshot.tasks.find((task) => task.priority && task.status === "open");
   const todayTasks = snapshot.tasks.filter((task) => task.status === "completed" ? task.completedOn === date : task.status === "open" && (task.priority || task.dueDate !== null && task.dueDate <= date));
   const filteredTasks = snapshot.tasks.filter((task) => task.status === taskFilter);
   const tasksOverdue = filteredTasks.filter((task) => task.status === "open" && task.dueDate !== null && task.dueDate < today);
   const tasksToday = filteredTasks.filter((task) => task.status === "open" && task.dueDate === today);
   const tasksUpcoming = filteredTasks.filter((task) => task.status === "open" && (task.dueDate === null || task.dueDate > today));
 
-  const renderHabitRows = (habits = snapshot.habits) => <div className="divide-y divide-white/8">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} date={date} value={selectedLog(habit.id)} streak={successStreak(allLogsForMetric, habit.id, activeDates)} saving={Boolean(saving[logKey(habit.id, date)])} error={errors[logKey(habit.id, date)]} onOneTap={() => toggleHabit(habit)} onOpen={() => setHabitSheet({ open: true, habit })} onRetry={() => void saveHabit(habit.id, selectedLog(habit.id).state, selectedLog(habit.id).causes)} />)}</div>;
+  const renderHabitRows = (habits = snapshot.habits) => <div className="divide-y divide-white/8">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} date={date} value={selectedLog(habit.id)} saving={Boolean(saving[logKey(habit.id, date)])} error={errors[logKey(habit.id, date)]} disabled={date > today} onOneTap={() => toggleHabit(habit)} onOpen={() => setHabitSheet({ open: true, habit })} onRetry={() => void saveHabit(habit.id, selectedLog(habit.id).state, selectedLog(habit.id).causes)} />)}</div>;
   const renderTaskRows = (tasks: Task[]) => tasks.length ? <div className="divide-y divide-white/8">{tasks.map((task) => <TaskRow key={task.id} task={task} today={today} saving={Boolean(saving[task.id])} error={errors[task.id]} onToggle={() => void toggleTask(task)} onEdit={() => setTaskSheet({ open: true, task })} onRetry={() => void toggleTask(task)} />)}</div> : <p className="rounded-2xl border border-dashed border-white/15 p-5 text-sm text-muted-foreground">이 그룹에 과제가 없습니다.</p>;
 
-  const recentDates = (length: number) => Array.from({ length }, (_, index) => addCalendarDays(date, index - length + 1));
+  const recentDates = (length: number, end = date) => Array.from({ length }, (_, index) => addCalendarDays(end, index - length + 1));
   const allLogsForMetric = Object.fromEntries(snapshot.habits.map((habit) => [habit.id, Object.fromEntries(recentDates(30).map((day) => [day, snapshot.habitLogs[logKey(habit.id, day)]?.state ?? "unknown"]))]));
+  if (sampleInsights) for (const [habitIndex, habit] of snapshot.habits.entries()) {
+    const generated = allLogsForMetric[habit.id] as Record<string, HabitState>;
+    recentDates(30).forEach((day, index) => { generated[day] = index % 7 === 0 ? "failure" : index % 5 === habitIndex % 5 ? "not_applicable" : "success"; });
+  }
   const activeDates = recentDates(insightWindow);
   const metrics = snapshot.habits.map((habit) => ({ habit, metric: habitMetrics(allLogsForMetric, habit.id, activeDates, insightWindow) }));
+  const readinessTarget = insightWindow === 7 ? 3 : 10;
+  const minimumRecordedDays = metrics.length ? Math.min(...metrics.map(({ metric }) => metric.recordedDays)) : 0;
   const readyMetrics = metrics.filter(({ metric }) => metric.ready && metric.successRate !== null && metric.recordRate !== null);
   const averageSuccess = readyMetrics.length ? readyMetrics.reduce((sum, { metric }) => sum + (metric.successRate ?? 0), 0) / readyMetrics.length : null;
   const averageRecord = readyMetrics.length ? readyMetrics.reduce((sum, { metric }) => sum + (metric.recordRate ?? 0), 0) / readyMetrics.length : null;
-  const readyDays = new Set(activeDates.flatMap((day) => snapshot.habits.some((habit) => snapshot.habitLogs[logKey(habit.id, day)]) ? [day] : []));
-  const completedTasks = snapshot.tasks.filter((task) => task.status === "completed").length;
-  const taskCompletionRate = snapshot.tasks.length ? completedTasks / snapshot.tasks.length : null;
+  const countedTasks = snapshot.tasks.filter((task) => task.status !== "on_hold");
+  const completedTasks = countedTasks.filter((task) => task.status === "completed").length;
+  const taskCompletionRate = countedTasks.length ? completedTasks / countedTasks.length : null;
   const causes = Object.values(snapshot.habitLogs).flatMap((value) => value.causes).reduce<Record<string, number>>((counts, cause) => { counts[cause] = (counts[cause] ?? 0) + 1; return counts; }, {});
+  const todayHabitCount = snapshot.habits.filter((habit) => selectedLog(habit.id).state === "success").length;
+  const todayTaskCount = snapshot.tasks.filter((task) => task.status === "completed" && task.completedOn === date).length;
+  const todayTaskTotal = snapshot.tasks.filter((task) => task.status !== "on_hold").length;
+  const modeAction = activeMode === "morning"
+    ? priorityTask ? <Button type="button" onClick={() => void toggleTask(priorityTask)} className="min-h-12">최우선 할 일 완료</Button> : <Button type="button" onClick={() => setTaskSheet({ open: true, prefill: { priority: true } })} className="min-h-12">최우선 할 일 정하기</Button>
+    : <Button type="button" onClick={() => changeSection("reflection")} className="min-h-12">{drafts[date] ? `회고 이어 쓰기 · ${reflection.answers.filter(Boolean).length}/6` : "회고 시작 · 3분"}</Button>;
 
   return <main data-pos-theme="dark" className="pos-screen min-h-screen bg-[#07101f] pb-24 text-slate-100">
     <div className="mx-auto max-w-5xl px-4 pb-12 pt-4 sm:px-7 lg:px-10">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 -mx-4 mb-3 flex min-h-[60px] flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#07101f]/90 px-4 py-2 backdrop-blur-xl sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/life" aria-label="나의 삶으로 돌아가기" className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/5"><ArrowLeft size={18} /></Link>
-          <div className="min-w-0"><p className="text-xs font-semibold tracking-[.15em] text-primary">PERSONAL OS · DEMO</p><h1 className="truncate text-lg font-semibold sm:text-xl">10년 계획 · 첫 30일 실험</h1></div>
+          <div className="min-w-0"><h1 className="truncate text-lg font-semibold sm:text-xl">첫 30일 실험</h1><p className="truncate text-sm text-muted-foreground">10년 계획 · {dayText} 진행 중</p></div>
         </div>
-        <Badge variant="outline" className="min-h-8 border-amber-300/30 bg-amber-300/10 px-3 text-amber-100">DEMO · 새로고침 시 초기화</Badge>
+        <div className="flex items-center gap-2"><Badge variant="outline" className="min-h-8 border-amber-300/30 bg-amber-300/10 px-3 text-amber-100">DEMO</Badge><Button type="button" variant="ghost" aria-label="Demo 설정" onClick={() => setDemoSettingsOpen(true)} className="size-11 p-0"><MoreHorizontal /></Button></div>
       </header>
-
-      <section aria-label="실험 진행" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-card p-4">
-        <div><p className="text-sm text-muted-foreground">{displayDate} · Asia/Seoul</p><p className="mt-1 text-xl font-bold">{dayText}</p></div>
-        <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">오늘 보기</span><button type="button" aria-pressed={activeMode === "morning"} onClick={() => setModeOverride("morning")} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">아침</button><button type="button" aria-pressed={activeMode === "evening"} onClick={() => setModeOverride("evening")} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">저녁</button><button type="button" onClick={() => setModeOverride(null)} aria-label="시간 기준 자동 전환" className="min-h-11 rounded-xl px-2 text-xs text-muted-foreground">자동</button></div>
-      </section>
-
-      <DateBar date={date} today={today} dayLabel={dayText} onChange={changeDate} />
+      <div aria-label="실험 진행률" className="-mx-4 mb-3 h-[3px] bg-white/10 sm:-mx-7 lg:-mx-10"><div className="h-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, ((dayInfo.dayN ?? (date < "2026-11-06" ? 0 : 30)) / 30) * 100))}%` }} /></div>
+      {(["today", "habits", "reflection"] as SectionId[]).includes(section) && <DateBar date={date} today={today} dayLabel={dayText} onChange={changeDate} startDate="2026-11-06" endDate="2026-12-05" />}
       <div className="mt-3"><SectionTabs active={section} onSelect={changeSection} /></div>
       {date !== today && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-sm text-amber-100"><span>지난 날짜 기록을 수정하는 중입니다.</span><button type="button" onClick={() => changeDate(today)} className="min-h-11 px-2 font-semibold underline underline-offset-4">오늘로 이동</button></div>}
-      <p className="mt-3 rounded-xl border border-amber-200/15 bg-amber-100/[.04] px-3 py-2 text-sm text-amber-50/90">Demo · 이 화면에서 바꾼 내용은 서버에 저장되지 않습니다.</p>
+      <p className="mt-3 rounded-xl border border-amber-200/15 bg-amber-100/[.04] px-3 py-2 text-sm text-amber-50/90">Demo · 새로고침하면 기록이 사라져요. 회고 초안은 이 기기에 보관됩니다.</p>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={section} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={reducedMotion ? undefined : { opacity: 0, y: -3 }} transition={{ duration: reducedMotion ? 0 : 0.18, ease: "easeOut" }} className="mt-4 space-y-4">
           {section === "today" && <>
-            <Panel title="오늘의 초점" subtitle={activeMode === "morning" ? "작은 한 걸음부터 시작해요." : "오늘을 정리하고 내일을 준비해요."} icon={<Sparkles size={17} />}>
-              {priorityTask ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"><div className="min-w-0"><p className="text-xs text-muted-foreground">최우선 데모 과제</p><p className="mt-1 break-words font-semibold">{priorityTask.title}</p></div><Button type="button" onClick={() => void toggleTask(priorityTask)} className="min-h-12">{priorityTask.status === "completed" ? "완료 취소" : "완료 표시"}</Button></div> : <p className="text-sm text-muted-foreground">열린 과제가 없습니다. 아래에서 데모 과제를 추가해 보세요.</p>}
+            <Panel title="오늘의 초점" subtitle={`${displayDate} · ${activeMode === "morning" ? "아침 모드" : "저녁 모드"}`} icon={<Sparkles size={17} />} action={<div className="flex items-center gap-1" role="group" aria-label="화면 모드"><button type="button" aria-pressed={activeMode === "morning"} onClick={() => setModeOverride("morning")} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">아침</button><button type="button" aria-pressed={activeMode === "evening"} onClick={() => setModeOverride("evening")} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">저녁</button><button type="button" onClick={() => setModeOverride(null)} aria-label="시간 기준 자동 전환" className="min-h-11 rounded-xl px-2 text-xs text-muted-foreground">자동</button></div>}>
+              <div className="mb-4"><div className="flex flex-wrap items-end justify-between gap-3"><p className="text-[32px] font-bold tabular-nums">{dayInfo.phase === "active" ? `Day ${dayInfo.dayN} / 30` : dayText}</p><p className="text-sm text-muted-foreground">습관 {todayHabitCount}/{snapshot.habits.length} · 할 일 {todayTaskCount}/{todayTaskTotal}</p></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" aria-label="오늘 진행률"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.round(((todayHabitCount + todayTaskCount) / Math.max(1, snapshot.habits.length + todayTaskTotal)) * 100)}%` }} /></div></div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">{activeMode === "morning" ? "최우선 할 일" : "오늘의 회고"}</p><p className="mt-1 break-words font-semibold">{activeMode === "morning" ? priorityTask?.title ?? "오늘의 초점을 정해 보세요." : drafts[date] ? "기록하던 회고가 있어요." : "오늘을 정리하고 내일을 준비해요."}</p></div>{modeAction}</div>
             </Panel>
             {activeMode === "morning" ? <>
+              <Panel title="아침 습관" subtitle="기상과 하루 시작 루틴" action={<StateLegend />}>{renderHabitRows(snapshot.habits.filter((habit) => habit.slot === "morning"))}</Panel>
               <Panel title="오늘의 할 일" subtitle="기한이 지난 과제도 완료 전까지 열린 상태로 둡니다." action={<Button type="button" variant="ghost" className="min-h-11" onClick={() => setTaskSheet({ open: true })}><Plus size={16} /> 추가</Button>}>{renderTaskRows(todayTasks)}</Panel>
-              <Panel title="오늘의 습관" subtitle={`${snapshot.habits.filter((habit) => selectedLog(habit.id).state === "unknown").length}개 미확인`} action={<StateLegend />}>{renderHabitRows()}</Panel>
-              <Panel title="오늘의 회고" subtitle="여섯 질문의 첫 답을 적어 보세요." action={<Button type="button" variant="outline" className="min-h-11" onClick={() => changeSection("reflection")}>회고 열기 <ArrowRight size={15} /></Button>}><p className="text-base text-muted-foreground">초안은 이 기기에 보관됩니다. 서버 저장은 아직 제공되지 않습니다.</p></Panel>
+              <Panel title="종일 · 저녁 습관" subtitle="하루 중 확인할 습관" action={<StateLegend />}>{renderHabitRows(snapshot.habits.filter((habit) => habit.slot !== "morning"))}</Panel>
             </> : <>
-              <Panel title="오늘의 회고" subtitle="하루를 돌아보고 내일의 변화를 정리해요." action={<Button type="button" variant="outline" className="min-h-11" onClick={() => changeSection("reflection")}>회고 열기 <ArrowRight size={15} /></Button>}><p className="text-base text-muted-foreground">초안은 이 기기에 보관됩니다. 서버 저장은 아직 제공되지 않습니다.</p></Panel>
-              <Panel title="오늘의 습관" subtitle={`${snapshot.habits.filter((habit) => selectedLog(habit.id).state === "unknown").length}개 미확인`} action={<StateLegend />}>{renderHabitRows()}</Panel>
+              <Panel title="남은 습관" subtitle="아직 미확인인 항목" action={<StateLegend />}>{renderHabitRows(snapshot.habits.filter((habit) => selectedLog(habit.id).state === "unknown"))}</Panel>
+              <Panel title="기록한 습관" subtitle="완료·실패·해당 없음으로 기록한 항목" action={<StateLegend />}>{renderHabitRows(snapshot.habits.filter((habit) => selectedLog(habit.id).state !== "unknown"))}</Panel>
               <Panel title="오늘의 할 일" subtitle="기한이 지난 과제도 완료 전까지 열린 상태로 둡니다." action={<Button type="button" variant="ghost" className="min-h-11" onClick={() => setTaskSheet({ open: true })}><Plus size={16} /> 추가</Button>}>{renderTaskRows(todayTasks)}</Panel>
             </>}
           </>}
 
-          {section === "tasks" && <Panel title="할 일" subtitle="완료, 보류, 기한, 최우선 상태를 직접 관리합니다." action={<Button type="button" className="min-h-11" onClick={() => setTaskSheet({ open: true })}><Plus size={16} /> 새 과제</Button>}>
+          {section === "tasks" && <Panel title="할 일" subtitle="완료, 보류, 기한, 최우선 상태를 직접 관리합니다." action={<Button type="button" variant="outline" className="min-h-11" onClick={() => setTaskSheet({ open: true })}><Plus size={16} /> 기한·반복을 정해서 추가</Button>}>
+            <form className="mb-4 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (quickTaskTitle.trim()) { setTaskFilter("open"); void saveTask({ title: quickTaskTitle.trim(), dueDate: today, source: "빠른 추가", repeat: "none" }); } }}><label className="sr-only" htmlFor="quick-task-title">오늘 할 일 빠른 추가</label><input id="quick-task-title" value={quickTaskTitle} onChange={(event) => setQuickTaskTitle(event.target.value)} placeholder="오늘 할 일 빠르게 추가" maxLength={160} className="min-h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-background px-3 text-base" /><Button type="submit" disabled={!quickTaskTitle.trim()} className="min-h-12">추가</Button></form>
             <div className="mb-4 grid grid-cols-3 gap-2" role="group" aria-label="과제 상태">
               {([["open", "진행 중"], ["on_hold", "보류"], ["completed", "완료"]] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={taskFilter === value} onClick={() => setTaskFilter(value)} className="min-h-11 rounded-xl border border-white/10 px-2 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">{label}<span className="ml-1 text-xs text-muted-foreground">{snapshot.tasks.filter((task) => task.status === value).length}</span></button>)}
             </div>
@@ -268,53 +297,59 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
             </div> : renderTaskRows(filteredTasks)}
           </Panel>}
 
-          {section === "habits" && <>
-            <Panel title="습관 기록" subtitle="원형 버튼은 완료와 미확인만 전환합니다. 실패는 상태 선택에서 기록합니다." action={<StateLegend />}>{renderHabitRows()}</Panel>
-            <Panel title="최근 7일" subtitle="표의 칸을 선택하면 해당 날짜 상태를 바꿀 수 있습니다."><HabitWeek date={date} today={today} onChoose={changeDate} /></Panel>
-          </>}
+          {section === "habits" && <Panel title="습관" subtitle="미확인은 실패가 아니에요. 날짜를 선택해 지난 기록을 수정할 수 있습니다." action={<StateLegend />}>
+            <div className="space-y-3">{snapshot.habits.map((habit) => <HabitRecordCard key={habit.id} habit={habit} date={date} value={selectedLog(habit.id)} streak={successStreak(allLogsForMetric, habit.id, recentDates(30))} week={recentDates(7).map((day) => ({ date: day, state: selectedLog(habit.id, day).state, disabled: day > today || day < "2026-11-06" }))} saving={Boolean(saving[logKey(habit.id, date)])} error={errors[logKey(habit.id, date)]} futureDisabled={date > today} onChooseDate={changeDate} onState={(state) => void saveHabit(habit.id, state, state === "failure" ? selectedLog(habit.id).causes : [])} onCause={(cause) => { const current = selectedLog(habit.id); const next = current.causes.includes(cause) ? current.causes.filter((item) => item !== cause) : [...current.causes, cause]; void saveHabit(habit.id, "failure", next); }} onRetry={() => void saveHabit(habit.id, selectedLog(habit.id).state, selectedLog(habit.id).causes)} />)}</div>
+          </Panel>}
 
           {section === "reflection" && <>
+            <div role="group" aria-label="회고 유형" className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-card p-1"><button type="button" aria-pressed={reflectionView === "daily"} onClick={() => setReflectionView("daily")} className="min-h-11 rounded-xl px-3 aria-pressed:bg-primary/10 aria-pressed:text-primary">오늘의 회고</button><button type="button" aria-pressed={reflectionView === "decision"} onClick={() => setReflectionView("decision")} className="min-h-11 rounded-xl px-3 aria-pressed:bg-primary/10 aria-pressed:text-primary">결정 기록</button></div>
+            {reflectionView === "daily" && <>
+            {date > today && <p className="rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-sm text-amber-100">미래 날짜에서는 회고를 입력할 수 없습니다.</p>}
             <Panel title={`일일 회고 · ${displayDate}`} subtitle="질문마다 한 단계씩 기록합니다. 초안은 이 기기에 보관됩니다." action={<span role="status" className="text-xs text-amber-200">{savedReflections[date] ? "반영됨 · Demo" : drafts[date] ? "기기 초안" : "초안 없음"}</span>}>
               <div className="space-y-5">
                 <div role="progressbar" aria-label="회고 진행" aria-valuemin={1} aria-valuemax={7} aria-valuenow={reflectionStep + 1} className="grid grid-cols-7 gap-1.5">{Array.from({ length: 7 }, (_, index) => <span key={index} className={`h-2 rounded-full ${index <= reflectionStep ? "bg-primary" : "bg-white/15"}`} />)}</div>
                 {reflectionStep < 6 ? <>
                   <div className="text-sm text-muted-foreground">질문 {reflectionStep + 1}/6</div>
-                  <label className="block"><span className="text-base font-semibold">{reflectionStep + 1}. {REFLECTION_QUESTIONS[reflectionStep]}</span><textarea value={reflection.answers[reflectionStep] ?? ""} onChange={(event) => setReflectionField("answer", event.target.value)} rows={5} className="mt-2 min-h-36 w-full rounded-2xl border border-white/15 bg-background p-3 text-base leading-6" placeholder="떠오르는 내용을 적어 보세요." /></label>
-                  <div className="flex flex-wrap justify-between gap-2"><Button type="button" variant="outline" disabled={reflectionStep === 0} onClick={() => setReflectionStep((value) => Math.max(0, value - 1))} className="min-h-11"><ChevronLeft size={16} /> 이전</Button><div className="flex gap-2"><Button type="button" variant="ghost" onClick={() => setReflectionStep((value) => Math.min(6, value + 1))} className="min-h-11">건너뛰기</Button><Button type="button" onClick={() => setReflectionStep((value) => Math.min(6, value + 1))} className="min-h-11">{reflectionStep === 5 ? "마무리" : "다음"} <ChevronRight size={16} /></Button></div></div>
+                  <label className="block"><span className="text-base font-semibold">{reflectionStep + 1}. {REFLECTION_QUESTIONS[reflectionStep]}</span><textarea disabled={date > today} value={reflection.answers[reflectionStep] ?? ""} onChange={(event) => setReflectionField("answer", event.target.value)} rows={5} className="mt-2 min-h-36 w-full rounded-2xl border border-white/15 bg-background p-3 text-base leading-6 disabled:opacity-50" placeholder="떠오르는 내용을 적어 보세요." /></label>
+                  <div className="flex flex-wrap justify-between gap-2"><Button type="button" variant="outline" disabled={reflectionStep === 0} onClick={() => setReflectionStep((value) => Math.max(0, value - 1))} className="min-h-11"><ChevronLeft size={16} /> 이전</Button><div className="flex gap-2">{!reflection.answers[reflectionStep]?.trim() && <Button type="button" variant="ghost" onClick={() => setReflectionStep((value) => Math.min(6, value + 1))} className="min-h-11">건너뛰기</Button>}{reflection.answers[reflectionStep]?.trim() && <Button type="button" disabled={date > today} onClick={() => setReflectionStep((value) => Math.min(6, value + 1))} className="min-h-11">{reflectionStep === 5 ? "마무리" : "다음"} <ChevronRight size={16} /></Button>}</div></div>
                 </> : <>
                   <h3 className="text-lg font-semibold">마무리</h3>
-                  <div className="space-y-3 rounded-2xl border border-white/10 p-4">{REFLECTION_QUESTIONS.map((question, index) => <div key={question}><p className="text-sm font-semibold text-muted-foreground">{index + 1}. {question}</p><p className="mt-1 whitespace-pre-wrap text-base">{reflection.answers[index] || "건너뜀"}</p></div>)}</div>
-                  <label className="block text-base font-medium">자유 일기<textarea value={reflection.freeText} onChange={(event) => setReflectionField("freeText", event.target.value)} rows={5} className="mt-2 min-h-36 w-full rounded-2xl border border-white/15 bg-background p-3 text-base leading-6" placeholder="추가로 남기고 싶은 내용을 적어 주세요." /></label>
+                  <div className="space-y-3 rounded-2xl border border-white/10 p-4">{REFLECTION_QUESTIONS.map((question, index) => <button type="button" key={question} onClick={() => setReflectionStep(index)} className="block min-h-11 w-full text-left"><span className="text-sm font-semibold text-muted-foreground">{index + 1}. {question}</span><span className="mt-1 block whitespace-pre-wrap text-base">{reflection.answers[index] || "건너뜀"}</span></button>)}</div>
+                  <label className="block text-base font-medium">자유 일기<textarea disabled={date > today} value={reflection.freeText} onChange={(event) => setReflectionField("freeText", event.target.value)} rows={5} className="mt-2 min-h-36 w-full rounded-2xl border border-white/15 bg-background p-3 text-base leading-6 disabled:opacity-50" placeholder="추가로 남기고 싶은 내용을 적어 주세요." /></label>
                   <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={!reflection.answers[5]?.trim()} onClick={addTomorrowTask} className="min-h-11">6번 답을 내일 할 일로 추가</Button><Button type="button" variant="outline" onClick={() => setReflectionStep(5)} className="min-h-11">이전</Button></div>
-                  <div className="flex flex-wrap gap-2"><Button type="button" onClick={() => void saveReflection()} disabled={Boolean(saving[`reflection:${date}`])} className="min-h-12">{saving[`reflection:${date}`] ? "반영 중…" : "회고 마무리 · Demo"}</Button>{errors[`reflection:${date}`] && <p role="alert" className="self-center text-base text-rose-200">{errors[`reflection:${date}`]}</p>}</div>
+                  <div className="flex flex-wrap gap-2"><Button type="button" onClick={() => void saveReflection()} disabled={date > today || Boolean(saving[`reflection:${date}`])} className="min-h-12">{saving[`reflection:${date}`] ? "회고 저장 중…" : "회고 마무리 · Demo"}</Button><span role="status" className="self-center text-sm text-amber-200">{saving[`reflection:${date}`] ? "저장 중…" : errors[`reflection:${date}`] ? "저장 실패 · 초안 유지" : savedReflections[date] ? "반영됨 · Demo" : drafts[date] ? "초안 · 저장 안 됨" : "작성 전"}</span>{errors[`reflection:${date}`] && <p role="alert" className="self-center text-base text-rose-200">{errors[`reflection:${date}`]}</p>}</div>
                 </>}
               </div>
             </Panel>
-            <Panel title="결정 기록" subtitle="여섯 항목은 직접 기록하며, 자동 해석은 생성하지 않습니다.">
-              {snapshot.decisions.map((decision) => { const filled = DECISION_FIELDS.filter(({ key }) => Boolean(String(decision[key] ?? "").trim())).length; return <div key={decision.id} className="divide-y divide-white/10 rounded-2xl border border-white/10 px-4"><div className="py-3"><h3 className="font-semibold">{decision.title}</h3><p className="mt-1 text-sm text-muted-foreground">작성 {filled}/6</p></div>{DECISION_FIELDS.map(({ key, label, placeholder }) => <details key={key} className="py-3"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 py-2 font-semibold"><span>{label}</span><span className="text-xs font-normal text-muted-foreground">{decision[key].trim() ? "작성됨" : "작성 전"}</span></summary><label className="block text-base text-muted-foreground"><span className="sr-only">{label}</span><textarea defaultValue={decision[key]} onBlur={(event) => { if (event.target.value !== decision[key]) void saveDecisionField(decision.id, key, event.target.value); }} placeholder={placeholder} rows={3} className="mt-2 min-h-24 w-full rounded-xl border border-white/15 bg-background p-3 text-base text-foreground" /></label><p className="mt-2 text-xs text-amber-200">{saving[`decision:${decision.id}:${key}`] ? "반영 중" : errors[`decision:${decision.id}:${key}`] ?? ""}</p></details>)}<div className="py-3"><h3 className="font-semibold">해석</h3><p className="mt-1 text-sm text-muted-foreground">아직 해석하지 않았습니다.</p></div></div>; })}
+            </>}
+            {reflectionView === "decision" && <Panel title="결정 기록" subtitle="여섯 항목은 직접 기록하며, 해석은 별도 기록으로 비워 둡니다.">
+              {snapshot.decisions.map((decision) => { const filled = DECISION_FIELDS.filter(({ key }) => Boolean(String(decision[key] ?? "").trim())).length; return <div key={decision.id} className="divide-y divide-white/10 rounded-2xl border border-white/10 px-4"><div className="py-3"><h3 className="font-semibold">삼성디스플레이 → Lam Research Field Process Engineer</h3><p className="mt-1 text-sm text-muted-foreground">작성 {filled}/6</p></div>{DECISION_FIELDS.map(({ key, label, placeholder }) => { const open = Boolean(decisionOpen[`${decision.id}:${key}`]); return <div key={key} className="py-2"><button type="button" aria-expanded={open} onClick={() => setDecisionOpen((current) => ({ ...current, [`${decision.id}:${key}`]: !open }))} className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left font-semibold"><span>{label}</span><span className="text-xs font-normal text-muted-foreground">{decision[key].trim() ? "작성됨" : "작성 전"}</span></button>{open && <label className="block text-base text-muted-foreground"><span className="sr-only">{label}</span><textarea defaultValue={decision[key]} onBlur={(event) => { if (event.target.value !== decision[key]) void saveDecisionField(decision.id, key, event.target.value); }} placeholder={placeholder} rows={3} className="mt-2 min-h-24 w-full rounded-xl border border-white/15 bg-background p-3 text-base text-foreground" /><span className="mt-2 block text-xs text-amber-200">{saving[`decision:${decision.id}:${key}`] ? "반영 중" : errors[`decision:${decision.id}:${key}`] ?? ""}</span></label>}</div>; })}<div className="py-3"><h3 className="font-semibold">해석 · 별도 기록</h3><p className="mt-1 text-sm text-muted-foreground">아직 해석하지 않았습니다.</p></div></div>; })}
               {snapshot.decisions.length === 0 && <p className="text-base text-muted-foreground">결정 기록이 없습니다.</p>}
-            </Panel>
+            </Panel>}
           </>}
           {section === "insights" && <>
-            <Panel title="실험 인사이트" subtitle="미기록은 실패로 계산하지 않습니다." action={<div className="flex gap-1" role="group" aria-label="인사이트 기간">{([7, 30] as const).map((days) => <button key={days} type="button" aria-pressed={insightWindow === days} onClick={() => setInsightWindow(days)} className="min-h-11 rounded-xl px-3 text-sm aria-pressed:bg-primary/10 aria-pressed:text-primary">{days}일</button>)}</div>}>
+            <Panel title="실험 인사이트" subtitle="미기록은 실패로 계산하지 않습니다." action={<div className="flex flex-wrap justify-end gap-1"><div className="flex gap-1" role="group" aria-label="인사이트 기간">{([7, 30] as const).map((days) => <button key={days} type="button" aria-pressed={insightWindow === days} onClick={() => setInsightWindow(days)} className="min-h-11 rounded-xl px-3 text-sm aria-pressed:bg-primary/10 aria-pressed:text-primary">{days}일</button>)}</div><button type="button" aria-pressed={sampleInsights} onClick={() => setSampleInsights((current) => !current)} className="min-h-11 rounded-xl border border-white/10 px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/10">샘플 보기</button></div>}>
+              {sampleInsights && <p role="status" className="mb-3 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-sm text-amber-100">샘플 데이터 보기 중 · 실제 기록에는 반영되지 않습니다.</p>}
               <p className="mb-4 text-base text-muted-foreground">성공률 = 완료 ÷ (완료+실패) · 기록률 = (완료+실패+해당 없음) ÷ 전체 날짜</p>
               <div className="mb-4 grid grid-cols-2 gap-3"><article className="rounded-2xl border border-white/10 p-4"><p className="text-sm text-muted-foreground">평균 성공률</p><p className="mt-1 text-2xl font-bold">{averageSuccess === null ? "준비 중" : `${Math.round(averageSuccess * 100)}%`}</p></article><article className="rounded-2xl border border-white/10 p-4"><p className="text-sm text-muted-foreground">평균 기록률</p><p className="mt-1 text-2xl font-bold">{averageRecord === null ? "준비 중" : `${Math.round(averageRecord * 100)}%`}</p></article></div>
-              <p className="mb-3 text-sm text-muted-foreground">준비 기준: 7일 보기에서 기록 3일 이상, 30일 보기에서 기록 10일 이상 · 현재 기록 날짜 {readyDays.size}/{insightWindow}</p>
+              {averageSuccess === null && <div className="mb-3"><p className="text-sm text-muted-foreground">{Math.max(0, readinessTarget - minimumRecordedDays)}일 더 기록하면 지표가 열려요 · {minimumRecordedDays}/{readinessTarget}</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="인사이트 준비 진행" aria-valuemin={0} aria-valuemax={readinessTarget} aria-valuenow={Math.min(readinessTarget, minimumRecordedDays)}><div className="h-full bg-primary" style={{ width: `${Math.min(100, (minimumRecordedDays / readinessTarget) * 100)}%` }} /></div></div>}
               <div className="space-y-3">{metrics.map(({ habit, metric }) => <article key={habit.id} className="rounded-2xl border border-white/10 p-3"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><p className="truncate text-base font-semibold">{habit.name}</p><p className="mt-1 text-sm text-muted-foreground">완료 {metric.successCount} · 실패 {metric.failureCount} · N/A {metric.notApplicableCount} · 미확인 {metric.unknownCount}</p></div><div className="text-right">{metric.ready ? <><p className="font-semibold">성공 {Math.round((metric.successRate ?? 0) * 100)}%</p><p className="text-sm text-muted-foreground">기록 {Math.round((metric.recordRate ?? 0) * 100)}%</p></> : <p className="max-w-28 text-sm text-muted-foreground">데이터 준비 중</p>}<p className="text-sm text-primary">연속 {successStreak(allLogsForMetric, habit.id, recentDates(30))}일</p></div></div>
-                <h3 className="mt-3 mb-2 text-sm font-semibold">최근 30일</h3><div className="overflow-x-auto pb-1"><div className="grid w-max grid-cols-[repeat(15,44px)] gap-1" role="group" aria-label={`${habit.name} 최근 30일 습관 기록`}>{recentDates(30).map((day) => { const state = snapshot.habitLogs[logKey(habit.id, day)]?.state ?? "unknown"; return <button key={day} type="button" onClick={() => { changeDate(day); changeSection("habits"); }} title={day} aria-label={`${habit.name}, ${day}, 상태 ${state === "success" ? "완료" : state === "failure" ? "실패" : state === "not_applicable" ? "해당 없음" : "미확인"}. 날짜 이동`} className={`grid size-11 place-items-center rounded-xl border text-sm font-bold ${state === "success" ? "border-primary bg-[var(--pos-state-success-bg)] text-[var(--pos-state-success-ink)]" : state === "failure" ? "border-destructive bg-[var(--pos-state-failure-bg)] text-[var(--pos-state-failure-ink)]" : state === "not_applicable" ? "border-[var(--pos-state-na-bg)] bg-[var(--pos-state-na-bg)] text-[var(--pos-state-na-ink)]" : "border-dashed border-white/20 text-slate-500"}`}><span aria-hidden="true">{state === "success" ? "✓" : state === "failure" ? "×" : state === "not_applicable" ? "–" : "○"}</span></button>; })}</div></div>
+                <h3 className="mt-3 mb-2 text-sm font-semibold">최근 30일 · 15일 × 2주</h3><div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1" aria-hidden="true">{recentDates(30).map((day) => { const state = sampleInsights ? (allLogsForMetric[habit.id] as Record<string, HabitState>)[day] : snapshot.habitLogs[logKey(habit.id, day)]?.state ?? "unknown"; const outside = day < "2026-11-06" || day > "2026-12-05"; const cls = state === "success" ? "rounded-sm bg-[var(--pos-state-success-fill)]" : state === "failure" ? "rounded-sm border-2 border-[var(--pos-state-failure-line)] bg-[var(--pos-state-failure-weak)]" : state === "not_applicable" ? "grid place-items-center bg-transparent" : "rounded-sm border border-dashed border-[var(--pos-state-unknown)]"; return <span key={day} title={`${day}: ${STATE_LABEL(state)}`} className={`relative aspect-square min-w-0 ${cls} ${outside ? "opacity-30" : ""}`}>{state === "failure" && <span className="absolute inset-0 grid place-items-center text-[10px] leading-none text-[var(--pos-state-failure-text)]">×</span>}{state === "not_applicable" && <span className="size-1.5 rounded-full bg-[var(--pos-state-na-text)]" />}</span>; })}</div><p className="sr-only">{habit.name} 최근 30일 요약: {recentDates(30).map((day) => `${day} ${STATE_LABEL(sampleInsights ? (allLogsForMetric[habit.id] as Record<string, HabitState>)[day] : snapshot.habitLogs[logKey(habit.id, day)]?.state ?? "unknown")}`).join(", ")}</p>
               </article>)}</div>
             </Panel>
-            <Panel title="실패 원인" subtitle="직접 선택해 기록한 원인만 집계합니다.">{Object.keys(causes).length ? <ul className="space-y-2">{Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([cause, count]) => <li key={cause} className="flex justify-between rounded-xl bg-white/[.025] p-3"><span>{cause}</span><span>{count}회</span></li>)}</ul> : <p className="text-sm text-muted-foreground">아직 기록된 원인이 없습니다.</p>}</Panel>
-            <Panel title="과제 진행" subtitle="완료되지 않은 과제는 기한이 지나도 미완료 상태로 남습니다."><p className="text-2xl font-bold">{taskCompletionRate === null ? "데이터 준비 중" : `${Math.round(taskCompletionRate * 100)}%`}</p><p className="mt-1 text-sm text-muted-foreground">{completedTasks}/{snapshot.tasks.length} 완료</p></Panel>
+            <Panel title="실패 원인" subtitle="직접 선택해 두 번 이상 기록한 원인만 보여줍니다.">{Object.entries(causes).filter(([, count]) => count >= 2).length ? <ul className="space-y-2">{Object.entries(causes).filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]).map(([cause, count]) => <li key={cause} className="flex justify-between rounded-xl bg-white/[.025] p-3"><span>{cause}</span><span>{count}회</span></li>)}</ul> : <p className="text-sm text-muted-foreground">반복된 원인이 아직 없습니다.</p>}</Panel>
+            <Panel title="과제 진행" subtitle="완료되지 않은 과제는 기한이 지나도 미완료 상태로 남습니다."><p className="text-2xl font-bold">{taskCompletionRate === null ? "데이터 준비 중" : `${Math.round(taskCompletionRate * 100)}%`}</p><p className="mt-1 text-sm text-muted-foreground">{completedTasks}/{countedTasks.length} 완료 · 보류 제외</p></Panel>
             <Panel title="회고에서 발견한 회피" subtitle="원문을 요약하거나 해석하지 않고 그대로 보여 줍니다.">{Object.entries(savedReflections).filter(([, item]) => item.answers[3]?.trim()).sort(([a], [b]) => b.localeCompare(a)).slice(0, 5).map(([day, item]) => <p key={day} className="border-b border-white/8 py-3 text-sm"><span className="mr-2 text-muted-foreground">{day}</span>{item.answers[3]}</p>)}</Panel>
+            <Panel title="근거 기반 리뷰" subtitle="회고 원문에서 다음 행동을 직접 정할 수 있습니다.">{Object.entries(savedReflections).filter(([, item]) => item.answers[5]?.trim()).sort(([a], [b]) => b.localeCompare(a)).slice(0, 3).map(([day, item]) => <article key={day} className="border-b border-white/8 py-3 last:border-0"><p className="text-sm text-muted-foreground">{day} · 6번 답</p><p className="my-2 whitespace-pre-wrap text-base">{item.answers[5]}</p><Button type="button" variant="outline" className="min-h-11" onClick={() => setTaskSheet({ open: true, prefill: { title: item.answers[5], dueDate: addCalendarDays(day, 1), source: `회고 ${day}`, priority: false, repeat: "none" } })}>다음 행동 만들기</Button></article>)}{!Object.values(savedReflections).some((item) => item.answers[5]?.trim()) && <p className="text-sm text-muted-foreground">회고 6번 답을 저장하면 원문 근거를 바탕으로 다음 행동을 만들 수 있습니다.</p>}</Panel>
           </>}
         </motion.div>
       </AnimatePresence>
-      <footer className="mt-8 border-t border-white/10 pt-4 text-xs text-muted-foreground">Demo adapter · 메모리 반영만 수행합니다. 새로고침하면 데이터가 초기화됩니다.</footer>
+      <footer className="mt-8 border-t border-white/10 pt-4 text-xs text-muted-foreground">Demo · 새로고침하면 기록이 사라져요. 회고 초안은 이 기기에 보관됩니다.</footer>
     </div>
 
     <HabitStateSheet key={`${habitSheet.habit?.id ?? "none"}-${date}-${habitSheet.open}-${selectedLog(habitSheet.habit?.id ?? "").state}`} habit={habitSheet.habit} value={habitSheet.habit ? selectedLog(habitSheet.habit.id) : { state: "unknown", causes: [] }} open={habitSheet.open} saving={habitSheet.habit ? Boolean(saving[logKey(habitSheet.habit.id, date)]) : false} onOpenChange={(open) => setHabitSheet((current) => ({ ...current, open }))} onSave={(state, causes) => { if (!habitSheet.habit) return; void saveHabit(habitSheet.habit.id, state, causes); setHabitSheet((current) => ({ ...current, open: false })); }} />
-    <TaskSheet key={`${taskSheet.open}-${taskSheet.task?.id ?? "new"}`} open={taskSheet.open} initial={taskSheet.task} dirty={Boolean(taskSheet.dirty)} onDirtyChange={(dirty) => setTaskSheet((current) => ({ ...current, dirty }))} error={errors[taskSheet.task?.id ?? "new-task"]} onOpenChange={(open) => setTaskSheet((current) => ({ ...current, open }))} onSave={(draft) => void saveTask(draft)} onDelete={taskSheet.task ? () => void deleteTask(taskSheet.task!) : undefined} busy={Boolean(saving[taskSheet.task?.id ?? "new-task"])} />
+    <TaskSheet key={`${taskSheet.open}-${taskSheet.task?.id ?? "new"}`} open={taskSheet.open} initial={taskSheet.task} prefill={taskSheet.prefill} startDate="2026-11-06" endDate="2026-12-05" dirty={Boolean(taskSheet.dirty)} onDirtyChange={(dirty) => setTaskSheet((current) => ({ ...current, dirty }))} error={errors[taskSheet.task?.id ?? "new-task"]} onOpenChange={(open) => setTaskSheet((current) => ({ ...current, open }))} onSave={(draft) => void saveTask(draft)} onDelete={taskSheet.task ? () => void deleteTask(taskSheet.task!) : undefined} busy={Boolean(saving[taskSheet.task?.id ?? "new-task"])} />
+    <DemoSettingsSheet open={demoSettingsOpen} onOpenChange={setDemoSettingsOpen} failNext={failNext} onToggleFail={setFailNext} />
     <Toast message={toast?.message ?? ""} undo={Boolean(toast?.undo)} onUndo={toast?.undo} onClose={() => setToast(null)} />
     <MobileNav active="life" />
   </main>;
