@@ -3,14 +3,45 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createPersonalOsStore, validatePersonalOsMutation } from "../lib/personal-os/personal-os-store.mjs";
+import { consumeOAuthState, getGmailConnection, getGmailMutation, getGmailStatuses, insertOAuthState, saveGmailConnection, setGmailStatus } from "../lib/gmail/gmail-store.mjs";
 
 function createStore() {
   const migrated = createMigratedD1();
-  for (const file of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_chubby_norrin_radd.sql", "0006_tiresome_marvel_zombies.sql"]) {
+  for (const file of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_chubby_norrin_radd.sql", "0006_tiresome_marvel_zombies.sql", "0007_gmail_readonly_connector.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${file}`, import.meta.url));
   }
   return { ...migrated, store: createPersonalOsStore(migrated.binding) };
 }
+
+test("Gmail OAuth state is user-bound, expires, and can be consumed only once", async () => {
+  const { binding, sqlite } = createStore();
+  await insertOAuthState(binding, { userId: "user-a", stateHash: "state-hash-a", verifier: "encrypted-verifier", expiresAt: 5000, now: 1000 });
+  assert.equal(await consumeOAuthState(binding, { userId: "user-b", stateHash: "state-hash-a", now: 2000 }), null);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_oauth_states WHERE state_hash = ?").get("state-hash-a").n, 1);
+  assert.deepEqual(await consumeOAuthState(binding, { userId: "user-a", stateHash: "state-hash-a", now: 2000 }), { verifier: "encrypted-verifier" });
+  assert.equal(await consumeOAuthState(binding, { userId: "user-a", stateHash: "state-hash-a", now: 2001 }), null);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_oauth_states WHERE state_hash = ?").get("state-hash-a").n, 0);
+  await insertOAuthState(binding, { userId: "user-a", stateHash: "expired-hash", verifier: "expired", expiresAt: 1000, now: 0 });
+  await insertOAuthState(binding, { userId: "user-a", stateHash: "fresh-hash", verifier: "fresh", expiresAt: 6000, now: 2000 });
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_oauth_states WHERE state_hash = ?").get("expired-hash").n, 0);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_oauth_states WHERE state_hash = ?").get("fresh-hash").n, 1);
+});
+
+test("Gmail tokens and message statuses remain owner-scoped and mutations are idempotent", async () => {
+  const { binding, sqlite } = createStore();
+  await saveGmailConnection(binding, { userId: "user-a", refreshTokenEnc: "encrypted-only", grantedScopes: ["gmail.readonly"], connectedEmail: "a@example.test", now: 100 });
+  assert.equal((await getGmailConnection(binding, "user-a")).refreshTokenEnc, "encrypted-only");
+  assert.equal(await getGmailConnection(binding, "user-b"), null);
+  const first = await setGmailStatus(binding, { userId: "user-a", messageId: "message-1", threadId: "thread-1", status: "done", snoozedUntil: null, clientMutationId: "gmail-status-mutation-1", now: 200 });
+  const replay = await setGmailStatus(binding, { userId: "user-a", messageId: "message-1", threadId: "thread-1", status: "hidden", snoozedUntil: null, clientMutationId: "gmail-status-mutation-1", now: 300 });
+  assert.deepEqual(replay, first);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_attention_status WHERE user_id = ?").get("user-a").n, 1);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM gmail_attention_mutations WHERE user_id = ?").get("user-a").n, 1);
+  assert.deepEqual(await getGmailStatuses(binding, "user-a", ["message-1"]), { "message-1": { status: "done", snoozedUntil: null } });
+  assert.deepEqual(await getGmailStatuses(binding, "user-b", ["message-1"]), {});
+  assert.deepEqual(await getGmailMutation(binding, "user-a", "gmail-status-mutation-1"), first);
+  assert.equal(await getGmailMutation(binding, "user-b", "gmail-status-mutation-1"), null);
+});
 
 test("Personal OS validation rejects malformed dates, states and duplicate-free mutation IDs", () => {
   const valid = { operation: "habit.set", clientMutationId: "mutation-12345678", habitId: "wake", date: "2026-11-08", state: "failure", causes: ["피곤함"] };
@@ -122,13 +153,18 @@ test("additive migration preserves pre-existing Life and application rows", () =
   migrated.sqlite.prepare("INSERT INTO notion_snapshot (scope, schema_version, snapshot_json, content_hash, success_at, expires_at, retained_until) VALUES (?, ?, ?, ?, ?, ?, ?)").run("keep-snapshot", 1, "{}", "hash", "now", "later", "later");
   applySqlFile(migrated.sqlite, new URL("../drizzle/0005_chubby_norrin_radd.sql", import.meta.url));
   applySqlFile(migrated.sqlite, new URL("../drizzle/0006_tiresome_marvel_zombies.sql", import.meta.url));
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0007_gmail_readonly_connector.sql", import.meta.url));
   assert.equal(migrated.sqlite.prepare("SELECT title FROM life_projects WHERE id = ?").get("keep-project").title, "keep");
   assert.equal(migrated.sqlite.prepare("SELECT count(*) AS n FROM notion_snapshot WHERE scope = ?").get("keep-snapshot").n, 1);
   assert.equal(migrated.sqlite.prepare("SELECT count(*) AS n FROM personal_os_tasks").get().n, 0);
+  assert.equal(migrated.sqlite.prepare("SELECT count(*) AS n FROM gmail_connections").get().n, 0);
   const sql = readFileSync(new URL("../drizzle/0006_tiresome_marvel_zombies.sql", import.meta.url), "utf8");
   assert.match(sql, /ALTER TABLE `personal_os_habits` ADD `/);
   assert.match(sql, /ALTER TABLE `personal_os_tasks` ADD `/);
   assert.doesNotMatch(sql, /\b(?:DROP TABLE|DROP COLUMN|DELETE FROM|UPDATE\s+personal_os_|RENAME TO)\b/i);
+  const gmailSql = readFileSync(new URL("../drizzle/0007_gmail_readonly_connector.sql", import.meta.url), "utf8");
+  assert.match(gmailSql, /CREATE TABLE `gmail_connections`/);
+  assert.doesNotMatch(gmailSql, /\b(?:DROP TABLE|DROP COLUMN|DELETE FROM|UPDATE\s+|RENAME TO)\b/i);
 });
 
 test("recurring task instances are unique per day and completion never carries to the next KST day", async () => {

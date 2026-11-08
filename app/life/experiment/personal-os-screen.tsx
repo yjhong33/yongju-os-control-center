@@ -11,6 +11,7 @@ import { habitMetrics, successStreak } from "@/lib/personal-os/metrics";
 import { createPersonalOsApiAdapter } from "@/lib/personal-os/api-adapter";
 import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Reflection, Snapshot, Task, TaskInput, TaskPatch, WeeklyReflection } from "@/lib/personal-os/types";
 import { DateBar, HabitEditor, HabitRecordCard, HabitRow, HabitStateSheet, SectionTabs, StateLegend, TaskRow, TaskSheet, Toast, type SectionId, type TaskDraft } from "./parts";
+import { GmailAttentionPanel } from "./gmail-attention";
 
 const DRAFT_KEY = "personal-os-v2-reflection-draft";
 const REFLECTION_QUESTIONS = ["오늘 앞으로 나아갔는가?", "오늘 무엇을 느꼈는가?", "무엇이 불편했는가?", "무엇을 회피했는가?", "무엇을 실패했고 이유는 무엇인가?", "내일 무엇을 바꿀 것인가?"];
@@ -401,8 +402,8 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
             </Panel>}
           </>}
           {section === "insights" && <>
-            <Panel title="Needs Attention" subtitle="실제 저장된 미완료 작업과 프로젝트 상태에서 가져옵니다. 이메일은 연결되지 않은 상태이며 샘플 메일은 표시하지 않습니다.">
-              <div className="mb-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-sm text-amber-100" role="status">Gmail 연동: 연결되지 않음 · 기존 OAuth/Gmail API 경로가 이 저장소에 없어 메일함을 조회할 수 없습니다.</div>
+            <GmailAttentionPanel />
+            <Panel title="Needs Attention · Curlio 기록" subtitle="실제 저장된 미완료 작업과 프로젝트 상태에서 가져옵니다.">
               {snapshot.tasks.filter((task) => task.status === "open" && (task.priority || (task.dueDate !== null && task.dueDate < today))).map((task) => <article key={task.id} className="flex flex-wrap items-center gap-3 border-b border-white/8 py-3"><div className="min-w-0 flex-1"><p className="font-medium">{task.title}</p><p className="text-sm text-muted-foreground">{task.dueDate && task.dueDate < today ? `기한 초과 · ${task.dueDate}` : "최우선 작업"}</p></div><Button type="button" variant="outline" className="min-h-11" onClick={() => setTaskSheet({ open: true, task })}>검토</Button><Button type="button" className="min-h-11" onClick={() => void toggleTask(task)}>완료</Button></article>)}
               {lifeContext.projects.filter((project) => project.status === "paused").map((project) => <article key={project.id} className="flex items-center gap-3 border-b border-white/8 py-3"><div className="min-w-0 flex-1"><p className="font-medium">프로젝트 검토 · {project.title}</p><p className="text-sm text-muted-foreground">현재 보류 상태</p></div><Link href="/life" className="inline-flex min-h-11 items-center rounded-xl border border-white/10 px-3 text-sm">프로젝트 열기</Link></article>)}
               {!snapshot.tasks.some((task) => task.status === "open" && (task.priority || (task.dueDate !== null && task.dueDate < today))) && !lifeContext.projects.some((project) => project.status === "paused") && <p className="py-3 text-sm text-muted-foreground">현재 검토가 필요한 작업이나 보류 프로젝트가 없습니다.</p>}

@@ -2,7 +2,7 @@
 
 ## 현재
 
-- PR #57 `feature/personal-os-v2`: Personal OS v2 persistent API 구현. 반복 task 날짜별 instance, 사용자 습관 CRUD/비활성화, D1 주간 회고 저장 및 task/project 기반 Needs Attention을 추가했다. Additive migration 0005–0006을 별도 Wrangler local D1에 적용하고 export/import 복구와 기존 Life 행 보존을 검증했다. TypeScript 검사 통과; PR/merge/production deploy는 대기 중. Gmail은 OAuth/API 경로가 없어 연결되지 않았음을 UI에 표시하며 가짜 메일은 노출하지 않는다.
+- PR #57 `feature/personal-os-v2`: Personal OS v2 API, 반복 task instance, habit CRUD, 주간 회고, 그리고 Gmail read-only OAuth/API 흐름 및 Needs Attention UI를 구현했다. Additive migration 0005–0007을 임시 Wrangler local D1에서 검증했다. PR CI workflow가 typecheck/lint/tests/build/local migration 적용을 수행하도록 추가했다. Gmail OAuth credentials/Google consent 미설정이며, restricted-scope 검토·실제 계정 테스트가 남았다. Sites 배포 인증은 외부 hosting edge가 제공하고 저장소에 Preview 배포 통합이 없어 안전한 Preview URL 검증도 대기 중이다. PR은 open; merge·production D1·production deploy는 수행하지 않는다.
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
 - AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.

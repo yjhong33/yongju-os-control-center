@@ -50,6 +50,13 @@
       "when": 1794150948496,
       "tag": "0006_tiresome_marvel_zombies",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1794152965990,
+      "tag": "0007_gmail_readonly_connector",
+      "breakpoints": true
     }
   ]
 }

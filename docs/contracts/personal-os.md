@@ -104,7 +104,7 @@ Recurring task definitions remain in `personal_os_tasks`. The GET date lazily ma
 }
 ```
 
-Weekly reflections use `operation: "weekly_reflection.save"` with `reflection: { weekStart, goal, achievements, failures, nextActions, freeText }`. The user-entered fields are stored verbatim by `(user_id, experiment_id, week_start)` and are returned in `snapshot.weeklyReflections`. Needs Attention currently derives overdue/priority tasks and paused Life projects from owned D1 records. Gmail status is explicitly unavailable because no Gmail OAuth/API integration exists in this codebase; no email fixtures or fabricated messages are returned.
+Weekly reflections use `operation: "weekly_reflection.save"` with `reflection: { weekStart, goal, achievements, failures, nextActions, freeText }`. The user-entered fields are stored verbatim by `(user_id, experiment_id, week_start)` and are returned in `snapshot.weeklyReflections`. Needs Attention derives overdue/priority tasks and paused Life projects from owned D1 records. A separate read-only Gmail connector is specified in [`gmail.md`](./gmail.md); until OAuth secrets and user consent are configured, the UI reports `not_configured` and returns no sample emails.
 
 Decision update uses `operation: "decision.save"`, the `career-transition` id, and a patch containing one or more of `options`, `hard`, `gaveUp`, `criteria`, `process`, or `learned`. `interpretation` is intentionally not writable and remains empty.
 
@@ -114,4 +114,4 @@ Project link uses `operation: "experiment.link_project"` and `projectId` (or `nu
 
 Additive migrations `drizzle/0005_chubby_norrin_radd.sql` and `drizzle/0006_tiresome_marvel_zombies.sql` create the Personal OS base tables, task-instance and weekly-reflection tables, and add habit metadata/task recurrence start columns. Migration 0006 does not drop, rewrite, or recreate existing tables. Both were applied to an isolated Wrangler local D1; an export was imported into a second isolated local D1 and a pre-existing Life row plus new table definitions were verified. Neither was applied to production.
 
-`repeat` task values are `none`, `daily`, and `weekday`. User-managed habits support `daily`, `weekday`, and `weekly` cadence labels; cadence does not reject off-day logs, which remain valid observations. Gmail/Email Needs Attention, independent milestone records, and email acknowledge/hide state remain unimplemented because no Gmail connector or source contract exists.
+`repeat` task values are `none`, `daily`, and `weekday`. User-managed habits support `daily`, `weekday`, and `weekly` cadence labels; cadence does not reject off-day logs, which remain valid observations. Independent milestone records remain unimplemented. Gmail OAuth/API and owner-scoped acknowledge/hide/snooze state have code and additive migration 0007, but live connection and mailbox behavior remain unverified pending OAuth configuration, restricted-scope review, and user consent.

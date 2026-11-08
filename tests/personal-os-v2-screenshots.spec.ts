@@ -41,6 +41,7 @@ const qaSnapshot: QaSnapshot = {
 test.beforeEach(async ({ page }) => {
   const snapshot = structuredClone(qaSnapshot);
   const mutationResults = new Map<string, unknown>();
+  await page.route("**/api/gmail**", (route) => route.fulfill({ json: { status: "not_configured", messages: [], nextPageToken: null } }));
   await page.route("**/api/personal-os**", async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { snapshot, context: { goal: null, project: null, projects: [] }, today: "2026-11-08" } });
     const input = route.request().postDataJSON() as QaMutation;
@@ -243,9 +244,39 @@ test("weekly reflection persists and restores its text after refresh", async ({ 
 
 test("Needs Attention uses real task state and clearly reports unavailable Gmail", async ({ page }) => {
   await signInAndOpen(page, "insights");
-  await expect(page.getByRole("heading", { name: "Needs Attention" })).toBeVisible();
-  await expect(page.getByText(/Gmail 연동: 연결되지 않음/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "이메일 · Needs Attention" })).toBeVisible();
+  await expect(page.getByText(/Gmail 연결 설정이 아직 준비되지 않았습니다/)).toBeVisible();
   await expect(page.getByText("Review today's priority")).toBeVisible();
+});
+
+test("Gmail Needs Attention shows a classified message and saves Curlio-only acknowledgement", async ({ page }) => {
+  const operations: Array<Record<string, unknown>> = [];
+  await page.route("**/api/gmail**", async (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: {
+      status: "connected", connectedEmail: null, lastSyncAt: 1794182400000,
+      nextPageToken: null,
+      messages: [{
+        id: "gmail-msg-1", threadId: "gmail-thread-1", from: "McKinsey Insights <insights@mckinsey.com>",
+        subject: "Industrial outlook", snippet: "Read the new research report", receivedAt: 1794182400000,
+        unread: true, labels: ["INBOX", "UNREAD"], status: "open", snoozedUntil: null,
+        classification: { type: "research_insights", confidence: 0.72, reason: "리서치 메일" },
+      }],
+    } });
+    const operation = route.request().postDataJSON() as Record<string, unknown>;
+    operations.push(operation);
+    return route.fulfill({ json: { result: { messageId: operation.messageId, status: operation.operation } } });
+  });
+  await signInAndOpen(page, "insights");
+  const card = page.getByRole("article").filter({ hasText: "Industrial outlook" });
+  await expect(card).toContainText("리서치·인사이트");
+  await expect(card).toContainText("읽지 않음");
+  await expect(card.getByRole("link", { name: "Gmail 원문" })).toHaveAttribute("href", /mail\.google\.com\/mail\/u\/0\/\#all\/gmail-msg-1/);
+  await card.getByRole("button", { name: "확인 완료" }).click();
+  await expect(card).toHaveCount(0);
+  expect(operations).toHaveLength(1);
+  expect(operations[0].operation).toBe("done");
+  await page.getByRole("button", { name: "완료·숨김 보기" }).click();
+  await expect(page.getByRole("article").filter({ hasText: "Industrial outlook" })).toContainText("확인 완료");
 });
 
 test("habit tab state segments update the selected habit without a separate save button", async ({ page }) => {

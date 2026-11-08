@@ -244,6 +244,57 @@ export const personalOsDecisions = sqliteTable(
   (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.id] })],
 );
 
+export const gmailOauthStates = sqliteTable(
+  "gmail_oauth_states",
+  {
+    stateHash: text("state_hash").primaryKey(),
+    userId: text("user_id").notNull(),
+    codeVerifier: text("code_verifier").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    consumedAt: integer("consumed_at"),
+  },
+  (table) => [index("gmail_oauth_states_expiry_idx").on(table.expiresAt)],
+);
+
+export const gmailConnections = sqliteTable("gmail_connections", {
+  userId: text("user_id").primaryKey(),
+  refreshTokenEnc: text("refresh_token_enc").notNull(),
+  grantedScopes: text("granted_scopes").notNull(),
+  connectedEmail: text("connected_email"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+  lastSyncAt: integer("last_sync_at"),
+  syncFailure: text("sync_failure"),
+});
+
+export const gmailAttentionStatus = sqliteTable(
+  "gmail_attention_status",
+  {
+    userId: text("user_id").notNull(),
+    messageId: text("message_id").notNull(),
+    threadId: text("thread_id").notNull(),
+    status: text("status").notNull().default("open"),
+    snoozedUntil: integer("snoozed_until"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.messageId] }),
+    index("gmail_attention_status_user_thread_idx").on(table.userId, table.threadId),
+  ],
+);
+
+export const gmailAttentionMutations = sqliteTable(
+  "gmail_attention_mutations",
+  {
+    userId: text("user_id").notNull(),
+    clientMutationId: text("client_mutation_id").notNull(),
+    responseJson: text("response_json").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.clientMutationId] })],
+);
+
 export const personalOsMutations = sqliteTable("personal_os_mutations", {
   userId: text("user_id").notNull(),
   clientMutationId: text("client_mutation_id").notNull(),
