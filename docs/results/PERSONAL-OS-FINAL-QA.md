@@ -41,13 +41,13 @@ Task CRUD and state changes, overdue preservation, daily/weekly recurrence templ
 
 `drizzle/0026_personal_os.sql` is appended after 0025. It creates 10 Personal OS tables and adds nullable `period_start`/`period_end` columns to `life_projects`. It does not drop, rewrite or delete legacy rows. User and project composite constraints, habit/day uniqueness, occurrence keys and mutation receipts are present. Prior overdue tasks are derived and not auto-completed. Reflection source remains verbatim; no LLM/summary call exists.
 
-A read-only export of the target D1 was kept locally with file mode 0600 at ignored path `outputs/curlio-release/pre-personal-os.sql` (1,322,501 bytes; SHA-256 `cc22751fb008ab17fb30ef3df250d3a4d0ba370e28c2a1d9460a13d76ab1e745`). It was restored into an isolated SQLite DB, then the exact final migration was applied. All prior values in 62 legacy tables and all legacy columns were preserved; the two planned nullable project columns were additive; integrity check was `ok`, foreign-key violations `0`. The export contains private user data and is excluded from Git. No production migration was applied.
+A read-only export of the target D1 was kept locally with file mode 0600 at ignored path `outputs/curlio-release/pre-personal-os-20261108.sql` (1,355,514 bytes; SHA-256 `ed08d68c0224709e362f676c3f2225b730be1963d8e9b3906506173b11e9edd3`). It was restored into an isolated SQLite DB, then the exact final migration was applied. All prior values in 62 legacy tables and all legacy columns were preserved; the two planned nullable project columns were additive; integrity check was `ok`, foreign-key violations `0`. The export contains private user data and is excluded from Git. No production migration was applied.
 
 Rollback plan: restore the prior Worker version while leaving the additive schema in place; old code ignores the new tables and nullable columns. No destructive down migration is required. Restoring the full export to production is an emergency-only recovery because it would overwrite new writes since export; it is not the routine rollback.
 
 ## E. Deployment
 
-No deployment or production D1 migration occurred. The live deployment workflow runs only for pushes/workflow dispatch on `codex/mobile-deploy`; a PR branch push does not trigger it. It checks migration history but does not apply migrations. Release order after approval is: merge the reviewed PR to the deployment branch, apply additive migration 0026 to the existing Worker D1, confirm migration history, run the existing protected deployment workflow, then smoke-test authenticated behavior. Worker CLI credential lacked `workers:write`; deployment should run through the repository's protected GitHub workflow after permissions and its configured gates are confirmed. No secrets were read into this report.
+At QA time, the current Worker deployment was version `cdfd2dc3-cfe1-476c-b838-e858ec0bccc8` at 100% (2026-10-29). No deployment or production D1 migration had occurred at QA time; migration is applied and release action recorded in the deployment follow-up below once completed. The live deployment workflow runs only for pushes/workflow dispatch on `codex/mobile-deploy`; a PR branch push does not trigger it. It checks migration history but does not apply migrations. Release order after approval is: merge the reviewed PR to the deployment branch, apply additive migration 0026 to the existing Worker D1, confirm migration history, run the existing protected deployment workflow, then smoke-test authenticated behavior. Worker CLI credential lacked `workers:write`; deployment should run through the repository's protected GitHub workflow after permissions and its configured gates are confirmed. No secrets were read into this report.
 
 ## F. Production Verification
 
@@ -68,3 +68,8 @@ Public GET to the supplied Worker URL redirected to `/auth/login`; anonymous `PO
 3. Run the protected Worker deployment workflow, then test with a dedicated account and isolated test project/data.
 4. Verify authenticated Tasks, Habits, Reflection, Decision Journal, Insights, reload persistence and existing Projects behavior at the production URL; clean only test-owned data if applicable.
 5. Complete screen-reader QA and add missing recurrence/project-link features only if product scope requires them.
+
+
+## Deployment follow-up
+
+Production apply/deploy actions, if executed after the reviewed PR passed the release gate, are recorded here with the exact schema migration, workflow run, Worker version and authenticated verification status.
