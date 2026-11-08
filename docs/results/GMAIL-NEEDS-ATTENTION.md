@@ -6,7 +6,7 @@ Base: `codex/mobile-deploy` at `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd`
 
 ## Status
 
-Implementation is complete in the isolated working branch. Synthetic Gmail/D1 integration is verified. Production deployment and authenticated real-mail verification remain pending. No production Gmail message, D1 user row, or Gmail read/archive/label state was changed.
+Implementation is complete in the isolated working branch. Synthetic Gmail/D1 integration is verified. Commit `adc3b355310170e3b2eb9a6238aa8020dcd4d459` was pushed to `codex/gmail-attention`; PR [#56](https://github.com/yjhong33/yongju-os-control-center/pull/56) targets `codex/mobile-deploy`. No CI checks were reported at PR inspection. Production deployment and authenticated real-mail verification remain pending. No production Gmail message, D1 user row, or Gmail read/archive/label state was changed.
 
 ## Findings
 
@@ -26,6 +26,10 @@ The old sync only queried selected `Study`/`Daily` labels, hard-coded a Lam/Dail
 Before any proposed production apply, exported the existing private-trial D1 to ignored local file `outputs/curlio-release/pre-gmail-attention-20261108.sql`, mode 0600, size 1,380,618 bytes, SHA-256 `c248e2eaba92a69471a22256065a07f27759f164a80ed92ab773b0c149b6c10a`. Restored the export into isolated SQLite, applied exact SQL 0027–0028, verified the original 72 tables and 1,156 rows/columns unchanged, integrity `ok`, and foreign-key violations `0`. Remote migration ledger reports only 0027 and 0028 pending. **They have not been applied to production.**
 
 Routine rollback would roll back the Worker version while leaving the additive tables in place. Existing code does not read these tables. Restoring the full export is emergency recovery only because doing so would erase legitimate writes made after export. Previous Worker rollback version on the deployed source was `cdfd2dc3-cfe1-476c-b838-e858ec0bccc8`.
+
+## Release gate outcome
+
+The final remote migration status recheck returned Cloudflare API error 7403 (invalid account or insufficient authorization) for the existing trial D1. The migration was not applied, the PR was not merged, and the Worker was not deployed. This preserves the repository's remote migration preflight and deployment controls; an earlier successful export and isolated restore do not substitute for current authorization to query or mutate D1. Retry only after a Cloudflare credential with the required existing-D1 access is available, then verify the migration ledger before applying 0027–0028 and running the existing deployment pipeline.
 
 ## Automated QA
 
