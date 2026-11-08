@@ -7,6 +7,19 @@
   "workers_dev": true,
   "triggers": { "crons": ["0 1 * * 1", "0 15 * * *"] },
   "preview_urls": false,
+  "previews": {
+    "vars": {
+      "BE8_NOTION_ENABLED": "disabled",
+      "TRIAL_EXTERNAL_MODE": "disabled",
+      "TRIAL_CALENDAR_MODE": "disabled"
+    },
+    "d1_databases": [{
+      "binding": "DB",
+      "database_name": "yongju-os-personal-os-pr58-preview-20261109",
+      "database_id": "0366141c-b19e-443c-a9ac-b22c8b2e41db",
+      "migrations_dir": "drizzle"
+    }]
+  },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "observability": { "enabled": false },
   "vars": { "BE8_NOTION_ENABLED": "disabled" },
