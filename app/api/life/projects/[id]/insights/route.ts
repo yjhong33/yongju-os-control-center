@@ -6,4 +6,4 @@ async function handle(request: Request) {
   return handlePersonalOsRequest(request, { getUser: getChatGPTUser, db: env.DB });
 }
 
-export { handle as GET };
+export { handle as GET, handle as PUT };

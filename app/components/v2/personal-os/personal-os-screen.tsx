@@ -10,7 +10,7 @@ import { describeApiError } from "@/lib/personal-os/http-adapter.mjs";
 import { DEFAULT_TASK_SOURCE } from "@/lib/personal-os/experiment-content.mjs";
 import { createAdapter } from "./data-source";
 import { HabitRow, Sheet, TaskRow, WeekGrid, longDate, shortDate } from "./parts";
-import { DecisionPanel, HabitSheetBody, InsightsPanel, RecurrencePanel, ReflectionPanel, TaskSheetBody, textStatus, type TaskDraft } from "./panels";
+import { DecisionPanel, HabitSheetBody, InsightsPanel, RecurrencePanel, ReflectionPanel, TaskSheetBody, WeeklyReflectionCard, textStatus, type TaskDraft } from "./panels";
 import {
   HABIT_STATE_META, TABS, parseTab,
   type Decision, type ErrorInfo, type Habit, type HabitLog, type HabitSlot, type HabitState, type PersonalOsAdapter, type RecurrenceRule, type Reflection,
@@ -561,7 +561,15 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
         : <DecisionPanel draft={decisionValue} dirty={decisionDirty} hasSaved={Boolean(snapshot.decisionSavedAt)} status={decisionStatus}
           errorReason={decisionError?.reason ?? null} signInHref={decisionError?.signIn ? signInHref : null} onEdit={editDecision} onSave={saveDecision} />}
     </div>;
-    return insights && <div className="v2-pos-narrow"><InsightsPanel habits={habits} insights={insights as never} range={range} onRange={setRange} onCreateAction={t => createTask({ title: t, dueDate: M.addDays(today, 1) as string }).then(f => f === null)} /></div>;
+    const mondayOffset = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+    const weekStart = M.addDays(date, -mondayOffset) as string;
+    const reviewDays = Array.from({ length: 7 }, (_, index) => M.addDays(weekStart, index) as string).filter(day => day <= today);
+    const completedThisWeek = snapshot.tasks.filter(task => task.status === "completed" && task.completedOn && reviewDays.includes(task.completedOn)).length;
+    const loggedHabitsThisWeek = Object.keys(snapshot.habitLogs).filter(key => reviewDays.some(day => key.endsWith(`:${day}`))).length;
+    const dailyReflectionsThisWeek = reviewDays.filter(day => savedDays.includes(day)).length;
+    const reviewSummary = `${dailyReflectionsThisWeek}/${reviewDays.length} daily reflections · ${completedThisWeek} tasks completed · ${loggedHabitsThisWeek} habit records`;
+    return insights && <div className="v2-pos-narrow"><InsightsPanel habits={habits} insights={insights as never} range={range} onRange={setRange} onCreateAction={t => createTask({ title: t, dueDate: M.addDays(today, 1) as string }).then(f => f === null)} />
+      <WeeklyReflectionCard key={weekStart} adapter={adapter} weekStart={weekStart} summary={reviewSummary} /></div>;
   };
 
   return <AppShell active="projects" newTask={false}>

@@ -1,12 +1,12 @@
 "use client";
 import {radioKeys} from "./radio-keys";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Pause, Play, Repeat, TriangleAlert } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
 import { DECISION_TITLE } from "@/lib/personal-os/experiment-content.mjs";
 import { cx, shortDate } from "./parts";
 import { PERSONAL_OS_TAB_LABEL } from "../project/project-tab-labels";
-import { SLOT_LABEL, TASK_STATUS_LABEL, WEEKDAY_SHORT, describeRule, type Decision, type Habit, type HabitSlot, type RecurrenceRule, type Reflection, type TaskRepeat, type TaskStatus, type TextSaveStatus } from "./types";
+import { SLOT_LABEL, TASK_STATUS_LABEL, WEEKDAY_SHORT, describeRule, type Decision, type Habit, type HabitSlot, type PersonalOsAdapter, type RecurrenceRule, type Reflection, type TaskRepeat, type TaskStatus, type TextSaveStatus, type WeeklyReflection } from "./types";
 
 /** One status line for an explicitly saved text: never says “Saved” before the server confirmed it. */
 export function textStatus(status: TextSaveStatus, dirty: boolean, hasSaved: boolean): { text: string; tone: string } {
@@ -75,6 +75,47 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, errorReason, sig
       {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save decision journal" : hasSaved ? "Saved" : "Write to save"}
     </button>
   </form>;
+}
+
+const emptyWeekly = (weekStart: string): WeeklyReflection => ({ weekStart, goal: "", achievements: "", failures: "", nextActions: "", freeText: "" });
+const WEEKLY_FIELDS = [
+  ["goal", "Weekly goal"], ["achievements", "Key achievements"], ["failures", "Failure causes"], ["nextActions", "Improvements for next week"], ["freeText", "Personal reflection"],
+] as const;
+
+export function WeeklyReflectionCard({ adapter, weekStart, summary }: { adapter: PersonalOsAdapter; weekStart: string; summary: string }) {
+  const [value, setValue] = useState<WeeklyReflection>(() => emptyWeekly(weekStart));
+  const [saved, setSaved] = useState<WeeklyReflection | null>(null);
+  const [status, setStatus] = useState<TextSaveStatus>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const pending = useRef<{ body: string; id: string } | null>(null);
+  useEffect(() => {
+    let active = true;
+    adapter.getWeeklyReflection(weekStart).then(result => {
+      if (!active) return;
+      setSaved(result); setValue(result ?? emptyWeekly(weekStart));
+    }).catch(() => { if (active) setError("Couldn’t load this week’s reflection."); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [adapter, weekStart]);
+  const dirty = JSON.stringify(value) !== JSON.stringify(saved ?? emptyWeekly(weekStart));
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!dirty || status === "saving") return;
+    const body = { ...value }; const encoded = JSON.stringify(body);
+    if (!pending.current || pending.current.body !== encoded) pending.current = { body: encoded, id: crypto.randomUUID() };
+    setStatus("saving"); setError(null);
+    adapter.saveWeeklyReflection(body, pending.current.id).then(result => {
+      pending.current = null; setSaved(result); setValue(result); setStatus("saved");
+    }).catch(() => { setStatus("error"); setError("Couldn’t save. Your text is still here; try again."); });
+  }
+  return <section className="v2-panel v2-pos-q" aria-labelledby="pos-weekly-review-title">
+    <div className="v2-pos-form-head"><div><h2 id="pos-weekly-review-title" className="v2-h2">Weekly reflection</h2><p className="v2-meta">Week of {weekStart} · {summary}</p></div>
+      <span className="v2-pos-tone" data-tone={status === "saved" && !dirty ? "ok" : status === "error" ? "danger" : "muted"} aria-live="polite">{loading ? "Loading" : status === "saving" ? "Saving" : status === "saved" && !dirty ? "Saved" : dirty ? "Editing" : saved ? "Saved reflection" : "Not started"}</span></div>
+    <form className="v2-pos-form" onSubmit={save}>
+      {WEEKLY_FIELDS.map(([key, label]) => <label key={key} className="v2-label">{label}<textarea className="v2-control v2-pos-textarea" lang="ko" rows={key === "freeText" ? 4 : 2} maxLength={12000} value={value[key]} disabled={loading} onChange={event => setValue(current => ({ ...current, [key]: event.target.value }))} /></label>)}
+      {error && <p role="alert" className="v2-alert v2-alert-danger v2-pos-alert">{error}</p>}
+      <button type="submit" className="v2-btn v2-btn-primary v2-pos-wide" disabled={loading || !dirty || status === "saving"}>{status === "saving" ? "Saving…" : status === "error" ? "Try again" : saved ? "Save weekly reflection" : "Save weekly reflection"}</button>
+    </form>
+  </section>;
 }
 
 type Insights = {

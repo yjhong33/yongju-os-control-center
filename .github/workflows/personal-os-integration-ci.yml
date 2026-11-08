@@ -1,0 +1,48 @@
+name: Personal OS production integration CI
+on:
+  pull_request:
+    branches: [codex/mobile-deploy]
+  push:
+    branches: [feature/personal-os-v2-production-integration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-os-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository == 'yjhong33/yongju-os-control-center'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Validate project documents and TypeScript
+        run: |
+          pnpm validate:project
+          pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Validate D1 migration sequence and metadata
+        run: pnpm test:migrations
+      - name: Build private Worker
+        run: pnpm build
+      - name: Install isolated browser runtime
+        run: pnpm exec playwright install chromium
+      - name: Test Personal OS against local authenticated Worker and isolated D1
+        run: pnpm test:personal-os:e2e
+      - name: Run complete unit and integration suite
+        run: pnpm test:all

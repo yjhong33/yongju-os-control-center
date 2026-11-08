@@ -1,8 +1,8 @@
 {
   "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
-  "schemaSha256": "4e19ac9ab9e44b822324e51ca8c9c6e2922199ab3a33279895d1dd08a0b5b50c",
+  "schemaSha256": "57342091c0d6e5112ede7d899a5caa4119fc213064af504ebc915eb41f753bdb",
   "files": {
-    "db/schema.ts": "4e19ac9ab9e44b822324e51ca8c9c6e2922199ab3a33279895d1dd08a0b5b50c",
+    "db/schema.ts": "57342091c0d6e5112ede7d899a5caa4119fc213064af504ebc915eb41f753bdb",
     "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
     "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
     "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
@@ -11,7 +11,7 @@
     "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
     "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
     "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
-    "drizzle/meta/_journal.json": "bb6488299f903444853dcac5d450fa8eb6678fe291e0ae54b9dd1d5016b979c5",
+    "drizzle/meta/_journal.json": "1badaa684ae6673401c170ea2ee1e3429d2d47a85d87c9f3ba43d65ef3af5e12",
     "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
     "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
     "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
@@ -27,8 +27,10 @@
     "drizzle/0027_gmail_attention_inbox.sql": "0b91442c292b4dd934e40482af9ba4739a2836f62207621cbabfcb9eec6bcdd6",
     "drizzle/0028_gmail_attention_history_cursor.sql": "26d30b7b770ce00307bb52ea58386dad728279e9032edd553a877f89b5bfa125",
     "drizzle/meta/0027_snapshot.json": "1065cdaa539832a21d6850d13792b2fae3543e7807d32e581c33e30a70463b66",
-    "drizzle/meta/0028_snapshot.json": "4fe2dfa790fd7a3a7b54beeee56deb45304eaad49b386acd8c5cf33c0b9033f9"
+    "drizzle/meta/0028_snapshot.json": "4fe2dfa790fd7a3a7b54beeee56deb45304eaad49b386acd8c5cf33c0b9033f9",
+    "drizzle/0029_personal_os_weekly_reflections.sql": "bf68b99654145c33d4bb5730f9ebe0e45eea1158dcc326c9ec7b3cf120aeaa10",
+    "drizzle/meta/0029_snapshot.json": "41be3a9aa65998ce58138c6ad26a4843fb345053993d000dfd1b3ba37fca87d0"
   },
   "reviewEvidence": "docs/results/GMAIL-NEEDS-ATTENTION.md",
-  "personalOsReview": "Replaced by explicit Gmail Needs Attention migration review; additive-only migrations 0027-0028, isolated production-export restore drill documented in docs/results/GMAIL-NEEDS-ATTENTION.md. Production apply is gated on final PR and release verification."
+  "personalOsReview": "Production-compatible additive migration 0029 adds only owner/project-scoped weekly reflection records with a composite unique key; isolated D1 application and CRUD/replay/owner-boundary tests are in tests/personal-os-weekly-reflections.test.mjs. No production migration has been applied."
 }

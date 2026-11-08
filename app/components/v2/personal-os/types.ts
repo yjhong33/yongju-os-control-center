@@ -21,6 +21,7 @@ export type RecurrenceInput = Omit<RecurrenceRule, "id" | "active"> & { active?:
 export type TaskRepeat = "never" | RecurrenceFrequency;
 
 export type Reflection = { answers: string[]; freeText: string };
+export type WeeklyReflection = { weekStart: string; goal: string; achievements: string; failures: string; nextActions: string; freeText: string; createdAt?: string; updatedAt?: string };
 export type Decision = Record<string, string>;
 
 export type Snapshot = {
@@ -47,6 +48,8 @@ export interface PersonalOsAdapter {
   updateTask(id: string, patch: TaskPatch, clientMutationId?: string): Promise<Task>;
   deleteTask(id: string, clientMutationId?: string): Promise<{ id: string; deleted: true }>;
   saveReflection(date: string, reflection: Reflection, clientMutationId?: string): Promise<Reflection>;
+  getWeeklyReflection(weekStart: string): Promise<WeeklyReflection | null>;
+  saveWeeklyReflection(reflection: WeeklyReflection, clientMutationId?: string): Promise<WeeklyReflection>;
   saveDecision(decision: Decision, clientMutationId?: string): Promise<{ decision: Decision; savedAt: string }>;
 }
 

@@ -161,6 +161,8 @@ Response exactly matches `saveDecision`: `{"decision":{"options":"삼성디스�
 
 Habits array abbreviated to one example; actual contains all project habits. Success rate = success/(success+failure), at least 3 samples; unknown and N/A excluded. Coverage reported separately. Ready requires 3 recorded days; causes ready requires 3 failures with causes. Saved avoidance answer index 3 is used; the existing model trims its display text while the stored reflection remains byte-for-byte unchanged. No new metric or interpretation logic.
 
+Weekly review is stored separately from the daily reflection and decision journal. `GET /api/life/projects/:id/insights?view=weekly-reflection&weekStart=YYYY-MM-DD` returns the saved weekly reflection or `null`; `weekStart` must be a Monday in Asia/Seoul's calendar and not after server today. `PUT` to the same route accepts `{ "weekStart":"2026-11-09", "goal":"...", "achievements":"...", "failures":"...", "nextActions":"...", "freeText":"...", "clientMutationId":"<uuid>" }`. The response returns those six source fields; a repeated mutation UUID replays the first result. Rows are keyed by `(user_id, project_id, week_start)` in additive migration `0029_personal_os_weekly_reflections.sql`.
+
 ## Schema, verification, rollback and handoff
 
 `drizzle/0005_fixed_sersi.sql` adds nullable period_start/period_end to life_projects and six new personal_os_* tables: tasks, habits, habit_logs, reflections, decisions, mutations. All primary keys begin with user_id; task/habit/log indexes start with user_id and project_id. No old columns/rows are altered and no DROP/DELETE/data backfill exists in the migration. Old Life queries continue using their explicit unchanged column lists. Drizzle snapshot and migration journal are included.

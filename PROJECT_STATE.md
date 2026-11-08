@@ -25,6 +25,9 @@
 
 ## 현재
 
+- 2026-11-09 Personal OS v2 운영 구조 통합: 실제 Worker 배포 로그의 source SHA `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd`를 기준으로 `feature/personal-os-v2-production-integration`을 분리했다. PR #57의 별도 schema/API/OAuth는 포팅하지 않고 운영 OIDC, `data_json` Personal OS API, 기존 `gmail_connection` 토큰 경로를 유지했다. PR #55 반복/습관 UI와 PR #56 metadata-only Gmail Needs Attention을 기존 구조에 적용했고 Weekly Reflection은 additive 0029 및 세션 사용자 범위 API/UI로 보완했다. 운영 D1 변경·PR merge·배포는 하지 않았다.
+- 격리 D1에서 migration 0000–0029와 Personal OS CRUD·mutation replay·사용자 격리를 검증했다. Personal OS/Gmail 통합 테스트, typecheck, lint, build를 재실행했다. Preview 전용 DB/Secret 및 Cloudflare Worker 배포 권한이 없어 Preview URL과 인증 브라우저 테스트는 차단 상태다. 실제 Gmail consent/메일 및 운영 D1 적용은 미검증. 자세한 대조: `docs/personal-os/05-production-reconciliation.md`.
+
 - 2026-11-07 Curlio Personal OS 통합: 독립 `codex/personal-os-integration`에서 API 9a731a0와 Claude live UI f5c023b를 통합했다. 초기 사용자 과제 8개·습관 5개, 반복 규칙/날짜별 결과, 습관 편집, 원문 회고/결정, 사용자별 초안과 실제 HTTP 연결을 구현했다. 이전 Personal OS API 단계 기록은 아래 이력으로 보존한다.
 - 실제 로컬 D1에 migration 0000–0006을 --local 적용하고, 브라우저 기록→새로고침 및 서버 프로세스 재시작→새 브라우저 재접속에서 동일한 투두 완료/회고 원문을 확인했다. DB 백업·schema와 테스트 결과/스크린샷은 ignored outputs/curlio에 있다. 운영 DB 변경·배포·PR 병합은 하지 않았다.
 - 통합 검증: Personal OS 55/55, 전체 node tests 159/159, typecheck·lint·validate:project·build 통과, 실제 API 브라우저 20개 시나리오 통과. 상세/제한/재실행: `docs/personal-os/INTEGRATION_RESULT.md`, 계약: `docs/contracts/personal-os.md`.

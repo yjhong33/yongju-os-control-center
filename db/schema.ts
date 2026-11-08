@@ -497,6 +497,11 @@ export const personalOsHabitLogs = sqliteTable("personal_os_habit_logs", {
 export const personalOsReflections = sqliteTable("personal_os_reflections", {
   userId: text("user_id").notNull(), projectId: text("project_id").notNull(), entryDate: text("entry_date").notNull(), dataJson: text("data_json").notNull(), id: text("id"), createdAt: text("created_at"), updatedAt: text("updated_at"),
 }, t => [primaryKey({ columns: [t.userId, t.projectId, t.entryDate] }), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+export const personalOsWeeklyReflections = sqliteTable("personal_os_weekly_reflections", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), weekStart: text("week_start").notNull(),
+  goal: text("goal").notNull().default(""), achievements: text("achievements").notNull().default(""), failures: text("failures").notNull().default(""),
+  nextActions: text("next_actions").notNull().default(""), freeText: text("free_text").notNull().default(""), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.weekStart] }), index("personal_os_weekly_owner_start_idx").on(t.userId, t.weekStart), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
 export const personalOsDecisions = sqliteTable("personal_os_decisions", {
   userId: text("user_id").notNull(), id: text("id").notNull(), projectId: text("project_id").notNull(), dataJson: text("data_json").notNull(), savedAt: text("saved_at"), createdAt: text("created_at"), updatedAt: text("updated_at"),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);

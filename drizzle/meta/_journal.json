@@ -204,6 +204,13 @@
       "when": 1794115038133,
       "tag": "0028_gmail_attention_history_cursor",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1794155913368,
+      "tag": "0029_personal_os_weekly_reflections",
+      "breakpoints": true
     }
   ]
 }
