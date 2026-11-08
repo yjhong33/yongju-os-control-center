@@ -1,4 +1,5 @@
 "use client";
+import {radioKeys} from "./radio-keys";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, MoreHorizontal, Star, TriangleAlert, X } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
@@ -65,7 +66,7 @@ export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggle
     </div>
     <RowError status={status} />
     {expanded && <div id={pickerId} className="v2-pos-picker">
-      <div role="radiogroup" aria-label={`${habit.name} state`} className="v2-pos-states">
+      <div role="radiogroup" onKeyDown={radioKeys} aria-label={`${habit.name} state`} className="v2-pos-states">
         {HABIT_ORDER.map(state => <button key={state} type="button" role="radio" aria-checked={log.state === state} data-state={state}
           className="v2-pos-state-btn" onClick={() => onPick(state)}>
           <span aria-hidden="true">{HABIT_STATE_META[state].symbol}</span>{HABIT_STATE_META[state].label}
@@ -93,7 +94,7 @@ export function TaskRow({ task, today, status, onToggle, onEdit }: { task: Task;
       <span className="v2-pos-task-main">
         <span className="v2-row-title v2-pos-task-title" lang="ko">{task.title}</span>
         <span className="v2-pos-meta">
-          {task.priority && !done && <span className="v2-pos-priority"><Star size={12} aria-hidden="true" />Top priority</span>}
+          {task.priority && !done && <span className="v2-pos-priority"><Star size={12} aria-hidden="true" />{task.priorityLevel === "critical" ? "Critical" : "Top priority"}</span>}
           {overdue > 0 && <StatusBadge tone="danger">Overdue {overdue}d</StatusBadge>}
           {task.status === "on_hold" && <StatusBadge tone="waiting">On hold</StatusBadge>}
           <span>{due}</span>

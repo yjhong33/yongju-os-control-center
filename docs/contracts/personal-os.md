@@ -1,12 +1,14 @@
 # Personal OS persistence contract
 
-Status: implemented for local verification; production migration, deployment and UI connection are not performed. Owner: Codex (server/data); next owner: Claude (HTTP adapter/UI connection). TASK: `TASKS/2026-11-07-personal-os-experiment-api.md`, Issue #48.
+Status: full UI/API integration implemented and verified against local D1, including refresh and server restart. Production migration and deployment are not performed. Owner: Codex. Current TASK: `TASKS/2026-11-07-personal-os-integration.md`, Issue #48. The integration extension below supersedes the historical API-only scope.
 
-## Integration and baseline
+## Integration and baseline (API-only PR #50 history)
 
-The branch starts at main `e6a7ef0`. The frontend predecessor (`claude/nifty-ramanujan-nzd9wb`, through `86fc673`) is not merged into main. Its flow specification, `lib/personal-os/model.mjs`, `demo-adapter.mjs` and original 17 tests are copied verbatim. No `app/life/experiment/*` files are added or changed. Merge shared files with the predecessor by retaining identical source. This PR can be reviewed without the frontend, but the screen needs the frontend predecessor and a subsequent HTTP adapter.
+This paragraph records the earlier API-only delivery. The current integration branch includes the live UI and fixes the modal Back/focus issues described here; see the integration extension below.
 
-1. `POST /api/life/personal-os/bootstrap` with a new `clientMutationId` UUID once when entering the experiment. Authenticated, private, no-store; creates the user's goal (only if no exact-title goal exists), experiment project, 5 habits and empty decision once. Never seeds demo tasks. An existing goal is reused without modification. Concurrent/repeated initialization is safe. Initialization and its first response use the same UUID receipt transaction as every other write. GET on this path returns 405 with Allow: POST and creates nothing.
+The original API branch started at main `e6a7ef0`. PR #49 (`claude/nifty-ramanujan-nzd9wb`, head `86fc673`) is still open: task-sheet Back handling and modal focus containment remain unresolved, so it was not merged into main. Following the user's explicit fallback instruction, that predecessor is now an ancestor of `codex/personal-os-api` through a history-preserving merge, and PR #50 targets the predecessor branch. All `app/life/experiment/*` files are byte-identical to that selected base; the API diff changes no screen files. Its shared model/demo adapter are reused unchanged. Review evidence: `docs/personal-os/PR49_REVIEW.md`. Once PR #49 is fixed and merged, retarget/update PR #50 onto main and check its diff again. Actual screen connection remains a subsequent HTTP adapter task.
+
+1. `POST /api/life/personal-os/bootstrap` with a new `clientMutationId` UUID once when entering the experiment. Authenticated, private, no-store; creates the user's goal (only if no exact-title goal exists), experiment project, 5 habits and empty decision once. Never seeds demo tasks; the integration extension below adds only the eight explicitly user-supplied tasks. An existing goal is reused without modification. Concurrent/repeated initialization is safe. Initialization and its first response use the same UUID receipt transaction as every other write. GET on this path returns 405 with Allow: POST and creates nothing.
 2. Use the returned `projectId` and `decisionId`. Default habit IDs remain `wake`, `water`, `nails`, `no-lying`, `exercise`, isolated by user. Additional habits have UUID IDs.
 3. `GET /api/life/projects/:id/day?date=2026-11-09` supplies exactly `adapter.load()`'s shape. It returns the complete project task list and saved log/reflection maps, preserving the demo adapter's client filtering and week grid. `date` validates the selection; it does not discard other dates.
 4. All mutation responses directly match their corresponding demo adapter methods (no `{ item }` envelope). All successes use HTTP 200.
@@ -49,10 +51,10 @@ Response (IDs shortened here only):
 
 The real response contains all 5 habits. `GET /api/life/projects/:id/experiment` returns the same metadata plus `day: {"phase":"active","dayN":4}`; before/after phases are the shared model's `before`/`ended` objects. IDs are internal opaque strings; adapters should use returned values.
 
-`GET /api/life/projects/:id/day?date=2026-11-09` → empty persisted state, identical to unseeded demo `load()`:
+`GET /api/life/projects/:id/day?date=2026-11-09` → persisted snapshot shape. The tasks list below is abbreviated; bootstrap now creates eight user-supplied tasks (see integration extension):
 
 ```json
-{"tasks":[],"habitLogs":{},"reflections":{},"decision":{"options":"","hard":"","gaveUp":"","criteria":"","process":"","learned":""},"decisionSavedAt":null}
+{"tasks":[{"id":"<projectId>:business-plan","title":"자동 말림 포장재 사업계획서 최종 완성","status":"open","dueDate":"2026-11-06","priority":true,"priorityLevel":"critical","source":"30일 실험","completedOn":null}],"habitLogs":{},"reflections":{},"decision":{"options":"","hard":"","gaveUp":"","criteria":"","process":"","learned":""},"decisionSavedAt":null}
 ```
 
 Missing habit key = `{ "state": "unknown", "causes": [] }` via shared `getHabitLog`; missing reflection date = shared `emptyReflection()`. Do not synthesize failure rows.
@@ -81,7 +83,7 @@ Response (also the task element in load/list):
 {"id":"4396c832-1c84-4847-a49c-665c64674a19","title":"내일 행동","status":"open","dueDate":"2026-11-10","priority":true,"source":"30일 실험","completedOn":null}
 ```
 
-Optional `status` defaults to `open`; `dueDate` null, `priority` false, `source` `30일 실험`. `priority` must be boolean, title trimmed/nonempty. Non-null `recurrence` is rejected: recurring generation is outside scope.
+Optional `status` defaults to `open`; `dueDate` null, `priority` false, `source` `30일 실험`. `priority` must be boolean, title trimmed/nonempty. Non-null embedded `recurrence` is rejected: create a separate rule through the recurrence endpoint described below so template and daily outcomes remain separate.
 
 `PATCH /api/life/tasks/:taskId` request:
 
@@ -166,3 +168,79 @@ Habits array abbreviated to one example; actual contains all project habits. Suc
 Tests: `node --test tests/personal-os-api.test.mjs` uses real in-memory SQLite through the existing transactional D1 helper and the same HTTP request boundary the route modules invoke. It covers TASK §11, persistence/recreation, source preservation, UUID-idempotent POST/concurrent seed and its rollback, auth/foreign IDs, duplicate/cross-endpoint/case-normalized UUIDs, deletion/undo, deliberately interleaved edits/deletes and conflicts, rollback with fault injection, invalid payloads, per-request KST midnight consistency, model parity and additive legacy-data preservation. `pnpm test:personal-os` includes these plus the predecessor's original rule/adapter tests. Build verifies actual route modules; tests inject session lookup rather than impersonating a live Sites session.
 
 Rollback before deployment: revert this code change; no production action has taken place. After a future approved migration, rolling back Worker code can leave the additive tables/columns in place without deleting data. Test rollback retains stored source rows. Do not apply destructive down migrations or clean up mutation receipts automatically. A future production application requires an approved backup/migration procedure. No production D1, LLM, mail, external connector or deployment is touched.
+
+## Curlio persistent integration extension (2026-11-07)
+
+The new full-stack TASK `TASKS/2026-11-07-personal-os-integration.md` supersedes the earlier exclusions for initial tasks, recurrence, habit editing and screen integration. Branch `codex/personal-os-integration` starts from main and safely incorporates API `9a731a0` and Claude's committed live UI `f5c023b`; neither source worktree is edited. The deployed worker is not updated by this work. The stack verified from package/build configuration is Next 16.3.4 compatibility on Vinext 1.0.0-beta.5, React 19.2.6, Cloudflare Workers/Vite, D1 binding DB and Drizzle ORM 0.45.2.
+
+### Real initial data and timestamps
+
+Authenticated POST bootstrap now inserts the eight task titles explicitly supplied by the user. The business-plan task is open, due 2026-11-06, priority=true, priorityLevel="critical". No elapsed deadline changes its status. Initial weekly cleaning and daily scheduled todos have distinct recurrence rules and their first dated task on 2026-11-06. The seed version `personal-os-user-initial-v1` is recorded atomically with tasks, rules and response. Deleting/editing an initial task is respected on subsequent bootstrap calls; seed version prevents resurrection. Existing records are not overwritten. Decision answers remain empty until entered by the user; the career-change topic is a UI heading, not fabricated source text.
+
+Migration 0006_next_master_chief adds nullable created_at/updated_at audit columns and source UUID columns to existing Personal OS tables, plus personal_os_recurrences, personal_os_occurrences, personal_os_seed_versions, personal_os_reflection_analysis. No backfill/DELETE/DROP/UPDATE migration exists. New rows carry real server timestamps, edits preserve created_at and update updated_at. Legacy source UUID/audit columns remain NULL rather than manufacturing history. Task/habit IDs remain user-scoped, reflection/log UUIDs are generated server-side and retained on upsert. Analysis is a separate empty source-linked table with no API writer, LLM call, summary or implicit analysis record.
+
+### Vocabulary compatibility
+
+Input state aliases `completed → success`, `failed → failure`, `unconfirmed → unknown` are accepted. Existing load/log mutation responses keep the original UI vocabulary so all existing consumers still work. Missing logs are unknown/unconfirmed; the unknown/unconfirmed mutation physically removes the row.
+
+For clients needing the new product vocabulary:
+
+`GET /api/life/projects/:id/habit-records?from=2026-11-06&to=2026-11-07` returns records such as:
+
+```json
+[{"id":"<uuid>","habitId":"wake","date":"2026-11-07","state":"completed","causes":[],"createdAt":"2026-11-07T14:00:00.000Z","updatedAt":"2026-11-07T14:00:00.000Z"}]
+```
+
+An absent record is unconfirmed. This list does not synthesize placeholder rows. Old habit-logs map endpoint remains unchanged.
+
+### Habit editing
+
+`PATCH /api/life/habits/:habitId` with `{ "name":"읽기", "slot":"evening", "order":5, "clientMutationId":"<uuid>" }` returns `{ "id":"<habitId>", "name":"읽기", "short":"읽기", "slot":"evening", "order":5 }`. Each field is optional; validation and user scope are identical to creation. Renaming never changes the habit ID or its dated records. The screen's Habits tab includes add/edit controls and reloads metadata so custom habits appear in rows, grid and Insights.
+
+### Recurrence templates versus dated outcomes
+
+- `GET /api/life/projects/:id/recurrences` → rule array.
+- `POST /api/life/projects/:id/recurrences` → new rule, e.g. request:
+
+```json
+{"title":"방 청소","frequency":"weekly","interval":1,"weekdays":[5],"startDate":"2026-11-06","priority":false,"clientMutationId":"5823f6c1-8c4c-48b0-9694-09cbb6a91200"}
+```
+
+Response: `{ "id":"<ruleId>", "projectId":"<projectId>", "title":"방 청소", "frequency":"weekly", "interval":1, "weekdays":[5], "startDate":"2026-11-06", "priority":false, "active":true }`.
+
+- `PATCH /api/life/recurrences/:ruleId` → updated rule, accepting the same editable fields, e.g. `{ "active":false, "clientMutationId":"<uuid>" }`. This stops generation, preserving prior outcomes.
+- Frequency supports daily or weekly, interval integer 1–365. Weekdays use 0=Sunday to 6=Saturday. Weekly intervals anchor to the start date's Monday week. ISO start date, booleans and weekdays are validated. Monthly/yearly rules and a cron runner are not implemented.
+- `POST /api/life/projects/:id/occurrences` with `{ "date":"2026-11-07", "clientMutationId":"<uuid>" }` → `{ "date":"2026-11-07", "materialized":true }`. Generates applicable active rules only for that requested date within the project period, never future records. Before/after period returns a successful no-op; it never auto-completes overdue work.
+- Unique `(user_id, rule_id, occurrence_date)` provides an independent idempotency boundary even across distinct UUIDs/concurrent page opens. Each occurrence references a real task with read-only optional recurrenceId. Completion/hold/delete affects that instance only. Occurrence tombstones remain after task deletion so opening a date does not recreate it. Editing a rule never rewrites historical tasks.
+- The live adapter invokes occurrence POST (with UUID) when loading a selected date, then GET day. GET itself has no write side effects. Generation is lazy on date visits or explicit POST, not background scheduling. Use the dedicated rule endpoint/form rather than embedding a rule in an ordinary task POST.
+- The Tasks tab includes creation and pause/resume controls for recurring rules, retaining the existing task sheet and row interactions.
+
+### Expanded observations
+
+Shared computeInsights additionally returns:
+
+- Each habit: original rate and coverage fractions remain; ratePercent and coveragePercent are 0–100 (rate remains null below 3 completed+failed samples).
+- taskRate: completed/total fraction for non-held tasks whose due date falls in the selected model window. Undated/held tasks are excluded, and empty denominator returns null.
+- reflections: `{ "recorded":1, "days":7 }`, counting saved date rows, including explicitly saved blank source.
+- checks: each window date with habit states (missing=unknown) and reflectionSaved boolean.
+- streaks: habitId and consecutive completed length through the window end, clipped to the model period/window.
+
+Coverage is `(success + failure + not_applicable) / eligible window days` per habit; unknown is excluded from the numerator. It is distinct from success rate. Readiness thresholds, cause counts, evidence source and KST/date arithmetic remain in model.mjs. These are observations, never generated analysis.
+
+### UI persistence and error handling
+
+The integrated Claude HTTP adapter uses real same-origin routes, bootstrap, metadata, occurrence POST and persisted day snapshot. The existing Projects/Life entry and new home Day N shortcut lead to the experiment. DEMO badge/text, error switch and ?today override are removed. Drafts are now scoped to the authenticated user in localStorage, isolating them from old demo drafts and other users' drafts.
+
+Task/habit changes restore on failed save and offer status-appropriate retry/reload/sign-in; reflection/decision failures retain source drafts. Identical text and quick-add/sheet retries reuse UUIDs, including lost acknowledgements after a successful DB commit. No automatic unsafe replay after input changes. Out-of-order refresh responses cannot replace a newer selection. A disabled blank reflection button no longer claims it was saved. Task sheet traps keyboard focus and disables background interaction; Back closes it.
+
+Development-only failure reproduction: `localStorage.setItem("personal-os:fault", "writes:500")` (also network/400/401/404/409); remove the key to recover. Production ignores this key. Bootstrap and occurrence creation count as loading for this test hook only; both remain POST+UUID on the wire.
+
+### Local verification and operations boundary
+
+See `docs/personal-os/INTEGRATION_RESULT.md` for tests, actual local D1/browser evidence and restart verification. The local D1 migrations 0000–0006 have been applied only with --local. No production data/schema was read, modified, backed up or deployed. Local test data/schema backup lives under ignored outputs/curlio. Production rollout requires an approved remote backup/export, migration review, source/config reconciliation, authorized migration and deployment, then authenticated smoke tests. Code rollback leaves additive schema/data intact; no destructive down migration is provided.
+
+## Curlio v2 live API integration and final QA (2026-11-08)
+
+The production runtime is the Cloudflare Worker `codex/mobile-deploy` source branch, not the older Sites demo documented in the earlier sections. The adapter boundary remains the `demo-adapter.mjs` load and mutation return shapes. The deployed UI route is `/projects?view=experiment`; `/life/experiment` is a bookmark redirect into that route. API requests are authenticated by the existing Google OIDC session and all data access is scoped to that session subject. See `docs/results/PERSONAL-OS-FINAL-QA.md` for status, exact evidence and release gate.
+
+The local Cloudflare Worker + isolated persistent SQLite/D1 browser run passed 20 checks; `pnpm test:all` passed 597 tests. The additive `0026_personal_os.sql` restore drill preserved all original columns and rows in 62 legacy tables and passed SQLite integrity/FK checks. The production URL's anonymous HTML redirect and API 401 were checked. Production migration, authenticated production writes and deployment remain intentionally unperformed pending explicit approval.

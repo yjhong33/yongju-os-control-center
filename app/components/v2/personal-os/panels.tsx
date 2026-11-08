@@ -1,4 +1,5 @@
 "use client";
+import {radioKeys} from "./radio-keys";
 import { useId, useState, type FormEvent } from "react";
 import { TriangleAlert } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
@@ -44,7 +45,7 @@ export function ReflectionPanel({ date, draft, dirty, hasSaved, status, errorRea
     </div>
     {status === "error" && dirty && <SaveFailure reason={errorReason} signInHref={signInHref} />}
     <button type="submit" className="v2-btn v2-btn-primary v2-pos-wide" disabled={!dirty || status === "saving"}>
-      {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save reflection" : "Saved"}
+      {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save reflection" : hasSaved ? "Saved" : "Write to save"}
     </button>
   </form>;
 }
@@ -70,7 +71,7 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, errorReason, sig
     <p className="v2-meta v2-pos-dashed">Analysis: none yet. Any interpretation is stored as a separate record linked to your sentences; your source text is never edited.</p>
     {status === "error" && dirty && <SaveFailure reason={errorReason} signInHref={signInHref} />}
     <button type="submit" className="v2-btn v2-btn-primary v2-pos-wide" disabled={!dirty || status === "saving"}>
-      {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save decision journal" : "Saved"}
+      {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save decision journal" : hasSaved ? "Saved" : "Write to save"}
     </button>
   </form>;
 }
@@ -88,7 +89,7 @@ export function InsightsPanel({ habits, insights, range, onRange, onCreateAction
   const actionId = useId();
   const first = insights.days[0], last = insights.days[insights.days.length - 1];
   return <div className="v2-pos-stack">
-    <div role="radiogroup" aria-label="Range" className="v2-seg v2-pos-seg">
+    <div role="radiogroup" onKeyDown={radioKeys} aria-label="Range" className="v2-seg v2-pos-seg">
       {([7, 30] as const).map(r => <button key={r} type="button" role="radio" aria-checked={range === r} className="v2-seg-btn" onClick={() => onRange(r)}>Last {r} days</button>)}
     </div>
     <p className="v2-meta" style={{ margin: 0 }}>{first ? `${shortDate(first)} – ${shortDate(last)}` : "Before the experiment"} · {insights.recordedDays} of {insights.days.length} days have records</p>
@@ -153,11 +154,11 @@ export function TaskSheetBody({ draft, dueOptions, projectOptions, saving, error
     <label htmlFor={`${id}-t`} className="v2-label">Title</label>
     <input id={`${id}-t`} className="v2-control" lang="ko" value={draft.title} autoFocus maxLength={300} onChange={e => onChange({ title: e.target.value })} />
     <span id={`${id}-d`} className="v2-label">Due</span>
-    <div role="radiogroup" aria-labelledby={`${id}-d`} className="v2-chips">
+    <div role="radiogroup" onKeyDown={radioKeys} aria-labelledby={`${id}-d`} className="v2-chips">
       {dueOptions.map(o => <button key={o.value ?? "none"} type="button" role="radio" aria-checked={draft.dueDate === o.value} className="v2-pos-chip" onClick={() => onChange({ dueDate: o.value })}>{o.label}</button>)}
     </div>
     <span id={`${id}-s`} className="v2-label">Status</span>
-    <div role="radiogroup" aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
+    <div role="radiogroup" onKeyDown={radioKeys} aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
       {(["open", "on_hold", "completed"] as TaskStatus[]).map(s => <button key={s} type="button" role="radio" aria-checked={draft.status === s} className="v2-seg-btn" onClick={() => onChange({ status: s })}>{TASK_STATUS_LABEL[s]}</button>)}
     </div>
     <label htmlFor={`${id}-p`} className="v2-label">Project</label>
@@ -165,11 +166,7 @@ export function TaskSheetBody({ draft, dueOptions, projectOptions, saving, error
       {[...new Set([draft.source, ...projectOptions].filter(Boolean))].map(o => <option key={o} value={o}>{o}</option>)}
     </select>
     <span className="v2-meta">Saved as the task’s project label. A live link to the project needs the API (see handoff).</span>
-    <fieldset className="v2-pos-repeat" disabled aria-describedby={`${id}-r`}>
-      <legend className="v2-label">Repeat</legend>
-      <div className="v2-seg v2-pos-seg">{["Never", "Daily", "Weekdays", "Weekly"].map((label, i) => <button key={label} type="button" role="radio" aria-checked={i === 0} className="v2-seg-btn">{label}</button>)}</div>
-      <span id={`${id}-r`} className="v2-meta">Not available yet — the API doesn’t store repeat rules, so nothing here is saved.</span>
-    </fieldset>
+    <p className="v2-meta">Manage daily and weekly templates under Repeat rules. Each date has its own task.</p>
     <button type="button" role="switch" aria-checked={draft.priority} className="v2-pos-switch-row" onClick={() => onChange({ priority: !draft.priority })}>
       <span>Top priority<span className="v2-meta v2-pos-block">Shown first in the day’s list and the Now card</span></span><span className="v2-pos-switch" aria-hidden="true" />
     </button>
@@ -191,7 +188,7 @@ export function HabitSheetBody({ habits, saving, error, onSave }: { habits: Habi
     <input id={`${id}-n`} className="v2-control" lang="ko" value={name} autoFocus maxLength={300} placeholder="e.g. Read 10 minutes before bed" onChange={e => setName(e.target.value)} aria-describedby={duplicate ? `${id}-dup` : undefined} />
     {duplicate && <span id={`${id}-dup`} className="v2-meta v2-pos-danger-text">You already track this habit.</span>}
     <span id={`${id}-s`} className="v2-label">When</span>
-    <div role="radiogroup" aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
+    <div role="radiogroup" onKeyDown={radioKeys} aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
       {(["morning", "allday", "evening"] as HabitSlot[]).map(s => <button key={s} type="button" role="radio" aria-checked={slot === s} className="v2-seg-btn" onClick={() => setSlot(s)}>{SLOT_LABEL[s]}</button>)}
     </div>
     <p className="v2-meta" style={{ margin: 0 }}>It starts as Not logged on every day. Earlier days are not filled in.</p>

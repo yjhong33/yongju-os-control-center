@@ -25,6 +25,16 @@
 
 ## 현재
 
+- 2026-11-07 Curlio Personal OS 통합: 독립 `codex/personal-os-integration`에서 API 9a731a0와 Claude live UI f5c023b를 통합했다. 초기 사용자 과제 8개·습관 5개, 반복 규칙/날짜별 결과, 습관 편집, 원문 회고/결정, 사용자별 초안과 실제 HTTP 연결을 구현했다. 이전 Personal OS API 단계 기록은 아래 이력으로 보존한다.
+- 실제 로컬 D1에 migration 0000–0006을 --local 적용하고, 브라우저 기록→새로고침 및 서버 프로세스 재시작→새 브라우저 재접속에서 동일한 투두 완료/회고 원문을 확인했다. DB 백업·schema와 테스트 결과/스크린샷은 ignored outputs/curlio에 있다. 운영 DB 변경·배포·PR 병합은 하지 않았다.
+- 통합 검증: Personal OS 55/55, 전체 node tests 159/159, typecheck·lint·validate:project·build 통과, 실제 API 브라우저 20개 시나리오 통과. 상세/제한/재실행: `docs/personal-os/INTEGRATION_RESULT.md`, 계약: `docs/contracts/personal-os.md`.
+- 생성형 분석은 구현하지 않는다. 별도 reflection_analysis 테이블은 비어 있으며 source와 분리된 향후 확장 지점이다. 반복은 daily/weekly를 날짜 방문 시 생성하며 background cron은 없다.
+
+- 2026-11-07 Personal OS API: `codex/personal-os-api`에서 사용자별 D1 저장 API·UUID 멱등 POST seed·과제/습관/회고/결정 원문 저장·공유 모델 기반 Insights를 구현하고 로컬 검증했다. 과제 동시 수정 충돌은 409, 삭제와 겹친 수정은 404로 거절해 기록 유실·재생성을 막고 요청별 KST 시각을 고정했다. PR #50에 후속 보완을 반영한다. 계약: `docs/contracts/personal-os.md`, 결과: `docs/personal-os/CODEX_RESULT_2026-11-07_API.md`.
+- 이 변경의 운영 D1 적용·배포·화면 연결·main 병합은 하지 않았다. additive migration은 `drizzle/0005_fixed_sersi.sql`이며 기존 데이터 보존과 이전 Life 조회 호환성을 임시 SQLite에서 확인했다.
+- 선행 화면 PR #49(head `86fc673`) 재검토: 과제 시트 Back 처리·포커스 제한 결함이 남아 main에 병합하지 않았다. 사용자 지시의 대안에 따라 기존 `codex/personal-os-api`에 `claude/nifty-ramanujan-nzd9wb`를 병합해 선행 브랜치를 기반에 포함하고, PR #50 기준도 해당 브랜치로 변경한다. 이력 재작성 없음. 화면 파일은 선행 소스와 바이트 단위로 동일하다. 검토: `docs/personal-os/PR49_REVIEW.md`.
+- Personal OS 검증: `pnpm test:personal-os` 35/35(규칙 17 + API 18), `test:life` 6/6, `test:lam` 5/5, `test:search` 7/7, `pnpm validate:project`, `pnpm build` 통과. 실제 운영 세션/D1 smoke test와 UI 연결은 후속 검증 대상이다.
+
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
 - AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.
@@ -33,6 +43,13 @@
 - 개발 체계: 비공개 GitHub 공통 저장소에 Codex backend / Claude Code frontend 역할, per-task branch·worktree, API contract와 PR 검증 규칙을 둔다. Sites production source와 GitHub main의 정합성은 별도 TASK에서 검증한다.
 - 외부 연결: 사용자 비공개 GitHub와 Codex Cloud 실제 연결 및 첫 task/PR/merge 완료
 - 메일: 발송 금지, KITECH 항목 승인 대기
+
+## Curlio Personal OS 최종 QA 상태 (2026-11-08)
+
+- 상태: 로컬 통합·검증 완료, 운영 대기. `codex/personal-os-final-qa`에서 Curlio v2 Personal OS와 OIDC 보호 Worker API/D1을 연결하고, 배포 환경과 같은 빌드된 Worker + 격리 SQLite D1 브라우저 흐름을 확인했다. 배포 대상은 기존 Sites 앱이 아닌 Cloudflare Worker `codex/mobile-deploy`다.
+- 테스트: `pnpm test:personal-os` 54, `test:life` 14, `test:lam` 5, `test:search` 9, 전체 `test:all` 597 통과. 실제 브라우저 19개 체크, typecheck/lint/validate/build 통과.
+- DB: additive migration `drizzle/0026_personal_os.sql`은 테이블 10개와 nullable project period 필드 2개를 추가한다. 보호된 원격 export 복구 드릴에서 기존 62개 테이블 행·열 보존, integrity OK, FK 위반 0을 확인했다. 운영 D1은 아직 migration 전 상태다.
+- 운영: 익명 URL redirect와 API 401만 읽기 확인했다. 운영 인증 데이터 smoke test, migration, 배포는 실행하지 않았다. migration과 배포는 사용자 승인/PR 검토 후 진행한다. 정기 rollback은 additive schema를 유지한 Worker version rollback이다. 백업 복구는 그 이후 작성 데이터 유실 위험으로 비상 절차다. 상세 A–H 보고 `docs/results/PERSONAL-OS-FINAL-QA.md`, 계약/실 경로 `docs/contracts/personal-os.md`.
 
 ## 완료
 

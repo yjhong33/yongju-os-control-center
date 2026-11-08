@@ -9,13 +9,16 @@ import { HABITS } from '../lib/personal-os/model.mjs';
 const TODAY = '2026-11-09';
 const habits = HABITS.map((h, order) => ({ ...h, order }));
 function fakeApi() {
-  const calls = [];
+  const calls = []; const list = [...habits];
   const fetchImpl = async (url, init = {}) => {
     const method = init.method ?? 'GET', body = init.body ? JSON.parse(init.body) : null;
     calls.push({ method, url, body });
     if (url.endsWith('personal-os/bootstrap')) return Response.json({ projectId: 'p 1', decisionId: 'd1', period: {}, habits, today: TODAY });
+    if (url.endsWith('/experiment')) return Response.json({ projectId:'p 1',decisionId:'d1',period:{},habits:list,today:TODAY });
+    if (url.endsWith('/occurrences')) return Response.json({date:body.date});
+    if (url.endsWith('/habits') && method==='GET') return Response.json(list);
     if (url.includes('/day')) return Response.json({ tasks: [], habitLogs: {}, reflections: {}, decision: {}, decisionSavedAt: null });
-    if (url.endsWith('/habits') && method === 'POST') return Response.json({ id: 'h-new', name: body.name, short: body.name, slot: body.slot, order: body.order });
+    if (url.endsWith('/habits') && method === 'POST') { const added={ id: 'h-new', name: body.name, short: body.name, slot: body.slot, order: body.order };list.push(added);return Response.json(added); }
     if (url.includes('/logs/')) return Response.json({ state: body.state, causes: body.causes ?? [] });
     return Response.json({ error: { code: 'not_found', message: 'x' } }, { status: 404 });
   };

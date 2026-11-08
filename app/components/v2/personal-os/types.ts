@@ -7,7 +7,7 @@ export type Habit = { id: string; name: string; short: string; slot: HabitSlot; 
 export type HabitLog = { state: HabitState; causes: string[] };
 
 export type TaskStatus = "open" | "completed" | "on_hold";
-export type Task = { id: string; title: string; status: TaskStatus; dueDate: string | null; priority: boolean; source: string; completedOn: string | null };
+export type Task = { id: string; title: string; priorityLevel?: "critical"; recurrenceId?: string; status: TaskStatus; dueDate: string | null; priority: boolean; source: string; completedOn: string | null };
 export type TaskPatch = Partial<Pick<Task, "title" | "dueDate" | "status" | "priority" | "source" | "completedOn">>;
 
 /**
@@ -31,6 +31,11 @@ export type Snapshot = {
 export interface PersonalOsAdapter {
   kind: "demo" | "live";
   load(date?: string): Promise<Snapshot>;
+  getSession(): {projectId: string; today: string; period: typeof import('@/lib/personal-os/model.mjs').EXPERIMENT} | null;
+  getRecurrences(): Promise<Array<{id:string;title:string;frequency:string;active:boolean}>>;
+  createRecurrence(input: unknown, clientMutationId?: string): Promise<unknown>;
+  updateRecurrence(id: string, patch: unknown, clientMutationId?: string): Promise<unknown>;
+  updateHabit(id: string, patch: unknown, clientMutationId?: string): Promise<Habit>;
   getHabits(): Promise<Habit[]>;
   createHabit(input: { name: string; slot: HabitSlot; clientMutationId?: string }): Promise<Habit>;
   setHabitLog(input: { habitId: string; date: string; state: HabitState; causes?: string[]; clientMutationId?: string }): Promise<HabitLog>;

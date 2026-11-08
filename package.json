@@ -27,13 +27,17 @@
     "test:gemini-runtime": "node --test tests/gemini-runtime.test.mjs",
     "test:library": "node --test tests/library.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
-    "test:personal-os": "node --test tests/personal-os.test.mjs tests/personal-os-adapter.test.mjs",
+    "test:personal-os": "node --test tests/personal-os.test.mjs tests/personal-os-api.test.mjs tests/personal-os-http-adapter.test.mjs tests/personal-os-integration.test.mjs",
     "test:ui:personal-os": "node tests/personal-os-ui.browser.mjs",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "test:ui:workroom": "node tests/workroom-readonly-ui.browser.mjs",
-    "test:ui:settings-calendar": "node tests/v2-settings-calendar-ui.browser.mjs"
+    "test:ui:settings-calendar": "node tests/v2-settings-calendar-ui.browser.mjs",
+    "test:all": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:personal-os:e2e": "node tests/personal-os-production.browser.mjs",
+    "test:personal-os:restart": "node tests/personal-os-restart.browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -82,7 +86,8 @@
     "typescript": "5.9.3",
     "vinext": "1.0.0-beta.5",
     "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "wrangler": "4.92.0",
+    "playwright": "1.62.1"
   },
   "type": "module",
   "overrides": {

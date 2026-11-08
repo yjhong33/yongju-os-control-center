@@ -1,4 +1,5 @@
 "use client";
+import {radioKeys} from "./radio-keys";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import AppShell from "../app-shell";
@@ -8,6 +9,7 @@ import { useTabSwipe } from "../tab-swipe";
 import * as M from "@/lib/personal-os/model.mjs";
 import { describeApiError } from "@/lib/personal-os/http-adapter.mjs";
 import { DEFAULT_TASK_SOURCE } from "@/lib/personal-os/experiment-content.mjs";
+import { ExperimentManagement } from "./settings";
 import { createAdapter } from "./data-source";
 import { HabitRow, Sheet, TaskRow, WeekGrid, longDate, shortDate } from "./parts";
 import { DecisionPanel, HabitSheetBody, InsightsPanel, ReflectionPanel, TaskSheetBody, textStatus, type TaskDraft } from "./panels";
@@ -17,22 +19,22 @@ import {
   type RowStatus, type Snapshot, type Tab, type Task, type TaskFilter, type TaskPatch, type TextSaveStatus,
 } from "./types";
 
-const DRAFT_PREFIX = "personal-os:draft:";
+const DRAFT_PREFIX = "personal-os:live-draft:";
 const UNDO_MS = 5000;
 const SAVED_MS = 1400;
 const newId = () => crypto.randomUUID();
 const omit = <T,>(record: Record<string, T>, key: string) => { const next = { ...record }; delete next[key]; return next; };
 
-function readDraft<T>(key: string): T | null { try { const raw = localStorage.getItem(DRAFT_PREFIX + key); return raw ? JSON.parse(raw) as T : null; } catch { return null; } }
-function writeDraft(key: string, value: unknown) { try { if (value == null) localStorage.removeItem(DRAFT_PREFIX + key); else localStorage.setItem(DRAFT_PREFIX + key, JSON.stringify(value)); } catch { /* storage off: draft stays in memory */ } }
-function readReflectionDrafts(): Record<string, Reflection> {
+function readDraft<T>(scope: string, key: string): T | null { try { const raw = localStorage.getItem(DRAFT_PREFIX + scope + ":" + key); return raw ? JSON.parse(raw) as T : null; } catch { return null; } }
+function writeDraft(scope: string, key: string, value: unknown) { try { if (value == null) localStorage.removeItem(DRAFT_PREFIX + scope + ":" + key); else localStorage.setItem(DRAFT_PREFIX + scope + ":" + key, JSON.stringify(value)); } catch { /* storage off: draft stays in memory */ } }
+function readReflectionDrafts(scope: string): Record<string, Reflection> {
   const out: Record<string, Reflection> = {};
   try {
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i) ?? "";
-      const day = key.startsWith(`${DRAFT_PREFIX}reflection:`) ? key.slice(`${DRAFT_PREFIX}reflection:`.length) : "";
+      const day = key.startsWith(`${DRAFT_PREFIX}${scope}:reflection:`) ? key.slice(`${DRAFT_PREFIX}${scope}:reflection:`.length) : "";
       if (!M.isIsoDate(day)) continue;
-      const value = readDraft<Reflection>(`reflection:${day}`);
+      const value = readDraft<Reflection>(scope, `reflection:${day}`);
       if (value) out[day] = M.normalizeReflection(value) as Reflection;
     }
   } catch { /* storage off */ }
@@ -59,9 +61,11 @@ function sortList(filtered: Task[], all: Task[], sort: TaskSort): Task[] {
  * kept as a device draft until the server confirms.
  */
 export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBack?: () => void; projectTitles?: string[] }) {
-  const today = useMemo(() => M.kstToday(new Date()) as string, []);
+  const [today, setToday] = useState(() => M.kstToday(new Date()) as string);
+  const [period, setPeriod] = useState(M.EXPERIMENT);
+  const [draftScope, setDraftScope] = useState("");
   const hour = useMemo(() => M.kstHour(new Date()) as number, []);
-  const minDate = M.firstNavigableDate() as string;
+  const minDate = M.firstNavigableDate(period) as string;
   const [adapter] = useState<PersonalOsAdapter>(() => createAdapter(today));
   const signInHref = typeof window === "undefined" ? "/auth/login" : `/auth/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 
@@ -73,6 +77,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   }, [minDate, today]);
   const [tab, setTab] = useState<Tab>(() => readUrl().tab);
   const [date, setDate] = useState<string>(() => readUrl().date);
+  const dateLoad = useRef(0);
   const [expanded, setExpanded] = useState<string | null>(null);
   const writeUrl = (nextTab: Tab, nextDate: string, mode: "push" | "replace") => {
     const url = new URL(window.location.href);
@@ -84,6 +89,8 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   const changeDate = (next: string, focusHabit: string | null = null) => {
     const clamped = M.clampDate(next, minDate, today) as string;
     setDate(clamped); setExpanded(focusHabit);
+    const ticket = ++dateLoad.current;
+    adapter.load(clamped).then(data => { if(ticket !== dateLoad.current) return; snapRef.current=data; setSnapshot(data); }, () => { if(ticket === dateLoad.current) showToast("Couldn’t load this date. Try refreshing."); });
     if (clamped !== date) writeUrl(tab, clamped, "push");
   };
   useEffect(() => {
@@ -110,17 +117,24 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   const showToast = useCallback((text: string, undo?: () => void) => setToast({ id: Date.now() + Math.random(), text, undo }), [setToast]);
 
   const fetchAll = useCallback(() => {
-    Promise.all([adapter.load(today), adapter.getHabits()]).then(([data, list]) => {
+    Promise.all([adapter.load(), adapter.getHabits()]).then(async ([initial, list]) => {
+      const meta = adapter.getSession();
+      if (!meta) throw new Error("Missing server metadata");
+      setToday(meta.today); setPeriod(meta.period); setDraftScope(meta.projectId);
+      const selected = new URL(window.location.href).searchParams.get("date");
+      const selectedDate = selected && M.isIsoDate(selected) ? M.clampDate(selected, M.firstNavigableDate(meta.period), meta.today) as string : meta.today;
+      const data = selectedDate === meta.today ? initial : await adapter.load(selectedDate);
+      setDate(selectedDate);
       snapRef.current = data; setSnapshot(data); setHabits([...list].sort((a, b) => a.order - b.order));
-      setReflectionDrafts(readReflectionDrafts()); setDecisionDraft(readDraft<Decision>("decision"));
+      setReflectionDrafts(readReflectionDrafts(meta.projectId)); setDecisionDraft(readDraft<Decision>(meta.projectId, "decision"));
       setLoadState("ready"); setLoadError(null);
-    }, error => {
+    }).catch(error => {
       const info = describeApiError(error) as ErrorInfo;
       // A failed refresh keeps what is already on screen.
       if (snapRef.current) { setLoadState("ready"); showToast(`Couldn’t refresh (${info.reason}).`); return; }
       setLoadError(info); setLoadState("error");
     });
-  }, [adapter, today, showToast]);
+  }, [adapter, showToast]);
   useEffect(() => { fetchAll(); }, [fetchAll]);
   const reload = () => { setLoadState(s => (s === "error" ? "loading" : s)); fetchAll(); };
 
@@ -186,8 +200,10 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
     const temp: Task = { id: tempId, title: input.title, status: input.status ?? "open", dueDate: input.dueDate, priority: Boolean(input.priority), source: DEFAULT_TASK_SOURCE, completedOn: input.status === "completed" ? date : null };
     update(s => ({ ...s, tasks: [temp, ...s.tasks] }));
     setRow(`task:${tempId}`, { kind: "saving" });
-    return adapter.createTask({ ...input, clientMutationId: newId() }).then(task => {
-      update(s => ({ ...s, tasks: s.tasks.map(t => (t.id === tempId ? task : t)) }));
+    const mid = mutationIdFor("task:quick", input);
+    return adapter.createTask({ ...input, clientMutationId: mid }).then(task => {
+      if(pendingText.current["task:quick"]?.id===mid) delete pendingText.current["task:quick"];
+      update(s => ({ ...s, tasks: s.tasks.filter(t=>t.id!==task.id).map(t => (t.id === tempId ? task : t)) }));
       setRow(`task:${tempId}`); setRow(`task:${task.id}`, { kind: "saved" });
       later(() => setRows(cur => (cur[`task:${task.id}`]?.kind === "saved" ? omit(cur, `task:${task.id}`) : cur)), SAVED_MS);
       setLive(`${task.title} added`);
@@ -245,14 +261,15 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
     setSheet({ ...sheet, saving: true, error: null });
     const fail = (error: unknown) => { const info = describeApiError(error) as ErrorInfo; setSheet(cur => cur && { ...cur, saving: false, error: `Couldn’t save (${info.reason}).` }); };
     if (sheet.mode === "new") {
-      adapter.createTask({ title: draft.title.trim(), dueDate: draft.dueDate, priority: draft.priority, status: draft.status, source: draft.source, clientMutationId: newId() }).then(task => {
-        update(s => ({ ...s, tasks: [task, ...s.tasks] })); setQuick(""); dismissSheet(); showToast(`${task.title} · added`);
+      adapter.createTask({ title: draft.title.trim(), dueDate: draft.dueDate, priority: draft.priority, status: draft.status, source: draft.source, clientMutationId: mutationIdFor("task:sheet", draft) }).then(task => {
+        delete pendingText.current["task:sheet"];
+        update(s => ({ ...s, tasks: [task, ...s.tasks.filter(t=>t.id!==task.id)] })); setQuick(""); dismissSheet(); showToast(`${task.title} · added`);
       }, fail);
       return;
     }
     const existing = snapRef.current?.tasks.find(t => t.id === sheet.taskId);
     const patch: TaskPatch = { title: draft.title.trim(), dueDate: draft.dueDate, status: draft.status, priority: draft.priority, source: draft.source, completedOn: draft.status === "completed" ? existing?.completedOn ?? date : null };
-    adapter.updateTask(sheet.taskId!, patch, newId()).then(saved => {
+    adapter.updateTask(sheet.taskId!, patch, mutationIdFor(`task:sheet:${sheet.taskId}`, patch)).then(saved => {
       update(s => ({ ...s, tasks: s.tasks.map(t => (t.id === saved.id ? saved : t)) })); dismissSheet(); setLive("Task saved");
     }, fail);
   }
@@ -278,8 +295,9 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   function saveHabitSheet(name: string, slot: HabitSlot) {
     if (sheet?.kind !== "habit") return;
     setSheet({ ...sheet, saving: true, error: null });
-    adapter.createHabit({ name, slot, clientMutationId: newId() }).then(habit => {
-      setHabits(list => [...list, habit]); dismissSheet(); showToast(`${habit.name} · added`);
+    adapter.createHabit({ name, slot, order: habits.length, clientMutationId: mutationIdFor("habit:new", {name,slot}) } as Parameters<PersonalOsAdapter["createHabit"]>[0]).then(habit => {
+      delete pendingText.current["habit:new"];
+      setHabits(list => [...list.filter(h=>h.id!==habit.id), habit]); dismissSheet(); showToast(`${habit.name} · added`);
     }, error => { const info = describeApiError(error) as ErrorInfo; setSheet(cur => cur && { ...cur, saving: false, error: `Couldn’t add the habit (${info.reason}).` }); });
   }
 
@@ -296,7 +314,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   const savedReflection = snapshot?.reflections[date];
   const reflectionDraft = (reflectionDrafts[date] ?? M.normalizeReflection(savedReflection)) as Reflection;
   const reflectionDirty = M.isReflectionDirty(reflectionDraft, savedReflection) as boolean;
-  const editReflection = (patch: Partial<Reflection>) => { const next = { ...reflectionDraft, ...patch }; setReflectionDrafts(cur => ({ ...cur, [date]: next })); writeDraft(`reflection:${date}`, next); };
+  const editReflection = (patch: Partial<Reflection>) => { const next = { ...reflectionDraft, ...patch }; setReflectionDrafts(cur => ({ ...cur, [date]: next })); writeDraft(draftScope, `reflection:${date}`, next); };
   function saveReflection() {
     const day = date, value = reflectionDraft;
     setReflectionStatus(cur => ({ ...cur, [day]: "saving" }));
@@ -306,7 +324,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
       update(s => ({ ...s, reflections: { ...s.reflections, [day]: saved } }));
       setReflectionDrafts(cur => {
         if (cur[day] && JSON.stringify(M.normalizeReflection(cur[day])) !== JSON.stringify(saved)) return cur; // typed while saving
-        writeDraft(`reflection:${day}`, null); return omit(cur, day);
+        writeDraft(draftScope, `reflection:${day}`, null); return omit(cur, day);
       });
       setReflectionStatus(cur => ({ ...cur, [day]: "saved" })); setLive("Reflection saved");
     }, error => {
@@ -320,14 +338,14 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   const savedDecision = snapshot?.decision ?? (M.emptyDecision() as Decision);
   const decisionValue = decisionDraft ?? savedDecision;
   const decisionDirty = JSON.stringify({ ...M.emptyDecision(), ...decisionValue }) !== JSON.stringify({ ...M.emptyDecision(), ...savedDecision });
-  const editDecision = (key: string, value: string) => { const next = { ...decisionValue, [key]: value }; setDecisionDraft(next); writeDraft("decision", next); };
+  const editDecision = (key: string, value: string) => { const next = { ...decisionValue, [key]: value }; setDecisionDraft(next); writeDraft(draftScope, "decision", next); };
   function saveDecision() {
     const value = decisionValue;
     setDecisionStatus("saving");
     adapter.saveDecision(value, mutationIdFor("decision", value)).then(result => {
       delete pendingText.current.decision; setDecisionError(null);
       update(s => ({ ...s, decision: result.decision, decisionSavedAt: result.savedAt }));
-      setDecisionDraft(cur => { if (cur && JSON.stringify(cur) !== JSON.stringify(value)) return cur; writeDraft("decision", null); return null; });
+      setDecisionDraft(cur => { if (cur && JSON.stringify(cur) !== JSON.stringify(value)) return cur; writeDraft(draftScope, "decision", null); return null; });
       setDecisionStatus("saved"); setLive("Decision journal saved");
     }, error => { const info = describeApiError(error) as ErrorInfo; setDecisionError(info); setDecisionStatus("error"); setLive(`Decision journal not saved (${info.reason}). The draft is kept.`); });
   }
@@ -361,7 +379,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
 
   // ---- render ----
   const title = `${M.EXPERIMENT.goalTitle} · ${M.EXPERIMENT.title}`;
-  const isDemo = adapter.kind === "demo";
+  const isDemo = false;
   const head = <header className="v2-page-head v2-pos-head">
     {/* In-place back: this screen shares the /projects shell, so a plain router link would keep it mounted. */}
     <a href="/projects" className="v2-back" onClick={e => { if (!onBack || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onBack(); }}><ChevronLeft size={18} aria-hidden="true" />Projects</a>
@@ -381,7 +399,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
 
   const logs = snapshot.habitLogs;
   const isToday = date === today;
-  const phase = M.experimentDay(date) as { phase: "before" | "active" | "ended"; dayN: number | null; daysUntil?: number };
+  const phase = M.experimentDay(date, period) as { phase: "before" | "active" | "ended"; dayN: number | null; daysUntil?: number };
   const window_ = M.timeWindow(hour) as "morning" | "day" | "evening";
   const states = habits.map(h => M.getHabitState(logs, h.id, date) as HabitState);
   const doneCount = states.filter(s => s === "success").length;
@@ -438,7 +456,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
             <span className="v2-meta">{window_ === "morning" ? `Morning habits logged ${morningLogged}/${morningHabits.length}` : `${doneCount} of ${habits.length} habits done`}</span></>}
       </section>}
       <div className="v2-pos-cols">
-        <div className="v2-pos-col">{habitList}
+        <div className="v2-pos-col"><ExperimentManagement adapter={adapter} habits={habits} mode="habits" onChange={reload} />{habitList}
           <button type="button" className="v2-panel v2-pos-reflect-cta" onClick={openReflection}>
             <span className="v2-row-main"><b className="v2-row-title">{isToday ? (window_ === "evening" ? "Write tonight’s reflection" : "Today’s reflection") : `Reflection · ${shortDate(date)}`}</b>
               <span className="v2-pos-tone" data-tone={reflState.tone}>{reflState.text} · {reflFilled}/6</span></span>
@@ -465,18 +483,19 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
           <option value="smart">Top priority & overdue first</option><option value="due">Due date</option><option value="newest">Recently added</option>
         </select>
       </label>
+      <ExperimentManagement adapter={adapter} habits={habits} mode="recurrences" onChange={reload} />
       {taskQuickAdd}
       {listTasks.length ? <ul className="v2-panel v2-pos-list">{listTasks.map(t => <TaskRow key={t.id} task={t} today={today} status={rows[`task:${t.id}`]} onToggle={() => toggleTask(t)} onEdit={() => openTaskSheet(t)} />)}</ul>
         : <p className="v2-empty">No tasks in this filter.</p>}
-      <p className="v2-meta" style={{ margin: 0 }}>Overdue tasks stay open until you change them. Repeating tasks aren’t available yet.</p>
+      <p className="v2-meta" style={{ margin: 0 }}>Overdue tasks stay open until you change them. Repeating rules create independent tasks for each date.</p>
     </section>;
     if (key === "habits") return <div className="v2-pos-cols">
       <div className="v2-pos-col"><WeekGrid habits={habits} logs={logs} selected={date} today={today} minDate={minDate} onPick={(day, habitId) => changeDate(day, habitId)} /></div>
-      <div className="v2-pos-col">{habitList}
+      <div className="v2-pos-col"><ExperimentManagement adapter={adapter} habits={habits} mode="habits" onChange={reload} />{habitList}
         <button type="button" className="v2-btn v2-pos-wide" onClick={() => openSheet({ kind: "habit", saving: false, error: null })}><Plus size={16} aria-hidden="true" />Add a habit</button></div>
     </div>;
     if (key === "reflection") return <div className="v2-pos-narrow">
-      <div role="radiogroup" aria-label="Reflection type" className="v2-seg v2-pos-seg">
+      <div role="radiogroup" onKeyDown={radioKeys} aria-label="Reflection type" className="v2-seg v2-pos-seg">
         <button type="button" role="radio" aria-checked={reflectionKind === "daily"} className="v2-seg-btn" onClick={() => setReflectionKind("daily")}>Daily reflection</button>
         <button type="button" role="radio" aria-checked={reflectionKind === "decision"} className="v2-seg-btn" onClick={() => setReflectionKind("decision")}>Decision journal</button>
       </div>
@@ -501,7 +520,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
       <div className="v2-pos-date">
         <button type="button" className="v2-icon-btn" aria-label="Previous day" disabled={date <= minDate} onClick={() => changeDate(M.addDays(date, -1) as string)}><ChevronLeft size={20} aria-hidden="true" /></button>
         <label className="v2-pos-date-label">
-          <b className="v2-num">{M.dayLabel(date) as string}</b>
+          <b className="v2-num">{M.dayLabel(date, period) as string}</b>
           <span className="v2-meta">{longDate(date)}{isToday ? " · Today" : ""} · KST</span>
           <input type="date" aria-label="Choose a date" min={minDate} max={today} value={date} onChange={e => { if (M.isIsoDate(e.target.value)) changeDate(e.target.value); }} />
         </label>
@@ -528,4 +547,3 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
     <div aria-live="polite" className="v2-sr-only">{live}</div>
   </AppShell>;
 }
-

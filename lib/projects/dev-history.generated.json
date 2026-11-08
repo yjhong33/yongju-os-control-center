@@ -744,6 +744,33 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-11-07-personal-os-experiment-api.md",
+   "title": "Personal OS 30일 실험: 저장 API와 D1 스키마",
+   "date": "2026-11-07",
+   "status": "Completed (사용자 요청 보완·로컬 검증, PR #50 검토 대기)",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-11-07-personal-os-experiment-api.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-11-07-personal-os-integration.md",
+   "title": "Curlio Personal OS persistent integration",
+   "date": "2026-11-07",
+   "status": "Completed (로컬 D1·실제 API·브라우저·재시작 검증; PR 검토 대기)",
+   "state": "done",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-11-07-personal-os-integration.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-11-08-personal-os-final-qa.md",
+   "title": "Personal OS final integration QA and release readiness",
+   "date": "2026-11-08",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-11-08-personal-os-final-qa.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,
@@ -923,6 +950,15 @@
    "status": "Validated — local gates passed; deployment verification pending.",
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/MOBILE-STARTUP.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/PERSONAL-OS-FINAL-QA.md",
+   "title": "Personal OS final integration QA and release readiness",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/PERSONAL-OS-FINAL-QA.md"
   },
   {
    "kind": "result",

@@ -100,8 +100,9 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
   for (const p of projects) if (p.archivedAt) justArchived.delete(p.id);
   const isArchived = (p: { id: string; archivedAt?: string | null }) => Boolean(p.archivedAt) || justArchived.has(p.id);
-  const live = projects.filter(p => !isArchived(p) && p.status === "active");
-  const rest = projects.filter(p => isArchived(p) || p.status !== "active");
+  const ordinary = projects.filter(p => !/^experiment-[a-f0-9]{64}$/.test(p.id));
+  const live = ordinary.filter(p => !isArchived(p) && p.status === "active");
+  const rest = ordinary.filter(p => isArchived(p) || p.status !== "active");
   const moduleFor = (project:Project) => moduleLinks.find(link=>link.projectId===project.id)?.module??null;
   // UX-18: one grid in the account's saved order (the same order as Home's cards); no "Other projects" group, so a
   // project never hides behind a category. Dev log and work projects say what they are on the card instead.
