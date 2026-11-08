@@ -12,9 +12,10 @@ export type HomeData = {
  life: { executionAvailable?: boolean; domains:Array<{id:string;name:string;archivedAt:string|null}>; goals:Array<{id:string;title:string;targetDate:string|null;status:string;provenance:string}>; projects:Array<{id:string;title:string;goalId:string|null;status:string;archivedAt:string|null;provenance:string;nextAction?:string|null;plannedOn?:string|null;execution?:{openCount:number;doneCount:number;blockedCount:number;overdueCount:number;nextStepTitle:string|null;nextStepDueOn:string|null;lastActivityAt:string|null}}>; journal:Array<{id:string;occurredAt:string;title:string;body:string;provenance:string;createdAt?:string}> };
  lamEntries:Array<{id:string;topic:string;studyDate:string;dayNumber:number|null;reviewDate:string|null;createdAt:string;provenance:string}>;
 };
-export type LibraryItem = {id:string;kind:string;title:string;receivedOn:string;arrivalAt?:number|string|null;readAt:string|null;confirmed:boolean;confirmedAt:string|null;provenance:string;sourceService?:string|null;sourceRef?:string|null;originalUrl?:string|null;snippet?:string|null};
+export type LibraryItem = {id:string;kind:string;title:string;receivedOn:string;arrivalAt?:number|string|null;readAt:string|null;confirmed:boolean;confirmedAt:string|null;provenance:string;sourceService?:string|null;sourceRef?:string|null;originalUrl?:string|null;snippet?:string|null;sourceKind?:string;messageId?:string;threadId?:string;sender?:string;senderEmail?:string;category?:string;priorityScore?:number;confidence?:number;reason?:string;pinned?:boolean;gmailReadState?:string};
 /** GET /api/library?view=attention (MAIL-CONFIRM): this week's non-archived materials, newest first, one page, and the summary of the whole cohort. */
 export type AttentionData = {items:LibraryItem[];summary:{unconfirmed:number;confirmed:number;total:number};page:{limit:number;offset:number;hasMore:boolean}};
+export type GmailAttentionData = AttentionData & {state:string;sync:{lastAttemptAt:number|null;lastSuccessAt:number|null;failureCode:string|null;backfillComplete:boolean;moreAvailable:boolean;nextAllowedAt:number|null;scope:string}};
 /**
  * UX-15: Home appears once its first reads are in (they start with the screen's code, see home-deferred). Until then the
  * shell frame shows (UX-26: on a cold start, the Curlio start screen instead). A later refresh keeps the current screen (no flash back to loading);
@@ -24,6 +25,7 @@ export type AttentionData = {items:LibraryItem[];summary:{unconfirmed:number;con
 export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
  const library = usePrivateRead<AttentionData>(HOME_URLS.library, refreshKey);
+ const gmailAttention = usePrivateRead<GmailAttentionData>(HOME_URLS.gmailAttention, refreshKey);
  const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
  // UX-26: on a cold start the start screen stays until Home's first data is in, then fades over the ready Home.
  const [launching, setLaunching] = useState(() => !launch.done);
@@ -37,5 +39,5 @@ export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  if (!life.data) return <>{cover}<AppShell active="home"><PrivateReadState read={life} /></AppShell></>;
  // UX-19: a failed attention read (e.g. 503 schema_required before the confirmation column exists) no longer blanks Home;
  // Needs Attention shows its own error and retry, and nothing pretends to be confirmed or empty.
- return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} attention={library.data} attentionError={library.error} retryAttention={library.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} tasksLoading={tasks.loading && !tasks.data} /></>;
+ return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} attention={library.data} gmailAttention={gmailAttention.data} gmailAttentionError={gmailAttention.error} retryGmailAttention={gmailAttention.retry} attentionError={library.error} retryAttention={library.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} tasksLoading={tasks.loading && !tasks.data} /></>;
 }

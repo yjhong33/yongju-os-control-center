@@ -210,6 +210,8 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0024_ux_18_account_display_settings",
     "0025_mail_confirmation",
     "0026_personal_os",
+    "0027_gmail_attention_inbox",
+    "0028_gmail_attention_history_cursor",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 27 }, (_, index) => index));
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 29 }, (_, index) => index));
 });
