@@ -12,6 +12,64 @@ const sections = [
 const widths = [360, 390, 430] as const;
 const themes = ["light", "dark"] as const;
 const screenshotDirectory = path.resolve("docs/personal-os/screenshots");
+type QaTask = { id: string; title: string; status: string; dueDate: string | null; priority: boolean; completedOn: string | null; source: string; createdAt: number; repeat: string; projectId?: string | null };
+type QaSnapshot = {
+  source: string;
+  habits: Array<{ id: string; name: string; slot: string; order: number }>;
+  habitLogs: Record<string, { state: string; causes: string[] }>;
+  tasks: QaTask[];
+  reflections: Record<string, { answers: string[]; freeText: string }>;
+  decisions: Array<{ id: string; title: string; options: string; hard: string; gaveUp: string; criteria: string; process: string; learned: string; interpretation: string }>;
+};
+type QaMutation = { operation: string; clientMutationId: string; habitId?: string; date?: string; state?: string; causes?: string[]; task?: Partial<QaTask> & { title: string }; patch?: Record<string, unknown>; id?: string; reflection?: { answers: string[]; freeText: string }; projectId?: string | null };
+const qaSnapshot: QaSnapshot = {
+  source: "persistent",
+  habits: [
+    { id: "wake", name: "06:35 기상", slot: "morning", order: 0 },
+    { id: "water", name: "기상 직후 물 마시기", slot: "morning", order: 1 },
+    { id: "nails", name: "손톱 물어뜯지 않기", slot: "allday", order: 2 },
+    { id: "no-lying", name: "퇴근 후 바로 눕지 않기", slot: "evening", order: 3 },
+    { id: "exercise", name: "매일 운동하기", slot: "evening", order: 4 },
+  ],
+  habitLogs: {},
+  tasks: [{ id: "task-review", title: "Review today's priority", status: "open", dueDate: "2026-11-08", priority: true, completedOn: null, source: "QA fixture", createdAt: 1, repeat: "none" }],
+  reflections: {},
+  decisions: [{ id: "career-transition", title: "삼성디스플레이 → Lam Research Field Process Engineer", options: "", hard: "", gaveUp: "", criteria: "", process: "", learned: "", interpretation: "" }],
+};
+
+test.beforeEach(async ({ page }) => {
+  const snapshot = structuredClone(qaSnapshot);
+  const mutationResults = new Map<string, unknown>();
+  await page.route("**/api/personal-os", async (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { snapshot, context: { goal: null, project: null, projects: [] }, today: "2026-11-08" } });
+    const input = route.request().postDataJSON() as QaMutation;
+    if (mutationResults.has(input.clientMutationId)) return route.fulfill({ json: { result: mutationResults.get(input.clientMutationId) } });
+    let result: unknown;
+    if (input.operation === "habit.set") {
+      const key = `${input.habitId}:${input.date}`;
+      if (input.state === "unknown") delete snapshot.habitLogs[key];
+      else snapshot.habitLogs[key] = { state: input.state ?? "unknown", causes: input.state === "failure" ? input.causes ?? [] : [] };
+      result = snapshot.habitLogs[key] ?? { state: "unknown", causes: [] };
+    } else if (input.operation === "task.create") {
+      const created: QaTask = { id: `fixture-${input.clientMutationId}`, title: input.task?.title ?? "새 과제", status: input.task?.status ?? "open", dueDate: input.task?.dueDate ?? null, priority: input.task?.priority ?? false, completedOn: null, source: input.task?.source ?? "30-day experiment", createdAt: Date.now(), repeat: input.task?.repeat ?? "none" };
+      result = created; snapshot.tasks.unshift(created);
+    } else if (input.operation === "task.update") {
+      const task = snapshot.tasks.find((item) => item.id === input.id);
+      if (task) Object.assign(task, input.patch, input.patch?.status === "completed" ? { completedOn: "2026-11-08" } : {});
+      result = task;
+    } else if (input.operation === "task.delete") {
+      snapshot.tasks = snapshot.tasks.filter((item) => item.id !== input.id); result = { id: input.id, deleted: true };
+    } else if (input.operation === "reflection.save") {
+      snapshot.reflections[input.date ?? ""] = input.reflection ?? { answers: [], freeText: "" }; result = input.reflection;
+    } else if (input.operation === "decision.save") {
+      const decision = snapshot.decisions.find((item) => item.id === input.id); if (decision) Object.assign(decision, input.patch); result = decision;
+    } else if (input.operation === "experiment.link_project") {
+      result = { projectId: input.projectId };
+    }
+    mutationResults.set(input.clientMutationId, result);
+    return route.fulfill({ json: { result } });
+  });
+});
 
 for (const [section, label] of sections) {
   for (const width of widths) {
@@ -65,6 +123,15 @@ test("habit sheet records all four states and requires explicit failure action",
   await expect(page.locator('[data-habit="wake"]')).toContainText("실패 · 피곤함");
   await page.getByRole("button", { name: "실행 취소" }).click();
   await expect(page.locator('[data-habit="wake"]')).toContainText("미확인");
+});
+
+test("saved habit record is restored after a page reload", async ({ page }) => {
+  await signInAndOpen(page, "today");
+  await page.getByRole("button", { name: /06:35 기상: 미확인.*누르면 완료로/ }).click();
+  await expect(page.locator('[data-habit="wake"]')).toContainText("완료");
+  await expect(page.getByRole("status").filter({ hasText: "저장됨" })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-habit="wake"]')).toContainText("완료");
 });
 
 test("task edit asks before discarding unsaved changes", async ({ page }) => {
@@ -132,10 +199,10 @@ for (const kind of ["habit-sheet", "task-edit-sheet"] as const) {
   }
 }
 
-test("sample insights show a clear non-persistent sample banner", async ({ page }) => {
+test("insights display saved-data metrics without exposing a sample-data switch", async ({ page }) => {
   await signInAndOpen(page, "insights");
-  await page.getByRole("button", { name: "샘플 보기" }).click();
-  await expect(page.getByRole("status")).toContainText("실제 기록에는 반영되지 않습니다");
+  await expect(page.getByRole("button", { name: "샘플 보기" })).toHaveCount(0);
+  await expect(page.getByText("저장된 기록만 계산하며, 미기록은 실패로 계산하지 않습니다.")).toBeVisible();
 });
 
 test("habit tab state segments update the selected habit without a separate save button", async ({ page }) => {

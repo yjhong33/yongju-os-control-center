@@ -36,6 +36,13 @@
       "when": 1790868938962,
       "tag": "0004_free_madame_masque",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1794142548740,
+      "tag": "0005_chubby_norrin_radd",
+      "breakpoints": true
     }
   ]
 }

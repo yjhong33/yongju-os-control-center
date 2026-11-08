@@ -1,6 +1,6 @@
 # Personal OS v2 screenshots
 
-Playwright viewport captures at 360, 390, and 430px. Light captures apply a QA-only fixture; the live app remains on Curlio's existing dark theme.
+Playwright viewport captures at 360, 390, and 430px. The browser suite uses a QA-only API fixture for consistent screenshots and interaction/reload checks; this is not the live persistence proof. D1 adapter behavior is separately tested against an in-memory SQLite database in `tests/personal-os-api-store.test.mjs`. Light captures apply a QA-only theme; the live app remains on Curlio's existing dark theme.
 
 ## 오늘
 
@@ -43,4 +43,3 @@ Playwright viewport captures at 360, 390, and 430px. Light captures apply a QA-o
 - 360px: [Light](task-edit-sheet-360-light.png) · [Dark](task-edit-sheet-360-dark.png)
 - 390px: [Light](task-edit-sheet-390-light.png) · [Dark](task-edit-sheet-390-dark.png)
 - 430px: [Light](task-edit-sheet-430-light.png) · [Dark](task-edit-sheet-430-dark.png)
-

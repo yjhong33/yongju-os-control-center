@@ -1,57 +1,31 @@
-# Personal OS v2 릴리스 준비 기록
+# Personal OS v2 영속화 및 릴리스 준비
 
-상태: 코드 및 문서 검증 준비 완료, PR #57 미병합. 이 문서는 운영 배포를 수행하지 않으며 배포 승인 자료로 남긴다.
+상태: 실제 API/D1 연동 코드는 구현·테스트했지만, migration은 테스트용 메모리 SQLite에만 적용했다. PR #57은 열려 있으며 merge·production deploy는 수행하지 않았다.
 
-## Demo 노출과 데이터 경계
+## 저장 동작
 
-- 진입점은 기존 `/life` 화면의 Personal OS 링크 1개이며, 화면 경로는 `/life/experiment`다.
-- 페이지는 기존 `requireChatGPTUser` 인증을 그대로 사용한다. 비공개 배포 사이트의 access mode를 변경하지 않는다.
-- 기본 과제/습관 데이터와 편집 결과는 Demo adapter의 브라우저 메모리에 있다. 새로고침 또는 탭 종료 시 사라진다. 회고 초안만 동일 기기의 localStorage에 남는다. Demo 배너와 설정 시트에서 이 차이를 밝힌다.
-- 사이트 대상/ID(배포 참고): YONGJU OS Control Center, `appgprj_6ab690a738508191acc4057e5a2daf51`, 현재 공개 범위는 기존 `custom` 설정. 현재 작업에서는 사이트 설정이나 배포를 건드리지 않는다.
+- `/life/experiment`는 기존 `requireChatGPTUser` 화면 인증과 `getChatGPTUser()` API 인증을 사용한다.
+- `/api/personal-os` GET은 인증 사용자의 snapshot을 반환하고 기준 실험·습관 5개·빈 결정 레코드를 idempotent하게 초기화한다. 가짜 과제/기록은 넣지 않는다.
+- POST는 습관 상태, 과제 생성/수정/삭제, 날짜별 회고, 결정 필드, 기존 Life 프로젝트 연결을 처리한다. 각 조회·수정·삭제는 session `user_id`와 experiment 범위로 제한한다.
+- D1 mutation key `(user_id, client_mutation_id)`와 domain write를 한 batch로 실행한다. 응답 유실 후 동일 요청이 와도 저장한 결과를 반환한다.
+- 회고 원문은 JSON 답변과 자유 일기 문자열로 원형 저장한다. 분석·LLM 기능은 호출하지 않는다.
+- 프로젝트 목록/목표는 기존 `life_projects` / `life_goals`를 재사용한다. 선택한 프로젝트는 실험에 연결되며 생성 과제에 같은 project id가 지정된다.
+- localStorage는 아직 저장하지 않은 회고 초안만 보관한다. 완료 회고와 다른 데이터는 D1을 기준으로 새로고침 후 복원한다.
 
-## 배포 절차와 복구 준비
+## additive migration
 
-- PR #57 병합은 최신 `feature/personal-os-v2` 검증과 저장소 정책 확인 후 별도 승인이 필요하다. 이 작업에서는 merge하지 않는다.
-- 배포는 기존 Sites 배포 파이프라인과 기존 비공개/custom access mode를 유지해야 한다. 저장소 설정 또는 secret을 새로 만들지 않는다.
-- 배포 직전 현재 운영 버전/ID를 기록해 복구 기준으로 삼는다. 배포 후 인증 없는 요청 차단, `/life`, `/life/experiment` 5탭, Demo 표시, habit 체크/undo, Home/Projects 스모크를 확인한다.
-- 문제가 있으면 기존 Sites 도구의 이전 버전 복구 기능으로 롤백한다. DB 변경은 없고 migration 실행도 없다.
+`drizzle/0005_chubby_norrin_radd.sql`은 새 Personal OS 테이블만 생성한다. 기존 Life/D1 테이블과 데이터는 변경하지 않는다. 습관 기록 유일성은 `(user_id, habit_id, day)`, 회고 유일성은 `(user_id, experiment_id, day)`, mutation 유일성은 `(user_id, client_mutation_id)`다. `unknown` 상태는 habit log 행 삭제로 표현한다.
 
-## API·D1 영속화 설계 초안 (실행 금지)
+테스트는 migration을 인메모리 SQLite에 적용하고 소유자 분리, upsert, 멱등 재생, 원문 보존, KST 완료일, 프로젝트 소유권을 검증한다. 이 migration은 로컬 영속 D1이나 운영 D1에는 적용하지 않았다. 운영 적용 전에는 별도 D1 백업·복구 점검, migration 순서 확인, owner-only 테스트 계정 검증이 필요하다. 새 데이터 테이블을 삭제하는 down migration은 제공하지 않는다.
 
-v1.1 계약과 기존 인증 소유권 검증을 확정 기준으로 삼는다. 새 endpoint는 `/api/personal-os/experiments/:experimentId`, 날짜 조회 `/days/:date`, task collection/item, `/habits/:habitId/logs/:date`, `/reflections/:date`, 계획 단위 `/decisions/:decisionId`의 계약을 구체화한 뒤 구현한다. 모든 쿼리는 인증 세션의 `user_id`와 experiment 소유권으로 제한한다. 습관 로그는 `(user_id, habit_id, date)` unique upsert이며 `unknown`은 저장 행 제거로 표현한다. 쓰기에는 `clientMutationId` unique/idempotency 레코드를 사용한다. 서버가 `Asia/Seoul` 오늘 날짜와 Day N을 계산하고, 회고·결정의 원문은 그대로 저장한다. 향후 해석은 별도 레코드 및 근거 ID를 요구한다.
+## PR 및 배포 경계
 
-문서 검토용 SQL 모양만 기록한다. 이 SQL은 초안이며 저장소 migration에 추가하거나 실행하지 않는다.
+- 브랜치: `feature/personal-os-v2`; 기존 PR #57만 갱신한다.
+- 테스트·빌드 이후 변경을 commit/push하고 PR 설명에 실제 D1 API 및 검증 증거를 기록한다.
+- 현재 사용자 지시에 따라 PR merge와 production deployment는 하지 않는다.
+- 운영 전 필수: 변경 사항 review, PR CI, migration을 별도 테스트 D1에 적용, D1 backup/restore 검증, 운영 적용 승인, 새 migration이 적용된 정확한 commit을 기존 비공개 Cloudflare Sites 배포 경로로 배포, 인증·CRUD·새로고침 smoke test.
+- 롤백은 이전 Worker 버전으로 되돌리되 D1 migration은 additive이므로 데이터 테이블/행을 자동 삭제하지 않는다. migration을 되돌려야 할 상황은 쓰기 중단 후 별도 데이터 보존 계획으로 처리한다.
 
-```sql
--- DRAFT ONLY: do not execute or add to migrations
-CREATE TABLE personal_os_habit_logs (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  experiment_id TEXT NOT NULL,
-  habit_id TEXT NOT NULL,
-  day TEXT NOT NULL,
-  state TEXT NOT NULL CHECK (state IN ('success','failure','not_applicable')),
-  causes_json TEXT NOT NULL DEFAULT '[]',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  UNIQUE (user_id, habit_id, day)
-);
-CREATE TABLE personal_os_mutations (
-  user_id TEXT NOT NULL,
-  client_mutation_id TEXT NOT NULL,
-  response_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, client_mutation_id)
-);
-```
+## 미완료 기능·위험
 
-실제 D1 설계에는 기존 테이블/foreign key, 개인정보 최소화, idempotency 응답 보존 기간, 버전 충돌, 반복 task 인스턴스 모델, 날짜 범위 및 cascading 정책 검토가 필요하다. 운영 D1 백업 검증과 별도 환경 migration 테스트 전에는 적용하지 않는다.
-
-## 실제 기록용 전환 전 남은 일
-
-1. API adapter와 소유권 검증을 구현하고 contract test로 다른 사용자 접근 차단을 확인한다.
-2. D1의 additive migration을 별도 테스트 DB에 적용하고 기존 데이터 보존 및 복구 절차를 검증한다.
-3. Demo 안내/오류 시뮬레이션을 실제 모드에서 제거하고 server save 상태·재시도를 표시한다.
-4. 서버 KST 기준, 멱등성, 중복 탭/재시도, audit/log 개인정보 범위를 검증한다.
-5. 별도 테스트 사용자에서 기록→새로고침→동일 값 재조회 및 회고 원문 보존을 확인한다.
-6. 운영 백업, 롤백 기준, 승인된 배포 SHA를 기록한 뒤 별도 승인 절차를 밟는다.
+반복 규칙은 저장되지만 반복 과제 날짜별 실행 인스턴스를 만들지 않는다. 사용자 습관 추가/수정도 아직 지원하지 않는다. `Needs Attention` 원천/API와 milestone 모델이 기존 브랜치에 없어 연결하지 않았다. 주간 리뷰는 저장된 회고·과제·습관을 요약하는 읽기 전용 현황이며 별도 주간 일지 저장은 없다. 이 항목들은 미구현으로 PR과 완료 보고에 명시한다.

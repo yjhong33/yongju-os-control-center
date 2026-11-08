@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const notionSnapshot = sqliteTable("notion_snapshot", {
   scope: text("scope").primaryKey(),
@@ -104,6 +104,112 @@ export const lifeJournalEntries = sqliteTable(
   },
   (table) => [index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt)],
 );
+
+export const personalOsExperiments = sqliteTable(
+  "personal_os_experiments",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date").notNull(),
+    goalId: text("goal_id"),
+    projectId: text("project_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.id] })],
+);
+
+export const personalOsHabits = sqliteTable(
+  "personal_os_habits",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    name: text("name").notNull(),
+    slot: text("slot").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.id] })],
+);
+
+export const personalOsTasks = sqliteTable(
+  "personal_os_tasks",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    title: text("title").notNull(),
+    status: text("status").notNull(),
+    dueDate: text("due_date"),
+    priority: integer("priority", { mode: "boolean" }).notNull().default(false),
+    completedOn: text("completed_on"),
+    source: text("source").notNull(),
+    repeatRule: text("repeat_rule").notNull().default("none"),
+    projectId: text("project_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("personal_os_tasks_user_exp_status_idx").on(table.userId, table.experimentId, table.status)],
+);
+
+export const personalOsHabitLogs = sqliteTable(
+  "personal_os_habit_logs",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    habitId: text("habit_id").notNull(),
+    day: text("day").notNull(),
+    state: text("state").notNull(),
+    causesJson: text("causes_json").notNull().default("[]"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.habitId, table.day] }),
+    index("personal_os_habit_logs_user_exp_day_idx").on(table.userId, table.experimentId, table.day),
+  ],
+);
+
+export const personalOsReflections = sqliteTable(
+  "personal_os_reflections",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    day: text("day").notNull(),
+    answersJson: text("answers_json").notNull(),
+    freeText: text("free_text").notNull().default(""),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.experimentId, table.day] }),
+    index("personal_os_reflections_user_day_idx").on(table.userId, table.day),
+  ],
+);
+
+export const personalOsDecisions = sqliteTable(
+  "personal_os_decisions",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    title: text("title").notNull(),
+    fieldsJson: text("fields_json").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.id] })],
+);
+
+export const personalOsMutations = sqliteTable("personal_os_mutations", {
+  userId: text("user_id").notNull(),
+  clientMutationId: text("client_mutation_id").notNull(),
+  responseJson: text("response_json").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [primaryKey({ columns: [table.userId, table.clientMutationId] })]);
 
 export const aiRequests = sqliteTable(
   "ai_requests",

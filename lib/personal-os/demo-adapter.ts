@@ -1,5 +1,5 @@
 import { addCalendarDays, isIsoDate, kstDateKey, PERSONAL_OS_EXPERIMENT } from "./kst.ts";
-import type { Decision, Habit, HabitState, PersonalOsAdapter, Snapshot, Task, TaskInput, TaskPatch } from "./types.ts";
+import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Snapshot, Task, TaskInput, TaskPatch } from "./types.ts";
 
 export class DemoAdapterError extends Error {
   readonly code: string;
@@ -42,7 +42,7 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
   const today = kstDateKey(now);
   let nextId = 1;
   const initialTask = (id: string, title: string, dueDate: string | null, priority = false, status: Task["status"] = "open", repeat: Task["repeat"] = "none"): Task => ({
-    id, title, status, dueDate, priority, completedOn: status === "completed" ? today : null, source: "Demo example", createdAt: nextId++, repeat,
+    id, title, status, dueDate, priority, completedOn: status === "completed" ? today : null, source: "Demo example", createdAt: nextId++, repeat, projectId: null,
   });
   const state: Snapshot = {
     source: "demo",
@@ -73,6 +73,7 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
     mode: "demo",
     getInitialSnapshot() { return copy(state); },
     async getSnapshot() { return copy(state); },
+    async getContext(): Promise<PersonalOsContext> { return { goal: null, project: null, projects: [] }; },
     setHabitLog({ habitId, date, state: nextState, causes = [], clientMutationId }) {
       if (!isIsoDate(date)) return Promise.reject(new DemoAdapterError("invalid_date", "날짜 형식이 올바르지 않습니다."));
       if (!state.habits.some((habit) => habit.id === habitId)) return Promise.reject(new DemoAdapterError("not_found", "데모 습관을 찾을 수 없습니다."));
@@ -137,6 +138,7 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
         return decision;
       });
     },
+    async linkProject() { throw new DemoAdapterError("unsupported", "Demo에서는 프로젝트를 연결할 수 없습니다."); },
   };
 }
 
