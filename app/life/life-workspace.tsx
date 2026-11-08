@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, ReactNode, useState } from "react";
 import { Archive, CalendarDays, CircleDashed, FolderKanban, History, LoaderCircle, Plus, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 type Domain = { id: string; name: string; archivedAt: string | null };
 type Goal = { id: string; domainId: string | null; title: string; description: string | null; targetDate: string | null; status: string };
@@ -41,6 +42,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
           <div className="mt-5 space-y-2">
             {data.projects.length === 0 ? <Empty title="진행 중인 프로젝트가 없습니다" detail="프로젝트를 만들면 목표와 기록을 한곳에서 따라갈 수 있습니다." /> : data.projects.map((project) => <article key={project.id} className="rounded-xl border border-white/6 bg-white/[.025] p-4"><div className="flex items-start gap-3"><FolderKanban className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" /><div><h3 className="font-medium text-slate-200">{project.title}</h3><p className="mt-1 text-sm text-slate-500">{data.goals.find((goal) => goal.id === project.goalId)?.title ?? "목표 미연결"}</p>{project.description && <p className="mt-2 text-sm leading-6 text-slate-400">{project.description}</p>}</div></div></article>)}
           </div>
+          <Link href="/life/experiment" className="mt-4 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-cyan-300/20 bg-cyan-300/[.06] p-4 transition-colors hover:bg-cyan-300/[.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"><span><span className="block text-xs font-medium tracking-wide text-cyan-200">PERSONAL OS · DEMO</span><span className="mt-1 block font-semibold text-slate-100">첫 30일 실험 열기</span></span><span aria-hidden="true" className="text-cyan-200">→</span></Link>
         </section>
       </div>
 
