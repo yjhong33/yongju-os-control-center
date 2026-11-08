@@ -45,7 +45,7 @@ jobs:
         run: pnpm lint
 
       - name: Unit and integration tests
-        run: node --test tests/*.test.mjs
+        run: node --experimental-strip-types --test tests/*.test.mjs
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
