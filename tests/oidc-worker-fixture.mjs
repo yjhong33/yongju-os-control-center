@@ -1,6 +1,5 @@
-import {createRequire} from 'node:module';import {mkdtempSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {drizzle} from 'drizzle-orm/d1';import {migrate} from 'drizzle-orm/d1/migrator';
+import {mkdtempSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {drizzle} from 'drizzle-orm/d1';import {migrate} from 'drizzle-orm/d1/migrator';import {Miniflare} from 'miniflare';
 import {oidcFixture,responseCookies} from './oidc-fixture.mjs';
-const req=createRequire(import.meta.url),{Miniflare}=createRequire(req.resolve('wrangler/package.json'))('miniflare');
 export async function oidcWorkerFixture({origin,port,inspectorPort,bindings={},outbound}={}){
  const f=await oidcFixture();Object.assign(f.env,bindings);if(origin)f.env.PUBLIC_ORIGIN=origin;const persist=mkdtempSync(join(tmpdir(),'yj-oidc-'));let mf,db,session='';
  const open=async()=>{const root=new URL('../dist/server/',import.meta.url).pathname,modules=readdirSync(root,{recursive:true}).filter(x=>x.endsWith('.js')||x.endsWith('.mjs')).sort((a,b)=>a==='index.js'?-1:b==='index.js'?1:a.localeCompare(b)).map(x=>({type:'ESModule',path:join(root,x)}));
