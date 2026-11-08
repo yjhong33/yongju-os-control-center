@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>30 Days Project 인사이트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1322}
+a{color:#5CCFB4;text-decoration:none}a:hover{color:#8FE0CC}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #5CCFB4;outline-offset:2px}
+:root{--ease:cubic-bezier(.2,.8,.2,1);--t-fast:120ms;--t-base:200ms;--t-slow:420ms}
+button,a[href]{transition:transform var(--t-fast) var(--ease),background-color var(--t-base) var(--ease),border-color var(--t-base) var(--ease),color var(--t-base) var(--ease);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,a[href]:active{transform:scale(.97)}
+.grow-y{transform-origin:bottom;animation:growY var(--t-slow) var(--ease) both}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.grow-x{transform-origin:left;animation:growX var(--t-slow) var(--ease) both}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 1880px; box-sizing: border-box; background: #0E1322; color: #EEF1F7; font-family: 'Inter', 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 0">
+    <a href="Main.dc.html" aria-label="홈으로" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #EEF1F7">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center">
+      <span style="font-size: 16px; font-weight: 600">30 Days Project</span>
+      <span style="font-size: 12px; color: #A3ACBE">Day 4 · 11.6 – 12.5</span>
+    </div>
+    <button aria-label="프로젝트 설정" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #EEF1F7; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+  </header>
+
+  <nav aria-label="보기 전환" style="margin: 12px 16px 0; padding: 4px; background: #161C2C; border-radius: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+    <a href="Experiment.dc.html" style="height: 40px; border-radius: 10px; color: #A3ACBE; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500">기록</a>
+    <a href="Insights.dc.html" aria-current="page" style="height: 40px; border-radius: 10px; background: #26304A; color: #EEF1F7; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">인사이트</a>
+  </nav>
+
+  <div style="padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+
+    <!-- Period filter -->
+    <div role="group" aria-label="기간" style="display: flex; gap: 8px">
+      <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+        <button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{p.bd}}; background: {{p.bg}}; color: {{p.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{p.label}}</button>
+      </sc-for>
+    </div>
+
+    <!-- 1. Summary -->
+    <section style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #A3ACBE">평균 달성률</span>
+          <span style="font-size: 28px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">71<span style="font-size: 15px; color: #A3ACBE">%</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #A3ACBE">완료 / 전체</span>
+          <span style="font-size: 28px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">15<span style="font-size: 15px; color: #A3ACBE"> / 21</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12px; color: #A3ACBE">기록한 날</span>
+          <span style="font-size: 28px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">3<span style="font-size: 15px; color: #A3ACBE">일</span></span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: #1B2234">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5CCFB4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #DDE2EC">달성률이 가장 낮았던 11.7(43%)은 6:35 기상을 놓친 날이에요. 아침이 무너진 날 다른 항목도 함께 떨어졌어요.</p>
+      </div>
+    </section>
+
+    <!-- 2. Daily trend -->
+    <section aria-labelledby="trend-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="trend-h" style="margin: 0; font-size: 15px; font-weight: 600">일별 달성률</h2>
+        <span style="font-size: 12px; color: #A3ACBE">일 단위 · 목표 80%</span>
+      </div>
+      <div role="img" aria-label="1일차 86%, 2일차 43%, 3일차 86%, 4일차 진행 중" style="position: relative; height: 120px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid #2E3650">
+        <div style="position: absolute; left: 0; right: 0; bottom: 96px; border-top: 1.5px dashed #6B7489"></div>
+        <span style="position: absolute; right: 0; bottom: 99px; font-size: 11px; color: #A3ACBE; background: #161C2C; padding-left: 4px">80%</span>
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="30">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%">
+            <span style="font-size: 11px; font-weight: 600; color: #EEF1F7; white-space: nowrap; font-variant-numeric: tabular-nums">{{b.label}}</span>
+            <div class="grow-y" style="animation-delay: {{b.delay}}; width: 100%; height: {{b.h}}; border-radius: 3px 3px 0 0; background: {{b.bg}}; border: {{b.border}}; box-sizing: border-box"></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #A3ACBE; font-variant-numeric: tabular-nums">
+        <span>Day 1</span><span>10</span><span>20</span><span>30</span>
+      </div>
+    </section>
+
+    <!-- 3. Per item -->
+    <section aria-labelledby="item-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="item-h" style="margin: 0; font-size: 15px; font-weight: 600">항목별 달성률</h2>
+        <span style="font-size: 12px; color: #A3ACBE">높은 순</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="7">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px">
+              <span style="display: flex; align-items: center; gap: 8px">{{it.label}}<sc-if value="{{it.low}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; color: #F0B456; background: #2E2616; padding: 2px 6px; border-radius: 6px">가장 낮음</span></sc-if></span>
+              <span style="font-weight: 600; font-variant-numeric: tabular-nums">{{it.pct}}<span style="color: #A3ACBE; font-weight: 400"> · {{it.frac}}</span></span>
+            </div>
+            <div style="height: 8px; border-radius: 4px; background: #262E42; overflow: hidden">
+              <div class="grow-x" style="animation-delay: {{it.delay}}; width: {{it.w}}; height: 100%; border-radius: 4px; background: {{it.bg}}"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- 4. Keystone / ripple effect -->
+    <section aria-labelledby="key-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 id="key-h" style="margin: 0; font-size: 15px; font-weight: 600">연쇄 효과</h2>
+        <button style="align-self: flex-start; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #2E3650; background: #1B2234; color: #EEF1F7; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer">기준 항목: <strong style="font-weight: 600">6:35 기상</strong>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #A3ACBE">기준 항목을 지킨 날과 놓친 날, 나머지 항목의 달성률 비교</p>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; align-items: center; gap: 10px">
+          <span style="font-size: 13px">지킨 날 <span style="color: #A3ACBE">(2일)</span></span>
+          <div style="height: 20px; border-radius: 5px; background: #262E42"><div class="grow-x" style="width: 83%; height: 100%; border-radius: 5px; background: #5CCFB4"></div></div>
+          <span style="font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums">83%</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; align-items: center; gap: 10px">
+          <span style="font-size: 13px">놓친 날 <span style="color: #A3ACBE">(1일)</span></span>
+          <div style="height: 20px; border-radius: 5px; background: #262E42"><div class="grow-x" style="animation-delay: 80ms; width: 50%; height: 100%; border-radius: 5px; background: #F0B456"></div></div>
+          <span style="font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums">50%</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid #2E3650">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3ACBE" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+        <span style="font-size: 12px; line-height: 18px; color: #A3ACBE">표본 3일이라 신뢰도 낮음. 상관관계일 뿐 인과는 아직 판단할 수 없어요. 14일 이상 쌓이면 다시 계산해요.</span>
+      </div>
+    </section>
+
+    <!-- 5. Streaks -->
+    <section aria-labelledby="streak-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="streak-h" style="margin: 0; font-size: 15px; font-weight: 600">연속 기록</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="padding: 12px; border-radius: 12px; background: #173430; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; color: #A7DCCF">이어지는 중</span>
+          <span style="font-size: 14px; font-weight: 600">기상 후 물</span>
+          <span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">3<span style="font-size: 13px; font-weight: 500; color: #A7DCCF">일 연속</span></span>
+        </div>
+        <div style="padding: 12px; border-radius: 12px; background: #173430; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; color: #A7DCCF">이어지는 중</span>
+          <span style="font-size: 14px; font-weight: 600">손톱 안 물기</span>
+          <span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">3<span style="font-size: 13px; font-weight: 500; color: #A7DCCF">일 연속</span></span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; background: #2B2416">
+        <span style="font-size: 14px"><strong style="font-weight: 600">운동</strong> <span style="color: #E8CFA3">2일째 미완료 ✕</span></span>
+        <span style="font-size: 12px; color: #E8CFA3">오늘 하면 다시 시작</span>
+      </div>
+    </section>
+
+    <!-- 6. Weekday pattern (empty state) -->
+    <section aria-labelledby="week-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="week-h" style="margin: 0; font-size: 15px; font-weight: 600">요일별 패턴</h2>
+        <span style="font-size: 12px; color: #A3ACBE; font-variant-numeric: tabular-nums">3 / 14일</span>
+      </div>
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 64px">
+        <div style="height: 40%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 65%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 50%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 80%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 55%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 35%; border-radius: 4px; background: #1E2538"></div>
+        <div style="height: 60%; border-radius: 4px; background: #1E2538"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: #A3ACBE; text-align: center">
+        <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #A3ACBE">2주 기록이 쌓이면 어떤 요일·출근일/휴일에 무너지는지 보여드려요.</p>
+    </section>
+
+    <!-- 7. Reflection -->
+    <section aria-labelledby="refl-h" style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="refl-h" style="margin: 0; font-size: 15px; font-weight: 600">회고에서 보이는 것</h2>
+        <span style="font-size: 12px; color: #A3ACBE; font-variant-numeric: tabular-nums">작성 2 / 3일</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="height: 32px; padding: 0 12px; border-radius: 16px; background: #1E2538; font-size: 13px; display: flex; align-items: center">피곤 <span style="color: #A3ACBE; margin-left: 4px">×2</span></span>
+        <span style="height: 32px; padding: 0 12px; border-radius: 16px; background: #1E2538; font-size: 13px; display: flex; align-items: center">야근 <span style="color: #A3ACBE; margin-left: 4px">×1</span></span>
+        <span style="height: 32px; padding: 0 12px; border-radius: 16px; background: #1E2538; font-size: 13px; display: flex; align-items: center">늦게 잠 <span style="color: #A3ACBE; margin-left: 4px">×1</span></span>
+      </div>
+      <a href="Experiment.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500">지난 회고 모아 보기
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <!-- 8. Tidy + next experiment -->
+    <section style="background: #161C2C; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">정리된 상태 유지</h2>
+        <span style="font-size: 12px; color: #A3ACBE">주 1회 점검</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; font-size: 11px; color: #A3ACBE; text-align: center">
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 28px; border-radius: 6px; border: 1.5px dashed #3A4258"></div>1주</div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 28px; border-radius: 6px; border: 1.5px solid #5CCFB4"></div><span style="color: #5CCFB4">이번 주</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 28px; border-radius: 6px; background: #1E2538"></div>3주</div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 28px; border-radius: 6px; background: #1E2538"></div>4주</div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 28px; border-radius: 6px; background: #1E2538"></div>5주</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="next-h" style="border: 1px solid #2A5A50; background: #12261F; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #5CCFB4">다음 실험 제안</span>
+      <h2 id="next-h" style="margin: 0; font-size: 16px; line-height: 23px; font-weight: 600">‘운동’을 시간과 장소가 정해진 행동으로 바꿔 보기</h2>
+      <p style="margin: 0; font-size: 13px; line-height: 20px; color: #C9D0DD">예: “퇴근 후 바로 스쿼트 20개”. ‘퇴근 후 안 눕기’와 묶으면 두 항목을 한 번에 지킬 수 있어요.</p>
+      <a href="Experiment.dc.html" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 12px; background: #5CCFB4; color: #08221C; font-size: 14px; font-weight: 700; display: flex; align-items: center">To Do 항목 수정</a>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1880}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { period: 'all' };
+  }
+  renderVals() {
+    var self = this;
+    var periods = [{ id: 'all', label: '전체' }, { id: 'week', label: '이번 주' }, { id: 'd7', label: '최근 7일' }].map(function (p) {
+      var on = self.state.period === p.id;
+      return {
+        label: p.label, pressed: on ? 'true' : 'false',
+        bg: on ? '#EEF1F7' : 'transparent', fg: on ? '#0E1322' : '#C9D0DD', bd: on ? '#EEF1F7' : '#2E3650',
+        pick: function () { self.setState({ period: p.id }); }
+      };
+    });
+    // 예시 데이터
+    var vals = [86, 43, 86];
+    var bars = [];
+    for (var i = 1; i <= 30; i++) {
+      if (i <= 3) {
+        var v = vals[i - 1];
+        bars.push({ label: v, h: v + 'px', bg: v >= 80 ? '#5CCFB4' : '#F0B456', border: '0' });
+      } else if (i === 4) {
+        bars.push({ label: '', h: '10px', bg: 'transparent', border: '1.5px dashed #5CCFB4' });
+      } else {
+        bars.push({ label: '', h: '4px', bg: '#262E42', border: '0' });
+      }
+    }
+    var raw = [
+      ['기상 후 물', 3], ['손톱 안 물기', 3], ['6:35 기상', 2], ['퇴근 후 안 눕기', 2],
+      ['중요한 일 1개', 2], ['일일 회고', 2], ['운동', 1]
+    ];
+    var items = raw.map(function (r, idx) {
+      var pct = Math.round(r[1] / 3 * 100);
+      return { label: r[0], pct: pct + '%', frac: r[1] + '/3', w: pct + '%', low: idx === raw.length - 1, bg: pct < 50 ? '#F0B456' : '#5CCFB4' };
+    });
+    bars.forEach(function (b, i) { b.delay = (i * 12) + 'ms'; });
+    items.forEach(function (it, i) { it.delay = (120 + i * 40) + 'ms'; });
+    return { periods: periods, bars: bars, items: items };
+  }
+}
+</script>
+</body>
+</html>
