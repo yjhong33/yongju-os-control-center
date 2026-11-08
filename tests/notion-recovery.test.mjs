@@ -180,7 +180,7 @@ test("keeps destructive rollback isolated to an explicit local drill database", 
   assert.match(rollback, /Destructive rollback/);
 });
 
-test("keeps existing migrations first and appends new workflow migrations without rewriting history", () => {
+test("keeps existing migrations first and appends Personal OS and Gmail migrations without rewriting history", () => {
   const journal = JSON.parse(readFileSync(new URL("../drizzle/meta/_journal.json", import.meta.url), "utf8"));
   assert.deepEqual(journal.entries.map(({ tag }) => tag), [
     "0000_steep_millenium_guard",
@@ -188,6 +188,9 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0002_robust_colossus",
     "0003_freezing_black_panther",
     "0004_free_madame_masque",
+    "0005_chubby_norrin_radd",
+    "0006_tiresome_marvel_zombies",
+    "0007_gmail_readonly_connector",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4]);
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4, 5, 6, 7]);
 });

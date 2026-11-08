@@ -2,6 +2,7 @@
 
 ## 현재
 
+- PR #57 `feature/personal-os-v2`: Personal OS v2 API, 반복 task instance, habit CRUD, 주간 회고, 그리고 Gmail read-only OAuth/API 흐름 및 Needs Attention UI를 구현했다. Additive migration 0005–0007을 임시 Wrangler local D1에서 검증했다. PR CI workflow가 typecheck/lint/tests/build/local migration 적용을 수행하도록 추가했다. Gmail OAuth credentials/Google consent 미설정이며, restricted-scope 검토·실제 계정 테스트가 남았다. Sites 배포 인증은 외부 hosting edge가 제공하고 저장소에 Preview 배포 통합이 없어 안전한 Preview URL 검증도 대기 중이다. PR은 open; merge·production D1·production deploy는 수행하지 않는다.
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
 - AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.
@@ -45,6 +46,8 @@
 
 ## 증거
 
+- Personal OS PR #57: session user_id 소유 API, 습관/과제/회고/결정 D1 스키마, idempotent write, KST 날짜, Life project link 구현. 저장소 테스트·Playwright QA·전체 테스트 및 빌드 결과는 PR 설명/실행 보고에 기록. `tsc --noEmit`에는 main에서 이미 존재한 7개 타입 오류가 남아 있음. migration은 메모리 SQLite 외 미적용.
+- Personal OS API 계약: `docs/contracts/personal-os.md`; v2 디자인 대조: `docs/personal-os/02-v2-gap.md`; 미완료·운영 준비: `docs/personal-os/04-release-readiness.md`.
 - Task 26: 서버 전용 Responses API, 사용자별 10회/UTC일, 2,000 출력토큰, 45초 timeout, 자동 재시도 없음, 도구 없음, store=false, 원자적 실행 선점 및 실패 원장 구현.
 - Task 26 검증: 전체 테스트 86/86, build, project validation 통과. provider는 mock 검증이며 live OpenAI 호출은 0회.
 - Task 26 추가 typecheck: 기존 Life/Lam/Mission Control 타입 오류가 남음. 이번 Workroom 변경의 타입 오류는 수정.

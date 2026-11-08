@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const notionSnapshot = sqliteTable("notion_snapshot", {
   scope: text("scope").primaryKey(),
@@ -104,6 +104,203 @@ export const lifeJournalEntries = sqliteTable(
   },
   (table) => [index("life_journal_user_date_idx").on(table.userId, table.occurredAt, table.createdAt)],
 );
+
+export const personalOsExperiments = sqliteTable(
+  "personal_os_experiments",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date").notNull(),
+    goalId: text("goal_id"),
+    projectId: text("project_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.id] })],
+);
+
+export const personalOsHabits = sqliteTable(
+  "personal_os_habits",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    slot: text("slot").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    repeatRule: text("repeat_rule").notNull().default("daily"),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    linkedProjectId: text("linked_project_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.id] })],
+);
+
+export const personalOsTasks = sqliteTable(
+  "personal_os_tasks",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    title: text("title").notNull(),
+    status: text("status").notNull(),
+    dueDate: text("due_date"),
+    priority: integer("priority", { mode: "boolean" }).notNull().default(false),
+    completedOn: text("completed_on"),
+    source: text("source").notNull(),
+    repeatRule: text("repeat_rule").notNull().default("none"),
+    recurrenceStartDate: text("recurrence_start_date"),
+    projectId: text("project_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("personal_os_tasks_user_exp_status_idx").on(table.userId, table.experimentId, table.status)],
+);
+
+export const personalOsTaskInstances = sqliteTable(
+  "personal_os_task_instances",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    taskId: text("task_id").notNull(),
+    day: text("day").notNull(),
+    status: text("status").notNull().default("open"),
+    completedOn: text("completed_on"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.taskId, table.day] }),
+    index("personal_os_task_instances_user_day_idx").on(table.userId, table.experimentId, table.day),
+  ],
+);
+
+export const personalOsWeeklyReflections = sqliteTable(
+  "personal_os_weekly_reflections",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    weekStart: text("week_start").notNull(),
+    goal: text("goal").notNull().default(""),
+    achievements: text("achievements").notNull().default(""),
+    failures: text("failures").notNull().default(""),
+    nextActions: text("next_actions").notNull().default(""),
+    freeText: text("free_text").notNull().default(""),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.weekStart] })],
+);
+
+export const personalOsHabitLogs = sqliteTable(
+  "personal_os_habit_logs",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    habitId: text("habit_id").notNull(),
+    day: text("day").notNull(),
+    state: text("state").notNull(),
+    causesJson: text("causes_json").notNull().default("[]"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.habitId, table.day] }),
+    index("personal_os_habit_logs_user_exp_day_idx").on(table.userId, table.experimentId, table.day),
+  ],
+);
+
+export const personalOsReflections = sqliteTable(
+  "personal_os_reflections",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    day: text("day").notNull(),
+    answersJson: text("answers_json").notNull(),
+    freeText: text("free_text").notNull().default(""),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.experimentId, table.day] }),
+    index("personal_os_reflections_user_day_idx").on(table.userId, table.day),
+  ],
+);
+
+export const personalOsDecisions = sqliteTable(
+  "personal_os_decisions",
+  {
+    id: text("id").notNull(),
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    title: text("title").notNull(),
+    fieldsJson: text("fields_json").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.id] })],
+);
+
+export const gmailOauthStates = sqliteTable(
+  "gmail_oauth_states",
+  {
+    stateHash: text("state_hash").primaryKey(),
+    userId: text("user_id").notNull(),
+    codeVerifier: text("code_verifier").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    consumedAt: integer("consumed_at"),
+  },
+  (table) => [index("gmail_oauth_states_expiry_idx").on(table.expiresAt)],
+);
+
+export const gmailConnections = sqliteTable("gmail_connections", {
+  userId: text("user_id").primaryKey(),
+  refreshTokenEnc: text("refresh_token_enc").notNull(),
+  grantedScopes: text("granted_scopes").notNull(),
+  connectedEmail: text("connected_email"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+  lastSyncAt: integer("last_sync_at"),
+  syncFailure: text("sync_failure"),
+});
+
+export const gmailAttentionStatus = sqliteTable(
+  "gmail_attention_status",
+  {
+    userId: text("user_id").notNull(),
+    messageId: text("message_id").notNull(),
+    threadId: text("thread_id").notNull(),
+    status: text("status").notNull().default("open"),
+    snoozedUntil: integer("snoozed_until"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.messageId] }),
+    index("gmail_attention_status_user_thread_idx").on(table.userId, table.threadId),
+  ],
+);
+
+export const gmailAttentionMutations = sqliteTable(
+  "gmail_attention_mutations",
+  {
+    userId: text("user_id").notNull(),
+    clientMutationId: text("client_mutation_id").notNull(),
+    responseJson: text("response_json").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.clientMutationId] })],
+);
+
+export const personalOsMutations = sqliteTable("personal_os_mutations", {
+  userId: text("user_id").notNull(),
+  clientMutationId: text("client_mutation_id").notNull(),
+  responseJson: text("response_json").notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [primaryKey({ columns: [table.userId, table.clientMutationId] })]);
 
 export const aiRequests = sqliteTable(
   "ai_requests",

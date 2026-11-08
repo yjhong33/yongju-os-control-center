@@ -32,7 +32,7 @@ export function LamJournalForm({ defaultDate }: { defaultDate: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      const payload = await response.json().catch(() => ({}));
+      const payload = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) {
         throw new Error(payload.error || "저장하지 못했습니다. 다시 시도해 주세요.");
       }
