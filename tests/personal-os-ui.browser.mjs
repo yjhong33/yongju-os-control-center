@@ -1,7 +1,8 @@
 // Personal OS (30-day experiment) UI on the built Worker with a synthetic Google owner and isolated D1 (no real Google).
-// Part A uses the Demo adapter (this branch's default). Part B switches the screen to the live HTTP adapter on 127.0.0.1
-// and answers /api/life/* from an in-test mock shaped exactly like docs/contracts/personal-os.md, to exercise the adapter,
-// error recovery (400/401/404/409/500/network) and reload. Neither part creates anything in a real database.
+// Part A drives the real Worker API on the fixture's isolated local D1 (the app has no demo source any more). Part B answers
+// /api/life/* from an in-test mock shaped like docs/contracts/personal-os.md, to force every error code (400/401/404/409/
+// 500/network) on demand. Nothing here touches a production database. Persistence across Worker restarts is covered by
+// tests/personal-os-production.browser.mjs.
 // Run: pnpm build && YONGJU_PLAYWRIGHT_PATH=<playwright> node tests/personal-os-ui.browser.mjs
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
@@ -39,7 +40,7 @@ try {
   assert.ok(made.status < 300, 'synthetic project ' + made.status);
   browser = await chromium.launch({ channel: 'chrome', headless: true });
 
-  // ---------- Part A: Demo adapter ----------
+  // ---------- Part A: real Worker API on isolated local D1 ----------
   const c = await ctx(); const p = await c.newPage();
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
 
@@ -60,7 +61,7 @@ try {
   });
 
   await open(p);
-  check('Demo badge is shown (records are not saved)', await p.getByText('Demo · not saved').count() === 1);
+  check('no Demo badge (records are saved to the server)', await p.getByText(/Demo ·/).count() === 0);
   const habit = '06:35 기상';
 
   await step('habit one-tap', async () => {
@@ -179,19 +180,35 @@ try {
     await p.goBack(); await p.waitForFunction(() => !new URL(location.href).searchParams.get('date'));
     check('closing with Cancel leaves no extra history step', !new URL(p.url()).searchParams.get('date'));
   });
-  await step('task sheet: project label, repeat not connected', async () => {
+  await step('task sheet: repeat controls (new task only)', async () => {
+    await p.getByRole('tab', { name: '할 일' }).click();
+    await p.getByRole('button', { name: 'Add a task with details' }).click();
+    const nw = p.getByRole('dialog', { name: 'New task' });
+    await nw.getByRole('radio', { name: 'Weekly', exact: true }).click();
+    const sheet = p.getByRole('dialog', { name: 'New repeating task' });
+    await sheet.getByLabel('Title', { exact: true }).fill('E2E 주간 반복');
+    const pressed = await sheet.getByRole('group', { name: 'Repeat on' }).locator('[aria-pressed="true"]').count();
+    await sheet.getByRole('group', { name: 'Repeat on' }).locator('[aria-pressed="true"]').click();
+    check('weekly repeat: today preselected, needs at least one day', pressed === 1 && await sheet.getByRole('button', { name: 'Save repeat rule' }).isDisabled() && await sheet.getByText('Pick at least one day.').count() === 1);
+    check('repeat hides single-task status/project', await sheet.getByLabel('Project').count() === 0 && await sheet.getByText('Starts', { exact: true }).count() === 1);
+    await sheet.getByRole('radio', { name: 'Never', exact: true }).click();
+    check('Never restores Due/Status', await p.getByRole('dialog', { name: 'New task' }).getByText('Due', { exact: true }).count() === 1);
+    await p.getByRole('dialog', { name: 'New task' }).getByRole('button', { name: 'Cancel' }).click();
+    await p.getByRole('dialog').waitFor({ state: 'hidden' });
+  });
+  await step('task sheet: project label', async () => {
     await p.getByRole('tab', { name: '할 일' }).click();
     await p.getByRole('button', { name: /^Edit, hold or delete / }).first().click();
     const ed = p.getByRole('dialog', { name: 'Edit task' });
     const options = await ed.getByLabel('Project').locator('option').allTextContents();
     check('project picker lists Curlio projects', options.includes('[합성] E2E 프로젝트') && options.includes('30일 실험'), options.join(','));
     await ed.getByLabel('Project').selectOption('[합성] E2E 프로젝트');
-    const repeat = ed.locator('fieldset.v2-pos-repeat');
-    check('repeat is visibly not available', await repeat.evaluate(f => f.disabled && [...f.querySelectorAll('button')].every(b => b.matches(':disabled'))) && await ed.getByText(/Not available yet/).count() === 1);
+    check('editing an existing task shows no Repeat control', await ed.getByRole('radio', { name: 'Weekly' }).count() === 0);
     await ed.getByRole('button', { name: 'Save' }).click(); await ed.waitFor({ state: 'hidden' });
     check('project label shown on the row', await p.locator('.v2-pos-task', { hasText: '[합성] E2E 프로젝트' }).count() >= 1);
   });
   await step('sort', async () => {
+    await p.getByRole('button', { name: /^Open \d+/ }).click();
     await p.getByLabel('Sort').selectOption('due');
     const dues = await p.locator('.v2-pos-task .v2-pos-meta').allInnerTexts();
     check('sort by due date changes order', dues.length > 1);
@@ -205,12 +222,12 @@ try {
     check('saved reflection days are listed', await p.getByRole('group', { name: 'Days with a saved reflection' }).getByRole('button').count() >= 1);
     check('date shows KST', await p.getByText(/· KST$/).count() === 1);
   });
-  await step('demo reload resets (not persisted)', async () => {
+  await step('reload keeps records (server, not memory)', async () => {
     await p.reload(); await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();
-    await p.getByRole('tab', { name: '할 일' }).click();
-    check('demo data is not persisted across reload (honest Demo)', await p.locator('.v2-pos-task-title', { hasText: 'E2E 빠른 과제' }).count() === 0);
+    await p.getByRole('tab', { name: '할 일' }).click(); await p.getByRole('button', { name: /^On hold \d+/ }).click();
+    check('quick-added task (edited to On hold) is still there after reload', await p.locator('.v2-pos-task-title', { hasText: 'E2E 빠른 과제' }).count() >= 1);
   });
-  await step('local fault (demo) → restore + retry', async () => {
+  await step('local fault → restore + retry', async () => {
     await p.evaluate(() => localStorage.setItem('personal-os:fault', 'writes:500'));
     await p.getByRole('tab', { name: '오늘' }).click();
     await habitBtn(p, habit).click(); await settled(p);
@@ -220,7 +237,7 @@ try {
     await row.getByRole('button', { name: 'Try again' }).click(); await settled(p);
     check('retry succeeds', await habitState(p, habit) === 'Done');
   });
-  check('no console errors (demo)', errors.length === 0, errors.slice(0, 2).join(' | '));
+  check('no console errors (Part A)', errors.length === 0, errors.slice(0, 2).join(' | '));
   await c.close();
 
   // ---------- responsive / theme / touch ----------
@@ -255,7 +272,7 @@ try {
 
   // ---------- Part B: live HTTP adapter against a contract-shaped mock ----------
   await step('live adapter', async () => {
-    const cc = await ctx({ width: 390, height: 844 }, 'dark', { 'personal-os:source': 'live' }); const pp = await cc.newPage();
+    const cc = await ctx({ width: 390, height: 844 }, 'dark'); const pp = await cc.newPage();
     const db = { tasks: [], logs: {}, refl: {}, decision: { options: '', hard: '', gaveUp: '', criteria: '', process: '', learned: '' }, savedAt: null, receipts: new Map(), habits: [['wake', '06:35 기상', '기상', 'morning'], ['water', '기상 직후 물 마시기', '물', 'morning'], ['nails', '손톱 물어뜯지 않기', '손톱', 'allday'], ['no-lying', '퇴근 후 바로 눕지 않기', '눕지 않기', 'evening'], ['exercise', '매일 운동하기', '운동', 'evening']].map(([id, name, short, slot], order) => ({ id, name, short, slot, order })) };
     let fail = null; const calls = [];
     await pp.route('**/api/life/**', async route => {
@@ -263,10 +280,14 @@ try {
       const body = method === 'GET' ? {} : JSON.parse(req.postData() || '{}');
       calls.push(`${method} ${path}`);
       const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'cache-control': 'private, no-store' }, body: JSON.stringify(data) });
-      if (fail && method !== 'GET' && !path.startsWith('personal-os/bootstrap')) { const f = fail; fail = null; if (f === 'network') return route.abort('internetdisconnected'); return json({ error: { code: { 400: 'invalid_input', 401: 'unauthorized', 404: 'not_found', 409: 'conflict', 500: 'internal_error' }[f], message: 'x' } }, f); }
+      if (fail && method !== 'GET' && !path.startsWith('personal-os/bootstrap') && !path.endsWith('/occurrences')) { const f = fail; fail = null; if (f === 'network') return route.abort('internetdisconnected'); return json({ error: { code: { 400: 'invalid_input', 401: 'unauthorized', 404: 'not_found', 409: 'conflict', 500: 'internal_error' }[f], message: 'x' } }, f); }
       if (body.clientMutationId && db.receipts.has(body.clientMutationId)) return json(db.receipts.get(body.clientMutationId));
       const done = r => { if (body.clientMutationId) db.receipts.set(body.clientMutationId, r); return json(r); };
       if (path === 'personal-os/bootstrap') return done({ projectId: 'p1', decisionId: 'd1', period: {}, habits: db.habits, today: TODAY });
+      if (path === 'projects/p1/experiment') return json({ projectId: 'p1', decisionId: 'd1', today: TODAY, period: { start: '2026-11-06', end: '2026-12-05', length: 30, timeZone: 'Asia/Seoul', id: 'first-30-days', title: '첫 30일 실험', goalTitle: '10년 계획' }, habits: db.habits });
+      if (path === 'projects/p1/occurrences') return done({ date: body.date, materialized: true });
+      if (path === 'projects/p1/habits' && method === 'GET') return json(db.habits);
+      if (path === 'projects/p1/recurrences' && method === 'GET') return json([]);
       if (path === 'projects/p1/day') return json({ tasks: db.tasks, habitLogs: db.logs, reflections: db.refl, decision: db.decision, decisionSavedAt: db.savedAt });
       let m;
       if ((m = path.match(/^habits\/([^/]+)\/logs\/(\d{4}-\d{2}-\d{2})$/))) { const k = `${m[1]}:${m[2]}`; if (body.state === 'unknown') delete db.logs[k]; else db.logs[k] = { state: body.state, causes: body.state === 'failure' ? [...new Set(body.causes ?? [])] : [] }; return done(db.logs[k] ?? { state: 'unknown', causes: [] }); }
