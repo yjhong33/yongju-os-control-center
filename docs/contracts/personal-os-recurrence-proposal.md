@@ -1,6 +1,8 @@
 # Proposal — Personal OS task repeat rules and project link (Claude → Codex)
 
-Status: **proposal, not implemented.** The current contract (`docs/contracts/personal-os.md`) rejects any non-null
+Status (2026-11-08): **§1 superseded** — Codex implemented daily/weekly rules as separate templates (`docs/contracts/personal-os.md` “Recurrence templates versus dated outcomes”) and the screen uses them. **§2 (projectRef) is still a proposal.** Original text:
+
+> Status: proposal, not implemented. The current contract (`docs/contracts/personal-os.md`) rejects any non-null
 `recurrence`, and a task only carries a free-text `source`. The screen shows Repeat as disabled with “Not available yet”,
 and the Project picker stores the chosen Curlio project's **title** in `source` (a label, not a link). Nothing here is
 claimed as saved.
