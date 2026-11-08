@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Personal OS 프로토타입 v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.v2{--bg:#FFFBF5;--card:#FFFFFF;--glass:rgba(255,255,255,.84);--line:#EFE6DA;--line2:#E5DCCF;--fg:#0F172A;--mute:#475569;--pri:#D97706;--onPri:#000000;--priTxt:#92400E;--priWeak:#FEF3C7;--ok:#059669;--onOk:#FFFFFF;--okTxt:#047857;--okWeak:#D1FAE5;--bad:#DC2626;--badWeak:#FEE2E2;--badTxt:#B91C1C;--na:#F1F5F9;--naTxt:#475569;--unk:#64748B;--toast:#0F172A;--toastFg:#FFFFFF;--toastAct:#FCD34D;--scrim:rgba(15,23,42,.45);
+font-family:'Noto Sans KR',Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--fg);background:var(--bg);width:390px;height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
+.v2.dark{--bg:#111317;--card:#1A1D23;--glass:rgba(26,29,35,.84);--line:#2A2F37;--line2:#353B45;--fg:#F1F5F9;--mute:#A8B0BD;--pri:#F59E0B;--onPri:#000000;--priTxt:#FCD34D;--priWeak:#3A2A0C;--ok:#34D399;--onOk:#052E1F;--okTxt:#6EE7B7;--okWeak:#0C3326;--bad:#F87171;--badWeak:#3B1414;--badTxt:#FCA5A5;--na:#232830;--naTxt:#CBD5E1;--unk:#8B95A3;--toast:#F1F5F9;--toastFg:#0F172A;--toastAct:#92400E;--scrim:rgba(0,0,0,.6)}
+.v2 *{box-sizing:border-box}
+.v2 button,.v2 input,.v2 textarea,.v2 select{font:inherit;color:inherit}
+.v2 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.v2 button:not(:disabled):active{transform:scale(.97)}
+.v2 button{transition:transform .12s ease-out,background-color .16s ease-out,color .16s ease-out,border-color .16s ease-out}
+.v2 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.v2 button:disabled{opacity:.45;cursor:default}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.num{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+.appbar{position:relative;display:flex;align-items:center;gap:4px;height:60px;padding:0 4px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);flex:none;z-index:3}
+.appbar .ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.appbar .ttl b{font-size:17px}
+.appbar .ttl span{font-size:13px;color:var(--mute)}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.demo{font-size:11px;font-weight:700;letter-spacing:.06em;border:1px solid var(--line2);color:var(--mute);border-radius:999px;padding:2px 8px}
+.prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--pri);border-radius:0 2px 2px 0}
+.datebar{display:flex;align-items:center;gap:4px;height:52px;padding:0 4px;flex:none;border-bottom:1px solid var(--line);background:var(--bg)}
+.datebar .dl{flex:1;text-align:center;line-height:1.25}
+.datebar .dl b{font-size:16px}
+.datebar .dl span{display:block;font-size:13px;color:var(--mute)}
+.todaybtn{min-height:36px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:0 12px;font-size:13px;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:16px 16px 104px}
+.pane{display:flex;flex-direction:column;gap:24px;animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sec{display:flex;flex-direction:column;gap:8px}
+.h2{margin:0;font-size:14px;font-weight:700;color:var(--mute);display:flex;align-items:baseline;gap:8px}
+.h2 .cnt{margin-left:auto;font-weight:500}
+.h2.warn{color:var(--badTxt)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.herotop{display:flex;align-items:center;gap:8px}
+.dayno{font-size:32px;font-weight:700;line-height:1;letter-spacing:-0.02em}
+.dayno small{font-size:16px;font-weight:500;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--na);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--pri)}
+.meta{font-size:14px;color:var(--mute)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:var(--na);border-radius:12px;padding:3px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:var(--mute);padding:0 10px}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg.small{width:140px;flex:none}
+.seg.small button{min-height:36px}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--card);padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--pri);color:var(--onPri);border-color:var(--pri)}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.trow,.hrow{display:flex;align-items:center;gap:4px;min-height:60px;padding:4px 4px 4px 2px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.trow.err,.hrow.err{border-color:var(--bad)}
+.trow.focus{border:0;background:var(--priWeak);min-height:68px}
+.tap{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;position:relative}
+.tap:focus-within{outline:2px solid var(--pri);outline-offset:-2px}
+.cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--unk);display:flex;align-items:center;justify-content:center;color:var(--onOk);transition:background-color .16s,border-color .16s}
+.cb svg{opacity:0;transition:opacity .16s}
+input:checked+.cb{background:var(--ok);border-color:var(--ok)}
+input:checked+.cb svg{opacity:1}
+.trow.hold .cb{border-style:dashed}
+.tmain{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 0}
+.tmain b{font-weight:500;overflow-wrap:anywhere}
+.trow.done .tmain b{text-decoration:line-through;color:var(--mute)}
+.tmain span{font-size:14px;color:var(--mute)}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;flex:none}
+.c-bad{background:var(--badWeak);color:var(--badTxt)}
+.c-na{background:var(--na);color:var(--naTxt)}
+.c-pri{background:var(--priWeak);color:var(--priTxt)}
+.hcheck{width:48px;height:48px;flex:none;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background-color .16s,border-color .16s}
+.dot svg{display:none}
+.s-s .dot,.dot.s-s{background:var(--ok);color:var(--onOk)}
+.s-f .dot,.dot.s-f{background:var(--badWeak);color:var(--badTxt);border:2px solid var(--bad)}
+.s-n .dot,.dot.s-n{background:var(--na);color:var(--naTxt)}
+.s-u .dot,.dot.s-u{border:2px dashed var(--unk)}
+.s-s .i-s,.s-f .i-f,.s-n .i-n{display:block}
+.hname{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 0}
+.hname b{font-weight:500}
+.hst{font-size:14px;color:var(--mute)}
+.t-s{color:var(--okTxt);font-weight:600}
+.t-f{color:var(--badTxt);font-weight:600}
+.t-e{color:var(--badTxt);font-weight:700}
+.qa{display:flex;gap:8px}
+.qa input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px dashed var(--unk);background:var(--card);padding:0 14px}
+.empty{margin:0;font-size:14px;color:var(--mute);padding:14px;border:1px dashed var(--line2);border-radius:14px}
+.note{margin:0;font-size:14px;background:var(--na);color:var(--naTxt);border-radius:12px;padding:10px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{min-height:56px;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0}
+.wd span{font-size:12px;color:var(--mute)}
+.wd .dot{width:22px;height:22px}
+.wd .dot svg{width:11px;height:11px}
+.wd.sel{background:var(--priWeak)}
+.wd.sel span{color:var(--priTxt);font-weight:700}
+.wd.fut .dot{border-color:var(--line2);border-style:solid;border-width:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{min-height:40px;border-radius:999px;border:1px solid var(--line2);background:transparent;padding:0 14px;font-size:14px;font-weight:600;color:var(--mute)}
+.rchip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--na)}
+.steps i.done{background:var(--pri);opacity:.45}
+.steps i.cur{background:var(--pri)}
+.qlabel{font-size:14px;font-weight:700;color:var(--priTxt)}
+.qtext{margin:0;font-size:20px;line-height:1.35;font-weight:700}
+.ta{width:100%;min-height:140px;resize:vertical;border-radius:14px;border:1px solid var(--line2);background:var(--card);padding:12px 14px;line-height:1.6}
+.ta:disabled{opacity:.55}
+.navrow{display:flex;gap:8px}
+.navrow .grow{flex:1}
+.status{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.preview{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.preview button{display:flex;gap:10px;text-align:left;min-height:52px;border:0;border-bottom:1px solid var(--line);background:var(--card);padding:10px 14px;align-items:flex-start}
+.preview button:last-child{border-bottom:0}
+.preview .pn{font-family:Inter,sans-serif;font-weight:700;color:var(--priTxt);width:16px;flex:none}
+.preview .pv{flex:1;min-width:0;font-size:14px}
+.preview .pv small{display:block;color:var(--mute)}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;border:0;background:transparent;padding:0 14px;text-align:left}
+.acc>button b{flex:1;font-weight:600}
+.acc .accbody{padding:0 14px 14px}
+.acc .ta{min-height:96px}
+.grid15{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+.gc{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.gc.s-s{background:var(--ok)}
+.gc.s-f{background:var(--badWeak);border:2px solid var(--bad);color:var(--badTxt)}
+.gc.s-n::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--naTxt)}
+.gc.s-u{border:1.5px dashed var(--unk)}
+.gc.fut{background:var(--na);opacity:.5}
+.gc.out{opacity:.3}
+.gc svg{display:none}
+.gc.s-f svg{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .gc{width:14px;height:14px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.big{font-size:22px;font-weight:700}
+.quote{font-size:15px;background:var(--na);border-radius:12px;padding:10px 12px}
+.quote small{display:block;font-size:13px;color:var(--mute)}
+.demoban{margin:0;font-size:14px;font-weight:600;background:var(--priWeak);color:var(--priTxt);border-radius:12px;padding:10px 12px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:76px;padding:4px 4px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:3}
+.tab{position:relative;border:0;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute)}
+.tab .ic{width:48px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:background-color .16s}
+.tab.on{color:var(--fg)}
+.tab.on .ic{background:var(--priWeak);color:var(--priTxt)}
+.tbadge{position:absolute;top:4px;right:calc(50% - 22px);width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.toastwrap{position:absolute;left:12px;right:12px;bottom:88px;z-index:5}
+.toast{display:flex;align-items:center;gap:4px;border-radius:14px;padding:4px 4px 4px 14px;background:var(--toast);color:var(--toastFg);box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:15px;animation:tIn .2s ease-out}
+.toast span{flex:1}
+.toast.err{background:var(--badWeak);color:var(--badTxt);border:1px solid var(--bad)}
+.tact{min-height:44px;border:0;background:transparent;font-weight:700;color:var(--toastAct);padding:0 12px;border-radius:10px}
+.toast.err .tact{color:var(--badTxt);text-decoration:underline}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scrim{position:absolute;inset:0;border:0;background:var(--scrim);z-index:6;animation:fadeIn .2s ease-out}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-height:88%;overflow-y:auto;margin:0;border:0;border-radius:24px 24px 0 0;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--fg);padding:10px 16px 24px;z-index:7;box-shadow:0 -8px 32px rgba(0,0,0,.2);animation:sIn .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:16px}
+@keyframes sIn{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--unk);opacity:.5;align-self:center}
+.shead{display:flex;align-items:flex-start;gap:8px}
+.shead div{flex:1}
+.sheet h2{margin:0;font-size:20px}
+.sheet .sub{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{min-height:96px;border-radius:16px;border:1.5px solid var(--line2);background:var(--card);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px;text-align:left}
+.tile b{display:block;font-size:16px}
+.tile small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.tile.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span,.field>label{font-size:14px;font-weight:700}
+.field input[type=text],.field select{min-height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--card);padding:0 14px}
+.acts{display:flex;gap:8px}
+.acts .btn{flex:1}
+.confirm{display:flex;flex-direction:column;gap:10px;border-radius:14px;background:var(--badWeak);color:var(--badTxt);padding:12px}
+.switchrow{display:flex;align-items:center;gap:12px;min-height:56px}
+.switchrow span{flex:1}
+.switch{width:52px;height:32px;border-radius:16px;border:0;background:var(--line2);position:relative;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .16s ease-out}
+.switch.on{background:var(--pri)}
+.switch.on::after{transform:translateX(20px)}
+@media (prefers-reduced-motion: reduce){.v2 *,.v2 *::before,.v2 *::after{animation-duration:1ms!important;transition-duration:1ms!important}.v2 button:active{transform:none!important}}
+</style>
+</helmet>
+<div class="v2 {{themeCls}}">
+
+<header class="appbar">
+<button class="iconbtn" aria-label="Projects로 돌아가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div class="ttl"><b>첫 30일 실험</b><span>10년 계획 · <span class="num">Day {{todayDay}}</span> 진행 중</span></div>
+<span class="demo">DEMO</span>
+<button class="iconbtn" aria-label="Demo 설정" aria-haspopup="dialog" onClick="{{openMenu}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+<span class="prog" style="width: {{expPct}}" aria-hidden="true"></span>
+</header>
+
+<sc-if value="{{showDate}}" hint-placeholder-val="{{ true }}">
+<div class="datebar">
+<button class="iconbtn" aria-label="이전 날" onClick="{{prevDay}}" disabled="{{prevDis}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div class="dl" aria-live="polite"><b>{{dateLabel}}</b><span class="num">Day {{day}} / 30 · {{dayNote}}</span></div>
+<sc-if value="{{showTodayBtn}}" hint-placeholder-val="{{ false }}"><button class="todaybtn" onClick="{{goToday}}">오늘</button></sc-if>
+<button class="iconbtn" aria-label="다음 날" onClick="{{nextDay}}" disabled="{{nextDis}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+</div>
+</sc-if>
+
+<main class="body" id="main">
+
+<sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}">
+<div class="pane">
+<section class="hero" aria-labelledby="focus-h">
+<div class="herotop">
+<h2 id="focus-h" class="h2" style="flex:1">오늘의 초점</h2>
+<div class="seg small" role="group" aria-label="시간대 보기">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button class="{{m.cls}}" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+</div>
+</div>
+<div style="display:flex;align-items:flex-end;gap:12px">
+<div class="dayno num">Day {{day}}<small> / 30</small></div>
+<div class="meta" style="margin-left:auto;text-align:right">습관 {{habitDone}}/5 · 할 일 {{taskDone}}</div>
+</div>
+<div class="bar" role="img" aria-label="{{expAria}}"><i style="width: {{dayPct}}"></i></div>
+<sc-if value="{{isFuture}}" hint-placeholder-val="{{ false }}"><p class="note">아직 오지 않은 날이에요. 할 일 계획은 볼 수 있고, 습관·회고는 그날부터 기록돼요.</p></sc-if>
+<sc-if value="{{heroTask}}" hint-placeholder-val="{{ true }}">
+<div class="trow focus {{focus.rowCls}}">
+<label class="tap"><input type="checkbox" class="sr" checked="{{focus.done}}" onChange="{{focus.toggle}}" aria-label="{{focus.aria}}"><span class="cb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></label>
+<div class="tmain"><b>{{focus.title}}</b><span>최우선 · {{focus.meta}}</span></div>
+<sc-if value="{{focus.pend}}" hint-placeholder-val="{{ false }}"><span class="meta">{{focus.pendText}}</span></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{heroNoTask}}" hint-placeholder-val="{{ false }}"><button class="btn full" onClick="{{newPriority}}">최우선 할 일 정하기</button></sc-if>
+<sc-if value="{{heroReflect}}" hint-placeholder-val="{{ false }}"><button class="btn pri full" onClick="{{goReflect}}">{{reflectCta}}</button></sc-if>
+</section>
+
+<sc-for list="{{blocks}}" as="blk" hint-placeholder-count="3">
+<section class="sec">
+<h2 class="h2 {{blk.cls}}">{{blk.title}}<span class="cnt num">{{blk.count}}</span></h2>
+<sc-if value="{{blk.isEmpty}}" hint-placeholder-val="{{ false }}"><p class="empty">{{blk.empty}}</p></sc-if>
+<sc-if value="{{blk.isHabits}}" hint-placeholder-val="{{ true }}">
+<ul class="list">
+<sc-for list="{{blk.items}}" as="h" hint-placeholder-count="2">
+<li class="hrow {{h.row}} {{h.errCls}}">
+<button class="hcheck" aria-pressed="{{h.pressed}}" aria-label="{{h.tapLabel}}" onClick="{{h.tap}}" disabled="{{h.disabled}}"><span class="dot"><svg class="i-s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg><svg class="i-f" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><svg class="i-n" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></span></button>
+<div class="hname"><b>{{h.name}}</b><span class="hst {{h.stCls}}">{{h.statusText}}</span></div>
+<button class="iconbtn" aria-label="{{h.moreLabel}}" aria-haspopup="dialog" onClick="{{h.open}}" disabled="{{h.disabled}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{blk.isTasks}}" hint-placeholder-val="{{ false }}">
+<ul class="list">
+<sc-for list="{{blk.items}}" as="t" hint-placeholder-count="2">
+<li class="trow {{t.rowCls}}">
+<label class="tap"><input type="checkbox" class="sr" checked="{{t.done}}" onChange="{{t.toggle}}" aria-label="{{t.aria}}"><span class="cb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></label>
+<div class="tmain"><b>{{t.title}}</b><span>{{t.meta}}</span></div>
+<sc-if value="{{t.hasChip}}" hint-placeholder-val="{{ false }}"><span class="chip {{t.chipCls}}">{{t.chip}}</span></sc-if>
+<button class="iconbtn" aria-label="{{t.moreLabel}}" aria-haspopup="dialog" onClick="{{t.edit}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{blk.hasAdd}}" hint-placeholder-val="{{ false }}">
+<form class="qa" onSubmit="{{quickAdd}}">
+<label class="sr" for="qa-today">{{qaLabel}}</label>
+<input id="qa-today" type="text" placeholder="+ 할 일 추가" value="{{newTitle}}" onChange="{{setNewTitle}}">
+<button class="btn" type="submit" disabled="{{qaDis}}">추가</button>
+</form>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isTasks}}" hint-placeholder-val="{{ false }}">
+<div class="pane">
+<div class="sec">
+<form class="qa" onSubmit="{{quickAdd}}">
+<label class="sr" for="qa-tasks">{{qaLabel}}</label>
+<input id="qa-tasks" type="text" placeholder="+ 할 일 추가 (오늘 기한)" value="{{newTitle}}" onChange="{{setNewTitle}}">
+<button class="btn" type="submit" disabled="{{qaDis}}">추가</button>
+</form>
+<button class="btn ghost" style="align-self:flex-start;min-height:44px;padding:0 4px" onClick="{{newTaskSheet}}">기한·반복을 정해서 추가</button>
+</div>
+<div class="seg" role="group" aria-label="할 일 상태">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button class="{{f.cls}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+</div>
+<sc-if value="{{tasksEmpty}}" hint-placeholder-val="{{ false }}"><p class="empty">{{tasksEmptyText}}</p></sc-if>
+<sc-for list="{{taskGroups}}" as="g" hint-placeholder-count="2">
+<section class="sec">
+<h2 class="h2 {{g.cls}}">{{g.title}}<span class="cnt num">{{g.count}}</span></h2>
+<ul class="list">
+<sc-for list="{{g.items}}" as="t" hint-placeholder-count="2">
+<li class="trow {{t.rowCls}}">
+<label class="tap"><input type="checkbox" class="sr" checked="{{t.done}}" onChange="{{t.toggle}}" aria-label="{{t.aria}}"><span class="cb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></label>
+<div class="tmain"><b>{{t.title}}</b><span>{{t.meta}}</span></div>
+<sc-if value="{{t.hasChip}}" hint-placeholder-val="{{ false }}"><span class="chip {{t.chipCls}}">{{t.chip}}</span></sc-if>
+<button class="iconbtn" aria-label="{{t.moreLabel}}" aria-haspopup="dialog" onClick="{{t.edit}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+<p class="note">기한이 지나도 할 일은 진행 중으로 남아요. 완료·보류는 직접 바꿀 때만 바뀝니다.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isHabits}}" hint-placeholder-val="{{ false }}">
+<div class="pane">
+<sc-if value="{{isFuture}}" hint-placeholder-val="{{ false }}"><p class="note">아직 오지 않은 날이라 기록할 수 없어요.</p></sc-if>
+<sc-for list="{{habitCards}}" as="h" hint-placeholder-count="5">
+<section class="card {{h.errCls}}" aria-label="{{h.name}}">
+<div style="display:flex;align-items:baseline;gap:8px"><b style="flex:1;font-size:17px">{{h.name}}</b><span class="meta">{{h.when}} · 연속 <span class="num">{{h.streak}}</span>일</span></div>
+<div class="week" role="group" aria-label="{{h.weekLabel}}">
+<sc-for list="{{h.week}}" as="w" hint-placeholder-count="7"><button class="wd {{w.cls}}" aria-label="{{w.aria}}" aria-current="{{w.cur}}" onClick="{{w.pick}}"><span class="num">{{w.label}}</span><span class="dot {{w.st}}"><svg class="i-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg><svg class="i-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><svg class="i-n" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></span></button></sc-for>
+</div>
+<div class="seg" role="group" aria-label="{{h.segLabel}}">
+<sc-for list="{{h.segs}}" as="s" hint-placeholder-count="4"><button class="{{s.cls}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" disabled="{{s.disabled}}">{{s.label}}</button></sc-for>
+</div>
+<sc-if value="{{h.isFail}}" hint-placeholder-val="{{ false }}">
+<div class="chips" role="group" aria-label="실패 원인 (선택)"><sc-for list="{{h.reasons}}" as="r" hint-placeholder-count="5"><button class="rchip {{r.cls}}" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}">{{r.label}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{h.hasPend}}" hint-placeholder-val="{{ false }}"><span class="hst {{h.pendCls}}">{{h.pendText}}</span></sc-if>
+</section>
+</sc-for>
+<div class="legend" aria-hidden="true"><span><i class="dot s-s" style="width:16px;height:16px"></i>완료</span><span><i class="dot s-f" style="width:16px;height:16px"></i>실패</span><span><i class="dot s-n" style="width:16px;height:16px"></i>해당 없음</span><span><i class="dot s-u" style="width:16px;height:16px"></i>미확인</span></div>
+<p class="note">미확인은 실패가 아니에요. 성공률 계산에서도 빠져요.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isRefl}}" hint-placeholder-val="{{ false }}">
+<div class="pane">
+<div class="seg" role="group" aria-label="회고 종류">
+<sc-for list="{{reflModes}}" as="m" hint-placeholder-count="2"><button class="{{m.cls}}" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isDaily}}" hint-placeholder-val="{{ true }}">
+<div class="sec" style="gap:16px">
+<div style="display:flex;align-items:center;gap:8px"><span class="meta" style="flex:1">원문 · {{rf.filled}}/6 작성</span><span class="status {{rf.statusCls}}" role="status">{{rf.statusText}}</span></div>
+<div class="steps" aria-hidden="true"><sc-for list="{{rf.steps}}" as="s" hint-placeholder-count="7"><i class="{{s.cls}}"></i></sc-for></div>
+<sc-if value="{{isFuture}}" hint-placeholder-val="{{ false }}"><p class="note">미래 날짜에는 회고를 쓸 수 없어요.</p></sc-if>
+<sc-if value="{{rf.isQ}}" hint-placeholder-val="{{ true }}">
+<div class="sec" style="gap:12px">
+<span class="qlabel num">질문 {{rf.qNum}} / 6</span>
+<label for="rq" class="qtext">{{rf.qText}}</label>
+<textarea id="rq" class="ta" value="{{rf.qVal}}" onChange="{{rf.qChange}}" disabled="{{rf.locked}}" placeholder="떠오르는 대로 짧게 써도 돼요"></textarea>
+<div class="navrow"><button class="btn" onClick="{{rf.prev}}" disabled="{{rf.prevDis}}">이전</button><span class="grow"></span><button class="btn pri" style="min-width:120px" onClick="{{rf.next}}">{{rf.nextLabel}}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{rf.isFinal}}" hint-placeholder-val="{{ false }}">
+<div class="sec" style="gap:14px">
+<p class="qtext">마무리</p>
+<div class="preview">
+<sc-for list="{{rf.answers}}" as="a" hint-placeholder-count="6"><button onClick="{{a.jump}}" aria-label="{{a.aria}}"><span class="pn">{{a.n}}</span><span class="pv"><small>{{a.q}}</small>{{a.text}}</span></button></sc-for>
+</div>
+<div class="field"><label for="free">자유 일기 (선택)</label><textarea id="free" class="ta" style="min-height:100px" value="{{rf.free}}" onChange="{{rf.changeFree}}" disabled="{{rf.locked}}"></textarea></div>
+<label class="check"><input type="checkbox" checked="{{rf.tomorrow}}" onChange="{{rf.toggleTomorrow}}" disabled="{{rf.tomorrowDis}}">6번 답을 내일 할 일로 추가</label>
+<div class="navrow"><button class="btn" onClick="{{rf.prev}}">이전</button><button class="btn pri grow" onClick="{{rf.save}}" disabled="{{rf.saveDis}}">{{rf.saveLabel}}</button></div>
+</div>
+</sc-if>
+<p class="note">초안은 탭을 옮겨도 남아요. 저장에 실패해도 쓴 글은 지워지지 않아요.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isDecision}}" hint-placeholder-val="{{ false }}">
+<div class="sec" style="gap:12px">
+<div class="card" style="background:var(--priWeak);border:0"><b>삼성디스플레이 → Lam Research Field Process Engineer</b><span class="meta">날짜와 무관한 계획 단위 기록 · <span class="num">{{dj.progress}}</span></span></div>
+<div style="display:flex;align-items:center;gap:8px"><h2 class="h2" style="flex:1">원문</h2><span class="status {{dj.statusCls}}" role="status">{{dj.statusText}}</span></div>
+<sc-for list="{{dj.fields}}" as="f" hint-placeholder-count="6">
+<div class="acc">
+<button aria-expanded="{{f.expanded}}" aria-controls="{{f.panel}}" onClick="{{f.toggle}}"><span class="dot {{f.dotCls}}" style="width:22px;height:22px" aria-hidden="true"><svg class="i-s" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span><b>{{f.q}}</b><span class="meta">{{f.state}}</span></button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}"><div class="accbody" id="{{f.panel}}"><label class="sr" for="{{f.id}}">{{f.q}}</label><textarea id="{{f.id}}" class="ta" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.change}}"></textarea></div></sc-if>
+</div>
+</sc-for>
+<button class="btn pri full" onClick="{{dj.save}}" disabled="{{dj.saveDis}}">{{dj.saveLabel}}</button>
+<h2 class="h2">해석 · 별도 기록</h2>
+<p class="empty">해석 없음. 해석은 원문과 따로 저장되고, 근거가 되는 원문 문장이 연결된 것만 보여요. 생성 기능은 아직 연결되지 않았어요.</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isIns}}" hint-placeholder-val="{{ false }}">
+<div class="pane">
+<div class="seg" role="group" aria-label="기간">
+<sc-for list="{{ranges}}" as="r" hint-placeholder-count="2"><button class="{{r.cls}}" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}">{{r.label}}</button></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:8px"><span class="meta num" style="flex:1">{{ins.rangeText}}</span><button class="rchip {{sampleCls}}" aria-pressed="{{samplePressed}}" onClick="{{toggleSample}}">샘플 보기</button></div>
+<sc-if value="{{ins.sample}}" hint-placeholder-val="{{ false }}"><p class="demoban">샘플 14일 데이터예요. 실제 기록이 아니고 화면 구성 확인용입니다.</p></sc-if>
+
+<sc-if value="{{ins.notReady}}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<b style="font-size:17px">요약 준비 중</b>
+<span class="meta">{{ins.readyText}}</span>
+<div class="bar" role="img" aria-label="{{ins.readyAria}}"><i style="width: {{ins.readyBar}}"></i></div>
+</div>
+</sc-if>
+<sc-if value="{{ins.ready}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<div class="card" style="gap:2px"><span class="meta">평균 성공률</span><span class="big num">{{ins.avgRate}}</span><span class="meta">완료÷(완료+실패)</span></div>
+<div class="card" style="gap:2px"><span class="meta">기록률</span><span class="big num">{{ins.avgCov}}</span><span class="meta">기록한 칸 비율</span></div>
+</div>
+</sc-if>
+
+<section class="card" aria-labelledby="grid-h">
+<h2 id="grid-h" class="h2">30일 기록</h2>
+<sc-for list="{{ins.habits}}" as="h" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div class="kv"><b style="color:var(--fg);font-weight:600">{{h.name}}</b><span class="num">{{h.headline}}</span></div>
+<div class="grid15" aria-hidden="true"><sc-for list="{{h.cells}}" as="c" hint-placeholder-count="30"><span class="gc {{c.cls}}"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></sc-for></div>
+<span class="sr">{{h.summary}}</span>
+</div>
+</sc-for>
+<div class="legend" aria-hidden="true"><span><i class="gc s-s"></i>완료</span><span><i class="gc s-f"></i>실패</span><span><i class="gc s-n"></i>해당 없음</span><span><i class="gc s-u"></i>미확인</span><span><i class="gc out" style="background:var(--na)"></i>기간 밖</span></div>
+</section>
+
+<div class="card"><h2 class="h2">할 일</h2><span>{{ins.taskText}}</span></div>
+<div class="card"><h2 class="h2">반복된 실패 원인</h2>
+<sc-if value="{{ins.noReasons}}" hint-placeholder-val="{{ true }}"><span class="meta">같은 원인이 2번 이상 기록되면 여기에 보여요.</span></sc-if>
+<sc-for list="{{ins.reasons}}" as="r" hint-placeholder-count="2"><div class="kv"><b style="color:var(--fg)">{{r.label}} <span class="num">{{r.n}}</span>회</b><span class="num">{{r.days}}</span></div></sc-for>
+</div>
+<div class="card"><h2 class="h2">회피 기록 · 회고 4번 원문</h2>
+<sc-if value="{{ins.noQuotes}}" hint-placeholder-val="{{ true }}"><span class="meta">이 기간에 “무엇을 회피했는가” 답이 아직 없어요.</span></sc-if>
+<sc-for list="{{ins.quotes}}" as="q" hint-placeholder-count="1"><div class="quote"><small class="num">{{q.day}}</small>{{q.text}}</div></sc-for>
+</div>
+<div class="card"><h2 class="h2">근거 기반 리뷰</h2>
+<sc-if value="{{ins.noReview}}" hint-placeholder-val="{{ true }}"><span class="meta">근거가 충분히 쌓이면 항목이 생겨요. 추측으로 채우지 않아요.</span></sc-if>
+<sc-for list="{{ins.review}}" as="r" hint-placeholder-count="1"><div style="display:flex;flex-direction:column;gap:6px"><b>{{r.title}}</b><span class="meta">근거: {{r.evidence}}</span><button class="btn" style="align-self:flex-start" onClick="{{r.act}}">다음 행동 만들기</button></div></sc-for>
+</div>
+</div>
+</sc-if>
+
+</main>
+
+<nav class="tabbar" aria-label="실험 섹션">
+<button class="tab {{tabs.today.cls}}" aria-current="{{tabs.today.cur}}" onClick="{{tabs.today.go}}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span>오늘</button>
+<button class="tab {{tabs.tasks.cls}}" aria-current="{{tabs.tasks.cur}}" onClick="{{tabs.tasks.go}}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 4-4M3 15l2 2 4-4M13 6h8M13 15h8"></path></svg></span>할 일</button>
+<button class="tab {{tabs.habits.cls}}" aria-current="{{tabs.habits.cur}}" onClick="{{tabs.habits.go}}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>습관</button>
+<button class="tab {{tabs.refl.cls}}" aria-current="{{tabs.refl.cur}}" onClick="{{tabs.refl.go}}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span>회고<sc-if value="{{tabs.refl.badge}}" hint-placeholder-val="{{ false }}"><span class="tbadge" aria-hidden="true"></span><span class="sr">, 저장 안 된 초안 있음</span></sc-if></button>
+<button class="tab {{tabs.ins.cls}}" aria-current="{{tabs.ins.cur}}" onClick="{{tabs.ins.go}}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-8"></path></svg></span>인사이트</button>
+</nav>
+
+<div class="toastwrap" aria-live="polite">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="toast {{toast.cls}}"><span>{{toast.msg}}</span><sc-if value="{{toast.hasAct}}" hint-placeholder-val="{{ false }}"><button class="tact" onClick="{{toast.act}}">{{toast.label}}</button></sc-if><button class="iconbtn" aria-label="알림 닫기" onClick="{{closeToast}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+</sc-if>
+</div>
+
+<sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}"><button class="scrim" aria-label="닫기" onClick="{{closeSafe}}"></button></sc-if>
+
+<sc-if value="{{isHabitSheet}}" hint-placeholder-val="{{ false }}">
+<dialog open class="sheet" aria-modal="true" aria-labelledby="hs-t" onKeyDown="{{sheetKey}}">
+<span class="grab" aria-hidden="true"></span>
+<div class="shead"><div><h2 id="hs-t">{{hs.name}}</h2><p class="sub">{{hs.date}}</p></div><button class="iconbtn" aria-label="닫기" onClick="{{closeSafe}}" autoFocus="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="tiles" role="group" aria-label="상태 선택">
+<sc-for list="{{hs.opts}}" as="o" hint-placeholder-count="4"><button class="tile {{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}"><span class="dot {{o.dot}}" aria-hidden="true"><svg class="i-s" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg><svg class="i-f" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg><svg class="i-n" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 12h12"></path></svg></span><span><b>{{o.label}}</b><small>{{o.desc}}</small></span></button></sc-for>
+</div>
+<sc-if value="{{hs.isFail}}" hint-placeholder-val="{{ false }}">
+<div class="field"><span>원인 (선택)</span>
+<div class="chips"><sc-for list="{{hs.reasons}}" as="r" hint-placeholder-count="5"><button class="rchip {{r.cls}}" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}">{{r.label}}</button></sc-for></div>
+</div>
+<button class="btn pri full" onClick="{{hs.applyFail}}">실패로 기록</button>
+</sc-if>
+<sc-if value="{{hs.notFail}}" hint-placeholder-val="{{ true }}"><p class="meta" style="margin:0">완료·해당 없음·미확인은 누르면 바로 반영돼요. 실패는 원인을 고른 뒤 기록해요.</p></sc-if>
+</dialog>
+</sc-if>
+
+<sc-if value="{{isTaskSheet}}" hint-placeholder-val="{{ false }}">
+<dialog open class="sheet" aria-modal="true" aria-labelledby="ts-t" onKeyDown="{{sheetKey}}">
+<span class="grab" aria-hidden="true"></span>
+<div class="shead"><div><h2 id="ts-t">{{ts.heading}}</h2></div><button class="iconbtn" aria-label="닫기" onClick="{{closeSafe}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<sc-if value="{{ts.confirm}}" hint-placeholder-val="{{ false }}">
+<div class="confirm" role="alert"><b>변경 내용을 버릴까요?</b><div class="acts"><button class="btn" onClick="{{ts.keep}}">계속 편집</button><button class="btn" onClick="{{ts.discard}}">버리기</button></div></div>
+</sc-if>
+<sc-if value="{{ts.hasSource}}" hint-placeholder-val="{{ false }}"><p class="note">원본: {{ts.source}} — 원본 할 일을 참조해요. 복사본을 만들지 않아요.</p></sc-if>
+<div class="field"><label for="ts-title">제목</label><input id="ts-title" type="text" value="{{ts.title}}" onChange="{{ts.setTitle}}" autoFocus="{{true}}"></div>
+<div class="field"><span>상태</span><div class="seg" role="group" aria-label="상태"><sc-for list="{{ts.statuses}}" as="s" hint-placeholder-count="3"><button class="{{s.cls}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}">{{s.label}}</button></sc-for></div></div>
+<div class="field"><label for="ts-due">기한</label><select id="ts-due" value="{{ts.due}}" onChange="{{ts.setDue}}"><sc-for list="{{dayOptions}}" as="d" hint-placeholder-count="30"><option value="{{d.v}}">{{d.label}}</option></sc-for></select></div>
+<div class="field"><span>반복</span><div class="seg" role="group" aria-label="반복"><sc-for list="{{ts.repeats}}" as="s" hint-placeholder-count="3"><button class="{{s.cls}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}">{{s.label}}</button></sc-for></div></div>
+<label class="check"><input type="checkbox" checked="{{ts.priority}}" onChange="{{ts.togglePri}}">최우선 할 일로 지정</label>
+<div class="acts"><button class="btn" onClick="{{closeSafe}}">취소</button><button class="btn pri" onClick="{{ts.save}}" disabled="{{ts.saveDis}}">저장</button></div>
+</dialog>
+</sc-if>
+
+<sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+<dialog open class="sheet" aria-modal="true" aria-labelledby="mn-t" onKeyDown="{{sheetKey}}">
+<span class="grab" aria-hidden="true"></span>
+<div class="shead"><div><h2 id="mn-t">Demo 설정</h2><p class="sub">서버 미연결 — 변경은 이 화면 메모리에만 있고 새로고침하면 사라져요.</p></div><button class="iconbtn" aria-label="닫기" onClick="{{closeSafe}}" autoFocus="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="switchrow"><span id="sw-l">다음 저장을 실패시키기<br><small class="meta">오류 표시와 재시도 흐름 확인용</small></span><button class="switch {{errCls}}" role="switch" aria-checked="{{errPressed}}" aria-labelledby="sw-l" onClick="{{toggleErr}}"></button></div>
+</dialog>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+const START = Date.UTC(2026, 10, 6);
+const LAST = 30;
+function kstNow() { return new Date(Date.now() + 9 * 3600000); }
+function computeToday() {
+  const n = kstNow();
+  const d = Math.floor((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) - START) / 86400000) + 1;
+  return Math.min(LAST, Math.max(1, d));
+}
+const TODAY = computeToday();
+const HABITS = [
+  { id: 'wake', name: '06:35 기상', when: '아침', slot: 'am' },
+  { id: 'water', name: '기상 직후 물 마시기', when: '아침', slot: 'am' },
+  { id: 'nail', name: '손톱 물어뜯지 않기', when: '종일', slot: 'day' },
+  { id: 'lie', name: '퇴근 후 바로 눕지 않기', when: '저녁', slot: 'pm' },
+  { id: 'gym', name: '매일 운동하기', when: '저녁', slot: 'pm' }
+];
+const ST = {
+  success: { label: '완료', row: 's-s', desc: '오늘 해냈어요', txt: 't-s' },
+  failure: { label: '실패', row: 's-f', desc: '시도했지만 못 했어요', txt: 't-f' },
+  na: { label: '해당 없음', row: 's-n', desc: '오늘은 적용 안 됨 (휴무·출장 등)', txt: '' },
+  unknown: { label: '미확인', row: 's-u', desc: '아직 기록 안 함 · 기본값', txt: '' }
+};
+const ORDER = ['success', 'failure', 'na', 'unknown'];
+const REASONS = ['피곤함', '일정 충돌', '잊어버림', '회피', '기타'];
+const QS = ['오늘 앞으로 나아갔는가?', '무엇을 느꼈는가?', '무엇이 불편했는가?', '무엇을 회피했는가?', '무엇을 실패했고, 이유는 무엇인가?', '내일 무엇을 바꿀 것인가?'];
+const DJ = [
+  { k: 'options', q: '선택지', ph: '예: 현 직장 잔류 / Lam Research FPE / 다른 경로' },
+  { k: 'hard', q: '결정이 어려웠던 이유', ph: '' },
+  { k: 'gaveUp', q: '포기한 것', ph: '' },
+  { k: 'criteria', q: '중요한 판단 기준', ph: '' },
+  { k: 'process', q: '실행 과정', ph: '' },
+  { k: 'learned', q: '현재까지의 배움', ph: '' }
+];
+function dl(d, short) {
+  const t = new Date(START + (d - 1) * 86400000);
+  const w = '일월화수목금토'[t.getUTCDay()];
+  return short ? (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + ' (' + w + ')' : (t.getUTCMonth() + 1) + '월 ' + t.getUTCDate() + '일 (' + w + ')';
+}
+function wdOf(d) { return '일월화수목금토'[new Date(START + (d - 1) * 86400000).getUTCDay()]; }
+function sampleLogs() {
+  let s = 11;
+  const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const p = [0.72, 0.82, 0.5, 0.55, 0.45];
+  const L = {};
+  for (let d = 1; d <= 14; d++) {
+    L[d] = {};
+    HABITS.forEach((h, i) => {
+      const x = r();
+      const st = x < p[i] ? 'success' : x < 0.88 ? 'failure' : x < 0.94 ? 'na' : 'unknown';
+      const e = { s: st };
+      if (st === 'failure') e.reason = REASONS[Math.floor(r() * 4)];
+      L[d][h.id] = e;
+    });
+  }
+  return L;
+}
+const SAMPLE = sampleLogs();
+function emptyRefl() { return { a: ['', '', '', '', '', ''], free: '', status: 'empty' }; }
+const STATUS = { empty: ['작성 전', 'c-na'], dirty: ['초안 · 저장 안 됨', 'c-pri'], saving: ['저장 중…', 'c-na'], saved: ['반영됨 · Demo', 'c-na'], error: ['저장 실패 · 초안 유지', 'c-bad'] };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const t = TODAY;
+    this.state = {
+      tab: 'today', day: t, mode: null, failNext: false, pending: {}, toast: null, sheet: null,
+      taskFilter: 'active', newTitle: '', reflMode: 'daily', reflStep: 0, reflTomorrow: false, djOpen: 'options', range: 7, sample: false,
+      tasks: [
+        { id: 't1', title: 'Lam Research 온보딩 자료 정리', due: t, status: 'open', priority: true, repeat: 'none', source: '' },
+        { id: 't2', title: '자동 말림 포장재 시제품 견적 요청', due: Math.max(1, t - 2), status: 'open', priority: false, repeat: 'none', source: '사업화 프로젝트' },
+        { id: 't3', title: '반도체 공정 학습 · CVD 챕터 1', due: t, status: 'open', priority: false, repeat: 'none', source: '' },
+        { id: 't4', title: '스트레칭 10분', due: t, status: 'open', priority: false, repeat: 'daily', source: '' },
+        { id: 't5', title: '10년 계획 초안 v0.1', due: Math.min(LAST, t + 3), status: 'open', priority: false, repeat: 'none', source: '' },
+        { id: 't6', title: '주간 회고 시간 정하기', due: Math.min(LAST, t + 1), status: 'hold', priority: false, repeat: 'none', source: '' }
+      ],
+      logs: {
+        1: { wake: { s: 'success' }, water: { s: 'success' }, nail: { s: 'failure', reason: '회피' }, lie: { s: 'failure', reason: '피곤함' }, gym: { s: 'na' } },
+        2: { wake: { s: 'success' }, water: { s: 'failure', reason: '잊어버림' }, nail: { s: 'success' }, lie: { s: 'unknown' }, gym: { s: 'success' } }
+      },
+      refl: {},
+      dj: { options: '', hard: '', gaveUp: '', criteria: '', process: '', learned: '', status: 'empty' }
+    };
+    this.seq = 10;
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+
+  showToast(t) {
+    clearTimeout(this.tt);
+    this.setState({ toast: t });
+    this.tt = setTimeout(() => this.setState({ toast: null }), 5000);
+  }
+  persist(key, apply, revert, msg, undo, onFail) {
+    const fail = this.state.failNext;
+    this.setState(s => Object.assign(apply(s), { failNext: false, pending: Object.assign({}, s.pending, { [key]: 'saving' }) }));
+    setTimeout(() => {
+      if (fail) {
+        this.setState(s => Object.assign(revert(s), { pending: Object.assign({}, s.pending, { [key]: 'error' }) }));
+        if (onFail) onFail();
+        this.showToast({ kind: 'err', msg: '저장하지 못해 되돌렸어요', label: '다시 시도', act: () => this.persist(key, apply, revert, msg, undo, onFail) });
+      } else {
+        this.setState(s => { const p = Object.assign({}, s.pending); delete p[key]; return { pending: p }; });
+        this.showToast({ kind: 'ok', msg: msg + ' · Demo', label: undo ? '실행 취소' : '', act: undo });
+      }
+    }, 650);
+  }
+  logOf(day, hid, logs) { const e = ((logs || this.state.logs)[day] || {})[hid]; return e || { s: 'unknown' }; }
+  setHabit(day, hid, st, reason) {
+    const prev = this.logOf(day, hid);
+    const next = { s: st };
+    if (st === 'failure' && reason) next.reason = reason;
+    const put = v => s => ({ logs: Object.assign({}, s.logs, { [day]: Object.assign({}, s.logs[day] || {}, { [hid]: v }) }) });
+    const name = HABITS.find(h => h.id === hid).name;
+    this.persist('h:' + day + ':' + hid, put(next), put(prev), name + ' → ' + ST[st].label, () => this.setHabit(day, hid, prev.s, prev.reason));
+  }
+  setTask(id, patch, msg) {
+    const t = this.state.tasks.find(x => x.id === id);
+    const prev = {};
+    Object.keys(patch).forEach(k => { prev[k] = t[k]; });
+    const put = p => s => ({ tasks: s.tasks.map(x => x.id === id ? Object.assign({}, x, p) : x) });
+    this.persist('t:' + id, put(patch), put(prev), msg, () => this.setTask(id, prev, '되돌렸어요'));
+  }
+  addTask(title, due, extra) {
+    const task = Object.assign({ id: 'n' + (this.seq++), title: title, due: due, status: 'open', priority: false, repeat: 'none', source: '' }, extra || {});
+    this.persist('t:' + task.id, s => ({ tasks: s.tasks.concat([task]), newTitle: '' }), s => ({ tasks: s.tasks.filter(x => x.id !== task.id) }), '할 일 추가 (' + dl(task.due, true) + ')', () => this.removeTask(task.id), () => this.setState({ newTitle: title }));
+  }
+  removeTask(id) {
+    const t = this.state.tasks.find(x => x.id === id);
+    if (!t) return;
+    this.persist('t:' + id, s => ({ tasks: s.tasks.filter(x => x.id !== id) }), s => ({ tasks: s.tasks.concat([t]) }), '추가를 취소했어요');
+  }
+  getRefl(d) { return this.state.refl[d] || emptyRefl(); }
+  patchRefl(d, patch) { this.setState(s => ({ refl: Object.assign({}, s.refl, { [d]: Object.assign({}, s.refl[d] || emptyRefl(), patch) }) })); }
+  saveRefl(d) {
+    const fail = this.state.failNext;
+    const addTomorrow = this.state.reflTomorrow;
+    this.setState({ failNext: false });
+    this.patchRefl(d, { status: 'saving' });
+    setTimeout(() => {
+      if (fail) { this.patchRefl(d, { status: 'error' }); this.showToast({ kind: 'err', msg: '회고를 저장하지 못했어요. 쓴 글은 그대로예요', label: '다시 시도', act: () => this.saveRefl(d) }); return; }
+      this.patchRefl(d, { status: 'saved' });
+      const q6 = this.getRefl(d).a[5].trim();
+      if (addTomorrow && q6 && d < LAST) { this.setState({ reflTomorrow: false }); this.addTask(q6, d + 1); }
+      else this.showToast({ kind: 'ok', msg: dl(d, true) + ' 회고 반영 · Demo' });
+    }, 750);
+  }
+  saveDj() {
+    const fail = this.state.failNext;
+    this.setState(s => ({ failNext: false, dj: Object.assign({}, s.dj, { status: 'saving' }) }));
+    setTimeout(() => {
+      if (fail) { this.setState(s => ({ dj: Object.assign({}, s.dj, { status: 'error' }) })); this.showToast({ kind: 'err', msg: '결정 기록을 저장하지 못했어요. 쓴 글은 그대로예요', label: '다시 시도', act: () => this.saveDj() }); }
+      else { this.setState(s => ({ dj: Object.assign({}, s.dj, { status: 'saved' }) })); this.showToast({ kind: 'ok', msg: '결정 기록 반영 · Demo' }); }
+    }, 750);
+  }
+  openTaskSheet(t, prefill) {
+    const base = t ? { id: t.id, title: t.title, status: t.status, due: t.due, repeat: t.repeat, priority: t.priority, source: t.source }
+      : Object.assign({ id: null, title: '', status: 'open', due: this.state.day, repeat: 'none', priority: false, source: '' }, prefill || {});
+    this.setState({ sheet: Object.assign({ kind: 'task', confirm: false, orig: JSON.stringify(base) }, base) });
+  }
+  patchSheet(p) { this.setState(s => ({ sheet: Object.assign({}, s.sheet, p) })); }
+  sheetDirty() {
+    const sh = this.state.sheet;
+    if (!sh || sh.kind !== 'task') return false;
+    const cur = JSON.stringify({ id: sh.id, title: sh.title, status: sh.status, due: sh.due, repeat: sh.repeat, priority: sh.priority, source: sh.source });
+    return cur !== sh.orig;
+  }
+  closeSafe() {
+    if (this.sheetDirty()) { this.patchSheet({ confirm: true }); return; }
+    this.setState({ sheet: null });
+  }
+  saveTaskSheet() {
+    const sh = this.state.sheet;
+    const title = sh.title.trim();
+    if (!title) return;
+    this.setState({ sheet: null });
+    if (!sh.id) { this.addTask(title, Number(sh.due), { status: sh.status, repeat: sh.repeat, priority: sh.priority }); return; }
+    this.setTask(sh.id, { title: title, status: sh.status, due: Number(sh.due), repeat: sh.repeat, priority: sh.priority }, '할 일 수정');
+  }
+  goDay(d) { this.setState({ day: Math.min(LAST, Math.max(1, d)), reflStep: 0, mode: null }); }
+
+  taskVM(t, ctxDay) {
+    const pend = this.state.pending['t:' + t.id];
+    const overdue = t.status === 'open' && t.due < ctxDay;
+    const parts = [];
+    if (t.source) parts.push(t.source);
+    parts.push(dl(t.due, true));
+    if (t.repeat === 'daily') parts.push('매일');
+    if (t.repeat === 'weekday') parts.push('평일');
+    if (pend === 'saving') parts.push('저장 중…');
+    if (pend === 'error') parts.push('저장 실패');
+    let chip = '', chipCls = '';
+    if (overdue) { chip = '기한 초과'; chipCls = 'c-bad'; }
+    else if (t.status === 'hold') { chip = '보류'; chipCls = 'c-na'; }
+    else if (t.priority && t.status === 'open') { chip = '최우선'; chipCls = 'c-pri'; }
+    const done = t.status === 'done';
+    return {
+      title: t.title, meta: parts.join(' · '), done: done,
+      rowCls: (done ? 'done ' : '') + (t.status === 'hold' ? 'hold ' : '') + (pend === 'error' ? 'err' : ''),
+      hasChip: !!chip, chip: chip, chipCls: chipCls, pend: !!pend, pendText: pend === 'error' ? '저장 실패' : '저장 중…',
+      aria: t.title + (done ? ', 완료됨' : ', 미완료'),
+      moreLabel: t.title + ' 편집',
+      toggle: () => this.setTask(t.id, { status: done ? 'open' : 'done' }, done ? '미완료로 되돌림' : '완료'),
+      edit: () => this.openTaskSheet(t)
+    };
+  }
+  habitVM(h, day) {
+    const e = this.logOf(day, h.id);
+    const s = e.s;
+    const pend = this.state.pending['h:' + day + ':' + h.id];
+    const isS = s === 'success';
+    const future = day > TODAY;
+    let statusText = ST[s].label;
+    if (s === 'failure' && e.reason) statusText += ' · ' + e.reason;
+    if (s === 'unknown' && !future) statusText = '미확인 · 체크하면 완료';
+    let stCls = ST[s].txt;
+    if (pend === 'saving') { statusText = '저장 중…'; stCls = ''; }
+    if (pend === 'error') { statusText = '저장 실패 · 다시 시도해 주세요'; stCls = 't-e'; }
+    return {
+      name: h.name, row: ST[s].row, errCls: pend === 'error' ? 'err' : '', statusText: statusText, stCls: stCls,
+      pressed: isS ? 'true' : 'false', disabled: future,
+      tapLabel: h.name + ', 현재 ' + ST[s].label + (isS ? '. 누르면 미확인으로' : '. 누르면 완료로'),
+      moreLabel: h.name + ' 상태 더 보기',
+      tap: () => this.setHabit(day, h.id, isS ? 'unknown' : 'success'),
+      open: () => this.setState({ sheet: { kind: 'habit', hid: h.id, day: day, pick: s, reason: e.reason || '' } })
+    };
+  }
+
+  computeInsights() {
+    const sample = this.state.sample;
+    const logs = sample ? SAMPLE : this.state.logs;
+    const today = sample ? 14 : TODAY;
+    const range = this.state.range;
+    const from = Math.max(1, today - range + 1);
+    const days = [];
+    for (let d = from; d <= today; d++) days.push(d);
+    const n = days.length;
+    const get = (d, id) => ((logs[d] || {})[id]) || { s: 'unknown' };
+    const rec = days.filter(d => HABITS.some(h => get(d, h.id).s !== 'unknown')).length;
+    const need = range === 7 ? 3 : 10;
+    const ready = rec >= need;
+    const reasonMap = {};
+    let tS = 0, tF = 0, tNa = 0;
+    const habits = HABITS.map(h => {
+      let s = 0, f = 0, na = 0;
+      days.forEach(d => {
+        const e = get(d, h.id);
+        if (e.s === 'success') s++;
+        else if (e.s === 'failure') { f++; if (e.reason) (reasonMap[e.reason] = reasonMap[e.reason] || []).push(d); }
+        else if (e.s === 'na') na++;
+      });
+      tS += s; tF += f; tNa += na;
+      const rate = s + f > 0 ? Math.round(s / (s + f) * 100) : null;
+      const cells = [];
+      for (let d = 1; d <= LAST; d++) {
+        if (d > today) cells.push({ cls: 'fut' });
+        else cells.push({ cls: ST[get(d, h.id).s].row + (d < from ? ' out' : '') });
+      }
+      const u = n - s - f - na;
+      return {
+        name: h.name, cells: cells,
+        headline: ready ? (rate === null ? '—' : rate + '%') + ' · 기록 ' + Math.round((s + f + na) / n * 100) + '%' : '완료 ' + s + ' · 실패 ' + f,
+        summary: h.name + ', 기간 내 완료 ' + s + ', 실패 ' + f + ', 해당 없음 ' + na + ', 미확인 ' + u + (ready && rate !== null ? ', 성공률 ' + rate + '퍼센트' : ''),
+        rate: rate, s: s, f: f, cov: Math.round((s + f + na) / n * 100) + '%'
+      };
+    });
+    const reasons = Object.keys(reasonMap).filter(k => reasonMap[k].length >= 2).sort((a, b) => reasonMap[b].length - reasonMap[a].length)
+      .map(k => ({ label: k, n: reasonMap[k].length, days: Array.from(new Set(reasonMap[k])).sort((a, b) => a - b).map(d => 'D' + d).join(' · ') }));
+    let taskText;
+    if (sample) taskText = '샘플 보기에서는 할 일 통계를 빼요.';
+    else {
+      const ts = this.state.tasks.filter(t => t.due >= from && t.due <= today);
+      const done = ts.filter(t => t.status === 'done').length;
+      const open = ts.filter(t => t.status === 'open').length;
+      const hold = ts.filter(t => t.status === 'hold').length;
+      taskText = done + open === 0 ? '이 기간에 기한이 온 할 일이 없어요.' : '완료율 ' + Math.round(done / (done + open) * 100) + '% (완료 ' + done + ' · 진행 중 ' + open + ') · 보류 ' + hold + '개 제외';
+    }
+    const quotes = sample ? [] : days.filter(d => this.state.refl[d] && this.state.refl[d].a[3].trim()).map(d => ({ day: 'Day ' + d + ' · ' + dl(d, true), text: this.state.refl[d].a[3] }));
+    const review = [];
+    if (ready) {
+      const rated = habits.filter(h => h.rate !== null && h.f >= 2).sort((a, b) => a.rate - b.rate);
+      if (rated.length) {
+        const w = rated[0];
+        review.push({ title: '‘' + w.name + '’ 성공률이 가장 낮아요 (' + w.rate + '%)', evidence: '완료 ' + w.s + ' · 실패 ' + w.f + ' · 기록률 ' + w.cov, act: () => { this.setState({ tab: 'tasks' }); this.openTaskSheet(null, { title: w.name + ' — 실패 조건 하나 바꾸기', due: Math.min(LAST, TODAY + 1) }); } });
+      }
+      if (reasons.length) {
+        const r = reasons[0];
+        review.push({ title: '‘' + r.label + '’이(가) 반복된 실패 원인이에요', evidence: r.n + '회 · ' + r.days, act: () => { this.setState({ tab: 'tasks' }); this.openTaskSheet(null, { title: '‘' + r.label + '’ 대응 계획 세우기', due: Math.min(LAST, TODAY + 1) }); } });
+      }
+    }
+    return {
+      sample: sample, ready: ready, notReady: !ready,
+      rangeText: (sample ? '샘플 · ' : '') + 'Day ' + from + '–' + today + ' · 기록한 날 ' + rec + '일',
+      readyText: '기록한 날 ' + rec + '/' + need + '일. ' + Math.max(0, need - rec) + '일 더 기록하면 ' + range + '일 비율이 열려요. 그 전에는 숫자 대신 기록만 보여줘요.',
+      readyBar: Math.min(100, Math.round(rec / need * 100)) + '%', readyAria: '요약 준비 ' + rec + '/' + need + '일',
+      avgRate: tS + tF > 0 ? Math.round(tS / (tS + tF) * 100) + '%' : '—',
+      avgCov: Math.round((tS + tF + tNa) / (n * HABITS.length) * 100) + '%',
+      habits: habits, reasons: reasons, noReasons: reasons.length === 0,
+      taskText: taskText, quotes: quotes, noQuotes: quotes.length === 0, review: review, noReview: review.length === 0
+    };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const day = st.day;
+    const isFuture = day > TODAY;
+    const sheet = st.sheet;
+    const hour = kstNow().getUTCHours();
+    const autoMode = day < TODAY ? 'pm' : day > TODAY ? 'am' : (hour >= 17 ? 'pm' : 'am');
+    const mode = st.mode || autoMode;
+
+    const reflDirty = Object.keys(st.refl).some(k => ['dirty', 'error'].indexOf(st.refl[k].status) >= 0) || ['dirty', 'error'].indexOf(st.dj.status) >= 0;
+    const tab = id => ({ cls: st.tab === id ? 'on' : '', cur: st.tab === id ? 'page' : 'false', badge: id === 'refl' && reflDirty, go: () => this.setState({ tab: id }) });
+
+    // Today
+    const habitsAll = HABITS.map(h => Object.assign({ slot: h.slot, st: this.logOf(day, h.id).s }, this.habitVM(h, day)));
+    const habitDone = habitsAll.filter(h => h.st !== 'unknown').length;
+    const pri = st.tasks.filter(t => t.priority && t.status !== 'hold' && t.due <= day).sort((a, b) => (a.status === 'done') - (b.status === 'done'))[0];
+    const others = st.tasks.filter(t => !pri || t.id !== pri.id);
+    const overdue = others.filter(t => t.status === 'open' && t.due < day);
+    const dueToday = others.filter(t => t.due === day && t.status !== 'hold');
+    const dayTasks = st.tasks.filter(t => t.due === day && t.status !== 'hold');
+    const taskItems = overdue.concat(dueToday).map(t => this.taskVM(t, day));
+    const r = this.getRefl(day);
+    const filled = r.a.filter(x => x.trim()).length;
+    const blocks = [];
+    const hb = (title, items, empty) => ({ title: title, cls: '', count: items.filter(h => h.st !== 'unknown').length + '/' + items.length, items: items, isHabits: true, isTasks: false, hasAdd: false, isEmpty: items.length === 0, empty: empty });
+    const tb = { title: overdue.length ? '할 일 · 기한 초과 ' + overdue.length + '개 포함' : '할 일', cls: overdue.length ? 'warn' : '', count: dueToday.filter(t => t.status === 'done').length + '/' + dueToday.length, items: taskItems, isHabits: false, isTasks: true, hasAdd: true, isEmpty: taskItems.length === 0, empty: '이 날짜에 할 일이 없어요.' };
+    if (mode === 'am') {
+      blocks.push(hb('아침 습관', habitsAll.filter(h => h.slot === 'am'), ''));
+      blocks.push(tb);
+      blocks.push(hb('종일 · 저녁 습관', habitsAll.filter(h => h.slot !== 'am'), ''));
+    } else {
+      const remain = habitsAll.filter(h => h.st === 'unknown');
+      const recorded = habitsAll.filter(h => h.st !== 'unknown');
+      blocks.push(Object.assign(hb('남은 습관', remain, '오늘 습관을 모두 기록했어요.'), { count: remain.length + '개' }));
+      if (recorded.length) blocks.push(Object.assign(hb('기록한 습관', recorded, ''), { count: recorded.length + '개' }));
+      blocks.push(tb);
+    }
+    const focus = pri ? this.taskVM(pri, day) : {};
+
+    // Habits tab
+    const wStart = Math.min(LAST - 6, Math.max(1, day - 3));
+    const habitCards = HABITS.map(h => {
+      const e = this.logOf(day, h.id);
+      const pend = st.pending['h:' + day + ':' + h.id];
+      let streak = 0;
+      for (let d = Math.min(day, TODAY); d >= 1; d--) {
+        const s = this.logOf(d, h.id).s;
+        if (d === TODAY && s === 'unknown') continue;
+        if (s === 'success') streak++; else if (s === 'na') continue; else break;
+      }
+      const week = [];
+      for (let d = wStart; d < wStart + 7; d++) {
+        const s = d > TODAY ? 'unknown' : this.logOf(d, h.id).s;
+        week.push({ label: wdOf(d) + ' ' + (new Date(START + (d - 1) * 86400000).getUTCDate()), st: d > TODAY ? '' : ST[s].row, cls: (d === day ? 'sel ' : '') + (d > TODAY ? 'fut' : ''), cur: d === day ? 'date' : 'false', aria: 'Day ' + d + ' ' + dl(d, true) + ', ' + (d > TODAY ? '미래' : ST[s].label), pick: () => this.goDay(d) });
+      }
+      return {
+        name: h.name, when: h.when, streak: streak, errCls: pend === 'error' ? 'err' : '',
+        weekLabel: h.name + ' 최근 기록, 날짜를 누르면 이동', segLabel: h.name + ' ' + dl(day, true) + ' 상태',
+        week: week, isFail: e.s === 'failure' && !isFuture,
+        hasPend: !!pend, pendText: pend === 'error' ? '저장 실패 · 다시 시도해 주세요' : '저장 중…', pendCls: pend === 'error' ? 't-e' : '',
+        segs: ORDER.map(o => ({ label: o === 'na' ? 'N/A' : ST[o].label, pressed: e.s === o ? 'true' : 'false', cls: e.s === o ? 'on' : '', disabled: isFuture, pick: () => { if (e.s !== o) this.setHabit(day, h.id, o); } })),
+        reasons: REASONS.map(x => ({ label: x, cls: e.reason === x ? 'on' : '', pressed: e.reason === x ? 'true' : 'false', pick: () => this.setHabit(day, h.id, 'failure', e.reason === x ? '' : x) }))
+      };
+    });
+
+    // Tasks tab
+    const fdefs = [['active', '진행 중', t => t.status === 'open'], ['hold', '보류', t => t.status === 'hold'], ['done', '완료', t => t.status === 'done']];
+    const filters = fdefs.map(([id, label, fn]) => ({ label: label + ' ' + st.tasks.filter(fn).length, cls: st.taskFilter === id ? 'on' : '', pressed: st.taskFilter === id ? 'true' : 'false', pick: () => this.setState({ taskFilter: id }) }));
+    const ffn = fdefs.find(f => f[0] === st.taskFilter)[2];
+    const list = st.tasks.filter(ffn).slice().sort((a, b) => (b.priority - a.priority) || (a.due - b.due));
+    let taskGroups = [];
+    if (st.taskFilter === 'active') {
+      const g = (title, cls, items) => items.length ? [{ title: title, cls: cls, count: items.length + '', items: items.map(t => this.taskVM(t, TODAY)) }] : [];
+      taskGroups = [].concat(g('기한 초과', 'warn', list.filter(t => t.due < TODAY)), g('오늘', '', list.filter(t => t.due === TODAY)), g('예정', '', list.filter(t => t.due > TODAY)));
+    } else if (list.length) taskGroups = [{ title: st.taskFilter === 'hold' ? '보류 중' : '완료함', cls: '', count: list.length + '', items: list.map(t => this.taskVM(t, TODAY)) }];
+    const tasksEmptyText = { active: '진행 중인 할 일이 없어요. 위에서 추가해 보세요.', hold: '보류한 할 일이 없어요.', done: '아직 완료한 할 일이 없어요.' }[st.taskFilter];
+
+    // Reflection
+    const step = st.reflStep;
+    const rf = {
+      filled: filled, statusText: STATUS[r.status][0], statusCls: STATUS[r.status][1], locked: isFuture,
+      steps: [0, 1, 2, 3, 4, 5, 6].map(i => ({ cls: i === step ? 'cur' : (i < 6 && r.a[i].trim()) ? 'done' : '' })),
+      isQ: step < 6, isFinal: step === 6, qNum: step + 1, qText: QS[Math.min(step, 5)], qVal: r.a[Math.min(step, 5)],
+      qChange: ev => { const a = r.a.slice(); a[step] = ev.target.value; this.patchRefl(day, { a: a, status: 'dirty' }); },
+      prev: () => this.setState({ reflStep: Math.max(0, step - 1) }), prevDis: step === 0,
+      next: () => this.setState({ reflStep: Math.min(6, step + 1) }),
+      nextLabel: step < 6 && !r.a[step].trim() ? '건너뛰기' : step === 5 ? '마무리' : '다음',
+      answers: QS.map((q, i) => ({ n: i + 1, q: q, text: r.a[i].trim() || '(비어 있음)', aria: (i + 1) + '번 ' + q + ' 수정하기', jump: () => this.setState({ reflStep: i }) })),
+      free: r.free, changeFree: ev => this.patchRefl(day, { free: ev.target.value, status: 'dirty' }),
+      tomorrow: st.reflTomorrow, toggleTomorrow: ev => this.setState({ reflTomorrow: ev.target.checked }),
+      tomorrowDis: isFuture || !r.a[5].trim() || day >= LAST,
+      save: () => this.saveRefl(day), saveDis: isFuture || ['dirty', 'error'].indexOf(r.status) < 0,
+      saveLabel: r.status === 'saving' ? '저장 중…' : r.status === 'error' ? '다시 저장' : r.status === 'saved' ? '반영됨' : '저장'
+    };
+    const djFilled = DJ.filter(f => (st.dj[f.k] || '').trim()).length;
+    const dj = {
+      progress: djFilled + '/6 작성', statusText: STATUS[st.dj.status][0], statusCls: STATUS[st.dj.status][1],
+      fields: DJ.map(f => {
+        const has = !!(st.dj[f.k] || '').trim();
+        const open = st.djOpen === f.k;
+        return { id: 'dj-' + f.k, panel: 'djp-' + f.k, q: f.q, ph: f.ph, val: st.dj[f.k], open: open, expanded: open ? 'true' : 'false', state: has ? '작성됨' : '비어 있음', dotCls: has ? 's-s' : 's-u',
+          toggle: () => this.setState({ djOpen: open ? '' : f.k }),
+          change: ev => { const v = ev.target.value; this.setState(s => ({ dj: Object.assign({}, s.dj, { [f.k]: v, status: 'dirty' }) })); } };
+      }),
+      save: () => this.saveDj(), saveDis: ['dirty', 'error'].indexOf(st.dj.status) < 0,
+      saveLabel: st.dj.status === 'saving' ? '저장 중…' : st.dj.status === 'error' ? '다시 저장' : '저장'
+    };
+
+    // Sheets
+    let hs = {}, ts = {};
+    if (sheet && sheet.kind === 'habit') {
+      const h = HABITS.find(x => x.id === sheet.hid);
+      hs = {
+        name: h.name, date: dl(sheet.day) + ' · Day ' + sheet.day, isFail: sheet.pick === 'failure', notFail: sheet.pick !== 'failure',
+        opts: ORDER.map(o => ({ label: ST[o].label, desc: ST[o].desc, dot: ST[o].row, cls: sheet.pick === o ? 'on' : '', pressed: sheet.pick === o ? 'true' : 'false',
+          pick: () => {
+            if (o === 'failure') { this.patchSheet({ pick: 'failure' }); return; }
+            this.setState({ sheet: null });
+            if (this.logOf(sheet.day, sheet.hid).s !== o) this.setHabit(sheet.day, sheet.hid, o);
+          } })),
+        reasons: REASONS.map(x => ({ label: x, cls: sheet.reason === x ? 'on' : '', pressed: sheet.reason === x ? 'true' : 'false', pick: () => this.patchSheet({ reason: sheet.reason === x ? '' : x }) })),
+        applyFail: () => { this.setState({ sheet: null }); this.setHabit(sheet.day, sheet.hid, 'failure', sheet.reason); }
+      };
+    }
+    if (sheet && sheet.kind === 'task') {
+      ts = {
+        heading: sheet.id ? '할 일 편집' : '새 할 일', title: sheet.title, hasSource: !!sheet.source, source: sheet.source, due: String(sheet.due), priority: sheet.priority, confirm: !!sheet.confirm,
+        keep: () => this.patchSheet({ confirm: false }), discard: () => this.setState({ sheet: null }),
+        setTitle: ev => this.patchSheet({ title: ev.target.value }),
+        setDue: ev => this.patchSheet({ due: Number(ev.target.value) }),
+        togglePri: ev => this.patchSheet({ priority: ev.target.checked }),
+        statuses: [['open', '진행 중'], ['done', '완료'], ['hold', '보류']].map(([v, l]) => ({ label: l, cls: sheet.status === v ? 'on' : '', pressed: sheet.status === v ? 'true' : 'false', pick: () => this.patchSheet({ status: v }) })),
+        repeats: [['none', '없음'], ['daily', '매일'], ['weekday', '평일']].map(([v, l]) => ({ label: l, cls: sheet.repeat === v ? 'on' : '', pressed: sheet.repeat === v ? 'true' : 'false', pick: () => this.patchSheet({ repeat: v }) })),
+        save: () => this.saveTaskSheet(), saveDis: !sheet.title.trim()
+      };
+    }
+    const dayOptions = [];
+    for (let d = 1; d <= LAST; d++) dayOptions.push({ v: String(d), label: 'Day ' + d + ' · ' + dl(d, true) });
+    const toast = st.toast ? { cls: st.toast.kind === 'err' ? 'err' : '', msg: st.toast.msg, label: st.toast.label, hasAct: !!(st.toast.label && st.toast.act), act: () => { const a = st.toast.act; this.setState({ toast: null }); a(); } } : {};
+
+    return {
+      themeCls: (this.props.theme ?? 'light') === 'dark' ? 'dark' : '',
+      todayDay: TODAY, expPct: Math.round(TODAY / LAST * 100) + '%', dayPct: Math.round(day / LAST * 100) + '%', expAria: '30일 중 ' + day + '일째',
+      openMenu: () => this.setState({ sheet: { kind: 'menu' } }),
+      errCls: st.failNext ? 'on' : '', errPressed: st.failNext ? 'true' : 'false', toggleErr: () => this.setState(s => ({ failNext: !s.failNext })),
+      showDate: st.tab === 'today' || st.tab === 'habits' || st.tab === 'refl',
+      dateLabel: dl(day), day: day, dayNote: day === TODAY ? '오늘' : day < TODAY ? '지난 날 · 수정 가능' : '미래',
+      showTodayBtn: day !== TODAY, goToday: () => this.goDay(TODAY), prevDis: day <= 1, nextDis: day >= LAST,
+      prevDay: () => this.goDay(day - 1), nextDay: () => this.goDay(day + 1),
+      tabs: { today: tab('today'), tasks: tab('tasks'), habits: tab('habits'), refl: tab('refl'), ins: tab('ins') },
+      isToday: st.tab === 'today', isTasks: st.tab === 'tasks', isHabits: st.tab === 'habits', isRefl: st.tab === 'refl', isIns: st.tab === 'ins',
+      isFuture: isFuture,
+      modes: [['am', '아침'], ['pm', '저녁']].map(([v, l]) => ({ label: l, cls: mode === v ? 'on' : '', pressed: mode === v ? 'true' : 'false', pick: () => this.setState({ mode: v }) })),
+      habitDone: habitDone, taskDone: dayTasks.filter(t => t.status === 'done').length + '/' + dayTasks.length,
+      heroTask: mode === 'am' && !!pri, heroNoTask: mode === 'am' && !pri && !isFuture, heroReflect: mode === 'pm' && !isFuture,
+      focus: focus, newPriority: () => this.openTaskSheet(null, { priority: true }),
+      reflectCta: filled > 0 ? '회고 이어 쓰기 · ' + filled + '/6' : '회고 시작 · 3분',
+      goReflect: () => this.setState({ tab: 'refl', reflMode: 'daily', reflStep: Math.min(filled, 5) }),
+      blocks: blocks,
+      newTitle: st.newTitle, setNewTitle: ev => this.setState({ newTitle: ev.target.value }),
+      quickAdd: ev => { ev.preventDefault(); const t = st.newTitle.trim(); if (t) this.addTask(t, st.tab === 'tasks' ? TODAY : day); },
+      qaDis: !st.newTitle.trim(), qaLabel: '할 일 추가',
+      filters: filters, taskGroups: taskGroups, tasksEmpty: taskGroups.length === 0, tasksEmptyText: tasksEmptyText, newTaskSheet: () => this.openTaskSheet(null),
+      habitCards: habitCards,
+      reflModes: [['daily', '오늘의 회고'], ['decision', '결정 기록']].map(([v, l]) => ({ label: l, cls: st.reflMode === v ? 'on' : '', pressed: st.reflMode === v ? 'true' : 'false', pick: () => this.setState({ reflMode: v }) })),
+      isDaily: st.reflMode === 'daily', isDecision: st.reflMode === 'decision', rf: rf, dj: dj,
+      ranges: [[7, '최근 7일'], [30, '최근 30일']].map(([v, l]) => ({ label: l, cls: st.range === v ? 'on' : '', pressed: st.range === v ? 'true' : 'false', pick: () => this.setState({ range: v }) })),
+      sampleCls: st.sample ? 'on' : '', samplePressed: st.sample ? 'true' : 'false', toggleSample: () => this.setState(s => ({ sample: !s.sample })),
+      ins: st.tab === 'ins' ? this.computeInsights() : { habits: [], reasons: [], quotes: [], review: [] },
+      hasToast: !!st.toast, toast: toast, closeToast: () => this.setState({ toast: null }),
+      hasSheet: !!sheet, isHabitSheet: !!sheet && sheet.kind === 'habit', isTaskSheet: !!sheet && sheet.kind === 'task', isMenu: !!sheet && sheet.kind === 'menu',
+      closeSafe: () => this.closeSafe(),
+      sheetKey: ev => { if (ev.key === 'Escape') { ev.preventDefault(); this.closeSafe(); } },
+      hs: hs, ts: ts, dayOptions: dayOptions
+    };
+  }
+}
+</script>
+</body>
+</html>
