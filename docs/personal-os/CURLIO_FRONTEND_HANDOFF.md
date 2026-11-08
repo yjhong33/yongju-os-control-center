@@ -1,5 +1,35 @@
 # Personal OS · 첫 30일 실험 — Curlio 프론트엔드 구현 명세와 인계
 
+## 0. 최종 프론트엔드 전달 (2026-11-08, `claude/personal-os-final-frontend`)
+
+기준: Codex `codex/personal-os-final-qa` (PR #53, 44b7d8f — 이 문서의 #51 화면을 실제 D1 API에 연결한 브랜치). 아래 §1 이후의 “Demo” 서술은 그 이전 단계 기록이며, 이 절과 다르면 이 절이 맞다.
+
+**데이터**: 앱에는 Demo 소스가 없다. 화면은 항상 `/api/life/*` (인증된 Worker → D1)을 쓴다. `lib/personal-os/demo-adapter.mjs`는 단위 테스트에만 남아 있다. 로컬 호스트에서만 `localStorage["personal-os:fault"]`로 실패를 재현할 수 있다.
+
+**이번에 바꾼 화면**
+| 영역 | 변경 |
+|---|---|
+| 반복 규칙 | Codex의 임시 `<details>` 폼(settings.tsx)을 제거. 새 과제 시트에 Repeat(Never/Daily/Weekly) + 요일 칩(7×44px, 360px 한 줄) + Starts. 반복이면 Status/Project를 숨기고 `POST /projects/:id/recurrences`로 규칙만 저장 → 선택 날짜가 맞으면 그 날 과제를 다시 불러와 보여 줌 |
+| 반복 규칙 목록 | 할 일 탭 하단 “Repeat rules”: 규칙 문장(“Every day”, “Weekly · Fri”), 시작일, Pause/Resume(44px, 행 단위 Saving…/오류, 실패 시 상태 유지) |
+| 반복으로 생긴 과제 | 행에 “Repeats” 표시. 편집 시트에 규칙 안내(이 날짜만 바뀜), 삭제 버튼은 “Delete this date” |
+| 습관 편집 | 습관 행 More → “Edit habit” → 시트(이름·시간대). `PATCH /habits/:id`, ID 유지로 날짜 기록 보존. 중복 이름·변경 없음은 저장 비활성 |
+| Decision Journal | 회고 탭의 세그먼트를 URL `kind=decision`으로 딥링크(새로고침·뒤로가기 유지, 다른 탭에서는 제거) |
+| 7일 그리드 | 습관이 6개 이상이면 셀 44px을 유지하고 패널 안에서만 가로 스크롤(페이지 가로 스크롤 없음) |
+| 정리 | `isDemo` 잔재·Demo 문구·`createAdapter(today)` 인자 제거, 반복/습관 어댑터 메서드 타입(`RecurrenceRule`, `RecurrenceInput`) 정의 |
+
+**검증 (로컬 빌드 Worker + 격리 D1, 운영 미접촉)**
+- `tests/personal-os-production.browser.mjs` 20/20 — 반복 규칙 생성→날짜 과제→Pause/Resume 저장, Resume 500 실패 시 Paused 유지, 습관 시트 편집(같은 ID), `kind=decision` 새로고침 포함
+- `tests/personal-os-ui.browser.mjs` 74/74 — 실제 API로 전환(Demo 가정 제거), 반복 시트 규칙, 360–1440 × Light/Dark 가로 스크롤 0·44px, reduced motion, 계약 모양 mock으로 400/401/404/409/500/network
+- `pnpm test:all` 597/597, `typecheck`, `lint`(0 errors), `validate:project`, `build` 통과
+- UX Pro Max 디자인 감사: Personal OS 화면 고유 문제 0 (공용 하단 탭 11px 라벨만 기존 문제로 남음)
+
+**Codex 인계 (API 변경 요청 없음)**
+1. 이 브랜치를 PR #53에 합칠지 검토. 서버 라우트·스키마·인증·마이그레이션은 건드리지 않았다.
+2. 반복 규칙의 제목·요일 수정, 규칙 삭제는 API(`PATCH` 필드)로는 가능하지만 화면은 Pause/Resume만 제공한다. 필요하면 다음 단계에서 규칙 편집 시트를 추가한다.
+3. 과제의 다른 Curlio 프로젝트 연결은 여전히 `source` 라벨이다. `projectRef` 제안은 `docs/contracts/personal-os-recurrence-proposal.md` §2.
+4. 운영 D1 마이그레이션 0026과 배포는 Codex/사용자 승인 단계에서만 수행.
+
+
 브랜치 `claude/personal-os-curlio-ui` (기준 `codex/mobile-deploy`, 배포 없음). 디자인 근거: `PERSONAL_OS_FLOWS.md` v1.0 → v1.1, Claude 디자인 캔버스(Stage 1–5).
 
 ## 1. 상태 요약

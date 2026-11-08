@@ -1,7 +1,7 @@
 "use client";
 import {radioKeys} from "./radio-keys";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { Check, LoaderCircle, Minus, MoreHorizontal, Star, TriangleAlert, X } from "lucide-react";
+import { Check, LoaderCircle, Minus, MoreHorizontal, Pencil, Repeat, Star, TriangleAlert, X } from "lucide-react";
 import * as M from "@/lib/personal-os/model.mjs";
 import { StatusBadge } from "../ui";
 import { HABIT_ORDER, HABIT_STATE_META, type Habit, type HabitLog, type HabitState, type RowStatus, type Task } from "./types";
@@ -39,9 +39,9 @@ function StateGlyph({ state, size = 20 }: { state: HabitState; size?: number }) 
  * Habit row. The round button is the one-tap path and only ever moves Not logged ⇄ Done — Missed can never come from
  * a stray tap. “More” opens an inline radiogroup with all four states, and Missed shows optional cause chips.
  */
-export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggleExpand, onPick, onToggleCause }: {
+export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggleExpand, onPick, onToggleCause, onEdit }: {
   habit: Habit; log: HabitLog; streak: number; expanded: boolean; status?: RowStatus;
-  onTap: () => void; onToggleExpand: () => void; onPick: (state: HabitState) => void; onToggleCause: (cause: string) => void;
+  onTap: () => void; onToggleExpand: () => void; onPick: (state: HabitState) => void; onToggleCause: (cause: string) => void; onEdit?: () => void;
 }) {
   const pickerId = useId();
   const meta = HABIT_STATE_META[log.state];
@@ -77,6 +77,7 @@ export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggle
         <div className="v2-chips">{(M.FAILURE_CAUSES as readonly string[]).map(cause => <button key={cause} type="button" lang="ko"
           className="v2-pos-cause" aria-pressed={log.causes.includes(cause)} onClick={() => onToggleCause(cause)}>{cause}</button>)}</div>
       </div>}
+      {onEdit && <button type="button" className="v2-btn v2-btn-ghost v2-pos-edit-habit" onClick={onEdit}><Pencil size={16} aria-hidden="true" />Edit habit<span className="v2-sr-only"> {habit.name}</span></button>}
     </div>}
   </li>;
 }
@@ -97,6 +98,7 @@ export function TaskRow({ task, today, status, onToggle, onEdit }: { task: Task;
           {task.priority && !done && <span className="v2-pos-priority"><Star size={12} aria-hidden="true" />{task.priorityLevel === "critical" ? "Critical" : "Top priority"}</span>}
           {overdue > 0 && <StatusBadge tone="danger">Overdue {overdue}d</StatusBadge>}
           {task.status === "on_hold" && <StatusBadge tone="waiting">On hold</StatusBadge>}
+          {task.recurrenceId && <span className="v2-pos-repeat-tag"><Repeat size={12} aria-hidden="true" />Repeats</span>}
           <span>{due}</span>
           {task.source && <span lang="ko">· {task.source}</span>}
           <RowNote status={status} />
@@ -117,7 +119,7 @@ export function longDate(iso: string) {
 
 /**
  * Last 7 days. Rows are days (oldest → today), columns are habits, so five habits fit a 360px phone with real 44px
- * cells and no sideways scrolling. Each cell moves the screen to that date with the habit's picker open.
+ * cells and no sideways scrolling. With more habits the table keeps 44px cells and scrolls inside its own panel. Each cell moves the screen to that date with the habit's picker open.
  */
 export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
   habits: Habit[]; logs: Record<string, HabitLog>; selected: string; today: string; minDate: string; onPick: (day: string, habitId: string) => void;
@@ -128,7 +130,8 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
   return <section className="v2-panel v2-pos-week" aria-labelledby="pos-week-h">
     <div className="v2-pos-sec-head"><h2 id="pos-week-h" className="v2-h2">Last 7 days</h2><span className="v2-meta">Tap a cell to edit that day</span></div>
     <div className="v2-pos-week-scroll">
-      <table className="v2-pos-week-table">
+      {/* 42px day column + 47px (44px cell + 3px spacing) per habit; the page itself never scrolls sideways. */}
+      <table className="v2-pos-week-table" style={{ minWidth: 48 + habits.length * 47 }}>
         <thead><tr><th scope="col"><span className="v2-sr-only">Day</span></th>{habits.map(habit => <th key={habit.id} scope="col" lang="ko"><span className="v2-pos-week-habit">{habit.short}</span></th>)}</tr></thead>
         <tbody>{days.map(day => <tr key={day} data-selected={day === selected || undefined}>
           <th scope="row"><span aria-hidden="true">{weekday(day)} {Number(day.slice(8))}</span><span className="v2-sr-only">{longDate(day)}</span></th>
