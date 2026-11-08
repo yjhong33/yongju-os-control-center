@@ -17,7 +17,7 @@ try{
  const open=async(q='')=>{await p.goto(origin+'/projects?view=experiment'+q);await p.locator('button.v2-pos-dot').first().waitFor({timeout:30000});};
  const tab=async name=>p.getByRole('tab',{name,exact:true}).click();
  const habit=name=>p.locator('li.v2-pos-habit').filter({has:p.getByText(name,{exact:true})}).first();
- const persist=async(locator,fragment)=>{const r=p.waitForResponse(r=>r.url().includes(fragment)&&['POST','PUT','PATCH','DELETE'].includes(r.request().method())&&r.status()===200);await locator.click();await r;await p.getByText('Saving…',{exact:true}).waitFor({state:'hidden'});};
+ const persist=async(locator,fragment)=>{const r=p.waitForResponse(r=>r.url().includes(fragment)&&['POST','PUT','PATCH','DELETE'].includes(r.request().method())&&r.status()===200);await locator.click();await r;await p.waitForFunction(()=>![...document.querySelectorAll('body *')].some(el=>el.children.length===0&&el.textContent.trim()==='Saving…'));};
  await open();const session=await api('personal-os/bootstrap','POST',m()),pid=session.projectId,today=session.today;const snap=()=>api(`projects/${pid}/day`);
  assert.equal((await p.locator('body').innerText()).includes('Demo ·'),false);assert.equal((await snap()).tasks.find(t=>t.priorityLevel==='critical').status,'open');pass('Curlio v2 loads real seeded D1, no Demo, Critical overdue stays open');
  const wake=habit('06:35 기상');await persist(wake.locator('.v2-pos-dot'),'/habits/wake/logs/');assert.equal((await snap()).habitLogs[`wake:${today}`].state,'success');await p.reload();await habit('06:35 기상').locator('[aria-label*="now Done"]').waitFor();pass('habit done persists after refresh');

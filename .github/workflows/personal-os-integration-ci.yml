@@ -2,8 +2,6 @@ name: Personal OS production integration CI
 on:
   pull_request:
     branches: [codex/mobile-deploy]
-  push:
-    branches: [feature/personal-os-v2-production-integration]
   workflow_dispatch:
 
 permissions:
