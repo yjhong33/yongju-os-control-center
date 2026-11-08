@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
+import {Miniflare} from 'miniflare';
 import {mkdtempSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -7,7 +7,6 @@ import {drizzle} from 'drizzle-orm/d1';
 import {migrate} from 'drizzle-orm/d1/migrator';
 import {createNotionHttpApi} from '../lib/notion/http-api.mjs';
 import {runtimeTransport} from '../lib/notion/server-transport.mjs';
-const req=createRequire(import.meta.url),{Miniflare}=createRequire(req.resolve('wrangler/package.json'))('miniflare');
 export const src='00000000-0000-4000-8000-000000000002';
 export const page='00000000-0000-4000-8000-000000000001';
 export async function harness(){const persist=mkdtempSync(join(tmpdir(),'be8-http-d1-')),open=()=>new Miniflare({modules:true,script:'export default {}',compatibilityDate:'2026-05-15',d1Databases:['DB'],d1Persist:persist});let mf=open(),db=await mf.getD1Database('DB');await migrate(drizzle(db),{migrationsFolder:new URL('../drizzle/',import.meta.url).pathname});await db.prepare("INSERT INTO life_projects(id,user_id,title,status,created_at,updated_at) VALUES('project','u','fixture','active','1','1')").run();let currentUser={userId:'u'},clock=1000,patches=0,reads=0,value='before',statusValue='active',patchMode='ok',gate=null,fault=()=>{};

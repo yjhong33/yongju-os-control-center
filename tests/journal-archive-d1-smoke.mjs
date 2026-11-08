@@ -1,5 +1,5 @@
 // Actual Drizzle migrator against local, in-memory D1. No credentials or remote DB.
-import { createRequire } from "node:module";
+import { Miniflare } from "miniflare";
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,8 +9,6 @@ import { drizzle } from "drizzle-orm/d1";
 import { migrate } from "drizzle-orm/d1/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { createLifeDataStore } from "../lib/life/life-data-store.mjs";
-const require = createRequire(import.meta.url);
-const { Miniflare } = createRequire(require.resolve("wrangler/package.json"))("miniflare");
 const folder = fileURLToPath(new URL("../drizzle", import.meta.url));
 const journal = JSON.parse(readFileSync(join(folder, "meta/_journal.json"), "utf8"));
 const migrations = readMigrationFiles({ migrationsFolder: folder });

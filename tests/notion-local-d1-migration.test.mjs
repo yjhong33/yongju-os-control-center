@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
+import {Miniflare} from 'miniflare';
 import {mkdtempSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {drizzle} from 'drizzle-orm/d1';
 import {migrate} from 'drizzle-orm/d1/migrator';
-const req=createRequire(import.meta.url),{Miniflare}=createRequire(req.resolve('wrangler/package.json'))('miniflare');
 const root=new URL('../drizzle/',import.meta.url),journal=JSON.parse(readFileSync(new URL('meta/_journal.json',root)));
 function folder(count){const dir=mkdtempSync(join(tmpdir(),'be8-migrations-'));mkdirSync(join(dir,'meta'));writeFileSync(join(dir,'meta/_journal.json'),JSON.stringify({...journal,entries:journal.entries.slice(0,count)}));for(const e of journal.entries.slice(0,count))copyFileSync(new URL(e.tag+'.sql',root),join(dir,e.tag+'.sql'));return dir;}
 const folders=new Map([5,6,7,10,20,journal.entries.length].map(n=>[n,folder(n)]));

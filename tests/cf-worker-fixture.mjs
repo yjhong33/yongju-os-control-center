@@ -1,11 +1,10 @@
-import { createRequire } from 'node:module';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/d1';
 import { migrate } from 'drizzle-orm/d1/migrator';
+import { Miniflare, createFetchMock } from 'miniflare';
 import { accessFixture } from './cf-access-fixture.mjs';
-const req=createRequire(import.meta.url),{Miniflare,createFetchMock}=createRequire(req.resolve('wrangler/package.json'))('miniflare');
 export async function workerFixture({origin,port}={}) {
  const f=await accessFixture();if(origin)f.env.PUBLIC_ORIGIN=origin;const persist=mkdtempSync(join(tmpdir(),'yj-cf-trial-'));let mf;
  const open=async()=>{
