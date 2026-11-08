@@ -1,7 +1,9 @@
 "use client";
 import type { AttentionData, HomeData, LibraryItem } from "./home-screen";
 import Link from "next/link";
-import { Check, ExternalLink, FolderKanban, Inbox, LayoutList, Plus } from "lucide-react";
+import { Check, ChevronRight, ExternalLink, FolderKanban, Inbox, LayoutList, Plus } from "lucide-react";
+import IntentLink from "./components/v2/intent-link";
+import { EXPERIMENT, dayLabel } from "@/lib/personal-os/model.mjs";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
@@ -104,6 +106,12 @@ export default function HomeView({ life, lamEntries, attention, attentionError =
       </header>
 
       <HomeWeeklyConcept today={today} />
+
+      {/* Personal OS shortcut: Day N is date math from the experiment period only; no records are read or implied. */}
+      <IntentLink href="/projects?view=experiment&pt=today" className="v2-panel v2-pos-entry" aria-label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(today)}. Open today`}>
+        <span className="v2-row-main"><span className="v2-meta" lang="ko">{EXPERIMENT.goalTitle} · {EXPERIMENT.title}</span><b className="v2-row-title v2-num">{dayLabel(today)}</b></span>
+        <span className="v2-pos-entry-cta">Open today</span><ChevronRight size={18} aria-hidden="true" />
+      </IntentLink>
 
       {/* UX-18: sections follow the account's saved order (DOM = screen order on phones). On wide screens Today sits in
           the right column and the others keep their saved order on the left. Editing replaces them until saved or cancelled. */}

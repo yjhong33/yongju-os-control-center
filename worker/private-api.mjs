@@ -1,3 +1,4 @@
+import {handlePersonalOsRequest} from '../lib/personal-os/http.mjs';
 import {createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
 import {createDisplaySettingsApi} from '../lib/life/display-settings-api.mjs';
 import {createLamJournalApi} from '../lib/lam/journal-api.mjs';
@@ -26,6 +27,8 @@ import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-
 import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
+ // Personal OS is private local data; identity is supplied only by the verified gateway.
+ if (/^\/api\/life\/(?:personal-os\/bootstrap|projects\/[^/]+\/(?:day|experiment|tasks|habits|habit-logs|habit-records|reflections\/[^/]+|insights|recurrences|occurrences)|habits\/[^/]+(?:\/logs\/[^/]+)?|tasks\/[^/]+|decisions\/[^/]+|recurrences\/[^/]+)$/.test(path)) return handlePersonalOsRequest(request,{getUser:async()=>user,db:env.DB});
  const mode=env.TRIAL_EXTERNAL_MODE;
  const syntheticWrites=mode==='synthetic_write';
  const manualNotionWrites=mode==='manual_notion_write';

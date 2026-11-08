@@ -181,7 +181,7 @@ test('API validates origin/body/paging; failed writes and missing schema never r
 test('additive migration preserves original rows and read state; backup restore and repeat protection', async () => {
   const { sqlite } = createMigratedD1();
   const journal = JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json', import.meta.url)));
-  for (const { tag } of journal.entries.slice(1, -1)) applySqlFile(sqlite, new URL('../drizzle/' + tag + '.sql', import.meta.url));
+  for (const { tag } of journal.entries.filter(({idx}) => idx > 0 && idx < 25)) applySqlFile(sqlite, new URL('../drizzle/' + tag + '.sql', import.meta.url));
   sqlite.exec("INSERT INTO library_items(id,user_id,kind,title,source_service,dedupe_key,received_on,body,read_at,created_at,updated_at) VALUES('stable','u','briefing','fixture','gmail','gmail:message0001','2026-10-23','original','read-time','t0','t1')");
   const before = sqlite.prepare('SELECT * FROM library_items').get();
   // SQLite snapshot of pre-upgrade contents, no production data.

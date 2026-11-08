@@ -9,6 +9,11 @@ import { runScheduledLearningSync } from '../lib/gmail/scheduled-learning.mjs';
 const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
 const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {ASSETS?: Fetcher}, ctx: ExecutionContext, user: unknown) => {
   const url = new URL(request.url);
+  if(url.pathname==='/life/experiment' && ['GET','HEAD'].includes(request.method)) {
+    const target=new URL('/projects',url.origin);target.searchParams.set('view','experiment');
+    for(const [from,to] of [['tab','pt'],['date','date']])if(url.searchParams.has(from))target.searchParams.set(to,url.searchParams.get(from)!);
+    return Response.redirect(target.href,303);
+  }
   if(url.pathname.startsWith('/api/')) {
     const api = await privateApi(request,env,user);
     if(api) return api;
