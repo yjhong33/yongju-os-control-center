@@ -1,6 +1,6 @@
 # Personal OS persistence contract
 
-Status: full UI/API integration implemented and verified against local D1, including refresh and server restart. Production migration and deployment are not performed. Owner: Codex. Current TASK: `TASKS/2026-11-07-personal-os-integration.md`, Issue #48. The integration extension below supersedes the historical API-only scope.
+Status: full UI/API integration and local D1 persistence verified; additive production migration 0026 applied and Worker deployed 2026-11-08. Production authenticated user-flow verification remains pending a dedicated test account; no production user records were written. Owner: Codex. Current TASK: `TASKS/2026-11-07-personal-os-integration.md`, Issue #48. The integration extension below supersedes the historical API-only scope.
 
 ## Integration and baseline (API-only PR #50 history)
 
