@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, RefreshCw, Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -9,8 +9,8 @@ import MobileNav from "@/app/components/mobile-nav";
 import { addCalendarDays, experimentDay, isIsoDate, kstDateKey, modeForDate, type TodayMode } from "@/lib/personal-os/kst";
 import { habitMetrics, successStreak } from "@/lib/personal-os/metrics";
 import { createPersonalOsApiAdapter } from "@/lib/personal-os/api-adapter";
-import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Reflection, Snapshot, Task, TaskInput, TaskPatch } from "@/lib/personal-os/types";
-import { DateBar, HabitRecordCard, HabitRow, HabitStateSheet, SectionTabs, StateLegend, TaskRow, TaskSheet, Toast, type SectionId, type TaskDraft } from "./parts";
+import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Reflection, Snapshot, Task, TaskInput, TaskPatch, WeeklyReflection } from "@/lib/personal-os/types";
+import { DateBar, HabitEditor, HabitRecordCard, HabitRow, HabitStateSheet, SectionTabs, StateLegend, TaskRow, TaskSheet, Toast, type SectionId, type TaskDraft } from "./parts";
 
 const DRAFT_KEY = "personal-os-v2-reflection-draft";
 const REFLECTION_QUESTIONS = ["오늘 앞으로 나아갔는가?", "오늘 무엇을 느꼈는가?", "무엇이 불편했는가?", "무엇을 회피했는가?", "무엇을 실패했고 이유는 무엇인가?", "내일 무엇을 바꿀 것인가?"];
@@ -63,6 +63,8 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   const [taskFilter, setTaskFilter] = useState<"open" | "on_hold" | "completed">("open");
   const [quickTaskTitle, setQuickTaskTitle] = useState("");
   const [insightWindow, setInsightWindow] = useState<7 | 30>(7);
+  const [weeklySaving, setWeeklySaving] = useState(false);
+  const [weeklyError, setWeeklyError] = useState("");
   const [mutationIds, setMutationIds] = useState<Record<string, string>>({});
   const mutationFor = (key: string) => {
     const found = mutationIds[key];
@@ -107,20 +109,20 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     return entry ?? { state: "unknown" as const, causes: [] as string[] };
   }, [date, snapshot.habitLogs]);
 
-  const refreshSnapshot = useCallback(async () => {
-    const next = await adapter.getSnapshot();
+  const refreshSnapshot = useCallback(async (forDate = date) => {
+    const next = await adapter.getSnapshot(forDate);
     setSnapshot(next);
     setSavedReflections(next.reflections);
     setLifeContext(await adapter.getContext());
     setSnapshotError(null);
     return next;
-  }, [adapter]);
+  }, [adapter, date]);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       try {
-        const next = await adapter.getSnapshot();
+        const next = await adapter.getSnapshot(date);
         const context = await adapter.getContext();
         if (!active) return;
         setSnapshot(next); setSavedReflections(next.reflections); setLifeContext(context); setSnapshotError(null);
@@ -128,7 +130,7 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
       finally { if (active) setSnapshotLoading(false); }
     })();
     return () => { active = false; };
-  }, [adapter]);
+  }, [adapter, date]);
 
   const savedLabel = adapter.mode === "persistent" ? "저장됨" : "반영됨 · Demo";
   const setSavingFor = (key: string, value: boolean) => setSaving((current) => ({ ...current, [key]: value }));
@@ -177,7 +179,16 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     else optimistic.tasks.unshift({ id: `pending-${mutationId}`, title: draft.title, dueDate: draft.dueDate ?? null, priority: Boolean(draft.priority), status: draft.status ?? "open", completedOn: null, source: draft.source ?? "30-day experiment", createdAt: now, repeat: draft.repeat ?? "none", projectId: lifeContext.project?.id ?? null });
     setSnapshot(optimistic);
     try {
-      if (draft.id) await adapter.updateTask(draft.id, draft as TaskPatch, mutationId);
+      if (draft.id) {
+        const existing = snapshot.tasks.find((task) => task.id === draft.id);
+        const recurring = (draft.repeat ?? existing?.repeat ?? "none") !== "none";
+        if (recurring) {
+          const definitionPatch: TaskPatch = { ...draft };
+          delete definitionPatch.status;
+          await adapter.updateTask(draft.id, definitionPatch, mutationId);
+          if (draft.status !== undefined && draft.status !== existing?.status) await adapter.setTaskInstance(draft.id, date, draft.status, crypto.randomUUID());
+        } else await adapter.updateTask(draft.id, draft as TaskPatch, mutationId);
+      }
       else await adapter.createTask({ ...draft, projectId: lifeContext.project?.id ?? null, clientMutationId: mutationId });
       clearMutation(key);
       await refreshSnapshot(); setTaskSheet({ open: false }); if (!draft.id && draft.source === "빠른 추가") setQuickTaskTitle(""); setToast({ message: savedLabel });
@@ -191,15 +202,45 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     optimistic.tasks = optimistic.tasks.map((item) => item.id === task.id ? { ...item, status: nextStatus, completedOn: nextStatus === "completed" ? date : null } : item);
     setSnapshot(optimistic); setSavingFor(key, true); setErrorFor(key);
     try {
-      await adapter.updateTask(task.id, { status: nextStatus }, mutationFor(`task:${task.id}`)); clearMutation(`task:${task.id}`); await refreshSnapshot();
+      if (task.repeat !== "none") await adapter.setTaskInstance(task.id, date, nextStatus, mutationFor(`task-instance:${task.id}:${date}`));
+      else await adapter.updateTask(task.id, { status: nextStatus }, mutationFor(`task:${task.id}`));
+      clearMutation(task.repeat !== "none" ? `task-instance:${task.id}:${date}` : `task:${task.id}`); await refreshSnapshot(date);
       setToast({ message: savedLabel, undo: () => { void updateTaskStatus(task.id, task.status); } });
     } catch (error) { setSnapshot(previous); setErrorFor(key, messageForError(error)); }
     finally { setSavingFor(key, false); }
   };
 
   const updateTaskStatus = async (id: string, status: Task["status"]) => {
-    try { await adapter.updateTask(id, { status }, mutationFor(`task:${id}`)); clearMutation(`task:${id}`); await refreshSnapshot(); setToast({ message: "실행을 취소했습니다" }); }
+    const task = snapshot.tasks.find((item) => item.id === id);
+    try { if (task?.repeat !== "none") await adapter.setTaskInstance(id, date, status, mutationFor(`task-instance:${id}:${date}`)); else await adapter.updateTask(id, { status }, mutationFor(`task:${id}`)); clearMutation(task?.repeat !== "none" ? `task-instance:${id}:${date}` : `task:${id}`); await refreshSnapshot(date); setToast({ message: "실행을 취소했습니다" }); }
     catch (error) { setErrorFor(id, messageForError(error)); }
+  };
+
+  const saveHabitDefinition = async (value: { id?: string; name: string; description: string; slot: Habit["slot"]; repeat: NonNullable<Habit["repeat"]>; projectId: string | null }) => {
+    const mutationId = crypto.randomUUID();
+    try {
+      if (value.id) await adapter.updateHabit(value.id, value, mutationId);
+      else await adapter.createHabit(value, mutationId);
+      await refreshSnapshot(); setToast({ message: savedLabel });
+    } catch (error) { setSnapshotError(messageForError(error)); }
+  };
+
+  const deactivateHabit = async (habit: Habit) => {
+    if (!window.confirm(`“${habit.name}” 습관을 비활성화할까요? 기존 기록은 보존됩니다.`)) return;
+    try { await adapter.updateHabit(habit.id, { active: false }, crypto.randomUUID()); await refreshSnapshot(); setToast({ message: "습관을 비활성화했습니다. 기록은 보존됩니다." }); }
+    catch (error) { setSnapshotError(messageForError(error)); }
+  };
+
+  const saveWeeklyReflection = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const weekStart = addCalendarDays(date, -((day + 6) % 7));
+    const reflection: WeeklyReflection = { weekStart, goal: String(values.goal ?? ""), achievements: String(values.achievements ?? ""), failures: String(values.failures ?? ""), nextActions: String(values.nextActions ?? ""), freeText: String(values.freeText ?? "") };
+    setWeeklySaving(true); setWeeklyError("");
+    try { await adapter.saveWeeklyReflection(reflection, crypto.randomUUID()); await refreshSnapshot(); setToast({ message: savedLabel }); }
+    catch (error) { setWeeklyError(messageForError(error)); }
+    finally { setWeeklySaving(false); }
   };
 
   const deleteTask = async (task: Task) => {
@@ -207,7 +248,7 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
     setSnapshot((current) => ({ ...current, tasks: current.tasks.filter((item) => item.id !== task.id) })); setSavingFor(task.id, true);
     try {
       await adapter.deleteTask(task.id, mutationFor(`delete:${task.id}`)); clearMutation(`delete:${task.id}`); await refreshSnapshot(); setTaskSheet({ open: false });
-      setToast({ message: "과제를 삭제했습니다", undo: () => { void adapter.createTask({ title: task.title, dueDate: task.dueDate, priority: task.priority, status: task.status, source: task.source, clientMutationId: crypto.randomUUID() }).then(refreshSnapshot); } });
+      setToast({ message: "과제를 삭제했습니다", undo: () => { void adapter.createTask({ title: task.title, dueDate: task.dueDate, priority: task.priority, status: task.status, source: task.source, clientMutationId: crypto.randomUUID() }).then(() => refreshSnapshot()); } });
     } catch (error) { setSnapshot(previous); setErrorFor(task.id, messageForError(error)); }
     finally { setSavingFor(task.id, false); }
   };
@@ -247,7 +288,7 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
 
   const displayDate = useMemo(() => new Date(`${date}T00:00:00.000Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", month: "long", day: "numeric", weekday: "long" }), [date]);
   const priorityTask = snapshot.tasks.find((task) => task.priority && task.status === "open");
-  const todayTasks = snapshot.tasks.filter((task) => task.status === "completed" ? task.completedOn === date : task.status === "open" && (task.priority || task.dueDate !== null && task.dueDate <= date));
+  const todayTasks = snapshot.tasks.filter((task) => task.status === "completed" ? task.completedOn === date : task.status === "open" && (task.isScheduled && task.repeat !== "none" || task.priority || task.dueDate !== null && task.dueDate <= date));
   const filteredTasks = snapshot.tasks.filter((task) => task.status === taskFilter);
   const tasksOverdue = filteredTasks.filter((task) => task.status === "open" && task.dueDate !== null && task.dueDate < today);
   const tasksToday = filteredTasks.filter((task) => task.status === "open" && task.dueDate === today);
@@ -273,6 +314,8 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
   const todayTaskCount = snapshot.tasks.filter((task) => task.status === "completed" && task.completedOn === date).length;
   const todayTaskTotal = snapshot.tasks.filter((task) => task.status !== "on_hold").length;
   const weeklyReviewDates = recentDates(7);
+  const weeklyStart = addCalendarDays(date, -( (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7 ));
+  const weeklyRecord = snapshot.weeklyReflections?.[weeklyStart];
   const weeklyReflectionDays = weeklyReviewDates.filter((day) => Boolean(savedReflections[day])).length;
   const linkedTasks = snapshot.tasks.filter((task) => task.projectId && task.projectId === lifeContext.project?.id);
   const modeAction = activeMode === "morning"
@@ -326,8 +369,9 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
             </div> : renderTaskRows(filteredTasks)}
           </Panel>}
 
-          {section === "habits" && <Panel title="습관" subtitle="미확인은 실패가 아니에요. 날짜를 선택해 지난 기록을 수정할 수 있습니다." action={<StateLegend />}>
-            <div className="space-y-3">{snapshot.habits.map((habit) => <HabitRecordCard key={habit.id} habit={habit} date={date} value={selectedLog(habit.id)} streak={successStreak(allLogsForMetric, habit.id, recentDates(30))} week={recentDates(7).map((day) => ({ date: day, state: selectedLog(habit.id, day).state, disabled: day > today || day < "2026-11-06" }))} saving={Boolean(saving[logKey(habit.id, date)])} error={errors[logKey(habit.id, date)]} futureDisabled={date > today} onChooseDate={changeDate} onState={(state) => void saveHabit(habit.id, state, state === "failure" ? selectedLog(habit.id).causes : [])} onCause={(cause) => { const current = selectedLog(habit.id); const next = current.causes.includes(cause) ? current.causes.filter((item) => item !== cause) : [...current.causes, cause]; void saveHabit(habit.id, "failure", next); }} onRetry={() => void saveHabit(habit.id, selectedLog(habit.id).state, selectedLog(habit.id).causes)} />)}</div>
+          {section === "habits" && <Panel title="습관" subtitle="미확인은 실패가 아니에요. 날짜를 선택해 지난 기록을 수정할 수 있습니다. 비활성화해도 기존 기록은 보존됩니다." action={<StateLegend />}>
+            <HabitEditor projects={lifeContext.projects} onSave={(value) => void saveHabitDefinition(value)} />
+            <div className="space-y-3">{snapshot.habits.map((habit) => <HabitRecordCard key={habit.id} habit={habit} date={date} value={selectedLog(habit.id)} streak={successStreak(allLogsForMetric, habit.id, recentDates(30))} week={recentDates(7).map((day) => ({ date: day, state: selectedLog(habit.id, day).state, disabled: day > today || day < "2026-11-06" }))} saving={Boolean(saving[logKey(habit.id, date)])} error={errors[logKey(habit.id, date)]} futureDisabled={date > today} onChooseDate={changeDate} onState={(state) => void saveHabit(habit.id, state, state === "failure" ? selectedLog(habit.id).causes : [])} onCause={(cause) => { const current = selectedLog(habit.id); const next = current.causes.includes(cause) ? current.causes.filter((item) => item !== cause) : [...current.causes, cause]; void saveHabit(habit.id, "failure", next); }} onRetry={() => void saveHabit(habit.id, selectedLog(habit.id).state, selectedLog(habit.id).causes)}><HabitEditor habit={habit} projects={lifeContext.projects} onSave={(value) => void saveHabitDefinition(value)} onDeactivate={() => void deactivateHabit(habit)} /></HabitRecordCard>)}</div>
           </Panel>}
 
           {section === "reflection" && <>
@@ -357,6 +401,12 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
             </Panel>}
           </>}
           {section === "insights" && <>
+            <Panel title="Needs Attention" subtitle="실제 저장된 미완료 작업과 프로젝트 상태에서 가져옵니다. 이메일은 연결되지 않은 상태이며 샘플 메일은 표시하지 않습니다.">
+              <div className="mb-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-sm text-amber-100" role="status">Gmail 연동: 연결되지 않음 · 기존 OAuth/Gmail API 경로가 이 저장소에 없어 메일함을 조회할 수 없습니다.</div>
+              {snapshot.tasks.filter((task) => task.status === "open" && (task.priority || (task.dueDate !== null && task.dueDate < today))).map((task) => <article key={task.id} className="flex flex-wrap items-center gap-3 border-b border-white/8 py-3"><div className="min-w-0 flex-1"><p className="font-medium">{task.title}</p><p className="text-sm text-muted-foreground">{task.dueDate && task.dueDate < today ? `기한 초과 · ${task.dueDate}` : "최우선 작업"}</p></div><Button type="button" variant="outline" className="min-h-11" onClick={() => setTaskSheet({ open: true, task })}>검토</Button><Button type="button" className="min-h-11" onClick={() => void toggleTask(task)}>완료</Button></article>)}
+              {lifeContext.projects.filter((project) => project.status === "paused").map((project) => <article key={project.id} className="flex items-center gap-3 border-b border-white/8 py-3"><div className="min-w-0 flex-1"><p className="font-medium">프로젝트 검토 · {project.title}</p><p className="text-sm text-muted-foreground">현재 보류 상태</p></div><Link href="/life" className="inline-flex min-h-11 items-center rounded-xl border border-white/10 px-3 text-sm">프로젝트 열기</Link></article>)}
+              {!snapshot.tasks.some((task) => task.status === "open" && (task.priority || (task.dueDate !== null && task.dueDate < today))) && !lifeContext.projects.some((project) => project.status === "paused") && <p className="py-3 text-sm text-muted-foreground">현재 검토가 필요한 작업이나 보류 프로젝트가 없습니다.</p>}
+            </Panel>
             <Panel title="실험 인사이트" subtitle="저장된 기록만 계산하며, 미기록은 실패로 계산하지 않습니다." action={<div className="flex gap-1" role="group" aria-label="인사이트 기간">{([7, 30] as const).map((days) => <button key={days} type="button" aria-pressed={insightWindow === days} onClick={() => setInsightWindow(days)} className="min-h-11 rounded-xl px-3 text-sm aria-pressed:bg-primary/10 aria-pressed:text-primary">{days}일</button>)}</div>}>
               <p className="mb-4 text-base text-muted-foreground">성공률 = 완료 ÷ (완료+실패) · 기록률 = (완료+실패+해당 없음) ÷ 전체 날짜</p>
               <div className="mb-4 grid grid-cols-2 gap-3"><article className="rounded-2xl border border-white/10 p-4"><p className="text-sm text-muted-foreground">평균 성공률</p><p className="mt-1 text-2xl font-bold">{averageSuccess === null ? "준비 중" : `${Math.round(averageSuccess * 100)}%`}</p></article><article className="rounded-2xl border border-white/10 p-4"><p className="text-sm text-muted-foreground">평균 기록률</p><p className="mt-1 text-2xl font-bold">{averageRecord === null ? "준비 중" : `${Math.round(averageRecord * 100)}%`}</p></article></div>
@@ -368,7 +418,14 @@ export default function PersonalOsScreen({ today: serverToday, initialNow, initi
             <Panel title="실패 원인" subtitle="직접 선택해 두 번 이상 기록한 원인만 보여줍니다.">{Object.entries(causes).filter(([, count]) => count >= 2).length ? <ul className="space-y-2">{Object.entries(causes).filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]).map(([cause, count]) => <li key={cause} className="flex justify-between rounded-xl bg-white/[.025] p-3"><span>{cause}</span><span>{count}회</span></li>)}</ul> : <p className="text-sm text-muted-foreground">반복된 원인이 아직 없습니다.</p>}</Panel>
             <Panel title="과제 진행" subtitle="완료되지 않은 과제는 기한이 지나도 미완료 상태로 남습니다."><p className="text-2xl font-bold">{taskCompletionRate === null ? "데이터 준비 중" : `${Math.round(taskCompletionRate * 100)}%`}</p><p className="mt-1 text-sm text-muted-foreground">{completedTasks}/{countedTasks.length} 완료 · 보류 제외</p></Panel>
             {lifeContext.project && <Panel title="프로젝트 진행" subtitle={`10년 목표 · ${lifeContext.goal?.title ?? "목표 연결 없음"}`}><p className="font-semibold">{lifeContext.project.title}</p><p className="mt-1 text-sm text-muted-foreground">상태: {lifeContext.project.status} · 연결 과제 {linkedTasks.filter((task) => task.status === "completed").length}/{linkedTasks.length} 완료</p></Panel>}
-            <Panel title="주간 리뷰" subtitle={`${weeklyReviewDates[0]} – ${weeklyReviewDates.at(-1)} · 저장된 일일 회고를 바탕으로 한 주간 현황`}><p className="text-lg font-semibold">회고 {weeklyReflectionDays}/7일 · 완료 과제 {completedTasks}개 · 습관 기록 {Object.keys(snapshot.habitLogs).filter((key) => weeklyReviewDates.some((day) => key.endsWith(`:${day}`))).length}건</p><p className="mt-2 text-sm text-muted-foreground">일일 회고 원문에서 한 주의 흐름을 확인하고, 다음 행동은 할 일로 직접 추가할 수 있습니다.</p></Panel>
+            <Panel title="주간 회고" subtitle={`${weeklyReviewDates[0]} – ${weeklyReviewDates.at(-1)} · 자동 요약 없이 직접 기록하며 계정에 저장됩니다.`}>
+              <p className="mb-3 text-sm text-muted-foreground">일일 회고 {weeklyReflectionDays}/7일 · 완료 작업 {snapshot.tasks.filter((task) => task.status === "completed" && task.completedOn && weeklyReviewDates.includes(task.completedOn)).length}개 · 습관 기록 {Object.keys(snapshot.habitLogs).filter((key) => weeklyReviewDates.some((day) => key.endsWith(`:${day}`))).length}건</p>
+              <form className="space-y-3" onSubmit={(event) => void saveWeeklyReflection(event)}>
+                {[{ key: "goal", label: "주간 목표" }, { key: "achievements", label: "주요 성취" }, { key: "failures", label: "실패 원인" }, { key: "nextActions", label: "다음 주 개선 행동" }, { key: "freeText", label: "직접 작성 회고" }].map(({ key, label }) => <label key={key} className="block text-sm font-medium">{label}<textarea name={key} defaultValue={weeklyRecord?.[key as keyof WeeklyReflection] ?? ""} maxLength={12000} rows={key === "freeText" ? 5 : 3} className="mt-1.5 min-h-20 w-full rounded-xl border border-white/15 bg-background p-3 text-base" /></label>)}
+                {weeklyError && <p role="alert" className="text-sm text-rose-200">{weeklyError} · 입력은 유지되어 다시 저장할 수 있습니다.</p>}
+                <div className="flex items-center gap-3"><Button type="submit" disabled={weeklySaving} className="min-h-11">{weeklySaving ? "저장 중…" : "주간 회고 저장"}</Button>{weeklyRecord && <span className="text-sm text-muted-foreground">저장된 회고</span>}</div>
+              </form>
+            </Panel>
             <Panel title="회고에서 발견한 회피" subtitle="원문을 요약하거나 해석하지 않고 그대로 보여 줍니다.">{Object.entries(savedReflections).filter(([, item]) => item.answers[3]?.trim()).sort(([a], [b]) => b.localeCompare(a)).slice(0, 5).map(([day, item]) => <p key={day} className="border-b border-white/8 py-3 text-sm"><span className="mr-2 text-muted-foreground">{day}</span>{item.answers[3]}</p>)}</Panel>
             <Panel title="근거 기반 리뷰" subtitle="회고 원문에서 다음 행동을 직접 정할 수 있습니다.">{Object.entries(savedReflections).filter(([, item]) => item.answers[5]?.trim()).sort(([a], [b]) => b.localeCompare(a)).slice(0, 3).map(([day, item]) => <article key={day} className="border-b border-white/8 py-3 last:border-0"><p className="text-sm text-muted-foreground">{day} · 6번 답</p><p className="my-2 whitespace-pre-wrap text-base">{item.answers[5]}</p><Button type="button" variant="outline" className="min-h-11" onClick={() => setTaskSheet({ open: true, prefill: { title: item.answers[5], dueDate: addCalendarDays(day, 1), source: `회고 ${day}`, priority: false, repeat: "none" } })}>다음 행동 만들기</Button></article>)}{!Object.values(savedReflections).some((item) => item.answers[5]?.trim()) && <p className="text-sm text-muted-foreground">회고 6번 답을 저장하면 원문 근거를 바탕으로 다음 행동을 만들 수 있습니다.</p>}</Panel>
           </>}

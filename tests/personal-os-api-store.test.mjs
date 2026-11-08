@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { applySqlFile, createMigratedD1 } from "./d1-test-helper.mjs";
 import { createPersonalOsStore, validatePersonalOsMutation } from "../lib/personal-os/personal-os-store.mjs";
 
 function createStore() {
   const migrated = createMigratedD1();
-  for (const file of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_chubby_norrin_radd.sql"]) {
+  for (const file of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql", "0005_chubby_norrin_radd.sql", "0006_tiresome_marvel_zombies.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${file}`, import.meta.url));
   }
   return { ...migrated, store: createPersonalOsStore(migrated.binding) };
@@ -120,7 +121,46 @@ test("additive migration preserves pre-existing Life and application rows", () =
   migrated.sqlite.prepare("INSERT INTO life_projects (id, user_id, title, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)").run("keep-project", "owner", "keep", "active", "now", "now");
   migrated.sqlite.prepare("INSERT INTO notion_snapshot (scope, schema_version, snapshot_json, content_hash, success_at, expires_at, retained_until) VALUES (?, ?, ?, ?, ?, ?, ?)").run("keep-snapshot", 1, "{}", "hash", "now", "later", "later");
   applySqlFile(migrated.sqlite, new URL("../drizzle/0005_chubby_norrin_radd.sql", import.meta.url));
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0006_tiresome_marvel_zombies.sql", import.meta.url));
   assert.equal(migrated.sqlite.prepare("SELECT title FROM life_projects WHERE id = ?").get("keep-project").title, "keep");
   assert.equal(migrated.sqlite.prepare("SELECT count(*) AS n FROM notion_snapshot WHERE scope = ?").get("keep-snapshot").n, 1);
   assert.equal(migrated.sqlite.prepare("SELECT count(*) AS n FROM personal_os_tasks").get().n, 0);
+  const sql = readFileSync(new URL("../drizzle/0006_tiresome_marvel_zombies.sql", import.meta.url), "utf8");
+  assert.match(sql, /ALTER TABLE `personal_os_habits` ADD `/);
+  assert.match(sql, /ALTER TABLE `personal_os_tasks` ADD `/);
+  assert.doesNotMatch(sql, /\b(?:DROP TABLE|DROP COLUMN|DELETE FROM|UPDATE\s+personal_os_|RENAME TO)\b/i);
+});
+
+test("recurring task instances are unique per day and completion never carries to the next KST day", async () => {
+  const { store, sqlite } = createStore();
+  const task = await store.mutate("user-a", { operation: "task.create", clientMutationId: "recurring-task-create-01", task: { title: "매일 회고", repeat: "daily" } }, "2026-11-08T15:10:00.000Z");
+  const firstDay = await store.getSnapshotData("user-a", "2026-11-08T15:11:00.000Z", "2026-11-09");
+  assert.equal(firstDay.snapshot.tasks.find((item) => item.id === task.id).status, "open");
+  await store.mutate("user-a", { operation: "task.instance.set", clientMutationId: "recurring-task-done-01", id: task.id, date: "2026-11-09", status: "completed" }, "2026-11-09T02:00:00.000Z");
+  await store.getSnapshotData("user-a", "2026-11-09T02:01:00.000Z", "2026-11-10");
+  const nextDay = await store.getSnapshotData("user-a", "2026-11-09T02:02:00.000Z", "2026-11-10");
+  assert.equal(nextDay.snapshot.tasks.find((item) => item.id === task.id).status, "open");
+  const revisited = await store.getSnapshotData("user-a", "2026-11-09T02:03:00.000Z", "2026-11-09");
+  assert.equal(revisited.snapshot.tasks.find((item) => item.id === task.id).status, "completed");
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM personal_os_task_instances WHERE user_id = ? AND task_id = ? AND day = ?").get("user-a", task.id, "2026-11-10").n, 1);
+  assert.equal((await store.getSnapshotData("user-b", "2026-11-09T02:03:00.000Z", "2026-11-09")).snapshot.tasks.length, 0);
+});
+
+test("habit create, edit and deactivate are owner scoped and preserve historical logs", async () => {
+  const { store, sqlite } = createStore();
+  const habit = await store.mutate("user-a", { operation: "habit.create", clientMutationId: "habit-create-extra-01", habit: { name: "산책", slot: "evening", description: "퇴근 후 걷기", repeat: "weekday" } });
+  await store.mutate("user-a", { operation: "habit.set", clientMutationId: "habit-extra-log-0001", habitId: habit.id, date: "2026-11-08", state: "success" });
+  const edited = await store.mutate("user-a", { operation: "habit.update", clientMutationId: "habit-edit-extra-01", id: habit.id, patch: { name: "저녁 산책", active: false } });
+  assert.equal(edited.name, "저녁 산책");
+  assert.equal((await store.getSnapshot("user-a")).habits.some((item) => item.id === habit.id), false);
+  assert.equal(sqlite.prepare("SELECT state FROM personal_os_habit_logs WHERE user_id = ? AND habit_id = ? AND day = ?").get("user-a", habit.id, "2026-11-08").state, "success");
+  await assert.rejects(store.mutate("user-b", { operation: "habit.update", clientMutationId: "habit-edit-foreign-01", id: habit.id, patch: { active: true } }), /NOT_FOUND/);
+});
+
+test("weekly reflection persists exact user content and remains owner isolated", async () => {
+  const { store } = createStore();
+  const reflection = { weekStart: "2026-11-02", goal: "목표", achievements: "성취", failures: "실패 원인", nextActions: "다음 주 행동", freeText: "주간 원문\n 공백 보존" };
+  await store.mutate("user-a", { operation: "weekly_reflection.save", clientMutationId: "weekly-reflection-0001", reflection });
+  assert.deepEqual((await store.getSnapshotData("user-a")).snapshot.weeklyReflections[reflection.weekStart], reflection);
+  assert.equal((await store.getSnapshotData("user-b")).snapshot.weeklyReflections[reflection.weekStart], undefined);
 });

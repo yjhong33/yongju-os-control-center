@@ -1,5 +1,5 @@
 import { addCalendarDays, isIsoDate, kstDateKey, PERSONAL_OS_EXPERIMENT } from "./kst.ts";
-import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Snapshot, Task, TaskInput, TaskPatch } from "./types.ts";
+import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Snapshot, Task, TaskInput, TaskPatch, TaskStatus, WeeklyReflection } from "./types.ts";
 
 export class DemoAdapterError extends Error {
   readonly code: string;
@@ -139,6 +139,29 @@ export function createDemoAdapter(now: Date | number = Date.now(), hooks: { befo
       });
     },
     async linkProject() { throw new DemoAdapterError("unsupported", "Demo에서는 프로젝트를 연결할 수 없습니다."); },
+    setTaskInstance(id: string, _date: string, status: TaskStatus, clientMutationId: string) {
+      return mutate("setTaskInstance", clientMutationId, () => { const task = findTask(id); task.status = status; task.completedOn = status === "completed" ? today : null; });
+    },
+    createHabit(input, clientMutationId) {
+      return mutate("createHabit", clientMutationId, () => {
+        const habit: Habit = { id: `demo-habit-${nextId++}`, name: input.name.trim(), description: input.description ?? null, slot: input.slot, order: state.habits.length, repeat: input.repeat ?? "daily", active: true, projectId: input.projectId ?? null };
+        state.habits.push(habit); return habit;
+      });
+    },
+    updateHabit(id, patch, clientMutationId) {
+      return mutate("updateHabit", clientMutationId, () => {
+        const habit = state.habits.find((item) => item.id === id);
+        if (!habit) throw new DemoAdapterError("not_found", "데모 습관을 찾을 수 없습니다.");
+        Object.assign(habit, patch); return habit;
+      });
+    },
+    saveWeeklyReflection(value: WeeklyReflection, clientMutationId: string) {
+      return mutate("saveWeeklyReflection", clientMutationId, () => {
+        state.weeklyReflections ??= {};
+        state.weeklyReflections[value.weekStart] = structuredClone(value);
+        return state.weeklyReflections[value.weekStart];
+      });
+    },
   };
 }
 

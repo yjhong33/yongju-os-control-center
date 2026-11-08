@@ -20,8 +20,9 @@ type QaSnapshot = {
   tasks: QaTask[];
   reflections: Record<string, { answers: string[]; freeText: string }>;
   decisions: Array<{ id: string; title: string; options: string; hard: string; gaveUp: string; criteria: string; process: string; learned: string; interpretation: string }>;
+  weeklyReflections?: Record<string, { weekStart: string; goal: string; achievements: string; failures: string; nextActions: string; freeText: string }>;
 };
-type QaMutation = { operation: string; clientMutationId: string; habitId?: string; date?: string; state?: string; causes?: string[]; task?: Partial<QaTask> & { title: string }; patch?: Record<string, unknown>; id?: string; reflection?: { answers: string[]; freeText: string }; projectId?: string | null };
+type QaMutation = { operation: string; clientMutationId: string; habitId?: string; date?: string; state?: string; causes?: string[]; task?: Partial<QaTask> & { title: string }; habit?: { name: string; slot: string; description?: string }; patch?: Record<string, unknown>; id?: string; status?: string; reflection?: { answers?: string[]; freeText: string; weekStart?: string; goal?: string; achievements?: string; failures?: string; nextActions?: string }; projectId?: string | null };
 const qaSnapshot: QaSnapshot = {
   source: "persistent",
   habits: [
@@ -40,7 +41,7 @@ const qaSnapshot: QaSnapshot = {
 test.beforeEach(async ({ page }) => {
   const snapshot = structuredClone(qaSnapshot);
   const mutationResults = new Map<string, unknown>();
-  await page.route("**/api/personal-os", async (route) => {
+  await page.route("**/api/personal-os**", async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { snapshot, context: { goal: null, project: null, projects: [] }, today: "2026-11-08" } });
     const input = route.request().postDataJSON() as QaMutation;
     if (mutationResults.has(input.clientMutationId)) return route.fulfill({ json: { result: mutationResults.get(input.clientMutationId) } });
@@ -50,6 +51,14 @@ test.beforeEach(async ({ page }) => {
       if (input.state === "unknown") delete snapshot.habitLogs[key];
       else snapshot.habitLogs[key] = { state: input.state ?? "unknown", causes: input.state === "failure" ? input.causes ?? [] : [] };
       result = snapshot.habitLogs[key] ?? { state: "unknown", causes: [] };
+    } else if (input.operation === "habit.create") {
+      const habit = { id: `fixture-${input.clientMutationId}`, name: input.habit?.name ?? "새 습관", slot: input.habit?.slot ?? "morning", order: snapshot.habits.length };
+      snapshot.habits.push(habit); result = habit;
+    } else if (input.operation === "habit.update") {
+      const habit = snapshot.habits.find((item) => item.id === input.id);
+      if (habit) Object.assign(habit, input.patch);
+      result = habit;
+      if (input.patch?.active === false) snapshot.habits = snapshot.habits.filter((item) => item.id !== input.id);
     } else if (input.operation === "task.create") {
       const created: QaTask = { id: `fixture-${input.clientMutationId}`, title: input.task?.title ?? "새 과제", status: input.task?.status ?? "open", dueDate: input.task?.dueDate ?? null, priority: input.task?.priority ?? false, completedOn: null, source: input.task?.source ?? "30-day experiment", createdAt: Date.now(), repeat: input.task?.repeat ?? "none" };
       result = created; snapshot.tasks.unshift(created);
@@ -57,10 +66,19 @@ test.beforeEach(async ({ page }) => {
       const task = snapshot.tasks.find((item) => item.id === input.id);
       if (task) Object.assign(task, input.patch, input.patch?.status === "completed" ? { completedOn: "2026-11-08" } : {});
       result = task;
+    } else if (input.operation === "task.instance.set") {
+      const task = snapshot.tasks.find((item) => item.id === input.id);
+      if (task) Object.assign(task, { status: input.status, completedOn: input.status === "completed" ? input.date ?? null : null });
+      result = { id: input.id, date: input.date, status: input.status };
     } else if (input.operation === "task.delete") {
       snapshot.tasks = snapshot.tasks.filter((item) => item.id !== input.id); result = { id: input.id, deleted: true };
     } else if (input.operation === "reflection.save") {
-      snapshot.reflections[input.date ?? ""] = input.reflection ?? { answers: [], freeText: "" }; result = input.reflection;
+      snapshot.reflections[input.date ?? ""] = { answers: input.reflection?.answers ?? [], freeText: input.reflection?.freeText ?? "" }; result = input.reflection;
+    } else if (input.operation === "weekly_reflection.save") {
+      const weekly = input.reflection as NonNullable<QaSnapshot["weeklyReflections"]>[string];
+      snapshot.weeklyReflections ??= {};
+      snapshot.weeklyReflections[weekly.weekStart] = weekly;
+      result = weekly;
     } else if (input.operation === "decision.save") {
       const decision = snapshot.decisions.find((item) => item.id === input.id); if (decision) Object.assign(decision, input.patch); result = decision;
     } else if (input.operation === "experiment.link_project") {
@@ -203,6 +221,31 @@ test("insights display saved-data metrics without exposing a sample-data switch"
   await signInAndOpen(page, "insights");
   await expect(page.getByRole("button", { name: "샘플 보기" })).toHaveCount(0);
   await expect(page.getByText("저장된 기록만 계산하며, 미기록은 실패로 계산하지 않습니다.")).toBeVisible();
+});
+
+test("habits can be added from the persistent habit editor", async ({ page }) => {
+  await signInAndOpen(page, "habits");
+  await page.locator("summary").filter({ hasText: "습관 추가" }).click();
+  const editor = page.locator("details").filter({ has: page.getByRole("button", { name: "습관 만들기" }) });
+  await editor.getByLabel("이름").fill("스트레칭");
+  await editor.getByRole("button", { name: "습관 만들기" }).click();
+  await expect(page.getByText("스트레칭", { exact: true }).first()).toBeVisible();
+});
+
+test("weekly reflection persists and restores its text after refresh", async ({ page }) => {
+  await signInAndOpen(page, "insights");
+  await page.getByLabel("주간 목표").fill("주간 QA 목표");
+  await page.getByRole("button", { name: "주간 회고 저장" }).click();
+  await expect(page.getByText("저장된 회고")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("주간 목표")).toHaveValue("주간 QA 목표");
+});
+
+test("Needs Attention uses real task state and clearly reports unavailable Gmail", async ({ page }) => {
+  await signInAndOpen(page, "insights");
+  await expect(page.getByRole("heading", { name: "Needs Attention" })).toBeVisible();
+  await expect(page.getByText(/Gmail 연동: 연결되지 않음/)).toBeVisible();
+  await expect(page.getByText("Review today's priority")).toBeVisible();
 });
 
 test("habit tab state segments update the selected habit without a separate save button", async ({ page }) => {

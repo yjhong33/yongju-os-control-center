@@ -4,10 +4,10 @@
 
 ## `GET /api/personal-os`
 
-Initializes the owner's fixed 2026-11-06–2026-12-05 experiment, five baseline habits, and the empty career decision record with `INSERT OR IGNORE`, then returns the persistent snapshot and server KST date. It does not create sample tasks or invent goal/project data.
+Initializes the owner's fixed 2026-11-06–2026-12-05 experiment, five baseline habits, and the empty career decision record with `INSERT OR IGNORE`, then returns the persistent snapshot and server KST date. An optional `date=YYYY-MM-DD` selects a date-scoped view for recurring task instances; unsupported/out-of-range dates fall back to the server's KST date. It does not create sample tasks or invent goal/project data.
 
 ```http
-GET /api/personal-os
+GET /api/personal-os?date=2026-11-09
 ```
 
 ```json
@@ -15,11 +15,12 @@ GET /api/personal-os
   "today": "2026-11-08",
   "snapshot": {
     "source": "persistent",
-    "habits": [{ "id": "wake", "name": "06:35 기상", "slot": "morning", "order": 0 }],
+    "habits": [{ "id": "wake", "name": "06:35 기상", "description": null, "slot": "morning", "order": 0, "repeat": "daily", "active": true, "projectId": null }],
     "habitLogs": {},
     "tasks": [],
     "reflections": {},
-    "decisions": [{ "id": "career-transition", "title": "삼성디스플레이 → Lam Research Field Process Engineer", "options": "", "hard": "", "gaveUp": "", "criteria": "", "process": "", "learned": "", "interpretation": "" }]
+    "decisions": [{ "id": "career-transition", "title": "삼성디스플레이 → Lam Research Field Process Engineer", "options": "", "hard": "", "gaveUp": "", "criteria": "", "process": "", "learned": "", "interpretation": "" }],
+    "weeklyReflections": {}
   },
   "context": { "goal": null, "project": null, "projects": [] }
 }
@@ -83,14 +84,34 @@ Reflection save:
 
 Reflection rows upsert by `(user_id, experiment_id, day)`. No summarization or interpretation runs.
 
+Habit definitions can be created with `operation: "habit.create"` and updated/deactivated with `"habit.update"`. Their `name`, `description`, `slot`, `repeat` (`daily`, `weekday`, `weekly`), `active`, and optional owned `projectId` are stored per user. Deactivation only removes a habit from the active snapshot; it never deletes its definition or historical logs.
+
+```json
+{
+  "operation": "habit.create",
+  "clientMutationId": "habit-create-00000001",
+  "habit": { "name": "저녁 스트레칭", "description": "10분", "slot": "evening", "repeat": "daily", "projectId": null }
+}
+```
+
+Recurring task definitions remain in `personal_os_tasks`. The GET date lazily materializes the scheduled day using `INSERT OR IGNORE`; `(user_id, task_id, day)` prevents duplicates. Completing a recurring task writes `task.instance.set` for that day, so another date remains open until acted on. Instance `on_hold` is also date-specific. Schedule edits preserve prior instances.
+
+```json
+{
+  "operation": "task.instance.set",
+  "clientMutationId": "task-instance-20261109-01",
+  "id": "<owned-recurring-task-id>", "date": "2026-11-09", "status": "completed"
+}
+```
+
+Weekly reflections use `operation: "weekly_reflection.save"` with `reflection: { weekStart, goal, achievements, failures, nextActions, freeText }`. The user-entered fields are stored verbatim by `(user_id, experiment_id, week_start)` and are returned in `snapshot.weeklyReflections`. Needs Attention currently derives overdue/priority tasks and paused Life projects from owned D1 records. Gmail status is explicitly unavailable because no Gmail OAuth/API integration exists in this codebase; no email fixtures or fabricated messages are returned.
+
 Decision update uses `operation: "decision.save"`, the `career-transition` id, and a patch containing one or more of `options`, `hard`, `gaveUp`, `criteria`, `process`, or `learned`. `interpretation` is intentionally not writable and remains empty.
 
 Project link uses `operation: "experiment.link_project"` and `projectId` (or `null` to unlink). The selected `life_projects` row must be owned by the current user.
 
 ## Schema and limits
 
-Additive migration `drizzle/0005_chubby_norrin_radd.sql` creates `personal_os_experiments`, `personal_os_habits`, `personal_os_habit_logs`, `personal_os_tasks`, `personal_os_reflections`, `personal_os_decisions`, and `personal_os_mutations`. It does not alter existing tables. The migration has only been applied to the in-memory SQLite test fixture in this task; it has not been applied to local persistent D1 or production.
+Additive migrations `drizzle/0005_chubby_norrin_radd.sql` and `drizzle/0006_tiresome_marvel_zombies.sql` create the Personal OS base tables, task-instance and weekly-reflection tables, and add habit metadata/task recurrence start columns. Migration 0006 does not drop, rewrite, or recreate existing tables. Both were applied to an isolated Wrangler local D1; an export was imported into a second isolated local D1 and a pre-existing Life row plus new table definitions were verified. Neither was applied to production.
 
-`repeat` values are stored (`none`, `daily`, `weekday`) for UI compatibility. The server does not yet materialize recurring task instances. Habit definitions are currently the five baseline habits; user-managed habit create/edit is not implemented.
-
-The API does not yet provide a Needs Attention/email source, independent milestone records, or a standalone weekly-review journal. Weekly Review currently summarizes persisted daily reflection/task/habit data in the Insights UI. These gaps are kept visible instead of presented as completed functionality.
+`repeat` task values are `none`, `daily`, and `weekday`. User-managed habits support `daily`, `weekday`, and `weekly` cadence labels; cadence does not reject off-day logs, which remain valid observations. Gmail/Email Needs Attention, independent milestone records, and email acknowledge/hide state remain unimplemented because no Gmail connector or source contract exists.

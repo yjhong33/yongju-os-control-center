@@ -20,9 +20,11 @@
 | 상태 토큰 | §3 상태색 값 고정, primary·폰트는 Curlio 기존 값 | success/failure/N/A/unknown Light·Dark 값은 아래 표 그대로 CSS custom property에 설정; Curlio cyan primary와 Pretendard 폰트 유지 | 일치 | light 화면은 테스트용 fixture이며 현재 Curlio 운영 테마 선택기를 추가하지 않는다. |
 | 모션·타이포·터치 | .97/120ms, 상태 160ms, 화면 180ms, 시트 240ms, reduced motion 즉시; 본문 16px, 메타 14px, 44/48px 타깃 | CSS tokens 적용, reduced motion에서 duration/press transform 제거, 체크 48px·조작부 44px 이상, 본문 16px 설정 | 수정함 | 기존 폰트와 primary 유지 우선 규칙에 따른다. |
 | 저장 피드백 | optimistic→saving→반영/undo, 실패 복원 및 재시도; Demo는 “반영됨 · Demo” | 행 상태, 실패 복원/재시도, 5초 aria-live 토스트, 실제 쓰기 성공 시 “저장됨” | 수정함 | 재시도는 같은 `clientMutationId`를 재사용하고 서버는 중복 mutation을 원자적으로 무시한다. |
-| 영속화/API | 화면 입력은 실제 계정 데이터에 저장되어 재접속 후 복원 | `/api/personal-os` 인증 GET/POST와 D1 adapter로 습관·과제·회고·결정 저장; 기존 Life 목표/프로젝트 연결 선택 | 수정함 | 신규 additive D1 migration을 추가했으나 로컬 지속 DB와 운영에는 적용하지 않았다. |
-| 반복 과제·사용자 정의 습관 | 선택한 반복 규칙과 습관 편집 동작 | 반복 규칙은 저장되나 날짜별 반복 실행 인스턴스 생성은 미구현; baseline 5개 습관만 제공 | 의도적으로 유지함 | 기존 계약에 반복 실행/습관 편집 API가 없으므로 완료된 것처럼 표시하지 않는다. 별도 API 확장이 필요하다. |
-| Needs Attention·마일스톤 | 중요 정보/요청 및 프로젝트 마일스톤 제공 | 기존 브랜치에 소유자 범위 메일/마일스톤 소스와 API가 없어 제공하지 않음 | 의도적으로 유지함 | 별도 원천 없이 예시를 실데이터처럼 만들지 않았다. 연결할 기존 데이터/API가 추가되어야 한다. |
+| 영속화/API | 화면 입력은 실제 계정 데이터에 저장되어 재접속 후 복원 | `/api/personal-os` 인증 GET/POST와 owner-scoped D1 adapter. 기존 Life 목표/프로젝트 연결 포함 | 수정함 | Migration 0005–0006을 isolated Wrangler local D1에 적용하고 export/import restore 및 0005의 Life sentinel 행 보존을 확인했다. Production 미적용. |
+| 반복 과제 인스턴스 | 반복 규칙과 날짜별 상태 분리, 중복 방지, 미완료 자동 완료 없음 | 일/평일 규칙 템플릿과 `personal_os_task_instances`를 분리. 선택일 lazy materialization, `(user, task, day)` 유일성, 날짜별 완료/보류, 재방문·다음 날짜 테스트 | 수정함 | 날짜 키는 ISO 날짜를 사용하고 오늘은 서버 KST로 선택한다. 반복 규칙 변경은 과거 인스턴스를 삭제하지 않는다. |
+| 습관 편집 | 생성·수정·비활성화, 설명/주기/프로젝트 연결, 기록 및 streak 보존 | 사용자별 습관 편집 UI/API. 비활성화 시 기존 행/기록 보존; 활성 습관별 streak/기록 집계 | 수정함 | 주간 cadence는 기록 기준 메타데이터이며, 예정되지 않은 날짜의 관찰 기록도 차단하지 않는다. |
+| Needs Attention | 우선/기한 초과 업무, 검토할 프로젝트와 조치 필요 메일 | 실제 소유 task의 미완료 최우선/기한 초과 항목 및 paused Life 프로젝트를 표시. Gmail 연결 상태는 미연결 안내 | 의도적으로 일부 유지함 | 이 코드베이스에 Gmail OAuth/API/scope가 없어 실제 메일 조회를 완료할 수 없다. 샘플 메일은 표시하지 않으며 Gmail 수집·확인 상태는 별도 승인된 커넥터 계약이 필요하다. Milestone 모델도 없음. |
+| 주간 회고 | 주간 목표/실적/성취/실패/다음 행동/사용자 원문 저장 | Insights 내 주간 현황과 편집 폼; `personal_os_weekly_reflections`로 계정별 원문 upsert·재조회 | 수정함 | 자동 요약/LLM 없이 직접 작성만 지원한다. 일일 기록 기반 수치는 표기하고 작성 텍스트는 별도로 저장한다. |
 | 프로토타입 런타임 | 캔버스 전용 JS를 명세로 사용 | React state, 기존 UI primitives, 기존 KST/metrics helpers에 동작을 이식 | 의도적으로 유지함 | 특수 런타임을 가져오지 않고 기존 프레임워크의 인증/내비/컴포넌트와 맞춘다. |
 
 ## 상태 토큰 및 대비

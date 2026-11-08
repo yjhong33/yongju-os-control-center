@@ -1,4 +1,4 @@
-import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Reflection, Snapshot, Task, TaskInput, TaskPatch } from "./types";
+import type { Decision, Habit, HabitState, PersonalOsAdapter, PersonalOsContext, Reflection, Snapshot, Task, TaskInput, TaskPatch, TaskStatus, WeeklyReflection } from "./types";
 
 const habits: Habit[] = [
   { id: "wake", name: "06:35 기상", slot: "morning", order: 0 },
@@ -16,10 +16,11 @@ export class PersonalOsApiError extends Error {
   constructor(status: number, code: string, message: string) { super(message); this.status = status; this.code = code; this.name = "PersonalOsApiError"; }
 }
 
-async function request<T>(body?: unknown): Promise<T> {
+async function request<T>(body?: unknown, date?: string): Promise<T> {
   let response: Response;
   try {
-    response = await fetch("/api/personal-os", {
+    const query = body === undefined && date ? `?date=${encodeURIComponent(date)}` : "";
+    response = await fetch(`/api/personal-os${query}`, {
       method: body === undefined ? "GET" : "POST",
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -37,7 +38,7 @@ export function createPersonalOsApiAdapter(): PersonalOsAdapter {
   return {
     mode: "persistent",
     getInitialSnapshot() { return structuredClone(empty); },
-    async getSnapshot() { const response = await request<{ snapshot: Snapshot; context?: PersonalOsContext }>(); context = response.context ?? structuredClone(emptyContext); return response.snapshot; },
+    async getSnapshot(date) { const response = await request<{ snapshot: Snapshot; context?: PersonalOsContext }>(undefined, date); context = response.context ?? structuredClone(emptyContext); return response.snapshot; },
     async getContext() { return structuredClone(context); },
     async setHabitLog(input) {
       const { result } = await request<{ result: { state: HabitState; causes: string[] } }>({ operation: "habit.set", ...input });
@@ -66,6 +67,21 @@ export function createPersonalOsApiAdapter(): PersonalOsAdapter {
     },
     async linkProject(projectId: string | null, clientMutationId: string) {
       await request({ operation: "experiment.link_project", projectId, clientMutationId });
+    },
+    async setTaskInstance(id: string, date: string, status: TaskStatus, clientMutationId: string) {
+      await request({ operation: "task.instance.set", id, date, status, clientMutationId });
+    },
+    async createHabit(input: Pick<Habit, "name" | "slot"> & Partial<Pick<Habit, "description" | "repeat" | "projectId">>, clientMutationId: string) {
+      const { result } = await request<{ result: Habit }>({ operation: "habit.create", habit: input, clientMutationId });
+      return result;
+    },
+    async updateHabit(id: string, patch: Partial<Pick<Habit, "name" | "description" | "slot" | "repeat" | "active" | "projectId">>, clientMutationId: string) {
+      const { result } = await request<{ result: Habit }>({ operation: "habit.update", id, patch, clientMutationId });
+      return result;
+    },
+    async saveWeeklyReflection(reflection: WeeklyReflection, clientMutationId: string) {
+      const { result } = await request<{ result: WeeklyReflection }>({ operation: "weekly_reflection.save", reflection, clientMutationId });
+      return result;
     },
   };
 }

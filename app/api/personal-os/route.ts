@@ -6,12 +6,14 @@ import { createPersonalOsStore, validatePersonalOsMutation } from "@/lib/persona
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getChatGPTUser();
   if (!user) return NextResponse.json({ error: "인증이 필요합니다.", code: "unauthorized" }, { status: 401 });
   if (!env.DB) return NextResponse.json({ error: "기록 저장소를 사용할 수 없습니다.", code: "storage_unavailable" }, { status: 503 });
   try {
-    const data = await createPersonalOsStore(env.DB).getSnapshotData(user.userId);
+    const requestedDate = new URL(request.url).searchParams.get("date");
+    const selectedDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= "2026-11-06" && requestedDate <= "2026-12-05" ? requestedDate : kstToday();
+    const data = await createPersonalOsStore(env.DB).getSnapshotData(user.userId, new Date().toISOString(), selectedDate);
     return NextResponse.json({ ...data, today: kstToday() }, { headers: { "cache-control": "private, no-store" } });
   } catch (error) {
     console.error("Personal OS snapshot failed", error);

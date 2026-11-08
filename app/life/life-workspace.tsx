@@ -77,7 +77,7 @@ function CreateForm({ type, label, button, children }: { type: string; label: st
     const values = Object.fromEntries(new FormData(form).entries());
     try {
       const response = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...values, type }) });
-      const result = await response.json();
+      const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage(result.error ?? "저장하지 못했습니다. 입력 내용을 확인해 주세요."); return; }
       form.reset(); setMessage("저장했습니다."); router.refresh();
     } catch { setMessage("연결이 잠시 끊겼습니다. 입력 내용은 남아 있으니 다시 시도해 주세요."); }
@@ -107,7 +107,7 @@ function DomainRow({ domain, goals }: { domain: Domain; goals: Goal[] }) {
     setMessage("");
     try {
       const response = await fetch(`/api/life/domains/${encodeURIComponent(domain.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const result = await response.json();
+      const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage(result.error ?? "변경하지 못했습니다."); return false; }
       router.refresh(); setEditing(false); return true;
     } catch { setMessage("연결을 확인하고 다시 시도해 주세요."); return false; }

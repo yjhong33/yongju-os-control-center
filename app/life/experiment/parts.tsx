@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BookOpenCheck, CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, ListTodo, MoreHorizontal, Pencil, X } from "lucide-react";
 import { HeartPulse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { addCalendarDays, isIsoDate } from "@/lib/personal-os/kst";
-import type { Habit, HabitState, Task, TaskInput, TaskRepeat } from "@/lib/personal-os/types";
+import type { Habit, HabitState, HabitRepeat, HabitSlot, Task, TaskInput, TaskRepeat } from "@/lib/personal-os/types";
 
 export const SECTIONS = [
   { id: "today", label: "오늘", icon: CalendarDays },
@@ -57,9 +57,10 @@ export function HabitRow({ habit, date, value, saving, error, onOneTap, onOpen, 
   </article>;
 }
 
-export function HabitRecordCard({ habit, date, value, week, streak, saving, error, futureDisabled, onChooseDate, onState, onCause, onRetry }: {
+export function HabitRecordCard({ habit, date, value, week, streak, saving, error, futureDisabled, onChooseDate, onState, onCause, onRetry, children }: {
   habit: Habit; date: string; value: { state: HabitState; causes: string[] }; week: Array<{ date: string; state: HabitState; disabled: boolean }>;
   streak: number; saving: boolean; error?: string; futureDisabled?: boolean; onChooseDate: (date: string) => void; onState: (state: HabitState) => void; onCause: (cause: string) => void; onRetry: () => void;
+  children?: ReactNode;
 }) {
   const when = habit.slot === "morning" ? "아침" : habit.slot === "evening" ? "저녁" : "종일";
   return <article className="rounded-2xl border border-white/10 bg-card p-4" data-habit-card={habit.id}>
@@ -72,7 +73,32 @@ export function HabitRecordCard({ habit, date, value, week, streak, saving, erro
     </div>
     {value.state === "failure" && <div role="group" aria-label="실패 원인 (선택)" className="mt-3 flex flex-wrap gap-2">{FAILURE_CAUSES.map((cause) => <button key={cause} type="button" disabled={futureDisabled} aria-pressed={value.causes.includes(cause)} onClick={() => onCause(cause)} className="min-h-10 rounded-full border border-white/15 px-3 text-sm aria-pressed:border-[var(--pos-state-failure-line)] aria-pressed:bg-[var(--pos-state-failure-weak)] aria-pressed:text-[var(--pos-state-failure-text)] disabled:opacity-40">{cause}</button>)}</div>}
     <p className="mt-3 text-sm text-muted-foreground">{saving ? "저장 중…" : error ? <>{error} <button type="button" onClick={onRetry} className="min-h-11 underline">다시 시도</button></> : `${STATE_META[value.state].text}${value.state === "failure" && value.causes.length ? ` · ${value.causes.join(", ")}` : ""}`}</p>
+    {children}
   </article>;
+}
+
+export function HabitEditor({ habit, projects, onSave, onDeactivate }: {
+  habit?: Habit;
+  projects: Array<{ id: string; title: string }>;
+  onSave: (value: { id?: string; name: string; description: string; slot: HabitSlot; repeat: HabitRepeat; projectId: string | null }) => void;
+  onDeactivate?: () => void;
+}) {
+  const [name, setName] = useState(habit?.name ?? "");
+  const [description, setDescription] = useState(habit?.description ?? "");
+  const [slot, setSlot] = useState<HabitSlot>(habit?.slot ?? "morning");
+  const [repeat, setRepeat] = useState<HabitRepeat>(habit?.repeat ?? "daily");
+  const [projectId, setProjectId] = useState(habit?.projectId ?? "");
+  return <details className="mt-3 rounded-xl border border-white/10 px-3 py-2">
+    <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">{habit ? "습관 편집" : "습관 추가"}</summary>
+    <form className="space-y-3 pb-2" onSubmit={(event) => { event.preventDefault(); if (name.trim()) onSave({ id: habit?.id, name: name.trim(), description, slot, repeat, projectId: projectId || null }); }}>
+      <label className="block text-sm">이름<input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="mt-1 min-h-11 w-full rounded-lg border border-white/15 bg-background px-3 text-base" /></label>
+      <label className="block text-sm">설명<input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-white/15 bg-background px-3 text-base" /></label>
+      <div className="grid gap-2 sm:grid-cols-3"><label className="text-sm">시간대<select value={slot} onChange={(event) => setSlot(event.target.value as HabitSlot)} className="mt-1 min-h-11 w-full rounded-lg border border-white/15 bg-background px-2 text-base"><option value="morning">아침</option><option value="allday">종일</option><option value="evening">저녁</option></select></label>
+        <label className="text-sm">주기<select value={repeat} onChange={(event) => setRepeat(event.target.value as HabitRepeat)} className="mt-1 min-h-11 w-full rounded-lg border border-white/15 bg-background px-2 text-base"><option value="daily">매일</option><option value="weekday">평일</option><option value="weekly">주간 목표</option></select></label>
+        <label className="text-sm">연결 프로젝트<select value={projectId} onChange={(event) => setProjectId(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-white/15 bg-background px-2 text-base"><option value="">연결 안 함</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label></div>
+      <div className="flex flex-wrap gap-2"><Button type="submit" className="min-h-11">{habit ? "변경 저장" : "습관 만들기"}</Button>{habit && onDeactivate && <Button type="button" variant="outline" className="min-h-11" onClick={onDeactivate}>비활성화</Button>}</div>
+    </form>
+  </details>;
 }
 
 export function TaskRow({ task, today, saving, error, onToggle, onEdit, onRetry }: { task: Task; today: string; saving: boolean; error?: string; onToggle: () => void; onEdit: () => void; onRetry: () => void }) {

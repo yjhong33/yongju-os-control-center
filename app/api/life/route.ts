@@ -10,7 +10,9 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "입력 형식을 확인해 주세요." }, { status: 400 }); }
-  const parsed = validateLifeInput(body);
+  const parsed = validateLifeInput(body) as
+    | { ok: true; value: { type: "domain"; name: string } | { type: "goal"; title: string; description: string | null; domainId: string | null; targetDate: string | null; status: string } | { type: "project"; title: string; description: string | null; goalId: string | null; status: string } | { type: "journal"; title: string; body: string; occurredAt: string; goalId: string | null; projectId: string | null } }
+    | { ok: false; errors: Record<string, string> };
   if (!parsed.ok) return NextResponse.json({ error: "입력값을 확인해 주세요.", fields: parsed.errors }, { status: 422 });
 
   const store = createLifeDataStore(env.DB);

@@ -127,8 +127,12 @@ export const personalOsHabits = sqliteTable(
     userId: text("user_id").notNull(),
     experimentId: text("experiment_id").notNull(),
     name: text("name").notNull(),
+    description: text("description"),
     slot: text("slot").notNull(),
     sortOrder: integer("sort_order").notNull(),
+    repeatRule: text("repeat_rule").notNull().default("daily"),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    linkedProjectId: text("linked_project_id"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -148,11 +152,47 @@ export const personalOsTasks = sqliteTable(
     completedOn: text("completed_on"),
     source: text("source").notNull(),
     repeatRule: text("repeat_rule").notNull().default("none"),
+    recurrenceStartDate: text("recurrence_start_date"),
     projectId: text("project_id"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
   (table) => [index("personal_os_tasks_user_exp_status_idx").on(table.userId, table.experimentId, table.status)],
+);
+
+export const personalOsTaskInstances = sqliteTable(
+  "personal_os_task_instances",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    taskId: text("task_id").notNull(),
+    day: text("day").notNull(),
+    status: text("status").notNull().default("open"),
+    completedOn: text("completed_on"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.taskId, table.day] }),
+    index("personal_os_task_instances_user_day_idx").on(table.userId, table.experimentId, table.day),
+  ],
+);
+
+export const personalOsWeeklyReflections = sqliteTable(
+  "personal_os_weekly_reflections",
+  {
+    userId: text("user_id").notNull(),
+    experimentId: text("experiment_id").notNull(),
+    weekStart: text("week_start").notNull(),
+    goal: text("goal").notNull().default(""),
+    achievements: text("achievements").notNull().default(""),
+    failures: text("failures").notNull().default(""),
+    nextActions: text("next_actions").notNull().default(""),
+    freeText: text("free_text").notNull().default(""),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.experimentId, table.weekStart] })],
 );
 
 export const personalOsHabitLogs = sqliteTable(
