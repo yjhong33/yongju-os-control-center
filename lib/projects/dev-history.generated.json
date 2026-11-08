@@ -854,6 +854,15 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/GMAIL-NEEDS-ATTENTION.md",
+   "title": "Curlio Gmail Needs Attention — implementation and release QA",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/GMAIL-NEEDS-ATTENTION.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/GRANTS-NOTION-01.md",
    "title": "GRANTS-NOTION-01",
    "date": null,

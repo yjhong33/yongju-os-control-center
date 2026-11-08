@@ -464,6 +464,21 @@ export const gmailMessageMetadata=sqliteTable('gmail_message_metadata',{
  userId:text('user_id').notNull(),messageId:text('message_id').notNull(),metadataJson:text('metadata_json').notNull(),checkedAt:integer('checked_at').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.messageId]}),foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]})]);
 
+// Gmail metadata-only inbox mirror. The collection ledger includes low-priority mail;
+// isAttention is a separate rule-based exposure decision. No message body is stored.
+export const gmailAttentionMessages=sqliteTable('gmail_attention_messages',{
+ userId:text('user_id').notNull(),messageId:text('message_id').notNull(),threadId:text('thread_id').notNull(),sender:text('sender').notNull(),senderEmail:text('sender_email').notNull(),
+ subject:text('subject').notNull(),snippet:text('snippet').notNull(),receivedAt:integer('received_at').notNull(),labelsJson:text('labels_json').notNull(),category:text('category').notNull(),
+ priorityScore:integer('priority_score').notNull(),confidence:integer('confidence').notNull(),reason:text('reason').notNull(),isAttention:integer('is_attention',{mode:'boolean'}).notNull().default(false),
+ acknowledgedAt:integer('acknowledged_at'),snoozedUntil:integer('snoozed_until'),hiddenAt:integer('hidden_at'),pinnedAt:integer('pinned_at'),syncedAt:integer('synced_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),index('gmail_attention_owner_received_idx').on(t.userId,t.receivedAt),index('gmail_attention_owner_thread_idx').on(t.userId,t.threadId,t.receivedAt),index('gmail_attention_owner_exposure_idx').on(t.userId,t.isAttention,t.category,t.receivedAt),foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]}),
+ check('gmail_attention_category',sql`${t.category} IN ('action_required','important_information','research_insights','daily_briefing','general','low_priority')`),
+ check('gmail_attention_score',sql`${t.priorityScore} >= 0 AND ${t.priorityScore} <= 100`),check('gmail_attention_confidence',sql`${t.confidence} >= 0 AND ${t.confidence} <= 100`),check('gmail_attention_exposure',sql`${t.isAttention} IN (0,1)`)]);
+export const gmailAttentionSync=sqliteTable('gmail_attention_sync',{
+ userId:text('user_id').primaryKey(),pageToken:text('page_token'),backfillComplete:integer('backfill_complete',{mode:'boolean'}).notNull().default(false),historyId:text('history_id'),historyPageToken:text('history_page_token'),
+ lastAttemptAt:integer('last_attempt_at'),lastSuccessAt:integer('last_success_at'),failureCode:text('failure_code'),nextAllowedAt:integer('next_allowed_at'),version:integer('version').notNull().default(1),
+},t=>[foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]})]);
+
 // Personal OS source records. Composite keys keep identifiers scoped to a session user.
 export const personalOsTasks = sqliteTable("personal_os_tasks", {
   userId: text("user_id").notNull(), id: text("id").notNull(),

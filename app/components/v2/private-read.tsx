@@ -51,7 +51,7 @@ function load(url:string, signal?:AbortSignal):Promise<unknown> {
 export function usePrivateRead<T>(url:string, refreshKey?:number) {
  const [state,setState] = useState<{url:string;attempt:number;refreshKey?:number;data:T|null;error:number|null}>({url:"",attempt:-1,data:null,error:null});
  const [attempt,retryState] = useState(0);
- const gmailData=url.startsWith('/api/lam-journal')||url==='/api/library'||url.startsWith('/api/library?')||url.startsWith('/api/gmail/project-messages')||['/api/gmail/status','/api/gmail/lessons','/api/gmail/bindings'].includes(url);
+ const gmailData=url.startsWith('/api/lam-journal')||url==='/api/library'||url.startsWith('/api/library?')||url.startsWith('/api/gmail/project-messages')||url.startsWith('/api/gmail/attention')||['/api/gmail/status','/api/gmail/lessons','/api/gmail/bindings'].includes(url);
  const retry = useCallback(() => retryState(n=>n+1), []);
  useEffect(() => {window.addEventListener("yongju-private-refresh",retry);return ()=>window.removeEventListener("yongju-private-refresh",retry);},[retry]);
  useEffect(() => {

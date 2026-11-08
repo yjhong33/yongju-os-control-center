@@ -26,6 +26,7 @@
     "test:ai": "node --test tests/ai-request.test.mjs",
     "test:gemini-runtime": "node --test tests/gemini-runtime.test.mjs",
     "test:library": "node --test tests/library.test.mjs",
+    "test:gmail-attention": "node --test tests/gmail-attention.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
     "test:personal-os": "node --test tests/personal-os.test.mjs tests/personal-os-api.test.mjs tests/personal-os-http-adapter.test.mjs tests/personal-os-integration.test.mjs",
     "test:ui:personal-os": "node tests/personal-os-ui.browser.mjs",
