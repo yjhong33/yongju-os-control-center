@@ -1,0 +1,48 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronRight, RefreshCw } from "lucide-react";
+import { thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
+
+type State = { kind: "loading" } | { kind: "missing" } | { kind: "error"; message: string } | { kind: "ready"; data: ThirtyDayView };
+
+export default function ThirtyDaysHomeCard() {
+  const router = useRouter();
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [starting, setStarting] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      const active = await thirtyDaysApi.active();
+      setState({ kind: "ready", data: await thirtyDaysApi.day(active.experiment.id, active.date) });
+    } catch (error) {
+      if ((error as { status?: number }).status === 404) setState({ kind: "missing" });
+      else setState({ kind: "error", message: error instanceof Error ? error.message : "불러오지 못했어요." });
+    }
+  }, []);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
+
+  const start = async () => {
+    if (starting) return;
+    setStarting(true);
+    try {
+      const projectId = await thirtyDaysApi.bootstrap();
+      await thirtyDaysApi.day(projectId);
+      router.push("/projects/30days");
+    } catch (error) {
+      setState({ kind: "error", message: error instanceof Error ? error.message : "시작하지 못했어요." });
+    } finally { setStarting(false); }
+  };
+
+  if (state.kind === "loading") return <div className="v2-panel v2-pos-entry v2-30d-home-card" aria-busy="true"><span className="v2-skel v2-30d-home-skel" /><span className="v2-skel v2-30d-home-skel-short" /></div>;
+  if (state.kind === "error") return <section className="v2-panel v2-pos-entry v2-30d-home-card" aria-label="30 Days Project"><span className="v2-row-main"><b className="v2-row-title">불러오지 못했어요</b><span className="v2-meta">{state.message}</span></span><button type="button" className="v2-icon-btn" aria-label="30 Days Project 다시 불러오기" onClick={() => { setState({ kind: "loading" }); void load(); }}><RefreshCw size={17} aria-hidden="true" /></button></section>;
+  if (state.kind === "missing") return <section className="v2-panel v2-pos-entry v2-30d-home-card" aria-label="30 Days Project 시작"><span className="v2-row-main"><span className="v2-meta">30 Days Project</span><b className="v2-row-title">첫 30일 실험을 시작해 보세요</b></span><button type="button" className="v2-btn v2-btn-primary" disabled={starting} onClick={() => void start()}>{starting ? "준비 중…" : "시작하기"}</button></section>;
+
+  const { experiment, date, items } = state.data;
+  const complete = items.filter(item => item.done).length;
+  const day = Math.max(0, Math.min(experiment.totalDays, experiment.dayNumber));
+  return <Link href="/projects/30days" className="v2-panel v2-pos-entry v2-30d-home-card" aria-label={`30 Days Project, Day ${experiment.dayNumber} of ${experiment.totalDays}, To Do ${complete} of ${items.length}. 기록 열기`}>
+    <span className="v2-row-main"><span className="v2-30d-home-top"><span className="v2-meta">30 Days Project</span><span className="v2-meta">To Do {complete} / {items.length}</span></span><b className="v2-row-title v2-num">Day {experiment.dayNumber} / {experiment.totalDays}</b><span className="v2-30d-home-progress" aria-hidden="true">{Array.from({ length: 30 }, (_, index) => <i key={index} data-state={index + 1 < day ? "past" : index + 1 === day && day > 0 ? "today" : "future"} />)}</span><span className="v2-sr-only">{date}</span></span>
+    <span className="v2-pos-entry-cta">기록 열기</span><ChevronRight size={18} aria-hidden="true" />
+  </Link>;
+}

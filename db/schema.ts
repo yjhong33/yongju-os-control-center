@@ -524,3 +524,25 @@ export const personalOsReflectionAnalysis = sqliteTable("personal_os_reflection_
   userId: text("user_id").notNull(), id: text("id").notNull(), sourceKind: text("source_kind").notNull(), sourceId: text("source_id").notNull(),
   analysisJson: text("analysis_json").notNull(), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_analysis_source_idx").on(t.userId, t.sourceKind, t.sourceId)]);
+
+// Curlio 30 Days view. These additive tables keep its checklist/archive semantics separate
+// from the richer four-state Personal OS habit log and preserve all existing source rows.
+export const personalOsDayItems = sqliteTable("personal_os_day_items", {
+  userId: text("user_id").notNull(), id: text("id").notNull(), projectId: text("project_id").notNull(),
+  label: text("label").notNull(), sortOrder: integer("sort_order").notNull(), createdAt: text("created_at").notNull(), archivedAt: text("archived_at"),
+}, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_items_project_archived_idx").on(t.userId, t.projectId, t.archivedAt),
+  uniqueIndex("personal_os_day_items_active_label_idx").on(t.userId, t.projectId, sql`${t.label} COLLATE NOCASE`).where(sql`${t.archivedAt} IS NULL`),
+  foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayChecks = sqliteTable("personal_os_day_checks", {
+  userId: text("user_id").notNull(), itemId: text("item_id").notNull(), date: text("date").notNull(), checkedAt: text("checked_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.itemId, t.date] }), index("personal_os_day_checks_date_idx").on(t.userId, t.date),
+  foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);
+export const personalOsDayWeeklyKeeps = sqliteTable("personal_os_day_weekly_keeps", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), weekStart: text("week_start").notNull(), kept: integer("kept").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.weekStart] }), foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayReflections = sqliteTable("personal_os_day_reflections", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), date: text("date").notNull(), body: text("body").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.date] }), foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayItemRevisions = sqliteTable("personal_os_day_item_revisions", {
+  userId: text("user_id").notNull(), id: text("id").notNull(), itemId: text("item_id").notNull(), changedAt: text("changed_at").notNull(), oldLabel: text("old_label").notNull(), newLabel: text("new_label").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_item_revisions_item_idx").on(t.userId, t.itemId), foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);

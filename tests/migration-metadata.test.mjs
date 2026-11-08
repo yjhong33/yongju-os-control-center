@@ -37,7 +37,11 @@ test("migration metadata is sequential and final snapshot matches the fully migr
     for (const index of indexes) {
       const expected = table.indexes[index.name];
       assert.equal(Boolean(index.unique), expected.isUnique);
-      assert.deepEqual(sqlite.prepare(`PRAGMA index_info('${index.name}')`).all().map(x => x.name), expected.columns);
+      const expectedColumns = expected.columns.map(column => column.replaceAll('"', '').split(/\s+/)[0]);
+      assert.deepEqual(sqlite.prepare(`PRAGMA index_info('${index.name}')`).all().map(x => x.name), expectedColumns);
+      if (expected.columns.some(column => /COLLATE NOCASE/i.test(column))) {
+        assert.ok(sqlite.prepare(`PRAGMA index_xinfo('${index.name}')`).all().some(column => column.name && column.coll === 'NOCASE'));
+      }
     }
   }
 });

@@ -43,6 +43,7 @@ try {
   // ---------- Part A: real Worker API on isolated local D1 ----------
   const c = await ctx(); const p = await c.newPage();
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  p.on('response', async response => { if (response.status() >= 400 && response.url().includes('/api/life/')) console.log(`API ${response.status()} ${new URL(response.url()).pathname}: ${(await response.text()).slice(0, 300)}`); });
 
   await step('entry from Projects', async () => {
     await p.goto(origin + '/projects'); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor({ timeout: 20000 });
@@ -54,10 +55,44 @@ try {
     check('Back link returns to the Projects list', !p.url().includes('view=experiment'));
   });
   await step('entry from Home', async () => {
-    await p.goto(origin + '/'); const card = p.getByRole('link', { name: /첫 30일 실험, .*Open today/ });
-    await card.waitFor({ timeout: 20000 }); await card.click(); await p.waitForURL(/view=experiment&pt=today/);
-    await p.getByRole('tab', { name: '오늘', selected: true }).waitFor();
-    check('Home Day N card → 오늘 tab', true);
+    await p.goto(origin + '/');
+    const homeCard = p.locator('a.v2-30d-home-card, section.v2-30d-home-card');
+    await homeCard.waitFor({ timeout: 20000 });
+    if (await homeCard.evaluate(element => element.tagName) === 'A') await homeCard.click();
+    else await homeCard.getByRole('button', { name: '시작하기' }).click();
+    await p.waitForTimeout(600);
+    if (!p.url().includes('/projects/30days')) throw new Error(`start did not navigate: ${p.url()} · ${(await p.locator('body').innerText()).slice(0, 500)}`);
+    await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
+    check('Home 30 Days card → persistent record screen', p.url().includes('/projects/30days'));
+  });
+
+  await step('30 Days checklist and reflection persist', async () => {
+    if (!p.url().includes('/projects/30days')) return;
+    const checkButton = p.getByRole('button', { name: /미완료, 완료로 표시/ }).first();
+    await checkButton.waitFor({ timeout: 5000 });
+    const checkResponse = p.waitForResponse(response => response.url().includes('/checks/') && response.ok()).catch(() => null);
+    await checkButton.click(); if (!(await checkResponse)) throw new Error('check request did not return success');
+    const checked = p.getByRole('button', { name: /완료됨, 체크 해제/ }).first();
+    check('30 Days one-tap check is reflected', await checked.getAttribute('aria-pressed') === 'true');
+    await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
+    check('30 Days check survives refresh', await p.getByRole('button', { name: /완료됨, 체크 해제/ }).count() === 1);
+    await p.getByRole('button', { name: '편집' }).click();
+    await p.locator('#thirty-day-new-item').fill('브라우저 테스트 항목'); await p.getByRole('button', { name: '추가' }).click();
+    await p.getByLabel('브라우저 테스트 항목 이름').waitFor();
+    check('30 Days item add saved to API', true);
+    await p.getByLabel('브라우저 테스트 항목 이름').fill('이름 변경 테스트'); await p.keyboard.press('Enter');
+    await p.getByLabel('이름 변경 테스트 이름').waitFor();
+    check('30 Days item rename saved', true);
+    await p.getByRole('button', { name: '이름 변경 테스트 삭제' }).click();
+    await p.getByRole('button', { name: '실행 취소' }).click();
+    await p.getByLabel('이름 변경 테스트 이름').waitFor();
+    check('30 Days soft archive can be undone', true);
+    await p.getByRole('button', { name: '완료' }).click();
+    const reflection = p.getByLabel('오늘의 코멘트'); await reflection.fill('30일 회고 원문\n보존 테스트');
+    const reflectionSave = p.waitForResponse(response => response.url().includes('/reflections/') && response.request().method() === 'PUT' && response.ok());
+    await reflectionSave;
+    await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
+    check('30 Days debounced reflection survives refresh', await p.getByLabel('오늘의 코멘트').inputValue() === '30일 회고 원문\n보존 테스트');
   });
 
   await open(p);
@@ -292,11 +327,11 @@ try {
       let m;
       if ((m = path.match(/^habits\/([^/]+)\/logs\/(\d{4}-\d{2}-\d{2})$/))) { const k = `${m[1]}:${m[2]}`; if (body.state === 'unknown') delete db.logs[k]; else db.logs[k] = { state: body.state, causes: body.state === 'failure' ? [...new Set(body.causes ?? [])] : [] }; return done(db.logs[k] ?? { state: 'unknown', causes: [] }); }
       if (path === 'projects/p1/tasks' && method === 'POST') { const t = { id: crypto.randomUUID(), title: body.title.trim(), status: body.status ?? 'open', dueDate: body.dueDate ?? null, priority: Boolean(body.priority), source: '30일 실험', completedOn: body.status === 'completed' ? TODAY : null }; db.tasks.unshift(t); return done(t); }
-      if ((m = path.match(/^tasks\/(.+)$/)) && method === 'PATCH') { const t = db.tasks.find(x => x.id === m[1]); if (!t) return json({ error: { code: 'not_found', message: 'x' } }, 404); const { clientMutationId, ...patch } = body; Object.assign(t, patch); if (t.status !== 'completed') t.completedOn = null; return done({ ...t }); }
+      if ((m = path.match(/^tasks\/(.+)$/)) && method === 'PATCH') { const t = db.tasks.find(x => x.id === m[1]); if (!t) return json({ error: { code: 'not_found', message: 'x' } }, 404); const patch = { ...body }; delete patch.clientMutationId; Object.assign(t, patch); if (t.status !== 'completed') t.completedOn = null; return done({ ...t }); }
       if ((m = path.match(/^tasks\/(.+)$/)) && method === 'DELETE') { db.tasks = db.tasks.filter(x => x.id !== m[1]); return done({ id: m[1], deleted: true }); }
       if (path === 'projects/p1/habits' && method === 'POST') { const hb = { id: crypto.randomUUID(), name: body.name, short: body.name, slot: body.slot, order: body.order }; db.habits.push(hb); return done(hb); }
       if ((m = path.match(/^projects\/p1\/reflections\/(.+)$/))) { db.refl[m[1]] = { answers: body.answers, freeText: body.freeText }; return done(db.refl[m[1]]); }
-      if (path === 'decisions/d1' && method === 'PUT') { const { clientMutationId, ...d } = body; db.decision = { ...db.decision, ...d }; db.savedAt = new Date().toISOString(); return done({ decision: db.decision, savedAt: db.savedAt }); }
+      if (path === 'decisions/d1' && method === 'PUT') { const decision = { ...body }; delete decision.clientMutationId; db.decision = { ...db.decision, ...decision }; db.savedAt = new Date().toISOString(); return done({ decision: db.decision, savedAt: db.savedAt }); }
       return json({ error: { code: 'not_found', message: 'x' } }, 404);
     });
     await open(pp);
