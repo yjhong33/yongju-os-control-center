@@ -30,10 +30,36 @@ button,textarea{font:inherit}.status-pill{border-radius:999px;padding:.3rem .65r
   --pos-state-failure-bg: rgb(251 113 133 / 14%); --pos-state-failure-ink: #fda4af;
   --pos-state-na-bg: #474c61; --pos-state-na-ink: #eeeef3;
   --pos-state-unknown-bg: transparent; --pos-state-unknown-ink: #a2a7b6;
+  --pos-motion-fast: 120ms; --pos-motion-control: 160ms; --pos-motion-content: 180ms; --pos-motion-sheet: 240ms;
 }
 html[data-theme="light"] {
   --pos-state-success-bg: #e6f4f1; --pos-state-success-ink: #0f5d57;
   --pos-state-failure-bg: #fef3f2; --pos-state-failure-ink: #b42318;
   --pos-state-na-bg: #d2d2cc; --pos-state-na-ink: #17181a;
   --pos-state-unknown-bg: transparent; --pos-state-unknown-ink: #5c5f64;
+}
+
+/* Fixture-able light rendering for design QA; the live app remains on Curlio's dark theme. */
+.pos-screen[data-pos-theme="light"] {
+  --background: #ffffff; --foreground: #17181a; --card: #f6f7f8; --card-foreground: #17181a;
+  --popover: #ffffff; --popover-foreground: #17181a; --secondary: #eef0f2; --secondary-foreground: #17181a;
+  --muted: #eef0f2; --muted-foreground: #5c5f64; --accent: #e8f2f1; --accent-foreground: #17322f;
+  --border: #17181a24; --input: #17181a24; background: var(--background); color: var(--foreground);
+}
+.pos-screen[data-pos-theme="light"] [class*="text-slate-100"],
+.pos-screen[data-pos-theme="light"] [class*="text-slate-200"],
+.pos-screen[data-pos-theme="light"] [class*="text-slate-300"] { color: #17181a !important; }
+.pos-screen[data-pos-theme="light"] [class*="text-slate-400"],
+.pos-screen[data-pos-theme="light"] [class*="text-slate-500"],
+.pos-screen[data-pos-theme="light"] [class*="text-slate-600"] { color: #5c5f64 !important; }
+.pos-screen[data-pos-theme="light"] [class*="text-amber-"] { color: #704e00 !important; }
+.pos-screen[data-pos-theme="light"] [class*="border-white"] { border-color: rgb(23 24 26 / 14%) !important; }
+.pos-screen[data-pos-theme="light"] [class*="bg-white/"] { background-color: rgb(23 24 26 / 4%) !important; }
+.pos-screen[data-pos-theme="light"] [class*="bg-[#07101f]"],
+.pos-screen[data-pos-theme="light"] [class*="bg-[#0b1729]"] { background-color: var(--background) !important; }
+.pos-screen p:not([class*="text-xs"]), .pos-screen label { font-size: 16px; }
+.pos-screen button { transition-duration: var(--pos-motion-control); }
+.pos-screen [data-slot="sheet-content"] { animation-duration: var(--pos-motion-sheet); }
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="alert-dialog-overlay"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"] { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }

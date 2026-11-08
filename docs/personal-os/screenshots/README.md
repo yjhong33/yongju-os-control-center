@@ -1,0 +1,35 @@
+# Personal OS v2 screenshots
+
+Playwright viewport captures at 360, 390, and 430px. Light captures apply a QA-only fixture; the live app remains on Curlio's existing dark theme.
+
+## 오늘
+
+- 360px: [Light](today-360-light.png) · [Dark](today-360-dark.png)
+- 390px: [Light](today-390-light.png) · [Dark](today-390-dark.png)
+- 430px: [Light](today-430-light.png) · [Dark](today-430-dark.png)
+
+## 할 일
+
+- 360px: [Light](tasks-360-light.png) · [Dark](tasks-360-dark.png)
+- 390px: [Light](tasks-390-light.png) · [Dark](tasks-390-dark.png)
+- 430px: [Light](tasks-430-light.png) · [Dark](tasks-430-dark.png)
+
+## 습관
+
+- 360px: [Light](habits-360-light.png) · [Dark](habits-360-dark.png)
+- 390px: [Light](habits-390-light.png) · [Dark](habits-390-dark.png)
+- 430px: [Light](habits-430-light.png) · [Dark](habits-430-dark.png)
+
+## 회고
+
+- 360px: [Light](reflection-360-light.png) · [Dark](reflection-360-dark.png)
+- 390px: [Light](reflection-390-light.png) · [Dark](reflection-390-dark.png)
+- 430px: [Light](reflection-430-light.png) · [Dark](reflection-430-dark.png)
+
+## 인사이트
+
+- 360px: [Light](insights-360-light.png) · [Dark](insights-360-dark.png)
+- 390px: [Light](insights-390-light.png) · [Dark](insights-390-dark.png)
+- 430px: [Light](insights-430-light.png) · [Dark](insights-430-dark.png)
+
+
