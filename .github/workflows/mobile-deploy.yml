@@ -56,13 +56,28 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_D1_READ_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
         run: node scripts/assert-mobile-d1-migrations.mjs
+      - name: Record active Worker version before deployment
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          pnpm exec wrangler deployments status --config .sites-runtime/mobile-deploy/wrangler.json --json |
+            node --input-type=module -e '
+              let input = "";
+              for await (const chunk of process.stdin) input += chunk;
+              const status = JSON.parse(input);
+              const active = (status.versions ?? []).filter((version) => Number(version.percentage) > 0);
+              if (!status.id || active.length === 0) throw new Error("Could not identify the active Worker deployment version");
+              const rows = active.map((version) => `- ${version.version_id}: ${version.percentage}%`).join("\n");
+              await import("node:fs/promises").then(({ appendFile }) => appendFile(process.env.GITHUB_STEP_SUMMARY, `### Worker deployment baseline\n\n- Deployment ID: ${status.id}\n${rows}\n\n`));
+            '
       - name: Deploy unchanged database bindings
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
-          pnpm exec wrangler deploy --config .sites-runtime/mobile-deploy/wrangler.json --keep-vars
+          pnpm exec wrangler deploy --config .sites-runtime/mobile-deploy/wrangler.json --keep-vars --message "source-git-sha:${GITHUB_SHA}"
       - name: Check private access remains enforced
         run: |
           node --input-type=module <<'NODE'
@@ -75,7 +90,28 @@ jobs:
       - name: Record deployed source
         env:
           SOURCE_SHA: ${{ github.sha }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          echo "Source: $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo 'URL: https://yongju-os-private-trial.yongju5138.workers.dev/' >> "$GITHUB_STEP_SUMMARY"
-          echo 'No migration was executed during Worker deployment; the existing trial D1 history was checked before deploy.' >> "$GITHUB_STEP_SUMMARY"
+          pnpm exec wrangler deployments status --config .sites-runtime/mobile-deploy/wrangler.json --json |
+            SOURCE_SHA="$SOURCE_SHA" node --input-type=module -e '
+              let input = "";
+              for await (const chunk of process.stdin) input += chunk;
+              const status = JSON.parse(input);
+              const active = (status.versions ?? []).filter((version) => Number(version.percentage) === 100);
+              if (!status.id || active.length !== 1 || !/^[0-9a-f]{40}$/.test(process.env.SOURCE_SHA ?? "")) {
+                throw new Error("Could not verify a single 100% active Worker version for this source commit");
+              }
+              const summary = [
+                "### Worker release mapping",
+                "",
+                `- Source Git SHA: ${process.env.SOURCE_SHA}`,
+                `- Worker deployment ID: ${status.id}`,
+                `- Active Worker Version ID: ${active[0].version_id}`,
+                `- Version message: source-git-sha:${process.env.SOURCE_SHA}`,
+                "- URL: https://yongju-os-private-trial.yongju5138.workers.dev/",
+                "- No migration was executed during Worker deployment; the existing trial D1 history was checked before deploy.",
+                "",
+              ].join("\n");
+              await import("node:fs/promises").then(({ appendFile }) => appendFile(process.env.GITHUB_STEP_SUMMARY, summary));
+            '
