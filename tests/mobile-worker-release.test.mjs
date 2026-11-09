@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assertSafeWorkerVersion} from '../scripts/mobile-worker-release.mjs';
+import {assertSafeWorkerVersion, summarizeWranglerFailure} from '../scripts/mobile-worker-release.mjs';
 
 const binding = (name, type, extra = {}) => ({name, type, ...extra});
 const baseline = {
@@ -52,4 +52,17 @@ test('rejects changed non-secret runtime settings and resource identities', () =
   const candidate = structuredClone(baseline);
   candidate.resources.bindings.find(item => item.name === 'GMAIL_CLIENT_ID').text = 'different-client-id';
   assert.throws(() => assertSafeWorkerVersion(candidate, baseline), /changed an existing plain-text/);
+});
+
+test('reports safe Cloudflare failure diagnostics without echoing raw output', () => {
+  const message = summarizeWranglerFailure({
+    status: 1,
+    stdout: '',
+    stderr: 'HTTP 403 Forbidden {"code":10000,"message":"permission denied","token":"sensitive-value"}',
+  }, 'candidate upload');
+
+  assert.match(message, /HTTP 403/);
+  assert.match(message, /Cloudflare code 10000/);
+  assert.match(message, /authentication_or_permission/);
+  assert.doesNotMatch(message, /sensitive-value|permission denied/);
 });

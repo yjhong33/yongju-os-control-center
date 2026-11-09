@@ -72,6 +72,29 @@ export function assertSafeWorkerVersion(candidate, baseline, expectedDatabaseId 
   }
 }
 
+export function summarizeWranglerFailure(result, operation) {
+  const raw = [result?.stdout, result?.stderr, result?.error?.message].filter(Boolean).join('\n');
+  const cloudflareCode = raw.match(/(?:"code"\s*:\s*|(?:error\s+)?code\s*[:=]?\s*)(\d{4,6})/i)?.[1];
+  const httpStatus = raw.match(/(?:HTTP(?:\/\d(?:\.\d)?)?\s+|status(?:\s+code)?\s*[:=]?\s*)([45]\d\d)\b/i)?.[1];
+  const lower = raw.toLowerCase();
+  const category = /unauthori[sz]ed|authentication|forbidden|permission|scope/.test(lower)
+    ? 'authentication_or_permission'
+    : /rate.?limit|too many requests|429/.test(lower)
+      ? 'rate_limited'
+      : /timeout|econn|enotfound|network/.test(lower)
+        ? 'network'
+        : /invalid|not found|does not exist|configuration/.test(lower)
+          ? 'configuration_or_resource'
+          : 'remote_rejected';
+  const details = [
+    Number.isInteger(result?.status) ? `exit ${result.status}` : null,
+    httpStatus ? `HTTP ${httpStatus}` : null,
+    cloudflareCode ? `Cloudflare code ${cloudflareCode}` : null,
+    `category ${category}`,
+  ].filter(Boolean).join(', ');
+  return `Wrangler ${operation} failed (${details}); raw output withheld to prevent credential disclosure`;
+}
+
 function wrangler(args, operation) {
   const cli = path.join(repositoryRoot, 'node_modules/wrangler/bin/wrangler.js');
   const result = spawnSync(process.execPath, [cli, ...args], {
@@ -80,7 +103,7 @@ function wrangler(args, operation) {
     env: {...process.env, WRANGLER_SEND_METRICS: 'false'},
     maxBuffer: 16 * 1024 * 1024,
   });
-  if (result.error || result.status !== 0) fail(`Wrangler ${operation} failed; output was withheld to prevent credential disclosure`);
+  if (result.error || result.status !== 0) fail(summarizeWranglerFailure(result, operation));
   return result.stdout;
 }
 
