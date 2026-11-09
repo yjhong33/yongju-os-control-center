@@ -21,7 +21,7 @@ async function request<T>(path: string, { method = "GET", body }: RequestOptions
   });
   const result = await response.json().catch(() => null) as (T & { error?: { code?: string; message?: string } }) | null;
   if (!response.ok) {
-    const error = new Error(result?.error?.message ?? "요청을 처리하지 못했습니다.") as Error & { status: number; code: string };
+    const error = new Error(result?.error?.message ?? "The request could not be completed.") as Error & { status: number; code: string };
     error.status = response.status; error.code = result?.error?.code ?? "request_failed";
     throw error;
   }
@@ -34,7 +34,7 @@ export const thirtyDaysApi = {
   active: () => request<ThirtyDayActive>("active"),
   bootstrap: () => fetch("/api/life/personal-os/bootstrap", { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientMutationId: mutationId() }) }).then(async response => {
     const data = await response.json() as { projectId?: string; error?: { message?: string } };
-    if (!response.ok || !data.projectId) { const error = new Error(data.error?.message ?? "프로젝트를 준비하지 못했습니다.") as Error & { status: number }; error.status = response.status; throw error; }
+    if (!response.ok || !data.projectId) { const error = new Error(data.error?.message ?? "The project could not be prepared.") as Error & { status: number }; error.status = response.status; throw error; }
     return data.projectId;
   }),
   day: (projectId: string, date?: string) => request<ThirtyDayView>(`projects/${enc(projectId)}/day${date ? `?date=${enc(date)}` : ""}`),

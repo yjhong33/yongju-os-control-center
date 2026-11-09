@@ -19,7 +19,7 @@ const kst = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).fo
 const TODAY = kst(new Date()), addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok: Boolean(ok) }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${extra && !ok ? ' — ' + extra : ''}`); };
-const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, String(e.message).split('\n')[0].slice(0, 200)); } };
+const step = async (name, fn) => { try { await fn(); } catch (e) { console.error(e.stack); check(name, false, String(e.message).split('\n')[0].slice(0, 200)); } };
 let browser;
 
 async function ctx(viewport = { width: 390, height: 844 }, theme = 'dark', init = {}) {
@@ -59,7 +59,7 @@ try {
     const homeCard = p.locator('a.v2-30d-home-card, section.v2-30d-home-card');
     await homeCard.waitFor({ timeout: 20000 });
     if (await homeCard.evaluate(element => element.tagName) === 'A') await homeCard.click();
-    else await homeCard.getByRole('button', { name: '시작하기' }).click();
+    else await homeCard.getByRole('button', { name: 'Start' }).click();
     await p.waitForTimeout(600);
     if (!p.url().includes('/projects/30days')) throw new Error(`start did not navigate: ${p.url()} · ${(await p.locator('body').innerText()).slice(0, 500)}`);
     await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
@@ -68,31 +68,35 @@ try {
 
   await step('30 Days checklist and reflection persist', async () => {
     if (!p.url().includes('/projects/30days')) return;
-    const checkButton = p.getByRole('button', { name: /미완료, 완료로 표시/ }).first();
+    const firstItem = p.locator('.v2-30d-item').first();
+    const checkButton = firstItem.locator('button.v2-30d-check');
     await checkButton.waitFor({ timeout: 5000 });
+    if (await checkButton.getAttribute('aria-pressed') === 'true') {
+      const clearResponse = p.waitForResponse(response => response.url().includes('/checks/') && response.ok());
+      await checkButton.click(); await clearResponse;
+    }
     const checkResponse = p.waitForResponse(response => response.url().includes('/checks/') && response.ok()).catch(() => null);
     await checkButton.click(); if (!(await checkResponse)) throw new Error('check request did not return success');
-    const checked = p.getByRole('button', { name: /완료됨, 체크 해제/ }).first();
-    check('30 Days one-tap check is reflected', await checked.getAttribute('aria-pressed') === 'true');
+    check('30 Days one-tap check is reflected', await checkButton.getAttribute('aria-pressed') === 'true');
     await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
-    check('30 Days check survives refresh', await p.getByRole('button', { name: /완료됨, 체크 해제/ }).count() === 1);
-    await p.getByRole('button', { name: '편집' }).click();
-    await p.locator('#thirty-day-new-item').fill('브라우저 테스트 항목'); await p.getByRole('button', { name: '추가' }).click();
-    await p.getByLabel('브라우저 테스트 항목 이름').waitFor();
+    check('30 Days check survives refresh', await p.locator('.v2-30d-item').first().locator('button.v2-30d-check').getAttribute('aria-pressed') === 'true');
+    await p.getByRole('button', { name: 'Edit' }).click();
+    await p.locator('#thirty-day-new-item').fill('Browser test item'); await p.getByRole('button', { name: 'Add' }).click();
+    await p.getByLabel('Browser test item name').waitFor();
     check('30 Days item add saved to API', true);
-    await p.getByLabel('브라우저 테스트 항목 이름').fill('이름 변경 테스트'); await p.keyboard.press('Enter');
-    await p.getByLabel('이름 변경 테스트 이름').waitFor();
+    await p.getByLabel('Browser test item name').fill('Rename test'); await p.keyboard.press('Enter');
+    await p.getByLabel('Rename test name').waitFor();
     check('30 Days item rename saved', true);
-    await p.getByRole('button', { name: '이름 변경 테스트 삭제' }).click();
-    await p.getByRole('button', { name: '실행 취소' }).click();
-    await p.getByLabel('이름 변경 테스트 이름').waitFor();
+    await p.getByRole('button', { name: 'Delete Rename test' }).click();
+    await p.getByRole('button', { name: 'Undo' }).click();
+    await p.getByLabel('Rename test name').waitFor();
     check('30 Days soft archive can be undone', true);
-    await p.getByRole('button', { name: '완료' }).click();
-    const reflection = p.getByLabel('오늘의 코멘트'); await reflection.fill('30일 회고 원문\n보존 테스트');
+    await p.getByRole('button', { name: 'Done' }).click();
+    const reflection = p.getByLabel("Today's note"); await reflection.fill('30-day reflection raw text\npreservation test');
     const reflectionSave = p.waitForResponse(response => response.url().includes('/reflections/') && response.request().method() === 'PUT' && response.ok());
     await reflectionSave;
     await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
-    check('30 Days debounced reflection survives refresh', await p.getByLabel('오늘의 코멘트').inputValue() === '30일 회고 원문\n보존 테스트');
+    check('30 Days debounced reflection survives refresh', await p.getByLabel("Today's note").inputValue() === '30-day reflection raw text\npreservation test');
   });
 
   await open(p);
@@ -100,9 +104,10 @@ try {
   const habit = '06:35 기상';
 
   await step('habit one-tap', async () => {
+    await p.route('**/api/life/habits/wake/logs/*', async route => { await new Promise(resolve => setTimeout(resolve, 150)); await route.continue(); });
     await habitBtn(p, habit).click();
     check('one tap: Saving… appears in the row', await p.getByText('Saving…').count() > 0);
-    await settled(p);
+    await settled(p); await p.unroute('**/api/life/habits/wake/logs/*');
     check('one tap → Done', await habitState(p, habit) === 'Done');
     await p.getByRole('button', { name: 'Undo', exact: true }).click(); await settled(p);
     check('Undo → Not logged', await habitState(p, habit) === 'Not logged');
