@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assertSafeWorkerVersion} from '../scripts/mobile-worker-release.mjs';
+
+const binding = (name, type, extra = {}) => ({name, type, ...extra});
+const baseline = {
+  resources: {bindings: [
+    binding('ASSETS', 'assets'),
+    binding('BE8_NOTION_ALLOWLIST', 'secret_text'),
+    binding('BIZINFO_API_KEY', 'secret_text'),
+    binding('CALENDAR_TOKEN_KEY', 'secret_text'),
+    binding('DB', 'd1', {id: 'd1-binding', database_id: 'e04c7fec-66e9-439c-8c06-4ffd786b3bf1'}),
+    binding('GMAIL_CLIENT_SECRET', 'secret_text'),
+    binding('GMAIL_TOKEN_KEY', 'secret_text'),
+    binding('GOOGLE_CALENDAR_CLIENT_ID', 'secret_text'),
+    binding('GOOGLE_CALENDAR_CLIENT_SECRET', 'secret_text'),
+    binding('GOOGLE_CALENDAR_REDIRECT_URI', 'secret_text'),
+    binding('GOOGLE_OIDC_CLIENT_ID', 'secret_text'),
+    binding('GOOGLE_OIDC_CLIENT_SECRET', 'secret_text'),
+    binding('NOTION_API_TOKEN', 'secret_text'),
+    binding('OIDC_OWNER_EMAIL', 'secret_text'),
+    binding('OIDC_SESSION_KEY', 'secret_text'),
+    binding('GMAIL_CLIENT_ID', 'plain_text', {text: 'fixture-client-id'}),
+  ]},
+};
+
+test('accepts a candidate with the same bindings, Secret key, and production D1', () => {
+  assert.doesNotThrow(() => assertSafeWorkerVersion(structuredClone(baseline), baseline));
+});
+
+test('rejects a plaintext GMAIL_TOKEN_KEY without printing or inspecting its value', () => {
+  const candidate = structuredClone(baseline);
+  const key = candidate.resources.bindings.find(item => item.name === 'GMAIL_TOKEN_KEY');
+  key.type = 'plain_text';
+  key.text = 'synthetic-only-fixture';
+  assert.throws(() => assertSafeWorkerVersion(candidate, baseline), /must be secret_text/);
+});
+
+test('rejects a production D1 binding mismatch', () => {
+  const candidate = structuredClone(baseline);
+  candidate.resources.bindings.find(item => item.name === 'DB').database_id = 'wrong-db';
+  assert.throws(() => assertSafeWorkerVersion(candidate, baseline), /approved production D1/);
+});
+
+test('rejects changes to OIDC, Gmail, or other Secret bindings', () => {
+  const candidate = structuredClone(baseline);
+  candidate.resources.bindings.find(item => item.name === 'GOOGLE_OIDC_CLIENT_SECRET').type = 'plain_text';
+  assert.throws(() => assertSafeWorkerVersion(candidate, baseline), /required production Secret/);
+});
+
+test('rejects changed non-secret runtime settings and resource identities', () => {
+  const candidate = structuredClone(baseline);
+  candidate.resources.bindings.find(item => item.name === 'GMAIL_CLIENT_ID').text = 'different-client-id';
+  assert.throws(() => assertSafeWorkerVersion(candidate, baseline), /changed an existing plain-text/);
+});
