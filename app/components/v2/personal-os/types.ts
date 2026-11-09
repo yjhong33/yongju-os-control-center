@@ -11,12 +11,17 @@ export type Task = { id: string; title: string; priorityLevel?: "critical"; recu
 export type TaskPatch = Partial<Pick<Task, "title" | "dueDate" | "status" | "priority" | "source" | "completedOn">>;
 
 /**
- * Proposed, NOT connected: the current API rejects any non-null `recurrence` (docs/contracts/personal-os.md).
- * The sheet shows these options disabled with a “not available yet” note; see docs/contracts/personal-os-recurrence-proposal.md.
+ * A repeat rule (template) — docs/contracts/personal-os.md “Recurrence templates versus dated outcomes”.
+ * The server creates one independent task per matching date when that date is opened; editing or pausing a rule never
+ * rewrites earlier dated tasks. `weekdays` uses 0 = Sunday … 6 = Saturday and is present only for weekly rules.
  */
-export type TaskRecurrence = { rule: "daily" | "weekdays" | "weekly"; weekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6; until?: string | null };
+export type RecurrenceFrequency = "daily" | "weekly";
+export type RecurrenceRule = { id: string; title: string; frequency: RecurrenceFrequency; interval: number; startDate: string; weekdays?: number[]; active: boolean; priority: boolean };
+export type RecurrenceInput = Omit<RecurrenceRule, "id" | "active"> & { active?: boolean };
+export type TaskRepeat = "never" | RecurrenceFrequency;
 
 export type Reflection = { answers: string[]; freeText: string };
+export type WeeklyReflection = { weekStart: string; goal: string; achievements: string; failures: string; nextActions: string; freeText: string; createdAt?: string; updatedAt?: string };
 export type Decision = Record<string, string>;
 
 export type Snapshot = {
@@ -32,17 +37,19 @@ export interface PersonalOsAdapter {
   kind: "demo" | "live";
   load(date?: string): Promise<Snapshot>;
   getSession(): {projectId: string; today: string; period: typeof import('@/lib/personal-os/model.mjs').EXPERIMENT} | null;
-  getRecurrences(): Promise<Array<{id:string;title:string;frequency:string;active:boolean}>>;
-  createRecurrence(input: unknown, clientMutationId?: string): Promise<unknown>;
-  updateRecurrence(id: string, patch: unknown, clientMutationId?: string): Promise<unknown>;
-  updateHabit(id: string, patch: unknown, clientMutationId?: string): Promise<Habit>;
+  getRecurrences(): Promise<RecurrenceRule[]>;
+  createRecurrence(input: RecurrenceInput, clientMutationId?: string): Promise<RecurrenceRule>;
+  updateRecurrence(id: string, patch: Partial<RecurrenceInput>, clientMutationId?: string): Promise<RecurrenceRule>;
+  updateHabit(id: string, patch: Partial<Pick<Habit, "name" | "slot" | "order">>, clientMutationId?: string): Promise<Habit>;
   getHabits(): Promise<Habit[]>;
-  createHabit(input: { name: string; slot: HabitSlot; clientMutationId?: string }): Promise<Habit>;
+  createHabit(input: { name: string; slot: HabitSlot; order?: number; clientMutationId?: string }): Promise<Habit>;
   setHabitLog(input: { habitId: string; date: string; state: HabitState; causes?: string[]; clientMutationId?: string }): Promise<HabitLog>;
   createTask(input: { title: string; dueDate?: string | null; priority?: boolean; status?: TaskStatus; source?: string; clientMutationId?: string }): Promise<Task>;
   updateTask(id: string, patch: TaskPatch, clientMutationId?: string): Promise<Task>;
   deleteTask(id: string, clientMutationId?: string): Promise<{ id: string; deleted: true }>;
   saveReflection(date: string, reflection: Reflection, clientMutationId?: string): Promise<Reflection>;
+  getWeeklyReflection(weekStart: string): Promise<WeeklyReflection | null>;
+  saveWeeklyReflection(reflection: WeeklyReflection, clientMutationId?: string): Promise<WeeklyReflection>;
   saveDecision(decision: Decision, clientMutationId?: string): Promise<{ decision: Decision; savedAt: string }>;
 }
 
@@ -71,4 +78,10 @@ export const HABIT_STATE_META: Record<HabitState, { label: string; symbol: strin
 };
 export const HABIT_ORDER: HabitState[] = ["success", "failure", "not_applicable", "unknown"];
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = { open: "Open", on_hold: "On hold", completed: "Done" };
+export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+/** “Every day”, “Every 2 days”, “Weekly · Mon, Thu”. */
+export function describeRule(rule: Pick<RecurrenceRule, "frequency" | "interval" | "weekdays">): string {
+  const every = rule.interval > 1 ? `Every ${rule.interval} ${rule.frequency === "daily" ? "days" : "weeks"}` : rule.frequency === "daily" ? "Every day" : "Weekly";
+  return rule.frequency === "weekly" && rule.weekdays?.length ? `${every} · ${[...rule.weekdays].sort().map(d => WEEKDAY_SHORT[d]).join(", ")}` : every;
+}
 export const SLOT_LABEL: Record<HabitSlot, string> = { morning: "Morning", allday: "All day", evening: "Evening" };

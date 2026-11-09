@@ -1,0 +1,175 @@
+# Curlio — 30 Days Project 개발 핸드오프
+
+> 대상: Codex(백엔드·API·DB·테스트) / Claude(프런트엔드 UI)
+> 스택: Next.js(Vinext) · Cloudflare Workers · D1 · Drizzle · GitHub
+> 디자인 원본: Claude 디자인 캔버스 "Curlio 홈 UX 개선" (비공개). 이 폴더의 `reference/*.dc.html`은 **시각 참고용 소스**이며, 그대로 복사하지 말고 프로젝트의 React 컴포넌트로 재구현한다.
+
+---
+
+## 0. 범위
+
+| 릴리스 | 포함 | 비고 |
+|---|---|---|
+| **R1 (지금)** | 홈 30 Days 카드, 기록 탭(To Do 체크·항목 편집·정리된 상태 유지·달력·항목별 기록·Daily Reflection), 하단 탭 이름 변경 | 실험 진행 중이므로 기록 저장이 최우선 |
+| R2 (데이터 7일 이상 후) | 인사이트 탭 | 계산 정의는 §6 |
+
+---
+
+## 1. 확정된 결정 (변경 시 이 문서 먼저 수정)
+
+1. **날짜 기준**: 모든 날짜는 `Asia/Seoul` 기준 `YYYY-MM-DD` 문자열로 저장·조회. 서버(UTC)에서 `new Date()`로 날짜를 만들지 말 것. 유틸 `todayKST()` 하나로 통일.
+2. **상태는 2가지**: 완료 / 미완료. `item_checks`에는 **완료만 행으로 저장**(체크 해제 = 행 삭제).
+   - 과거 날짜에 행이 없으면 **미완료(실패)** 로 계산.
+   - **오늘** 행이 없으면 "진행 중"(실패 아님). 자정 배치 작업은 만들지 않는다.
+3. **항목 대상 기간**: 항목은 `created_at`의 날짜부터 `archived_at`의 날짜 **전날**까지 대상. 실험 중간에 추가한 항목은 추가한 날부터 집계.
+4. **삭제 = soft delete**: `archived_at` 채움. 실행 취소(restore) 가능, 과거 기록·통계 유지. 하드 삭제 API 없음.
+5. **이름 변경**: 같은 `id` 유지, `item_revisions`에 이력 저장. 인사이트에서 변경 시점을 표시할 수 있게.
+6. **항목 제약**: 이름 1–30자(앞뒤 공백 제거), 활성 항목 최소 1개·최대 12개, 같은 실험 내 활성 항목 이름 중복 불가.
+7. **정리된 상태 유지**: 주 1회 점검. 주 시작 = **월요일**(`week_start`), 값은 `kept: boolean`. 행이 없으면 "점검 전".
+8. **Daily Reflection**: 하루 1개 텍스트(최대 5,000자). 입력 멈춘 뒤 **800ms 디바운스 자동 저장** + 저장 버튼(즉시 저장). 상태 표시: 작성 전 / 저장 중 / 저장됨 HH:mm / 저장 실패(재시도).
+9. **수정 가능 범위**: 체크와 회고는 **오늘과 어제**만 수정 가능(전날 밤 늦게 기록하는 경우 대비). 그 이전은 읽기 전용.
+10. **하단 탭**: 홈 / **Tasks** / 캘린더 / 프로젝트. 설정은 홈 우측 상단 ⋯ 메뉴로 이동. ("To Do"는 30 Days 습관 전용 용어로 구분)
+11. **기존 데이터**: 현재 앱의 30일 습관 기록이 있으면 1회성 이전 스크립트로 새 테이블에 옮긴다. 기존 테이블은 삭제·변경하지 않는다.
+
+---
+
+## 2. 디자인 토큰
+
+```css
+:root {
+  /* color */
+  --bg: #0E1322;          --surface: #161C2C;     --surface-2: #1B2234;
+  --surface-3: #1E2538;   --line: #232A3D;        --line-strong: #2E3650;
+  --text: #EEF1F7;        --text-2: #A3ACBE;      --text-3: #7B8498; /* 12px 이상에서만 */
+  --accent: #5CCFB4;      --on-accent: #08221C;   --accent-soft: #173430; --accent-line: #2A5A50;
+  --warn: #F0B456;        --warn-soft: #2B2416;   --warn-line: #4A3A1C;
+  --danger-soft: #2A1E22; --danger: #F29B8F;      --event: #8EA6F5;
+
+  /* type: Inter(라틴·숫자) + Noto Sans KR(한글), 숫자는 tabular-nums */
+  --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px; --fs-17: 17px; --fs-20: 20px; --fs-28: 28px; --fs-32: 32px;
+
+  /* radius / spacing (4pt) */
+  --r-card: 20px; --r-tile: 14px; --r-control: 12px; --r-chip: 22px;
+  --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-20: 20px;
+
+  /* motion */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --t-fast: 120ms;   /* 누름 피드백 */
+  --t-base: 200ms;   /* 상태 변화, 페이드 */
+  --t-slow: 420ms;   /* 차트 진입 */
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+```
+
+규칙
+- 터치 영역 최소 **44×44px**, 인접 타깃 간격 8px 이상.
+- 상태는 색 + 아이콘 동시 표기(완료 ✓ teal / 미완료 ✕ amber / 진행 중 빈 테두리).
+- 누름: `transform: scale(.97)` (`--t-fast`). 레이아웃을 바꾸는 애니메이션 금지(transform/opacity만).
+- 포커스: `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }`.
+- 비활성: `opacity .45` + `disabled` 속성.
+
+---
+
+## 3. 화면·컴포넌트 명세
+
+### 3.1 홈 `HomeExperimentCard` (홈은 요약만)
+- 위치: "주간 테마 정하기" 한 줄 **바로 아래**.
+- 내용: 라벨 "30 Days Project" + ›, `Day {n} / 30`, 칩 `To Do {done} / {total}`, 30칸 진행 막대(지난 날 #3E8577, 오늘 accent, 남은 날 #262E42).
+- 전체 카드가 링크 → `/projects/30days` (기록 탭).
+- 상태: 로딩 = 동일 크기 스켈레톤 / 실험 없음 = "30 Days Project 시작하기" 버튼 / 오류 = "불러오지 못했어요 · 다시 시도".
+
+### 3.2 기록 탭 `/projects/30days`
+상단: 뒤로가기(홈) · 제목 "30 Days Project" · 부제 `Day n · MM.DD – MM.DD` · ⋯. 그 아래 세그먼트 탭 **기록 | 인사이트** (URL로 구분: `?tab=insights`, 딥링크 가능).
+
+1. **`TodoChecklist`**
+   - 헤더: "To Do" + `done / total` + [편집] 버튼(44px).
+   - 보기 모드: 2열 그리드 토글 버튼(`aria-pressed`). 탭 → 완료/미완료 전환, 체크 아이콘 pop(260ms), 배경색 전환(`--t-base`).
+   - 안내 문구: "체크하지 않은 항목은 하루가 끝나면 미완료(실패)로 기록돼요."
+   - 편집 모드(페이드 인): 항목별 입력창(blur 시 저장) + 삭제 버튼(44px, aria-label "○○ 삭제"), 하단 새 항목 입력 + [추가](빈 값이면 disabled). **Enter로 추가, 한글 IME 조합 중 Enter는 무시**(`e.nativeEvent.isComposing`).
+   - 삭제 직후 목록 아래 스낵바 "'○○' 삭제됨 · 실행 취소"(5초 후 자동 사라짐, `role="status"`).
+   - 낙관적 업데이트: 즉시 UI 반영 → 실패 시 롤백 + "저장하지 못했어요" 토스트.
+2. **요약 타일 3개**: 누적 달성률 % / 최장 연속 n일 / **정리된 상태 유지**(버튼, 점검 전 ↔ ✓ 유지 중).
+3. **`ProgressCalendar`**: 실험 기간 7열 달력(월 시작). 셀 색 = 그날 달성률(≥80% accent, ≥60% #3E8577, 그 외 #2B5650), 오늘 = accent 테두리, 미래 = surface-3.
+4. **`ItemHistory`**: 항목별 최근 4일 칸(완료 ■ / 미완료 ■✕ / 오늘 진행 중 □ / 대상 아님 회색). 범례 표시.
+5. **`ReflectionEditor`**: 제목 "Daily Reflection" + 날짜. 참고 질문 3개(고정 문구: 오늘 가장 잘한 선택은? / 못 지킨 항목은 어떤 상황에서 무너졌나? / 내일 하나만 바꾼다면?) → 그 아래 `<label>오늘의 코멘트</label>` + textarea 1개(최소 140px, 세로 리사이즈). 저장 상태 텍스트(`aria-live="polite"`) + [저장].
+
+### 3.3 인사이트 탭 (R2)
+기간 칩(전체/이번 주/최근 7일, 44px) → ① 요약(평균 달성률, 완료/전체, 기록한 날, 한 줄 관찰) ② 일별 달성률 막대 + 목표 80% 점선 ③ 항목별 달성률(높은 순, 최저 항목 "가장 낮음" 배지) ④ 연쇄 효과(기준 항목 선택) ⑤ 연속 기록 ⑥ 요일별 패턴(14일 미만이면 빈 상태 안내) ⑦ 회고 키워드 ⑧ 정리 상태 주차별 ⑨ 다음 실험 제안. 차트 진입 애니메이션: 막대 scaleY/scaleX, 12–40ms 간격 순차.
+
+---
+
+## 4. 데이터 모델 (Drizzle / D1)
+
+```ts
+experiments       { id text pk, title text, start_date text, end_date text, created_at int }
+experiment_items  { id text pk, experiment_id text fk, label text, sort_order int,
+                    created_at int, archived_at int null }
+item_checks       { item_id text fk, date text, checked_at int }            // PK(item_id, date)
+weekly_keeps      { experiment_id text fk, week_start text, kept int }      // PK(experiment_id, week_start)
+reflections       { experiment_id text fk, date text, body text, updated_at int } // PK(experiment_id, date)
+item_revisions    { id text pk, item_id text fk, changed_at int, old_label text, new_label text }
+```
+인덱스: `experiment_items(experiment_id, archived_at)`, `item_checks(date)`.
+
+---
+
+## 5. API 계약
+
+| Method | Path | Body | 응답 / 비고 |
+|---|---|---|---|
+| GET | `/api/experiments/active` | – | 진행 중 실험 1개 or 404 |
+| GET | `/api/experiments/:id/day?date=` | – | 아래 `DayView` |
+| POST | `/api/experiments/:id/items` | `{label}` | 생성된 item. 검증 실패 422 |
+| PATCH | `/api/items/:id` | `{label?, sort_order?}` | 이름 변경 시 revision 기록 |
+| DELETE | `/api/items/:id` | – | archived_at 설정(활성 1개뿐이면 409) |
+| POST | `/api/items/:id/restore` | – | archived_at = null |
+| PUT | `/api/items/:id/checks/:date` | `{done}` | 오늘·어제 외 403 |
+| PUT | `/api/experiments/:id/weekly/:weekStart` | `{kept}` | |
+| PUT | `/api/experiments/:id/reflections/:date` | `{body}` | 오늘·어제 외 403, 5,000자 초과 422 |
+| GET | `/api/experiments/:id/insights?period=` | – | R2 |
+
+```ts
+type DayView = {
+  experiment: { id; title; startDate; endDate; dayNumber: number; totalDays: 30 };
+  date: string;                          // YYYY-MM-DD (KST)
+  items: { id; label; sortOrder; done: boolean }[];   // 그날 대상 항목만
+  summary: { cumulativeRate: number; longestStreak: number };
+  weekly: { weekStart: string; kept: boolean | null };
+  calendar: { date: string; rate: number | null; isToday: boolean; isFuture: boolean }[];
+  history: { itemId; label; days: ('done'|'missed'|'pending'|'na')[] }[]; // 최근 4일
+  reflection: { body: string; updatedAt: number | null };
+};
+```
+
+---
+
+## 6. 계산 정의 (서버 단일 구현, 프런트에서 재계산 금지)
+
+- **일 달성률** = 그날 완료 수 / 그날 대상 항목 수. 오늘은 누적 통계에서 제외.
+- **누적 달성률** = Σ완료 / Σ대상 (어제까지).
+- **연속 기록** = 어제부터 거꾸로 연속 완료 일수(오늘 완료 시 +1).
+- **연쇄 효과(R2)** = 기준 항목 완료일 vs 미완료일의 *나머지 항목* 달성률. 항상 표본 일수 n 반환, n<7이면 `lowConfidence: true` → UI에 "상관관계일 뿐 인과 아님" 고정 표기.
+- **요일별 패턴(R2)** = 기록 14일 미만이면 `null` → 빈 상태.
+
+---
+
+## 7. 완료 기준 (Definition of Done)
+
+- [ ] 마이그레이션이 기존 테이블·데이터를 건드리지 않음(diff로 증명)
+- [ ] 모든 API 정상/오류 케이스 테스트 통과(날짜 경계: KST 00:30, 08:59 케이스 포함)
+- [ ] 체크 → 새로고침 → 유지 / 항목 추가·이름변경·삭제·실행취소 → 새로고침 → 유지
+- [ ] 회고 자동 저장 후 앱 재진입 시 내용 유지, 저장 실패 시 재시도 동작
+- [ ] 로딩·빈·오류 상태 구현
+- [ ] 375px / 390px / 데스크톱에서 레이아웃 정상, 터치 영역 44px
+- [ ] `prefers-reduced-motion`에서 모션 꺼짐
+- [ ] **배포된 운영 환경**에서 위 시나리오 재확인(스크린샷/로그로 증거)
+
+---
+
+## 8. 작업 분할
+
+**Codex — Task A (백엔드)**: §4 스키마·마이그레이션, §5 API(insights 제외), §6 계산(누적·연속·달력·history), `todayKST()` 유틸, 테스트. 기존 습관 데이터가 있으면 이전 스크립트(dry-run 모드 포함).
+
+**Claude — Task B (프런트)**: §2 토큰을 전역 CSS 변수로 추가, §3.1–3.2 컴포넌트를 `DayView` 목 데이터로 먼저 구현 → Task A 완료 후 실제 API 연결. 하단 탭 이름 변경.
+
+**공동 — Task C**: 연결, 운영 배포, §7 체크리스트 검증 보고.

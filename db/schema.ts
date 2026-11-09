@@ -464,6 +464,21 @@ export const gmailMessageMetadata=sqliteTable('gmail_message_metadata',{
  userId:text('user_id').notNull(),messageId:text('message_id').notNull(),metadataJson:text('metadata_json').notNull(),checkedAt:integer('checked_at').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.messageId]}),foreignKey({columns:[t.userId,t.messageId],foreignColumns:[gmailProjectMessages.userId,gmailProjectMessages.messageId]})]);
 
+// Gmail metadata-only inbox mirror. The collection ledger includes low-priority mail;
+// isAttention is a separate rule-based exposure decision. No message body is stored.
+export const gmailAttentionMessages=sqliteTable('gmail_attention_messages',{
+ userId:text('user_id').notNull(),messageId:text('message_id').notNull(),threadId:text('thread_id').notNull(),sender:text('sender').notNull(),senderEmail:text('sender_email').notNull(),
+ subject:text('subject').notNull(),snippet:text('snippet').notNull(),receivedAt:integer('received_at').notNull(),labelsJson:text('labels_json').notNull(),category:text('category').notNull(),
+ priorityScore:integer('priority_score').notNull(),confidence:integer('confidence').notNull(),reason:text('reason').notNull(),isAttention:integer('is_attention',{mode:'boolean'}).notNull().default(false),
+ acknowledgedAt:integer('acknowledged_at'),snoozedUntil:integer('snoozed_until'),hiddenAt:integer('hidden_at'),pinnedAt:integer('pinned_at'),syncedAt:integer('synced_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),index('gmail_attention_owner_received_idx').on(t.userId,t.receivedAt),index('gmail_attention_owner_thread_idx').on(t.userId,t.threadId,t.receivedAt),index('gmail_attention_owner_exposure_idx').on(t.userId,t.isAttention,t.category,t.receivedAt),foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]}),
+ check('gmail_attention_category',sql`${t.category} IN ('action_required','important_information','research_insights','daily_briefing','general','low_priority')`),
+ check('gmail_attention_score',sql`${t.priorityScore} >= 0 AND ${t.priorityScore} <= 100`),check('gmail_attention_confidence',sql`${t.confidence} >= 0 AND ${t.confidence} <= 100`),check('gmail_attention_exposure',sql`${t.isAttention} IN (0,1)`)]);
+export const gmailAttentionSync=sqliteTable('gmail_attention_sync',{
+ userId:text('user_id').primaryKey(),pageToken:text('page_token'),backfillComplete:integer('backfill_complete',{mode:'boolean'}).notNull().default(false),historyId:text('history_id'),historyPageToken:text('history_page_token'),
+ lastAttemptAt:integer('last_attempt_at'),lastSuccessAt:integer('last_success_at'),failureCode:text('failure_code'),nextAllowedAt:integer('next_allowed_at'),version:integer('version').notNull().default(1),
+},t=>[foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]})]);
+
 // Personal OS source records. Composite keys keep identifiers scoped to a session user.
 export const personalOsTasks = sqliteTable("personal_os_tasks", {
   userId: text("user_id").notNull(), id: text("id").notNull(),
@@ -482,6 +497,11 @@ export const personalOsHabitLogs = sqliteTable("personal_os_habit_logs", {
 export const personalOsReflections = sqliteTable("personal_os_reflections", {
   userId: text("user_id").notNull(), projectId: text("project_id").notNull(), entryDate: text("entry_date").notNull(), dataJson: text("data_json").notNull(), id: text("id"), createdAt: text("created_at"), updatedAt: text("updated_at"),
 }, t => [primaryKey({ columns: [t.userId, t.projectId, t.entryDate] }), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+export const personalOsWeeklyReflections = sqliteTable("personal_os_weekly_reflections", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), weekStart: text("week_start").notNull(),
+  goal: text("goal").notNull().default(""), achievements: text("achievements").notNull().default(""), failures: text("failures").notNull().default(""),
+  nextActions: text("next_actions").notNull().default(""), freeText: text("free_text").notNull().default(""), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.weekStart] }), index("personal_os_weekly_owner_start_idx").on(t.userId, t.weekStart), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
 export const personalOsDecisions = sqliteTable("personal_os_decisions", {
   userId: text("user_id").notNull(), id: text("id").notNull(), projectId: text("project_id").notNull(), dataJson: text("data_json").notNull(), savedAt: text("saved_at"), createdAt: text("created_at"), updatedAt: text("updated_at"),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
@@ -504,3 +524,25 @@ export const personalOsReflectionAnalysis = sqliteTable("personal_os_reflection_
   userId: text("user_id").notNull(), id: text("id").notNull(), sourceKind: text("source_kind").notNull(), sourceId: text("source_id").notNull(),
   analysisJson: text("analysis_json").notNull(), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_analysis_source_idx").on(t.userId, t.sourceKind, t.sourceId)]);
+
+// Curlio 30 Days view. These additive tables keep its checklist/archive semantics separate
+// from the richer four-state Personal OS habit log and preserve all existing source rows.
+export const personalOsDayItems = sqliteTable("personal_os_day_items", {
+  userId: text("user_id").notNull(), id: text("id").notNull(), projectId: text("project_id").notNull(),
+  label: text("label").notNull(), sortOrder: integer("sort_order").notNull(), createdAt: text("created_at").notNull(), archivedAt: text("archived_at"),
+}, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_items_project_archived_idx").on(t.userId, t.projectId, t.archivedAt),
+  uniqueIndex("personal_os_day_items_active_label_idx").on(t.userId, t.projectId, sql`${t.label} COLLATE NOCASE`).where(sql`${t.archivedAt} IS NULL`),
+  foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayChecks = sqliteTable("personal_os_day_checks", {
+  userId: text("user_id").notNull(), itemId: text("item_id").notNull(), date: text("date").notNull(), checkedAt: text("checked_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.itemId, t.date] }), index("personal_os_day_checks_date_idx").on(t.userId, t.date),
+  foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);
+export const personalOsDayWeeklyKeeps = sqliteTable("personal_os_day_weekly_keeps", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), weekStart: text("week_start").notNull(), kept: integer("kept").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.weekStart] }), foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayReflections = sqliteTable("personal_os_day_reflections", {
+  userId: text("user_id").notNull(), projectId: text("project_id").notNull(), date: text("date").notNull(), body: text("body").notNull(), updatedAt: text("updated_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.projectId, t.date] }), foreignKey({ columns: [t.userId, t.projectId], foreignColumns: [lifeProjects.userId, lifeProjects.id] })]);
+export const personalOsDayItemRevisions = sqliteTable("personal_os_day_item_revisions", {
+  userId: text("user_id").notNull(), id: text("id").notNull(), itemId: text("item_id").notNull(), changedAt: text("changed_at").notNull(), oldLabel: text("old_label").notNull(), newLabel: text("new_label").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_item_revisions_item_idx").on(t.userId, t.itemId), foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);

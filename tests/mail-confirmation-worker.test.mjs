@@ -9,7 +9,8 @@ test('built authenticated Worker exposes explicit confirm and whole attention su
     assert.equal((await send('/api/library/missing/confirm', {})).status, 401);
     assert.equal((await h.login()).status, 303);
     const sourceRef = 'https://mail.google.com/mail/u/0/#all/synthetic-original-0001';
-    const created = await send('/api/library', { kind: 'briefing', title: '[Synthetic] confirmation', receivedOn: new Date().toISOString().slice(0, 10), sourceRef, body: 'Immutable synthetic body' });
+    const receivedOn = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+    const created = await send('/api/library', { kind: 'briefing', title: '[Synthetic] confirmation', receivedOn, sourceRef, body: 'Immutable synthetic body' });
     assert.equal(created.status, 201, await created.clone().text());
     const id = (await created.json()).item.id;
     const read = async path => {

@@ -25,6 +25,9 @@
 
 ## 현재
 
+- 2026-11-09 Personal OS v2 운영 구조 통합: 실제 Worker 배포 로그의 source SHA `31379b8fcfbd8a62ad0f83ec9324a23ec56618cd`를 기준으로 `feature/personal-os-v2-production-integration`을 분리했다. PR #57의 별도 schema/API/OAuth는 포팅하지 않고 운영 OIDC, `data_json` Personal OS API, 기존 `gmail_connection` 토큰 경로를 유지했다. PR #55 반복/습관 UI와 PR #56 metadata-only Gmail Needs Attention을 기존 구조에 적용했고 Weekly Reflection은 additive 0029 및 세션 사용자 범위 API/UI로 보완했다. 운영 D1 변경·PR merge·배포는 하지 않았다.
+- 격리 D1에서 migration 0000–0029와 Personal OS CRUD·mutation replay·사용자 격리를 검증했다. Personal OS/Gmail 통합 테스트, typecheck, lint, build를 재실행했다. Preview 전용 DB/Secret 및 Cloudflare Worker 배포 권한이 없어 Preview URL과 인증 브라우저 테스트는 차단 상태다. 실제 Gmail consent/메일 및 운영 D1 적용은 미검증. 자세한 대조: `docs/personal-os/05-production-reconciliation.md`.
+
 - 2026-11-07 Curlio Personal OS 통합: 독립 `codex/personal-os-integration`에서 API 9a731a0와 Claude live UI f5c023b를 통합했다. 초기 사용자 과제 8개·습관 5개, 반복 규칙/날짜별 결과, 습관 편집, 원문 회고/결정, 사용자별 초안과 실제 HTTP 연결을 구현했다. 이전 Personal OS API 단계 기록은 아래 이력으로 보존한다.
 - 실제 로컬 D1에 migration 0000–0006을 --local 적용하고, 브라우저 기록→새로고침 및 서버 프로세스 재시작→새 브라우저 재접속에서 동일한 투두 완료/회고 원문을 확인했다. DB 백업·schema와 테스트 결과/스크린샷은 ignored outputs/curlio에 있다. 운영 DB 변경·배포·PR 병합은 하지 않았다.
 - 통합 검증: Personal OS 55/55, 전체 node tests 159/159, typecheck·lint·validate:project·build 통과, 실제 API 브라우저 20개 시나리오 통과. 상세/제한/재실행: `docs/personal-os/INTEGRATION_RESULT.md`, 계약: `docs/contracts/personal-os.md`.
@@ -268,3 +271,10 @@ UX-19 integration implementation commit: `262bf7a7c2603f4f5bd5c5dd46e235f06cb2ab
 - 읽기 handoff는 최대 10초이며, 취소·소비·만료 때 정리한다. 준비된 기존 snapshot은 중복 갱신하지 않는다. UX-21 및 UX-09 반응형·탭 회귀 브라우저 검사 Pass.
 - 통합 최종 소스 전체 테스트 527/527, project docs validation, TypeScript, lint(오류 0·기존 warning 33), private Worker build Pass. 실제 기기·로그인 세션 검증은 하지 않았다.
 - `codex/mobile-deploy` `30bcde0d4ed220e28c56e41b5f00571cabf29b13` 배포 완료. Actions `40102754355` 성공; Worker `8bf52b8a-a703-4c29-aa06-856108d55794` at `https://yongju-os-private-trial.yongju5138.workers.dev/`. 기존 D1 migration 사전검사 no-pending, 이번 workflow migration 미실행. 익명 Home 303→로그인 및 `/api/projects` 401 확인; 실기기·인증된 개인 흐름은 검증하지 않음. 전체 증거는 `docs/results/UX-21-mobile-navigation-performance.md`.
+# Gmail Needs Attention broad inbox integration (2026-11-08)
+
+- `codex/gmail-attention` adds an owner-scoped, metadata-only Gmail attention inbox alongside the existing selected-label/Daily learning import. It uses existing `gmail.readonly`, broad paginated inbox discovery, Gmail History deltas, deduplicated message storage, per-thread display grouping, and deterministic non-AI classification.
+- Home Needs Attention now combines existing saved materials and Gmail items with All / Action Required / Research & Insights / Daily Briefing filters, Gmail original links, read-vs-ack state, sync status, and Curlio-only acknowledge/snooze/hide/pin actions. Gmail read/archive/delete/labels are never changed.
+- Additive D1 migrations `0027_gmail_attention_inbox.sql` and `0028_gmail_attention_history_cursor.sql` passed a restore drill against a fresh production export in isolated SQLite: 72 prior tables and 1,156 rows unchanged, SQLite integrity `ok`, no foreign-key violations. They have not been applied remotely.
+- Synthetic Gmail/D1 tests cover pagination, History deltas, McKinsey-equivalent Research classification, Daily preservation, filters, de-duplication, actions, and user isolation. No authenticated production Gmail session was available; no live McKinsey message presence or authenticated UI persistence is claimed.
+- Full test suite (600/600), `pnpm validate:project`, `pnpm typecheck`, and production build passed. Lint passed with 37 repository warnings and zero errors. PR #56 targets `codex/mobile-deploy`; remote D1 status recheck failed with Cloudflare error 7403, so it remains open and no production migration/deployment ran. API details and release boundary are in `docs/contracts/gmail-needs-attention.md` and `docs/results/GMAIL-NEEDS-ATTENTION.md`.

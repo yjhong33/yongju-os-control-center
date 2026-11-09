@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
+import {Miniflare} from 'miniflare';
 import {copyFileSync,cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -8,7 +8,6 @@ import {join} from 'node:path';
 import {drizzle} from 'drizzle-orm/d1';
 import {migrate} from 'drizzle-orm/d1/migrator';
 
-const require=createRequire(import.meta.url),{Miniflare}=createRequire(require.resolve('wrangler/package.json'))('miniflare');
 const source=new URL('../drizzle/',import.meta.url),journal=JSON.parse(readFileSync(new URL('meta/_journal.json',source)));
 function migrationFolder(count){const folder=mkdtempSync(join(tmpdir(),'ux03-migration-'));mkdirSync(join(folder,'meta'));writeFileSync(join(folder,'meta/_journal.json'),JSON.stringify({...journal,entries:journal.entries.slice(0,count)}));for(const entry of journal.entries.slice(0,count))copyFileSync(new URL(`${entry.tag}.sql`,source),join(folder,`${entry.tag}.sql`));return folder;}
 

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `personal_os_day_items_active_label_idx` ON `personal_os_day_items` (`user_id`,`project_id`,"label" COLLATE NOCASE) WHERE "personal_os_day_items"."archived_at" IS NULL;

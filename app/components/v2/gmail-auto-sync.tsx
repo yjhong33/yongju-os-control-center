@@ -28,7 +28,11 @@ async function refreshIfDue() {
       if (Number.isFinite(dueAt) && dueAt > Date.now()) return;
       const response = await fetch("/api/gmail/sync-recent", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
       const result = await response.json().catch(() => null) as GmailSyncResult | null;
-      if (response.ok && result?.ok && result.state === "connected") window.dispatchEvent(new Event("yongju-gmail-refresh"));
+      // Independent mailbox metadata sync runs even when no project labels are selected.
+      if (!response.ok || !result?.ok) return;
+      const attention = await fetch("/api/gmail/attention/sync", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const inboxResult = await attention.json().catch(() => null) as GmailSyncResult | null;
+      if (attention.ok && inboxResult?.ok) window.dispatchEvent(new Event("yongju-gmail-refresh"));
     } catch {
       // Preserve the last successful snapshot; server-side backoff controls the next eligible attempt.
     }
