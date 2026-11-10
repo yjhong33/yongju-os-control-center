@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {isDeepStrictEqual, stripVTControlCharacters} from 'node:util';
 
+import {inspectUploadPreflight} from './worker-upload-preflight.mjs';
+
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const workerName = 'yongju-os-private-trial';
 const productionDatabaseId = 'e04c7fec-66e9-439c-8c06-4ffd786b3bf1';
@@ -77,7 +79,7 @@ export function summarizeWranglerFailure(result, operation) {
   const cloudflareCode = raw.match(/(?:"code"\s*:\s*|(?:error\s+)?code\s*[:=]?\s*)(\d{4,6})/i)?.[1];
   const httpStatus = raw.match(/(?:HTTP(?:\/\d(?:\.\d)?)?\s+|status(?:\s+code)?\s*[:=]?\s*)([45]\d\d)\b/i)?.[1];
   const lower = raw.toLowerCase();
-  const knownReasons = ['cannot use', 'unknown argument', 'strict mode', 'conflicting remote', 'authentication error', 'permission denied', 'last updated via the script api', 'non-interactive', 'unable to authenticate', 'aborting the upload operation because of conflicts'].filter(reason => lower.includes(reason)).map(reason => reason.replaceAll(' ', '_'));
+  const knownReasons = ['cannot use', 'unknown argument', 'strict mode', 'conflicting remote', 'authentication error', 'permission denied', 'last updated via the script api', 'non-interactive', 'unable to authenticate', 'aborting the upload operation because of conflicts', 'unable to fetch bindings', 'routes, or services metadata'].filter(reason => lower.includes(reason)).map(reason => reason.replaceAll(' ', '_'));
   const category = /unauthori[sz]ed|authentication|forbidden|permission|scope/.test(lower)
     ? 'authentication_or_permission'
     : /rate.?limit|too many requests|429/.test(lower)
@@ -147,6 +149,7 @@ export async function deployVerifiedWorkerVersion({
   assertSafeWorkerVersion(baseline, baseline);
   console.log(`Baseline ${baselineId}: GMAIL_TOKEN_KEY=secret_text; DB=${productionDatabaseId}; Worker=${workerName}; account=${process.env.CLOUDFLARE_ACCOUNT_ID}`);
 
+  await inspectUploadPreflight({accountId:process.env.CLOUDFLARE_ACCOUNT_ID, token:process.env.CLOUDFLARE_API_TOKEN});
   const message = `source-git-sha:${sourceSha}`;
   const uploadOutput = wrangler([
     'versions', 'upload', '--config', configPath, '--keep-vars', '--strict', '--name', workerName, '--message', message,
