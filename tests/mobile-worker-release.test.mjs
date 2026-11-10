@@ -94,3 +94,8 @@ test('preflight emits only status, numeric code and fixed metadata', async () =>
   assert.match(lines.join('\n'), /HTTP 403; codes=10000/);
   assert.doesNotMatch(lines.join('\n'), /private-message|secret-fixture|Authorization/);
 });
+
+test('does not infer authentication failure from incidental scope or permission words', () => {
+  const message = summarizeWranglerFailure({status:1,stdout:'Worker scope preserves permission settings',stderr:'Build failed'},'upload');
+  assert.doesNotMatch(message,/category authentication_or_permission/);
+});

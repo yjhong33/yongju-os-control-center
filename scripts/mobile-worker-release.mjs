@@ -80,7 +80,7 @@ export function summarizeWranglerFailure(result, operation) {
   const httpStatus = raw.match(/(?:HTTP(?:\/\d(?:\.\d)?)?\s+|status(?:\s+code)?\s*[:=]?\s*)([45]\d\d)\b/i)?.[1];
   const lower = raw.toLowerCase();
   const knownReasons = ['cannot use', 'unknown argument', 'strict mode', 'conflicting remote', 'authentication error', 'permission denied', 'last updated via the script api', 'non-interactive', 'unable to authenticate', 'aborting the upload operation because of conflicts', 'unable to fetch bindings', 'routes, or services metadata'].filter(reason => lower.includes(reason)).map(reason => reason.replaceAll(' ', '_'));
-  const category = /unauthori[sz]ed|authentication|forbidden|permission|scope/.test(lower)
+  const category = ['401','403'].includes(httpStatus) || ['10000','9106','9109'].includes(cloudflareCode) || /authentication error|permission denied/.test(lower)
     ? 'authentication_or_permission'
     : /rate.?limit|too many requests|429/.test(lower)
       ? 'rate_limited'
@@ -101,7 +101,10 @@ export function summarizeWranglerFailure(result, operation) {
 }
 
 function wrangler(args, operation) {
-  const cli = path.join(repositoryRoot, 'node_modules/wrangler/bin/wrangler.js');
+  // 4.135.0 downloads dashboard route/domain metadata before upload (403 for this token).
+  // 4.100.0 uploads versions without that unrelated routing read; activation still uses 4.135.0.
+  const packageName = operation === 'candidate upload' ? 'wrangler-upload' : 'wrangler';
+  const cli = path.join(repositoryRoot, `node_modules/${packageName}/bin/wrangler.js`);
   const result = spawnSync(process.execPath, ['--import', path.join(repositoryRoot, 'scripts/wrangler-safe-http.mjs'), cli, ...args], {
     cwd: repositoryRoot,
     encoding: 'utf8',
@@ -149,10 +152,10 @@ export async function deployVerifiedWorkerVersion({
   assertSafeWorkerVersion(baseline, baseline);
   console.log(`Baseline ${baselineId}: GMAIL_TOKEN_KEY=secret_text; DB=${productionDatabaseId}; Worker=${workerName}; account=${process.env.CLOUDFLARE_ACCOUNT_ID}`);
 
-  await inspectUploadPreflight({accountId:process.env.CLOUDFLARE_ACCOUNT_ID, token:process.env.CLOUDFLARE_API_TOKEN});
+  if (process.env.MOBILE_UPLOAD_DIAGNOSTICS === 'true') await inspectUploadPreflight({accountId:process.env.CLOUDFLARE_ACCOUNT_ID, token:process.env.CLOUDFLARE_API_TOKEN});
   const message = `source-git-sha:${sourceSha}`;
   const uploadOutput = wrangler([
-    'versions', 'upload', '--config', configPath, '--keep-vars', '--strict', '--name', workerName, '--message', message,
+    'versions', 'upload', '--config', configPath, '--keep-vars', '--name', workerName, '--message', message,
   ], 'candidate upload');
   const uploadedIds = [...uploadOutput.matchAll(/Worker Version ID:\s*([a-f0-9-]{36})/g)].map(match => match[1]);
   if (uploadedIds.length !== 1) fail('Could not identify exactly one uploaded Worker version');

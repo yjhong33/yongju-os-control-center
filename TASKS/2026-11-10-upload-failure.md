@@ -1,7 +1,7 @@
 # TASK — production upload failure diagnosis
 
 ## 상태
-Ready. Owner Codex; 2026-11-10 user explicitly authorizes diagnosis, minimal fix, PR merge and existing production Actions deployment.
+Running (design Ready passed). Owner Codex; 2026-11-10 user explicitly authorizes diagnosis, minimal fix, PR merge and existing production Actions deployment.
 
 ## 목표·입력·흐름
 Resolve repeated versions upload failure using run 42680514800/job 129472065542, existing release script and pinned Wrangler. Preserve private access, production D1 and all bindings.
