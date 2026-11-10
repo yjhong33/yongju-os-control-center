@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {appendFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {isDeepStrictEqual} from 'node:util';
+import {isDeepStrictEqual, stripVTControlCharacters} from 'node:util';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const workerName = 'yongju-os-private-trial';
@@ -73,10 +73,11 @@ export function assertSafeWorkerVersion(candidate, baseline, expectedDatabaseId 
 }
 
 export function summarizeWranglerFailure(result, operation) {
-  const raw = [result?.stdout, result?.stderr, result?.error?.message].filter(Boolean).join('\n');
+  const raw = stripVTControlCharacters([result?.stdout, result?.stderr, result?.error?.message].filter(Boolean).join('\n'));
   const cloudflareCode = raw.match(/(?:"code"\s*:\s*|(?:error\s+)?code\s*[:=]?\s*)(\d{4,6})/i)?.[1];
   const httpStatus = raw.match(/(?:HTTP(?:\/\d(?:\.\d)?)?\s+|status(?:\s+code)?\s*[:=]?\s*)([45]\d\d)\b/i)?.[1];
   const lower = raw.toLowerCase();
+  const knownReasons = ['cannot use', 'unknown argument', 'strict mode', 'conflicting remote', 'authentication error', 'permission denied', 'last updated via the script api', 'non-interactive', 'unable to authenticate', 'aborting the upload operation because of conflicts'].filter(reason => lower.includes(reason)).map(reason => reason.replaceAll(' ', '_'));
   const category = /unauthori[sz]ed|authentication|forbidden|permission|scope/.test(lower)
     ? 'authentication_or_permission'
     : /rate.?limit|too many requests|429/.test(lower)
@@ -92,6 +93,7 @@ export function summarizeWranglerFailure(result, operation) {
     httpStatus ? `HTTP ${httpStatus}` : null,
     cloudflareCode ? `Cloudflare code ${cloudflareCode}` : null,
     `category ${category}`,
+    knownReasons.length ? `identifiers ${knownReasons.join("/")}` : null,
   ].filter(Boolean).join(', ');
   return `Wrangler ${operation} failed (${details}); raw output withheld to prevent credential disclosure${requests.length ? '; ' + requests.join('; ') : ''}`;
 }
