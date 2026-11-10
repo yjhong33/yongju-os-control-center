@@ -80,3 +80,9 @@ test('safe HTTP instrumentation drops headers, queries and unrelated URLs', asyn
   assert.doesNotMatch(safeCloudflareResponse(event), /hidden|secret|Bearer|cookie/);
   assert.equal(safeCloudflareResponse({...event, request: {...event.request, origin:'https://untrusted.example'}}), null);
 });
+
+test('removes ANSI formatting before extracting numeric API identifiers', () => {
+  const message = summarizeWranglerFailure({status:1, stderr:'Authentication error [code: \u001b[33m10000\u001b[0m] token=private'}, 'upload');
+  assert.match(message, /Cloudflare code 10000/);
+  assert.doesNotMatch(message, /private|token=/);
+});
