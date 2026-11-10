@@ -86,18 +86,19 @@ export function summarizeWranglerFailure(result, operation) {
         : /invalid|not found|does not exist|configuration/.test(lower)
           ? 'configuration_or_resource'
           : 'remote_rejected';
+  const requests = raw.split('\n').filter(line => /^CF_SAFE_HTTP (?:GET|POST|PUT|PATCH|DELETE) \/client\/v4\/accounts\/[a-f0-9]{32}\/workers\/[a-zA-Z0-9_\/-]+ HTTP [1-5]\d\d$/.test(line));
   const details = [
     Number.isInteger(result?.status) ? `exit ${result.status}` : null,
     httpStatus ? `HTTP ${httpStatus}` : null,
     cloudflareCode ? `Cloudflare code ${cloudflareCode}` : null,
     `category ${category}`,
   ].filter(Boolean).join(', ');
-  return `Wrangler ${operation} failed (${details}); raw output withheld to prevent credential disclosure`;
+  return `Wrangler ${operation} failed (${details}); raw output withheld to prevent credential disclosure${requests.length ? '; ' + requests.join('; ') : ''}`;
 }
 
 function wrangler(args, operation) {
   const cli = path.join(repositoryRoot, 'node_modules/wrangler/bin/wrangler.js');
-  const result = spawnSync(process.execPath, [cli, ...args], {
+  const result = spawnSync(process.execPath, ['--import', path.join(repositoryRoot, 'scripts/wrangler-safe-http.mjs'), cli, ...args], {
     cwd: repositoryRoot,
     encoding: 'utf8',
     env: {...process.env, WRANGLER_SEND_METRICS: 'false'},
@@ -142,6 +143,7 @@ export async function deployVerifiedWorkerVersion({
   const baseline = versionDetails(baselineId, configPath);
   // This gate intentionally blocks new releases until an approved Secret-only version is active.
   assertSafeWorkerVersion(baseline, baseline);
+  console.log(`Baseline ${baselineId}: GMAIL_TOKEN_KEY=secret_text; DB=${productionDatabaseId}; Worker=${workerName}; account=${process.env.CLOUDFLARE_ACCOUNT_ID}`);
 
   const message = `source-git-sha:${sourceSha}`;
   const uploadOutput = wrangler([
