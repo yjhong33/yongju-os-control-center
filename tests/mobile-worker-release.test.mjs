@@ -86,3 +86,11 @@ test('removes ANSI formatting before extracting numeric API identifiers', () => 
   assert.match(message, /Cloudflare code 10000/);
   assert.doesNotMatch(message, /private|token=/);
 });
+
+test('preflight emits only status, numeric code and fixed metadata', async () => {
+  const {inspectUploadPreflight} = await import('../scripts/worker-upload-preflight.mjs');
+  const lines=[];
+  await inspectUploadPreflight({accountId:'a'.repeat(32),token:'secret-fixture',log:line=>lines.push(line),fetchImpl:async()=>({status:403,ok:false,json:async()=>({success:false,errors:[{code:10000,message:'private-message',token:'secret-fixture'}]})})});
+  assert.match(lines.join('\n'), /HTTP 403; codes=10000/);
+  assert.doesNotMatch(lines.join('\n'), /private-message|secret-fixture|Authorization/);
+});
