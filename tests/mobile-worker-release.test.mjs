@@ -66,3 +66,17 @@ test('reports safe Cloudflare failure diagnostics without echoing raw output', (
   assert.match(message, /authentication_or_permission/);
   assert.doesNotMatch(message, /sensitive-value|permission denied/);
 });
+
+test('captures Wrangler bracket error codes without echoing credentials', () => {
+  const message = summarizeWranglerFailure({status: 1, stderr: 'Authentication error [code: 10000]\nAuthorization: Bearer do-not-print'}, 'upload');
+  assert.match(message, /Cloudflare code 10000/);
+  assert.doesNotMatch(message, /do-not-print|Authorization/);
+});
+
+test('safe HTTP instrumentation drops headers, queries and unrelated URLs', async () => {
+  const {safeCloudflareResponse} = await import('../scripts/wrangler-safe-http.mjs');
+  const event = {request: {origin: 'https://api.cloudflare.com', path: `/client/v4/accounts/${'a'.repeat(32)}/workers/scripts/yongju-os-private-trial/versions?secret=hidden`, method: 'POST', headers: 'Bearer hidden'}, response: {statusCode: 403, headers: ['cookie', 'hidden']}};
+  assert.match(safeCloudflareResponse(event), /versions HTTP 403$/);
+  assert.doesNotMatch(safeCloudflareResponse(event), /hidden|secret|Bearer|cookie/);
+  assert.equal(safeCloudflareResponse({...event, request: {...event.request, origin:'https://untrusted.example'}}), null);
+});
