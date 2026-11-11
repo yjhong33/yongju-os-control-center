@@ -114,3 +114,54 @@ test('badge excludes promotions, confirmed, low priority, hidden and active snoo
   assert.deepEqual(connected.body.byCategory.general, { total: 2, unconfirmed: 1 });
   assert.deepEqual(connected.body.byCategory.promotions, { total: 1, unconfirmed: 1 });
 });
+
+import { GMAIL_READ_SCOPE } from '../lib/gmail/transport.mjs';
+import { sealGmail } from '../lib/gmail/crypto.mjs';
+
+test('content reads only owner rows, sanitizes HTML, truncates and never writes the body', async t => {
+  const { add, call, db } = await fixture(t);
+  await add('content01');
+  await db.prepare(`INSERT INTO gmail_connection(user_id,token_enc,scopes,state,generation)
+    VALUES('other','fixture','fixture','disconnected',1)`).run();
+  await add('content02', { owner: 'other' });
+  const tokenKey = Buffer.alloc(32, 7).toString('base64url');
+  const connection = { state: 'connected', scopes: GMAIL_READ_SCOPE, token_enc: await sealGmail('refresh', tokenKey, 'owner') };
+  let reads = 0;
+  const html = '<style>p {color:red;background:url(https://example.test/a)} @import "https://example.test/b";</style>'
+    + '<div>View in browser</div><script>script-marker</script><svg><script>svg-marker</script></svg>'
+    + '<p onclick="hidden()">Body fixture</p><a href="java&#x73;cript:bad()">Bad</a><a href="https://example.test/">Good</a>'
+    + '<img src="https://example.test/pixel" width="1" height="1"><img src="https://example.test/hero" srcset="https://example.test/other">'
+    + '<div>' + '한'.repeat(180000) + '</div>';
+  const transport = {
+    refresh: async () => ({ access_token: 'access', scope: GMAIL_READ_SCOPE }),
+    profile: async () => 'owner@example.com',
+    read: async (_token, id) => {
+      reads++;
+      return { id, payload: { mimeType: 'text/html', body: { data: Buffer.from(html).toString('base64url') } } };
+    },
+  };
+  const writes = [];
+  const readOnlyDb = { prepare(sql) {
+    if (!/^SELECT /i.test(sql)) writes.push(sql);
+    return db.prepare(sql);
+  } };
+  const options = { db: readOnlyDb, connection, config: { tokenKey }, transport };
+  const foreign = await call('attention/content02/content', options);
+  assert.equal(foreign.status, 404);
+  assert.equal(reads, 0);
+  const result = await call('attention/content01/content', options);
+  assert.equal(result.status, 200, JSON.stringify(result.body.code));
+  assert.equal(result.headers.get('cache-control'), 'private, no-store');
+  assert.equal(reads, 1);
+  assert.doesNotMatch(result.body.html, /script|onclick|srcset|\/pixel|url\(|@import|View in browser/i);
+  assert.match(result.body.html, /<style>p\{color:red\}<\/style>/);
+  assert.match(result.body.html, /data-remote-src="https:\/\/example.test\/hero"/);
+  assert.match(result.body.html, /target="_blank" rel="noopener noreferrer nofollow"/);
+  assert.deepEqual(result.body.images, { remote: 1, trackingRemoved: 1 });
+  assert.equal(result.body.links, 1);
+  assert.equal(result.body.bodyMayBeTruncated, true);
+  assert.ok(Buffer.byteLength(result.body.html) <= 512 * 1024);
+  assert.match(result.body.text, /Body fixture/);
+  assert.deepEqual(writes, []);
+  assert.equal((await db.prepare("SELECT snippet FROM gmail_attention_messages WHERE message_id='content01'").first()).snippet, 'Preview');
+});
