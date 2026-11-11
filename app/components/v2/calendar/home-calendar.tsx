@@ -1,8 +1,9 @@
 "use client";
+import { CalendarDots } from "@phosphor-icons/react/ssr";
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
-import { AlertTriangle, CalendarDays, Check, MoreHorizontal, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, Check, MoreHorizontal, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
 import PopoverMenu from "../popover-menu";
 import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
 import {PrivateReadState} from "../private-read";
@@ -58,7 +59,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
  const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
  return <section className="v2-home-sec v2-home-schedule v2-role-schedule" aria-labelledby="agenda-h" id="agenda" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
   <div className="v2-home-sec-head">
-   <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><CalendarDays size={16} aria-hidden="true" className="v2-sec-icon" />{offset===0?"Today":offset===1?"Tomorrow":"Yesterday"}</h2><SyncStatus read={read}/></span>
+   <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="blue" aria-hidden="true"><CalendarDots size={16} weight="duotone" /></span>{offset===0?"Today":offset===1?"Tomorrow":"Yesterday"}</h2><SyncStatus read={read}/></span>
    <span className="v2-home-sec-tools">
     <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${day}&view=day`}>Calendar</Link>

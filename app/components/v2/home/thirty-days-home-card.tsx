@@ -54,6 +54,8 @@ export default function ThirtyDaysHomeCard() {
   </Link>;
 }
 
+/** Tell the 30 Days cards on this page that a check changed (Home's 오늘 할 일 sends it). */
+export const notifyThirtyDaysChanged = () => window.dispatchEvent(new Event("curlio-30d-changed"));
 /** One shared read of the experiment's day for every card on the page (Home grid, Projects list). */
 type Summary = { dayNumber: number; totalDays: number; done: number; total: number; startDate: string; endDate: string };
 let summaryCache: { at: number; promise: Promise<Summary> } | null = null;
@@ -77,8 +79,8 @@ function useSummary() {
     const run = () => { readSummary().then(s => { if (alive) { setSummary(s); setFailed(false); } }, () => { if (alive) setFailed(true); }); };
     const timer = window.setTimeout(run, 0);
     const refresh = () => { summaryCache = null; run(); };
-    window.addEventListener("yongju-private-refresh", refresh);
-    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); };
+    window.addEventListener("yongju-private-refresh", refresh); window.addEventListener("curlio-30d-changed", refresh);
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); window.removeEventListener("curlio-30d-changed", refresh); };
   }, []);
   return { summary, failed };
 }

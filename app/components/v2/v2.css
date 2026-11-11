@@ -1499,3 +1499,55 @@ html[data-theme="dark"] .v2-inactive-restore { color: var(--v2-primary); }
 .v2-state-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 6px 8px 12px; border: 1px solid var(--v2-line-soft); border-radius: 14px; background: var(--v2-surface-2); }
 .v2-state-banner-text { flex: 1; min-width: 160px; font-size: 12.5px; line-height: 18px; color: var(--v2-text-2); }
 @media (prefers-reduced-motion: reduce) { .v2-inactive-restore { transition: none; } .v2-inactive-restore:active:not(:disabled) { transform: none; } }
+
+/* ===== UX-29 premium compact pass (user request 2026-11-12) =====
+   Smaller, quieter type; one refined duotone icon family (Phosphor) in tinted glyph tiles with a hairline and a top
+   highlight; colour carries the category so small text still reads apart. Applies to Home and the shell; the 30 Days
+   screen follows in personal-os.css. */
+.v2-sec-glyph { display: inline-grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--tone, var(--v2-text-2));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--v2-text-3)) 22%, transparent), color-mix(in srgb, var(--tone, var(--v2-text-3)) 9%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--v2-text-3)) 22%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
+.v2-sec-glyph[data-tone="teal"] { --tone: var(--v2-label-teal); }
+.v2-sec-glyph[data-tone="blue"] { --tone: var(--v2-label-blue); }
+.v2-sec-glyph[data-tone="violet"] { --tone: var(--v2-label-violet); }
+.v2-sec-glyph[data-tone="rose"] { --tone: var(--v2-label-rose); }
+.v2-sec-glyph[data-tone="amber"] { --tone: var(--v2-label-amber); }
+.v2-root .v2-sec-title, html[data-theme] .v2-root .v2-sec-title { gap: 9px; }
+.v2-home-sec-head { min-height: 30px; padding-bottom: 6px; border-bottom-color: var(--v2-line-soft); }
+.v2-home-sec-head .v2-section-label { font-size: 13.5px; font-weight: 650; letter-spacing: -.1px; color: var(--v2-text); }
+.v2-home-sec-head > a, .v2-home-sec-head .v2-today-actions a { font-size: 12.5px; font-weight: 600; }
+.v2-home-date { font-size: 19px; line-height: 25px; font-weight: 700; }
+.v2-home-sec { gap: 8px; }
+.v2-row-title { font-size: 13.5px; line-height: 20px; }
+.v2-pj-stack .v2-pj-headline .v2-pj-name { font-size: 12.5px; line-height: 18px; }
+.v2-pj-stack :is(.v2-pj-task, .v2-pj-step) .v2-pj-action, .v2-pj-stack .v2-pj-set { font-size: 12.5px; }
+.v2-tab { font-size: 10.5px; gap: 2px; }
+
+/* Home 오늘 할 일: a compact two-column check list with a hairline progress bar. */
+.v2-home-todo-count { display: inline-flex; align-items: center; height: 19px; margin-left: 1px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--v2-label-teal) 14%, transparent); color: var(--v2-text-2); font-size: 10.5px; font-weight: 600; }
+.v2-home-todo-count b { color: var(--v2-label-teal); font-weight: 700; }
+.v2-home-todo-link { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; color: var(--v2-text-3) !important; font-size: 11.5px; font-weight: 600; text-decoration: none !important; }
+.v2-home-todo-bar { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--v2-seg-bg); }
+.v2-home-todo-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--v2-primary), color-mix(in srgb, var(--v2-primary) 60%, var(--v2-label-blue))); transform-origin: left; transition: transform 420ms var(--v2-spring); }
+.v2-home-todo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.v2-home-todo-item { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--v2-line-soft); border-radius: 11px; background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: 12.5px; line-height: 16px; font-weight: 500; text-align: left; cursor: pointer; box-shadow: var(--v2-shadow-card); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 120ms var(--v2-spring), background-color 200ms var(--v2-ease), border-color 200ms var(--v2-ease); }
+.v2-home-todo-item::after { content: ""; position: absolute; inset: -3px 0; }
+.v2-home-todo-item:active { transform: scale(.97); }
+.v2-home-todo-item:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-home-todo-item[aria-pressed="true"] { border-color: var(--v2-primary-line); background: var(--v2-primary-soft); color: var(--v2-text-2); }
+.v2-home-todo-item[aria-pressed="true"] .v2-home-todo-label { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--v2-text-3) 60%, transparent); }
+.v2-home-todo-box { display: grid; flex: 0 0 16px; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--v2-input-line); border-radius: 50%; color: var(--v2-on-primary); transition: background-color 200ms var(--v2-ease), border-color 200ms var(--v2-ease); }
+.v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--v2-primary); background: var(--v2-primary); }
+.v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box svg { animation: v2-home-todo-pop 260ms var(--v2-spring); }
+@keyframes v2-home-todo-pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+.v2-home-todo-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.v2-home-todo-hint { margin: 0; font-size: 12px; color: var(--v2-text-3); }
+@media (max-width: 340px) { .v2-home-todo-list { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 720px) { .v2-home-todo-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo-item, .v2-home-todo-bar i, .v2-home-todo-box { transition: none; } .v2-home-todo-item:active { transform: none; } .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box svg { animation: none; } }
+/* `.v2-root button { font: inherit }` outranks single-class rules, so the compact buttons restate their size here. */
+.v2-root .v2-home-todo-item, .v2-root .v2-30d-check { font-size: 12.5px; line-height: 16px; }
+.v2-root .v2-30d-tabs button { font-size: 12.5px; }
+.v2-root :is(.v2-30d-chip, .v2-inactive-chip, .v2-inactive-restore) { font-size: 12px; }
+.v2-root .v2-30d-btn { font-size: 12.5px; }
+.v2-root .v2-30d-calendar-day { font-size: 11.5px; }

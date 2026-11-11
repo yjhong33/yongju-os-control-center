@@ -442,3 +442,35 @@ html[data-theme="dark"] .v2-30d-next-k { color: var(--v2-primary); }
 .v2-pos-saved-days::-webkit-scrollbar { display: none; }
 .v2-pos-plain { list-style: none; margin: 0; padding: 0; }
 .v2-pos-plain > li + li { border-top: 1px solid var(--v2-line-soft); }
+
+/* 30 Days compact pass (user request 2026-11-12: smaller, finer). Inputs and the textarea stay at 16px so iOS does not
+   zoom the page when they get focus; everything else drops a step. */
+.v2-30d-panel { gap: 9px; padding: 12px 12px 14px; border-radius: 16px; }
+.v2-30d-h2 { gap: 7px; font-size: 13px; line-height: 18px; font-weight: 650; }
+.v2-30d-ico { flex-basis: 24px; width: 24px; height: 24px; border-radius: 8px; background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 22%, transparent), color-mix(in srgb, var(--tone) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
+.v2-30d-pill { height: 18px; padding: 0 6px; font-size: 10.5px; }
+.v2-30d-sub { font-size: 11px; }
+.v2-30d-title h1 { font-size: 14px; line-height: 19px; }
+.v2-30d-title p { font-size: 11px; line-height: 15px; }
+.v2-30d-tabs button { font-size: 12.5px; gap: 5px; }
+.v2-30d-items { gap: 5px; }
+.v2-30d-check { gap: 7px; min-height: 38px; padding: 6px 9px; border-radius: 10px; font-size: 12.5px; line-height: 16px; position: relative; }
+.v2-30d-check::after { content: ""; position: absolute; inset: -3px 0; }
+.v2-30d-box { flex-basis: 17px; width: 17px; height: 17px; border-radius: 5px; }
+.v2-30d-edit-list .v2-control, .v2-30d-add .v2-control, .v2-30d-period-fields .v2-control { min-height: 38px; font-size: 16px; }
+.v2-30d-reflection { min-height: 108px; font-size: 16px; line-height: 22px; }
+.v2-30d-weekdays { font-size: 10.5px; }
+.v2-30d-calendar-grid, .v2-30d-weekdays { gap: 4px; }
+.v2-30d-calendar-day { height: 32px; border-radius: 8px; font-size: 11.5px; }
+.v2-30d-history li { min-height: 32px; font-size: 12.5px; }
+.v2-30d-dots { gap: 5px; font-size: 10.5px; }
+.v2-30d-dots > span, .v2-30d-dot { width: 14px; }
+.v2-30d-dot { height: 14px; border-radius: 4px; }
+.v2-30d-prompts { padding: 9px 11px; font-size: 12px; line-height: 18px; }
+.v2-30d-label { font-size: 11.5px; }
+.v2-30d-btn { min-height: 36px; padding: 0 13px; font-size: 12.5px; }
+.v2-30d-btn::after { inset: -4px 0; }
+.v2-30d-stats strong { font-size: 20px; line-height: 26px; }
+.v2-30d-stats > div { padding: 9px; }
+.v2-30d-meter-head { font-size: 12.5px; }
+.v2-30d-callout { font-size: 12px; line-height: 18px; }
