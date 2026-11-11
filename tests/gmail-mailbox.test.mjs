@@ -98,3 +98,19 @@ test('mailbox filters legacy promotions and pages a stable thread cohort with pi
   assert.deepEqual(legacy.page, { limit: 1, offset: 0, hasMore: true });
   assert.equal(legacy.summary.total, 2);
 });
+
+test('badge excludes promotions, confirmed, low priority, hidden and active snoozes', async t => {
+  const { add, call } = await fixture(t);
+  await add('included1');
+  await add('promoted1', { labels: ['CATEGORY_PROMOTIONS'] });
+  await add('confirm01', { confirmed: now - 1 });
+  await add('lowprior1', { category: 'low_priority' });
+  await add('hidden001', { hidden: now - 1 });
+  await add('snoozed01', { snoozed: now + 1 });
+  const disconnected = await call('attention/summary');
+  assert.deepEqual(disconnected.body, { ok: true, state: 'not_connected', badge: 0, byCategory: {} });
+  const connected = await call('attention/summary', { connection: { state: 'connected' } });
+  assert.equal(connected.body.badge, 1);
+  assert.deepEqual(connected.body.byCategory.general, { total: 2, unconfirmed: 1 });
+  assert.deepEqual(connected.body.byCategory.promotions, { total: 1, unconfirmed: 1 });
+});
