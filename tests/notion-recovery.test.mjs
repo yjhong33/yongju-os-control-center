@@ -215,6 +215,7 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0029_personal_os_weekly_reflections",
     "0030_nappy_mole_man",
     "0031_lush_jocasta",
+    "0032_gmail_attention_promotions",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 32 }, (_, index) => index));
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 33 }, (_, index) => index));
 });
