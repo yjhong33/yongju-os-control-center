@@ -18,3 +18,15 @@ test('preview removes representative artifacts and preserves ordinary text', () 
     assert.equal(cleanMailPreview(text).text, text);
   }
 });
+
+import { classifyAttentionMessage } from '../lib/gmail/attention-classifier.mjs';
+
+test('promotions are collected and newsletters with action signals stay actionable', () => {
+  const classify = (subject, labelIds = []) => classifyAttentionMessage({
+    labelIds, payload: { headers: [{ name: 'Subject', value: subject }] },
+  });
+  assert.equal(classify('Please reply', ['CATEGORY_PROMOTIONS']).category, 'promotions');
+  assert.equal(classify('Monthly newsletter').isAttention, true);
+  assert.equal(classify('Monthly newsletter').category, 'promotions');
+  assert.equal(classify('Newsletter: please reply').category, 'action_required');
+});
