@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, RefreshCw } from "lucide-react";
+import { CalendarCheck, ChevronRight, RefreshCw } from "lucide-react";
+import ProjectSwatch from "../project/project-swatch";
+import { appearanceFor, useDisplaySettings } from "./display-settings";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
 
@@ -50,4 +52,63 @@ export default function ThirtyDaysHomeCard() {
     <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${experiment.totalDays}, minmax(1px, 1fr))` }}>{Array.from({ length: experiment.totalDays }, (_, index) => <i key={index} data-state={index + 1 < day ? "past" : index + 1 === day && day > 0 ? "today" : "future"} />)}</span>
     <span className="v2-sr-only">{date}</span>
   </Link>;
+}
+
+/** One shared read of the experiment's day for every card on the page (Home grid, Projects list). */
+type Summary = { dayNumber: number; totalDays: number; done: number; total: number; startDate: string; endDate: string };
+let summaryCache: { at: number; promise: Promise<Summary> } | null = null;
+function readSummary() {
+  if (summaryCache && Date.now() - summaryCache.at < 5000) return summaryCache.promise;
+  const promise = (async () => {
+    const active = await thirtyDaysApi.active();
+    const { startDate, endDate } = active.experiment;
+    const day = await thirtyDaysApi.day(active.experiment.id, clampToPeriod(active.date, startDate, endDate, addDays));
+    return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate, endDate };
+  })();
+  summaryCache = { at: Date.now(), promise };
+  promise.catch(() => { summaryCache = null; });
+  return promise;
+}
+function useSummary() {
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const run = () => { readSummary().then(s => { if (alive) { setSummary(s); setFailed(false); } }, () => { if (alive) setFailed(true); }); };
+    const timer = window.setTimeout(run, 0);
+    const refresh = () => { summaryCache = null; run(); };
+    window.addEventListener("yongju-private-refresh", refresh);
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); };
+  }, []);
+  return { summary, failed };
+}
+const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumber < 1 ? `${1 - s.dayNumber}일 후 시작` : null;
+
+/**
+ * The 30-day experiment as an ordinary project card (user request 2026-11-12): same size, colour and order rules as the
+ * other projects, on Home's Next Actions grid ("home") and the Projects list ("projects"). Opens /projects/30days.
+ */
+export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId: string; name: string; variant: "home" | "projects" }) {
+  const { summary, failed } = useSummary();
+  const { item: layout } = useDisplaySettings();
+  const color = appearanceFor(layout, projectId).color;
+  const day = summary ? Math.max(0, Math.min(summary.totalDays, summary.dayNumber)) : 0;
+  const status = summary ? dayText(summary) : null;
+  const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
+  const body = <>
+    <span className="v2-30d-pj-row">
+      {summary ? <span className="v2-30d-pj-day v2-num">{status ? <b>{status}</b> : <><small>Day</small><b>{summary.dayNumber}</b><small>/{summary.totalDays}</small></>}</span>
+        : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
+      {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />할 일 <b>{summary.done}/{summary.total}</b></span>}
+    </span>
+    <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${summary?.totalDays ?? 30}, minmax(1px, 1fr))` }}>{Array.from({ length: summary?.totalDays ?? 30 }, (_, index) => <i key={index} data-state={!summary ? "future" : index + 1 < day || summary.dayNumber > summary.totalDays ? "past" : index + 1 === day ? "today" : "future"} />)}</span>
+  </>;
+  if (variant === "projects") return <Link href="/projects/30days" className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
+    <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
+    {body}
+  </Link>;
+  return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href="/projects/30days" className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link></span></span></div>
+    <Link href="/projects/30days" className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</Link>
+  </article>;
 }

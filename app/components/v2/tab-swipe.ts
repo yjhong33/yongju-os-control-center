@@ -48,7 +48,7 @@ export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolea
       s.dx = dx;
       if (reduce()) return;
       const dir: 1 | -1 = dx < 0 ? 1 : -1;
-      setDrag(Math.max(-96, Math.min(96, dx * (canGo(dir) ? 0.5 : 0.18))));
+      setDrag(Math.max(-120, Math.min(120, dx * (canGo(dir) ? 0.62 : 0.16))));
     },
     onTouchEnd: (event: TouchEvent<HTMLElement>) => {
       const s = g.current; g.current = null; setDrag(null);

@@ -1,8 +1,8 @@
 "use client";
 import type { AttentionData, GmailAttentionData, HomeData, LibraryItem } from "./home-screen";
 import Link from "next/link";
-import { Check, ExternalLink, FolderKanban, Inbox, LayoutList, Plus } from "lucide-react";
-import ThirtyDaysHomeCard from "./components/v2/home/thirty-days-home-card";
+import { Archive, Check, FolderKanban, Inbox, LayoutList, Mail, Plus, RefreshCw } from "lucide-react";
+import ThirtyDaysHomeCard, { ThirtyDaysProjectCard } from "./components/v2/home/thirty-days-home-card";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
@@ -18,6 +18,7 @@ import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
 import { timestampMillis } from "@/lib/home/arrival-window.mjs";
 
+const isExperiment = (id: string) => /^experiment-[a-f0-9]{64}$/.test(id);
 const sourceLabels: Record<string, string> = { gmail: "Gmail", manual: "Saved by you", chatgpt: "ChatGPT", notion: "Notion" };
 type NowItem = ReturnType<typeof buildNowList>[number];
 
@@ -25,20 +26,20 @@ function formatKoreanDate(isoDate: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
 const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
-type Arrival = { key: string; id: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; confirmed: boolean; original: string | null; sourceKind?: string; messageId?: string; category?: string; snippet?: string | null; reason?: string | null; pinned?: boolean };
+type Arrival = { tag: string; tone: "blue" | "violet" | "teal"; key: string; id: string; title: string; href: string; meta: string; on: string | number; timeLabel: string; confirmed: boolean; original: string | null; sourceKind?: string; messageId?: string; category?: string; snippet?: string | null; reason?: string | null; pinned?: boolean };
 /** One attention row. The server already limits to this KST week (arrival time), drops archived rows and sorts newest first. */
 function toArrival(item: LibraryItem): Arrival {
   const original = item.originalUrl ?? item.sourceRef ?? null;
-  return { key: `l-${item.id}`, id: item.id, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "Received" : "Added",
+  return { tag: item.kind === "learning_sheet" ? "Lesson" : "Material", tone: item.kind === "learning_sheet" ? "violet" : "teal", key: `l-${item.id}`, id: item.id, title: item.title, href: `/library/${encodeURIComponent(item.id)}`, on: item.arrivalAt ?? item.receivedOn, timeLabel: item.sourceService === "gmail" ? "Received" : "Added",
     confirmed: item.confirmed === true, original: original && /^https?:\/\//.test(original) ? original : null,
-    meta: [item.kind === "learning_sheet" ? "Lesson" : null, sourceLabels[item.sourceService ?? ""] ?? "Saved by you"].filter(Boolean).join(" · ") };
+    meta: sourceLabels[item.sourceService ?? ""] ?? "Saved by you" };
 }
 function toGmailArrival(item: LibraryItem): Arrival {
   const original = item.originalUrl ?? item.sourceRef ?? null;
-  return { key: `g-${item.messageId ?? item.id}`, id: item.id, title: item.title, href: original ?? "#", on: item.arrivalAt ?? item.receivedOn, timeLabel: "Received", confirmed: item.confirmed === true,
+  return { tag: "Mail", tone: "blue", key: `g-${item.messageId ?? item.id}`, id: item.id, title: item.title, href: original ?? "#", on: item.arrivalAt ?? item.receivedOn, timeLabel: "Received", confirmed: item.confirmed === true,
     original: original && /^https?:\/\//.test(original) ? original : null, sourceKind: "gmail_attention", messageId: item.messageId,
     category: item.category ?? "general", snippet: item.snippet ?? null, reason: item.reason ?? null, pinned: item.pinned === true,
-    meta: [item.sender || item.senderEmail || "Gmail", item.category ? item.category.replaceAll("_", " ") : "General", item.gmailReadState === "unread" ? "Unread in Gmail" : "Read in Gmail"].join(" · ") };
+    meta: item.sender || item.senderEmail || "Gmail" };
 }
 
 /**
@@ -86,6 +87,7 @@ export default function HomeView({ life, lamEntries, attention, gmailAttention, 
             ) : (
               <div className="v2-pj-stack" data-count={Math.min(activeProjects.length, 6)}>{activeProjects.slice(0, 6).map(project => {
                 // Card = project · its open tasks in order · one small menu. No dates (user request 2026-10-24).
+                if (isExperiment(project.id)) return <ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="home" />;
                 const step = project.execution?.nextStepTitle ?? null;
                 const action = step ?? project.nextAction ?? null;
                 return <HomeProjectCard key={project.id} projectId={project.id} name={project.title} href={projectHref(project.id)} hasStep={Boolean(step)} actionTitle={action}
@@ -113,7 +115,8 @@ export default function HomeView({ life, lamEntries, attention, gmailAttention, 
 
       <HomeWeeklyConcept today={today} />
 
-      <ThirtyDaysHomeCard />
+      {/* The experiment is an ordinary Next Actions card once it exists; this entry only offers to start it. */}
+      {!life.projects.some(project => isExperiment(project.id)) && <ThirtyDaysHomeCard />}
 
       {/* UX-18: sections follow the account's saved order (DOM = screen order on phones). On wide screens Today sits in
           the right column and the others keep their saved order on the left. Editing replaces them until saved or cancelled. */}
@@ -138,7 +141,6 @@ const ATTENTION_PAGE = 100;
  */
 function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, retry }: { attention: AttentionData | null; gmailAttention: GmailAttentionData | null; gmailError: number | null; retryGmail?: () => void; error: number | null; retry?: () => void }) {
   const [all, setAll] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState("all");
   // This tab's saves in flight or just answered; rows the server reports confirmed need no entry.
   const [saves, setSaves] = useState<Record<string, ConfirmState>>({});
   const [syncing, setSyncing] = useState(false);
@@ -196,7 +198,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
   // The summary is authoritative. Later pages can still be from the previous read while Home's first page
   // already includes a successful confirmation; subtracting local "done" rows here would count that save twice.
   const unconfirmed = attention.summary.unconfirmed + (gmailAttention?.summary.unconfirmed ?? 0), total = attention.summary.total + (gmailAttention?.summary.total ?? 0);
-  const visible = categoryFilter === "all" ? combined : combined.filter(item => item.sourceKind === "gmail_attention" && item.category === categoryFilter);
+  const visible = combined;
   const shown = all ? visible : visible.slice(0, MUST_FIRST);
   const syncInbox = async (rescan = false) => {
     if (syncing) return;
@@ -231,54 +233,41 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
       else if (status === 404 || status === 0) (item.sourceKind === "gmail_attention" ? retryGmail : retry)?.();
     }
   };
-  const updateMail = async (item: Arrival, action: "pin" | "hide" | "snooze") => {
-    try {
-      const endpointAction = action === "hide" ? "hide" : action;
-      const body = action === "pin" ? { pinned: !item.pinned } : action === "snooze" ? { until: Date.now() + 24 * 60 * 60_000 } : {};
-      const r = await fetch(`/api/gmail/attention/${encodeURIComponent(item.messageId ?? "")}/${endpointAction}`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      if (!r.ok) throw new Error(String(r.status));
-      window.dispatchEvent(new Event("yongju-private-refresh"));
-    } catch { setSyncError("Couldn’t update this message. Its Gmail read/archive state was not changed."); }
-  };
-  return <section className="v2-home-sec v2-home-left v2-role-attention" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{total > 0 && <span className="v2-meta v2-num v2-sec-count" data-must-count=""> {unconfirmed} to confirm · {total} total</span>}</h2><span className="v2-quick-row"><button type="button" className="v2-btn" disabled={syncing || gmailAttention?.state === "not_connected"} onClick={() => void syncInbox()}>{syncing ? "Syncing…" : gmailAttention?.sync.moreAvailable ? "Sync older mail" : "Sync now"}</button><Link href="/archive">Archive</Link></span></div>
-    {gmailAttention?.sync.lastSuccessAt && <p className="v2-meta" style={{margin:0}}>Gmail last synced {formatArrival(gmailAttention.sync.lastSuccessAt)}{gmailAttention.sync.moreAvailable ? " · older messages remain" : " · backfill complete"}{gmailAttention.sync.failureCode ? " · last attempt failed" : ""}</p>}
-    {gmailAttention?.state === "not_connected" && <p className="v2-meta">Connect Gmail to include received messages. <Link href="/api/gmail/connect">Connect read-only</Link></p>}
-    {gmailAttention?.state === "error" && <p className="v2-meta">Gmail access needs attention. <Link href="/api/gmail/connect">Reconnect Gmail</Link></p>}
-    {gmailAttention?.sync.failureCode === "gmail_history_expired" && <p className="v2-meta">Incremental history expired. <button type="button" className="v2-link-btn" disabled={syncing} onClick={() => void syncInbox(true)}>Restart metadata scan</button>; saved confirmation and hidden states are preserved.</p>}
+  const syncLabel = syncing ? "Syncing Gmail" : gmailAttention?.sync.moreAvailable ? "Sync older Gmail messages" : "Sync Gmail now";
+  return <section className="v2-home-sec v2-home-left v2-role-attention v2-must" aria-labelledby="new-h">
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{total > 0 && <span className="v2-must-count v2-num" data-must-count="" aria-label={`${unconfirmed} to confirm of ${total}`}>{unconfirmed}/{total}</span>}</h2>
+      <span className="v2-must-actions"><button type="button" className="v2-icon-btn" aria-label={syncLabel} title={syncLabel} aria-busy={syncing || undefined} disabled={syncing || gmailAttention?.state === "not_connected"} onClick={() => void syncInbox()}><RefreshCw size={17} aria-hidden="true" className={syncing ? "v2-spin-icon" : undefined} /></button><Link href="/archive" className="v2-icon-btn" aria-label="Archive" title="Archive"><Archive size={17} aria-hidden="true" /></Link></span></div>
+    {gmailAttention?.sync.lastSuccessAt && <p className="v2-must-sync v2-num"><Mail size={12} aria-hidden="true" />Gmail · last synced {formatArrival(gmailAttention.sync.lastSuccessAt)}</p>}
+    {gmailAttention?.state === "not_connected" && <p className="v2-must-sync">Gmail isn’t connected. <Link href="/api/gmail/connect">Connect</Link></p>}
+    {gmailAttention?.state === "error" && <p className="v2-must-sync">Gmail needs to be reconnected. <Link href="/api/gmail/connect">Reconnect</Link></p>}
+    {gmailAttention?.sync.failureCode === "gmail_history_expired" && <p className="v2-must-sync">Gmail history expired. <button type="button" className="v2-link-btn" disabled={syncing} onClick={() => void syncInbox(true)}>Rescan</button></p>}
     {gmailError === 401 && <p className="v2-alert v2-alert-danger" role="alert">Your session has ended. <a href="/auth/login?returnTo=%2F">Sign in again</a></p>}
-    {gmailError && gmailError !== 401 && <p className="v2-alert v2-alert-danger" role="alert">Gmail attention data could not be loaded. <button type="button" className="v2-link-btn" onClick={retryGmail}>Try again</button></p>}
+    {gmailError && gmailError !== 401 && <p className="v2-alert v2-alert-danger" role="alert">Couldn’t load Gmail. <button type="button" className="v2-link-btn" onClick={retryGmail}>Try again</button></p>}
     {syncError && <p className="v2-alert v2-alert-danger" role="alert">{syncError}</p>}
-    <div className="v2-quick-row" role="group" aria-label="Filter Needs Attention by mail type">
-      {[['all','All'],['action_required','Action Required'],['research_insights','Research & Insights'],['daily_briefing','Daily Briefing']].map(([value,label])=><button key={value} type="button" className="v2-btn" aria-pressed={categoryFilter===value} onClick={()=>setCategoryFilter(value)}>{label}</button>)}
-    </div>
-    {/* Light theme: confirmed out of total as a progress bar (the numbers above say the same; decorative). */}
+    {/* Light theme: confirmed out of total as a progress bar (the count above says the same; decorative). */}
     {total > 0 && <div className="v2-must-progress" aria-hidden="true"><span style={{ width: `${Math.round(((total - unconfirmed) / total) * 100)}%` }} /></div>}
     {notice && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{notice.text}</p>}
-    {total === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">No mail or saved materials arrived this week.</EmptyState> : visible.length === 0 ? <p className="v2-meta" role="status">No items in this category this week.</p> : <div className="v2-list v2-tinted" id="must-list">
+    {total === 0 ? <EmptyState icon={Inbox} tone={2} title="All caught up">Nothing new this week.</EmptyState> : <ul className="v2-must-list" id="must-list">
       {shown.map(item => {
         const state = stateOf(item);
-        return <div key={item.key} className="v2-row v2-arrival" data-confirm={state}>
+        return <li key={item.key} className="v2-row v2-arrival v2-must-row" data-confirm={state}>
           <span className="v2-dot" aria-hidden="true" data-read={state === "done" ? "1" : undefined} />
           <div className="v2-row-main v2-arrival-main">
             <a href={item.href} target={item.sourceKind === "gmail_attention" ? "_blank" : undefined} rel={item.sourceKind === "gmail_attention" ? "noopener noreferrer" : undefined} className="v2-arrival-title"><span className="v2-row-title v2-clamp-2">{state !== "done" && <span className="v2-sr-only">To confirm · </span>}{item.title}</span></a>
-            <span className="v2-meta v2-num v2-arrival-meta"><span>{item.meta} · {item.timeLabel} {formatArrival(item.on)}</span>{item.original && item.sourceKind !== "gmail_attention" && <span><a href={item.original} target="_blank" rel="noopener noreferrer" className="v2-arrival-orig" aria-label={`Open the original of ${item.title} (new tab)`}>Original<ExternalLink size={12} aria-hidden="true" /></a></span>}</span>
-            {item.snippet && <span className="v2-meta">{item.snippet}</span>}
-            {item.reason && <span className="v2-meta">Rule: {item.reason}</span>}
-            {state === "failed" && !notice?.blocked && <span className="v2-meta v2-arrival-error" role="alert">Couldn’t save the confirmation. Try again.</span>}
+            <span className="v2-arrival-meta v2-num"><span className="v2-must-tag" data-tone={item.tone}>{item.tag}</span><span className="v2-must-from">{item.meta}</span><span aria-hidden="true">·</span><span>{formatArrival(item.on)}</span></span>
+            {state === "failed" && !notice?.blocked && <span className="v2-meta v2-arrival-error" role="alert">Couldn’t save. Try again.</span>}
           </div>
           <span className="v2-arrival-confirm">
             {state === "done" ? <span className="v2-arrival-done" role={saves[item.id] === "done" ? "status" : undefined}><Check size={14} aria-hidden="true" />Confirmed</span>
               : <button type="button" className="v2-btn v2-arrival-btn" disabled={state === "saving" || notice?.blocked} aria-busy={state === "saving" || undefined}
                 aria-label={`${state === "failed" ? "Retry confirming" : state === "saving" ? "Saving confirmation of" : "Confirm"} ${item.title}`} onClick={() => void confirm(item)}>
                 {state === "saving" ? "Saving…" : state === "failed" && !notice?.blocked ? "Retry" : "Confirm"}</button>}
-            {item.sourceKind === "gmail_attention" && <span className="v2-quick-row"><button type="button" className="v2-link-btn" aria-pressed={item.pinned} onClick={() => void updateMail(item, "pin")}>{item.pinned ? "Unpin" : "Pin"}</button><button type="button" className="v2-link-btn" onClick={() => void updateMail(item, "snooze")}>Later 1 day</button><button type="button" className="v2-link-btn" onClick={() => void updateMail(item, "hide")}>Hide</button></span>}
           </span>
-        </div>;
+        </li>;
       })}
-      {all && hasMore && later.failed && <p className="v2-meta" role="alert" style={{ margin: 0, padding: "8px 2px" }}>Couldn’t load the rest of the list. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLater({ items: [], failed: false }); }}>Close and try again</button></p>}
-      {all && gmailHasMore && laterGmail.failed && <p className="v2-meta" role="alert" style={{ margin: 0, padding: "8px 2px" }}>Couldn’t load older Gmail rows. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLaterGmail({ items: [], failed: false }); }}>Close and try again</button></p>}
-    </div>}
+      {all && hasMore && later.failed && <li className="v2-meta" role="alert" style={{ padding: "8px 2px" }}>Couldn’t load the rest. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLater({ items: [], failed: false }); }}>Close and try again</button></li>}
+      {all && gmailHasMore && laterGmail.failed && <li className="v2-meta" role="alert" style={{ padding: "8px 2px" }}>Couldn’t load older mail. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLaterGmail({ items: [], failed: false }); }}>Close and try again</button></li>}
+    </ul>}
     {visible.length > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "Show less" : `Show ${visible.length - MUST_FIRST} more`}</button>}
   </section>;
 }

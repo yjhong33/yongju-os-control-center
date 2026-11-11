@@ -52,7 +52,7 @@ try{
  const row=async id=>(await db.prepare('SELECT confirmed_at AS c, read_at AS r, archived_at AS a FROM library_items WHERE id=?').bind(id).first());
  const c=await ctx(390),p=await c.newPage();await home(p);
  const count=p.locator('[data-must-count]'),rows=p.locator('#must-list .v2-arrival');
- assert.equal((await count.innerText()).trim(),'5 to confirm · 5 total','count covers the rows behind Show more');assert.equal(await rows.count(),3);
+ assert.equal((await count.innerText()).trim(),'5/5','count covers the rows behind Show more');assert.equal(await rows.count(),3);
  assert.equal(await p.getByRole('link',{name:'Archive'}).getAttribute('href'),'/archive');
  const first=rows.nth(0),firstId=s.mails[0];
  assert.equal(await first.locator('.v2-dot').getAttribute('data-read'),null);
@@ -64,13 +64,13 @@ try{
  // Opening the material (title) does not confirm it.
  await first.locator('.v2-arrival-title').click();await p.waitForURL(/\/library\//);await p.waitForLoadState('networkidle');
  assert.equal((await row(firstId)).c,null,'opening the title never confirms');await home(p);
- assert.equal((await count.innerText()).trim(),'5 to confirm · 5 total');
+ assert.equal((await count.innerText()).trim(),'5/5');
  // Failure: one PATCH answered 503 → stays unconfirmed, short error, Retry.
  let fail=true;await p.route('**/api/library/*/confirm',async r=>{if(fail){fail=false;return r.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"code":"storage_unavailable"}'});}return r.fallback();});
  await first.getByRole('button',{name:/^Confirm /}).click();
  await first.getByRole('alert').waitFor();assert.match(await first.getByRole('alert').innerText(),/Couldn’t save the confirmation/);
  const retry=first.getByRole('button',{name:/^Retry confirming/});assert.equal((await retry.innerText()).trim(),'Retry');
- assert.equal(await first.locator('.v2-dot').getAttribute('data-read'),null);assert.equal((await count.innerText()).trim(),'5 to confirm · 5 total');assert.equal((await row(firstId)).c,null);
+ assert.equal(await first.locator('.v2-dot').getAttribute('data-read'),null);assert.equal((await count.innerText()).trim(),'5/5');assert.equal((await row(firstId)).c,null);
  await p.locator('.v2-role-attention').screenshot({path:`${out}/attention-failed-390.png`});
  // Saving: the real PATCH is held until checked; the button is locked (a second tap sends nothing).
  let release,patches=0;const gate=new Promise(r=>{release=r;});
@@ -82,33 +82,33 @@ try{
  release();await first.getByText('Confirmed').waitFor();
  assert.equal(await first.locator('.v2-dot').getAttribute('data-read'),'1','dot changes shape (filled → ring)');
  assert.equal(await first.getByRole('button').count(),0,'no Confirm button after success');
- await p.waitForFunction(()=>document.querySelector('[data-must-count]').textContent.trim()==='4 to confirm · 5 total');
+ await p.waitForFunction(()=>document.querySelector('[data-must-count]').textContent.trim()==='4/5');
  const saved=await row(firstId);assert.ok(saved.c,'confirmed_at saved in D1');assert.equal(saved.a,null,'confirming does not archive');assert.equal(saved.r,readBefore,'Gmail/viewed read_at untouched by Confirm');
  assert.equal(await rows.count(),3,'confirmed mail stays in the list');
  await p.locator('.v2-role-attention').screenshot({path:`${out}/attention-confirmed-390.png`});
  // Reload: the state comes back from the server.
  await p.unrouteAll({behavior:'wait'});await home(p);
- assert.equal((await count.innerText()).trim(),'4 to confirm · 5 total');assert.equal(await rows.nth(0).locator('.v2-arrival-done').count(),1,'still confirmed after reload');
+ assert.equal((await count.innerText()).trim(),'4/5');assert.equal(await rows.nth(0).locator('.v2-arrival-done').count(),1,'still confirmed after reload');
  // A row behind Show more: confirm it there; the count follows.
  await p.getByRole('button',{name:'Show 2 more'}).click();assert.equal(await rows.count(),5);
  const last=rows.nth(4);assert.equal(await last.getByRole('link',{name:/Open the original/}).count(),0,'no original link for a material without one');
  await last.getByRole('button',{name:/^Confirm /}).click();await last.getByText('Confirmed').waitFor();
- await p.waitForFunction(()=>document.querySelector('[data-must-count]').textContent.trim()==='3 to confirm · 5 total');
+ await p.waitForFunction(()=>document.querySelector('[data-must-count]').textContent.trim()==='3/5');
  assert.equal(await p.getByRole('button',{name:'Show less'}).getAttribute('aria-expanded'),'true','Show more still works after the refresh');
  await p.locator('.v2-role-attention').screenshot({path:`${out}/attention-expanded-390.png`});
  // Archive is separate: archiving an unconfirmed mail removes it from this week's list without confirming it.
  const arch=s.mails[3];assert.equal((await h.fetch(`/api/library/${arch}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({archived:true})})).status,200);
- assert.equal((await row(arch)).c,null,'archiving does not confirm');await home(p);assert.equal((await count.innerText()).trim(),'2 to confirm · 4 total');
+ assert.equal((await row(arch)).c,null,'archiving does not confirm');await home(p);assert.equal((await count.innerText()).trim(),'2/4');
  // schema_required (backend deployed before migration 0025): no fake success, Confirm disabled with the reason.
  await p.route('**/api/library/*/confirm',r=>r.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"code":"schema_required"}'}));
  await home(p);const open1=rows.filter({has:p.getByRole('button',{name:/^Confirm /})}).first();await open1.getByRole('button',{name:/^Confirm /}).click();
  await p.getByText('Confirming isn’t available yet').waitFor();assert.ok(await open1.getByRole('button').isDisabled(),'blocked, not retried blindly');
- assert.equal((await count.innerText()).trim(),'2 to confirm · 4 total','count unchanged');await p.locator('.v2-role-attention').screenshot({path:`${out}/attention-schema-required-390.png`});
+ assert.equal((await count.innerText()).trim(),'2/4','count unchanged');await p.locator('.v2-role-attention').screenshot({path:`${out}/attention-schema-required-390.png`});
  await p.unrouteAll({behavior:'wait'});
  // More than one server page (100): the count is the server's whole cohort and Show more reads the next page.
  const nowIso=new Date().toISOString(),owner=(await db.prepare('SELECT user_id AS u FROM library_items WHERE id=?').bind(firstId).first()).u;await db.batch(Array.from({length:101},(_,i)=>db.prepare("INSERT INTO library_items(id,user_id,kind,title,source_service,source_ref,dedupe_key,received_on,topic,summary,body,goal_id,project_id,read_at,archived_at,created_at,updated_at) VALUES(?,?, 'other', ?, 'gmail', NULL, ?, ?, NULL, NULL, '[합성]', NULL, NULL, NULL, NULL, ?, ?)")
   .bind(`ux19-bulk-${i}`,owner,`[합성] 대량 자료 ${i}`,`ux19-bulk-${i}`,nowIso.slice(0,10),new Date(Date.now()-3600000-i*1000).toISOString(),nowIso)));
- await home(p);assert.equal((await count.innerText()).trim(),'103 to confirm · 105 total','server summary beyond the first page');
+ await home(p);assert.equal((await count.innerText()).trim(),'103/105','server summary beyond the first page');
  await p.getByRole('button',{name:'Show 102 more'}).click();await p.waitForFunction(()=>document.querySelectorAll('#must-list .v2-arrival').length===105,null,{timeout:10000});
  // A confirmation beyond page 1 must not be deducted again when page 1's new summary arrives before page 2.
  let releaseTail;const tailGate=new Promise(resolve=>{releaseTail=resolve;});
@@ -118,7 +118,7 @@ try{
   await rows.nth(100).getByRole('button',{name:/^Confirm /}).click();
   const fresh=await (await updated).json();assert.equal(fresh.summary.unconfirmed,102);
   await p.waitForTimeout(250);
-  assert.equal((await count.innerText()).trim(),'102 to confirm · 105 total','later-page confirmation counted once even while the later page is stale');
+  assert.equal((await count.innerText()).trim(),'102/105','later-page confirmation counted once even while the later page is stale');
  } finally {releaseTail();}
  await p.unrouteAll({behavior:'wait'});
  await c.close();

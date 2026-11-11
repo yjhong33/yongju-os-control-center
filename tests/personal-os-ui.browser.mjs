@@ -45,15 +45,6 @@ try {
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   p.on('response', async response => { if (response.status() >= 400 && response.url().includes('/api/life/')) console.log(`API ${response.status()} ${new URL(response.url()).pathname}: ${(await response.text()).slice(0, 300)}`); });
 
-  await step('entry from Projects', async () => {
-    await p.goto(origin + '/projects'); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor({ timeout: 20000 });
-    await p.evaluate(() => { window.__sameDoc = 1; });
-    await p.getByRole('link', { name: /첫 30일 실험, (Day \d+ \/ 30|D-\d+|Experiment ended|실험)/ }).first().click();
-    await p.getByRole('tablist', { name: 'Personal OS sections' }).waitFor();
-    check('Projects card opens the experiment in the same document', await p.evaluate(() => window.__sameDoc === 1) && p.url().includes('view=experiment'));
-    await p.getByRole('link', { name: 'Projects' }).first().click(); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor();
-    check('Back link returns to the Projects list', !p.url().includes('view=experiment'));
-  });
   await step('entry from Home', async () => {
     await p.goto(origin + '/');
     const homeCard = p.locator('a.v2-30d-home-card, section.v2-30d-home-card');
@@ -80,25 +71,33 @@ try {
     check('30 Days one-tap check is reflected', await checkButton.getAttribute('aria-pressed') === 'true');
     await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
     check('30 Days check survives refresh', await p.locator('.v2-30d-item').first().locator('button.v2-30d-check').getAttribute('aria-pressed') === 'true');
-    await p.getByRole('button', { name: 'Edit' }).click();
-    await p.locator('#thirty-day-new-item').fill('Browser test item'); await p.getByRole('button', { name: 'Add' }).click();
-    await p.getByLabel('Browser test item name').waitFor();
+    await p.getByRole('button', { name: '할 일 편집' }).click();
+    await p.locator('#thirty-day-new-item').fill('Browser test item'); await p.getByRole('button', { name: '추가', exact: true }).click();
+    await p.getByLabel('Browser test item 이름').waitFor();
     check('30 Days item add saved to API', true);
-    await p.getByLabel('Browser test item name').fill('Rename test'); await p.keyboard.press('Enter');
-    await p.getByLabel('Rename test name').waitFor();
+    await p.getByLabel('Browser test item 이름').fill('Rename test'); await p.keyboard.press('Enter');
+    await p.getByLabel('Rename test 이름').waitFor();
     check('30 Days item rename saved', true);
-    await p.getByRole('button', { name: 'Delete Rename test' }).click();
-    await p.getByRole('button', { name: 'Undo' }).click();
-    await p.getByLabel('Rename test name').waitFor();
+    await p.getByRole('button', { name: 'Rename test 삭제' }).click();
+    await p.getByRole('button', { name: '실행 취소' }).click();
+    await p.getByLabel('Rename test 이름').waitFor();
     check('30 Days soft archive can be undone', true);
-    await p.getByRole('button', { name: 'Done' }).click();
-    const reflection = p.getByLabel("Today's note"); await reflection.fill('30-day reflection raw text\npreservation test');
+    await p.getByRole('button', { name: '편집 완료' }).click();
+    const reflection = p.getByLabel("오늘의 코멘트"); await reflection.fill('30-day reflection raw text\npreservation test');
     const reflectionSave = p.waitForResponse(response => response.url().includes('/reflections/') && response.request().method() === 'PUT' && response.ok());
     await reflectionSave;
     await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
-    check('30 Days debounced reflection survives refresh', await p.getByLabel("Today's note").inputValue() === '30-day reflection raw text\npreservation test');
+    check('30 Days debounced reflection survives refresh', await p.getByLabel("오늘의 코멘트").inputValue() === '30-day reflection raw text\npreservation test');
   });
 
+  await step('entry from Projects', async () => {
+    await p.goto(origin + '/projects'); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor({ timeout: 20000 });
+    await p.getByRole('link', { name: /첫 30일 실험/ }).first().click();
+    await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor({ timeout: 20000 });
+    check('Projects card opens the 30 Days record screen', p.url().includes('/projects/30days'));
+    await p.getByRole('link', { name: '뒤로' }).click(); await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor();
+    check('Back returns to the Projects list', new URL(p.url()).pathname === '/projects');
+  });
   await open(p);
   check('no Demo badge (records are saved to the server)', await p.getByText(/Demo ·/).count() === 0);
   const habit = '06:35 기상';

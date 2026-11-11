@@ -37,6 +37,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />
+      <div className="v2-bottom-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
           <IntentLink href="/" className="v2-brand" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>

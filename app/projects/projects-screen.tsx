@@ -18,10 +18,9 @@ import { EmptyState } from "@/app/components/v2/icon-tile";
 import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "@/app/components/v2/shell-skeleton";
-import { EXPERIMENT, dayLabel } from "@/lib/personal-os/model.mjs";
+import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
-const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 
 export type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string; targetDate: string | null; updatedAt: string; archivedAt: string | null; provenance: string };
 type Goal = { id: string; title: string; archivedAt: string | null };
@@ -100,7 +99,8 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
   for (const p of projects) if (p.archivedAt) justArchived.delete(p.id);
   const isArchived = (p: { id: string; archivedAt?: string | null }) => Boolean(p.archivedAt) || justArchived.has(p.id);
-  const ordinary = projects.filter(p => !/^experiment-[a-f0-9]{64}$/.test(p.id));
+  const isExperiment = (p: Project) => /^experiment-[a-f0-9]{64}$/.test(p.id);
+  const ordinary = projects;
   const live = ordinary.filter(p => !isArchived(p) && p.status === "active");
   const rest = ordinary.filter(p => isArchived(p) || p.status !== "active");
   const moduleFor = (project:Project) => moduleLinks.find(link=>link.projectId===project.id)?.module??null;
@@ -108,16 +108,12 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   // project never hides behind a category. Dev log and work projects say what they are on the card instead.
   const { item: layout } = useDisplaySettings();
   const ordered = applyOrder(live, layout?.projectOrder);
-  const card=(project:Project)=><ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
+  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
   return <>
     <header className="v2-page-head v2-page-head-split">
       <h1 className="v2-h1">Projects</h1>
       <button type="button" className="v2-btn v2-btn-primary" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "Close" : "New project"}</button>
     </header>
-    <NavLink to={{ view: "experiment" }} navigate={navigate} className="v2-panel v2-pos-entry" label={`${EXPERIMENT.goalTitle} · ${EXPERIMENT.title}, ${dayLabel(kstToday())}. Open today`}>
-      <span className="v2-row-main"><span className="v2-meta" lang="ko">{EXPERIMENT.goalTitle}</span><b className="v2-row-title" lang="ko">{EXPERIMENT.title}</b><span className="v2-meta v2-num">{dayLabel(kstToday())}</span></span>
-      <ChevronRight size={18} aria-hidden="true" />
-    </NavLink>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>

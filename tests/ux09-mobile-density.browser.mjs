@@ -38,7 +38,7 @@ try{
   if(w===390)await p.screenshot({path:`${out}/home-first-390x664.png`});}
  assert.equal(await p.getByRole('heading',{name:/이번 주 도착|This week’s arrivals/}).count(),0);
  // UX-19 (MAIL-CONFIRM): the heading reads "N to confirm · M total"; both numbers are the server's attention summary.
- const [,open,total]=(await p.locator('#new-h .v2-sec-count').innerText()).match(/(\d+) to confirm · (\d+) total/).map(Number);assert.ok(total>3,'seeded arrivals '+total);
+ const [,open,total]=(await p.locator('#new-h .v2-sec-count').innerText()).match(/(\d+)\/(\d+)/).map(Number);assert.ok(total>3,'seeded arrivals '+total);
  const summary=(await (await h.fetch('/api/library?view=attention')).json()).summary;assert.deepEqual({open,total},{open:summary.unconfirmed,total:summary.total},'count = server summary');
  const more=p.getByRole('button',{name:`Show ${total-3} more`});assert.equal(await p.locator('#must-list .v2-row').count(),3);await more.click();
  assert.equal(await p.locator('#must-list .v2-row').count(),total);assert.equal(await p.locator('#must-list .v2-row .v2-arrival-btn').count(),open,'rows still to confirm = N');assert.equal(await p.getByRole('button',{name:'Show less'}).getAttribute('aria-expanded'),'true');
