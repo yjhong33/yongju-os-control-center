@@ -472,7 +472,7 @@ export const gmailAttentionMessages=sqliteTable('gmail_attention_messages',{
  priorityScore:integer('priority_score').notNull(),confidence:integer('confidence').notNull(),reason:text('reason').notNull(),isAttention:integer('is_attention',{mode:'boolean'}).notNull().default(false),
  acknowledgedAt:integer('acknowledged_at'),snoozedUntil:integer('snoozed_until'),hiddenAt:integer('hidden_at'),pinnedAt:integer('pinned_at'),syncedAt:integer('synced_at').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.messageId]}),index('gmail_attention_owner_received_idx').on(t.userId,t.receivedAt),index('gmail_attention_owner_thread_idx').on(t.userId,t.threadId,t.receivedAt),index('gmail_attention_owner_exposure_idx').on(t.userId,t.isAttention,t.category,t.receivedAt),foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]}),
- check('gmail_attention_category',sql`${t.category} IN ('action_required','important_information','research_insights','daily_briefing','general','low_priority')`),
+ check('gmail_attention_category',sql`${t.category} IN ('action_required','important_information','research_insights','daily_briefing','general','promotions','low_priority')`),
  check('gmail_attention_score',sql`${t.priorityScore} >= 0 AND ${t.priorityScore} <= 100`),check('gmail_attention_confidence',sql`${t.confidence} >= 0 AND ${t.confidence} <= 100`),check('gmail_attention_exposure',sql`${t.isAttention} IN (0,1)`)]);
 export const gmailAttentionSync=sqliteTable('gmail_attention_sync',{
  userId:text('user_id').primaryKey(),pageToken:text('page_token'),backfillComplete:integer('backfill_complete',{mode:'boolean'}).notNull().default(false),historyId:text('history_id'),historyPageToken:text('history_page_token'),

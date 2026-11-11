@@ -26,7 +26,7 @@
     "test:ai": "node --test tests/ai-request.test.mjs",
     "test:gemini-runtime": "node --test tests/gemini-runtime.test.mjs",
     "test:library": "node --test tests/library.test.mjs",
-    "test:gmail-attention": "node --test tests/gmail-attention.test.mjs",
+    "test:gmail-attention": "node --test tests/gmail-attention.test.mjs tests/gmail-mailbox.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
     "test:personal-os": "node --test tests/personal-os.test.mjs tests/personal-os-api.test.mjs tests/personal-os-http-adapter.test.mjs tests/personal-os-integration.test.mjs tests/personal-os-weekly-reflections.test.mjs tests/personal-os-30days.test.mjs tests/personal-os-30days-insights.test.mjs",
     "migrate:30days:legacy": "node scripts/migrate-30days-legacy.mjs",

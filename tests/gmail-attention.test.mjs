@@ -23,7 +23,7 @@ test('rules separate action mail, research newsletters, Daily briefings, general
   const unread = classifyAttentionMessage(makeMessage({ id: 'general01', threadId: 'thread004', subject: 'Project status update' }));
   assert.equal(unread.category, 'general'); assert.equal(unread.isAttention, true);
   const promo = classifyAttentionMessage(makeMessage({ id: 'promo0001', threadId: 'thread005', from: 'Deals <offers@example.com>', subject: 'Weekly offers', labels: ['INBOX', 'CATEGORY_PROMOTIONS'], list: true }));
-  assert.equal(promo.category, 'low_priority'); assert.equal(promo.isAttention, false);
+  assert.equal(promo.category, 'promotions'); assert.equal(promo.isAttention, true);
   assert.equal(isEligibleInboxMessage(makeMessage({ id: 'spam0001', threadId: 'thread006', subject: 'Offer', labels: ['SPAM'] })), false);
   assert.equal(isEligibleInboxMessage(makeMessage({ id: 'sent0001', threadId: 'thread007', subject: 'Sent', labels: ['SENT'] })), false);
 });
@@ -73,7 +73,7 @@ test('sync stores metadata with pagination and idempotency; acknowledgement, pin
   const second = await call('POST', 'attention/sync', {});
   assert.equal(second.status, 200, JSON.stringify(second.body)); assert.equal(second.body.backfillComplete, true); assert.deepEqual(listCalls, [null, null, null, 'older-2']);
   const ownerRows = await h.db().prepare('SELECT count(*) AS total FROM gmail_attention_messages WHERE user_id=?').bind('u').first(); assert.equal(ownerRows.total, 6);
-  assert.equal((await h.db().prepare("SELECT count(*) AS total FROM gmail_attention_messages WHERE user_id='u' AND category='low_priority' AND is_attention=0").first()).total, 1, 'low priority remains collected, not exposed');
+  assert.equal((await h.db().prepare("SELECT count(*) AS total FROM gmail_attention_messages WHERE user_id='u' AND category='promotions' AND is_attention=1").first()).total, 1, 'promotions are collected as attention');
 
   const listing = await call('GET', 'attention?limit=100'); assert.equal(listing.status, 200);
   assert.equal(listing.body.summary.total, 4, 'two messages in a thread render once; low-priority is excluded; history delta is collected');
