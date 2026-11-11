@@ -474,3 +474,14 @@ html[data-theme="dark"] .v2-30d-next-k { color: var(--v2-primary); }
 .v2-30d-stats > div { padding: 9px; }
 .v2-30d-meter-head { font-size: 12.5px; }
 .v2-30d-callout { font-size: 12px; line-height: 18px; }
+
+/* 30 Days 할 일: more than 6 items page sideways, 6 per page (2×3; 3×2 on wide screens). */
+.v2-30d-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -2px; padding: 0 2px; }
+.v2-30d-pages::-webkit-scrollbar { display: none; }
+.v2-30d-page { flex: 0 0 100%; scroll-snap-align: start; align-content: start; }
+.v2-30d-page + .v2-30d-page { margin-left: 4px; }
+.v2-30d-page-dots { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+.v2-30d-page-dots button { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.v2-30d-page-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--v2-text-3); opacity: .45; transition: width .2s ease, opacity .2s ease; }
+.v2-30d-page-dots button[aria-current="true"] span { width: 16px; opacity: 1; background: var(--v2-primary); }
+@media (prefers-reduced-motion: reduce) { .v2-30d-page-dots span { transition: none; } }

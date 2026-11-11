@@ -34,6 +34,8 @@ export default function ThirtyDaysScreen() {
   const [busy, setBusy] = useState(false);
   const [pendingChecks, setPendingChecks] = useState<Set<string>>(() => new Set());
   const [editMode, setEditMode] = useState(false);
+  const [todoPage, setTodoPage] = useState(0);
+  const todoPager = useRef<HTMLDivElement | null>(null);
   const [newLabel, setNewLabel] = useState("");
   const [editValues, setEditValues] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -266,6 +268,20 @@ export default function ThirtyDaysScreen() {
   // The day endpoint always sends the 4 days ending at the viewed date. Days before the experiment's start are not
   // records of this experiment, so 항목별 기록 starts at the start date (e.g. moved to 11/12 → no 11/9–11/11 columns).
   const historyCols = historyDates.map((date, index) => ({ date, index })).filter(col => col.date >= view.experiment.startDate);
+  // 항목별 기록 follows the current 할 일 list (same items, same order, current names). The day endpoint also returns
+  // renamed-away and deleted items; those stay in the data but are not rows here.
+  const historyRows = view.items.map(item => {
+    const row = view.history.find(entry => entry.itemId === item.id);
+    return { itemId: item.id, label: item.label, days: row?.days ?? historyDates.map(() => "na" as const) };
+  });
+  const TODO_PAGE = 6;
+  const todoPages = Array.from({ length: Math.ceil(view.items.length / TODO_PAGE) }, (_, i) => view.items.slice(i * TODO_PAGE, (i + 1) * TODO_PAGE));
+  const checkItem = (item: ThirtyDayItem) => <li key={item.id} className="v2-30d-item">
+    <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
+      <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
+      <span className="v2-30d-item-label" lang="ko">{item.label}</span>
+    </button>
+  </li>;
   const firstCell = view.calendar[0]?.date;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
@@ -304,12 +320,17 @@ export default function ThirtyDaysScreen() {
         {head("todo-title", "할 일", ListChecks, "teal", <span className="v2-30d-pill v2-num" aria-label={`${view.items.length}개 중 ${done}개 완료`}><b>{done}</b>/{view.items.length}</span>,
           <button type="button" className="v2-icon-btn v2-30d-edit-btn" aria-label={editMode ? "편집 완료" : "할 일 편집"} aria-pressed={editMode} onClick={() => { setEditMode(value => !value); setNewLabel(""); }}>{editMode ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>)}
         {!editMode ? <div className="v2-30d-fade" key="check">
-          {!view.items.length ? <p className="v2-30d-hint">아직 항목이 없어요. 연필 버튼으로 추가해 보세요.</p> : <ul className="v2-30d-items">{view.items.map(item => <li key={item.id} className="v2-30d-item">
-            <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
-              <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
-              <span className="v2-30d-item-label" lang="ko">{item.label}</span>
-            </button>
-          </li>)}</ul>}
+          {!view.items.length ? <p className="v2-30d-hint">아직 항목이 없어요. 연필 버튼으로 추가해 보세요.</p>
+            : todoPages.length <= 1 ? <ul className="v2-30d-items">{view.items.map(checkItem)}</ul>
+            : <>
+              {/* Up to 6 per page; more slide sideways (its own scroller, so the tab swipe leaves it alone). */}
+              <div ref={todoPager} className="v2-30d-pages" data-no-swipe="" aria-label="할 일 목록, 옆으로 넘겨 보기"
+                onScroll={event => { const el = event.currentTarget; const next = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (next !== todoPage) setTodoPage(next); }}>
+                {todoPages.map((page, index) => <ul key={index} className="v2-30d-items v2-30d-page" aria-label={`${index + 1}/${todoPages.length}쪽`}>{page.map(checkItem)}</ul>)}
+              </div>
+              <div className="v2-30d-page-dots" role="group" aria-label="할 일 쪽 이동">{todoPages.map((_, index) => <button key={index} type="button" aria-label={`${index + 1}쪽`} aria-current={index === todoPage || undefined}
+                onClick={() => { const el = todoPager.current; if (el) el.scrollTo({ left: index * el.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span aria-hidden="true" /></button>)}</div>
+            </>}
         </div> : <div className="v2-30d-fade v2-30d-edit" key="edit">
           <ul className="v2-30d-edit-list">{view.items.map(item => <li key={item.id}>
             <input aria-label={`${item.label} 이름`} className="v2-control" lang="ko" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />
@@ -325,7 +346,7 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="cal-title">
-        {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
+        {head("cal-title", "Calendar", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
           <span className="v2-30d-scale" aria-hidden="true"><i data-rate="low" /><i data-rate="medium" /><i data-rate="high" /></span>)}
         <div className="v2-30d-weekdays" aria-hidden="true">{WEEKDAYS_KO.map(day => <span key={day}>{day}</span>)}</div>
         <div className="v2-30d-calendar-grid">
@@ -336,7 +357,7 @@ export default function ThirtyDaysScreen() {
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
         {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date}>{Number(col.date.slice(8))}</span>)}</span>)}
-        {historyCols.length === 0 ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{view.history.filter(row => view.items.some(item => item.id === row.itemId) || row.days.some(status => status !== "na")).map(row => <li key={row.itemId}>
+        {historyCols.length === 0 ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{historyRows.map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
           <span className="v2-30d-dots">{historyCols.map(({ date, index }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(date)} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>
         </li>)}</ul>}
