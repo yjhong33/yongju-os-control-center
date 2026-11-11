@@ -42,7 +42,9 @@ export default function ThirtyDaysHomeCard() {
   const complete = items.filter(item => item.done).length;
   const day = Math.max(0, Math.min(experiment.totalDays, experiment.dayNumber));
   return <Link href="/projects/30days" className="v2-panel v2-pos-entry v2-30d-home-card" aria-label={`30 Days Project, Day ${experiment.dayNumber} of ${experiment.totalDays}, To Do ${complete} of ${items.length}. Open records`}>
-    <span className="v2-row-main"><span className="v2-30d-home-top"><span className="v2-meta">30 Days Project</span><span className="v2-meta">To Do {complete} / {items.length}</span></span><b className="v2-row-title v2-num">Day {experiment.dayNumber} / {experiment.totalDays}</b><span className="v2-30d-home-progress" aria-hidden="true">{Array.from({ length: 30 }, (_, index) => <i key={index} data-state={index + 1 < day ? "past" : index + 1 === day && day > 0 ? "today" : "future"} />)}</span><span className="v2-sr-only">{date}</span></span>
-    <span className="v2-pos-entry-cta">Open records</span><ChevronRight size={18} aria-hidden="true" />
+    <span className="v2-30d-home-top"><span className="v2-30d-home-k">30 Days Project</span><ChevronRight size={18} aria-hidden="true" /></span>
+    <span className="v2-30d-home-row"><span className="v2-30d-home-day v2-num"><small>Day</small><b>{experiment.dayNumber}</b><small>/ {experiment.totalDays}</small></span><span className="v2-30d-home-chip v2-num"><small>To Do</small><b>{complete} / {items.length}</b></span></span>
+    <span className="v2-30d-home-progress" aria-hidden="true">{Array.from({ length: experiment.totalDays }, (_, index) => <i key={index} data-state={index + 1 < day ? "past" : index + 1 === day && day > 0 ? "today" : "future"} />)}</span>
+    <span className="v2-sr-only">{date}</span>
   </Link>;
 }

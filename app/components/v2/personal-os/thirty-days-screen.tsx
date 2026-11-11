@@ -1,26 +1,31 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { ArrowLeft, Check, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import AppShell from "../app-shell";
 import { addDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayView } from "./thirty-days-data";
+import ThirtyDaysInsights from "./thirty-days-insights";
 
 type PageState = "loading" | "ready" | "missing" | "error";
 type SaveState = "idle" | "pending" | "saving" | "saved" | "failed";
-const dateLabel = (date: string) => { const d = new Date(`${date}T00:00:00Z`); return `${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`; };
-const monthLabel = (date: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", year: "numeric", month: "long" }).format(new Date(`${date}T00:00:00Z`));
-const dateOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
-const dayIndexMonday = (date: string) => (dateOf(date) + 6) % 7;
+type Tab = "log" | "insights";
+// Design: "Curlio 홈 UX 개선" canvas, artboards "30 Days Project · 기록 / 인사이트" (docs/design/30days/reference).
+const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
+const dayIndexMonday = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 const draftKey = (projectId: string, date: string) => `curlio-30days:reflection:${projectId}:${date}`;
+const PROMPTS = ["What was the best choice you made today?", "Where did a missed item fall apart, and why?", "If you changed one thing tomorrow, what would it be?"];
+const STATUS_LABEL = { done: "Done", missed: "Missed", pending: "In progress", na: "Not tracked" } as const;
 
 export default function ThirtyDaysScreen() {
   const [pageState, setPageState] = useState<PageState>("loading");
   const [view, setView] = useState<ThirtyDayView | null>(null);
   const [projectId, setProjectId] = useState("");
   const [date, setDate] = useState("");
+  const [tab, setTab] = useState<Tab>("log");
   const [pageError, setPageError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingChecks, setPendingChecks] = useState<Set<string>>(() => new Set());
   const [editMode, setEditMode] = useState(false);
   const [newLabel, setNewLabel] = useState("");
   const [editValues, setEditValues] = useState<Record<string, string>>({});
@@ -32,25 +37,28 @@ export default function ThirtyDaysScreen() {
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const canEditDate = Boolean(view && (view.date === view.calendar.find(day => day.isToday)?.date || view.date === addDays(view.calendar.find(day => day.isToday)?.date ?? view.date, -1)));
-  const monthGroups = useMemo(() => {
-    const groups = new Map<string, NonNullable<typeof view>["calendar"]>();
-    for (const cell of view?.calendar ?? []) { const key = cell.date.slice(0, 7); groups.set(key, [...(groups.get(key) ?? []), cell]); }
-    return [...groups.entries()];
-  }, [view?.calendar]);
+  const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const checksInFlight = useRef(0);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ log: null, insights: null });
+  const todayOf = (data: ThirtyDayView | null) => data?.calendar.find(day => day.isToday)?.date ?? data?.date ?? "";
+  const canEditDate = Boolean(view && (view.date === todayOf(view) || view.date === addDays(todayOf(view), -1)));
+
+  const applyView = (id: string, data: ThirtyDayView) => {
+    setProjectId(id); setDate(data.date); setView(data);
+    setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
+    let draft = data.reflection.body;
+    try { const cached = localStorage.getItem(draftKey(id, data.date)); if (cached !== null) draft = cached; } catch { /* local draft storage is optional */ }
+    setReflectionValue(draft); setReflectionSave(draft === data.reflection.body ? "idle" : "pending"); setPageState("ready");
+  };
 
   const loadDay = useCallback(async (selected?: string) => {
     try {
       const active = await thirtyDaysApi.active();
-      const bookmarked = new URL(window.location.href).searchParams.get("date");
-      const requested = selected ?? bookmarked ?? undefined;
+      const params = new URL(window.location.href).searchParams;
+      if (params.get("tab") === "insights") setTab("insights");
+      const requested = selected ?? params.get("date") ?? undefined;
       const nextDate = requested && isIsoDate(requested) ? requested : active.date;
-      const data = await thirtyDaysApi.day(active.experiment.id, nextDate);
-      setProjectId(active.experiment.id); setDate(nextDate); setView(data);
-      setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
-      let draft = data.reflection.body;
-      try { const cached = localStorage.getItem(draftKey(active.experiment.id, nextDate)); if (cached !== null) draft = cached; } catch { /* local draft storage is optional */ }
-      setReflectionValue(draft); setReflectionSave(draft === data.reflection.body ? "idle" : "pending"); setPageState("ready");
+      applyView(active.experiment.id, await thirtyDaysApi.day(active.experiment.id, nextDate));
     } catch (error) {
       const status = (error as { status?: number }).status;
       if (status === 404) setPageState("missing");
@@ -59,9 +67,14 @@ export default function ThirtyDaysScreen() {
   }, []);
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadDay(); }, 0);
-    return () => { window.clearTimeout(timer); if (noticeTimer.current) clearTimeout(noticeTimer.current); };
+    return () => { window.clearTimeout(timer); if (noticeTimer.current) clearTimeout(noticeTimer.current); if (checkRefreshTimer.current) clearTimeout(checkRefreshTimer.current); };
   }, [loadDay]);
 
+  const loadDayFor = async (id: string, selected?: string) => {
+    setPageState("loading");
+    try { applyView(id, await thirtyDaysApi.day(id, selected)); }
+    catch (error) { setPageError(error instanceof Error ? error.message : "Could not load the project."); setPageState("error"); }
+  };
   const start = async () => {
     if (busy) return;
     setBusy(true); setPageError("");
@@ -69,23 +82,13 @@ export default function ThirtyDaysScreen() {
     catch (error) { setPageError(error instanceof Error ? error.message : "Could not start the project."); }
     finally { setBusy(false); }
   };
-  const loadDayFor = async (id: string, selected?: string) => {
-    setPageState("loading");
-    try {
-      const data = await thirtyDaysApi.day(id, selected);
-      setProjectId(id); setDate(data.date); setView(data); setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
-      let draft = data.reflection.body;
-      try { const cached = localStorage.getItem(draftKey(id, data.date)); if (cached !== null) draft = cached; } catch { /* optional */ }
-      setReflectionValue(draft); setReflectionSave(draft === data.reflection.body ? "idle" : "pending"); setPageState("ready");
-    } catch (error) { setPageError(error instanceof Error ? error.message : "Could not load the project."); setPageState("error"); }
-  };
   const refreshDay = async (id: string, selected: string) => {
     try {
       const data = await thirtyDaysApi.day(id, selected);
       setDate(data.date); setView(data); setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
       return data;
     } catch {
-      showNotice("Saved, but the latest state could not be reloaded. Please refresh.");
+      showNotice("Saved, but the latest state couldn’t be reloaded. Please refresh.");
       return null;
     }
   };
@@ -93,31 +96,56 @@ export default function ThirtyDaysScreen() {
   const showNotice = (text: string, undo?: () => void) => {
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     setNotice({ text, undo });
-    if (undo) noticeTimer.current = setTimeout(() => setNotice(null), 5000);
+    noticeTimer.current = setTimeout(() => setNotice(null), undo ? 5000 : 4000);
+  };
+  const setUrl = (next: { date?: string | null; tab?: Tab }) => {
+    const url = new URL(window.location.href);
+    if (next.date !== undefined) { if (next.date) url.searchParams.set("date", next.date); else url.searchParams.delete("date"); }
+    if (next.tab) { if (next.tab === "insights") url.searchParams.set("tab", "insights"); else url.searchParams.delete("tab"); }
+    window.history.replaceState(null, "", url);
+  };
+  const selectTab = (next: Tab, focus = false) => {
+    setTab(next); setUrl({ tab: next });
+    if (focus) tabRefs.current[next]?.focus();
+  };
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    selectTab(event.key === "Home" ? "log" : event.key === "End" ? "insights" : tab === "log" ? "insights" : "log", true);
   };
   const changeDate = (next: string) => {
     if (!view || !isIsoDate(next)) return;
-    const min = addDays(view.experiment.startDate, -3);
-    const today = view.calendar.find(day => day.isToday)?.date ?? view.date;
-    if (next < min || next > today) return;
-    setDate(next);
-    const url = new URL(window.location.href); if (next === today) url.searchParams.delete("date"); else url.searchParams.set("date", next);
-    window.history.pushState(null, "", url); void loadDayFor(projectId, next);
+    const today = todayOf(view);
+    if (next < addDays(view.experiment.startDate, -3) || next > today) return;
+    setDate(next); setUrl({ date: next === today ? null : next });
+    void loadDayFor(projectId, next);
   };
+
+  // Checks are optimistic and independent per item, so several items can be ticked in a row. The summary, calendar and
+  // history reload once after the last check settles.
   const saveCheck = async (item: ThirtyDayItem) => {
-    if (!view || !canEditDate || busy) return;
-    const previous = item.done; const next = !previous; const selected = view.date; const id = mutationId();
-    setBusy(true); setView(current => current ? { ...current, items: current.items.map(row => row.id === item.id ? { ...row, done: next } : row) } : current);
-    try { await thirtyDaysApi.check(item.id, selected, next, id); const refreshed = await refreshDay(projectId, selected); if (refreshed) showNotice(next ? "Checked." : "Check cleared."); }
-    catch (error) { setView(current => current ? { ...current, items: current.items.map(row => row.id === item.id ? { ...row, done: previous } : row) } : current); showNotice(`Could not save. ${error instanceof Error ? error.message : "Please try again."}`); }
-    finally { setBusy(false); }
+    if (!view || !canEditDate || pendingChecks.has(item.id)) return;
+    const next = !item.done; const selected = view.date;
+    const flip = (done: boolean) => setView(current => current ? { ...current, items: current.items.map(row => row.id === item.id ? { ...row, done } : row) } : current);
+    flip(next); checksInFlight.current += 1;
+    setPendingChecks(current => new Set(current).add(item.id));
+    try {
+      await thirtyDaysApi.check(item.id, selected, next);
+    } catch (error) {
+      flip(item.done); showNotice(`Couldn’t save “${item.label}”. ${error instanceof Error ? error.message : "Please try again."}`);
+    } finally {
+      checksInFlight.current -= 1;
+      setPendingChecks(current => { const copy = new Set(current); copy.delete(item.id); return copy; });
+      if (checkRefreshTimer.current) clearTimeout(checkRefreshTimer.current);
+      checkRefreshTimer.current = setTimeout(() => { if (checksInFlight.current === 0) void refreshDay(projectId, selected); }, 500);
+    }
   };
   const addItem = async (event: FormEvent) => {
     event.preventDefault(); const label = newLabel.trim(); if (!label || !view || busy) return;
     if ([...label].length > 30) { showNotice("Names must be 30 characters or fewer."); return; }
     setBusy(true);
-    try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); const refreshed = await refreshDay(projectId, view.date); if (refreshed) showNotice("Item added."); }
-    catch (error) { showNotice(error instanceof Error ? error.message : "Could not save."); }
+    try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); await refreshDay(projectId, view.date); }
+    catch (error) { showNotice(error instanceof Error ? error.message : "Couldn’t save."); }
     finally { setBusy(false); }
   };
   const saveLabel = async (item: ThirtyDayItem) => {
@@ -125,16 +153,16 @@ export default function ThirtyDaysScreen() {
     if (label === item.label) return;
     if (!label || [...label].length > 30) { setEditValues(values => ({ ...values, [item.id]: item.label })); showNotice("Names must be 1–30 characters."); return; }
     setBusy(true);
-    try { await thirtyDaysApi.updateItem(item.id, { label }); const refreshed = view ? await refreshDay(projectId, view.date) : null; if (refreshed) showNotice("Item name saved."); }
-    catch (error) { setEditValues(values => ({ ...values, [item.id]: item.label })); showNotice(error instanceof Error ? error.message : "Could not save."); }
+    try { await thirtyDaysApi.updateItem(item.id, { label }); if (view) await refreshDay(projectId, view.date); }
+    catch (error) { setEditValues(values => ({ ...values, [item.id]: item.label })); showNotice(error instanceof Error ? error.message : "Couldn’t save."); }
     finally { setBusy(false); }
   };
   const archive = async (item: ThirtyDayItem) => {
     setBusy(true);
     try {
       await thirtyDaysApi.archiveItem(item.id); if (view) await refreshDay(projectId, view.date);
-      showNotice(`“${item.label}” deleted`, () => { void (async () => { setBusy(true); try { await thirtyDaysApi.restoreItem(item.id); await refreshDay(projectId, date); setNotice(null); } catch (error) { showNotice(error instanceof Error ? error.message : "Could not undo the deletion."); } finally { setBusy(false); } })(); });
-    } catch (error) { showNotice(error instanceof Error ? error.message : "Could not delete the item."); }
+      showNotice(`“${item.label}” deleted`, () => { void (async () => { setBusy(true); try { await thirtyDaysApi.restoreItem(item.id); await refreshDay(projectId, date); setNotice(null); } catch (error) { showNotice(error instanceof Error ? error.message : "Couldn’t undo the deletion."); } finally { setBusy(false); } })(); });
+    } catch (error) { showNotice(error instanceof Error ? error.message : "Couldn’t delete the item."); }
     finally { setBusy(false); }
   };
   const saveWeekly = async () => {
@@ -142,7 +170,7 @@ export default function ThirtyDaysScreen() {
     setWeeklyBusy(true); const next = view.weekly.kept !== true;
     setView(current => current ? { ...current, weekly: { ...current.weekly, kept: next } } : current);
     try { const saved = await thirtyDaysApi.weekly(projectId, view.weekly.weekStart, next); setView(current => current ? { ...current, weekly: saved } : current); }
-    catch (error) { setView(current => current ? { ...current, weekly: { ...current.weekly, kept: view.weekly.kept } } : current); showNotice(error instanceof Error ? error.message : "Could not save."); }
+    catch (error) { setView(current => current ? { ...current, weekly: { ...current.weekly, kept: view.weekly.kept } } : current); showNotice(error instanceof Error ? error.message : "Couldn’t save."); }
     finally { setWeeklyBusy(false); }
   };
 
@@ -158,7 +186,7 @@ export default function ThirtyDaysScreen() {
       reflectionRetry.current = null; setReflectionSave("saved");
     } catch (error) {
       try { localStorage.setItem(draftKey(projectId, selected), value); } catch { /* keep draft in memory */ }
-      setReflectionSave("failed"); setReflectionError(error instanceof Error ? error.message : "Could not save.");
+      setReflectionSave("failed"); setReflectionError(error instanceof Error ? error.message : "Couldn’t save.");
     }
   }, [view, canEditDate, projectId]);
   useEffect(() => {
@@ -167,39 +195,106 @@ export default function ThirtyDaysScreen() {
     return () => { if (reflectionTimer.current) { clearTimeout(reflectionTimer.current); reflectionTimer.current = null; } };
   }, [reflectionValue, view, canEditDate, persistReflection]);
 
-  if (pageState === "loading") return <AppShell active="projects" maxWidth={920} newTask={false}><p className="v2-meta" role="status">Loading 30 Days Project…</p></AppShell>;
-  if (pageState === "missing") return <AppShell active="projects" maxWidth={920} newTask={false}><Link href="/" className="v2-back"><ArrowLeft size={16} aria-hidden="true" /> Home</Link><section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-body">Start recording your first 30-day experiment.</p><button type="button" className="v2-btn v2-btn-primary" disabled={busy} onClick={() => void start()}>{busy ? "Preparing…" : "Start 30 Days Project"}</button>{pageError && <p className="v2-meta" role="alert">{pageError}</p>}</section></AppShell>;
-  if (pageState === "error" || !view) return <AppShell active="projects" maxWidth={920} newTask={false}><section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-meta" role="alert">Could not load the project · {pageError}</p><button type="button" className="v2-btn" onClick={() => { setPageState("loading"); setPageError(""); void loadDay(date || undefined); }}>Retry</button></section></AppShell>;
+  const backLink = <Link href="/" className="v2-icon-btn v2-30d-back" aria-label="Home"><ArrowLeft size={22} aria-hidden="true" /></Link>;
+  if (pageState === "loading") return <AppShell active="projects" maxWidth={720} newTask={false}><div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">Loading 30 Days Project…</p><span className="v2-skel v2-30d-skel-line" /><span className="v2-skel v2-30d-skel-tabs" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div></AppShell>;
+  if (pageState === "missing") return <AppShell active="projects" maxWidth={720} newTask={false}>{backLink}<section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-body">Start recording your first 30-day experiment.</p><button type="button" className="v2-btn v2-btn-primary" disabled={busy} onClick={() => void start()}>{busy ? "Preparing…" : "Start 30 Days Project"}</button>{pageError && <p className="v2-meta" role="alert">{pageError}</p>}</section></AppShell>;
+  if (pageState === "error" || !view) return <AppShell active="projects" maxWidth={720} newTask={false}>{backLink}<section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-meta" role="alert">Couldn’t load the project · {pageError}</p><button type="button" className="v2-btn" onClick={() => { setPageState("loading"); setPageError(""); void loadDay(date || undefined); }}>Try again</button></section></AppShell>;
 
-  const today = view.calendar.find(day => day.isToday)?.date ?? view.date;
+  const today = todayOf(view);
   const done = view.items.filter(item => item.done).length;
   const readOnly = !canEditDate;
-  return <AppShell active="projects" maxWidth={920} newTask={false}>
-    <div className="v2-30d-stack">
-      <Link href="/" className="v2-back"><ArrowLeft size={16} aria-hidden="true" /> Home</Link>
-      <header className="v2-30d-header"><div><span className="v2-meta">{view.experiment.title}</span><h1 className="v2-h1">30 Days Project</h1><p className="v2-meta">Day {view.experiment.dayNumber} · {dateLabel(view.experiment.startDate)} – {dateLabel(view.experiment.endDate)}</p></div><div className="v2-30d-date-nav"><button type="button" className="v2-icon-btn" aria-label="Previous day" disabled={view.date <= addDays(view.experiment.startDate, -3)} onClick={() => changeDate(addDays(view.date, -1))}><ChevronLeft size={18} aria-hidden="true" /></button><label className="v2-30d-date-label"><span>{view.date === today ? "Today" : dateLabel(view.date)}</span><input aria-label="Choose record date" type="date" min={addDays(view.experiment.startDate, -3)} max={today} value={view.date} onChange={event => changeDate(event.target.value)} /></label><button type="button" className="v2-icon-btn" aria-label="Next day" disabled={view.date >= today} onClick={() => changeDate(addDays(view.date, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div></header>
-      <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project views"><button type="button" role="tab" aria-selected="true">Log</button><button type="button" role="tab" aria-selected="false" disabled title="Available after at least 7 days of data">Insights</button></div>
+  const isToday = view.date === today;
+  const dayName = isToday ? "Today" : view.date === addDays(today, -1) ? "Yesterday" : short(view.date);
+  const historyDates = [-3, -2, -1, 0].map(offset => addDays(view.date, offset));
+  const firstCell = view.calendar[0]?.date;
 
-      {readOnly && <p className="v2-30d-readonly" role="status">Past records are read-only. Checks and reflections can be edited for today and yesterday.</p>}
+  return <AppShell active="projects" maxWidth={720} newTask={false}>
+    <div className="v2-30d-stack">
+      <header className="v2-30d-header">
+        {backLink}
+        <div className="v2-30d-title"><h1>30 Days Project</h1><p className="v2-num">Day {view.experiment.dayNumber} · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+        <span className="v2-30d-header-spacer" aria-hidden="true" />
+      </header>
+
+      <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project views">
+        {(["log", "insights"] as const).map(id => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}>{id === "log" ? "Log" : "Insights"}</button>)}
+      </div>
+
+      {tab === "insights" ? <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights">
+        <ThirtyDaysInsights view={view} today={today} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0 }); }} />
+      </div> : <div role="tabpanel" id="thirty-panel-log" aria-labelledby="thirty-tab-log" className="v2-30d-stack">
+
+      {!isToday && <div className="v2-30d-viewing" role="status"><span><b>{dayName}</b> · {readOnly ? "Read-only. Checks and notes can be edited for today and yesterday." : "You can still edit this day."}</span><button type="button" className="v2-link-btn" onClick={() => changeDate(today)}>Back to today</button></div>}
+
       <section className="v2-panel v2-30d-panel" aria-labelledby="todo-title">
-        <div className="v2-30d-section-head"><div><h2 id="todo-title" className="v2-h2">To Do</h2><p className="v2-meta">{done} / {view.items.length} complete</p></div><button type="button" className="v2-btn" aria-pressed={editMode} onClick={() => setEditMode(value => !value)}>{editMode ? "Done" : "Edit"}</button></div>
-        {!view.items.length ? <p className="v2-meta">No items yet. Add your first one.</p> : <ul className="v2-30d-items">{view.items.map(item => <li key={item.id} className="v2-30d-item">
-          {editMode ? <><input aria-label={`${item.label} name`} className="v2-control" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} /><button type="button" className="v2-icon-btn" aria-label={`Delete ${item.label}`} disabled={busy || view.items.length <= 1} onClick={() => void archive(item)}><Trash2 size={17} aria-hidden="true" /></button></>
-            : <><button type="button" className="v2-30d-check" aria-pressed={item.done} aria-label={`${item.label} ${item.done ? "Completed, uncheck" : "Not completed, mark complete"}`} disabled={readOnly || busy} onClick={() => void saveCheck(item)}><span aria-hidden="true">{item.done ? <Check size={19} strokeWidth={3} /> : ""}</span></button><span className="v2-30d-item-label">{item.label}</span></>}
-        </li>)}</ul>}
-        {!editMode && <p className="v2-meta v2-30d-note">Unchecked items count as missed at the end of the day.</p>}
-        {editMode && <form className="v2-30d-add" onSubmit={addItem}><label className="v2-sr-only" htmlFor="thirty-day-new-item">New To Do item</label><input id="thirty-day-new-item" className="v2-control" value={newLabel} maxLength={30} onChange={event => setNewLabel(event.target.value)} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="New item" /><button type="submit" className="v2-btn v2-btn-primary" disabled={busy || !newLabel.trim() || view.items.length >= 12}><Plus size={16} aria-hidden="true" />Add</button></form>}
+        <div className="v2-30d-section-head">
+          <div className="v2-30d-todo-title"><h2 id="todo-title" className="v2-30d-h2-lg">To Do</h2><span className="v2-num" aria-label={`${done} of ${view.items.length} done`}><b>{done}</b> / {view.items.length}</span>{!isToday && <span className="v2-meta">{dayName}</span>}</div>
+          <button type="button" className="v2-30d-edit-btn" aria-pressed={editMode} onClick={() => { setEditMode(value => !value); setNewLabel(""); }}>{editMode ? "Done" : "Edit"}</button>
+        </div>
+        {!editMode ? <div className="v2-30d-fade" key="check">
+          {!view.items.length ? <p className="v2-meta">No items yet. Tap Edit to add your first one.</p> : <ul className="v2-30d-items">{view.items.map(item => <li key={item.id} className="v2-30d-item">
+            <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
+              <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={14} strokeWidth={3.2} />}</span>
+              <span className="v2-30d-item-label" lang="ko">{item.label}</span>
+            </button>
+          </li>)}</ul>}
+          <p className="v2-meta v2-30d-note">Items left unchecked are recorded as missed when the day ends.</p>
+        </div> : <div className="v2-30d-fade v2-30d-edit" key="edit">
+          <ul className="v2-30d-edit-list">{view.items.map(item => <li key={item.id}>
+            <input aria-label={`${item.label} name`} className="v2-control" lang="ko" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />
+            <button type="button" className="v2-30d-delete" aria-label={`Delete ${item.label}`} disabled={busy || view.items.length <= 1} onClick={() => void archive(item)}><Trash2 size={18} aria-hidden="true" /></button>
+          </li>)}</ul>
+          <form className="v2-30d-add" onSubmit={addItem}>
+            <label className="v2-sr-only" htmlFor="thirty-day-new-item">New To Do item</label>
+            <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => setNewLabel(event.target.value)} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="Add an item (e.g. Read 20 min)" />
+            <button type="submit" className="v2-btn v2-btn-primary" disabled={busy || !newLabel.trim() || view.items.length >= 12}><Plus size={16} aria-hidden="true" />Add</button>
+          </form>
+          <p className="v2-meta v2-30d-note">Deleted items keep their past records in Insights. Renaming continues the same item’s record.</p>
+        </div>}
       </section>
 
-      <section className="v2-30d-summary" aria-label="Experiment summary"><div className="v2-panel v2-30d-metric"><span className="v2-meta">Cumulative completion</span><strong className="v2-num">{view.summary.cumulativeRate}%</strong></div><div className="v2-panel v2-30d-metric"><span className="v2-meta">Longest streak</span><strong className="v2-num">{view.summary.longestStreak} days</strong></div><button type="button" className="v2-panel v2-30d-metric v2-30d-keep" aria-pressed={view.weekly.kept === true} disabled={weeklyBusy || view.weekly.weekStart > today} onClick={() => void saveWeekly()}><span className="v2-meta">Keep the current plan</span><strong>{weeklyBusy ? "Saving…" : view.weekly.kept === null ? "Not reviewed" : view.weekly.kept ? "✓ Kept" : "Reviewed · paused"}</strong></button></section>
+      <section className="v2-30d-summary" aria-label="Experiment summary">
+        <div className="v2-30d-tile"><span>Streak</span><strong className="v2-num">{view.summary.longestStreak}<small> {view.summary.longestStreak === 1 ? "day" : "days"}</small></strong></div>
+        <div className="v2-30d-tile"><span>Completion</span><strong className="v2-num">{view.summary.cumulativeRate}<small>%</small></strong></div>
+        <button type="button" className="v2-30d-tile v2-30d-keep" aria-pressed={view.weekly.kept === true} disabled={weeklyBusy || view.weekly.weekStart > today} onClick={() => void saveWeekly()}>
+          <span>Tidy space</span><strong>{weeklyBusy ? "Saving…" : view.weekly.kept === null ? "Not checked" : view.weekly.kept ? "✓ Kept" : "Not kept"}</strong>
+        </button>
+      </section>
 
-      <section className="v2-panel v2-30d-panel"><div className="v2-30d-section-head"><h2 className="v2-h2">30-day calendar</h2><span className="v2-meta">Select a date</span></div><div className="v2-30d-calendar">{monthGroups.map(([month, cells]) => <div className="v2-30d-month" key={month}><h3 className="v2-section-label">{monthLabel(`${month}-01`)}</h3><div className="v2-30d-calendar-grid" aria-label={`${monthLabel(`${month}-01`)} calendar`}>{cells.length > 0 && Array.from({ length: dayIndexMonday(cells[0].date) }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}{cells.map(cell => <button key={cell.date} type="button" className="v2-30d-calendar-day" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={cell.date === view.date || undefined} disabled={cell.isFuture} aria-label={`${cell.date}, ${cell.isFuture ? "Upcoming" : cell.rate === null ? "No items" : `${cell.rate}% complete`}${cell.isToday ? ", Today" : ""}`} onClick={() => changeDate(cell.date)}>{Number(cell.date.slice(-2))}</button>)}</div></div>)}</div></section>
+      <section className="v2-panel v2-30d-panel" aria-labelledby="cal-title">
+        <div className="v2-30d-section-head"><h2 id="cal-title" className="v2-h2 v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</h2><span className="v2-meta">Darker = more done</span></div>
+        <div className="v2-30d-weekdays" aria-hidden="true">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => <span key={day}>{day.slice(0, 2)}</span>)}</div>
+        <div className="v2-30d-calendar-grid">
+          {firstCell && Array.from({ length: dayIndexMonday(firstCell) }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}
+          {view.calendar.map(cell => { const n = Number(cell.date.slice(8)); return <button key={cell.date} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={cell.date === view.date || undefined} disabled={cell.isFuture} aria-current={cell.date === view.date ? "date" : undefined} aria-label={`${cell.date}, ${cell.isFuture ? "upcoming" : cell.isToday ? "today, in progress" : cell.rate === null ? "no items" : `${cell.rate}% complete`}`} onClick={() => changeDate(cell.date)}>{n === 1 && cell.date !== firstCell ? short(cell.date) : n}</button>; })}
+        </div>
+        <p className="v2-meta">Tap a day to open its record.</p>
+      </section>
 
-      <section className="v2-panel v2-30d-panel"><div className="v2-30d-section-head"><h2 className="v2-h2">Recent activity</h2><span className="v2-meta">Complete · Missed · In progress · N/A</span></div><div className="v2-30d-history-scroll"><table className="v2-30d-history"><thead><tr><th scope="col">Item</th>{[...Array(4)].map((_, index) => <th scope="col" key={index}>{dateLabel(addDays(view.date, index - 3))}</th>)}</tr></thead><tbody>{view.history.map(row => <tr key={row.itemId}><th scope="row">{row.label}</th>{row.days.map((status, index) => <td key={`${row.itemId}-${index}`}><span className="v2-30d-history-mark" data-state={status} aria-label={`${dateLabel(addDays(view.date, index - 3))} ${status === "done" ? "Complete" : status === "missed" ? "Missed" : status === "pending" ? "In progress" : "N/A"}`}>{status === "done" ? "■" : status === "missed" ? "✕" : status === "pending" ? "□" : "·"}</span></td>)}</tr>)}</tbody></table></div></section>
+      <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
+        <div className="v2-30d-history-head"><h2 id="history-title" className="v2-h2">By item</h2><span className="v2-30d-dots v2-num" aria-hidden="true">{historyDates.map(d => <span key={d}>{Number(d.slice(8))}</span>)}</span></div>
+        <ul className="v2-30d-history">{view.history.map(row => <li key={row.itemId}>
+          <span lang="ko">{row.label}</span>
+          <span className="v2-30d-dots">{row.days.map((status, index) => <span key={historyDates[index]} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(historyDates[index])} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}</span>)}</span>
+        </li>)}</ul>
+        <div className="v2-30d-legend" aria-hidden="true"><span><i data-state="done" />Done</span><span><i data-state="missed" />Missed ✕</span><span><i data-state="pending" />In progress</span></div>
+      </section>
 
-      <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title"><div className="v2-30d-section-head"><div><h2 id="reflection-title" className="v2-h2">Daily Reflection</h2><p className="v2-meta">{dateLabel(view.date)}</p></div><span className="v2-meta" aria-live="polite">{reflectionSave === "saving" ? "Saving…" : reflectionSave === "pending" ? "Waiting to save" : reflectionSave === "saved" && view.reflection.updatedAt ? `Saved ${new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(new Date(view.reflection.updatedAt))}` : reflectionSave === "failed" ? "Save failed" : view.reflection.updatedAt ? "Saved" : "Not started"}</span></div><div className="v2-30d-prompts"><p>What went well today?</p><p>Which items did you miss, and what got in the way?</p><p>What is one thing you will change tomorrow?</p></div><label htmlFor="thirty-day-reflection" className="v2-label">Today&apos;s note</label><textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder="Write a note about today." />{reflectionError && <p className="v2-meta v2-danger-text" role="alert">{reflectionError}</p>}<div className="v2-30d-reflection-actions"><button type="button" className="v2-btn v2-btn-primary" disabled={readOnly || reflectionSave === "saving" || reflectionValue === view.reflection.body} onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.value === reflectionValue ? reflectionRetry.current.id : undefined)}>Save</button>{reflectionSave === "failed" && <button type="button" className="v2-btn" onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.id)}>Retry</button>}<span className="v2-meta">{reflectionValue.length} / 5,000</span></div></section>
+      <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title">
+        <div className="v2-30d-section-head"><h2 id="reflection-title" className="v2-30d-h2-lg">Daily Reflection</h2><span className="v2-meta v2-num">{short(view.date)}</span></div>
+        <div className="v2-30d-prompts"><b>Questions to consider</b><ul>{PROMPTS.map(prompt => <li key={prompt}>{prompt}</li>)}</ul></div>
+        <label htmlFor="thirty-day-reflection" className="v2-30d-label">{isToday ? "Today's note" : `Note · ${short(view.date)}`}</label>
+        <textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder="No need to answer each question. Write whatever comes to mind." />
+        {reflectionError && <p className="v2-meta v2-danger-text" role="alert">{reflectionError}</p>}
+        <div className="v2-30d-reflection-actions">
+          <span className="v2-meta" aria-live="polite" data-saved={reflectionSave === "saved" || undefined}>{reflectionSave === "saving" ? "Saving…" : reflectionSave === "pending" ? `${reflectionValue.length} chars · not saved yet` : reflectionSave === "saved" && view.reflection.updatedAt ? `Saved · ${new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(new Date(view.reflection.updatedAt))}` : reflectionSave === "failed" ? "Save failed" : view.reflection.updatedAt ? "Saved" : "Not written yet"}</span>
+          {reflectionSave === "failed" && <button type="button" className="v2-btn" onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.id)}><RotateCcw size={15} aria-hidden="true" />Retry</button>}
+          <button type="button" className="v2-btn v2-btn-primary" disabled={readOnly || reflectionSave === "saving" || reflectionValue === view.reflection.body} onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.value === reflectionValue ? reflectionRetry.current.id : undefined)}>Save</button>
+        </div>
+      </section>
+      </div>}
 
-      {notice && <div className="v2-30d-snackbar" role="status">{notice.text}{notice.undo && <button type="button" className="v2-link-btn" onClick={notice.undo}><RotateCcw size={14} aria-hidden="true" /> Undo</button>}</div>}
+      {notice && <div className="v2-30d-snackbar" role="status"><span>{notice.text}</span>{notice.undo && <button type="button" className="v2-link-btn" onClick={notice.undo}><RotateCcw size={14} aria-hidden="true" /> Undo</button>}</div>}
       {pageError && <p className="v2-meta" role="alert">{pageError}</p>}
     </div>
   </AppShell>;

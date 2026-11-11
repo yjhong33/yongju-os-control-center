@@ -1,0 +1,22 @@
+# 30 Days Project insights — proposed API contract (Claude → Codex handoff)
+
+Status: **proposed**. The Insights tab currently works without a new route. This contract describes moving the calculation to the server.
+
+## Current implementation (frontend only, no server change)
+
+- `app/components/v2/personal-os/thirty-days-insights.tsx` calls the existing `GET /api/life/30days/projects/:id/day?date=` once per 4 elapsed days (`coverageDates`, at most 8 calls for 30 days). Each response's `history` covers the selected date and the 3 days before it.
+- `lib/personal-os/thirty-days-insights.mjs` merges the responses (`mergeDayViews`) and computes everything (`computeThirtyDayInsights`). It is pure and deterministic, covered by `tests/personal-os-30days-insights.test.mjs`. There is no model call and no generated text; sentences are fixed templates.
+- The definitions follow `docs/design/30days/HANDOFF.md` §6: today is never scored, ripple effect returns sample days and `lowConfidence` when either side is under 7 days, and the weekday pattern is `null` below 14 recorded days.
+
+## Proposed route
+
+`GET /api/life/30days/projects/:id/insights?period=all|week|d7&base=<itemId>`. Session-scoped like the other 30days routes, read only.
+The response is the return value of `computeThirtyDayInsights(experiment, record, { period, baseItemId, activeItemIds })`, where `record` is built directly from `personal_os_day_items` / `personal_os_day_checks` / `personal_os_day_weekly_keeps` instead of from day responses. Errors: 401 unauthorized, 404 not_found, 422 invalid_input (unknown period).
+
+## Gaps the server route would close
+
+1. **Fewer requests.** One request replaces up to 8 day requests.
+2. **Reflection keywords** (design §3.3 ⑦) are not shown. There is no endpoint that lists reflections across dates. Keyword counting would need an agreed rule; no LLM.
+3. **Rename history** (`personal_os_day_item_revisions`) is not shown in Insights.
+
+No D1 schema change is needed for 1. Once the route exists, the frontend swaps `load()` to call it and keeps the same rendering.
