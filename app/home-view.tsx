@@ -3,6 +3,8 @@ import type { AttentionData, GmailAttentionData, HomeData, LibraryItem } from ".
 import Link from "next/link";
 import { Archive, Check, FolderKanban, Inbox, LayoutList, Mail, Plus, RefreshCw } from "lucide-react";
 import ThirtyDaysHomeCard, { ThirtyDaysProjectCard } from "./components/v2/home/thirty-days-home-card";
+import HomeTodo from "./components/v2/home/home-todo";
+import { Kanban, Tray } from "@phosphor-icons/react/ssr";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
@@ -78,7 +80,7 @@ export default function HomeView({ life, lamEntries, attention, gmailAttention, 
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && attention !== null && attention.summary.total === 0;
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><FolderKanban size={16} aria-hidden="true" className="v2-sec-icon" />Next Actions</h2><Link href="/projects">All projects</Link></div>
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>Next Actions</h2><Link href="/projects">All projects</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
             {tasksLoading && <p role="status" className="v2-meta">Loading tasks…</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
@@ -114,6 +116,8 @@ export default function HomeView({ life, lamEntries, attention, gmailAttention, 
       </header>
 
       <HomeWeeklyConcept today={today} />
+
+      <HomeTodo />
 
       {/* The experiment is an ordinary Next Actions card once it exists; this entry only offers to start it. */}
       {!life.projects.some(project => isExperiment(project.id)) && <ThirtyDaysHomeCard />}
@@ -186,7 +190,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
   }, [all, gmailHasMore, gmailFirstPage, gmailAttention]);
 
   if (!attention) return <section className="v2-home-sec v2-home-left v2-role-attention" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention</h2><Link href="/archive">Archive</Link></div>
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="rose" aria-hidden="true"><Tray size={16} weight="duotone" /></span>Needs Attention</h2><Link href="/archive">Archive</Link></div>
     {error ? <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{error === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2F">Sign in again</a></> : <>Couldn’t load this week’s mail and materials. Nothing was changed. {retry && <button type="button" className="v2-link-btn" onClick={retry}>Try again</button>}</>}</p>
       : <p className="v2-meta" role="status" style={{ margin: 0 }}>Loading…</p>}
   </section>;
@@ -235,7 +239,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
   };
   const syncLabel = syncing ? "Syncing Gmail" : gmailAttention?.sync.moreAvailable ? "Sync older Gmail messages" : "Sync Gmail now";
   return <section className="v2-home-sec v2-home-left v2-role-attention v2-must" aria-labelledby="new-h">
-    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><Inbox size={16} aria-hidden="true" className="v2-sec-icon" />Needs Attention{total > 0 && <span className="v2-must-count v2-num" data-must-count="" aria-label={`${unconfirmed} to confirm of ${total}`}>{unconfirmed}/{total}</span>}</h2>
+    <div className="v2-home-sec-head"><h2 id="new-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="rose" aria-hidden="true"><Tray size={16} weight="duotone" /></span>Needs Attention{total > 0 && <span className="v2-must-count v2-num" data-must-count="" aria-label={`${unconfirmed} to confirm of ${total}`}>{unconfirmed}/{total}</span>}</h2>
       <span className="v2-must-actions"><button type="button" className="v2-icon-btn" aria-label={syncLabel} title={syncLabel} aria-busy={syncing || undefined} disabled={syncing || gmailAttention?.state === "not_connected"} onClick={() => void syncInbox()}><RefreshCw size={17} aria-hidden="true" className={syncing ? "v2-spin-icon" : undefined} /></button><Link href="/archive" className="v2-icon-btn" aria-label="Archive" title="Archive"><Archive size={17} aria-hidden="true" /></Link></span></div>
     {gmailAttention?.sync.lastSuccessAt && <p className="v2-must-sync v2-num"><Mail size={12} aria-hidden="true" />Gmail · last synced {formatArrival(gmailAttention.sync.lastSuccessAt)}</p>}
     {gmailAttention?.state === "not_connected" && <p className="v2-must-sync">Gmail isn’t connected. <Link href="/api/gmail/connect">Connect</Link></p>}

@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CalendarClock, ChartColumn, Flame, GitCompareArrows, Info, Lightbulb, ListOrdered, RefreshCw, Sparkles, type LucideIcon } from "lucide-react";
+import { Info, Lightbulb, RefreshCw } from "lucide-react";
+import { CalendarCheck, ChartBar, Fire, GitDiff, ListNumbers, Sparkle } from "@phosphor-icons/react/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, coverageDates, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
 
@@ -13,8 +15,8 @@ const PERIODS: { id: Period; label: string }[] = [{ id: "all", label: "전체" }
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
-function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: string; icon: LucideIcon; tone: string; aside?: ReactNode }) {
-  return <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={14} /></span>{title}</h2>{aside}</div>;
+function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode }) {
+  return <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}</h2>{aside}</div>;
 }
 
 /**
@@ -47,7 +49,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   const insights = useMemo(() => record ? computeThirtyDayInsights({ startDate: experiment.startDate, endDate: experiment.endDate, today }, record, { period, baseItemId: base, activeItemIds: activeIds }) : null, [record, experiment.startDate, experiment.endDate, today, period, base, activeIds]);
 
   if (state.kind === "loading") return <div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">인사이트 불러오는 중…</p><span className="v2-skel v2-30d-skel-chips" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div>;
-  if (state.kind === "error" || !insights || !record) return <section className="v2-panel v2-30d-panel"><Head id="ins-error" title="인사이트" icon={ChartColumn} tone="teal" /><p className="v2-30d-hint" role="alert">인사이트를 불러오지 못했어요 · {state.kind === "error" ? state.message : ""}</p><button type="button" className="v2-btn v2-30d-btn" onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />다시 시도</button></section>;
+  if (state.kind === "error" || !insights || !record) return <section className="v2-panel v2-30d-panel"><Head id="ins-error" title="인사이트" icon={ChartBar} tone="teal" /><p className="v2-30d-hint" role="alert">인사이트를 불러오지 못했어요 · {state.kind === "error" ? state.message : ""}</p><button type="button" className="v2-btn v2-30d-btn" onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />다시 시도</button></section>;
 
   const { summary, daily, items, keystone, streaks, slipping, weekday, suggestion } = insights;
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
@@ -59,7 +61,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     </div>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-summary">
-      <Head id="ins-summary" title="요약" icon={Sparkles} tone="teal" />
+      <Head id="ins-summary" title="요약" icon={Sparkle} tone="teal" />
       <div className="v2-30d-stats">
         <div><span>평균 달성률</span><strong className="v2-num" data-tone="teal">{summary.rate ?? "–"}<small>{summary.rate === null ? "" : "%"}</small></strong></div>
         <div><span>완료 / 전체</span><strong className="v2-num">{summary.done}<small>/{summary.eligible}</small></strong></div>
@@ -70,7 +72,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-trend">
-      <Head id="ins-trend" title="일별 달성률" icon={ChartColumn} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
+      <Head id="ins-trend" title="일별 달성률" icon={ChartBar} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
         <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
         {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * 12}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
@@ -79,7 +81,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">
-      <Head id="ins-items" title="항목별 달성률" icon={ListOrdered} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
+      <Head id="ins-items" title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
         <div className="v2-30d-meter-head"><span lang="ko">{item.label}{item.itemId === insights.lowestItem && <b className="v2-30d-badge">가장 낮음</b>}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">· {item.done}/{item.eligible}</span></span></div>
         <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${item.rate}%`, animationDelay: `${120 + index * 40}ms` }} /></span>
@@ -87,7 +89,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     </section>
 
     {baseOptions.length > 1 && keystone && <section className="v2-panel v2-30d-panel" aria-labelledby="ins-ripple">
-      <Head id="ins-ripple" title="연쇄 효과" icon={GitCompareArrows} tone="rose" />
+      <Head id="ins-ripple" title="연쇄 효과" icon={GitDiff} tone="rose" />
       <label className="v2-30d-select"><span>기준 항목</span><select value={keystone.baseItemId} onChange={event => setBaseItemId(event.target.value)}>{baseOptions.map(item => <option key={item.itemId} value={item.itemId}>{item.label}</option>)}</select></label>
       <p className="v2-30d-hint">기준 항목을 지킨 날과 놓친 날, 나머지 항목의 달성률을 비교해요.</p>
       <div className="v2-30d-compare">
@@ -98,14 +100,14 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     </section>}
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-streak">
-      <Head id="ins-streak" title="연속 기록" icon={Flame} tone="amber" />
+      <Head id="ins-streak" title="연속 기록" icon={Fire} tone="amber" />
       {streaks.length === 0 && slipping.length === 0 && <p className="v2-30d-hint">2일 이상 이어진 기록이 아직 없어요.</p>}
       {streaks.length > 0 && <ul className="v2-30d-streaks">{streaks.slice(0, 4).map(s => <li key={s.itemId}><span className="v2-30d-streak-k">이어지는 중</span><span lang="ko" className="v2-30d-streak-name">{s.label}</span><strong className="v2-num">{s.days}<small>일 연속</small></strong></li>)}</ul>}
       {slipping.map(s => <p key={s.itemId} className="v2-30d-slip"><span><b lang="ko">{s.label}</b> {s.days}일째 미완료</span><span>{s.doneToday ? "오늘 다시 시작했어요" : "오늘 하면 다시 시작"}</span></p>)}
     </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-weekday">
-      <Head id="ins-weekday" title="요일별 패턴" icon={CalendarClock} tone="sky" aside={!weekday ? <span className="v2-30d-sub v2-num">{Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일</span> : undefined} />
+      <Head id="ins-weekday" title="요일별 패턴" icon={CalendarCheck} tone="sky" aside={!weekday ? <span className="v2-30d-sub v2-num">{Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일</span> : undefined} />
       <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
         {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: [40, 65, 50, 80, 55, 35, 60][index], days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
       </div>

@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowLeft, CalendarDays, CalendarRange, ChartColumn, Check, ListChecks, NotebookPen, Pencil, Plus, RotateCcw, Rows3, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayView } from "./thirty-days-data";
@@ -19,7 +21,7 @@ const draftKey = (projectId: string, date: string) => `curlio-30days:reflection:
 const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤 상황에서 무너졌나?", "내일 하나만 바꾼다면?"];
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
-const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartColumn }] as const;
+const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const timeKo = (ms: number) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 export default function ThirtyDaysScreen() {
@@ -169,7 +171,12 @@ export default function ThirtyDaysScreen() {
   const saveCheck = async (item: ThirtyDayItem) => {
     if (!view || !canEditDate || pendingChecks.has(item.id)) return;
     const next = !item.done; const selected = view.date;
-    const flip = (done: boolean) => setView(current => current ? { ...current, items: current.items.map(row => row.id === item.id ? { ...row, done } : row) } : current);
+    // The tile and its column in 항목별 기록 change together, at once; the re-read after the last check confirms both.
+    const flip = (done: boolean) => setView(current => current ? {
+      ...current,
+      items: current.items.map(row => row.id === item.id ? { ...row, done } : row),
+      history: current.history.map(row => row.itemId !== item.id ? row : { ...row, days: row.days.map((status, index) => index !== row.days.length - 1 || status === "na" ? status : done ? "done" : selected >= todayOf(current) ? "pending" : "missed") }),
+    } : current);
     flip(next); checksInFlight.current += 1;
     setPendingChecks(current => new Set(current).add(item.id));
     try {
@@ -257,8 +264,8 @@ export default function ThirtyDaysScreen() {
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
   const historyDates = [-3, -2, -1, 0].map(offset => addDays(view.date, offset));
   const firstCell = view.calendar[0]?.date;
-  const head = (id: string, title: string, Icon: typeof ListChecks, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
-    <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={14} /></span>{title}{extra}</h2>{aside}</div>;
+  const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
+    <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
   return <AppShell active="projects" maxWidth={720} newTask={false}>
     <div className="v2-30d-stack">
@@ -269,7 +276,7 @@ export default function ThirtyDaysScreen() {
       </header>
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
-        {head("period-title", "실험 기간", CalendarRange, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
+        {head("period-title", "실험 기간", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
         <div className="v2-30d-period-fields">
           <label className="v2-label">시작일<input className="v2-control" type="date" required value={periodDraft.start} max={periodDraft.end || undefined} onChange={event => setPeriodDraft(d => ({ ...d, start: event.target.value }))} /></label>
           <label className="v2-label">종료일<input className="v2-control" type="date" required value={periodDraft.end} min={periodDraft.start || undefined} onChange={event => setPeriodDraft(d => ({ ...d, end: event.target.value }))} /></label>
@@ -281,7 +288,7 @@ export default function ThirtyDaysScreen() {
       </form>}
 
       <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>
-        {TABS.map(({ id, label, icon: Icon }) => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}
+        {TABS.map(({ id, label, icon: Icon }) => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}><Icon size={16} weight={tab === id ? "duotone" : "regular"} aria-hidden="true" />{label}</button>)}
         <span className="v2-30d-tab-ink" aria-hidden="true" />
       </div>
 
@@ -315,7 +322,7 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="cal-title">
-        {head("cal-title", "달력", CalendarDays, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
+        {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
           <span className="v2-30d-scale" aria-hidden="true"><i data-rate="low" /><i data-rate="medium" /><i data-rate="high" /></span>)}
         <div className="v2-30d-weekdays" aria-hidden="true">{WEEKDAYS_KO.map(day => <span key={day}>{day}</span>)}</div>
         <div className="v2-30d-calendar-grid">
@@ -325,8 +332,8 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
-        {head("history-title", "항목별 기록", Rows3, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyDates.map(d => <span key={d}>{Number(d.slice(8))}</span>)}</span>)}
-        <ul className="v2-30d-history">{view.history.map(row => <li key={row.itemId}>
+        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyDates.map(d => <span key={d}>{Number(d.slice(8))}</span>)}</span>)}
+        <ul className="v2-30d-history">{view.history.filter(row => view.items.some(item => item.id === row.itemId) || row.days.some(status => status !== "na")).map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
           <span className="v2-30d-dots">{row.days.map((status, index) => <span key={historyDates[index]} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(historyDates[index])} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>)}</span>
         </li>)}</ul>
@@ -334,7 +341,7 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title">
-        {head("reflection-title", "Daily Reflection", NotebookPen, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
+        {head("reflection-title", "Daily Reflection", NotePencil, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
         <div className="v2-30d-prompts"><b>생각해 볼 질문</b><ul>{PROMPTS.map(prompt => <li key={prompt}>{prompt}</li>)}</ul></div>
         <label htmlFor="thirty-day-reflection" className="v2-30d-label">{isToday ? "오늘의 코멘트" : `${short(view.date)} 코멘트`}</label>
         <textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" lang="ko" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder="질문에 하나씩 답하지 않아도 돼요. 떠오르는 대로 적어 주세요." />

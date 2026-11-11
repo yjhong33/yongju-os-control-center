@@ -8,7 +8,9 @@ import Notice from "./notice";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import IntentLink from "./intent-link";
-import { CalendarDays, FolderKanban, Home, LogOut, Search, Settings, type LucideIcon } from "lucide-react";
+import { LogOut, Search } from "lucide-react";
+import { CalendarDots, GearSix, House, Kanban } from "@phosphor-icons/react/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
 import BrandLockup from "./brand";
 import SidebarTaskButton from "./tasks/sidebar-task-button";
@@ -18,7 +20,7 @@ import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs"
 type NavKey = "home" | "calendar" | "projects" | "archive" | "settings" | "none";
 type NavItem = { key: string; label: string; href: string; available: boolean; interimHref?: string; pendingReason?: string };
 
-const ICONS: Record<string, LucideIcon> = { home: Home, calendar: CalendarDays, projects: FolderKanban, settings: Settings };
+const ICONS: Record<string, PhosphorIcon> = { home: House, calendar: CalendarDots, projects: Kanban, settings: GearSix };
 
 /** v2 app shell (UX-02): 220px left menu at ≥1024px, bottom four tabs (Home · Calendar · Projects · Settings) below.
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
@@ -72,7 +74,7 @@ function SideLink({ item, active }: { item: NavItem; active: NavKey }) {
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
   if (!href) return <span className="v2-nav" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}<span className="v2-soon">Soon</span></span>;
-  return <IntentLink className="v2-nav" href={href} aria-current={current} title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}</IntentLink>;
+  return <IntentLink className="v2-nav" href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" />{item.label}</IntentLink>;
 }
 
 function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
@@ -80,5 +82,5 @@ function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
   if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}<span className="v2-sr-only"> (coming soon)</span></span>;
-  return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={20} aria-hidden="true" />{item.label}</IntentLink>;
+  return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" />{item.label}</IntentLink>;
 }

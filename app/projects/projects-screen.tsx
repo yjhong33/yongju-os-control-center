@@ -19,6 +19,7 @@ import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "@/app/components/v2/shell-skeleton";
 import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
+import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
 
@@ -45,6 +46,8 @@ function readParams(): Params {
 /** /projects (UX-02): one shell for the list, a project's detail (?id=) and a project screen opened directly (?module=). */
 /** Ids archived in this page visit, shown as archived until the re-read confirms it (UX-15). */
 const justArchived = new Set<string>();
+/** Restoring or moving a project out of Archived forgets that it was archived in this visit. */
+const stateChanged = (id: string, next: ProjectState) => { if (next !== "archived") justArchived.delete(id); else justArchived.add(id); };
 
 export default function ProjectsScreen() {
   const [params, setParams] = useState<Params>(() => readParams());
@@ -62,11 +65,13 @@ export default function ProjectsScreen() {
   const library = usePrivateRead<{ items: LibraryItem[] }>("/api/library");
   const moduleLinksRead=usePrivateRead<{ok:boolean;links:ModuleLink[]}>('/api/project-modules');
   const moduleLinks=moduleLinksRead.data?.links??null;
+  useProjectOverrides();
 
   // Active Curlio project names, offered as the experiment task's project label (it stays a label until the API links ids).
   if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} projectTitles={(life.data?.life.projects ?? []).filter(p => !p.archivedAt && p.status === "active").map(p => p.title)} />;
   if (!life.data) return <AppShell active="projects"><PrivateReadState read={life} /></AppShell>;
-  const { projects, goals, journal } = life.data.life;
+  const { goals, journal } = life.data.life;
+  const projects = withOverrides(life.data.life.projects);
   const libraryItems = library.data?.items ?? [];
   const project = params.id ? projects.find(item => item.id === params.id) : undefined;
   const projectLink=project?moduleLinks?.find(link=>link.projectId===project.id)??null:null;
@@ -118,7 +123,9 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}</div></section>
     </>}
-    {rest.length > 0 && <details className="v2-details"><summary>On hold, complete or archived · {rest.length}</summary><div className="v2-project-grid">{rest.map(card)}</div></details>}
+    {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>On hold, complete or archived<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
+      <InactiveProjects projects={rest} href={p => href({ id: p.id })} onChanged={stateChanged} onOpen={(p, event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate({ id: p.id }); }} />
+    </details>}
   </>;
 }
 
@@ -167,6 +174,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
         {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
         {!project.archivedAt&&<span className="v2-quick-row"><button type="button" className="v2-icon-btn" aria-label="Edit project" aria-expanded={editing} onClick={()=>setEditing(v=>!v)}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></span>}
       </header>
+      <ProjectStateBanner project={project} onChanged={stateChanged} />
       {projectError&&<p className="v2-meta" role="alert">Couldn’t save the project ({projectError}). Check the latest state.</p>}
       <ConfirmDialog open={archiving} title="Archive this project?" confirmLabel="Archive" busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>“{project.title}” leaves the active lists. Its notes, materials, learning records and links are kept, and it can be restored.</ConfirmDialog>
       {editing ? <ProjectForm project={project} onCancel={()=>setEditing(false)} onDone={()=>setEditing(false)} />
