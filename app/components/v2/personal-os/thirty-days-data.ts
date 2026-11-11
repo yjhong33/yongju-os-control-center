@@ -29,6 +29,27 @@ async function request<T>(path: string, { method = "GET", body }: RequestOptions
 }
 
 export const mutationId = () => crypto.randomUUID();
+
+/** Experiment period change: existing `PATCH /api/life/projects/:id` (docs/contracts/personal-os.md). Records are kept. */
+async function updatePeriod(projectId: string, periodStart: string, periodEnd: string, clientMutationId = mutationId()) {
+  const response = await fetch(`/api/life/projects/${encodeURIComponent(projectId)}`, {
+    method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ periodStart, periodEnd, clientMutationId }),
+  });
+  const result = await response.json().catch(() => null) as { periodStart?: string; periodEnd?: string; error?: { message?: string; code?: string } } | null;
+  if (!response.ok) {
+    const error = new Error(result?.error?.message ?? "The period could not be saved.") as Error & { status: number; code: string };
+    error.status = response.status; error.code = result?.error?.code ?? "request_failed";
+    throw error;
+  }
+  return result as { id: string; periodStart: string; periodEnd: string };
+}
+
+/** The day endpoint accepts dates from 3 days before the start through the end; keep requests inside that window. */
+export const clampToPeriod = (date: string, startDate: string, endDate: string, addDays: (d: string, n: number) => string) => {
+  const min = addDays(startDate, -3);
+  return date < min ? startDate : date > endDate ? endDate : date;
+};
 const enc = (value: string) => encodeURIComponent(value);
 export const thirtyDaysApi = {
   active: () => request<ThirtyDayActive>("active"),
@@ -44,5 +65,6 @@ export const thirtyDaysApi = {
   restoreItem: (id: string, clientMutationId = mutationId()) => request<{ id: string; restored: true }>(`items/${enc(id)}/restore`, { method: "POST", body: { clientMutationId } }),
   check: (id: string, date: string, done: boolean, clientMutationId = mutationId()) => request<{ itemId: string; date: string; done: boolean }>(`items/${enc(id)}/checks/${enc(date)}`, { method: "PUT", body: { done, clientMutationId } }),
   weekly: (projectId: string, weekStart: string, kept: boolean, clientMutationId = mutationId()) => request<{ weekStart: string; kept: boolean }>(`projects/${enc(projectId)}/weekly/${enc(weekStart)}`, { method: "PUT", body: { kept, clientMutationId } }),
+  updatePeriod,
   reflection: (projectId: string, date: string, body: string, clientMutationId = mutationId()) => request<{ body: string; updatedAt: number }>(`projects/${enc(projectId)}/reflections/${enc(date)}`, { method: "PUT", body: { body, clientMutationId } }),
 };

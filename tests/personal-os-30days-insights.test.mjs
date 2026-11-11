@@ -20,7 +20,7 @@ test('coverage dates make each 4-day history window cover the experiment through
   assert.deepEqual(coverageDates(experiment), ['2026-11-09']);
   assert.deepEqual(coverageDates({ ...experiment, today: '2026-11-20' }), ['2026-11-09', '2026-11-13', '2026-11-17', '2026-11-20']);
   assert.deepEqual(coverageDates({ ...experiment, today: '2026-12-30' }).at(-1), '2026-12-05');
-  assert.deepEqual(coverageDates({ ...experiment, today: '2026-11-04' }), ['2026-11-04']);
+  assert.deepEqual(coverageDates({ ...experiment, today: '2026-11-01' }), ['2026-11-06']);
 });
 
 test('merge maps each history column to its date and keeps the latest label and weekly keep', () => {

@@ -303,6 +303,14 @@ html[data-theme="dark"] .v2-30d-reflection-actions > .v2-meta[data-saved] { colo
 .v2-30d-skel-tabs { height: 52px; }
 .v2-30d-skel-block { height: 180px; border-radius: 20px; }
 
+/* Period editor (header calendar button) */
+.v2-30d-period-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.v2-30d-period-fields .v2-control { min-width: 0; }
+.v2-30d-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.v2-30d-quick .v2-30d-chip:disabled { opacity: .45; }
+.v2-30d-home-status { font-size: 22px !important; line-height: 30px !important; letter-spacing: -.3px !important; }
+@media (max-width: 340px) { .v2-30d-period-fields { grid-template-columns: minmax(0, 1fr); } }
+
 /* Insights */
 .v2-30d-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .v2-30d-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--v2-line); border-radius: 22px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }

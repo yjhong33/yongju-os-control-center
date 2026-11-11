@@ -67,6 +67,8 @@ Missing habit key = `{ "state": "unknown", "causes": [] }` via shared `getHabitL
 
 Response: `{"id":"<projectId>","periodStart":"2026-11-06","periodEnd":"2026-12-05"}`. Existing project required; this does not bootstrap or change other columns.
 
+2026-11-12: the private Worker (`worker/private-api.mjs`) now routes `PATCH /api/life/projects/:id` to this handler. Before this the store and tests supported it but the Worker returned 404. The 30 Days screen's period editor uses it. No other method or column changed (`tests/personal-os-worker.test.mjs`).
+
 ### Tasks
 
 `GET /api/life/projects/:id/tasks` → task array, newest created first; optional `?status=open|completed|on_hold&overdue=true|false`. Overdue uses shared `isOverdue` and server today.
