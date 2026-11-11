@@ -106,3 +106,12 @@ MUST (Frontend, Claude): 계약 §9.
 - 호환성, 소유자 격리, 본문 D1 미저장, 마이그레이션 왕복을 합성 데이터로 검증한다.
 - 실메일 정리 패턴 검증: 미검증
 - Gmail 앱 딥링크 실기기 검증: 프론트 범위, 미검증
+
+## 프론트엔드 결과 (Claude, 2026-11-12)
+
+- 독 3번째 탭 Attention + 배지(`/api/gmail/attention/summary`, Promotions 제외), 사이드바 행 배지.
+- `/attention` 메일함: 상태 세그먼트, 카테고리 칩(개수), 날짜 그룹, 커서 페이지(자동 로드), 저장분 끝나면 Gmail 이전 메일 sync, Reply needed Focus 카드 + Triage.
+- `/attention?m=<messageId>` 리더: 정리된 HTML을 sandbox iframe(스크립트 불가)의 흰 카드에 표시, 숨긴 코드 보기, 광고 외부 이미지 기본 차단·이미지 표시, 나중에(오늘 저녁/내일 아침/다음 주)·숨기기·Confirm, 원문 보기(Gmail 앱 우선, 웹 fallback).
+- Home 카드: 상위 5건 + Attention 링크, 메일 행은 앱 안 리더로 이동.
+- 미구현(백엔드 Phase 2 대기): 메일별 카테고리 수정, 발신자 규칙, 기한 배지(`dueHint`는 값이 오면 표시).
+- 미검증: 실메일 정리 패턴, Gmail 앱 특정 메일 직접 열기(실기기).

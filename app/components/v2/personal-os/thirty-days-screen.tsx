@@ -263,6 +263,9 @@ export default function ThirtyDaysScreen() {
   const isToday = view.date === today;
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
   const historyDates = [-3, -2, -1, 0].map(offset => addDays(view.date, offset));
+  // The day endpoint always sends the 4 days ending at the viewed date. Days before the experiment's start are not
+  // records of this experiment, so 항목별 기록 starts at the start date (e.g. moved to 11/12 → no 11/9–11/11 columns).
+  const historyCols = historyDates.map((date, index) => ({ date, index })).filter(col => col.date >= view.experiment.startDate);
   const firstCell = view.calendar[0]?.date;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
@@ -332,11 +335,11 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
-        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyDates.map(d => <span key={d}>{Number(d.slice(8))}</span>)}</span>)}
-        <ul className="v2-30d-history">{view.history.filter(row => view.items.some(item => item.id === row.itemId) || row.days.some(status => status !== "na")).map(row => <li key={row.itemId}>
+        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date}>{Number(col.date.slice(8))}</span>)}</span>)}
+        {historyCols.length === 0 ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{view.history.filter(row => view.items.some(item => item.id === row.itemId) || row.days.some(status => status !== "na")).map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
-          <span className="v2-30d-dots">{row.days.map((status, index) => <span key={historyDates[index]} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(historyDates[index])} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>)}</span>
-        </li>)}</ul>
+          <span className="v2-30d-dots">{historyCols.map(({ date, index }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(date)} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>
+        </li>)}</ul>}
         <div className="v2-30d-legend" aria-hidden="true"><span><i data-state="done" />완료</span><span><i data-state="missed" />미완료</span><span><i data-state="pending" />진행 중</span></div>
       </section>
 

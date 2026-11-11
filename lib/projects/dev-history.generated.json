@@ -771,6 +771,24 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/2026-11-10-upload-failure.md",
+   "title": "production upload failure diagnosis",
+   "date": "2026-11-10",
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-11-10-upload-failure.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/2026-11-11-needs-attention-mailbox.md",
+   "title": "NA-01 Needs Attention 메일함 (독 탭 · 전체 메일 · 본문 리더)",
+   "date": "2026-11-11",
+   "status": "Phase 1 PR 검토 대기 (backend: Codex) · Proposed (frontend: Claude, 백엔드 계약 머지 후 Ready)",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/2026-11-11-needs-attention-mailbox.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/READY-001-codex-roundtrip-status-card.md",
    "title": "READY-001 Codex 첫 왕복 상태 카드",
    "date": null,
@@ -860,6 +878,15 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/GMAIL-NEEDS-ATTENTION.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/GMAIL-TOKEN-KEY-SECURITY-RESPONSE-PLAN.md",
+   "title": "Gmail Token Key Security Response Plan",
+   "date": null,
+   "status": "release-blocking finding; no production changes performed during this review.",
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/GMAIL-TOKEN-KEY-SECURITY-RESPONSE-PLAN.md"
   },
   {
    "kind": "result",
@@ -962,6 +989,15 @@
   },
   {
    "kind": "result",
+   "file": "docs/results/NA-01-RELEASE-PREFLIGHT.md",
+   "title": "NA-01 release preflight",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/NA-01-RELEASE-PREFLIGHT.md"
+  },
+  {
+   "kind": "result",
    "file": "docs/results/PERSONAL-OS-30DAYS-RELEASE-PREFLIGHT.md",
    "title": "Personal OS 30 Days Release Preflight",
    "date": null,
@@ -977,6 +1013,15 @@
    "status": null,
    "state": "unknown",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/PERSONAL-OS-FINAL-QA.md"
+  },
+  {
+   "kind": "result",
+   "file": "docs/results/PRODUCTION-UPLOAD-2026-11-10.md",
+   "title": "production upload failure",
+   "date": null,
+   "status": null,
+   "state": "unknown",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/docs/results/PRODUCTION-UPLOAD-2026-11-10.md"
   },
   {
    "kind": "result",

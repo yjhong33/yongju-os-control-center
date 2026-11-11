@@ -6,8 +6,8 @@ import { V2_NAV_KEYS, V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "../a
 const routeFile = href => `app${href === "/" ? "" : href}/page.tsx`;
 
 test("v2 primary navigation is exactly Home·Calendar·Projects·Settings (UX-09 labels); 보관함 sits under Settings (UX-02)", () => {
-  assert.deepEqual(V2_PRIMARY_NAV.map(item => item.label), ["Home", "Calendar", "Projects", "Settings"]);
-  assert.deepEqual(V2_NAV_KEYS, ["home", "calendar", "projects", "settings"]);
+  assert.deepEqual(V2_PRIMARY_NAV.map(item => item.label), ["Home", "Calendar", "Attention", "Projects", "Settings"]);
+  assert.deepEqual(V2_NAV_KEYS, ["home", "calendar", "attention", "projects", "settings"]);
   assert.equal(V2_NAV_PARENT.archive, "settings");
   assert.ok(existsSync("app/archive/page.tsx"), "메모 보관함 URL stays");
 });

@@ -38,7 +38,7 @@ function toArrival(item: LibraryItem): Arrival {
 }
 function toGmailArrival(item: LibraryItem): Arrival {
   const original = item.originalUrl ?? item.sourceRef ?? null;
-  return { tag: "Mail", tone: "blue", key: `g-${item.messageId ?? item.id}`, id: item.id, title: item.title, href: original ?? "#", on: item.arrivalAt ?? item.receivedOn, timeLabel: "Received", confirmed: item.confirmed === true,
+  return { tag: "Mail", tone: "blue", key: `g-${item.messageId ?? item.id}`, id: item.id, title: item.title, href: item.messageId ? `/attention?m=${encodeURIComponent(item.messageId)}` : original ?? "#", on: item.arrivalAt ?? item.receivedOn, timeLabel: "Received", confirmed: item.confirmed === true,
     original: original && /^https?:\/\//.test(original) ? original : null, sourceKind: "gmail_attention", messageId: item.messageId,
     category: item.category ?? "general", snippet: item.snippet ?? null, reason: item.reason ?? null, pinned: item.pinned === true,
     meta: item.sender || item.senderEmail || "Gmail" };
@@ -132,7 +132,8 @@ export default function HomeView({ life, lamEntries, attention, gmailAttention, 
   );
 }
 
-const MUST_FIRST = 3;
+/** NA-D3: Home keeps this week's top five; the rest lives in the Attention tab. */
+const MUST_FIRST = 5;
 type ConfirmState = "saving" | "done" | "failed";
 const ATTENTION_PAGE = 100;
 /**
@@ -229,6 +230,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
       if (!r.ok || body.item?.confirmed !== true) throw new Error(code || String(status));
       setSaves(s => ({ ...s, [item.id]: "done" }));
       window.dispatchEvent(new Event("yongju-private-refresh"));
+      window.dispatchEvent(new Event("yongju-attention-changed")); // dock badge re-reads its count
     } catch {
       setSaves(s => ({ ...s, [item.id]: "failed" }));
       if (code === "schema_required") setNotice({ text: "Confirming isn’t available yet: the database update for it hasn’t been applied. Nothing was saved.", blocked: true });
@@ -257,7 +259,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
         return <li key={item.key} className="v2-row v2-arrival v2-must-row" data-confirm={state}>
           <span className="v2-dot" aria-hidden="true" data-read={state === "done" ? "1" : undefined} />
           <div className="v2-row-main v2-arrival-main">
-            <a href={item.href} target={item.sourceKind === "gmail_attention" ? "_blank" : undefined} rel={item.sourceKind === "gmail_attention" ? "noopener noreferrer" : undefined} className="v2-arrival-title"><span className="v2-row-title v2-clamp-2">{state !== "done" && <span className="v2-sr-only">To confirm · </span>}{item.title}</span></a>
+            <a href={item.href} target={item.sourceKind === "gmail_attention" && !item.messageId ? "_blank" : undefined} rel={item.sourceKind === "gmail_attention" && !item.messageId ? "noopener noreferrer" : undefined} className="v2-arrival-title"><span className="v2-row-title v2-clamp-2">{state !== "done" && <span className="v2-sr-only">To confirm · </span>}{item.title}</span></a>
             <span className="v2-arrival-meta v2-num"><span className="v2-must-tag" data-tone={item.tone}>{item.tag}</span><span className="v2-must-from">{item.meta}</span><span aria-hidden="true">·</span><span>{formatArrival(item.on)}</span></span>
             {state === "failed" && !notice?.blocked && <span className="v2-meta v2-arrival-error" role="alert">Couldn’t save. Try again.</span>}
           </div>
@@ -272,7 +274,7 @@ function MustCheck({ attention, gmailAttention, gmailError, retryGmail, error, r
       {all && hasMore && later.failed && <li className="v2-meta" role="alert" style={{ padding: "8px 2px" }}>Couldn’t load the rest. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLater({ items: [], failed: false }); }}>Close and try again</button></li>}
       {all && gmailHasMore && laterGmail.failed && <li className="v2-meta" role="alert" style={{ padding: "8px 2px" }}>Couldn’t load older mail. <button type="button" className="v2-link-btn" onClick={() => { setAll(false); setLaterGmail({ items: [], failed: false }); }}>Close and try again</button></li>}
     </ul>}
-    {visible.length > MUST_FIRST && <button type="button" className="v2-link-btn v2-more-toggle" aria-expanded={all} aria-controls="must-list" onClick={() => setAll(v => !v)}>{all ? "Show less" : `Show ${visible.length - MUST_FIRST} more`}</button>}
+    {total > 0 && <Link href="/attention" className="v2-link-btn v2-more-toggle v2-must-viewall">{visible.length > MUST_FIRST ? `${visible.length - MUST_FIRST}건 더 보기 · Attention` : "View all in Attention"}</Link>}
   </section>;
 }
 

@@ -1,0 +1,248 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowDown, Inbox, RefreshCw, Zap } from "lucide-react";
+import AppShell from "../app-shell";
+import { EmptyState } from "../icon-tile";
+import AttentionReader from "./attention-reader";
+import {
+  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
+  type AttentionCategory, type AttentionStatus, type MailboxSummary, type MailItem,
+} from "./attention-api";
+
+type Load = { phase: "loading" } | { phase: "ready" } | { phase: "failed"; status: number };
+const STATUS: Array<[AttentionStatus, string]> = [["open", "To confirm"], ["all", "All mail"], ["confirmed", "Confirmed"]];
+
+const readUrl = () => {
+  const q = new URLSearchParams(window.location.search);
+  const m = q.get("m");
+  return { open: m && /^[-_A-Za-z0-9]{8,200}$/.test(m) ? m : null, triage: q.get("triage") === "1" };
+};
+
+/**
+ * NA-01 Attention tab: every stored Gmail message (not only this week), by status and category, newest first,
+ * grouped by day. Opening a row shows it in the in-app reader (?m=<messageId>) instead of leaving for Gmail on the web.
+ * Promotions are never part of "To confirm" or the badge unless their chip is chosen (NA-D2).
+ */
+export default function AttentionScreen() {
+  const [status, setStatus] = useState<AttentionStatus>("open");
+  const [category, setCategory] = useState<AttentionCategory | "all">("all");
+  const [items, setItems] = useState<MailItem[]>([]);
+  const [pinned, setPinned] = useState<MailItem[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreAvailable, setMoreAvailable] = useState(false);
+  const [state, setState] = useState("connected");
+  const [load, setLoad] = useState<Load>({ phase: "loading" });
+  const [more, setMore] = useState<"idle" | "loading" | "failed">("idle");
+  const [summary, setSummary] = useState<MailboxSummary | null>(null);
+  const [sync, setSync] = useState<{ busy: boolean; note: string | null }>({ busy: false, note: null });
+  const [openId, setOpenId] = useState<string | null>(() => typeof window === "undefined" ? null : readUrl().open);
+  const [triage, setTriage] = useState<{ queue: MailItem[]; done: number } | null>(null);
+  const generation = useRef(0);
+
+  const loadSummary = useCallback(() => attentionApi.summary().then(setSummary).catch(() => setSummary(null)), []);
+  // Network only; callers that change filters or retry set the loading state first (no setState inside the effect body).
+  const fetchList = useCallback(async (s: AttentionStatus, c: AttentionCategory | "all") => {
+    const gen = ++generation.current;
+    try {
+      const page = await attentionApi.list(s, c);
+      if (gen !== generation.current) return;
+      setItems(page.items); setPinned(page.pinned ?? []); setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore);
+      setMoreAvailable(page.sync?.moreAvailable ?? false); setState(page.state); setLoad({ phase: "ready" });
+    } catch (e) { if (gen === generation.current) setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0 }); }
+  }, []);
+  const reload = useCallback(async (s = status, c = category) => { setLoad({ phase: "loading" }); setMore("idle"); await fetchList(s, c); }, [status, category, fetchList]);
+  const changeStatus = (s: AttentionStatus) => { if (s === status) return; setLoad({ phase: "loading" }); setMore("idle"); setStatus(s); };
+  const changeCategory = (c: AttentionCategory | "all") => { if (c === category) return; setLoad({ phase: "loading" }); setMore("idle"); setCategory(c); };
+
+  useEffect(() => {
+    const onPop = () => { const u = readUrl(); setOpenId(u.open); if (!u.open) setTriage(null); };
+    window.addEventListener("popstate", onPop);
+    void loadSummary();
+    window.addEventListener(ATTENTION_CHANGED, loadSummary);
+    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener(ATTENTION_CHANGED, loadSummary); };
+  }, [loadSummary]);
+  // fetchList only sets state after its first await (the request); the rule can't see through the async function.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void fetchList(status, category); }, [status, category, fetchList]);
+
+  const loadMore = useCallback(async () => {
+    if (!cursor || more === "loading") return;
+    const gen = generation.current;
+    setMore("loading");
+    try {
+      const page = await attentionApi.list(status, category, cursor);
+      if (gen !== generation.current) return;
+      setItems(list => [...list, ...page.items.filter(item => !list.some(x => x.messageId === item.messageId))]);
+      setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore); setMore("idle");
+    } catch { if (gen === generation.current) setMore("failed"); }
+  }, [cursor, more, status, category]);
+
+  // Load the next page as the end of the list comes into view.
+  const sentinel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) void loadMore(); }, { rootMargin: "400px" });
+    io.observe(el); return () => io.disconnect();
+  }, [hasMore, loadMore]);
+
+  const syncNow = async () => {
+    setSync({ busy: true, note: null });
+    try {
+      const r = await attentionApi.sync();
+      setSync({ busy: false, note: r.state === "throttled" ? "Gmail was checked a moment ago. Try again in a few minutes." : r.imported ? `${r.imported} new from Gmail.` : "Up to date." });
+      await Promise.all([reload(), loadSummary()]); announceAttentionChange();
+    } catch (e) {
+      const code = e instanceof AttentionError ? e.code : "";
+      setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed. Saved mail is unchanged." });
+    }
+  };
+
+  const open = (id: string, push = true) => {
+    setOpenId(id);
+    if (push) { const u = new URL(window.location.href); u.searchParams.set("m", id); window.history.pushState(null, "", u); }
+    window.scrollTo({ top: 0 });
+  };
+  const close = () => {
+    setTriage(null);
+    if (readUrl().open && window.history.length > 1) { window.history.back(); return; }
+    const u = new URL(window.location.href); u.searchParams.delete("m"); u.searchParams.delete("triage"); window.history.replaceState(null, "", u); setOpenId(null);
+  };
+
+  // Reader changes keep the list honest without a reload: confirmed rows move out of "To confirm", hidden/snoozed rows leave.
+  const applyChange = (item: MailItem, action: "acknowledge" | "hide" | "snooze") => {
+    const leaves = action !== "acknowledge" || status === "open";
+    const update = (list: MailItem[]) => leaves ? list.filter(x => x.messageId !== item.messageId) : list.map(x => x.messageId === item.messageId ? item : x);
+    setItems(update); setPinned(update);
+    announceAttentionChange();
+  };
+
+  const startTriage = async () => {
+    try {
+      const page = await attentionApi.list("open", "action_required");
+      const queue = [...(page.pinned ?? []), ...page.items];
+      if (!queue.length) return;
+      setTriage({ queue, done: 0 });
+      const u = new URL(window.location.href); u.searchParams.set("m", queue[0].messageId); u.searchParams.set("triage", "1"); window.history.pushState(null, "", u);
+      setOpenId(queue[0].messageId); window.scrollTo({ top: 0 });
+    } catch { setSync({ busy: false, note: "Couldn’t start Triage. Try again." }); }
+  };
+
+  const list = useMemo(() => [...pinned, ...items], [pinned, items]);
+  const groups = useMemo(() => {
+    const out: Array<{ label: string; items: MailItem[] }> = [];
+    if (pinned.length) out.push({ label: "Pinned", items: pinned });
+    for (const item of items) {
+      const label = groupLabel(item.receivedAt);
+      const last = out[out.length - 1];
+      if (last && last.label === label && label !== "Pinned") last.items.push(item); else out.push({ label, items: [item] });
+    }
+    return out;
+  }, [pinned, items]);
+
+  if (openId === "__done__" && triage) return <AppShell active="attention" maxWidth={760} newTask={false}>
+    <section className="v2-panel v2-na-done" aria-labelledby="triage-done">
+      <h1 id="triage-done" className="v2-h2">회신 필요 메일을 다 봤어요</h1>
+      <p className="v2-meta" role="status">{triage.done}건 정리했어요. 남은 메일은 Attention 탭에 있어요.</p>
+      <button type="button" className="v2-btn v2-btn-primary" onClick={close}>Attention으로 돌아가기</button>
+    </section>
+  </AppShell>;
+  if (openId && openId !== "__done__") {
+    const queue = triage?.queue ?? list;
+    const index = queue.findIndex(x => x.messageId === openId);
+    const go = (offset: number) => { const next = queue[index + offset]; if (next) { const u = new URL(window.location.href); u.searchParams.set("m", next.messageId); window.history.replaceState(null, "", u); setOpenId(next.messageId); window.scrollTo({ top: 0 }); } };
+    return <AppShell active="attention" maxWidth={760} newTask={false}>
+      <AttentionReader key={openId} messageId={openId} item={index >= 0 ? queue[index] : null}
+        position={index >= 0 ? { index, total: queue.length } : null} triage={Boolean(triage)}
+        onPrev={index > 0 ? () => go(-1) : null} onNext={index >= 0 && index < queue.length - 1 ? () => go(1) : null}
+        onClose={close}
+        onChanged={(item, action) => {
+          applyChange(item, action);
+          if (triage) {
+            const done = triage.done + 1;
+            setTriage({ queue: triage.queue, done });
+            if (index < triage.queue.length - 1) go(1); else setOpenId("__done__");
+          }
+        }} />
+    </AppShell>;
+  }
+
+  const counts = summary?.byCategory ?? {};
+  const countFor = (c: AttentionCategory | "all") => {
+    const pick = (x?: { total: number; unconfirmed: number }) => !x ? 0 : status === "open" ? x.unconfirmed : status === "confirmed" ? x.total - x.unconfirmed : x.total;
+    if (c !== "all") return pick(counts[c]);
+    return CATEGORY_ORDER.filter(k => k !== "promotions" || status === "all").reduce((n, k) => n + pick(counts[k]), 0);
+  };
+  const replyOpen = counts.action_required?.unconfirmed ?? 0;
+  const lastSync = summary?.sync?.lastSuccessAt;
+
+  return <AppShell active="attention" maxWidth={760} newTask={false}>
+    <div className="v2-na">
+      <header className="v2-na-head">
+        <div className="v2-na-title">
+          <h1 className="v2-h1">Needs Attention</h1>
+          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{lastSync ? <> · Gmail synced {rowTime(lastSync)}</> : null}</> : "Gmail mail you still need to look at"}</p>
+        </div>
+        <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
+          <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
+      </header>
+      {sync.note && <p className="v2-meta" role="status">{sync.note}</p>}
+
+      <div className="v2-seg v2-na-seg" role="tablist" aria-label="Status">
+        {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-seg-btn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}
+      </div>
+      <div className="v2-na-chips-wrap">
+        <div className="v2-chips v2-na-chips" role="group" aria-label="Category">
+          {(["all", ...CATEGORY_ORDER] as const).map(key => <button key={key} type="button" className="v2-chip v2-na-chip" aria-pressed={category === key} data-cat={key} onClick={() => changeCategory(key)}>
+            {key !== "all" && <span className="v2-na-dot" aria-hidden="true" />}{key === "all" ? "All" : CATEGORY_LABEL[key]}{summary && <span className="v2-num v2-na-count">{countFor(key)}</span>}
+          </button>)}
+        </div>
+      </div>
+
+      {replyOpen > 0 && status !== "confirmed" && (category === "all" || category === "action_required") && <section className="v2-panel v2-na-focus" aria-label="Reply needed">
+        <span className="v2-na-focus-ico" aria-hidden="true"><Zap size={18} /></span>
+        <div className="v2-na-focus-text"><strong>Reply needed {replyOpen}건</strong><span className="v2-meta">회신이 필요한 메일만 한 장씩 정리해요.</span></div>
+        <button type="button" className="v2-btn v2-btn-primary v2-na-focus-btn" onClick={() => void startTriage()}><Zap size={15} aria-hidden="true" />Triage</button>
+      </section>}
+
+      {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
+      {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. Nothing was changed. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
+      {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}>Connect Gmail (read-only) to see mail here.</EmptyState>}
+      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="All caught up">{status === "open" ? "Nothing left to confirm here." : "No mail in this view."}</EmptyState>}
+
+      {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>
+        <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>
+        <ul className="v2-panel v2-na-list">{group.items.map(item => {
+          const unread = !item.confirmed;
+          return <li key={item.messageId} className="v2-na-item">
+            <a className="v2-na-row" href={`/attention?m=${encodeURIComponent(item.messageId)}`} data-unread={unread || undefined}
+              onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); open(item.messageId); }}>
+              <span className="v2-na-avatar" data-cat={item.category} aria-hidden="true">{(item.sender || item.senderEmail || "?").trim().slice(0, 1).toUpperCase()}</span>
+              <span className="v2-na-main">
+                <span className="v2-na-line">
+                  {unread && <><span className="v2-na-unread" aria-hidden="true" /><span className="v2-sr-only">To confirm · </span></>}
+                  <span className="v2-na-sender">{item.sender || item.senderEmail || "Unknown sender"}</span>
+                  <span className="v2-na-time v2-num">{rowTime(item.receivedAt)}</span>
+                </span>
+                <span className="v2-na-subject">{item.subject || "(No subject)"}</span>
+                {item.snippet && <span className="v2-na-snippet">{item.snippet}</span>}
+                <span className="v2-na-tags">
+                  <span className="v2-na-tag" data-cat={item.category}>{CATEGORY_LABEL[item.category] ?? "Other"}</span>
+                  {item.dueHint && <span className="v2-na-due">기한 {item.dueHint.text}</span>}
+                </span>
+              </span>
+            </a>
+          </li>;
+        })}</ul>
+      </section>)}
+
+      {load.phase === "ready" && state !== "not_connected" && <div className="v2-na-end" ref={sentinel}>
+        {hasMore ? <button type="button" className="v2-btn v2-btn-soft" disabled={more === "loading"} aria-busy={more === "loading" || undefined} onClick={() => void loadMore()}>{more === "loading" ? "Loading…" : more === "failed" ? "Couldn’t load more · Try again" : "Load more"}</button>
+          : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button><p className="v2-meta">저장된 메일은 다 봤어요. Gmail에서 20건씩 더 가져옵니다.</p></>
+          : groups.length > 0 && <p className="v2-meta">모든 메일을 불러왔어요.</p>}
+      </div>}
+    </div>
+  </AppShell>;
+}

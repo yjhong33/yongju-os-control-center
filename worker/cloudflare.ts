@@ -6,7 +6,7 @@ import { runProjectProgramSchedule } from '../lib/projects/program-api.mjs';
 import { runScheduledLearningSync } from '../lib/gmail/scheduled-learning.mjs';
 // Only data-free, build-generated shells are listed here. The gateway runs first
 // for every HTML/RSC/API/asset path. No client-supplied identity is used.
-const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/projects/30days':'thirty-days', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
+const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/projects/30days':'thirty-days', '/attention':'attention', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data' };
 const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {ASSETS?: Fetcher}, ctx: ExecutionContext, user: unknown) => {
   const url = new URL(request.url);
   if(url.pathname==='/life/experiment' && ['GET','HEAD'].includes(request.method)) {

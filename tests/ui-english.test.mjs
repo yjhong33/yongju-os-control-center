@@ -25,6 +25,9 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/thirty-days-insights.tsx', 'intended Korean (user request 2026-11-12): the 30 Days insights tab is written in Korean'],
   ['app/components/v2/home/thirty-days-home-card.tsx', 'intended Korean (user request 2026-11-12): the 30 Days project card matches its Korean record screen'],
   ['app/components/v2/home/home-todo.tsx', 'intended Korean (user request 2026-11-12): Home 오늘 할 일 matches the Korean 30 Days screens'],
+  ['app/components/v2/attention/attention-api.ts', 'intended Korean (NA-01 design approved 2026-11-11): snooze presets 오늘 저녁·내일 아침·다음 주 in the Attention reader'],
+  ['app/components/v2/attention/attention-reader.tsx', 'intended Korean (NA-01 design approved 2026-11-11): reader notes and actions (원문 보기, 숨긴 코드 보기, 이미지 표시)'],
+  ['app/components/v2/attention/attention-screen.tsx', 'intended Korean (NA-01 design approved 2026-11-11): Triage card and list footer lines'],
   ['app/home-view.tsx', 'intended Korean (UX-18): the requested 홈 화면 편집 entry label; the rest of the home UI stays English'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
