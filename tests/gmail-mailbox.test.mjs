@@ -165,3 +165,31 @@ test('content reads only owner rows, sanitizes HTML, truncates and never writes 
   assert.deepEqual(writes, []);
   assert.equal((await db.prepare("SELECT snippet FROM gmail_attention_messages WHERE message_id='content01'").first()).snippet, 'Preview');
 });
+
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+test('promotion migration and rollback preserve existing mail and triage state', () => {
+  const sql = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec("CREATE TABLE gmail_connection(user_id text PRIMARY KEY); INSERT INTO gmail_connection VALUES('owner');");
+    db.exec(sql('../drizzle/0027_gmail_attention_inbox.sql'));
+    db.exec("INSERT INTO gmail_attention_messages VALUES('owner','message01','thread001','Example','a@example.test','Subject','Snippet',1,'[]','general',50,80,'Fixture',1,2,3,4,5,6)");
+    const before = db.prepare("SELECT * FROM gmail_attention_messages").get();
+    db.exec(sql('../drizzle/0032_gmail_attention_promotions.sql'));
+    assert.deepEqual(db.prepare("SELECT * FROM gmail_attention_messages").get(), before);
+    db.exec("INSERT INTO gmail_attention_messages VALUES('owner','message02','thread002','Example','b@example.test','Subject','Snippet',2,'[]','promotions',25,80,'Fixture',1,3,4,5,6,7)");
+    db.exec(sql('../db/rollback/0032_gmail_attention_promotions.sql'));
+    const select = db.prepare("SELECT * FROM gmail_attention_messages WHERE message_id=?");
+    assert.deepEqual(select.get('message01'), before);
+    assert.deepEqual({ ...select.get('message02') }, {
+      ...before, message_id: 'message02', thread_id: 'thread002', sender_email: 'b@example.test', received_at: 2,
+      category: 'low_priority', priority_score: 25, is_attention: 0, acknowledged_at: 3, snoozed_until: 4,
+      hidden_at: 5, pinned_at: 6, synced_at: 7,
+    });
+    assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0);
+  } finally {
+    db.close();
+  }
+});
