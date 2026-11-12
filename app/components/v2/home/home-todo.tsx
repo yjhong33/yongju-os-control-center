@@ -8,27 +8,52 @@ import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
 type Data = { projectId: string; date: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[] };
 
+// Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
+// after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
+// and (2) today's last known list is shown at once from this device and replaced by the server's answer.
+const CACHE = "yj-home-todo";
+const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+async function fetchTodo(): Promise<Data | null> {
+  try {
+    const active = await thirtyDaysApi.active();
+    const { startDate, endDate, id } = active.experiment;
+    if (active.date < startDate || active.date > endDate) return null;
+    const day = await thirtyDaysApi.day(id, active.date);
+    return { projectId: id, date: day.date, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items };
+  } catch (e) { if ((e as { status?: number }).status === 404) return null; throw e; }
+}
+let primed: { at: number; promise: Promise<Data | null> } | null = null;
+/** Called by home-deferred while Home's code downloads. Used once, and only while fresh. */
+export function primeHomeTodo() {
+  if (primed) return;
+  const promise = fetchTodo(); promise.catch(() => { /* the screen retries and shows the error */ });
+  primed = { at: Date.now(), promise };
+}
+const takePrimed = () => { const p = primed && Date.now() - primed.at < 20_000 ? primed.promise : null; primed = null; return p; };
+function readCache(): Data | null {
+  try { const d = JSON.parse(localStorage.getItem(CACHE) ?? "null") as Data | null; return d && d.date === kstToday() && Array.isArray(d.items) ? d : null; } catch { return null; }
+}
+function writeCache(d: Data | null) { try { if (d) localStorage.setItem(CACHE, JSON.stringify(d)); else localStorage.removeItem(CACHE); } catch { /* optional */ } }
+
 /**
  * Home "오늘 할 일" (user request 2026-11-12): today's 30 Days to-do items, checked in one tap without leaving Home.
  * Same contract as the record screen (PUT /api/life/30days/items/:id/checks/:date), optimistic per item, rolled back on
  * failure. Hidden when there is no experiment or today is outside its period (the record screen explains those states).
  */
 export default function HomeTodo() {
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<Data | null>(readCache);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const active = await thirtyDaysApi.active();
-      const { startDate, endDate, id } = active.experiment;
-      if (active.date < startDate || active.date > endDate) { setData(null); return; }
-      const day = await thirtyDaysApi.day(id, active.date);
-      setData({ projectId: id, date: day.date, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items });
-      setFailed(false);
-    } catch (e) { if ((e as { status?: number }).status !== 404) setFailed(true); setData(null); }
+      const next = await (takePrimed() ?? fetchTodo());
+      setData(next); writeCache(next); setFailed(false);
+    } catch { setFailed(true); setData(null); }
   }, []);
+  // Keep this device's copy in step with checks made here.
+  useEffect(() => { if (data) writeCache(data); }, [data]);
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
     const refresh = () => { void load(); };

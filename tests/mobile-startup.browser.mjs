@@ -24,7 +24,7 @@ try{
   let codeRelease,lifeRelease,auxRelease;const codeGate=new Promise(r=>codeRelease=r),lifeGate=new Promise(r=>lifeRelease=r),auxGate=new Promise(r=>auxRelease=r);
   await p.route('**/home-screen-*.js',async r=>{await codeGate;await r.continue();});
   await p.route('**/api/life?view=home',async r=>{await lifeGate;await r.continue();});
-  await p.route('**/api/library?view=attention*',async r=>{await auxGate;await r.continue();});
+  await p.route('**/api/gmail/attention?range=all*',async r=>{await auxGate;await r.continue();});
   await p.route('**/api/tasks?status=open',async r=>{await auxGate;await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
   // UX-26: a cold start shows the Curlio start screen (design: Launch → Loading) until Home's first data is in.

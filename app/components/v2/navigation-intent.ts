@@ -18,7 +18,7 @@ export function prepareNavigation(href: string) {
     void Promise.all([import("./private-read"), import("@/app/home-reads"), import("./project/project-store"), import("./home/display-settings")])
       .then(([reads, urls, projects, settings]) => {
         const today = urls.kstToday();
-        reads.primePrivateReads([urls.HOME_URLS.life, urls.HOME_URLS.library, urls.HOME_URLS.tasks, urls.HOME_URLS.week(today)]);
+        reads.primePrivateReads([urls.HOME_URLS.life, urls.HOME_URLS.attention, urls.HOME_URLS.tasks, urls.HOME_URLS.week(today)]);
         void projects.warmProjects();
         void settings.warmDisplaySettings();
       }).catch(forgetError);
