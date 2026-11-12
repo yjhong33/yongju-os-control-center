@@ -1565,3 +1565,12 @@ html[data-nav-pending] .v2-nav-progress { opacity: 1; animation: v2-nav-progress
 @keyframes v2-nav-progress { from { transform: scaleX(.06); } to { transform: scaleX(.88); } }
 @media (prefers-reduced-motion: reduce) { html[data-nav-pending] .v2-nav-progress { animation: none; transform: scaleX(.5); } html[data-theme="dark"] .v2-tab[data-nav-pending-target] { animation: none; } }
 html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transparent; box-shadow: inset 3px 0 0 var(--v2-primary); color: var(--v2-primary) !important; }
+
+/* Screen transitions without flashes (2026-11-12). Every deferred screen now loads inside the real shell (tabs and
+   top bar never disappear). The neutral loading blocks only fade in if loading takes longer than 180 ms, so a fast
+   screen never flashes grey; the screen itself settles in over 160 ms from 70% (never from blank). */
+.v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: v2-skel-reveal 160ms ease 180ms both; }
+@keyframes v2-skel-reveal { from { opacity: 0; } to { opacity: 1; } }
+.v2-main > .v2-content { animation: v2-screen-in 160ms var(--v2-ease) both; }
+@keyframes v2-screen-in { from { opacity: .7; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: none; } .v2-main > .v2-content { animation: none; } }
