@@ -1429,9 +1429,9 @@ html[data-theme="dark"] .v2-tabs { border-color: color-mix(in srgb, var(--v2-lin
 .v2-tab:active { transform: scale(.94); }
 html[data-theme="dark"] .v2-tab[aria-current="page"] { position: relative; background: radial-gradient(120% 130% at 50% 0%, color-mix(in srgb, var(--v2-primary) 28%, transparent), var(--v2-primary-soft) 70%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 26%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--v2-primary) 55%, transparent);
-  animation: v2-tab-in 300ms var(--v2-spring) both; }
+  animation: v2-tab-in 180ms var(--v2-spring) both; }
 .v2-tab[aria-current="page"] svg { transform: translateY(-1px); }
-@keyframes v2-tab-in { from { transform: scale(.86); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes v2-tab-in { from { transform: scale(.94); opacity: .7; } to { transform: none; opacity: 1; } }
 [data-swipe]:not([data-dragging]) > :not([hidden]) { transition: transform 320ms var(--v2-spring); }
 @media (prefers-reduced-motion: reduce) { .v2-tab, .v2-tab svg { transition: none; } html[data-theme="dark"] .v2-tab[aria-current="page"] { animation: none; } .v2-tab:active { transform: none; } }
 
@@ -1552,3 +1552,16 @@ html[data-theme="dark"] .v2-inactive-restore { color: var(--v2-primary); }
 .v2-root :is(.v2-30d-chip, .v2-inactive-chip, .v2-inactive-restore) { font-size: 12px; }
 .v2-root .v2-30d-btn { font-size: 12.5px; }
 .v2-root .v2-30d-calendar-day { font-size: 11.5px; }
+
+/* Instant navigation feedback (nav-feedback.tsx, 2026-11-12): the tapped tab looks current at once; the old one lets go. */
+.v2-tabs:has(.v2-tab[data-nav-pending-target]) .v2-tab[aria-current="page"]:not([data-nav-pending-target]) { background: transparent !important; box-shadow: none !important; animation: none !important; color: var(--v2-text-3) !important; }
+.v2-tab[data-nav-pending-target] { color: var(--v2-primary) !important; }
+html[data-theme="dark"] .v2-tab[data-nav-pending-target] { position: relative; background: radial-gradient(120% 130% at 50% 0%, color-mix(in srgb, var(--v2-primary) 28%, transparent), var(--v2-primary-soft) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 26%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--v2-primary) 55%, transparent); animation: v2-tab-in 180ms var(--v2-spring) both; }
+.v2-sidebar:has(.v2-nav[data-nav-pending-target]) .v2-nav[aria-current="page"]:not([data-nav-pending-target]) { background: transparent !important; box-shadow: none !important; color: var(--v2-text-2) !important; }
+.v2-nav[data-nav-pending-target] { background: var(--v2-primary-soft); color: var(--v2-primary-ink) !important; }
+.v2-nav-progress { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; transform: scaleX(0); transform-origin: left; opacity: 0; background: var(--v2-primary); }
+html[data-nav-pending] .v2-nav-progress { opacity: 1; animation: v2-nav-progress 1.6s cubic-bezier(.15, .75, .25, 1) forwards; }
+@keyframes v2-nav-progress { from { transform: scaleX(.06); } to { transform: scaleX(.88); } }
+@media (prefers-reduced-motion: reduce) { html[data-nav-pending] .v2-nav-progress { animation: none; transform: scaleX(.5); } html[data-theme="dark"] .v2-tab[data-nav-pending-target] { animation: none; } }
+html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transparent; box-shadow: inset 3px 0 0 var(--v2-primary); color: var(--v2-primary) !important; }

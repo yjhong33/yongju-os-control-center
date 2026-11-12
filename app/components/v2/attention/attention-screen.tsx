@@ -1,13 +1,13 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, Zap } from "lucide-react";
 import AppShell from "../app-shell";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
 import {
-  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
-  type AttentionCategory, type AttentionStatus, type MailboxSummary, type MailItem,
+  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, listCache, loadSummary, peekSummary, subscribeSummary, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
+  type AttentionCategory, type AttentionStatus, type MailItem,
 } from "./attention-api";
 
 type Load = { phase: "loading" } | { phase: "ready" } | { phase: "failed"; status: number };
@@ -29,21 +29,23 @@ const readUrl = () => {
 export default function AttentionScreen() {
   const [status, setStatus] = useState<AttentionStatus>("open");
   const [category, setCategory] = useState<AttentionCategory | "all">("all");
-  const [items, setItems] = useState<MailItem[]>([]);
-  const [pinned, setPinned] = useState<MailItem[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(false);
-  const [moreAvailable, setMoreAvailable] = useState(false);
-  const [state, setState] = useState("connected");
-  const [load, setLoad] = useState<Load>({ phase: "loading" });
+  // Returning to the tab paints the last first page at once (listCache); a fresh read replaces it.
+  const [cached] = useState(() => listCache.get("open|all") ?? null);
+  const [items, setItems] = useState<MailItem[]>(cached?.items ?? []);
+  const [pinned, setPinned] = useState<MailItem[]>(cached?.pinned ?? []);
+  const [cursor, setCursor] = useState<string | null>(cached?.cursor ?? null);
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? false);
+  const [moreAvailable, setMoreAvailable] = useState(cached?.moreAvailable ?? false);
+  const [state, setState] = useState(cached?.state ?? "connected");
+  const [load, setLoad] = useState<Load>(cached ? { phase: "ready" } : { phase: "loading" });
   const [more, setMore] = useState<"idle" | "loading" | "failed">("idle");
-  const [summary, setSummary] = useState<MailboxSummary | null>(null);
+  const summary = useSyncExternalStore(subscribeSummary, peekSummary, () => null);
   const [sync, setSync] = useState<{ busy: boolean; note: string | null }>({ busy: false, note: null });
   const [openId, setOpenId] = useState<string | null>(() => typeof window === "undefined" ? null : readUrl().open);
   const [triage, setTriage] = useState<{ queue: MailItem[]; done: number } | null>(null);
   const generation = useRef(0);
 
-  const loadSummary = useCallback(() => attentionApi.summary().then(setSummary).catch(() => setSummary(null)), []);
+  const refreshSummary = useCallback(() => loadSummary(5_000).catch(() => null), []);
   // Network only; callers that change filters or retry set the loading state first (no setState inside the effect body).
   const fetchList = useCallback(async (s: AttentionStatus, c: AttentionCategory | "all") => {
     const gen = ++generation.current;
@@ -52,19 +54,27 @@ export default function AttentionScreen() {
       if (gen !== generation.current) return;
       setItems(page.items); setPinned(page.pinned ?? []); setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore);
       setMoreAvailable(page.sync?.moreAvailable ?? false); setState(page.state); setLoad({ phase: "ready" });
+      listCache.set(`${s}|${c}`, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
     } catch (e) { if (gen === generation.current) setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0 }); }
   }, []);
   const reload = useCallback(async (s = status, c = category) => { setLoad({ phase: "loading" }); setMore("idle"); await fetchList(s, c); }, [status, category, fetchList]);
-  const changeStatus = (s: AttentionStatus) => { if (s === status) return; setLoad({ phase: "loading" }); setMore("idle"); setStatus(s); };
-  const changeCategory = (c: AttentionCategory | "all") => { if (c === category) return; setLoad({ phase: "loading" }); setMore("idle"); setCategory(c); };
+  // Switching views shows that view's last page at once when there is one; otherwise the skeleton.
+  const showView = (s: AttentionStatus, c: AttentionCategory | "all") => {
+    const snap = listCache.get(`${s}|${c}`);
+    setMore("idle");
+    if (!snap) { setLoad({ phase: "loading" }); return; }
+    setItems(snap.items); setPinned(snap.pinned); setCursor(snap.cursor); setHasMore(snap.hasMore); setMoreAvailable(snap.moreAvailable); setState(snap.state); setLoad({ phase: "ready" });
+  };
+  const changeStatus = (s: AttentionStatus) => { if (s === status) return; showView(s, category); setStatus(s); };
+  const changeCategory = (c: AttentionCategory | "all") => { if (c === category) return; showView(status, c); setCategory(c); };
 
   useEffect(() => {
     const onPop = () => { const u = readUrl(); setOpenId(u.open); if (!u.open) setTriage(null); };
     window.addEventListener("popstate", onPop);
-    void loadSummary();
-    window.addEventListener(ATTENTION_CHANGED, loadSummary);
-    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener(ATTENTION_CHANGED, loadSummary); };
-  }, [loadSummary]);
+    void refreshSummary();
+    window.addEventListener(ATTENTION_CHANGED, refreshSummary);
+    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener(ATTENTION_CHANGED, refreshSummary); };
+  }, [refreshSummary]);
   // fetchList only sets state after its first await (the request); the rule can't see through the async function.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void fetchList(status, category); }, [status, category, fetchList]);
@@ -95,7 +105,7 @@ export default function AttentionScreen() {
     try {
       const r = await attentionApi.sync();
       setSync({ busy: false, note: r.state === "throttled" ? "Gmail was checked a moment ago. Try again in a few minutes." : r.imported ? `${r.imported} new from Gmail.` : "Up to date." });
-      await Promise.all([reload(), loadSummary()]); announceAttentionChange();
+      announceAttentionChange(); await Promise.all([reload(), refreshSummary()]);
     } catch (e) {
       const code = e instanceof AttentionError ? e.code : "";
       setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed. Saved mail is unchanged." });

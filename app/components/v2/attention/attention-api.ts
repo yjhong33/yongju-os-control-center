@@ -29,7 +29,33 @@ export const CATEGORY_LABEL: Record<string, string> = {
 
 /** Dock badge, Home and the mailbox listen to this to re-read the count after a confirm, snooze or hide. */
 export const ATTENTION_CHANGED = "yongju-attention-changed";
-export const announceAttentionChange = () => { try { window.dispatchEvent(new Event(ATTENTION_CHANGED)); } catch { /* no window */ } };
+export const announceAttentionChange = () => {
+  summaryCache = null; listCache.clear();
+  try { window.dispatchEvent(new Event(ATTENTION_CHANGED)); } catch { /* no window */ }
+};
+
+/*
+ * One shared summary for the whole app (2026-11-12 speed pass). The dock badge sits in both the tab bar and the sidebar
+ * and every screen mounts a new shell, so each tap used to send four identical summary requests. Now: one request in
+ * flight at a time, reused for 20 s, kept in memory across client navigations, and dropped after any change.
+ */
+let summaryCache: { at: number; value: MailboxSummary } | null = null;
+let summaryFlight: Promise<MailboxSummary> | null = null;
+const summaryListeners = new Set<() => void>();
+export const peekSummary = () => summaryCache?.value ?? null;
+export function subscribeSummary(listener: () => void) { summaryListeners.add(listener); return () => { summaryListeners.delete(listener); }; }
+export function loadSummary(maxAge = 20_000): Promise<MailboxSummary> {
+  if (summaryCache && Date.now() - summaryCache.at < maxAge) return Promise.resolve(summaryCache.value);
+  if (summaryFlight) return summaryFlight;
+  summaryFlight = attentionApi.summary().then(value => {
+    summaryCache = { at: Date.now(), value }; summaryListeners.forEach(l => l()); return value;
+  }).finally(() => { summaryFlight = null; });
+  return summaryFlight;
+}
+
+/** The last first page per (status, category), so returning to the tab shows it at once while a fresh read runs. */
+export type ListSnapshot = { items: MailItem[]; pinned: MailItem[]; cursor: string | null; hasMore: boolean; moreAvailable: boolean; state: string };
+export const listCache = new Map<string, ListSnapshot>();
 
 export class AttentionError extends Error { constructor(public status: number, public code: string) { super(code); } }
 
