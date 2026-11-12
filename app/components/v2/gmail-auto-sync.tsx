@@ -23,13 +23,12 @@ async function refreshIfDue() {
       const statusResponse = await fetch("/api/gmail/status", { cache: "no-store", credentials: "same-origin" });
       if (!statusResponse.ok) return;
       const status = await statusResponse.json() as GmailStatus;
-      if (!status?.ok || !status.configured || status.scope !== "gmail.readonly" || !["configured", "connected", "cached", "authorized_read_pending"].includes(status.state) || status.failure || status.syncInProgress) return;
+      if (!status?.ok || !status.configured || !["gmail.readonly", "gmail.modify"].includes(status.scope) || !["configured", "connected", "cached", "authorized_read_pending"].includes(status.state) || status.failure || status.syncInProgress) return;
       const dueAt = Number(status.nextAllowedAt ?? 0);
       if (Number.isFinite(dueAt) && dueAt > Date.now()) return;
-      const response = await fetch("/api/gmail/sync-recent", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const result = await response.json().catch(() => null) as GmailSyncResult | null;
-      // Independent mailbox metadata sync runs even when no project labels are selected.
-      if (!response.ok || !result?.ok) return;
+      // Project-label mail first; its outcome no longer gates the Attention mailbox (2026-11-12: when this failed or was
+      // skipped, Attention stopped syncing, so mail deleted in Gmail was never cleared).
+      await fetch("/api/gmail/sync-recent", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
       const attention = await fetch("/api/gmail/attention/sync", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
       const inboxResult = await attention.json().catch(() => null) as GmailSyncResult | null;
       if (attention.ok && inboxResult?.ok) window.dispatchEvent(new Event("yongju-gmail-refresh"));

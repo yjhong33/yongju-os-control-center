@@ -118,5 +118,11 @@ test('Gmail HTTP transport only lists labels and reads messages inside a fixed l
  assert.ok(requests.every(r=>r.method==='GET'&&r.authorization==='Bearer access'));
  const list=requests.find(r=>r.url.pathname.endsWith('/messages'));assert.equal(list.url.searchParams.get('labelIds'),'l1');assert.equal(list.url.searchParams.get('q'),'subject:Lam');
  assert.ok(requests.every(r=>/\/users\/me\/(labels|messages)/.test(r.url.pathname)));
- assert.ok(!Object.values(transport).some(value=>typeof value==='function'&&/delete|send|modify|trash|mark/i.test(value.name)));
+ // 2026-11-12 (user request): the only write is the opt-in move to Trash used by Attention's Delete. Nothing deletes
+ // permanently, sends, modifies labels or marks mail.
+ assert.deepEqual(Object.keys(transport).filter(name=>/delete|send|modify|trash|mark/i.test(name)),['trash']);
+ assert.ok(!Object.values(transport).some(value=>typeof value==='function'&&/delete|send|modify|mark/i.test(value.name)));
+ requests.length=0;await transport.trash('access','message0001');
+ assert.equal(requests.length,1);assert.equal(requests[0].method,'POST');assert.equal(requests[0].url.pathname,'/gmail/v1/users/me/messages/message0001/trash');
+ await assert.rejects(()=>transport.trash('access','../labels'),/invalid_contract/);
 });

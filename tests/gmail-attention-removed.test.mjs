@@ -57,3 +57,53 @@ test('deleted, trashed and spam-marked mail leave Attention on the next sync; ro
   assert.equal(opened.status, 404); assert.equal(opened.body.code, 'gmail_source_missing');
   assert.deepEqual(await ids(), []);
 });
+
+test('delete from Attention moves the mail to Gmail Trash only with the opt-in modify grant', async t => {
+  const { GMAIL_MODIFY_SCOPE } = await import('../lib/gmail/transport.mjs');
+  const h = await harness(); t.after(() => h.close());
+  let now = Date.UTC(2026, 10, 12, 3);
+  const user = { userId: 'u', email: 'owner@example.com' };
+  const box = new Map(['mailaaaa01', 'mailbbbb02'].map((id, i) => [id, mail(id, now - (i + 1) * 1000)]));
+  const trashed = [];
+  let scope = GMAIL_READ_SCOPE;
+  await h.db().prepare("INSERT INTO gmail_connection(user_id,token_enc,scopes,state,generation) VALUES(?,?,?,'connected',1)").bind('u', await sealGmail('refresh', key, 'u'), scope).run();
+  const transport = {
+    refresh: async () => ({ access_token: 'access', scope }),
+    profileDetails: async () => ({ emailAddress: user.email, historyId: '100' }),
+    listInbox: async () => ({ messages: [...box.values()].map(({ id, threadId }) => ({ id, threadId })) }),
+    listHistory: async () => ({ history: [], historyId: '100' }),
+    metadata: async (_t, id) => { const m = box.get(id); if (!m) throw missing(); return m; },
+    read: async (_t, id) => box.get(id),
+    trash: async (_t, id) => { trashed.push(id); box.get(id).labelIds = ['TRASH']; return { id }; },
+  };
+  const api = createGmailApi({ getUser: async () => user, getDb: () => h.db(), getTransport: () => transport, getConfig: () => config, getSource: () => 'google_remote', now: () => now });
+  const call = async (method, path, body) => { const r = await api(new Request(`https://app.local/api/gmail/${path}`, { method, headers: body === undefined ? {} : { 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })); return { status: r.status, body: await r.json() }; };
+  assert.equal((await call('POST', 'attention/sync', {})).status, 200);
+  assert.equal((await call('GET', 'attention/summary')).body.canDelete, false);
+
+  const denied = await call('POST', 'attention/mailaaaa01/trash', {});
+  assert.equal(denied.status, 403); assert.equal(denied.body.code, 'gmail_scope_insufficient'); assert.deepEqual(trashed, []);
+
+  // The owner opts in: the connection now holds gmail.modify. Every read path keeps working with it.
+  scope = GMAIL_MODIFY_SCOPE;
+  await h.db().prepare("UPDATE gmail_connection SET scopes=? WHERE user_id='u'").bind(scope).run();
+  now += 5 * 60_000;
+  assert.equal((await call('POST', 'attention/sync', {})).status, 200, 'sync still works with the modify grant');
+  assert.equal((await call('GET', 'attention/summary')).body.canDelete, true);
+  assert.equal((await call('GET', 'status')).body.scope, 'gmail.modify');
+
+  assert.equal((await call('POST', 'attention/mailaaaa01/trash', { extra: 1 })).status, 400);
+  const done = await call('POST', 'attention/mailaaaa01/trash', {});
+  assert.equal(done.status, 200, JSON.stringify(done.body)); assert.deepEqual(trashed, ['mailaaaa01']); assert.equal(done.body.item.hidden, true);
+  const left = (await call('GET', 'attention?range=all&status=all&category=all')).body.items.map(item => item.messageId);
+  assert.deepEqual(left, ['mailbbbb02']);
+  assert.equal((await call('POST', 'attention/unknown001/trash', {})).status, 404);
+});
+
+test('Gmail connect asks for gmail.modify only when the owner opts in', async () => {
+  const { GMAIL_MODIFY_SCOPE, isGmailReadScope } = await import('../lib/gmail/transport.mjs');
+  assert.equal(isGmailReadScope(GMAIL_READ_SCOPE), true);
+  assert.equal(isGmailReadScope(GMAIL_MODIFY_SCOPE), true);
+  assert.equal(isGmailReadScope('https://www.googleapis.com/auth/gmail.send'), false);
+  assert.equal(isGmailReadScope(`${GMAIL_READ_SCOPE} ${GMAIL_MODIFY_SCOPE}`), false);
+});

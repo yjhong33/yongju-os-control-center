@@ -1,16 +1,16 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip, Trash2 } from "lucide-react";
 import {
-  AttentionError, attentionApi, CATEGORY_LABEL, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
+  AttentionError, attentionApi, CATEGORY_LABEL, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
 } from "./attention-api";
 
 type Load = { phase: "loading" } | { phase: "ready"; data: MailContent } | { phase: "failed"; status: number; code: string };
 type Props = {
   messageId: string; item: MailItem | null; position: { index: number; total: number } | null; triage: boolean;
   onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void;
-  onChanged: (item: MailItem, action: "acknowledge" | "hide" | "snooze") => void;
+  onChanged: (item: MailItem, action: "acknowledge" | "hide" | "snooze" | "trash") => void;
   /** The mail was deleted, trashed or marked spam in Gmail (the server has hidden it). */
   onGone?: (messageId: string) => void;
 };
@@ -26,10 +26,11 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   const [load, setLoad] = useState<Load>({ phase: "loading" });
   const [showRaw, setShowRaw] = useState(false);
   const [imagesChoice, setImages] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState<null | "acknowledge" | "hide" | "snooze">(null);
+  const [busy, setBusy] = useState<null | "acknowledge" | "hide" | "snooze" | "trash">(null);
   const [confirmed, setConfirmed] = useState(Boolean(item?.confirmed));
   // One popover at a time above the action bar: the snooze choices, or the hide confirmation (hiding can't be undone here).
-  const [menu, setMenu] = useState<null | "snooze" | "hide">(null);
+  const [menu, setMenu] = useState<null | "snooze" | "hide" | "trash">(null);
+  const canDelete = useSyncExternalStore(subscribeSummary, () => Boolean(peekSummary()?.canDelete), () => false);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -65,16 +66,19 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   };
   useEffect(() => { window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, [fit]);
 
-  const act = async (action: "acknowledge" | "hide" | "snooze", until?: number) => {
+  const act = async (action: "acknowledge" | "hide" | "snooze" | "trash", until?: number) => {
     setBusy(action); setNote(null);
     try {
-      const r = action === "acknowledge" ? await attentionApi.acknowledge(messageId) : action === "hide" ? await attentionApi.hide(messageId) : await attentionApi.snooze(messageId, until!);
+      const r = action === "acknowledge" ? await attentionApi.acknowledge(messageId) : action === "hide" ? await attentionApi.hide(messageId)
+        : action === "trash" ? await attentionApi.trash(messageId) : await attentionApi.snooze(messageId, until!);
       if (action === "acknowledge") setConfirmed(true);
       setMenu(null);
-      setNote({ text: action === "acknowledge" ? "Confirmed." : action === "hide" ? "Hidden from Attention. Nothing changed in Gmail." : "Snoozed. It comes back then." });
+      setNote({ text: action === "acknowledge" ? "Confirmed." : action === "hide" ? "Hidden from Attention. Nothing changed in Gmail." : action === "trash" ? "Moved to Gmail’s Trash." : "Snoozed. It comes back then." });
       onChanged(r.item, action);
     } catch (e) {
-      setNote({ text: e instanceof AttentionError && e.status === 401 ? "Your session has ended. Sign in again." : "Couldn’t save. Try again.", error: true });
+      setNote({ text: e instanceof AttentionError && e.status === 401 ? "Your session has ended. Sign in again."
+        : e instanceof AttentionError && e.code === "gmail_scope_insufficient" && action === "trash" ? "Deleting needs Gmail edit access. Turn it on in Settings › Gmail."
+        : action === "trash" ? "Couldn’t move it to Gmail’s Trash. Nothing was deleted. Try again." : "Couldn’t save. Try again.", error: true });
     } finally { setBusy(null); }
   };
 
@@ -153,9 +157,19 @@ export default function AttentionReader({ messageId, item, position, triage, onP
         <p>Hide from Attention? It stays in Gmail.</p>
         <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Cancel</button><button type="button" className="v2-btn v2-btn-primary" disabled={Boolean(busy)} onClick={() => void act("hide")}>Hide</button></span>
       </div>}
+      {menu === "trash" && <div className="v2-na-snooze v2-na-confirm-hide" role="group" aria-label="Delete this mail">
+        {canDelete ? <>
+          <p>Move this mail to Gmail’s Trash? You can restore it in Gmail for 30 days.</p>
+          <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" disabled={Boolean(busy)} aria-busy={busy === "trash" || undefined} onClick={() => void act("trash")}>{busy === "trash" ? "Deleting…" : "Delete"}</button></span>
+        </> : <>
+          <p>Deleting from here needs Gmail edit access, which is off. Hide keeps it out of Attention without changing Gmail.</p>
+          <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Close</button><Link className="v2-btn v2-btn-primary" href="/settings">Turn on in Settings</Link></span>
+        </>}
+      </div>}
       <div className="v2-na-tools">
         <button type="button" className="v2-na-tool" aria-expanded={menu === "snooze"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "snooze" ? null : "snooze")}><Clock size={19} aria-hidden="true" /><span>Later</span></button>
         <button type="button" className="v2-na-tool" aria-expanded={menu === "hide"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "hide" ? null : "hide")}><EyeOff size={19} aria-hidden="true" /><span>Hide</span></button>
+        <button type="button" className="v2-na-tool" aria-expanded={menu === "trash"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "trash" ? null : "trash")}><Trash2 size={19} aria-hidden="true" /><span>Delete</span></button>
         <button type="button" className="v2-na-tool" disabled={!data && !item} onClick={original}><Mail size={19} aria-hidden="true" /><span>Gmail</span><span className="v2-sr-only"> (open the original)</span></button>
       </div>
       <button type="button" className={confirmed ? "v2-btn v2-btn-soft v2-na-confirm" : "v2-btn v2-btn-primary v2-na-confirm"} aria-pressed={confirmed} disabled={confirmed || busy === "acknowledge"} aria-busy={busy === "acknowledge" || undefined} onClick={() => void act("acknowledge")}>

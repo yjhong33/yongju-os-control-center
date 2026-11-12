@@ -188,3 +188,8 @@ html[data-theme="light"] .v2-na-actions { bottom: calc(var(--v2-tabbar-h) + 14px
 .v2-na-toast[data-show] { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1024px) { .v2-na-toast { bottom: 28px; left: calc(50% + 110px); } }
 @media (prefers-reduced-motion: reduce) { .v2-na-toast { transition: none; } }
+.v2-na-syncfail { min-height: 32px; padding: 0; color: var(--v2-danger, #E5484D) !important; font-weight: 600; }
+/* Four tools + Confirm fit a 390 px phone (2026-11-12 Delete added). */
+.v2-na-tool { min-width: 48px; padding: 0 3px; }
+.v2-na-confirm { min-width: 0; padding: 0 12px; }
+@media (max-width: 359px) { .v2-na-tool span:not(.v2-sr-only) { font-size: 10px; } .v2-na-tool { min-width: 42px; } }

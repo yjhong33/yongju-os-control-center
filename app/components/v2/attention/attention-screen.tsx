@@ -135,7 +135,7 @@ export default function AttentionScreen() {
   };
 
   // Reader changes keep the list honest without a reload: confirmed rows move out of "To confirm", hidden/snoozed rows leave.
-  const applyChange = (item: MailItem, action: "acknowledge" | "hide" | "snooze") => {
+  const applyChange = (item: MailItem, action: "acknowledge" | "hide" | "snooze" | "trash") => {
     const leaves = action !== "acknowledge" || status === "open";
     const update = (list: MailItem[]) => leaves ? list.filter(x => x.messageId !== item.messageId) : list.map(x => x.messageId === item.messageId ? item : x);
     setItems(update); setPinned(update);
@@ -191,7 +191,7 @@ export default function AttentionScreen() {
             return;
           }
           // Handled: back to the list (user request 2026-11-12), which now shows one fewer mail to confirm.
-          setFlash(action === "acknowledge" ? "Confirmed" : action === "hide" ? "Hidden from Attention" : "Snoozed");
+          setFlash(action === "acknowledge" ? "Confirmed" : action === "hide" ? "Hidden from Attention" : action === "trash" ? "Moved to Gmail Trash" : "Snoozed");
           close();
         }}
         onGone={goneId => {
@@ -218,7 +218,7 @@ export default function AttentionScreen() {
       <header className="v2-na-head">
         <div className="v2-na-title">
           <h1 className="v2-h1">Needs Attention</h1>
-          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{lastSync ? <> · Gmail synced {rowTime(lastSync)}</> : null}</> : "Gmail mail you still need to look at"}</p>
+          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{summary.sync?.failureCode ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : lastSync ? <> · Gmail synced {rowTime(lastSync)}</> : null}</> : "Gmail mail you still need to look at"}</p>
         </div>
         <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>

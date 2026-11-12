@@ -12,7 +12,7 @@ export type MailboxPage = {
   page: { limit: number; hasMore: boolean; nextCursor?: string | null };
   sync: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean; nextAllowedAt?: number | null };
 };
-export type MailboxSummary = { ok: true; state: string; badge: number; byCategory: Partial<Record<AttentionCategory, { total: number; unconfirmed: number }>>; sync?: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean } };
+export type MailboxSummary = { ok: true; state: string; badge: number; canDelete?: boolean; byCategory: Partial<Record<AttentionCategory, { total: number; unconfirmed: number }>>; sync?: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean } };
 export type MailContent = {
   ok: true; messageId: string; threadId: string; rfc822MessageId: string | null; subject: string;
   from: { name: string | null; email: string }; to: Array<{ name: string | null; email: string }>; receivedAt: number; category: string; labels: string[];
@@ -76,6 +76,7 @@ export const attentionApi = {
   summary: () => call<MailboxSummary>("attention/summary"),
   content: (messageId: string) => call<MailContent>(`attention/${encodeURIComponent(messageId)}/content`),
   acknowledge: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/acknowledge`, { method: "POST", body: "{}" }),
+  trash: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/trash`, { method: "POST", body: "{}" }),
   hide: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/hide`, { method: "POST", body: "{}" }),
   snooze: (messageId: string, until: number) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/snooze`, { method: "POST", body: JSON.stringify({ until }) }),
   sync: () => call<{ ok: true; state?: string; imported?: number; retryAt?: number }>("attention/sync", { method: "POST", body: "{}" }),

@@ -182,3 +182,12 @@ HTML 정리(서버, 허용 목록 방식):
 - 데이터 삭제·스키마 변경 없음(행 유지, `hidden_at`만 설정). 새 OAuth 범위 없음(readonly 그대로).
 - 테스트: `tests/gmail-attention-removed.test.mjs`.
 - 범위 밖: Gmail에서 보관(archive)만 한 메일은 기존 정책대로 계속 표시됨(받은편지함 밖 메일도 수집하는 넓은 쿼리).
+
+## 12. 결정 변경 — 앱에서 삭제 (2026-11-12, 사용자 요청)
+
+- NA-D7("Gmail 쓰기 없음")을 다음으로 좁혀 바꾼다: **사용자가 Settings에서 직접 켠 경우에만** Attention의 Delete가 메일을 Gmail **휴지통으로 이동**한다(Gmail에서 30일 복구 가능). 영구 삭제·발송·라벨 변경은 하지 않는다.
+- 권한: 기본은 여전히 `gmail.readonly`. `GET /api/gmail/connect?access=modify`로 다시 연결하면 `gmail.modify` 하나만 요청한다. 모든 읽기 경로는 두 범위 중 하나를 허용(`isGmailReadScope`), 상태 `scope`는 `gmail.readonly` | `gmail.modify`.
+- API: `POST /api/gmail/attention/:messageId/trash` `{}` → Gmail `messages.trash` 후 `hidden_at` 설정. `gmail.modify`가 아니면 403 `gmail_scope_insufficient`. `GET …/summary`에 `canDelete`.
+- 자동 동기화: Attention 동기화가 프로젝트 라벨 동기화 결과와 무관하게 실행(이전에는 그쪽이 실패하면 Attention이 멈춰 삭제 정리가 돌지 않음). 재확인 10 → 40건.
+- Google OAuth 동의 화면에 `gmail.modify`가 없거나 앱이 미검증이면 Google이 경고하거나 막을 수 있다 — 사용자 콘솔 설정 영역.
+- 테스트: `tests/gmail-attention-removed.test.mjs`.
