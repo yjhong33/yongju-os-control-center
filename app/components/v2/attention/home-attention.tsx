@@ -53,7 +53,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
             </span>
           </Link>
         </li>)}</ul>}
-      {count > SHOWN && <Link href="/attention" className="v2-home-na-more">{count - SHOWN}건 더 보기</Link>}
+      {count > SHOWN && <Link href="/attention" className="v2-home-na-more">View all {count}</Link>}
     </div>
   </section>;
 }

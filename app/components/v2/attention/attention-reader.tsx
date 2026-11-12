@@ -26,7 +26,9 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   const [imagesChoice, setImages] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<null | "acknowledge" | "hide" | "snooze">(null);
   const [confirmed, setConfirmed] = useState(Boolean(item?.confirmed));
-  const [snoozeOpen, setSnoozeOpen] = useState(false);
+  // One popover at a time above the action bar: the snooze choices, or the hide confirmation (hiding can't be undone here).
+  const [menu, setMenu] = useState<null | "snooze" | "hide">(null);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
 
@@ -37,8 +39,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   useEffect(() => { document.querySelector<HTMLElement>(".v2-na-reader h1")?.focus({ preventScroll: true }); }, [messageId]);
 
   const data = load.phase === "ready" ? load.data : null;
-  const promotions = (data?.category ?? item?.category) === "promotions";
-  // Promotions hide remote images by default (tracking); other mail shows them unless the user turns them off.
+    // Promotions hide remote images by default (tracking); other mail shows them unless the user turns them off.
   const images = imagesChoice ?? (data ? data.category !== "promotions" : false);
   const srcDoc = useMemo(() => data?.html ? frameDocument(data.html, images) : null, [data, images]);
 
@@ -65,45 +66,56 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     try {
       const r = action === "acknowledge" ? await attentionApi.acknowledge(messageId) : action === "hide" ? await attentionApi.hide(messageId) : await attentionApi.snooze(messageId, until!);
       if (action === "acknowledge") setConfirmed(true);
-      setSnoozeOpen(false);
-      setNote({ text: action === "acknowledge" ? "Confirmed." : action === "hide" ? "Hidden from Attention. Gmail is unchanged." : "We’ll bring it back then." });
+      setMenu(null);
+      setNote({ text: action === "acknowledge" ? "Confirmed." : action === "hide" ? "Hidden from Attention. Nothing changed in Gmail." : "Snoozed. It comes back then." });
       onChanged(r.item, action);
     } catch (e) {
       setNote({ text: e instanceof AttentionError && e.status === 401 ? "Your session has ended. Sign in again." : "Couldn’t save. Try again.", error: true });
     } finally { setBusy(null); }
   };
 
+  useEffect(() => {
+    if (!menu) return;
+    const outside = (event: PointerEvent) => { if (!actionsRef.current?.contains(event.target as Node)) setMenu(null); };
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setMenu(null); };
+    // A tap inside the mail frame never reaches this document; focus leaving the window is the signal instead.
+    const left = () => setMenu(null);
+    document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape); window.addEventListener("blur", left);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); window.removeEventListener("blur", left); };
+  }, [menu]);
+
   const original = () => {
     const url = data?.originalUrl ?? item?.originalUrl;
     if (!url) return;
     const how = openInGmail(url, data?.subject ?? item?.subject ?? "");
-    if (how === "app") setNote({ text: "Gmail 앱으로 여는 중… 제목을 복사해 두었어요. 앱에서 바로 안 열리면 검색에 붙여 넣으세요." });
+    if (how === "app") setNote({ text: "Opening Gmail… The subject is copied, so you can paste it into Gmail search if the app doesn’t open this mail." });
   };
 
   const subject = data?.subject ?? item?.subject ?? "";
   const from = data?.from ?? (item ? { name: item.sender, email: item.senderEmail } : null);
   const receivedAt = data?.receivedAt ?? item?.receivedAt;
 
-  return <article className="v2-na-reader" aria-labelledby="na-subject">
+  const category = data?.category ?? item?.category ?? "general";
+  const blockedImages = Boolean(data && data.images.remote > 0 && !images);
+
+  return <article className="v2-na-reader" aria-labelledby="na-subject" data-triage={triage || undefined}>
     <div className="v2-na-reader-bar">
-      <button type="button" className="v2-link-btn v2-na-back" onClick={onClose}><ChevronLeft size={20} aria-hidden="true" />{triage ? "Triage 종료" : "Attention"}</button>
-      {position && <span className="v2-meta v2-num" aria-label={`${position.index + 1} of ${position.total}`}>{position.index + 1} / {position.total}</span>}
+      <button type="button" className="v2-link-btn v2-na-back" onClick={onClose}><ChevronLeft size={20} aria-hidden="true" />{triage ? "Done" : "Attention"}</button>
+      {position && <span className="v2-meta v2-num v2-na-pos" aria-label={`${position.index + 1} of ${position.total}`}>{position.index + 1} / {position.total}</span>}
       <span className="v2-na-reader-nav">
         <button type="button" className="v2-icon-btn" aria-label="Previous mail" disabled={!onPrev} onClick={() => onPrev?.()}><ChevronUp size={18} aria-hidden="true" /></button>
         <button type="button" className="v2-icon-btn" aria-label="Next mail" disabled={!onNext} onClick={() => onNext?.()}><ChevronDown size={18} aria-hidden="true" /></button>
       </span>
+      {triage && position && <span className="v2-na-progress" aria-hidden="true"><i style={{ transform: `scaleX(${(position.index + 1) / position.total})` }} /></span>}
     </div>
 
     <header className="v2-na-reader-head">
-      <span className="v2-na-tags">
-        <span className="v2-na-tag" data-cat={data?.category ?? item?.category ?? "general"}>{CATEGORY_LABEL[data?.category ?? item?.category ?? "general"] ?? "Other"}</span>
-        {promotions && <span className="v2-na-tag" data-cat="note">배지에 포함 안 됨</span>}
-      </span>
+      <span className="v2-na-tag" data-cat={category}>{CATEGORY_LABEL[category] ?? "Other"}</span>
       <h1 id="na-subject" className="v2-na-reader-subject" tabIndex={-1}>{subject || (load.phase === "loading" ? "Loading…" : "(No subject)")}</h1>
       {from && <div className="v2-na-from">
-        <span className="v2-na-avatar" data-cat={data?.category ?? item?.category} aria-hidden="true">{(from.name || from.email || "?").trim().slice(0, 1).toUpperCase()}</span>
+        <span className="v2-na-avatar" data-cat={category} aria-hidden="true">{(from.name || from.email || "?").trim().slice(0, 1).toUpperCase()}</span>
         <span className="v2-na-from-text"><strong>{from.name || from.email}</strong>{from.name && from.email && <span className="v2-meta">{from.email}</span>}</span>
-        {receivedAt && <span className="v2-meta v2-num">{fullTime(receivedAt)}</span>}
+        {receivedAt && <time className="v2-meta v2-num v2-na-when" dateTime={new Date(receivedAt).toISOString()}>{fullTime(receivedAt)}</time>}
       </div>}
     </header>
 
@@ -112,38 +124,38 @@ export default function AttentionReader({ messageId, item, position, triage, onP
       {load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></>
         : load.code === "gmail_source_missing" || load.status === 404 ? <>This mail is no longer in Gmail.</>
         : ["gmail_auth_expired", "gmail_scope_insufficient", "gmail_not_connected"].includes(load.code) ? <>Reconnect Gmail to read this mail. <Link href="/api/gmail/connect" prefetch={false}>Reconnect</Link></>
-        : <>본문을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={retry}>다시 시도</button></>}
+        : <>Couldn’t load this mail. <button type="button" className="v2-link-btn" onClick={retry}>Try again</button></>}
     </p>}
 
-    {data && data.cleaned.count > 0 && <section className="v2-na-note" aria-label="Hidden code">
-      <Code2 size={16} aria-hidden="true" />
-      <p>본문 앞 숨은 코드 {data.cleaned.count}곳을 숨겼어요.</p>
-      {data.cleaned.removedPreview && <button type="button" className="v2-btn v2-na-note-btn" aria-expanded={showRaw} onClick={() => setShowRaw(v => !v)}>{showRaw ? "닫기" : "숨긴 코드 보기"}</button>}
-      {showRaw && data.cleaned.removedPreview && <pre className="v2-na-raw">{data.cleaned.removedPreview}</pre>}
-    </section>}
-    {data && data.images.remote > 0 && !images && <section className="v2-na-note" aria-label="Images">
-      <ImageIcon size={16} aria-hidden="true" />
-      <p>{promotions ? "광고 메일의 외부 이미지는 추적 방지를 위해 가려 두었어요." : "외부 이미지를 가려 두었어요."}</p>
-      <button type="button" className="v2-btn v2-na-note-btn" onClick={() => setImages(true)}>이미지 표시</button>
-    </section>}
+    {blockedImages && <p className="v2-na-inline-note"><ImageIcon size={15} aria-hidden="true" /><span>Images hidden to block tracking.</span><button type="button" className="v2-link-btn" onClick={() => setImages(true)}>Show images</button></p>}
 
     {data && (srcDoc
       ? <div className="v2-na-paper"><iframe ref={frame} title={`Mail: ${subject}`} className="v2-na-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" srcDoc={srcDoc} onLoad={onFrameLoad} /></div>
       : <div className="v2-na-paper v2-na-paper-text">{data.text || "(No text in this mail.)"}</div>)}
-    {data?.bodyMayBeTruncated && <p className="v2-meta">긴 메일이라 일부만 보여요. 전체는 원문 보기에서 확인하세요.</p>}
+    {data?.bodyMayBeTruncated && <p className="v2-meta">This is a long mail; only the first part is shown. Open the original for the rest.</p>}
     {data && data.attachments.length > 0 && <ul className="v2-na-attach" aria-label="Attachments">{data.attachments.map((a, i) => <li key={i}><Paperclip size={14} aria-hidden="true" /><span>{a.filename}</span></li>)}</ul>}
+    {/* The cleanup is reported, quietly, after the mail: it matters only when someone wonders what was removed. */}
+    {data && data.cleaned.count > 0 && <div className="v2-na-cleaned">
+      <p className="v2-meta"><Code2 size={13} aria-hidden="true" />{data.cleaned.count === 1 ? "1 piece" : `${data.cleaned.count} pieces`} of hidden code removed from the top.
+        {data.cleaned.removedPreview && <> <button type="button" className="v2-link-btn" aria-expanded={showRaw} onClick={() => setShowRaw(v => !v)}>{showRaw ? "Hide" : "View"}</button></>}</p>
+      {showRaw && data.cleaned.removedPreview && <pre className="v2-na-raw">{data.cleaned.removedPreview}</pre>}
+    </div>}
+    {note && <p className={note.error ? "v2-alert v2-alert-danger" : "v2-meta v2-na-note-line"} role={note.error ? "alert" : "status"}>{note.text}</p>}
 
-    <section className="v2-na-more" aria-label="More actions">
-      <button type="button" className="v2-btn v2-btn-ghost" aria-expanded={snoozeOpen} disabled={Boolean(busy)} onClick={() => setSnoozeOpen(v => !v)}><Clock size={16} aria-hidden="true" />나중에</button>
-      <button type="button" className="v2-btn v2-btn-ghost" disabled={Boolean(busy)} onClick={() => void act("hide")}><EyeOff size={16} aria-hidden="true" />Attention에서 숨기기</button>
-      {snoozeOpen && <div className="v2-na-snooze" role="group" aria-label="Remind me">{snoozePresets().map(p => <button key={p.key} type="button" className="v2-chip" disabled={Boolean(busy)} onClick={() => void act("snooze", p.until)}>{p.label}</button>)}</div>}
-    </section>
-    {note && <p className={note.error ? "v2-alert v2-alert-danger" : "v2-meta"} role={note.error ? "alert" : "status"}>{note.text}</p>}
-
-    <div className="v2-na-actions">
-      <button type="button" className="v2-btn v2-na-original" onClick={original} disabled={!data && !item}><Mail size={17} aria-hidden="true" />원문 보기<span className="v2-sr-only"> in Gmail</span></button>
+    {/* One action bar: three secondary tools and the primary Confirm. */}
+    <div className="v2-na-actions" ref={actionsRef}>
+      {menu === "snooze" && <div className="v2-na-snooze" role="group" aria-label="Remind me">{snoozePresets().map(p => <button key={p.key} type="button" className="v2-na-snooze-opt" disabled={Boolean(busy)} onClick={() => void act("snooze", p.until)}><Clock size={15} aria-hidden="true" />{p.label}</button>)}</div>}
+      {menu === "hide" && <div className="v2-na-snooze v2-na-confirm-hide" role="group" aria-label="Hide this mail">
+        <p>Hide from Attention? It stays in Gmail.</p>
+        <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Cancel</button><button type="button" className="v2-btn v2-btn-primary" disabled={Boolean(busy)} onClick={() => void act("hide")}>Hide</button></span>
+      </div>}
+      <div className="v2-na-tools">
+        <button type="button" className="v2-na-tool" aria-expanded={menu === "snooze"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "snooze" ? null : "snooze")}><Clock size={19} aria-hidden="true" /><span>Later</span></button>
+        <button type="button" className="v2-na-tool" aria-expanded={menu === "hide"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "hide" ? null : "hide")}><EyeOff size={19} aria-hidden="true" /><span>Hide</span></button>
+        <button type="button" className="v2-na-tool" disabled={!data && !item} onClick={original}><Mail size={19} aria-hidden="true" /><span>Gmail</span><span className="v2-sr-only"> (open the original)</span></button>
+      </div>
       <button type="button" className={confirmed ? "v2-btn v2-btn-soft v2-na-confirm" : "v2-btn v2-btn-primary v2-na-confirm"} aria-pressed={confirmed} disabled={confirmed || busy === "acknowledge"} aria-busy={busy === "acknowledge" || undefined} onClick={() => void act("acknowledge")}>
-        <Check size={17} aria-hidden="true" />{confirmed ? "Confirmed" : busy === "acknowledge" ? "Saving…" : "Confirm"}</button>
+        <Check size={18} aria-hidden="true" />{confirmed ? "Confirmed" : busy === "acknowledge" ? "Saving…" : "Confirm"}</button>
     </div>
   </article>;
 }

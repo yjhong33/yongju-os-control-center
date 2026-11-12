@@ -72,7 +72,8 @@ export function rowTime(ms: number, now = Date.now()) {
   if (now - ms < 7 * 86_400_000) return new Intl.DateTimeFormat("en-US", { timeZone: KST, weekday: "short" }).format(ms);
   return new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "short", day: "numeric", ...(day.slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }) }).format(ms);
 }
-export const fullTime = (ms: number) => new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
+/** "Nov 12, 08:08"; the year only when it is not this year. */
+export const fullTime = (ms: number, now = Date.now()) => new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "short", day: "numeric", ...(ymd(ms).slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
 
 /** Snooze presets in KST: this evening 19:00 (or +3h when it is already late), tomorrow 08:00, next Monday 08:00. */
 export function snoozePresets(now = Date.now()) {
@@ -81,9 +82,9 @@ export function snoozePresets(now = Date.now()) {
   const evening = kstNow.getUTCHours() < 17 ? at(0, 19) : now + 3 * 3_600_000;
   const toMonday = ((8 - kstNow.getUTCDay()) % 7) || 7;
   return [
-    { key: "evening", label: kstNow.getUTCHours() < 17 ? "오늘 저녁" : "3시간 뒤", until: evening },
-    { key: "morning", label: "내일 아침", until: at(1, 8) },
-    { key: "week", label: "다음 주", until: at(toMonday, 8) },
+    { key: "evening", label: kstNow.getUTCHours() < 17 ? "This evening" : "In 3 hours", until: evening },
+    { key: "morning", label: "Tomorrow morning", until: at(1, 8) },
+    { key: "week", label: "Next week", until: at(toMonday, 8) },
   ];
 }
 

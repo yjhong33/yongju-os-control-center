@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, Inbox, RefreshCw, Zap } from "lucide-react";
+import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, Zap } from "lucide-react";
 import AppShell from "../app-shell";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
@@ -144,9 +144,10 @@ export default function AttentionScreen() {
 
   if (openId === "__done__" && triage) return <AppShell active="attention" maxWidth={760} newTask={false}>
     <section className="v2-panel v2-na-done" aria-labelledby="triage-done">
-      <h1 id="triage-done" className="v2-h2">회신 필요 메일을 다 봤어요</h1>
-      <p className="v2-meta" role="status">{triage.done}건 정리했어요. 남은 메일은 Attention 탭에 있어요.</p>
-      <button type="button" className="v2-btn v2-btn-primary" onClick={close}>Attention으로 돌아가기</button>
+      <span className="v2-na-done-ico" aria-hidden="true"><Check size={26} /></span>
+      <h1 id="triage-done" className="v2-h2">Replies triaged</h1>
+      <p className="v2-meta" role="status">{triage.done === 1 ? "1 mail" : `${triage.done} mails`} sorted. Everything else is still in Attention.</p>
+      <button type="button" className="v2-btn v2-btn-primary" onClick={close}>Back to Attention</button>
     </section>
   </AppShell>;
   if (openId && openId !== "__done__") {
@@ -190,8 +191,8 @@ export default function AttentionScreen() {
       </header>
       {sync.note && <p className="v2-meta" role="status">{sync.note}</p>}
 
-      <div className="v2-seg v2-na-seg" role="tablist" aria-label="Status">
-        {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-seg-btn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}
+      <div className="v2-na-tabs" role="tablist" aria-label="Status">
+        {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-na-tabbtn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}
       </div>
       <div className="v2-na-chips-wrap">
         <div className="v2-chips v2-na-chips" role="group" aria-label="Category">
@@ -201,11 +202,11 @@ export default function AttentionScreen() {
         </div>
       </div>
 
-      {replyOpen > 0 && status !== "confirmed" && (category === "all" || category === "action_required") && <section className="v2-panel v2-na-focus" aria-label="Reply needed">
-        <span className="v2-na-focus-ico" aria-hidden="true"><Zap size={18} /></span>
-        <div className="v2-na-focus-text"><strong>Reply needed {replyOpen}건</strong><span className="v2-meta">회신이 필요한 메일만 한 장씩 정리해요.</span></div>
-        <button type="button" className="v2-btn v2-btn-primary v2-na-focus-btn" onClick={() => void startTriage()}><Zap size={15} aria-hidden="true" />Triage</button>
-      </section>}
+      {replyOpen > 0 && status !== "confirmed" && (category === "all" || category === "action_required") && <button type="button" className="v2-na-focus" onClick={() => void startTriage()}>
+        <span className="v2-na-focus-ico" aria-hidden="true"><Zap size={15} /></span>
+        <span className="v2-na-focus-text"><strong>{replyOpen === 1 ? "1 mail needs a reply" : `${replyOpen} mails need a reply`}</strong><span>Go through them one at a time</span></span>
+        <span className="v2-na-focus-go">Triage<ChevronRight size={16} aria-hidden="true" /></span>
+      </button>}
 
       {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
       {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. Nothing was changed. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
@@ -222,15 +223,16 @@ export default function AttentionScreen() {
               <span className="v2-na-avatar" data-cat={item.category} aria-hidden="true">{(item.sender || item.senderEmail || "?").trim().slice(0, 1).toUpperCase()}</span>
               <span className="v2-na-main">
                 <span className="v2-na-line">
-                  {unread && <><span className="v2-na-unread" aria-hidden="true" /><span className="v2-sr-only">To confirm · </span></>}
+                  {/* In "To confirm" every row is unconfirmed, so the dot only marks rows in "All mail". */}
+                  {unread && status === "all" && <><span className="v2-na-unread" aria-hidden="true" /><span className="v2-sr-only">To confirm · </span></>}
                   <span className="v2-na-sender">{item.sender || item.senderEmail || "Unknown sender"}</span>
                   <span className="v2-na-time v2-num">{rowTime(item.receivedAt)}</span>
                 </span>
                 <span className="v2-na-subject">{item.subject || "(No subject)"}</span>
-                {item.snippet && <span className="v2-na-snippet">{item.snippet}</span>}
-                <span className="v2-na-tags">
-                  <span className="v2-na-tag" data-cat={item.category}>{CATEGORY_LABEL[item.category] ?? "Other"}</span>
-                  {item.dueHint && <span className="v2-na-due">기한 {item.dueHint.text}</span>}
+                <span className="v2-na-snippet">
+                  {category === "all" && <span className="v2-na-label" data-cat={item.category}>{CATEGORY_LABEL[item.category] ?? "Other"}</span>}
+                  {item.dueHint && <span className="v2-na-due">Due {item.dueHint.text}</span>}
+                  <span className="v2-na-snippet-text">{item.snippet}</span>
                 </span>
               </span>
             </a>
@@ -240,8 +242,8 @@ export default function AttentionScreen() {
 
       {load.phase === "ready" && state !== "not_connected" && <div className="v2-na-end" ref={sentinel}>
         {hasMore ? <button type="button" className="v2-btn v2-btn-soft" disabled={more === "loading"} aria-busy={more === "loading" || undefined} onClick={() => void loadMore()}>{more === "loading" ? "Loading…" : more === "failed" ? "Couldn’t load more · Try again" : "Load more"}</button>
-          : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button><p className="v2-meta">저장된 메일은 다 봤어요. Gmail에서 20건씩 더 가져옵니다.</p></>
-          : groups.length > 0 && <p className="v2-meta">모든 메일을 불러왔어요.</p>}
+          : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button><p className="v2-meta">That’s everything saved. Each tap fetches 20 more from Gmail.</p></>
+          : groups.length > 0 && <p className="v2-meta">You’ve reached the end.</p>}
       </div>}
     </div>
   </AppShell>;
