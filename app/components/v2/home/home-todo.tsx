@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretRight, Check, ListChecks } from "@phosphor-icons/react/ssr";
 import { thirtyDaysApi, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
@@ -45,6 +45,8 @@ export default function HomeTodo() {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const pager = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -75,15 +77,30 @@ export default function HomeTodo() {
   if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><TodoHead done={0} total={0} /><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
   if (!data || data.items.length === 0) return null;
   const done = data.items.filter(item => item.done).length;
+  const todoPages = Array.from({ length: Math.ceil(data.items.length / 6) }, (_, i) => data.items.slice(i * 6, (i + 1) * 6));
   return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h">
     <TodoHead done={done} total={data.items.length} day={data.dayNumber} totalDays={data.totalDays} />
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${data.items.length ? done / data.items.length : 0})` }} /></span>
-    <ul className="v2-home-todo-list">{data.items.map(item => <li key={item.id}>
+    {todoPages.length <= 1 ? <ul className="v2-home-todo-list">{data.items.map(item => <li key={item.id}>
       <button type="button" className="v2-home-todo-item" aria-pressed={item.done} aria-busy={pending.has(item.id) || undefined} onClick={() => void toggle(item)}>
         <span className="v2-home-todo-box" aria-hidden="true">{item.done && <Check size={11} weight="bold" />}</span>
         <span className="v2-home-todo-label" lang="ko">{item.label}</span>
       </button>
     </li>)}</ul>
+      : <>
+        {/* More than six: pages of six that slide sideways (user request 2026-11-12), like the 30 Days screen. */}
+        <div ref={pager} className="v2-home-todo-pages" data-no-swipe="" aria-label="오늘 할 일, 옆으로 넘겨 보기"
+          onScroll={event => { const el = event.currentTarget; const next = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (next !== page) setPage(next); }}>
+          {todoPages.map((items, index) => <ul key={index} className="v2-home-todo-list v2-home-todo-page" aria-label={`${index + 1}/${todoPages.length}쪽`}>{items.map(item => <li key={item.id}>
+      <button type="button" className="v2-home-todo-item" aria-pressed={item.done} aria-busy={pending.has(item.id) || undefined} onClick={() => void toggle(item)}>
+        <span className="v2-home-todo-box" aria-hidden="true">{item.done && <Check size={11} weight="bold" />}</span>
+        <span className="v2-home-todo-label" lang="ko">{item.label}</span>
+      </button>
+    </li>)}</ul>)}
+        </div>
+        <div className="v2-30d-page-dots" role="group" aria-label="할 일 쪽 이동">{todoPages.map((_, index) => <button key={index} type="button" aria-label={`${index + 1}쪽`} aria-current={index === page || undefined}
+          onClick={() => { const el = pager.current; if (el) el.scrollTo({ left: index * el.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span aria-hidden="true" /></button>)}</div>
+      </>}
     {error && <p className="v2-home-todo-hint" role="alert">{error}</p>}
   </section>;
 }

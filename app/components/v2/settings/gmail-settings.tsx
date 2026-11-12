@@ -1,4 +1,5 @@
 "use client";
+import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { StatusBadge } from "../ui";
 import { usePrivateRead } from "../private-read";
@@ -35,11 +36,14 @@ export default function GmailSettings({projects}:{projects:Project[]}){
   {!state&&statusRead.loading&&<p role="status" className="v2-meta">Checking the Gmail connection…</p>}
   {!state?.configured&&<details className="v2-details"><summary>Server setup needed</summary><p className="v2-meta" style={{margin:0}}>The server needs a Gmail-only OAuth client, gmail.readonly consent, a callback and an encryption key. These aren’t shared with sign-in or Calendar.</p></details>}
   {state?.configured&&state.state==='not_connected'&&<form action="/api/gmail/connect" method="get"><button type="submit" className="v2-btn v2-btn-primary">Connect Gmail (read-only)</button></form>}
-  {/* Opt-in Gmail edit access (2026-11-12): only used to move a mail to Gmail's Trash from Attention. */}
-  {state?.configured&&['configured','connected','cached','authorized_read_pending'].includes(state.state)&&(state.scope==='gmail.modify'
-    ? <div className="v2-quick-row"><p className="v2-meta" style={{margin:0}}>Deleting from Attention is on: a deleted mail moves to Gmail’s Trash, where it can be restored for 30 days.</p>
-      <form action="/api/gmail/connect" method="get"><button type="submit" className="v2-link-btn">Switch back to read-only</button></form></div>
-    : <div className="v2-quick-row"><form action="/api/gmail/connect" method="get"><input type="hidden" name="access" value="modify" /><button type="submit" className="v2-btn">Allow deleting from Attention</button></form><span className="v2-meta">Google will ask to let this app manage your mail. It is only used to move a mail you delete here to Gmail’s Trash.</span></div>)}
+  {/* Opt-in Gmail edit access (2026-11-12): only used to move a mail to Gmail's Trash from Attention (and undo it). */}
+  {state?.configured&&['configured','connected','cached','authorized_read_pending'].includes(state.state)&&<div className="v2-set-row" data-on={state.scope==='gmail.modify'||undefined}>
+    <span className="v2-set-row-icon" aria-hidden="true"><Trash2 size={20} /></span>
+    <span className="v2-set-row-text"><span className="v2-set-row-title">Delete from Attention <span className="v2-set-pill">{state.scope==='gmail.modify'?'On':'Off'}</span></span>
+      <span className="v2-set-row-detail">{state.scope==='gmail.modify'?'Delete moves a mail to Gmail’s Trash (undo right away, or restore in Gmail for 30 days). Nothing else in Gmail changes.':'Off: the app only reads Gmail. Turn on to move mail you delete in Attention to Gmail’s Trash.'}</span></span>
+    <form action="/api/gmail/connect" method="get">{state.scope!=='gmail.modify'&&<><input type="hidden" name="access" value="modify" /><input type="hidden" name="returnTo" value="/settings" /></>}{state.scope==='gmail.modify'&&<input type="hidden" name="returnTo" value="/settings" />}
+      <button type="submit" className={state.scope==='gmail.modify'?'v2-btn v2-btn-ghost':'v2-btn v2-btn-primary'}>{state.scope==='gmail.modify'?'Turn off':'Turn on'}</button></form>
+  </div>}
   {state?.configured&&reconnectError&&<div role="alert" className="v2-alert v2-alert-danger"><p>{gmailErrorText(reconnectError)}</p><form action="/api/gmail/connect" method="get"><button type="submit" className="v2-btn v2-btn-primary">Reconnect Gmail (read-only)</button></form></div>}
   {labels.length>0&&<div className="v2-section"><label className="v2-field"><span>Gmail label</span><select value={labelId} onChange={e=>setLabelId(e.target.value)}><option value="">Choose a label</option>{labels.map(l=><option key={l.id} value={l.id}>{l.name} · {l.messagesTotal} {l.messagesTotal===1?"mail":"mails"}</option>)}</select></label>
    <label className="v2-field"><span>Project</span><select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">Choose a project</option>{projects.filter(p=>p.status==='active'&&!p.archivedAt).map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>

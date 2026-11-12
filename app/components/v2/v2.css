@@ -1574,3 +1574,8 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 .v2-main > .v2-content { animation: v2-screen-in 160ms var(--v2-ease) both; }
 @keyframes v2-screen-in { from { opacity: .7; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: none; } .v2-main > .v2-content { animation: none; } }
+/* Home 오늘 할 일: more than six slide sideways in pages of six (2026-11-12). Dots reuse the 30 Days style. */
+.v2-home-todo-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.v2-home-todo-pages::-webkit-scrollbar { display: none; }
+.v2-home-todo-page { flex: 0 0 100%; scroll-snap-align: start; align-content: start; }
+.v2-home-todo-page + .v2-home-todo-page { margin-left: 6px; }

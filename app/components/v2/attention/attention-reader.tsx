@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip, Trash2 } from "lucide-react";
+import AttentionSheet, { AllowDeleteSheet, SheetRow } from "./attention-sheet";
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip, Sunrise, Sunset, Trash2 } from "lucide-react";
 import {
   AttentionError, attentionApi, CATEGORY_LABEL, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
 } from "./attention-api";
@@ -31,7 +32,6 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   // One popover at a time above the action bar: the snooze choices, or the hide confirmation (hiding can't be undone here).
   const [menu, setMenu] = useState<null | "snooze" | "hide" | "trash">(null);
   const canDelete = useSyncExternalStore(subscribeSummary, () => Boolean(peekSummary()?.canDelete), () => false);
-  const actionsRef = useRef<HTMLDivElement | null>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
 
@@ -82,15 +82,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     } finally { setBusy(null); }
   };
 
-  useEffect(() => {
-    if (!menu) return;
-    const outside = (event: PointerEvent) => { if (!actionsRef.current?.contains(event.target as Node)) setMenu(null); };
-    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setMenu(null); };
-    // A tap inside the mail frame never reaches this document; focus leaving the window is the signal instead.
-    const left = () => setMenu(null);
-    document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape); window.addEventListener("blur", left);
-    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); window.removeEventListener("blur", left); };
-  }, [menu]);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   const original = () => {
     const url = data?.originalUrl ?? item?.originalUrl;
@@ -151,21 +143,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     {note && <p className={note.error ? "v2-alert v2-alert-danger" : "v2-meta v2-na-note-line"} role={note.error ? "alert" : "status"}>{note.text}</p>}
 
     {/* One action bar: three secondary tools and the primary Confirm. */}
-    <div className="v2-na-actions" ref={actionsRef}>
-      {menu === "snooze" && <div className="v2-na-snooze" role="group" aria-label="Remind me">{snoozePresets().map(p => <button key={p.key} type="button" className="v2-na-snooze-opt" disabled={Boolean(busy)} onClick={() => void act("snooze", p.until)}><Clock size={15} aria-hidden="true" />{p.label}</button>)}</div>}
-      {menu === "hide" && <div className="v2-na-snooze v2-na-confirm-hide" role="group" aria-label="Hide this mail">
-        <p>Hide from Attention? It stays in Gmail.</p>
-        <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Cancel</button><button type="button" className="v2-btn v2-btn-primary" disabled={Boolean(busy)} onClick={() => void act("hide")}>Hide</button></span>
-      </div>}
-      {menu === "trash" && <div className="v2-na-snooze v2-na-confirm-hide" role="group" aria-label="Delete this mail">
-        {canDelete ? <>
-          <p>Move this mail to Gmail’s Trash? You can restore it in Gmail for 30 days.</p>
-          <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" disabled={Boolean(busy)} aria-busy={busy === "trash" || undefined} onClick={() => void act("trash")}>{busy === "trash" ? "Deleting…" : "Delete"}</button></span>
-        </> : <>
-          <p>Deleting from here needs Gmail edit access, which is off. Hide keeps it out of Attention without changing Gmail.</p>
-          <span><button type="button" className="v2-btn v2-btn-ghost" onClick={() => setMenu(null)}>Close</button><Link className="v2-btn v2-btn-primary" href="/settings">Turn on in Settings</Link></span>
-        </>}
-      </div>}
+    <div className="v2-na-actions">
       <div className="v2-na-tools">
         <button type="button" className="v2-na-tool" aria-expanded={menu === "snooze"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "snooze" ? null : "snooze")}><Clock size={19} aria-hidden="true" /><span>Later</span></button>
         <button type="button" className="v2-na-tool" aria-expanded={menu === "hide"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "hide" ? null : "hide")}><EyeOff size={19} aria-hidden="true" /><span>Hide</span></button>
@@ -175,5 +153,23 @@ export default function AttentionReader({ messageId, item, position, triage, onP
       <button type="button" className={confirmed ? "v2-btn v2-btn-soft v2-na-confirm" : "v2-btn v2-btn-primary v2-na-confirm"} aria-pressed={confirmed} disabled={confirmed || busy === "acknowledge"} aria-busy={busy === "acknowledge" || undefined} onClick={() => void act("acknowledge")}>
         <Check size={18} aria-hidden="true" />{confirmed ? "Confirmed" : busy === "acknowledge" ? "Saving…" : "Confirm"}</button>
     </div>
+
+    {/* Sheets (2026-11-12 redesign): one clear question each, with what will happen and how to undo it. */}
+    <AttentionSheet open={menu === "snooze"} onClose={closeMenu} icon={Clock} tone="info" labelledBy="sheet-later" title="Remind me later"
+      description="It leaves Attention until then, then comes back to the top.">
+      <div className="v2-sheet-choices">{snoozePresets().map(p => <SheetRow key={p.key} icon={p.key === "evening" ? Sunset : p.key === "morning" ? Sunrise : CalendarDays} title={p.label} detail={p.detail} disabled={Boolean(busy)} onClick={() => void act("snooze", p.until)} />)}</div>
+    </AttentionSheet>
+    <AttentionSheet open={menu === "hide"} onClose={closeMenu} icon={EyeOff} tone="neutral" labelledBy="sheet-hide" title="Hide this mail?"
+      description="It leaves Attention for good. Nothing changes in Gmail."
+      footer={<><button type="button" className="v2-sheet-btn" data-kind="primary" data-autofocus="" disabled={Boolean(busy)} onClick={() => void act("hide")}><EyeOff size={18} aria-hidden="true" />{busy === "hide" ? "Hiding…" : "Hide from Attention"}</button>
+        <button type="button" className="v2-sheet-btn" data-kind="quiet" onClick={closeMenu}>Cancel</button></>} />
+    <AttentionSheet open={menu === "trash" && canDelete} onClose={closeMenu} icon={Trash2} tone="danger" labelledBy="sheet-delete" title="Delete this mail?"
+      description={<>It moves to Gmail’s Trash. You can undo right after, or restore it in Gmail for 30 days.</>}
+      footer={<><button type="button" className="v2-sheet-btn" data-kind="danger" data-autofocus="" disabled={Boolean(busy)} aria-busy={busy === "trash" || undefined} onClick={() => void act("trash")}><Trash2 size={18} aria-hidden="true" />{busy === "trash" ? "Deleting…" : "Delete"}</button>
+        <button type="button" className="v2-sheet-btn" data-kind="quiet" onClick={closeMenu}>Cancel</button></>}>
+      <div className="v2-sheet-mail"><span className="v2-na-avatar" data-cat={category} aria-hidden="true">{(from?.name || from?.email || "?").trim().slice(0, 1).toUpperCase()}</span>
+        <span><strong>{subject || "(No subject)"}</strong><span>{from?.name || from?.email}</span></span></div>
+    </AttentionSheet>
+    <AllowDeleteSheet open={menu === "trash" && !canDelete} onClose={closeMenu} returnTo={`/attention?m=${messageId}`} busy={Boolean(busy)} onHide={() => void act("hide")} />
   </article>;
 }

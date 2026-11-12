@@ -191,3 +191,4 @@ HTML 정리(서버, 허용 목록 방식):
 - 자동 동기화: Attention 동기화가 프로젝트 라벨 동기화 결과와 무관하게 실행(이전에는 그쪽이 실패하면 Attention이 멈춰 삭제 정리가 돌지 않음). 재확인 10 → 40건.
 - Google OAuth 동의 화면에 `gmail.modify`가 없거나 앱이 미검증이면 Google이 경고하거나 막을 수 있다 — 사용자 콘솔 설정 영역.
 - 테스트: `tests/gmail-attention-removed.test.mjs`.
+- 2026-11-12 추가: `POST /api/gmail/attention/:messageId/untrash`(삭제 직후 Undo, `gmail.modify` 필요, `hidden_at` 해제). `GET /api/gmail/connect?access=modify&returnTo=/attention?m=…`는 동의 후 그 화면으로 돌아옴(`/attention`·`/settings`만 허용, HttpOnly 쿠키 10분).

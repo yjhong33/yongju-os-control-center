@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, Zap } from "lucide-react";
+import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, RotateCcw, Zap } from "lucide-react";
 import AppShell from "../app-shell";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
+import { TopLayer } from "./attention-sheet";
 import {
   announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, listCache, loadSummary, peekSummary, subscribeSummary, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
   type AttentionCategory, type AttentionStatus, type MailItem,
@@ -114,13 +115,20 @@ export default function AttentionScreen() {
 
   // Back from the reader lands where the list was left, with a short confirmation of what just happened.
   const [flash, setFlash] = useState<string | null>(null);
+  // After a delete the toast offers Undo for a few seconds (moves the mail back out of Gmail's Trash).
+  const [undoId, setUndoId] = useState<string | null>(null);
   useEffect(() => {
     if (openId !== null) return;
     const y = listScrollY;
     const frame = requestAnimationFrame(() => window.scrollTo({ top: y }));
     return () => cancelAnimationFrame(frame);
   }, [openId]);
-  useEffect(() => { if (!flash) return; const timer = window.setTimeout(() => setFlash(null), 3200); return () => window.clearTimeout(timer); }, [flash]);
+  useEffect(() => { if (!flash) return; const timer = window.setTimeout(() => { setFlash(null); setUndoId(null); }, undoId ? 6000 : 3200); return () => window.clearTimeout(timer); }, [flash, undoId]);
+  const undoDelete = async (id: string) => {
+    setFlash("Restoring…"); setUndoId(null);
+    try { await attentionApi.untrash(id); announceAttentionChange(); await fetchList(status, category); setFlash("Restored"); }
+    catch { setFlash("Couldn’t undo. Restore it from Gmail Trash."); }
+  };
 
   const open = useCallback((id: string) => {
     listScrollY = window.scrollY;
@@ -192,6 +200,7 @@ export default function AttentionScreen() {
           }
           // Handled: back to the list (user request 2026-11-12), which now shows one fewer mail to confirm.
           setFlash(action === "acknowledge" ? "Confirmed" : action === "hide" ? "Hidden from Attention" : action === "trash" ? "Moved to Gmail Trash" : "Snoozed");
+          setUndoId(action === "trash" ? item.messageId : null);
           close();
         }}
         onGone={goneId => {
@@ -224,7 +233,7 @@ export default function AttentionScreen() {
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
       </header>
       {sync.note && <p className="v2-meta" role="status">{sync.note}</p>}
-      <p className="v2-na-toast" role="status" aria-live="polite" data-show={flash ? "" : undefined}>{flash && <><Check size={16} aria-hidden="true" />{flash}</>}</p>
+      <TopLayer><div className="v2-na-toast" role="status" aria-live="polite" data-show={flash ? "" : undefined} data-action={undoId ? "" : undefined}>{flash && <><Check size={16} aria-hidden="true" /><span>{flash}</span>{undoId && <button type="button" className="v2-na-toast-undo" onClick={() => void undoDelete(undoId)}><RotateCcw size={15} aria-hidden="true" />Undo</button>}</>}</div></TopLayer>
 
       <div className="v2-na-tabs" role="tablist" aria-label="Status">
         {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-na-tabbtn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}

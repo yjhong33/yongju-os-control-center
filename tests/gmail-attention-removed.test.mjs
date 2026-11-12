@@ -98,6 +98,23 @@ test('delete from Attention moves the mail to Gmail Trash only with the opt-in m
   const left = (await call('GET', 'attention?range=all&status=all&category=all')).body.items.map(item => item.messageId);
   assert.deepEqual(left, ['mailbbbb02']);
   assert.equal((await call('POST', 'attention/unknown001/trash', {})).status, 404);
+  // Undo: back from Gmail's Trash and back into Attention.
+  transport.untrash = async (_t, id) => { trashed.splice(trashed.indexOf(id), 1); box.get(id).labelIds = ['INBOX', 'UNREAD']; return { id }; };
+  const undone = await call('POST', 'attention/mailaaaa01/untrash', {});
+  assert.equal(undone.status, 200, JSON.stringify(undone.body)); assert.equal(undone.body.item.hidden, false); assert.deepEqual(trashed, []);
+  assert.deepEqual((await call('GET', 'attention?range=all&status=all&category=all')).body.items.map(item => item.messageId).sort(), ['mailaaaa01', 'mailbbbb02']);
+
+  // Turning Delete on from a mail asks Google for gmail.modify and comes back to that mail; other targets fall back.
+  const connect = async query => api(new Request(`https://app.local/api/gmail/connect?${query}`));
+  const toMail = await connect('access=modify&returnTo=%2Fattention%3Fm%3Dmailbbbb02');
+  assert.equal(toMail.status, 302);
+  assert.equal(new URL(toMail.headers.get('location')).searchParams.get('scope'), GMAIL_MODIFY_SCOPE);
+  assert.match(toMail.headers.get('set-cookie'), /yj_gmail_return=%2Fattention%3Fm%3Dmailbbbb02/);
+  const readOnly = await connect('');
+  assert.equal(new URL(readOnly.headers.get('location')).searchParams.get('scope'), GMAIL_READ_SCOPE);
+  for (const bad of ['https%3A%2F%2Fevil.example', '%2F%2Fevil.example', '%2Fapi%2Fgmail%2Fstatus']) {
+    assert.match((await connect(`returnTo=${bad}`)).headers.get('set-cookie'), /yj_gmail_return=; /, bad);
+  }
 });
 
 test('Gmail connect asks for gmail.modify only when the owner opts in', async () => {

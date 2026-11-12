@@ -76,6 +76,7 @@ export const attentionApi = {
   summary: () => call<MailboxSummary>("attention/summary"),
   content: (messageId: string) => call<MailContent>(`attention/${encodeURIComponent(messageId)}/content`),
   acknowledge: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/acknowledge`, { method: "POST", body: "{}" }),
+  untrash: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/untrash`, { method: "POST", body: "{}" }),
   trash: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/trash`, { method: "POST", body: "{}" }),
   hide: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/hide`, { method: "POST", body: "{}" }),
   snooze: (messageId: string, until: number) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/snooze`, { method: "POST", body: JSON.stringify({ until }) }),
@@ -108,10 +109,11 @@ export function snoozePresets(now = Date.now()) {
   const at = (days: number, hour: number) => Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate() + days, hour - 9, 0, 0);
   const evening = kstNow.getUTCHours() < 17 ? at(0, 19) : now + 3 * 3_600_000;
   const toMonday = ((8 - kstNow.getUTCDay()) % 7) || 7;
+  const when = (ms: number, withDay: boolean) => new Intl.DateTimeFormat("en-US", { timeZone: KST, ...(withDay ? { weekday: "short", month: "short", day: "numeric" } : {}), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
   return [
-    { key: "evening", label: kstNow.getUTCHours() < 17 ? "This evening" : "In 3 hours", until: evening },
-    { key: "morning", label: "Tomorrow morning", until: at(1, 8) },
-    { key: "week", label: "Next week", until: at(toMonday, 8) },
+    { key: "evening", label: kstNow.getUTCHours() < 17 ? "This evening" : "In 3 hours", detail: `Today · ${when(evening, false)}`, until: evening },
+    { key: "morning", label: "Tomorrow morning", detail: when(at(1, 8), true), until: at(1, 8) },
+    { key: "week", label: "Next week", detail: when(at(toMonday, 8), true), until: at(toMonday, 8) },
   ];
 }
 
@@ -134,3 +136,6 @@ export function openInGmail(webUrl: string, subject: string): "app" | "web" {
   window.setTimeout(() => { if (document.visibilityState === "visible" && Date.now() - started < 2500) window.location.href = webUrl; }, 1500);
   return "app";
 }
+
+/** Turn on Delete: Google consent for gmail.modify, then back to `returnTo` (this app's Attention/Settings only). */
+export const allowDeleteUrl = (returnTo: string) => `/api/gmail/connect?access=modify&returnTo=${encodeURIComponent(returnTo)}`;
