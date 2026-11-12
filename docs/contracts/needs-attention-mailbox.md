@@ -170,3 +170,15 @@ HTML 정리(서버, 허용 목록 방식):
 - `summary.badge`가 promotions·low_priority·hidden·스누즈 중을 제외.
 - `content`: 다른 owner의 messageId 404, 스크립트·on*·javascript: 제거, 추적 픽셀 제거, 원격 이미지 `data-remote-src` 이동, 512 KB 절단, D1에 본문 쓰기 없음.
 - `cleanMailPreview`: 각 kind 픽스처, 빈 결과 시 원문 복귀, 정상 한국어/영어 문장은 변경 없음.
+
+## 11. 변경 기록 — Gmail에서 지운 메일 (2026-11-12, 사용자 요청으로 Claude가 서버 쪽까지 수정)
+
+- 문제: 저장 후 Gmail에서 삭제·휴지통·스팸 처리된 메일이 Attention에 남음. 동기화가 history의 `messagesAdded`만 받고, 대상이 아니게 된 기존 행을 그대로 두었기 때문.
+- 변경(`lib/gmail/attention-api.mjs`, `lib/gmail/transport.mjs`):
+  - history 요청에 `messageDeleted`, `labelAdded` 추가. 삭제되었거나 `TRASH`/`SPAM` 라벨이 붙은 메일은 기존 `hidden_at`으로 숨김.
+  - sync마다 숨겨지지 않은 저장 행 10건(`synced_at` 오래된 순)을 metadata로 재확인해, history 밖에서 지워진 메일도 정리. 남아 있으면 `labels_json`·`synced_at` 갱신.
+  - `GET …/content`에서 404 또는 `TRASH`/`SPAM`이면 숨기고 `gmail_source_missing`(404) 반환.
+  - sync 응답에 `removed` 개수 추가.
+- 데이터 삭제·스키마 변경 없음(행 유지, `hidden_at`만 설정). 새 OAuth 범위 없음(readonly 그대로).
+- 테스트: `tests/gmail-attention-removed.test.mjs`.
+- 범위 밖: Gmail에서 보관(archive)만 한 메일은 기존 정책대로 계속 표시됨(받은편지함 밖 메일도 수집하는 넓은 쿼리).

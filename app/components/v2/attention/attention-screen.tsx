@@ -11,6 +11,8 @@ import {
 } from "./attention-api";
 
 type Load = { phase: "loading" } | { phase: "ready" } | { phase: "failed"; status: number };
+/** Where the list was when a mail was opened (one Attention screen at a time). */
+let listScrollY = 0;
 const STATUS: Array<[AttentionStatus, string]> = [["open", "To confirm"], ["all", "All mail"], ["confirmed", "Confirmed"]];
 
 const readUrl = () => {
@@ -100,11 +102,22 @@ export default function AttentionScreen() {
     }
   };
 
-  const open = (id: string, push = true) => {
+  // Back from the reader lands where the list was left, with a short confirmation of what just happened.
+  const [flash, setFlash] = useState<string | null>(null);
+  useEffect(() => {
+    if (openId !== null) return;
+    const y = listScrollY;
+    const frame = requestAnimationFrame(() => window.scrollTo({ top: y }));
+    return () => cancelAnimationFrame(frame);
+  }, [openId]);
+  useEffect(() => { if (!flash) return; const timer = window.setTimeout(() => setFlash(null), 3200); return () => window.clearTimeout(timer); }, [flash]);
+
+  const open = useCallback((id: string) => {
+    listScrollY = window.scrollY;
     setOpenId(id);
-    if (push) { const u = new URL(window.location.href); u.searchParams.set("m", id); window.history.pushState(null, "", u); }
+    const u = new URL(window.location.href); u.searchParams.set("m", id); window.history.pushState(null, "", u);
     window.scrollTo({ top: 0 });
-  };
+  }, []);
   const close = () => {
     setTriage(null);
     if (readUrl().open && window.history.length > 1) { window.history.back(); return; }
@@ -165,7 +178,18 @@ export default function AttentionScreen() {
             const done = triage.done + 1;
             setTriage({ queue: triage.queue, done });
             if (index < triage.queue.length - 1) go(1); else setOpenId("__done__");
+            return;
           }
+          // Handled: back to the list (user request 2026-11-12), which now shows one fewer mail to confirm.
+          setFlash(action === "acknowledge" ? "Confirmed" : action === "hide" ? "Hidden from Attention" : "Snoozed");
+          close();
+        }}
+        onGone={goneId => {
+          const drop = (rows: MailItem[]) => rows.filter(x => x.messageId !== goneId);
+          setItems(drop); setPinned(drop); announceAttentionChange();
+          if (triage) return;
+          setFlash("Removed in Gmail, so it left Attention");
+          close();
         }} />
     </AppShell>;
   }
@@ -190,6 +214,7 @@ export default function AttentionScreen() {
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
       </header>
       {sync.note && <p className="v2-meta" role="status">{sync.note}</p>}
+      <p className="v2-na-toast" role="status" aria-live="polite" data-show={flash ? "" : undefined}>{flash && <><Check size={16} aria-hidden="true" />{flash}</>}</p>
 
       <div className="v2-na-tabs" role="tablist" aria-label="Status">
         {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-na-tabbtn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}

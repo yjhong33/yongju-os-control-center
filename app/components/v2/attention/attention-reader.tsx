@@ -11,6 +11,8 @@ type Props = {
   messageId: string; item: MailItem | null; position: { index: number; total: number } | null; triage: boolean;
   onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void;
   onChanged: (item: MailItem, action: "acknowledge" | "hide" | "snooze") => void;
+  /** The mail was deleted, trashed or marked spam in Gmail (the server has hidden it). */
+  onGone?: (messageId: string) => void;
 };
 
 /** The sender's HTML on a white "paper" card in both themes: a mail's own colours are never inverted (dark rule). */
@@ -20,7 +22,7 @@ function frameDocument(html: string, images: boolean) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><base target="_blank"><style>html,body{margin:0;background:#fff;color:#1c1b19}body{padding:16px;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}img:not([src]){min-height:24px;background:repeating-linear-gradient(135deg,#efeae2 0 8px,#f5f1ea 8px 16px)}a{color:#0b57d0}pre{white-space:pre-wrap}</style></head><body>${body}</body></html>`;
 }
 
-export default function AttentionReader({ messageId, item, position, triage, onPrev, onNext, onClose, onChanged }: Props) {
+export default function AttentionReader({ messageId, item, position, triage, onPrev, onNext, onClose, onChanged, onGone }: Props) {
   const [load, setLoad] = useState<Load>({ phase: "loading" });
   const [showRaw, setShowRaw] = useState(false);
   const [imagesChoice, setImages] = useState<boolean | null>(null);
@@ -36,6 +38,8 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     .catch(e => setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0, code: e instanceof AttentionError ? e.code : "network" })), [messageId]);
   useEffect(() => { void fetchContent(); }, [fetchContent]);
   const retry = () => { setLoad({ phase: "loading" }); void fetchContent(); };
+  const gone = load.phase === "failed" && load.code === "gmail_source_missing";
+  useEffect(() => { if (gone) onGone?.(messageId); }, [gone, messageId, onGone]);
   useEffect(() => { document.querySelector<HTMLElement>(".v2-na-reader h1")?.focus({ preventScroll: true }); }, [messageId]);
 
   const data = load.phase === "ready" ? load.data : null;

@@ -182,3 +182,9 @@ html[data-theme="light"] .v2-na-actions { bottom: calc(var(--v2-tabbar-h) + 14px
 .v2-na-confirm-hide span { display: flex; justify-content: flex-end; gap: 8px; }
 .v2-na-confirm-hide .v2-btn { min-height: 40px; }
 @media (min-width: 640px) { .v2-na-confirm { flex: 0 1 260px; margin-left: auto; } }
+
+/* Short confirmation after returning from the reader (Confirmed / Snoozed / Hidden). */
+.v2-na-toast { position: fixed; z-index: 35; left: 50%; bottom: calc(var(--v2-tabbar-h) + 30px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--v2-text); color: var(--v2-bg); font-size: 14px; font-weight: 600; box-shadow: 0 12px 28px -12px rgb(0 0 0 / .5); opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; white-space: nowrap; }
+.v2-na-toast[data-show] { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 1024px) { .v2-na-toast { bottom: 28px; left: calc(50% + 110px); } }
+@media (prefers-reduced-motion: reduce) { .v2-na-toast { transition: none; } }

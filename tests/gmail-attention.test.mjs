@@ -43,7 +43,7 @@ test('Gmail transport uses a broad fixed inbox query and metadata-only headers w
   assert.equal(seen[2].pathname.endsWith('/history'), true);
   assert.equal(seen[2].searchParams.get('startHistoryId'), '123456');
   assert.equal(seen[2].searchParams.get('pageToken'), 'history-cursor');
-  assert.equal(seen[2].searchParams.get('historyTypes'), 'messageAdded');
+  assert.deepEqual(seen[2].searchParams.getAll('historyTypes'), ['messageAdded', 'messageDeleted', 'labelAdded']);
 });
 
 test('sync stores metadata with pagination and idempotency; acknowledgement, pin and hide are private and persistent', async t => {
