@@ -1583,7 +1583,10 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 .v2-home-todo-nav { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
 .v2-home-todo-arrow { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); cursor: pointer; }
 .v2-home-todo-arrow:disabled { opacity: .3; cursor: default; }
-.v2-home-todo-arrow:not(:disabled):hover { background: var(--v2-fill, rgb(255 255 255 / .06)); }
+@media (hover: hover) { .v2-home-todo-arrow:not(:disabled):hover { background: var(--v2-fill, rgb(255 255 255 / .06)); } }
+.v2-home-todo-arrow:not(:disabled):active { background: var(--v2-fill, rgb(255 255 255 / .08)); }
+.v2-home-todo-arrow:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-home-todo-arrow:focus:not(:focus-visible) { outline: none; background: transparent; }
 .v2-home-todo .v2-home-todo-today { min-height: 28px; padding: 0 10px; border: 1px solid var(--v2-primary-line, var(--v2-line)); border-radius: 999px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
 .v2-home-todo-nav .v2-home-todo-link { margin-left: 4px; }
 .v2-home-todo-stage { touch-action: pan-y; overflow: hidden; }
@@ -1595,3 +1598,30 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 .v2-home-todo-loading { height: 132px; border-radius: 14px; background: var(--v2-fill, rgb(255 255 255 / .04)); }
 .v2-home-todo[data-past] .v2-home-todo-item:disabled { opacity: .85; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .v2-home-todo-list[data-enter] { animation: none; } .v2-home-todo-stage .v2-home-todo-list { transition: none; } }
+/* Home 할 일 · Add cell and 회고 page (2026-11-13). */
+.v2-home-todo-add { border-style: dashed !important; background: transparent !important; color: var(--v2-text-2) !important; }
+.v2-home-todo-add .v2-home-todo-box { border-style: dashed; color: var(--v2-primary-ink); display: flex; align-items: center; justify-content: center; }
+.v2-home-todo-add-form { display: flex; align-items: center; gap: 6px; height: 100%; min-height: 38px; padding: 0 4px 0 10px; border: 1px solid var(--v2-primary); border-radius: 11px; background: var(--v2-surface); }
+.v2-home-todo .v2-home-todo-add-input { flex: 1; min-width: 0; height: 30px; border: 0; background: transparent; color: var(--v2-text); font: inherit; font-size: 16px; outline: none; }
+.v2-home-todo .v2-home-todo-add-ok { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 10px; background: var(--v2-primary); color: var(--v2-on-primary, #fff); cursor: pointer; }
+.v2-home-todo .v2-home-todo-add-ok:disabled { opacity: .4; cursor: default; }
+html[data-theme="light"] .v2-home-todo .v2-home-todo-add-ok { color: #fff; }
+.v2-home-todo-note { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--v2-line-soft); background: var(--v2-surface); }
+html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
+.v2-home-todo-note[data-enter="next"] { animation: v2-todo-in-next 220ms var(--v2-ease) both; }
+.v2-home-todo-note[data-enter="prev"] { animation: v2-todo-in-prev 220ms var(--v2-ease) both; }
+.v2-home-todo-note-head { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--v2-text-2); }
+.v2-home-todo-note-head svg { color: var(--v2-primary-ink); }
+.v2-home-todo-note-state { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--v2-text-3); }
+.v2-home-todo .v2-home-todo-note-field { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 0; border: 0; background: transparent; color: var(--v2-text); font: inherit; font-size: 16px; line-height: 1.55; outline: none; }
+.v2-home-todo-note-field::placeholder { color: var(--v2-text-3); }
+.v2-home-todo-note-read { margin: 0; min-height: 60px; font-size: 15px; line-height: 1.55; color: var(--v2-text-2); white-space: pre-wrap; }
+.v2-home-todo-dots button[data-note] { color: var(--v2-text-3); }
+.v2-home-todo-dots button[data-note][aria-current="true"] { color: var(--v2-primary); }
+.v2-home-todo-dots button[data-note] svg { opacity: .7; }
+.v2-home-todo-dots button[data-note][aria-current="true"] svg { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo-note[data-enter] { animation: none; } }
+/* The add form and note card already draw the focus ring; drop the inner field outline. */
+.v2-root .v2-home-todo .v2-home-todo-add-input:focus-visible,
+.v2-root .v2-home-todo .v2-home-todo-note-field:focus-visible { outline: none; box-shadow: none; }
+.v2-home-todo-note:focus-within { border-color: var(--v2-primary); }
