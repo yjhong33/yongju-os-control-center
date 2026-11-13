@@ -1551,3 +1551,39 @@ html[data-theme="dark"] .v2-inactive-restore { color: var(--v2-primary); }
 .v2-root :is(.v2-30d-chip, .v2-inactive-chip, .v2-inactive-restore) { font-size: 12px; }
 .v2-root .v2-30d-btn { font-size: 12.5px; }
 .v2-root .v2-30d-calendar-day { font-size: 11.5px; }
+
+/* Desktop Home right column: month at a glance + the next 7 days (user request 2026-11-12). */
+.v2-cal-aside { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.v2-cal-month, .v2-cal-coming { padding: 12px 12px 10px; border: 1px solid var(--v2-line-soft); border-radius: 16px; background: var(--v2-surface); box-shadow: var(--v2-shadow-card); }
+.v2-cal-month-head { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px 6px 2px; }
+.v2-cal-month-head b { font-size: 13px; font-weight: 650; letter-spacing: -.1px; }
+.v2-cal-month-head > span { display: inline-flex; align-items: center; }
+.v2-cal-month-head .v2-icon-btn { min-width: 32px; min-height: 32px; color: var(--v2-text-3); }
+.v2-cal-month-today { min-height: 26px; padding: 0 8px; border: 1px solid var(--v2-line); border-radius: 999px; background: transparent; color: var(--v2-text-2); font-size: 11px; font-weight: 600; cursor: pointer; }
+.v2-root .v2-cal-month-today { font-size: 11px; }
+.v2-cal-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.v2-cal-month-dow { padding-bottom: 4px; font-size: 10px; font-weight: 600; text-align: center; color: var(--v2-text-3); }
+.v2-cal-month-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 36px; border-radius: 9px; color: var(--v2-text) !important; font-size: 12px; text-decoration: none !important; transition: background-color 150ms var(--v2-ease); }
+.v2-cal-month-day:hover { background: var(--v2-hover); }
+.v2-cal-month-day[data-weekend] { color: var(--v2-text-2) !important; }
+.v2-cal-month-day[data-outside] { color: var(--v2-text-3) !important; opacity: .55; }
+.v2-cal-month-day[data-today] { background: var(--v2-primary); color: var(--v2-on-primary) !important; font-weight: 700; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--v2-primary) 70%, transparent); }
+.v2-cal-month-day:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-cal-month-dots { display: flex; gap: 2px; height: 4px; }
+.v2-cal-month-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--v2-label-blue); }
+.v2-cal-month-day[data-today] .v2-cal-month-dots i { background: var(--v2-on-primary); }
+.v2-cal-coming-h { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12px; font-weight: 650; color: var(--v2-text-2); }
+.v2-cal-coming-h svg { color: var(--v2-label-blue); }
+.v2-cal-coming-days { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.v2-cal-coming-day { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; color: var(--v2-text) !important; text-decoration: none !important; }
+.v2-cal-coming-day b { font-size: 12px; font-weight: 650; }
+.v2-cal-coming-day span { font-size: 11px; color: var(--v2-text-3); }
+.v2-cal-coming-days ul { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.v2-cal-coming-event { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 8px 4px 10px; border-radius: 9px; background: var(--v2-surface-2); color: var(--v2-text) !important; text-decoration: none !important; box-shadow: inset 2px 0 0 var(--v2-label-blue); transition: background-color 150ms var(--v2-ease); }
+.v2-cal-coming-event[data-allday] { box-shadow: inset 2px 0 0 var(--v2-label-violet); }
+.v2-cal-coming-event:hover { background: var(--v2-hover); }
+.v2-cal-coming-time { flex: 0 0 44px; font-size: 11px; font-weight: 600; color: var(--v2-text-3); }
+.v2-cal-coming-event[data-allday] .v2-cal-coming-time { color: var(--v2-label-violet); }
+.v2-cal-coming-title { min-width: 0; overflow: hidden; font-size: 12.5px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.v2-cal-coming-all { display: inline-flex; align-items: center; gap: 3px; margin-top: 10px; font-size: 11.5px; font-weight: 600; color: var(--v2-text-3) !important; text-decoration: none !important; }
+@media (prefers-reduced-motion: reduce) { .v2-cal-month-day, .v2-cal-coming-event { transition: none; } }

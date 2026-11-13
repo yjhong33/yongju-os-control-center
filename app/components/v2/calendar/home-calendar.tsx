@@ -9,6 +9,7 @@ import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync"
 import {PrivateReadState} from "../private-read";
 import type {GoogleEvent} from "./calendar-view";
 import EventEditor from "./event-editor";
+import HomeCalendarAside from "./home-calendar-aside";
 import HomeEventActions from "./home-event-actions";
 import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
@@ -70,6 +71,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
    :<p className="v2-alert v2-alert-info" role="status" style={{margin:0}}>{permission.reason} {permission.action?<a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a>:<Link href="/settings#gcal-h">Settings</Link>}</p>)}
   {/* Keyed by day: each change mounts the new day, which slides in from the side it was swiped toward. */}
   <div key={day} className="v2-today-slide" data-dir={dir}><HomeCalendar today={day} dayWord={dayWord} read={read} onAction={(event,mode)=>{setAdding(false);setSelected({event,mode});}}/></div>
+  <HomeCalendarAside today={today}/>
   {selected&&<HomeEventActions key={googleEventKey(selected.event.eventId,selected.event.calendarId)+selected.mode} event={selected.event} mode={selected.mode} day={day} source={source} onSaved={saved} onClose={()=>setSelected(null)}/>}
  </section>;
 }
