@@ -8,14 +8,14 @@ export function kstToday(date = new Date()) {
 /** Every private read Home makes on first render (UX-15). One list, so priming and the screen always ask the same URLs. */
 export const HOME_URLS = {
   life: "/api/life?view=home",
-  // MAIL-CONFIRM: this week's attention cohort with the server's confirmation summary (docs/contracts/mail-confirmation.md).
-  library: "/api/library?view=attention",
-  gmailAttention: "/api/gmail/attention?limit=100",
+  // Home Needs Attention (2026-11-12): the Attention tab's own read — mail to confirm, Promotions excluded, newest first.
+  // Its summary.total is the dock badge count. (The weekly library/Gmail lists are no longer read on Home.)
+  attention: "/api/gmail/attention?range=all&status=open&category=all&limit=5",
   tasks: "/api/tasks?status=open",
   // Yesterday through tomorrow (the Today section swipes one day either way); `to` is exclusive.
   calendar: (today: string) => `/api/calendar/events?from=${addDays(today, -1)}&to=${addDays(today, 2)}`,
   week: (today: string) => `/api/weekly-concepts?weekStart=${weekStartOf(today)}`,
 };
 export function homeReadUrls(today = kstToday()) {
-  return [HOME_URLS.life, HOME_URLS.library, HOME_URLS.gmailAttention, HOME_URLS.tasks, HOME_URLS.calendar(today), HOME_URLS.week(today)];
+  return [HOME_URLS.life, HOME_URLS.attention, HOME_URLS.tasks, HOME_URLS.calendar(today), HOME_URLS.week(today)];
 }

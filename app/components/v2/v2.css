@@ -123,7 +123,7 @@ html[data-theme="dark"] { background: #141A2E; }
 .v2-root { --v2-tabbar-h: 56px; }
 .v2-main { flex: 1 1 auto; min-width: 0; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--v2-tabbar-h) + 20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .v2-content { width: 100%; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; touch-action: pan-y; }
+.v2-tabs { position: fixed; inset: auto 0 0 0; z-index: 30; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--v2-surface); border-top: 1px solid var(--v2-line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; touch-action: pan-y; }
 /* Focus/scroll targets stay above the fixed tab bar (e.g. a save button with the keyboard open). Desktop resets below. */
 html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* UX-06: on-screen keyboard open (keyboard-tabs.tsx) → tabs step aside without changing layout. */
@@ -1136,7 +1136,8 @@ html[data-theme="light"] .v2-pj-stack .v2-pj-card[data-pc] { background: color-m
 }
 
 /* Edit Home (home-editor.tsx, reorder-list.tsx). */
-.v2-home-edit-entry { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 8px; }
+/* Sits right under the last card (18px content gap → 6px) and ends the page without extra space above the tab bar. */
+.v2-home-edit-entry { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; margin: -12px 0 -14px; }
 .v2-home-editor { gap: 12px; }
 .v2-home-editor-head { display: flex; flex-direction: column; gap: 2px; }
 .v2-home-editor h3 { margin: 4px 0 0; }
@@ -1428,9 +1429,9 @@ html[data-theme="dark"] .v2-tabs { border-color: color-mix(in srgb, var(--v2-lin
 .v2-tab:active { transform: scale(.94); }
 html[data-theme="dark"] .v2-tab[aria-current="page"] { position: relative; background: radial-gradient(120% 130% at 50% 0%, color-mix(in srgb, var(--v2-primary) 28%, transparent), var(--v2-primary-soft) 70%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 26%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--v2-primary) 55%, transparent);
-  animation: v2-tab-in 300ms var(--v2-spring) both; }
+  animation: v2-tab-in 180ms var(--v2-spring) both; }
 .v2-tab[aria-current="page"] svg { transform: translateY(-1px); }
-@keyframes v2-tab-in { from { transform: scale(.86); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes v2-tab-in { from { transform: scale(.94); opacity: .7; } to { transform: none; opacity: 1; } }
 [data-swipe]:not([data-dragging]) > :not([hidden]) { transition: transform 320ms var(--v2-spring); }
 @media (prefers-reduced-motion: reduce) { .v2-tab, .v2-tab svg { transition: none; } html[data-theme="dark"] .v2-tab[aria-current="page"] { animation: none; } .v2-tab:active { transform: none; } }
 
@@ -1551,6 +1552,49 @@ html[data-theme="dark"] .v2-inactive-restore { color: var(--v2-primary); }
 .v2-root :is(.v2-30d-chip, .v2-inactive-chip, .v2-inactive-restore) { font-size: 12px; }
 .v2-root .v2-30d-btn { font-size: 12.5px; }
 .v2-root .v2-30d-calendar-day { font-size: 11.5px; }
+
+/* Instant navigation feedback (nav-feedback.tsx, 2026-11-12): the tapped tab looks current at once; the old one lets go. */
+.v2-tabs:has(.v2-tab[data-nav-pending-target]) .v2-tab[aria-current="page"]:not([data-nav-pending-target]) { background: transparent !important; box-shadow: none !important; animation: none !important; color: var(--v2-text-3) !important; }
+.v2-tab[data-nav-pending-target] { color: var(--v2-primary) !important; }
+html[data-theme="dark"] .v2-tab[data-nav-pending-target] { position: relative; background: radial-gradient(120% 130% at 50% 0%, color-mix(in srgb, var(--v2-primary) 28%, transparent), var(--v2-primary-soft) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 26%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--v2-primary) 55%, transparent); animation: v2-tab-in 180ms var(--v2-spring) both; }
+.v2-sidebar:has(.v2-nav[data-nav-pending-target]) .v2-nav[aria-current="page"]:not([data-nav-pending-target]) { background: transparent !important; box-shadow: none !important; color: var(--v2-text-2) !important; }
+.v2-nav[data-nav-pending-target] { background: var(--v2-primary-soft); color: var(--v2-primary-ink) !important; }
+.v2-nav-progress { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; transform: scaleX(0); transform-origin: left; opacity: 0; background: var(--v2-primary); }
+html[data-nav-pending] .v2-nav-progress { opacity: 1; animation: v2-nav-progress 1.6s cubic-bezier(.15, .75, .25, 1) forwards; }
+@keyframes v2-nav-progress { from { transform: scaleX(.06); } to { transform: scaleX(.88); } }
+@media (prefers-reduced-motion: reduce) { html[data-nav-pending] .v2-nav-progress { animation: none; transform: scaleX(.5); } html[data-theme="dark"] .v2-tab[data-nav-pending-target] { animation: none; } }
+html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transparent; box-shadow: inset 3px 0 0 var(--v2-primary); color: var(--v2-primary) !important; }
+
+/* Screen transitions without flashes (2026-11-12). Every deferred screen now loads inside the real shell (tabs and
+   top bar never disappear). The neutral loading blocks only fade in if loading takes longer than 180 ms, so a fast
+   screen never flashes grey; the screen itself settles in over 160 ms from 70% (never from blank). */
+.v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: v2-skel-reveal 160ms ease 180ms both; }
+@keyframes v2-skel-reveal { from { opacity: 0; } to { opacity: 1; } }
+.v2-main > .v2-content { animation: v2-screen-in 160ms var(--v2-ease) both; }
+@keyframes v2-screen-in { from { opacity: .7; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: none; } .v2-main > .v2-content { animation: none; } }
+/* Home 오늘 할 일: more than six slide sideways in pages of six (2026-11-12). Dots reuse the 30 Days style. */
+.v2-home-todo-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.v2-home-todo-pages::-webkit-scrollbar { display: none; }
+.v2-home-todo-page { flex: 0 0 100%; scroll-snap-align: start; align-content: start; }
+.v2-home-todo-page + .v2-home-todo-page { margin-left: 6px; }
+/* Home 할 일: one horizontal gesture through pages, then days (2026-11-12). ‹ › and 오늘 do the same with taps. */
+.v2-home-todo-nav { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.v2-home-todo-arrow { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); cursor: pointer; }
+.v2-home-todo-arrow:disabled { opacity: .3; cursor: default; }
+.v2-home-todo-arrow:not(:disabled):hover { background: var(--v2-fill, rgb(255 255 255 / .06)); }
+.v2-home-todo .v2-home-todo-today { min-height: 28px; padding: 0 10px; border: 1px solid var(--v2-primary-line, var(--v2-line)); border-radius: 999px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.v2-home-todo-nav .v2-home-todo-link { margin-left: 4px; }
+.v2-home-todo-stage { touch-action: pan-y; overflow: hidden; }
+.v2-home-todo-stage .v2-home-todo-list { transition: transform 200ms var(--v2-ease); }
+.v2-home-todo-list[data-enter="next"] { animation: v2-todo-in-next 220ms var(--v2-ease) both; }
+.v2-home-todo-list[data-enter="prev"] { animation: v2-todo-in-prev 220ms var(--v2-ease) both; }
+@keyframes v2-todo-in-next { from { transform: translateX(28px); opacity: .35; } to { transform: none; opacity: 1; } }
+@keyframes v2-todo-in-prev { from { transform: translateX(-28px); opacity: .35; } to { transform: none; opacity: 1; } }
+.v2-home-todo-loading { height: 132px; border-radius: 14px; background: var(--v2-fill, rgb(255 255 255 / .04)); }
+.v2-home-todo[data-past] .v2-home-todo-item:disabled { opacity: .85; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo-list[data-enter] { animation: none; } .v2-home-todo-stage .v2-home-todo-list { transition: none; } }
 
 /* Desktop Home right column: month at a glance + the next 7 days (user request 2026-11-12). */
 .v2-cal-aside { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }

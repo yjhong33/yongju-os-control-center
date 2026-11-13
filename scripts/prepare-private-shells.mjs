@@ -1,5 +1,5 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-export const privateShells={'/':'home','/life':'life','/projects':'projects','/projects/30days':'thirty-days','/weekly':'weekly','/settings':'settings','/test-data':'test-data'};
+export const privateShells={'/':'home','/life':'life','/projects':'projects','/projects/30days':'thirty-days','/attention':'attention','/weekly':'weekly','/settings':'settings','/test-data':'test-data'};
 export async function preparePrivateShells(){
  const destination='dist/client/_private_shell';await mkdir(destination,{recursive:true});
  for(const [route,name] of Object.entries(privateShells)){

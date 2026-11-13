@@ -1,6 +1,6 @@
 import AppShell from "./app-shell";
 
-type Active = "home" | "projects" | "settings" | "calendar";
+type Active = "home" | "projects" | "settings" | "calendar" | "attention";
 /**
  * UX-15 loading frame: the real app shell (same brand, tabs and spacing) with quiet neutral blocks while a screen's code or
  * first data loads. It replaces the separate full-screen launch page, so start-up goes system splash → this frame → the

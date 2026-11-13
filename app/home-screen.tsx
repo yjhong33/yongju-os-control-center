@@ -4,6 +4,7 @@ import LaunchScreen, { launch } from "./components/v2/launch-screen";
 import { useCallback, useState } from "react";
 import type { HomeTask } from "./components/v2/project/project-quick-actions";
 import { HOME_URLS } from "./home-reads";
+import type { MailboxPage } from "./components/v2/attention/attention-api";
 import HomeView from "./home-view";
 import AppShell from "./components/v2/app-shell";
 import { usePrivateRead, PrivateReadState } from "./components/v2/private-read";
@@ -24,8 +25,7 @@ export type GmailAttentionData = AttentionData & {state:string;sync:{lastAttempt
  */
 export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
- const library = usePrivateRead<AttentionData>(HOME_URLS.library, refreshKey);
- const gmailAttention = usePrivateRead<GmailAttentionData>(HOME_URLS.gmailAttention, refreshKey);
+ const mail = usePrivateRead<MailboxPage>(HOME_URLS.attention, refreshKey);
  const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
  // UX-26: on a cold start the start screen stays until Home's first data is in, then fades over the ready Home.
  const [launching, setLaunching] = useState(() => !launch.done);
@@ -39,5 +39,5 @@ export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  if (!life.data) return <>{cover}<AppShell active="home"><PrivateReadState read={life} /></AppShell></>;
  // UX-19: a failed attention read (e.g. 503 schema_required before the confirmation column exists) no longer blanks Home;
  // Needs Attention shows its own error and retry, and nothing pretends to be confirmed or empty.
- return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} attention={library.data} gmailAttention={gmailAttention.data} gmailAttentionError={gmailAttention.error} retryGmailAttention={gmailAttention.retry} attentionError={library.error} retryAttention={library.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} tasksLoading={tasks.loading && !tasks.data} /></>;
+ return <>{cover}<HomeView life={life.data.life} lamEntries={life.data.lamEntries} mail={mail.data} mailError={mail.error} retryMail={mail.retry} tasks={tasks.data?.items ?? null} tasksFailed={Boolean(tasks.error)} retryTasks={tasks.retry} tasksLoading={tasks.loading && !tasks.data} /></>;
 }

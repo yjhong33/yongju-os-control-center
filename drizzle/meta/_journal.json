@@ -225,6 +225,13 @@
       "when": 1794162037611,
       "tag": "0031_lush_jocasta",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1794441600000,
+      "tag": "0032_gmail_attention_promotions",
+      "breakpoints": true
     }
   ]
 }
