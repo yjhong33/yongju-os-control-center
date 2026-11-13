@@ -61,7 +61,8 @@ test('Gmail OAuth is owner/session bound, exact readonly scope, encrypted refres
   const connect=await f.call('GET','connect');assert.equal(connect.status,302);const auth=new URL(connect.headers.get('location'));assert.equal(auth.searchParams.get('scope'),GMAIL_READ_SCOPE);assert.equal(auth.searchParams.get('code_challenge_method'),'S256');const nonce=auth.searchParams.get('state');
   const callback=await f.api(new Request('https://app.local/api/gmail/callback?code=fixture&state='+nonce,{headers:{cookie:'yj_gmail_state='+nonce}}));assert.equal(callback.status,303);
   const stored=await f.h.db().prepare('SELECT token_enc,scopes,state FROM gmail_connection WHERE user_id=?').bind('u').first();assert.equal(stored.scopes,GMAIL_READ_SCOPE);assert.equal(stored.state,'configured');assert.doesNotMatch(stored.token_enc,/fixture-refresh-token/);
-  assert.equal((await f.call('GET','callback?code=x&state='+nonce,undefined,{cookie:'yj_gmail_state='+nonce})).data.code,'gmail_oauth_state_invalid');
+  // 2026-11-12: callback failures land back in the app with the reason instead of a JSON error page.
+  const replay=await f.api(new Request('https://app.local/api/gmail/callback?code=x&state='+nonce,{headers:{cookie:'yj_gmail_state='+nonce}}));assert.equal(replay.status,303);assert.equal(new URL(replay.headers.get('location'),'https://app.local').searchParams.get('gmail_error'),'gmail_oauth_state_invalid');
   assert.equal((await f.call('POST','sync',{})).data.code,'project_link_required');assert.equal(f.calls.length,0);
   await f.h.db().prepare("INSERT INTO project_module_links(user_id,project_id,module_id,version,updated_at) VALUES('u','project','lam',1,'fixture')").run();
   const result=await f.call('POST','sync',{});assert.equal(result.status,200);assert.equal(result.data.imported,2);assert.equal(result.data.skipped,1);assert.equal(result.data.source,'mock');assert.deepEqual(result.data.labels,['Study','Daily']);
@@ -77,12 +78,16 @@ test('Gmail OAuth is owner/session bound, exact readonly scope, encrypted refres
 
 test('Gmail consent rejects another mailbox and broader scopes without storing tokens',async()=>{
  const f=await gmailFixture();try{
-  let auth=await f.call('GET','connect'),nonce=new URL(auth.headers.get('location')).searchParams.get('state');
+  const errorOf=response=>new URL(response.headers.get('location'),'https://app.local').searchParams.get('gmail_error');
+  const consent=async()=>{const auth=await f.call('GET','connect'),nonce=new URL(auth.headers.get('location')).searchParams.get('state');return f.api(new Request(`https://app.local/api/gmail/callback?code=fixture&state=${nonce}`,{headers:{cookie:`yj_gmail_state=${nonce}`}}));};
   f.setUser({userId:'u',email:'owner@example.com'});f.transport.profile=async()=>"different@example.com";
-  let response=await f.api(new Request(`https://app.local/api/gmail/callback?code=fixture&state=${nonce}`,{headers:{cookie:`yj_gmail_state=${nonce}`}}));assert.equal(response.status,403);assert.equal((await f.h.db().prepare('SELECT count(*) n FROM gmail_connection').first()).n,0);
-  f.transport.profile=async()=>"owner@example.com";f.setScope(GMAIL_READ_SCOPE+' https://www.googleapis.com/auth/gmail.modify');
-  auth=await f.call('GET','connect');nonce=new URL(auth.headers.get('location')).searchParams.get('state');
-  response=await f.api(new Request(`https://app.local/api/gmail/callback?code=fixture&state=${nonce}`,{headers:{cookie:`yj_gmail_state=${nonce}`}}));assert.equal(response.status,403);assert.equal((await f.h.db().prepare('SELECT count(*) n FROM gmail_connection').first()).n,0);
+  let response=await consent();assert.equal(response.status,303);assert.equal(errorOf(response),'gmail_account_mismatch');assert.equal((await f.h.db().prepare('SELECT count(*) n FROM gmail_connection').first()).n,0);
+  f.transport.profile=async()=>"owner@example.com";f.setScope(GMAIL_READ_SCOPE+' https://www.googleapis.com/auth/gmail.send');
+  response=await consent();assert.equal(errorOf(response),'gmail_scope_insufficient');assert.equal((await f.h.db().prepare('SELECT count(*) n FROM gmail_connection').first()).n,0);
+  // Google may list read-only and modify together once both were granted: that is the opt-in Delete grant, stored as modify.
+  f.setScope(GMAIL_READ_SCOPE+' https://www.googleapis.com/auth/gmail.modify');
+  response=await consent();assert.equal(response.status,303);assert.equal(errorOf(response),null);
+  assert.equal((await f.h.db().prepare("SELECT scopes FROM gmail_connection WHERE user_id='u'").first()).scopes,'https://www.googleapis.com/auth/gmail.modify');
  }finally{await f.h.close();}
 });
 

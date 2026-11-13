@@ -124,3 +124,39 @@ test('Gmail connect asks for gmail.modify only when the owner opts in', async ()
   assert.equal(isGmailReadScope('https://www.googleapis.com/auth/gmail.send'), false);
   assert.equal(isGmailReadScope(`${GMAIL_READ_SCOPE} ${GMAIL_MODIFY_SCOPE}`), false);
 });
+
+test('turning on Delete stores the granted gmail.modify and lands back on the mail; a read-only answer says why', async t => {
+  const { GMAIL_MODIFY_SCOPE } = await import('../lib/gmail/transport.mjs');
+  const h = await harness(); t.after(() => h.close());
+  const user = { userId: 'u', email: 'owner@example.com' };
+  let granted = GMAIL_MODIFY_SCOPE;
+  await h.db().prepare("INSERT INTO gmail_connection(user_id,token_enc,scopes,state,generation) VALUES(?,?,?,'connected',1)").bind('u', await sealGmail('refresh', key, 'u'), GMAIL_READ_SCOPE).run();
+  const transport = {
+    exchange: async () => ({ access_token: 'access', refresh_token: 'refresh-2', scope: granted }),
+    refresh: async () => ({ access_token: 'access', scope: granted }),
+    profile: async () => user.email,
+    profileDetails: async () => ({ emailAddress: user.email, historyId: '1' }),
+  };
+  const api = createGmailApi({ getUser: async () => user, getDb: () => h.db(), getTransport: () => transport, getConfig: () => config, getSource: () => 'google_remote', now: () => Date.now() });
+  const jar = res => (res.headers.getSetCookie?.() ?? [res.headers.get('set-cookie')]).map(c => c.split(';')[0]).filter(c => !c.endsWith('=')).join('; ');
+  const turnOn = async () => {
+    const start = await api(new Request('https://app.local/api/gmail/connect?access=modify&returnTo=%2Fattention%3Fm%3Dmail000001'));
+    const nonce = new URL(start.headers.get('location')).searchParams.get('state');
+    return api(new Request(`https://app.local/api/gmail/callback?code=fixture&state=${nonce}`, { headers: { cookie: jar(start) } }));
+  };
+  const done = await turnOn();
+  assert.equal(done.status, 303);
+  const landing = new URL(done.headers.get('location'), 'https://app.local');
+  assert.equal(landing.pathname, '/attention'); assert.equal(landing.searchParams.get('m'), 'mail000001'); assert.equal(landing.searchParams.get('delete'), 'on');
+  assert.equal((await h.db().prepare("SELECT scopes FROM gmail_connection WHERE user_id='u'").first()).scopes, GMAIL_MODIFY_SCOPE, 'the granted scope is stored, not the read-only default');
+  const summary = await api(new Request('https://app.local/api/gmail/attention/summary'));
+  assert.equal((await summary.json()).canDelete, true);
+
+  // Google answered read-only (the Gmail box was left unticked): back to the mail with the reason; nothing widened.
+  await h.db().prepare("UPDATE gmail_connection SET scopes=? WHERE user_id='u'").bind(GMAIL_READ_SCOPE).run();
+  granted = GMAIL_READ_SCOPE;
+  const refused = await turnOn();
+  const back = new URL(refused.headers.get('location'), 'https://app.local');
+  assert.equal(back.pathname, '/attention'); assert.equal(back.searchParams.get('gmail_error'), 'gmail_modify_not_granted');
+  assert.equal((await h.db().prepare("SELECT scopes FROM gmail_connection WHERE user_id='u'").first()).scopes, GMAIL_READ_SCOPE);
+});

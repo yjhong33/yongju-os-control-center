@@ -2,6 +2,7 @@ import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
 import VisibleNavigation from "./visible-navigation";
 import NavFeedback from "./nav-feedback";
+import GmailReturnNotice from "./attention/gmail-return-notice";
 import KeyboardAwareTabs from "./keyboard-tabs";
 import TabBarSwipe from "./tab-bar-swipe";
 import ScrollState from "./scroll-state";
@@ -39,6 +40,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       {!skeleton && <><CalendarAutoSync /><GmailAutoSync /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
+      {!skeleton && <GmailReturnNotice />}
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />

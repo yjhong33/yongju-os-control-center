@@ -259,19 +259,37 @@ html[data-theme="light"] .v2-na-toast-undo { color: #8FE3BC; }
 .v2-set-row[data-on] .v2-set-pill { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
 .v2-set-row form { flex: none; margin-left: auto; }
 
-/* Home Needs Attention: iOS-style swipe rows (2026-11-12). Front slides left over Confirm / Delete. */
+/* Home Needs Attention: iOS-style swipe rows (2026-11-12). Quiet tinted actions sit inside the row (user feedback:
+   saturated full-height blocks were too loud); only a long swipe turns Delete stronger to say "release to delete". */
 .v2-swipe { position: relative; overflow: hidden; }
 .v2-home-na-list { overflow: hidden; }
-.v2-swipe-actions { position: absolute; inset: 0 0 0 auto; display: flex; width: 100%; justify-content: flex-end; }
-.v2-swipe-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 76px; height: 100%; border: 0; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: width 180ms var(--v2-ease); }
-.v2-swipe-btn[data-kind="confirm"] { background: #1F8F5A; }
-.v2-swipe-btn[data-kind="delete"] { background: var(--na-danger-fill); }
-.v2-swipe[data-long] .v2-swipe-btn[data-kind="confirm"] { width: 0; overflow: hidden; padding: 0; }
-.v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { width: 100%; }
-.v2-swipe-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.v2-swipe-front { position: relative; z-index: 1; background: var(--v2-surface); touch-action: pan-y; transition: transform 260ms cubic-bezier(.2, .9, .25, 1); will-change: transform; user-select: none; -webkit-user-select: none; }
+.v2-swipe-actions { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: flex-end; gap: 6px; padding: 7px 8px 7px 0; background: var(--v2-surface-2, var(--v2-surface)); }
+html[data-theme="light"] .v2-swipe-actions { background: #F4F1EB; }
+.v2-swipe-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 64px; border: 0; border-radius: 14px; font: inherit; font-size: 11px; font-weight: 650; letter-spacing: .01em; cursor: pointer; transition: width 200ms var(--v2-ease), background-color 160ms var(--v2-ease), color 160ms var(--v2-ease); }
+.v2-swipe-btn svg { width: 19px; height: 19px; }
+.v2-swipe-btn[data-kind="confirm"] { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+.v2-swipe-btn[data-kind="delete"] { background: var(--na-danger-tint); color: var(--v2-danger); }
+.v2-swipe-btn:active { filter: brightness(.95); }
+.v2-swipe[data-long] .v2-swipe-btn[data-kind="confirm"] { width: 0; padding: 0; overflow: hidden; margin-left: -6px; }
+.v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { width: 100%; background: color-mix(in srgb, var(--v2-danger) 26%, var(--v2-surface-2, var(--v2-surface))); }
+html[data-theme="light"] .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: #F9D6D2; }
+.v2-swipe-btn:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-swipe-front { position: relative; z-index: 1; background: var(--v2-surface); touch-action: pan-y; transition: transform 260ms cubic-bezier(.2, .9, .25, 1), box-shadow 200ms; will-change: transform; user-select: none; -webkit-user-select: none; }
 html[data-theme="light"] .v2-swipe-front { background: var(--v2-glass-soft, #FFFDFA); }
+.v2-swipe[data-open] .v2-swipe-front, .v2-swipe[data-dragging] .v2-swipe-front { box-shadow: 6px 0 14px -10px rgb(0 0 0 / .45); }
 .v2-swipe[data-dragging] .v2-swipe-front { transition: none; }
 .v2-swipe-front .v2-home-na-row { -webkit-touch-callout: none; }
 .v2-na-toast[data-error] { background: var(--na-danger-fill); color: #fff; }
+
+/* Result of Google's consent screen (gmail-return-notice.tsx). */
+.v2-gmail-notice { position: fixed; z-index: 70; left: 16px; right: 16px; top: max(14px, env(safe-area-inset-top)); max-width: 520px; margin: 0 auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 14px; border-radius: 16px; background: var(--na-sheet, var(--v2-elevated)); border: 1px solid var(--v2-line); box-shadow: 0 16px 40px -16px rgb(0 0 0 / .5); color: var(--v2-text); animation: v2-notice-in 220ms var(--v2-ease) both; }
+.v2-gmail-notice > svg { flex: none; margin-top: 1px; color: var(--v2-danger); }
+.v2-gmail-notice[data-ok] > svg { color: var(--v2-primary); }
+.v2-gmail-notice p { flex: 1; margin: 0; font-size: 14px; line-height: 20px; }
+.v2-gmail-notice button { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -6px -2px 0 0; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-3); cursor: pointer; }
+@keyframes v2-notice-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .v2-gmail-notice { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .v2-swipe-front, .v2-swipe-btn { transition: none; } }
+/* '.v2-root button { font: inherit }' outranks single-class sizes: pin the swipe labels and icons. */
+.v2-swipe .v2-swipe-actions .v2-swipe-btn { font-size: 11px; line-height: 14px; font-weight: 650; gap: 4px; }
+.v2-swipe .v2-swipe-actions .v2-swipe-btn svg { width: 20px; height: 20px; stroke-width: 2.2; }

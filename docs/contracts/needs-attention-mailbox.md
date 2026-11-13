@@ -192,3 +192,4 @@ HTML 정리(서버, 허용 목록 방식):
 - Google OAuth 동의 화면에 `gmail.modify`가 없거나 앱이 미검증이면 Google이 경고하거나 막을 수 있다 — 사용자 콘솔 설정 영역.
 - 테스트: `tests/gmail-attention-removed.test.mjs`.
 - 2026-11-12 추가: `POST /api/gmail/attention/:messageId/untrash`(삭제 직후 Undo, `gmail.modify` 필요, `hidden_at` 해제). `GET /api/gmail/connect?access=modify&returnTo=/attention?m=…`는 동의 후 그 화면으로 돌아옴(`/attention`·`/settings`만 허용, HttpOnly 쿠키 10분).
+- 2026-11-12 수정(버그): 동의 콜백이 받은 범위와 관계없이 `gmail.readonly`를 저장해 Delete가 계속 꺼져 있던 문제 → 실제 부여된 범위를 저장. 토큰 `scope`가 여러 값을 가질 수 있어 `normalizeGmailScope`(readonly·modify만 허용, modify 우선)로 판정. 콜백 실패는 JSON 대신 돌아갈 화면으로 `?gmail_error=<code>` 리디렉트(`gmail_modify_not_granted` 신설: Delete를 켜려 했는데 Google이 읽기 전용만 줌), 성공 시 `?gmail=authorized[&delete=on]`. 돌아갈 화면 허용: `/`, `/attention…`, `/settings…`.

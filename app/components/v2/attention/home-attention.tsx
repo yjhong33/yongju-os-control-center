@@ -9,7 +9,7 @@ import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 const HIDE_KEY = "yj-home-attention-collapsed";
 const readCollapsed = () => { try { return localStorage.getItem(HIDE_KEY) === "1"; } catch { return false; } };
 const SHOWN = 3;
-const ACTION_W = 76; // each revealed action button
+const ACTION_W = 74; // each revealed action (64 px pill + gap)
 const OPEN_X = -ACTION_W * 2;
 
 /**
@@ -136,8 +136,8 @@ function SwipeRow({ item, open, onOpen, onClose, onConfirm, onDelete }: { item: 
 
   return <li className="v2-swipe" data-swipe-id={item.messageId} data-open={open || undefined} data-dragging={dx !== null || undefined} data-long={long || undefined}>
     <div className="v2-swipe-actions" aria-hidden={!open}>
-      <button type="button" className="v2-swipe-btn" data-kind="confirm" tabIndex={open ? 0 : -1} onClick={onConfirm}><Check size={20} aria-hidden="true" /><span>Confirm</span></button>
-      <button type="button" className="v2-swipe-btn" data-kind="delete" tabIndex={open ? 0 : -1} onClick={onDelete}><Trash2 size={20} aria-hidden="true" /><span>Delete</span></button>
+      <button type="button" className="v2-swipe-btn" data-kind="confirm" tabIndex={open ? 0 : -1} onClick={onConfirm}><Check aria-hidden="true" /><span>Confirm</span></button>
+      <button type="button" className="v2-swipe-btn" data-kind="delete" tabIndex={open ? 0 : -1} onClick={onDelete}><Trash2 aria-hidden="true" /><span>Delete</span></button>
     </div>
     <div className="v2-swipe-front" style={{ transform: offset ? `translateX(${offset}px)` : undefined }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDx(null); setLong(false); }}
