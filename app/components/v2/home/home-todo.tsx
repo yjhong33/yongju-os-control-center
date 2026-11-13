@@ -52,6 +52,8 @@ const dayTitle = (date: string, today: string) => {
  * for the previous page, then the previous day (back to the experiment's start; never past today). ‹ › buttons do the
  * same without the gesture. Today and yesterday can be checked (the record screen's rule); older days are read-only.
  */
+const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+
 export default function HomeTodo() {
   const [today, setToday] = useState<Data | null>(readCache);
   const [days, setDays] = useState<Record<string, Data>>({});
@@ -62,7 +64,8 @@ export default function HomeTodo() {
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(0);
-  const g = useRef<{ x: number; y: number; lock: "x" | "y" | null } | null>(null);
+  const [leaving, setLeaving] = useState<1 | -1 | null>(null);
+  const g = useRef<{ x: number; y: number; t: number; lock: "x" | "y" | null } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -80,15 +83,21 @@ export default function HomeTodo() {
 
   const viewDate = view ?? today?.date ?? null;
   const data = !today || !viewDate ? null : viewDate === today.date ? today : days[viewDate] ?? null;
-  // Another day is read on demand and kept for this visit.
+  // Other days are read on demand and kept for this visit. The day before and after the one shown are read ahead, so a
+  // swipe across a day boundary lands on content instead of a loading block (user request 2026-11-13).
+  const inFlight = useRef(new Set<string>());
   useEffect(() => {
-    if (!today || !view || view === today.date || days[view]) return;
-    let alive = true;
-    thirtyDaysApi.day(today.projectId, view).then(day => {
-      if (alive) setDays(map => ({ ...map, [view]: { ...today, date: day.date, dayNumber: day.experiment.dayNumber, items: day.items, reflection: day.reflection?.body ?? "" } }));
-    }).catch(() => { if (alive) setError("그날 기록을 불러오지 못했어요."); });
-    return () => { alive = false; };
-  }, [today, view, days]);
+    if (!today || !viewDate) return;
+    const wanted = [viewDate, addDays(viewDate, -1), addDays(viewDate, 1)]
+      .filter(date => date !== today.date && date >= today.startDate && date <= today.today && !days[date] && !inFlight.current.has(date));
+    for (const date of wanted) {
+      inFlight.current.add(date);
+      thirtyDaysApi.day(today.projectId, date).then(day => {
+        setDays(map => ({ ...map, [date]: { ...today, date: day.date, dayNumber: day.experiment.dayNumber, items: day.items, reflection: day.reflection?.body ?? "" } }));
+      }).catch(() => { if (date === viewDate) setError("그날 기록을 불러오지 못했어요."); })
+        .finally(() => { inFlight.current.delete(date); });
+    }
+  }, [today, viewDate, days]);
 
   const isTodayView = Boolean(today && viewDate === today.today);
   // Cells = items (+ an Add cell on today while under the limit). After the item pages comes one 회고 page.
@@ -97,18 +106,20 @@ export default function HomeTodo() {
   const pages = itemPages + 1;
   const canPrevDay = Boolean(today && viewDate && viewDate > today.startDate);
   const canNextDay = Boolean(today && viewDate && viewDate < today.today);
-  const goDay = (dir: 1 | -1) => {
+  // ‹ › open a day on its first page. A swipe back across a day boundary lands on that day's last page (its 회고), so
+  // the sequence reads continuously: 어제 할 일 → 어제 회고 → 오늘 할 일 → 오늘 회고.
+  const goDay = (dir: 1 | -1, landOnLast = false) => {
     if (!today || !viewDate) return;
     const next = addDays(viewDate, dir);
     if ((dir < 0 && !canPrevDay) || (dir > 0 && !canNextDay)) return;
-    // A new day always opens on its first page.
-    setError(null); setView(next === today.date ? null : next); setPage(0); setEnter(dir > 0 ? "next" : "prev");
+    setError(null); setAdding(false); setView(next === today.date ? null : next); setPage(landOnLast ? -1 : 0); setEnter(dir > 0 ? "next" : "prev");
   };
+  const currentPage = page < 0 ? pages - 1 : Math.min(page, pages - 1);
+  const canStep = (dir: 1 | -1) => dir > 0 ? currentPage < pages - 1 || canNextDay : currentPage > 0 || canPrevDay;
   const step = (dir: 1 | -1) => {
-    const current = page < 0 ? pages - 1 : page;
-    if (dir > 0 && current < pages - 1) { setPage(current + 1); setEnter("next"); return; }
-    if (dir < 0 && current > 0) { setPage(current - 1); setEnter("prev"); return; }
-    goDay(dir);
+    if (dir > 0 && currentPage < pages - 1) { setPage(currentPage + 1); setEnter("next"); return; }
+    if (dir < 0 && currentPage > 0) { setPage(currentPage - 1); setEnter("prev"); return; }
+    goDay(dir, dir < 0);
   };
 
   const editable = Boolean(today && viewDate && (viewDate === today.today || viewDate === addDays(today.today, -1)));
@@ -161,23 +172,35 @@ export default function HomeTodo() {
   }, [today]);
   useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
-  // Horizontal swipe over the list: pages first, then days. Vertical scrolling stays with the page.
+  // Horizontal swipe over the list and the 회고: pages first, then days. The panel follows the finger, slides out, and the
+  // next one slides in from the other side. Vertical scrolling stays with the page. A focused field keeps its own
+  // gestures (text selection); an unfocused 회고 field can still be swiped.
+  const leaveTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const down = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if ((event.target as Element).closest?.("textarea, input")) return; // text selection stays with the field
-    g.current = { x: event.clientX, y: event.clientY, lock: null };
+    const field = (event.target as Element).closest?.("textarea, input");
+    if (field && (field.tagName === "INPUT" || document.activeElement === field)) return;
+    g.current = { x: event.clientX, y: event.clientY, t: event.timeStamp, lock: null };
   };
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const s = g.current; if (!s) return;
+    const s = g.current; if (!s || leaving) return;
     const dx = event.clientX - s.x, dy = event.clientY - s.y;
-    if (!s.lock) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; s.lock = Math.abs(dx) > Math.abs(dy) * 1.4 ? "x" : "y"; if (s.lock === "x") event.currentTarget.setPointerCapture(event.pointerId); }
-    if (s.lock === "x") setDrag(dx * 0.6);
+    if (!s.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; s.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (s.lock === "x") event.currentTarget.setPointerCapture(event.pointerId); }
+    // Follows the finger; at the very first or last page it gives way only a little.
+    if (s.lock === "x") setDrag(canStep(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
   };
   const up = (event: ReactPointerEvent<HTMLDivElement>) => {
     const s = g.current; g.current = null;
-    const dx = s?.lock === "x" ? event.clientX - s.x : 0;
-    setDrag(0);
-    if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+    if (!s || s.lock !== "x") { setDrag(0); return; }
+    const dx = event.clientX - s.x, speed = Math.abs(dx) / Math.max(1, event.timeStamp - s.t);
+    const dir: 1 | -1 = dx < 0 ? 1 : -1;
+    if ((Math.abs(dx) > 56 || (Math.abs(dx) > 20 && speed > 0.35)) && canStep(dir)) {
+      if (reduceMotion()) { setDrag(0); step(dir); return; }
+      setLeaving(dir);
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = window.setTimeout(() => { setDrag(0); setLeaving(null); step(dir); }, 150);
+    } else setDrag(0);
   };
 
   if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">오늘 할 일</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
@@ -185,12 +208,14 @@ export default function HomeTodo() {
   const shown = data;
   const items = shown?.items ?? [];
   const done = items.filter(item => item.done).length;
-  const current = page < 0 ? pages - 1 : Math.min(page, pages - 1);
+  const current = currentPage;
   const onNotePage = current === itemPages;
   const cells: Array<ThirtyDayItem | "add"> = [...items, ...(canAdd ? ["add" as const] : [])];
   const pageCells = onNotePage ? [] : cells.slice(current * PAGE, (current + 1) * PAGE);
   const noteBody = note && note.date === viewDate ? note.body : shown?.reflection ?? "";
   const isToday = isTodayView;
+  const panelStyle = leaving ? { transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
+    : drag ? { transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
 
   return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined}>
     <div className="v2-home-sec-head">
@@ -206,7 +231,7 @@ export default function HomeTodo() {
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">불러오는 중…</span></div>
-        : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={drag ? { transform: `translateX(${drag}px)`, transition: "none" } : undefined}>
+        : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>
           <label htmlFor="home-todo-note" className="v2-home-todo-note-head"><NotePencil size={16} weight="duotone" aria-hidden="true" />{isToday ? "오늘의 회고" : viewDate === addDays(today.today, -1) ? "어제의 회고" : "그날의 회고"}
             <span className="v2-home-todo-note-state" role="status">{noteState === "saving" ? "저장 중…" : noteState === "saved" ? "저장됨" : noteState === "failed" ? "저장하지 못했어요" : ""}</span></label>
           {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" lang="ko" maxLength={5000} rows={5}
@@ -216,7 +241,7 @@ export default function HomeTodo() {
               onBlur={() => { if (note && note.date === viewDate && note.body !== (shown?.reflection ?? "")) void saveNote(viewDate, note.body); }} />
             : <p className="v2-home-todo-note-read" lang="ko">{noteBody || "이날 남긴 회고가 없어요."}</p>}
         </div>
-        : <ul key={`${viewDate}-${current}`} className="v2-home-todo-list" data-enter={enter ?? undefined} style={drag ? { transform: `translateX(${drag}px)`, transition: "none" } : undefined}>
+        : <ul key={`${viewDate}-${current}`} className="v2-home-todo-list" data-enter={enter ?? undefined} style={panelStyle}>
           {pageCells.map(cell => cell === "add"
             ? <li key="add">{adding
                 ? <form className="v2-home-todo-add-form" onSubmit={event => { event.preventDefault(); void addItem(); }}>

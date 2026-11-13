@@ -1590,11 +1590,11 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 .v2-home-todo .v2-home-todo-today { min-height: 28px; padding: 0 10px; border: 1px solid var(--v2-primary-line, var(--v2-line)); border-radius: 999px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
 .v2-home-todo-nav .v2-home-todo-link { margin-left: 4px; }
 .v2-home-todo-stage { touch-action: pan-y; overflow: hidden; }
-.v2-home-todo-stage .v2-home-todo-list { transition: transform 200ms var(--v2-ease); }
+.v2-home-todo-stage :is(.v2-home-todo-list, .v2-home-todo-note) { transition: transform 220ms var(--v2-ease), opacity 220ms var(--v2-ease); will-change: transform; }
 .v2-home-todo-list[data-enter="next"] { animation: v2-todo-in-next 220ms var(--v2-ease) both; }
 .v2-home-todo-list[data-enter="prev"] { animation: v2-todo-in-prev 220ms var(--v2-ease) both; }
-@keyframes v2-todo-in-next { from { transform: translateX(28px); opacity: .35; } to { transform: none; opacity: 1; } }
-@keyframes v2-todo-in-prev { from { transform: translateX(-28px); opacity: .35; } to { transform: none; opacity: 1; } }
+@keyframes v2-todo-in-next { from { transform: translateX(56px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes v2-todo-in-prev { from { transform: translateX(-56px); opacity: 0; } to { transform: none; opacity: 1; } }
 .v2-home-todo-loading { height: 132px; border-radius: 14px; background: var(--v2-fill, rgb(255 255 255 / .04)); }
 .v2-home-todo[data-past] .v2-home-todo-item:disabled { opacity: .85; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .v2-home-todo-list[data-enter] { animation: none; } .v2-home-todo-stage .v2-home-todo-list { transition: none; } }
@@ -1661,3 +1661,6 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
 .v2-root .v2-home-todo .v2-home-todo-add-input:focus-visible,
 .v2-root .v2-home-todo .v2-home-todo-note-field:focus-visible { outline: none; box-shadow: none; }
 .v2-home-todo-note:focus-within { border-color: var(--v2-primary); }
+/* 회고 field: an unfocused field still lets a sideways swipe through to the stage (2026-11-13). */
+.v2-home-todo .v2-home-todo-note-field:not(:focus) { touch-action: pan-y; }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo-note[data-enter] { animation: none; } .v2-home-todo-stage :is(.v2-home-todo-list, .v2-home-todo-note) { transition: none; } }
