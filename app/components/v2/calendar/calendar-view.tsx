@@ -148,7 +148,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "wee
         <div className="v2-cal-seg" role="group" aria-label="View">
           {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
         </div>
-        {source === "personal" && <button type="button" className="v2-btn v2-btn-primary v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />Event</button>}
+        {source === "personal" && <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />Event</button>}
       </header>
 
       <div className="v2-cal-bar">

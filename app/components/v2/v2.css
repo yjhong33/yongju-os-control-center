@@ -1664,3 +1664,9 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
 /* 회고 field: an unfocused field still lets a sideways swipe through to the stage (2026-11-13). */
 .v2-home-todo .v2-home-todo-note-field:not(:focus) { touch-action: pan-y; }
 @media (prefers-reduced-motion: reduce) { .v2-home-todo-note[data-enter] { animation: none; } .v2-home-todo-stage :is(.v2-home-todo-list, .v2-home-todo-note) { transition: none; } }
+/* Quiet "add" tile (2026-11-13): the dashed pattern of Home's 추가하기 cell, reused wherever a list ends in an add. */
+.v2-root .v2-add-tile { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 12px 16px; border: 1px dashed var(--v2-line); border-radius: var(--v2-r-lg); background: transparent; color: var(--v2-text-2); font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 160ms var(--v2-ease), color 160ms var(--v2-ease), background-color 160ms var(--v2-ease), transform 90ms ease-out; }
+.v2-add-tile-ico { display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px dashed currentColor; border-radius: 50%; color: var(--v2-primary-ink); }
+@media (hover: hover) { .v2-root .v2-add-tile:hover { border-color: var(--v2-primary-line); color: var(--v2-text); background: color-mix(in srgb, var(--v2-primary-soft) 45%, transparent); } }
+.v2-root .v2-add-tile:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .v2-root .v2-add-tile { transition: none; } .v2-root .v2-add-tile:active { transform: none; } }

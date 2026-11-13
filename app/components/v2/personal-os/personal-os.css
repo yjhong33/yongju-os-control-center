@@ -485,3 +485,8 @@ html[data-theme="dark"] .v2-30d-next-k { color: var(--v2-primary); }
 .v2-30d-page-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--v2-text-3); opacity: .45; transition: width .2s ease, opacity .2s ease; }
 .v2-30d-page-dots button[aria-current="true"] span { width: 16px; opacity: 1; background: var(--v2-primary); }
 @media (prefers-reduced-motion: reduce) { .v2-30d-page-dots span { transition: none; } }
+/* 2026-11-13 design pass: round check boxes like Home's 할 일, and the same dashed 추가하기 cell at the end. */
+.v2-30d-box { border-radius: 50%; }
+.v2-30d-check.v2-30d-add-cell { border-style: dashed; border-color: var(--v2-line); background: transparent; color: var(--v2-text-2); }
+.v2-30d-add-cell .v2-30d-box { border-style: dashed; border-color: currentColor; color: var(--v2-primary-ink); }
+@media (hover: hover) { .v2-30d-check.v2-30d-add-cell:hover { border-color: var(--v2-primary-line); color: var(--v2-text); } }

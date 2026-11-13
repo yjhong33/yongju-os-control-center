@@ -275,8 +275,14 @@ export default function ThirtyDaysScreen() {
     return { itemId: item.id, label: item.label, days: row?.days ?? historyDates.map(() => "na" as const) };
   });
   const TODO_PAGE = 6;
-  const todoPages = Array.from({ length: Math.ceil(view.items.length / TODO_PAGE) }, (_, i) => view.items.slice(i * TODO_PAGE, (i + 1) * TODO_PAGE));
-  const checkItem = (item: ThirtyDayItem) => <li key={item.id} className="v2-30d-item">
+  // The list ends with a dashed 추가하기 cell (same as Home) that opens the edit form with its field focused.
+  const canAddCell = !readOnly && view.items.length > 0 && view.items.length < 12;
+  const todoCells: Array<ThirtyDayItem | "add"> = [...view.items, ...(canAddCell ? ["add" as const] : [])];
+  const todoPages = Array.from({ length: Math.ceil(todoCells.length / TODO_PAGE) }, (_, i) => todoCells.slice(i * TODO_PAGE, (i + 1) * TODO_PAGE));
+  const openAdd = () => { setEditMode(true); setNewLabel(""); window.setTimeout(() => document.getElementById("thirty-day-new-item")?.focus(), 60); };
+  const checkItem = (item: ThirtyDayItem | "add") => item === "add" ? <li key="add" className="v2-30d-item">
+    <button type="button" className="v2-30d-check v2-30d-add-cell" onClick={openAdd}><span className="v2-30d-box" aria-hidden="true"><Plus size={12} strokeWidth={2.6} /></span><span className="v2-30d-item-label">추가하기</span></button>
+  </li> : <li key={item.id} className="v2-30d-item">
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
@@ -321,7 +327,7 @@ export default function ThirtyDaysScreen() {
           <button type="button" className="v2-icon-btn v2-30d-edit-btn" aria-label={editMode ? "편집 완료" : "할 일 편집"} aria-pressed={editMode} onClick={() => { setEditMode(value => !value); setNewLabel(""); }}>{editMode ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>)}
         {!editMode ? <div className="v2-30d-fade" key="check">
           {!view.items.length ? <p className="v2-30d-hint">아직 항목이 없어요. 연필 버튼으로 추가해 보세요.</p>
-            : todoPages.length <= 1 ? <ul className="v2-30d-items">{view.items.map(checkItem)}</ul>
+            : todoPages.length <= 1 ? <ul className="v2-30d-items">{todoCells.map(checkItem)}</ul>
             : <>
               {/* Up to 6 per page; more slide sideways (its own scroller, so the tab swipe leaves it alone). */}
               <div ref={todoPager} className="v2-30d-pages" data-no-swipe="" aria-label="할 일 목록, 옆으로 넘겨 보기"
@@ -339,7 +345,7 @@ export default function ThirtyDaysScreen() {
           <form className="v2-30d-add" onSubmit={addItem}>
             <label className="v2-sr-only" htmlFor="thirty-day-new-item">새 할 일</label>
             <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => setNewLabel(event.target.value)} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="새 항목 (예: 독서 20분)" />
-            <button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={busy || !newLabel.trim() || view.items.length >= 12}><Plus size={16} aria-hidden="true" />추가</button>
+            <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || !newLabel.trim() || view.items.length >= 12}><Plus size={16} aria-hidden="true" />추가</button>
           </form>
           <p className="v2-30d-hint">삭제해도 지난 기록은 인사이트에 남아요.</p>
         </div>}
@@ -373,7 +379,7 @@ export default function ThirtyDaysScreen() {
         <div className="v2-30d-actions">
           <span className="v2-30d-status" aria-live="polite" data-saved={reflectionSave === "saved" || undefined}>{reflectionSave === "saving" ? "저장 중…" : reflectionSave === "pending" ? `${reflectionValue.length}자 · 저장 전` : reflectionSave === "saved" && view.reflection.updatedAt ? <><Check size={13} aria-hidden="true" />저장됨 · {timeKo(view.reflection.updatedAt)}</> : reflectionSave === "failed" ? "저장 실패" : view.reflection.updatedAt ? "저장됨" : "아직 작성 전"}</span>
           {reflectionSave === "failed" && <button type="button" className="v2-btn v2-30d-btn" onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.id)}><RotateCcw size={15} aria-hidden="true" />다시 시도</button>}
-          <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" disabled={readOnly || reflectionSave === "saving" || reflectionValue === view.reflection.body} onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.value === reflectionValue ? reflectionRetry.current.id : undefined)}>저장</button>
+          <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={readOnly || reflectionSave === "saving" || reflectionValue === view.reflection.body} onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.value === reflectionValue ? reflectionRetry.current.id : undefined)}>저장</button>
         </div>
       </section>
       </div>
