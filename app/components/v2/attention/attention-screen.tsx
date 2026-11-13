@@ -7,7 +7,7 @@ import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
 import { TopLayer } from "./attention-sheet";
 import {
-  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, listCache, loadSummary, peekSummary, subscribeSummary, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
+  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, isRead, listCache, openedSet, loadSummary, peekSummary, subscribeSummary, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
   type AttentionCategory, type AttentionStatus, type MailItem,
 } from "./attention-api";
 
@@ -162,6 +162,8 @@ export default function AttentionScreen() {
   };
 
   const list = useMemo(() => [...pinned, ...items], [pinned, items]);
+  // Re-read the "opened here" set whenever the list shows again (after the reader closes).
+  const opened = useMemo(() => (openId === null ? openedSet() : new Set<string>()), [openId]);
   const groups = useMemo(() => {
     const out: Array<{ label: string; items: MailItem[] }> = [];
     if (pinned.length) out.push({ label: "Pinned", items: pinned });
@@ -260,15 +262,15 @@ export default function AttentionScreen() {
       {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>
         <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>
         <ul className="v2-panel v2-na-list">{group.items.map(item => {
-          const unread = !item.confirmed;
+          const unread = !isRead(item, opened);
           return <li key={item.messageId} className="v2-na-item">
             <a className="v2-na-row" href={`/attention?m=${encodeURIComponent(item.messageId)}`} data-unread={unread || undefined}
               onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); open(item.messageId); }}>
               <span className="v2-na-avatar" data-cat={item.category} aria-hidden="true">{(item.sender || item.senderEmail || "?").trim().slice(0, 1).toUpperCase()}</span>
               <span className="v2-na-main">
                 <span className="v2-na-line">
-                  {/* In "To confirm" every row is unconfirmed, so the dot only marks rows in "All mail". */}
-                  {unread && status === "all" && <><span className="v2-na-unread" aria-hidden="true" /><span className="v2-sr-only">To confirm · </span></>}
+                  {/* Unread (in Gmail and not yet opened here): dot + bold; read rows are muted. */}
+                  {unread && <><span className="v2-na-unread" aria-hidden="true" /><span className="v2-sr-only">Unread · </span></>}
                   <span className="v2-na-sender">{item.sender || item.senderEmail || "Unknown sender"}</span>
                   <span className="v2-na-time v2-num">{rowTime(item.receivedAt)}</span>
                 </span>

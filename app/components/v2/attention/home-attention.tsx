@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { CaretDown, CaretRight, CaretUp, Tray } from "@phosphor-icons/react/ssr";
 import { Check, RotateCcw, Trash2 } from "lucide-react";
-import { announceAttentionChange, ATTENTION_CHANGED, attentionApi, loadSummary, peekSummary, rowTime, subscribeSummary, type MailboxPage, type MailItem } from "./attention-api";
+import { announceAttentionChange, ATTENTION_CHANGED, attentionApi, isRead, loadSummary, openedSet, peekSummary, rowTime, subscribeSummary, type MailboxPage, type MailItem } from "./attention-api";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 
 const HIDE_KEY = "yj-home-attention-collapsed";
@@ -64,6 +64,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
   };
 
   const count = read?.state === "not_connected" ? 0 : read?.summary.total ?? 0;
+  const [opened] = useState(openedSet);
   const rows = read ? [...(read.pinned ?? []), ...read.items].filter(item => !gone.has(item.messageId)).slice(0, SHOWN) : [];
   const head = <div className="v2-home-sec-head v2-home-na-head">
     <Link href="/attention" className="v2-home-na-title">
@@ -89,7 +90,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
         : !read ? <p className="v2-home-na-empty" role="status">Loading…</p>
         : read.state === "not_connected" ? <p className="v2-home-na-empty">Gmail isn’t connected. <Link href="/api/gmail/connect" prefetch={false}>Connect</Link></p>
         : rows.length === 0 ? <p className="v2-home-na-empty">All caught up.</p>
-        : <ul className="v2-home-na-list">{rows.map(item => <SwipeRow key={item.messageId} item={item} open={openId === item.messageId}
+        : <ul className="v2-home-na-list">{rows.map(item => <SwipeRow key={item.messageId} item={item} read={isRead(item, opened)} open={openId === item.messageId}
             onOpen={() => setOpenId(item.messageId)} onClose={() => setOpenId(id => id === item.messageId ? null : id)}
             onConfirm={() => void confirm(item)} onDelete={() => void remove(item)} />)}</ul>}
       {count > SHOWN && <Link href="/attention" className="v2-home-na-more">View all {count}</Link>}
@@ -100,7 +101,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
 }
 
 /** One mail row that slides left to show Confirm and Delete (iOS Mail style). Vertical scrolling stays with the page. */
-function SwipeRow({ item, open, onOpen, onClose, onConfirm, onDelete }: { item: MailItem; open: boolean; onOpen: () => void; onClose: () => void; onConfirm: () => void; onDelete: () => void }) {
+function SwipeRow({ item, read, open, onOpen, onClose, onConfirm, onDelete }: { item: MailItem; read: boolean; open: boolean; onOpen: () => void; onClose: () => void; onConfirm: () => void; onDelete: () => void }) {
   const [dx, setDx] = useState<number | null>(null);
   const [long, setLong] = useState(false); // past the long-swipe point: release deletes
   const g = useRef<{ x: number; y: number; base: number; lock: "x" | "y" | null; moved: boolean; width: number } | null>(null);
@@ -146,10 +147,10 @@ function SwipeRow({ item, open, onOpen, onClose, onConfirm, onDelete }: { item: 
         if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; return; }
         if (open) { event.preventDefault(); event.stopPropagation(); onClose(); }
       }}>
-      <Link href={`/attention?m=${encodeURIComponent(item.messageId)}`} className="v2-home-na-row" draggable={false}>
+      <Link href={`/attention?m=${encodeURIComponent(item.messageId)}`} className="v2-home-na-row" data-read={read || undefined} draggable={false}>
         <span className="v2-home-na-dot" data-cat={item.category} aria-hidden="true" />
         <span className="v2-home-na-text">
-          <span className="v2-home-na-subject">{item.subject || "(No subject)"}</span>
+          <span className="v2-home-na-subject">{!read && <span className="v2-sr-only">Unread · </span>}{item.subject || "(No subject)"}</span>
           <span className="v2-home-na-meta"><span className="v2-home-na-from">{item.sender || item.senderEmail}</span><span aria-hidden="true">·</span><span className="v2-num">{rowTime(item.receivedAt)}</span></span>
         </span>
       </Link>

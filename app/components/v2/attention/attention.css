@@ -293,3 +293,12 @@ html[data-theme="light"] .v2-swipe-front { background: var(--v2-glass-soft, #FFF
 /* '.v2-root button { font: inherit }' outranks single-class sizes: pin the swipe labels and icons. */
 .v2-swipe .v2-swipe-actions .v2-swipe-btn { font-size: 11px; line-height: 14px; font-weight: 650; gap: 4px; }
 .v2-swipe .v2-swipe-actions .v2-swipe-btn svg { width: 20px; height: 20px; stroke-width: 2.2; }
+
+/* Read vs unread (2026-11-12): unread = dot + bold white; read = regular weight, muted grey, softer avatar. */
+.v2-na-row:not([data-unread]) .v2-na-sender { font-weight: 500; color: var(--v2-text-3); }
+.v2-na-row:not([data-unread]) .v2-na-subject { font-weight: 400; color: var(--v2-text-3); }
+.v2-na-row:not([data-unread]) .v2-na-snippet-text { opacity: .85; }
+.v2-na-row:not([data-unread]) .v2-na-avatar { opacity: .55; }
+.v2-na-row:not([data-unread]) .v2-na-label { opacity: .7; }
+.v2-home-na-row[data-read] .v2-home-na-subject { font-weight: 400; color: var(--v2-text-3); }
+.v2-home-na-row[data-read] .v2-home-na-dot { opacity: .35; }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import AttentionSheet, { AllowDeleteSheet, SheetRow } from "./attention-sheet";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip, Sunrise, Sunset, Trash2 } from "lucide-react";
 import {
-  AttentionError, attentionApi, CATEGORY_LABEL, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
+  AttentionError, attentionApi, CATEGORY_LABEL, markOpened, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
 } from "./attention-api";
 
 type Load = { phase: "loading" } | { phase: "ready"; data: MailContent } | { phase: "failed"; status: number; code: string };
@@ -37,7 +37,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
 
   const fetchContent = useCallback(() => attentionApi.content(messageId).then(data => setLoad({ phase: "ready", data }))
     .catch(e => setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0, code: e instanceof AttentionError ? e.code : "network" })), [messageId]);
-  useEffect(() => { void fetchContent(); }, [fetchContent]);
+  useEffect(() => { void fetchContent(); markOpened(messageId); }, [fetchContent, messageId]);
   const retry = () => { setLoad({ phase: "loading" }); void fetchContent(); };
   const gone = load.phase === "failed" && load.code === "gmail_source_missing";
   useEffect(() => { if (gone) onGone?.(messageId); }, [gone, messageId, onGone]);

@@ -139,3 +139,15 @@ export function openInGmail(webUrl: string, subject: string): "app" | "web" {
 
 /** Turn on Delete: Google consent for gmail.modify, then back to `returnTo` (this app's Attention/Settings only). */
 export const allowDeleteUrl = (returnTo: string) => `/api/gmail/connect?access=modify&returnTo=${encodeURIComponent(returnTo)}`;
+
+/*
+ * Read state for the list (2026-11-12): a mail counts as read when Gmail says so, or once it was opened in this app.
+ * The app never marks Gmail itself, so mails opened here are remembered on this device (newest 800).
+ */
+const OPENED_KEY = "yj-attention-opened";
+function openedIds(): string[] { try { const v = JSON.parse(localStorage.getItem(OPENED_KEY) ?? "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch { return []; } }
+export function markOpened(messageId: string) {
+  try { const ids = openedIds().filter(id => id !== messageId); ids.unshift(messageId); localStorage.setItem(OPENED_KEY, JSON.stringify(ids.slice(0, 800))); } catch { /* optional */ }
+}
+export const openedSet = () => new Set(openedIds());
+export const isRead = (item: Pick<MailItem, "messageId" | "gmailReadState">, opened: Set<string>) => item.gmailReadState === "read" || opened.has(item.messageId);
