@@ -302,3 +302,44 @@ html[data-theme="light"] .v2-swipe-front { background: var(--v2-glass-soft, #FFF
 .v2-na-row:not([data-unread]) .v2-na-label { opacity: .7; }
 .v2-home-na-row[data-read] .v2-home-na-subject { font-weight: 400; color: var(--v2-text-3); }
 .v2-home-na-row[data-read] .v2-home-na-dot { opacity: .35; }
+
+/* ---- 2026-11-12 review ---- */
+/* Swipe rows: the area behind the actions is the list's own surface, so no lighter block shows around Confirm/Delete. */
+.v2-swipe-actions { background: var(--v2-surface); }
+html[data-theme="light"] .v2-swipe-actions { background: var(--v2-glass-soft, #FFFDFA); }
+html[data-theme="light"] .v2-home-na-list { background: var(--v2-glass-soft, #FFFDFA); }
+
+/* Reader in dark mode: the mail sits on the app's dark surface (see DARK_MAIL_CSS), with a quiet toggle for original colours. */
+.v2-na-paper[data-dark] { background: #1b1d25; border-color: var(--v2-line); }
+.v2-na-paper[data-dark] .v2-na-frame { background: #1b1d25; }
+html[data-theme="dark"] .v2-na-paper-text, html:not([data-theme]) .v2-na-paper-text { background: var(--v2-surface); color: var(--v2-text); }
+html[data-theme="dark"] .v2-na-paper-loading { background: repeating-linear-gradient(135deg, #1f222b 0 10px, #1b1d25 10px 20px); }
+.v2-na-paper-tools { display: flex; justify-content: flex-end; margin: -4px 0 -6px; }
+.v2-na-colors { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 999px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.v2-na-colors[aria-pressed="true"] { color: var(--v2-primary-ink); border-color: var(--v2-primary-line, var(--v2-line)); }
+
+/* While a mail is open on a phone the app dock steps aside and the reader's bar takes its exact place and shape
+   (it used to float just above the dock: two bars stacked). */
+@media (max-width: 1023px) {
+  html[data-reader] .v2-tabs { display: none; }
+  .v2-na-actions { position: fixed; z-index: 30; inset: auto max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    max-width: 560px; margin: 0 auto; padding: 5px; gap: 4px; border-radius: 30px; border: 1px solid color-mix(in srgb, var(--v2-line) 70%, transparent);
+    background: var(--v2-tabbar-bg, rgb(27 29 37 / .94)); box-shadow: 0 14px 36px -8px rgb(0 0 0 / .45), 0 2px 8px rgb(0 0 0 / .18), inset 0 1px 0 rgb(255 255 255 / .07); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .v2-na-actions { -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); } }
+  .v2-na-actions .v2-na-tool { min-height: 54px; border-radius: 24px; }
+  .v2-na-actions .v2-na-confirm { min-height: 54px; border-radius: 24px; }
+  html[data-theme="light"] .v2-na-actions { inset: auto 0 0 0; max-width: none; padding: 6px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: var(--v2-glass-bar, #FFFDFA); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7); }
+  html[data-theme="light"] .v2-na-actions .v2-na-tool, html[data-theme="light"] .v2-na-actions .v2-na-confirm { border-radius: 14px; }
+  .v2-na-reader { padding-bottom: 24px; }
+}
+
+/* The reader bar now renders at the app root. Wide screens: a floating bar centred over the content column. */
+@media (min-width: 1024px) {
+  .v2-na-actions { position: fixed; z-index: 30; bottom: 20px; left: calc(50% + 110px); transform: translateX(-50%); width: min(728px, calc(100vw - 300px)); margin: 0;
+    background: var(--v2-tabbar-bg, rgb(27 29 37 / .94)); border-radius: 22px; }
+}
+.v2-na-reader { padding-bottom: 96px !important; }
+/* Light: the sliding front must be opaque or the actions of closed rows show through the glass. */
+html[data-theme="light"] .v2-swipe-front { background: #FFFDFA; }
+html[data-theme="light"] .v2-swipe-actions, html[data-theme="light"] .v2-home-na-list { background: #FFFDFA; }

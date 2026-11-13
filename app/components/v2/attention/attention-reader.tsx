@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import AttentionSheet, { AllowDeleteSheet, SheetRow } from "./attention-sheet";
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Paperclip, Sunrise, Sunset, Trash2 } from "lucide-react";
+import AttentionSheet, { AllowDeleteSheet, SheetRow, TopLayer } from "./attention-sheet";
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Moon, Paperclip, Sun, Sunrise, Sunset, Trash2 } from "lucide-react";
 import {
   AttentionError, attentionApi, CATEGORY_LABEL, markOpened, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
 } from "./attention-api";
@@ -17,10 +17,16 @@ type Props = {
 };
 
 /** The sender's HTML on a white "paper" card in both themes: a mail's own colours are never inverted (dark rule). */
-function frameDocument(html: string, images: boolean) {
+/**
+ * Dark mode (2026-11-12 review: a white page inside the dark app glared): the mail is shown dark like Gmail's app does —
+ * the page is inverted and hue-rotated so text stays readable and hues stay recognisable, and pictures are inverted back
+ * so photos and logos keep their real colours. "Original colours" shows the sender's design untouched.
+ */
+const DARK_MAIL_CSS = "html{background:#1b1d25!important}body{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,svg,[style*=background-image],[background]{filter:invert(1) hue-rotate(180deg)}";
+function frameDocument(html: string, images: boolean, dark: boolean) {
   const body = images ? html.replace(/\sdata-remote-src="/g, ' src="') : html;
   const csp = `default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:${images ? " https: http:" : ""}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><base target="_blank"><style>html,body{margin:0;background:#fff;color:#1c1b19}body{padding:16px;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}img:not([src]){min-height:24px;background:repeating-linear-gradient(135deg,#efeae2 0 8px,#f5f1ea 8px 16px)}a{color:#0b57d0}pre{white-space:pre-wrap}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><base target="_blank"><style>html,body{margin:0;background:#fff;color:#1c1b19}${dark ? DARK_MAIL_CSS : ""}body{padding:16px;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;overflow-wrap:anywhere}img{max-width:100%;height:auto}img:not([src]){min-height:24px;background:repeating-linear-gradient(135deg,#efeae2 0 8px,#f5f1ea 8px 16px)}a{color:#0b57d0}pre{white-space:pre-wrap}</style></head><body>${body}</body></html>`;
 }
 
 export default function AttentionReader({ messageId, item, position, triage, onPrev, onNext, onClose, onChanged, onGone }: Props) {
@@ -46,7 +52,12 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   const data = load.phase === "ready" ? load.data : null;
     // Promotions hide remote images by default (tracking); other mail shows them unless the user turns them off.
   const images = imagesChoice ?? (data ? data.category !== "promotions" : false);
-  const srcDoc = useMemo(() => data?.html ? frameDocument(data.html, images) : null, [data, images]);
+  const [originalColors, setOriginalColors] = useState(false);
+  const darkApp = typeof document !== "undefined" && document.documentElement.dataset.theme !== "light";
+  const darkMail = darkApp && !originalColors;
+  const srcDoc = useMemo(() => data?.html ? frameDocument(data.html, images, darkMail) : null, [data, images, darkMail]);
+  // While a mail is open the app dock steps aside (phones): the reader's own bar takes its place instead of stacking on it.
+  useEffect(() => { const html = document.documentElement; html.dataset.reader = "1"; return () => { delete html.dataset.reader; }; }, []);
 
   // Size the frame to its content (same-origin srcdoc, scripts disabled) and scale wide 600px newsletters to fit.
   const fit = useCallback(() => {
@@ -129,8 +140,9 @@ export default function AttentionReader({ messageId, item, position, triage, onP
 
     {blockedImages && <p className="v2-na-inline-note"><ImageIcon size={15} aria-hidden="true" /><span>Images hidden to block tracking.</span><button type="button" className="v2-link-btn" onClick={() => setImages(true)}>Show images</button></p>}
 
+    {data && srcDoc && darkApp && <div className="v2-na-paper-tools"><button type="button" className="v2-na-colors" aria-pressed={originalColors} onClick={() => setOriginalColors(v => !v)}>{originalColors ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}{originalColors ? "Dark view" : "Original colours"}</button></div>}
     {data && (srcDoc
-      ? <div className="v2-na-paper"><iframe ref={frame} title={`Mail: ${subject}`} className="v2-na-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" srcDoc={srcDoc} onLoad={onFrameLoad} /></div>
+      ? <div className="v2-na-paper" data-dark={darkMail || undefined}><iframe ref={frame} title={`Mail: ${subject}`} className="v2-na-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" srcDoc={srcDoc} onLoad={onFrameLoad} /></div>
       : <div className="v2-na-paper v2-na-paper-text">{data.text || "(No text in this mail.)"}</div>)}
     {data?.bodyMayBeTruncated && <p className="v2-meta">This is a long mail; only the first part is shown. Open the original for the rest.</p>}
     {data && data.attachments.length > 0 && <ul className="v2-na-attach" aria-label="Attachments">{data.attachments.map((a, i) => <li key={i}><Paperclip size={14} aria-hidden="true" /><span>{a.filename}</span></li>)}</ul>}
@@ -143,7 +155,8 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     {note && <p className={note.error ? "v2-alert v2-alert-danger" : "v2-meta v2-na-note-line"} role={note.error ? "alert" : "status"}>{note.text}</p>}
 
     {/* One action bar: three secondary tools and the primary Confirm. */}
-    <div className="v2-na-actions">
+    {/* At the app root (TopLayer) so it can take the dock's place; inside the screen a containing block kept it inline. */}
+    <TopLayer><div className="v2-na-actions">
       <div className="v2-na-tools">
         <button type="button" className="v2-na-tool" aria-expanded={menu === "snooze"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "snooze" ? null : "snooze")}><Clock size={19} aria-hidden="true" /><span>Later</span></button>
         <button type="button" className="v2-na-tool" aria-expanded={menu === "hide"} disabled={Boolean(busy)} onClick={() => setMenu(m => m === "hide" ? null : "hide")}><EyeOff size={19} aria-hidden="true" /><span>Hide</span></button>
@@ -152,7 +165,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
       </div>
       <button type="button" className={confirmed ? "v2-btn v2-btn-soft v2-na-confirm" : "v2-btn v2-btn-primary v2-na-confirm"} aria-pressed={confirmed} disabled={confirmed || busy === "acknowledge"} aria-busy={busy === "acknowledge" || undefined} onClick={() => void act("acknowledge")}>
         <Check size={18} aria-hidden="true" />{confirmed ? "Confirmed" : busy === "acknowledge" ? "Saving…" : "Confirm"}</button>
-    </div>
+    </div></TopLayer>
 
     {/* Sheets (2026-11-12 redesign): one clear question each, with what will happen and how to undo it. */}
     <AttentionSheet open={menu === "snooze"} onClose={closeMenu} icon={Clock} tone="info" labelledBy="sheet-later" title="Remind me later"

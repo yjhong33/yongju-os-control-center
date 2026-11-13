@@ -1579,3 +1579,19 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 .v2-home-todo-pages::-webkit-scrollbar { display: none; }
 .v2-home-todo-page { flex: 0 0 100%; scroll-snap-align: start; align-content: start; }
 .v2-home-todo-page + .v2-home-todo-page { margin-left: 6px; }
+/* Home 할 일: one horizontal gesture through pages, then days (2026-11-12). ‹ › and 오늘 do the same with taps. */
+.v2-home-todo-nav { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.v2-home-todo-arrow { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); cursor: pointer; }
+.v2-home-todo-arrow:disabled { opacity: .3; cursor: default; }
+.v2-home-todo-arrow:not(:disabled):hover { background: var(--v2-fill, rgb(255 255 255 / .06)); }
+.v2-home-todo .v2-home-todo-today { min-height: 28px; padding: 0 10px; border: 1px solid var(--v2-primary-line, var(--v2-line)); border-radius: 999px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.v2-home-todo-nav .v2-home-todo-link { margin-left: 4px; }
+.v2-home-todo-stage { touch-action: pan-y; overflow: hidden; }
+.v2-home-todo-stage .v2-home-todo-list { transition: transform 200ms var(--v2-ease); }
+.v2-home-todo-list[data-enter="next"] { animation: v2-todo-in-next 220ms var(--v2-ease) both; }
+.v2-home-todo-list[data-enter="prev"] { animation: v2-todo-in-prev 220ms var(--v2-ease) both; }
+@keyframes v2-todo-in-next { from { transform: translateX(28px); opacity: .35; } to { transform: none; opacity: 1; } }
+@keyframes v2-todo-in-prev { from { transform: translateX(-28px); opacity: .35; } to { transform: none; opacity: 1; } }
+.v2-home-todo-loading { height: 132px; border-radius: 14px; background: var(--v2-fill, rgb(255 255 255 / .04)); }
+.v2-home-todo[data-past] .v2-home-todo-item:disabled { opacity: .85; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo-list[data-enter] { animation: none; } .v2-home-todo-stage .v2-home-todo-list { transition: none; } }
