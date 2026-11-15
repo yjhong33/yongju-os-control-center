@@ -94,11 +94,6 @@ export default function ThirtyDaysScreen() {
     return () => { window.clearTimeout(timer); if (noticeTimer.current) clearTimeout(noticeTimer.current); if (checkRefreshTimer.current) clearTimeout(checkRefreshTimer.current); };
   }, [loadDay]);
 
-  const loadDayFor = async (id: string, selected?: string) => {
-    setPageState("loading");
-    try { applyView(id, await thirtyDaysApi.day(id, selected)); }
-    catch (error) { setPageError(error instanceof Error ? error.message : "프로젝트를 불러오지 못했어요."); setPageState("error"); }
-  };
   const start = async () => {
     if (busy) return;
     setBusy(true); setPageError("");
@@ -140,12 +135,24 @@ export default function ThirtyDaysScreen() {
     event.preventDefault();
     selectTab(event.key === "Home" ? "log" : event.key === "End" ? "insights" : tab === "log" ? "insights" : "log", true);
   };
+  // Picking a date updates the screen in place (user report 2026-11-15: the whole screen blinked to a skeleton). A day
+  // seen before shows at once from memory and is then refreshed; a new one dims the content until it arrives.
+  const dayCache = useRef(new Map<string, ThirtyDayView>());
+  const dayRequest = useRef(0);
+  const [switching, setSwitching] = useState(false);
+  useEffect(() => { if (view) dayCache.current.set(view.date, view); }, [view]);
   const changeDate = (next: string) => {
-    if (!view || !isIsoDate(next)) return;
+    if (!view || !isIsoDate(next) || next === view.date) return;
     const today = todayOf(view);
     if (next < addDays(view.experiment.startDate, -3) || next > today || next > view.experiment.endDate) return;
     setDate(next); setUrl({ date: next === today ? null : next });
-    void loadDayFor(projectId, next);
+    const cached = dayCache.current.get(next);
+    if (cached) applyView(projectId, cached);
+    const request = ++dayRequest.current;
+    setSwitching(!cached);
+    thirtyDaysApi.day(projectId, next).then(data => { if (request === dayRequest.current) applyView(projectId, data); })
+      .catch(error => { if (request === dayRequest.current) showNotice(error instanceof Error ? error.message : "그날 기록을 불러오지 못했어요."); })
+      .finally(() => { if (request === dayRequest.current) setSwitching(false); });
   };
 
   const openPeriod = () => {
@@ -193,7 +200,10 @@ export default function ThirtyDaysScreen() {
     }
   };
   const addItem = async (event: FormEvent) => {
-    event.preventDefault(); const label = newLabel.trim(); if (!label || !view || busy) return;
+    event.preventDefault();
+    // The field's own value: an Android Korean IME may still be composing when 추가 is tapped (2026-11-15).
+    const field = document.getElementById("thirty-day-new-item") as HTMLInputElement | null;
+    const label = (field?.value ?? newLabel).trim(); if (!label || !view || busy) return;
     if ([...label].length > 30) { showNotice("이름은 30자 이하로 입력해 주세요."); return; }
     setBusy(true);
     try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); await refreshDay(projectId, view.date); }
@@ -318,7 +328,7 @@ export default function ThirtyDaysScreen() {
       </div>
 
       <div ref={panes} className="v2-30d-panes" {...swipe}>
-      <div role="tabpanel" id="thirty-panel-log" aria-labelledby="thirty-tab-log" className="v2-30d-stack v2-30d-pane" data-dir={tabDir} hidden={tab !== "log"}>
+      <div role="tabpanel" id="thirty-panel-log" aria-labelledby="thirty-tab-log" className="v2-30d-stack v2-30d-pane" data-dir={tabDir} data-switching={switching || undefined} aria-busy={switching || undefined} hidden={tab !== "log"}>
 
       {!isToday && <div className="v2-30d-viewing" role="status"><span>{todayDay > totalDays ? <><b>{short(view.experiment.endDate)}</b>에 실험이 끝났어요. 기록은 읽기 전용이에요.</> : todayDay < 1 ? <><b>{short(view.experiment.startDate)}</b>에 시작해요. 첫날부터 체크할 수 있어요.</> : <><b>{dayName}</b> 기록 · {readOnly ? "읽기 전용 (오늘과 어제만 수정 가능)" : "아직 수정할 수 있어요"}</>}</span>{todayInWindow && <button type="button" className="v2-link-btn" onClick={() => changeDate(today)}>오늘로</button>}</div>}
 
@@ -345,19 +355,19 @@ export default function ThirtyDaysScreen() {
           <form className="v2-30d-add" onSubmit={addItem}>
             <label className="v2-sr-only" htmlFor="thirty-day-new-item">새 할 일</label>
             <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => setNewLabel(event.target.value)} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="새 항목 (예: 독서 20분)" />
-            <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || !newLabel.trim() || view.items.length >= 12}><Plus size={16} aria-hidden="true" />추가</button>
+            <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onPointerDown={event => event.preventDefault()}><Plus size={16} aria-hidden="true" />추가</button>
           </form>
           <p className="v2-30d-hint">삭제해도 지난 기록은 인사이트에 남아요.</p>
         </div>}
       </section>
 
-      <section className="v2-panel v2-30d-panel" aria-labelledby="cal-title">
+      <section className="v2-panel v2-30d-panel v2-30d-cal-panel" aria-labelledby="cal-title">
         {head("cal-title", "Calendar", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
           <span className="v2-30d-scale" aria-hidden="true"><i data-rate="low" /><i data-rate="medium" /><i data-rate="high" /></span>)}
         <div className="v2-30d-weekdays" aria-hidden="true">{WEEKDAYS_KO.map(day => <span key={day}>{day}</span>)}</div>
         <div className="v2-30d-calendar-grid">
           {firstCell && Array.from({ length: dayIndexMonday(firstCell) }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}
-          {view.calendar.map(cell => { const n = Number(cell.date.slice(8)); return <button key={cell.date} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={cell.date === view.date || undefined} disabled={cell.isFuture} aria-current={cell.date === view.date ? "date" : undefined} aria-label={`${short(cell.date)}, ${cell.isFuture ? "예정" : cell.isToday ? "오늘, 진행 중" : cell.rate === null ? "대상 항목 없음" : `달성률 ${cell.rate}%`}`} onClick={() => changeDate(cell.date)}>{n === 1 && cell.date !== firstCell ? short(cell.date) : n}</button>; })}
+          {view.calendar.map(cell => { const n = Number(cell.date.slice(8)); return <button key={cell.date} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={cell.date === date || undefined} disabled={cell.isFuture} aria-current={cell.date === date ? "date" : undefined} aria-label={`${short(cell.date)}, ${cell.isFuture ? "예정" : cell.isToday ? "오늘, 진행 중" : cell.rate === null ? "대상 항목 없음" : `달성률 ${cell.rate}%`}`} onClick={() => changeDate(cell.date)}>{n === 1 && cell.date !== firstCell ? short(cell.date) : n}</button>; })}
         </div>
       </section>
 
@@ -385,7 +395,7 @@ export default function ThirtyDaysScreen() {
       </div>
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
-        <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+        <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
       </div>}
       </div>
 

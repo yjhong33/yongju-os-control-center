@@ -5,6 +5,7 @@ import { CalendarCheck, ChartBar, Fire, GitDiff, ListNumbers, Sparkle } from "@p
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, coverageDates, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
+import ThirtyDaysReflections from "./thirty-days-reflections";
 
 // Intended Korean (user request 2026-11-12): the 30 Days screens' app text is Korean.
 type Period = "all" | "week" | "d7";
@@ -13,6 +14,7 @@ type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { ki
 
 const PERIODS: { id: Period; label: string }[] = [{ id: "all", label: "전체" }, { id: "week", label: "이번 주" }, { id: "d7", label: "최근 7일" }];
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+const addDaysIso = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
 function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode }) {
@@ -23,7 +25,7 @@ function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: strin
  * Insights tab. Reads only the existing day endpoint (one request per 4 days elapsed) and computes with the shared module.
  * It is mounted hidden right after the log loads; refreshKey re-reads quietly (the last result stays on screen meanwhile).
  */
-export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void }) {
+export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void }) {
   const { experiment } = view;
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [period, setPeriod] = useState<Period>("all");
@@ -114,6 +116,9 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
       {!weekday && <p className="v2-30d-hint">2주 기록이 쌓이면 어떤 요일에 무너지는지 보여드려요.</p>}
     </section>
+
+    <ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={onOpenDay}
+      from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} />
 
     {suggestion && <section className="v2-30d-next" aria-labelledby="ins-next">
       <span className="v2-30d-next-k"><Lightbulb size={13} aria-hidden="true" />다음 실험 제안</span>

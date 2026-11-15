@@ -43,7 +43,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   }
   return (
     <AppShell active="calendar" maxWidth={1200}>
-      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view) ?? "week"} initialEventId={typeof event === "string" && /^[a-zA-Z0-9_-]{1,1024}$/.test(event) ? event : undefined} initialCalendarId={typeof calendar==="string"&&calendar.length<=1024?calendar:undefined} initialShow={initialShow} items={items} studyRecords={studyRecords} loadFailed={loadFailed} />
+      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view) ?? "month"} initialEventId={typeof event === "string" && /^[a-zA-Z0-9_-]{1,1024}$/.test(event) ? event : undefined} initialCalendarId={typeof calendar==="string"&&calendar.length<=1024?calendar:undefined} initialShow={initialShow} items={items} studyRecords={studyRecords} loadFailed={loadFailed} />
     </AppShell>
   );
 }

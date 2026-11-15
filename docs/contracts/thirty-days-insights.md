@@ -20,3 +20,14 @@ The response is the return value of `computeThirtyDayInsights(experiment, record
 3. **Rename history** (`personal_os_day_item_revisions`) is not shown in Insights.
 
 No D1 schema change is needed for 1. Once the route exists, the frontend swaps `load()` to call it and keeps the same rendering.
+
+## Proposed: reflections list (frontend handoff to Codex, 2026-11-15)
+
+Insights now shows "회고 모아보기" (every day reflection written so far). No list route exists, so the client reads the
+existing `GET /api/life/30days/projects/:id/day?date=` once per elapsed day (≤ 30 reads, five at a time, only when the
+section scrolls into view). Proposed replacement, read-only and owner-scoped like the day route:
+
+`GET /api/life/30days/projects/:id/reflections?from=YYYY-MM-DD&to=YYYY-MM-DD`
+→ `200 { reflections: Array<{ date: string; dayNumber: number; body: string; updatedAt: number }> }` (non-empty bodies only,
+newest first; `from`/`to` default to the experiment period, clamped to today). Errors follow the day route (401, 404 for
+another user's project). When it ships, `thirty-days-reflections.tsx` switches to one request; nothing else changes.

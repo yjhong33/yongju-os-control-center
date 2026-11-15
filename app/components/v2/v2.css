@@ -1670,3 +1670,5 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
 @media (hover: hover) { .v2-root .v2-add-tile:hover { border-color: var(--v2-primary-line); color: var(--v2-text); background: color-mix(in srgb, var(--v2-primary-soft) 45%, transparent); } }
 .v2-root .v2-add-tile:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .v2-root .v2-add-tile { transition: none; } .v2-root .v2-add-tile:active { transform: none; } }
+/* ✓ looks inactive while the field is empty (reads the real field, so an IME mid-syllable still counts). */
+.v2-home-todo-add-form:has(.v2-home-todo-add-input:placeholder-shown) .v2-home-todo-add-ok { opacity: .4; }

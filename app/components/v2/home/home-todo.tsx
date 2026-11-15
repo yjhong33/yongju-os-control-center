@@ -141,8 +141,12 @@ export default function HomeTodo() {
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
   const [savingItem, setSavingItem] = useState(false);
+  const addInput = useRef<HTMLInputElement | null>(null);
+  // Read the field itself, not React state: a Korean IME on Android can still be composing the last syllable when ✓ is
+  // tapped, so state may lag the visible text (user report 2026-11-15: 추가하기 did nothing on the phone).
   const addItem = async () => {
-    const value = label.trim();
+    const value = (addInput.current?.value ?? label).trim();
+    if (!value) { addInput.current?.focus(); return; }
     if (!today || !value || savingItem) return;
     setSavingItem(true); setError(null);
     try {
@@ -245,10 +249,14 @@ export default function HomeTodo() {
           {pageCells.map(cell => cell === "add"
             ? <li key="add">{adding
                 ? <form className="v2-home-todo-add-form" onSubmit={event => { event.preventDefault(); void addItem(); }}>
-                    <input autoFocus className="v2-home-todo-add-input" lang="ko" maxLength={30} value={label} placeholder="새 할 일" aria-label="새 할 일 이름"
-                      onChange={event => setLabel(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { setAdding(false); setLabel(""); } }}
-                      onBlur={() => { if (!label.trim()) setAdding(false); }} disabled={savingItem} />
-                    <button type="submit" className="v2-home-todo-add-ok" aria-label="추가" disabled={!label.trim() || savingItem}><Check size={14} weight="bold" aria-hidden="true" /></button>
+                    <input ref={addInput} autoFocus className="v2-home-todo-add-input" lang="ko" maxLength={30} value={label} placeholder="새 할 일" aria-label="새 할 일 이름" enterKeyHint="done"
+                      onChange={event => setLabel(event.target.value)} onCompositionEnd={event => setLabel(event.currentTarget.value)}
+                      onKeyDown={event => { if (event.key === "Escape") { setAdding(false); setLabel(""); } }}
+                      // Close only when the field is really empty, and not while focus moves to ✓.
+                      onBlur={event => { const next = event.relatedTarget as Element | null; if (next?.closest?.(".v2-home-todo-add-form")) return; window.setTimeout(() => { if (!addInput.current?.value.trim()) setAdding(false); }, 150); }}
+                      readOnly={savingItem} />
+                    {/* pointerdown keeps focus (and the keyboard) in the field, so the layout does not jump under the finger. */}
+                    <button type="submit" className="v2-home-todo-add-ok" aria-label="추가" aria-busy={savingItem || undefined} onPointerDown={event => event.preventDefault()}><Check size={14} weight="bold" aria-hidden="true" /></button>
                   </form>
                 : <button type="button" className="v2-home-todo-item v2-home-todo-add" onClick={() => { setAdding(true); setError(null); }}><span className="v2-home-todo-box" aria-hidden="true"><Plus size={11} weight="bold" /></span><span className="v2-home-todo-label">추가하기</span></button>}</li>
             : <li key={cell.id}>

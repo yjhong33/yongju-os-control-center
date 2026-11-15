@@ -343,3 +343,4 @@ html[data-theme="dark"] .v2-na-paper-loading { background: repeating-linear-grad
 /* Light: the sliding front must be opaque or the actions of closed rows show through the glass. */
 html[data-theme="light"] .v2-swipe-front { background: #FFFDFA; }
 html[data-theme="light"] .v2-swipe-actions, html[data-theme="light"] .v2-home-na-list { background: #FFFDFA; }
+.v2-na-swipe { display: flex; flex-direction: column; gap: 12px; }

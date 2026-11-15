@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, RotateCcw, Zap } from "lucide-react";
 import AppShell from "../app-shell";
+import { useTabSwipe } from "../tab-swipe";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
 import { TopLayer } from "./attention-sheet";
@@ -67,6 +68,10 @@ export default function AttentionScreen() {
     setItems(snap.items); setPinned(snap.pinned); setCursor(snap.cursor); setHasMore(snap.hasMore); setMoreAvailable(snap.moreAvailable); setState(snap.state); setLoad({ phase: "ready" });
   };
   const changeStatus = (s: AttentionStatus) => { if (s === status) return; showView(s, category); setStatus(s); };
+  // Swipe the mail list left/right to move between To confirm · All mail · Confirmed (user request 2026-11-15).
+  const swipeArea = useRef<HTMLDivElement | null>(null);
+  const statusIndex = STATUS.findIndex(([key]) => key === status);
+  const swipe = useTabSwipe(swipeArea, true, dir => { const next = STATUS[statusIndex + dir]; if (next) changeStatus(next[0]); }, dir => Boolean(STATUS[statusIndex + dir]));
   const changeCategory = (c: AttentionCategory | "all") => { if (c === category) return; showView(status, c); setCategory(c); };
 
   useEffect(() => {
@@ -248,6 +253,7 @@ export default function AttentionScreen() {
         </div>
       </div>
 
+      <div ref={swipeArea} className="v2-na-swipe" {...swipe}>
       {replyOpen > 0 && status !== "confirmed" && (category === "all" || category === "action_required") && <button type="button" className="v2-na-focus" onClick={() => void startTriage()}>
         <span className="v2-na-focus-ico" aria-hidden="true"><Zap size={15} /></span>
         <span className="v2-na-focus-text"><strong>{replyOpen === 1 ? "1 mail needs a reply" : `${replyOpen} mails need a reply`}</strong><span>Go through them one at a time</span></span>
@@ -291,6 +297,7 @@ export default function AttentionScreen() {
           : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button><p className="v2-meta">That’s everything saved. Each tap fetches 20 more from Gmail.</p></>
           : groups.length > 0 && <p className="v2-meta">You’ve reached the end.</p>}
       </div>}
+      </div>
     </div>
   </AppShell>;
 }
