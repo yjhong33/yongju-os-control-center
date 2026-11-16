@@ -2,6 +2,11 @@
 import { useEffect } from "react";
 
 const INTERVAL = 5 * 60_000;
+// Responsiveness (2026-11-16): every screen mounts its own AppShell, so this used to run a status read + an Attention
+// sync POST on every tab tap, and the "gmail refresh" it announced made the new screen re-read its mail data. Now one
+// run per 5 minutes for the whole tab (kept across client navigation), started after the new screen's own reads.
+const FIRST_DELAY = 2500;
+let lastRun = -Infinity;
 let inFlight: Promise<void> | null = null;
 
 type GmailStatus = {
@@ -18,6 +23,8 @@ type GmailSyncResult = { ok?: boolean; state?: string };
 
 async function refreshIfDue() {
   if (inFlight) return inFlight;
+  if (Date.now() - lastRun < INTERVAL) return;
+  lastRun = Date.now();
   inFlight = (async () => {
     try {
       const statusResponse = await fetch("/api/gmail/status", { cache: "no-store", credentials: "same-origin" });
@@ -44,12 +51,13 @@ export default function GmailAutoSync() {
   useEffect(() => {
     const tick = () => { if (document.visibilityState === "visible") void refreshIfDue(); };
     const onVisibility = () => { if (document.visibilityState === "visible") tick(); };
-    tick();
+    const first = window.setTimeout(tick, FIRST_DELAY);
     const timer = setInterval(tick, INTERVAL);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pageshow", tick);
     window.addEventListener("focus", tick);
     return () => {
+      window.clearTimeout(first);
       if (timer) clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pageshow", tick);

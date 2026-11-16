@@ -30,6 +30,19 @@ export function prepareNavigation(href: string) {
         void projects.warmProjects();
         void settings.warmDisplaySettings();
       }).catch(forgetError);
+  } else if (pathname === "/attention") {
+    // Mailbox code plus its own D1 reads (no Gmail call): the shared summary and the first page of "To confirm".
+    void import("./attention/attention-screen").catch(forgetError);
+    void import("./attention/attention-api").then(api => {
+      void api.loadSummary().catch(forgetError);
+      const key = "open|all";
+      if (!api.listCache.has(key)) void api.attentionApi.list("open", "all").then(page => {
+        if (!api.listCache.has(key)) api.listCache.set(key, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
+      }).catch(forgetError);
+    }).catch(forgetError);
+  } else if (pathname === "/calendar") {
+    // Code only; its event read may contact Google, so it starts when the screen mounts.
+    void import("./calendar/calendar-live").catch(forgetError);
   } else if (pathname === "/settings") {
     void import("@/app/settings/settings-screen").catch(forgetError);
     // These two reads are local account data. Provider status and connection checks begin only after Settings mounts.
