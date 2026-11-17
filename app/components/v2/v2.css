@@ -1748,3 +1748,10 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
 }
 @media (prefers-reduced-motion: reduce) { .v2-tasks-toast, .v2-tasks-check > span { transition: none; } .v2-tasks-skel i { animation: none; } }
 .v2-root .v2-tasks-seg .v2-tasks-count { margin-left: 6px; color: inherit; opacity: .65; }
+/* iPhone home-screen app (2026-11-18): iOS softens the area under the status bar a little beyond it, which blurred the
+   first row before any scroll. Start the page clear of it; once scrolled, content passing under the bar blurs as usual. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (max-width: 1023px) {
+    .v2-main { padding-top: calc(env(safe-area-inset-top) + 22px); }
+  }
+}

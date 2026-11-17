@@ -196,16 +196,16 @@ html[data-theme="light"] .v2-cal-seg { padding: 0; border-radius: 0; background:
 html[data-theme="light"] .v2-cal-seg > button { border-radius: 0; color: var(--v2-text-3); font-weight: 500; }
 html[data-theme="light"] .v2-cal-seg > button[aria-pressed="true"] { background: transparent; color: var(--v2-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--v2-primary); }
 
-/* ---------- Bottom bar: pinned to the bottom edge, frosted glass; the current tab is green ---------- */
-html[data-theme="light"] .v2-root { --v2-tabbar-h: 58px; }
+/* ---------- Bottom bar: a floating glass island (user request 2026-11-18, like the dark theme and native apps); the current tab is a green capsule ---------- */
 html[data-theme="light"] .v2-tabs {
-  inset: auto 0 var(--v2-visible-lift, 0px) 0; max-width: none; margin: 0; padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  gap: 0; border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: var(--v2-glass-bar); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7);
+  inset: auto max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom) + var(--v2-visible-lift, 0px)) max(12px, env(safe-area-inset-left));
+  max-width: 560px; margin: 0 auto; padding: 5px; gap: 4px; border: 1px solid rgb(255 255 255 / .75); border-radius: 30px; background: var(--v2-glass-bar);
+  box-shadow: 0 14px 34px -10px rgb(60 44 20 / .30), 0 2px 8px rgb(60 44 20 / .08), inset 0 1px 0 rgb(255 255 255 / .85);
 }
 /* The blur stays on the bar's own pseudo-element (v2.css UX-11 note: WebKit drops a fixed bar that blurs itself). */
 html[data-theme="light"] .v2-tabs::before { -webkit-backdrop-filter: var(--v2-glass-bar-blur); backdrop-filter: var(--v2-glass-bar-blur); }
-html[data-theme="light"] .v2-tab { border-radius: 0; color: var(--v2-text-3) !important; font-size: 11px; font-weight: 600; }
-html[data-theme="light"] .v2-tab[aria-current="page"] { background: transparent; color: var(--v2-primary) !important; }
+html[data-theme="light"] .v2-tab { border-radius: 999px; color: var(--v2-text-3) !important; font-size: 11px; font-weight: 600; }
+html[data-theme="light"] .v2-tab[aria-current="page"] { background: color-mix(in srgb, var(--v2-primary) 13%, transparent); color: var(--v2-primary) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 16%, transparent); }
 html[data-theme="light"] .v2-top-fade { display: none; }
 
 /* ---------- Desktop sidebar ---------- */
