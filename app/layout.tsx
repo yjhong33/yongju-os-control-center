@@ -26,6 +26,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#141A2E", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
+// Save feedback (2026-11-17): announce same-origin /api writes as "yj-api-write" events. It must run before any module,
+// because data sources keep their own reference to fetch from load time; save-feedback.tsx listens and shows "Saved".
+const WRITE_BOOT = "(function(){var f=window.fetch;if(!f||f.__yj)return;var n=0;function e(d){try{window.dispatchEvent(new CustomEvent('yj-api-write',{detail:d}))}catch(x){}}var w=function(i,o){var m=String((o&&o.method)||(i&&typeof i==='object'&&i.method)||'GET').toUpperCase();var u=typeof i==='string'?i:(i&&i.url)||String(i);var p='';try{var q=new URL(u,location.href);if(q.origin===location.origin)p=q.pathname}catch(x){}if(m==='GET'||m==='HEAD'||m==='OPTIONS'||p.indexOf('/api/')!==0)return f.apply(window,arguments);var id=++n;e({id:id,phase:'start',path:p});return f.apply(window,arguments).then(function(r){e({id:id,phase:'end',ok:r.ok,path:p});return r},function(x){e({id:id,phase:'end',ok:false,path:p});throw x})};w.__yj=1;window.fetch=w})();";
 const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F4F3EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white.
 // UX-26: the Curlio start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before
@@ -52,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       {/* Apply the per-browser theme before first paint so the page never flashes the other theme. Default: Midnight. */}
-      <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" /><style dangerouslySetInnerHTML={{ __html: PAINT_BOOT }} /><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
+      <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" /><style dangerouslySetInnerHTML={{ __html: PAINT_BOOT }} /><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /><script dangerouslySetInnerHTML={{ __html: WRITE_BOOT }} /></head>
       <body className="antialiased">{children}
         {/* UX-11: the Tasks dialog lives outside the page tree, so a data refresh (e.g. the 5-minute Gmail check) that
             re-renders a screen can never close it or drop a typed draft. The wrapper only provides the design tokens. */}

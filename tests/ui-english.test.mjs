@@ -24,6 +24,7 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/thirty-days-screen.tsx', 'intended Korean (user request 2026-11-12): the 30 Days record screen is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-insights.tsx', 'intended Korean (user request 2026-11-12): the 30 Days insights tab is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-reflections.tsx', 'intended Korean (user request 2026-11-15): the reflections list in the 30 Days insights tab is written in Korean'],
+  ['app/components/v2/save-feedback.tsx', 'intended Korean (user request 2026-11-17): a Korean save button (저장) answers in Korean (저장됨)'],
   ['app/components/v2/home/thirty-days-home-card.tsx', 'intended Korean (user request 2026-11-12): the 30 Days project card matches its Korean record screen'],
   ['app/components/v2/home/home-todo.tsx', 'intended Korean (user request 2026-11-12): Home 오늘 할 일 matches the Korean 30 Days screens'],
   ['app/home-view.tsx', 'intended Korean (UX-18): the requested 홈 화면 편집 entry label; the rest of the home UI stays English'],
