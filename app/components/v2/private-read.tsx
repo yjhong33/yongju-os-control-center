@@ -1,7 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-// Only in-flight reads are shared. No settled private data/session is cached.
 const pending = new Map<string, Promise<unknown>>();
+/*
+ * Session memory (user decision 2026-11-17, option A; supersedes UX-15's "no settled data" rule for this layer).
+ * The last successful answer per URL is kept in this tab's memory only (never localStorage) for 5 minutes, so a screen
+ * opened again shows it at once while a fresh read runs. It disappears on reload, app close and sign-out, and the
+ * whole map is dropped the moment any read answers 401. Saves already announce a refresh, which reads again.
+ */
+const SESSION_MS = 5 * 60_000;
+const settled = new Map<string, {data: unknown; at: number}>();
+const remembered = (url: string) => { const hit = settled.get(url); if (!hit) return null; if (Date.now() - hit.at > SESSION_MS) { settled.delete(url); return null; } return hit.data; };
+export function forgetPrivateReads() { settled.clear(); }
 // UX-15: a screen may start its first reads while its code is still downloading. Each primed read is handed once to
 // the first component that asks for the same URL within a few seconds, then forgotten (never a cache of settled data).
 type PrimedRead = {task: Promise<unknown>; at: number; timeout: ReturnType<typeof setTimeout>; controller: AbortController};
@@ -44,12 +53,14 @@ function load(url:string, signal?:AbortSignal):Promise<unknown> {
  if (current) return current;
  const task = fetch(url, {cache:"no-store", credentials:"same-origin", redirect:"error", ...(signal ? {signal} : {})})
   // UX-18: an error response's body is cancelled, not left open (it kept the connection busy).
-  .then(r => {if (!r.ok) {void r.body?.cancel().catch(() => undefined); throw new ReadError(r.status);} return r.json();})
+  .then(r => {if (!r.ok) {void r.body?.cancel().catch(() => undefined); if (r.status === 401) settled.clear(); throw new ReadError(r.status);} return r.json();})
+  .then(data => {settled.set(url, {data, at: Date.now()}); return data;})
   .finally(() => {if (pending.get(url) === task) pending.delete(url);});
  pending.set(url, task); return task;
 }
 export function usePrivateRead<T>(url:string, refreshKey?:number) {
- const [state,setState] = useState<{url:string;attempt:number;refreshKey?:number;data:T|null;error:number|null}>({url:"",attempt:-1,data:null,error:null});
+ // A screen opened again starts from this tab's last answer (if under 5 minutes old); the fresh read replaces it.
+ const [state,setState] = useState<{url:string;attempt:number;refreshKey?:number;data:T|null;error:number|null}>(() => {const data = remembered(url) as T | null; return data === null ? {url:"",attempt:-1,data:null,error:null} : {url,attempt:-1,data,error:null};});
  const [attempt,retryState] = useState(0);
  const gmailData=url.startsWith('/api/lam-journal')||url==='/api/library'||url.startsWith('/api/library?')||url.startsWith('/api/gmail/project-messages')||url.startsWith('/api/gmail/attention')||['/api/gmail/status','/api/gmail/lessons','/api/gmail/bindings'].includes(url);
  const retry = useCallback(() => retryState(n=>n+1), []);
@@ -71,7 +82,8 @@ export function usePrivateRead<T>(url:string, refreshKey?:number) {
  // UX-15: during a same-URL refresh keep this component’s last good data on screen (no flash back to a loading state).
  // A failure (including 401 after sign-out) or a different URL clears it, so stale private data never outlives access.
  const keep=state.url===url&&state.error===null;
- return {data:current||keep?state.data:null,error:current?state.error:null,loading:!current,retry};
+ const data=current||keep?state.data:(remembered(url) as T|null);
+ return {data,error:current?state.error:null,loading:!current,retry};
 }
 export function PrivateReadState({read}:{read:{data:unknown;error:number|null;loading:boolean;retry:()=>void}}) {
  // UX-15: a refresh of data already on screen shows nothing extra (no "Loading…" line popping in and out).

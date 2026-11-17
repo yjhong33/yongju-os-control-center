@@ -24,11 +24,21 @@ const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const timeKo = (ms: number) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
+// Session memory (user decision 2026-11-17, option A): today's record from this tab's last visit, kept in memory only for
+// 5 minutes, is shown at once when the screen opens again; the fresh read replaces it. Dropped on 401.
+let lastToday: { at: number; id: string; data: ThirtyDayView; today: string; dayNumber: number } | null = null;
+const rememberedToday = () => {
+  if (!lastToday || Date.now() - lastToday.at > 5 * 60_000) return null;
+  try { if (new URL(window.location.href).searchParams.get("date")) return null; } catch { return null; }
+  return lastToday;
+};
+
 export default function ThirtyDaysScreen() {
-  const [pageState, setPageState] = useState<PageState>("loading");
-  const [view, setView] = useState<ThirtyDayView | null>(null);
-  const [projectId, setProjectId] = useState("");
-  const [date, setDate] = useState("");
+  const [memo] = useState(() => (typeof window === "undefined" ? null : rememberedToday()));
+  const [pageState, setPageState] = useState<PageState>(memo ? "ready" : "loading");
+  const [view, setView] = useState<ThirtyDayView | null>(memo?.data ?? null);
+  const [projectId, setProjectId] = useState(memo?.id ?? "");
+  const [date, setDate] = useState(memo?.data.date ?? "");
   const [tab, setTab] = useState<Tab>("log");
   const [pageError, setPageError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,9 +47,9 @@ export default function ThirtyDaysScreen() {
   const [todoPage, setTodoPage] = useState(0);
   const todoPager = useRef<HTMLDivElement | null>(null);
   const [newLabel, setNewLabel] = useState("");
-  const [editValues, setEditValues] = useState<Record<string, string>>({});
+  const [editValues, setEditValues] = useState<Record<string, string>>(() => memo ? Object.fromEntries(memo.data.items.map(item => [item.id, item.label])) : {});
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
-  const [reflectionValue, setReflectionValue] = useState("");
+  const [reflectionValue, setReflectionValue] = useState(memo?.data.reflection.body ?? "");
   const [reflectionSave, setReflectionSave] = useState<SaveState>("idle");
   const [reflectionError, setReflectionError] = useState("");
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
@@ -56,8 +66,8 @@ export default function ThirtyDaysScreen() {
   const [tabDir, setTabDir] = useState<1 | -1>(1);
   // Real KST today and its Day number from /active; the day view's own numbers follow the requested date, which is
   // clamped into the period when the experiment has ended or not started yet.
-  const [realToday, setRealToday] = useState("");
-  const [todayDay, setTodayDay] = useState(0);
+  const [realToday, setRealToday] = useState(memo?.today ?? "");
+  const [todayDay, setTodayDay] = useState(memo?.dayNumber ?? 0);
   const [periodOpen, setPeriodOpen] = useState(false);
   const [periodDraft, setPeriodDraft] = useState({ start: "", end: "" });
   const [periodSaving, setPeriodSaving] = useState(false);
@@ -85,6 +95,7 @@ export default function ThirtyDaysScreen() {
       applyView(active.experiment.id, await thirtyDaysApi.day(active.experiment.id, nextDate));
     } catch (error) {
       const status = (error as { status?: number }).status;
+      if (status === 401) lastToday = null;
       if (status === 404) setPageState("missing");
       else { setPageError(error instanceof Error ? error.message : "프로젝트를 불러오지 못했어요."); setPageState("error"); }
     }
@@ -140,7 +151,11 @@ export default function ThirtyDaysScreen() {
   const dayCache = useRef(new Map<string, ThirtyDayView>());
   const dayRequest = useRef(0);
   const [switching, setSwitching] = useState(false);
-  useEffect(() => { if (view) dayCache.current.set(view.date, view); }, [view]);
+  useEffect(() => {
+    if (!view) return;
+    dayCache.current.set(view.date, view);
+    if (realToday && view.date === realToday && projectId) lastToday = { at: Date.now(), id: projectId, data: view, today: realToday, dayNumber: todayDay };
+  }, [view, realToday, todayDay, projectId]);
   const changeDate = (next: string) => {
     if (!view || !isIsoDate(next) || next === view.date) return;
     const today = todayOf(view);
