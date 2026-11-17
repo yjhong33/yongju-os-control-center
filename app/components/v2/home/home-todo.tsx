@@ -38,6 +38,8 @@ function readCache(): Data | null {
 }
 function writeCache(d: Data | null) { try { if (d) localStorage.setItem(CACHE, JSON.stringify(d)); else localStorage.removeItem(CACHE); } catch { /* optional */ } }
 
+const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
+const shortDay = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))} ${WEEKDAY_KO[new Date(`${date}T00:00:00Z`).getUTCDay()]}`;
 const dayTitle = (date: string, today: string) => {
   if (date === today) return "오늘 지킨 일";
   // Titles read as what was kept (user request 2026-11-17): 오늘 지킨 일, 어제 지킨 일, 11월 10일 지킨 일.
@@ -221,18 +223,24 @@ export default function HomeTodo() {
   const panelStyle = leaving ? { transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
     : drag ? { transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
 
-  return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined}>
+  // Each day has its own colour (user request 2026-11-18): today teal, yesterday amber, earlier days slate.
+  const dayKind = isToday ? "today" : viewDate === addDays(today.today, -1) ? "yesterday" : "past";
+  return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
-      <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="teal" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
+      <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
         <span aria-live="polite">{dayTitle(viewDate, today.today)}</span>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={`${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
         {/* ‹ › move by day only (swipe also pages); › is also the way back to today, so there is no separate 오늘 button. */}
         <button type="button" className="v2-home-todo-arrow" aria-label="이전 날" disabled={!canPrevDay} onClick={() => goDay(-1)}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
         <button type="button" className="v2-home-todo-arrow" aria-label={isToday ? "다음 날" : "다음 날 (오늘 쪽으로)"} disabled={!canNextDay} onClick={() => goDay(1)}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
-        <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span></Link>
       </span>
     </div>
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
+    {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
+    <div className="v2-home-todo-meta">
+      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? "오늘" : dayKind === "yesterday" ? "어제" : "지난 기록"} · {shortDay(viewDate)}</span>
+      <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
+    </div>
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">불러오는 중…</span></div>
         : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>

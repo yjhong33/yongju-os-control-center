@@ -1755,3 +1755,27 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
     .v2-main { padding-top: calc(env(safe-area-inset-top) + 22px); }
   }
 }
+/* Home 지킨 일 · one colour per day (user request 2026-11-18): today teal on a clean background, yesterday amber and
+   earlier days slate on a soft tinted panel, so the day reads at a glance; a date chip in the same colour. */
+.v2-home-todo { --day-tone: var(--v2-label-teal); }
+.v2-home-todo[data-day="yesterday"] { --day-tone: var(--v2-label-amber); }
+.v2-home-todo[data-day="past"] { --day-tone: #61708A; }
+html[data-theme="dark"] .v2-home-todo[data-day="past"] { --day-tone: #9AA8C2; }
+.v2-home-todo .v2-home-todo-glyph { --tone: var(--day-tone); transition: color 240ms var(--v2-ease), background 240ms var(--v2-ease); }
+.v2-home-todo-date { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--day-tone) 14%, transparent); color: var(--day-tone); font-size: 10.5px; font-weight: 700; letter-spacing: 0; transition: background-color 240ms var(--v2-ease), color 240ms var(--v2-ease); }
+.v2-home-todo .v2-home-todo-count { background: color-mix(in srgb, var(--day-tone) 12%, transparent); }
+.v2-home-todo .v2-home-todo-count b { color: var(--day-tone); }
+.v2-home-todo .v2-home-todo-bar i { background: var(--day-tone); }
+.v2-home-todo .v2-home-todo-stage { margin: -2px -7px; padding: 6px 7px; border-radius: 16px; background: transparent; transition: background-color 260ms var(--v2-ease), box-shadow 260ms var(--v2-ease); }
+.v2-home-todo:is([data-day="yesterday"], [data-day="past"]) .v2-home-todo-stage { background: color-mix(in srgb, var(--day-tone) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day-tone) 20%, transparent); }
+.v2-home-todo:is([data-day="yesterday"], [data-day="past"]) .v2-home-todo-item { border-color: color-mix(in srgb, var(--day-tone) 18%, var(--v2-line-soft)); }
+.v2-home-todo .v2-home-todo-item[aria-pressed="true"] { border-color: color-mix(in srgb, var(--day-tone) 40%, transparent); background: color-mix(in srgb, var(--day-tone) 13%, var(--v2-surface)); }
+.v2-home-todo .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--day-tone); background: var(--day-tone); color: #fff; }
+.v2-home-todo .v2-home-todo-dots button[aria-current="true"] span { background: var(--day-tone); }
+.v2-home-todo .v2-home-todo-dots button[data-note][aria-current="true"] { color: var(--day-tone); }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo .v2-home-todo-stage, .v2-home-todo-date, .v2-home-todo .v2-home-todo-glyph { transition: none; } }
+/* Header keeps title, count and arrows on one line; the date chip and Day x/30 sit on a meta line under the bar. */
+.v2-home-todo .v2-home-todo-count { flex: none; white-space: nowrap; }
+.v2-home-todo-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: -2px; }
+.v2-home-todo-meta .v2-home-todo-date, .v2-home-todo-meta .v2-home-todo-link { flex: none; white-space: nowrap; }
+.v2-home-todo-meta .v2-home-todo-link { min-height: 24px; }
