@@ -39,11 +39,11 @@ function readCache(): Data | null {
 function writeCache(d: Data | null) { try { if (d) localStorage.setItem(CACHE, JSON.stringify(d)); else localStorage.removeItem(CACHE); } catch { /* optional */ } }
 
 const dayTitle = (date: string, today: string) => {
-  if (date === today) return "오늘 할 일";
-  // Past days read as what was done (user request 2026-11-13): 어제 한 일, 11월 10일 한 일.
-  if (date === addDays(today, -1)) return "어제 한 일";
+  if (date === today) return "오늘 지킨 일";
+  // Titles read as what was kept (user request 2026-11-17): 오늘 지킨 일, 어제 지킨 일, 11월 10일 지킨 일.
+  if (date === addDays(today, -1)) return "어제 지킨 일";
   const [, m, d] = date.split("-").map(Number);
-  return `${m}월 ${d}일 한 일`;
+  return `${m}월 ${d}일 지킨 일`;
 };
 
 /**
@@ -207,7 +207,7 @@ export default function HomeTodo() {
     } else setDrag(0);
   };
 
-  if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">오늘 할 일</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
+  if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">오늘 지킨 일</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
   if (!today || today.items.length === 0 || !viewDate) return null;
   const shown = data;
   const items = shown?.items ?? [];
