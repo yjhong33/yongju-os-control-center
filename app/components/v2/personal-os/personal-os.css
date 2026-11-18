@@ -508,3 +508,9 @@ html[data-theme="dark"] .v2-30d-next-k { color: var(--v2-primary); }
 .v2-30d-notes-skel span { height: 52px; border-radius: 12px; background: var(--v2-surface-2); animation: v2-30d-notes-pulse 1.2s ease-in-out infinite alternate; }
 @keyframes v2-30d-notes-pulse { from { opacity: .5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .v2-30d-notes-skel span { animation: none; } }
+/* HIG pass (2026-11-18): no reading text under 11px. */
+.v2-30d-target i, .v2-30d-bar em { font-size: 11px; }
+.v2-30d-axis, .v2-30d-badge, .v2-30d-streak-k, .v2-30d-pill, .v2-30d-weekdays, .v2-30d-dots { font-size: 11.5px; }
+.v2-30d-pill { height: 20px; }
+.v2-30d-dots { font-size: 11px; letter-spacing: -.2px; }
+.v2-30d-dots > span { white-space: nowrap; }

@@ -20,7 +20,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
 import BrandLockup from "./brand";
 import SidebarTaskButton from "./tasks/sidebar-task-button";
-import NewTaskFab from "./tasks/new-task-fab";
+import TopNewTask from "./tasks/top-new-task";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
@@ -60,6 +60,8 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         <main className="v2-main">
           <div className="v2-mobile-top">
             <IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>
+            {/* Calendar and Projects; Home has its own Tasks button. newTask={false} screens (Personal OS) hide it. */}
+            {!skeleton && newTask && (current === "calendar" || current === "projects") && <TopNewTask />}
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* Menus open overlays tied to this shell; the loading frame is replaced on load, so it has none. */}
             {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
@@ -67,8 +69,6 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           <div className="v2-content" style={{ maxWidth }}>{children}</div>
         </main>
         <Notice />
-        {/* newTask={false}: screens with their own task list (Personal OS) hide the project-task button to avoid two kinds of “New task”. */}
-        {!skeleton && newTask && (current === "home" || current === "calendar" || current === "projects") && <NewTaskFab />}
         <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
           {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
         </TabBarSwipe>
