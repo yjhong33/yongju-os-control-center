@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDown, Check, ChevronRight, Inbox, RefreshCw, RotateCcw, Zap } from "lucide-react";
+import { ArrowDown, Check, CheckCheck, ChevronRight, Inbox, Mails, RefreshCw, RotateCcw, Zap } from "lucide-react";
 import AppShell from "../app-shell";
-import { useTabSwipe } from "../tab-swipe";
+import SwipeRow from "./swipe-row";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
-import { TopLayer } from "./attention-sheet";
+import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 import {
   announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, isRead, listCache, openedSet, loadSummary, peekSummary, subscribeSummary, CATEGORY_LABEL, CATEGORY_ORDER, groupLabel, rowTime,
   type AttentionCategory, type AttentionStatus, type MailItem,
@@ -16,6 +16,8 @@ type Load = { phase: "loading" } | { phase: "ready" } | { phase: "failed"; statu
 /** Where the list was when a mail was opened (one Attention screen at a time). */
 let listScrollY = 0;
 const STATUS: Array<[AttentionStatus, string]> = [["open", "To confirm"], ["all", "All mail"], ["confirmed", "Confirmed"]];
+// Icon tabs (user request 2026-11-18: tab changes by icon, not by swiping the list).
+const STATUS_ICON: Record<AttentionStatus, typeof Inbox> = { open: Inbox, all: Mails, confirmed: CheckCheck };
 
 const readUrl = () => {
   const q = new URLSearchParams(window.location.search);
@@ -68,10 +70,16 @@ export default function AttentionScreen() {
     setItems(snap.items); setPinned(snap.pinned); setCursor(snap.cursor); setHasMore(snap.hasMore); setMoreAvailable(snap.moreAvailable); setState(snap.state); setLoad({ phase: "ready" });
   };
   const changeStatus = (s: AttentionStatus) => { if (s === status) return; showView(s, category); setStatus(s); };
-  // Swipe the mail list left/right to move between To confirm · All mail · Confirmed (user request 2026-11-15).
-  const swipeArea = useRef<HTMLDivElement | null>(null);
-  const statusIndex = STATUS.findIndex(([key]) => key === status);
-  const swipe = useTabSwipe(swipeArea, true, dir => { const next = STATUS[statusIndex + dir]; if (next) changeStatus(next[0]); }, dir => Boolean(STATUS[statusIndex + dir]));
+  // Rows swipe like Gmail (user request 2026-11-18): left reveals Confirm / Delete, a long swipe deletes with Undo.
+  // (The list no longer swipes between tabs; the icon tabs above do that.)
+  const [swipeOpen, setSwipeOpen] = useState<string | null>(null);
+  const [allowFor, setAllowFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!swipeOpen) return;
+    const shut = (event: PointerEvent) => { if (!(event.target as Element).closest?.(`[data-swipe-id="${CSS.escape(swipeOpen)}"]`)) setSwipeOpen(null); };
+    document.addEventListener("pointerdown", shut, true);
+    return () => document.removeEventListener("pointerdown", shut, true);
+  }, [swipeOpen]);
   const changeCategory = (c: AttentionCategory | "all") => { if (c === category) return; showView(status, c); setCategory(c); };
 
   useEffect(() => {
@@ -153,6 +161,26 @@ export default function AttentionScreen() {
     const update = (list: MailItem[]) => leaves ? list.filter(x => x.messageId !== item.messageId) : list.map(x => x.messageId === item.messageId ? item : x);
     setItems(update); setPinned(update);
     announceAttentionChange();
+  };
+
+  const rowConfirm = async (item: MailItem) => {
+    setSwipeOpen(null);
+    applyChange({ ...item, confirmed: true }, "acknowledge");
+    try { const r = await attentionApi.acknowledge(item.messageId); applyChange(r.item, "acknowledge"); setFlash("Confirmed"); setUndoId(null); }
+    catch { await fetchList(status, category); setFlash("Couldn’t save. Nothing changed."); setUndoId(null); }
+  };
+  const rowDelete = async (item: MailItem) => {
+    setSwipeOpen(null);
+    if (!summary?.canDelete) { setAllowFor(item.messageId); return; }
+    applyChange(item, "trash");
+    try { await attentionApi.trash(item.messageId); setFlash("Moved to Gmail Trash"); setUndoId(item.messageId); }
+    catch { await fetchList(status, category); setFlash("Couldn’t delete. Nothing changed."); setUndoId(null); }
+  };
+  const hideHere = async (id: string) => {
+    setAllowFor(null);
+    const item = [...pinned, ...items].find(x => x.messageId === id);
+    try { const r = await attentionApi.hide(id); applyChange(r.item ?? item!, "hide"); setFlash("Hidden from Attention"); setUndoId(null); }
+    catch { setFlash("Couldn’t hide. Try again."); setUndoId(null); }
   };
 
   const startTriage = async () => {
@@ -243,7 +271,8 @@ export default function AttentionScreen() {
       <TopLayer><div className="v2-na-toast" role="status" aria-live="polite" data-show={flash ? "" : undefined} data-action={undoId ? "" : undefined}>{flash && <><Check size={16} aria-hidden="true" /><span>{flash}</span>{undoId && <button type="button" className="v2-na-toast-undo" onClick={() => void undoDelete(undoId)}><RotateCcw size={15} aria-hidden="true" />Undo</button>}</>}</div></TopLayer>
 
       <div className="v2-na-tabs" role="tablist" aria-label="Status">
-        {STATUS.map(([key, label]) => <button key={key} type="button" role="tab" className="v2-na-tabbtn" aria-selected={status === key} onClick={() => changeStatus(key)}>{label}</button>)}
+        {STATUS.map(([key, label]) => { const Icon = STATUS_ICON[key]; return <button key={key} type="button" role="tab" className="v2-na-tabbtn" aria-selected={status === key} onClick={() => changeStatus(key)}>
+          <Icon size={17} aria-hidden="true" /><span>{label}</span>{key === "open" && summary && summary.badge > 0 && <span className="v2-na-tabcount v2-num">{summary.badge}</span>}</button>; })}
       </div>
       <div className="v2-na-chips-wrap">
         <div className="v2-chips v2-na-chips" role="group" aria-label="Category">
@@ -253,7 +282,7 @@ export default function AttentionScreen() {
         </div>
       </div>
 
-      <div ref={swipeArea} className="v2-na-swipe" {...swipe}>
+      <div className="v2-na-swipe">
       {replyOpen > 0 && status !== "confirmed" && (category === "all" || category === "action_required") && <button type="button" className="v2-na-focus" onClick={() => void startTriage()}>
         <span className="v2-na-focus-ico" aria-hidden="true"><Zap size={15} /></span>
         <span className="v2-na-focus-text"><strong>{replyOpen === 1 ? "1 mail needs a reply" : `${replyOpen} mails need a reply`}</strong><span>Go through them one at a time</span></span>
@@ -269,8 +298,10 @@ export default function AttentionScreen() {
         <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>
         <ul className="v2-panel v2-na-list">{group.items.map(item => {
           const unread = !isRead(item, opened);
-          return <li key={item.messageId} className="v2-na-item">
-            <a className="v2-na-row" href={`/attention?m=${encodeURIComponent(item.messageId)}`} data-unread={unread || undefined}
+          return <SwipeRow key={item.messageId} id={item.messageId} className="v2-na-item" open={swipeOpen === item.messageId}
+            onOpen={() => setSwipeOpen(item.messageId)} onClose={() => setSwipeOpen(id => id === item.messageId ? null : id)}
+            onConfirm={item.confirmed ? undefined : () => void rowConfirm(item)} onDelete={() => void rowDelete(item)}>
+            <a className="v2-na-row" draggable={false} href={`/attention?m=${encodeURIComponent(item.messageId)}`} data-unread={unread || undefined}
               onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); open(item.messageId); }}>
               <span className="v2-na-avatar" data-cat={item.category} aria-hidden="true">{(item.sender || item.senderEmail || "?").trim().slice(0, 1).toUpperCase()}</span>
               <span className="v2-na-main">
@@ -288,7 +319,7 @@ export default function AttentionScreen() {
                 </span>
               </span>
             </a>
-          </li>;
+          </SwipeRow>;
         })}</ul>
       </section>)}
 
@@ -299,5 +330,6 @@ export default function AttentionScreen() {
       </div>}
       </div>
     </div>
+    <AllowDeleteSheet open={allowFor !== null} onClose={() => setAllowFor(null)} returnTo="/attention" onHide={() => { if (allowFor) void hideHere(allowFor); }} />
   </AppShell>;
 }

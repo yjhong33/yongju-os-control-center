@@ -1,16 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CaretDown, CaretRight, CaretUp, Tray } from "@phosphor-icons/react/ssr";
-import { Check, RotateCcw, Trash2 } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import { announceAttentionChange, ATTENTION_CHANGED, attentionApi, isRead, loadSummary, openedSet, peekSummary, rowTime, subscribeSummary, type MailboxPage, type MailItem } from "./attention-api";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
+import SwipeRow from "./swipe-row";
 
 const HIDE_KEY = "yj-home-attention-collapsed";
 const readCollapsed = () => { try { return localStorage.getItem(HIDE_KEY) === "1"; } catch { return false; } };
 const SHOWN = 3;
-const ACTION_W = 74; // each revealed action (64 px pill + gap)
-const OPEN_X = -ACTION_W * 2;
 
 /**
  * Home "Needs Attention" (user requests 2026-11-12: simpler, can be hidden, opens the Attention tab; rows swipe like iOS Mail).
@@ -90,9 +89,17 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
         : !read ? <p className="v2-home-na-empty" role="status">Loading…</p>
         : read.state === "not_connected" ? <p className="v2-home-na-empty">Gmail isn’t connected. <Link href="/api/gmail/connect" prefetch={false}>Connect</Link></p>
         : rows.length === 0 ? <p className="v2-home-na-empty">All caught up.</p>
-        : <ul className="v2-home-na-list">{rows.map(item => <SwipeRow key={item.messageId} item={item} read={isRead(item, opened)} open={openId === item.messageId}
+        : <ul className="v2-home-na-list">{rows.map(item => <SwipeRow key={item.messageId} id={item.messageId} open={openId === item.messageId}
             onOpen={() => setOpenId(item.messageId)} onClose={() => setOpenId(id => id === item.messageId ? null : id)}
-            onConfirm={() => void confirm(item)} onDelete={() => void remove(item)} />)}</ul>}
+            onConfirm={() => void confirm(item)} onDelete={() => void remove(item)}>
+            <Link href={`/attention?m=${encodeURIComponent(item.messageId)}`} className="v2-home-na-row" data-read={isRead(item, opened) || undefined} draggable={false}>
+              <span className="v2-home-na-dot" data-cat={item.category} aria-hidden="true" />
+              <span className="v2-home-na-text">
+                <span className="v2-home-na-subject">{!isRead(item, opened) && <span className="v2-sr-only">Unread · </span>}{item.subject || "(No subject)"}</span>
+                <span className="v2-home-na-meta"><span className="v2-home-na-from">{item.sender || item.senderEmail}</span><span aria-hidden="true">·</span><span className="v2-num">{rowTime(item.receivedAt)}</span></span>
+              </span>
+            </Link>
+          </SwipeRow>)}</ul>}
       {count > SHOWN && <Link href="/attention" className="v2-home-na-more">View all {count}</Link>}
     </div>
     <TopLayer>{toastEl}</TopLayer>
@@ -101,59 +108,3 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
 }
 
 /** One mail row that slides left to show Confirm and Delete (iOS Mail style). Vertical scrolling stays with the page. */
-function SwipeRow({ item, read, open, onOpen, onClose, onConfirm, onDelete }: { item: MailItem; read: boolean; open: boolean; onOpen: () => void; onClose: () => void; onConfirm: () => void; onDelete: () => void }) {
-  const [dx, setDx] = useState<number | null>(null);
-  const [long, setLong] = useState(false); // past the long-swipe point: release deletes
-  const g = useRef<{ x: number; y: number; base: number; lock: "x" | "y" | null; moved: boolean; width: number } | null>(null);
-  const suppressClick = useRef(false);
-  const offset = dx ?? (open ? OPEN_X : 0);
-
-  const down = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    g.current = { x: event.clientX, y: event.clientY, base: open ? OPEN_X : 0, lock: null, moved: false, width: event.currentTarget.clientWidth };
-  };
-  const move = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const s = g.current; if (!s) return;
-    const mx = event.clientX - s.x, my = event.clientY - s.y;
-    if (!s.lock) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; s.lock = Math.abs(mx) > Math.abs(my) * 1.4 ? "x" : "y"; if (s.lock === "x") event.currentTarget.setPointerCapture(event.pointerId); }
-    if (s.lock !== "x") return;
-    s.moved = true;
-    const raw = s.base + mx;
-    // Rubber band past the full width; no swiping right beyond closed.
-    const limit = -s.width;
-    const next = raw > 0 ? raw * 0.2 : raw < limit ? limit + (raw - limit) * 0.2 : raw;
-    setDx(next); setLong(next < -s.width * 0.6);
-  };
-  const up = () => {
-    const s = g.current; g.current = null;
-    setLong(false);
-    if (!s || s.lock !== "x") { setDx(null); return; }
-    suppressClick.current = s.moved;
-    const end = dx ?? s.base;
-    setDx(null);
-    if (end < -s.width * 0.6) { onDelete(); return; }      // long swipe: delete
-    if (end < OPEN_X / 2) onOpen(); else onClose();
-  };
-
-  return <li className="v2-swipe" data-swipe-id={item.messageId} data-open={open || undefined} data-dragging={dx !== null || undefined} data-long={long || undefined}>
-    <div className="v2-swipe-actions" aria-hidden={!open}>
-      <button type="button" className="v2-swipe-btn" data-kind="confirm" tabIndex={open ? 0 : -1} onClick={onConfirm}><Check aria-hidden="true" /><span>Confirm</span></button>
-      <button type="button" className="v2-swipe-btn" data-kind="delete" tabIndex={open ? 0 : -1} onClick={onDelete}><Trash2 aria-hidden="true" /><span>Delete</span></button>
-    </div>
-    <div className="v2-swipe-front" style={{ transform: offset ? `translateX(${offset}px)` : undefined }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDx(null); setLong(false); }}
-      onClickCapture={event => {
-        // The click that ends a swipe is not a tap; a tap on an open row closes it instead of opening the mail.
-        if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; return; }
-        if (open) { event.preventDefault(); event.stopPropagation(); onClose(); }
-      }}>
-      <Link href={`/attention?m=${encodeURIComponent(item.messageId)}`} className="v2-home-na-row" data-read={read || undefined} draggable={false}>
-        <span className="v2-home-na-dot" data-cat={item.category} aria-hidden="true" />
-        <span className="v2-home-na-text">
-          <span className="v2-home-na-subject">{!read && <span className="v2-sr-only">Unread · </span>}{item.subject || "(No subject)"}</span>
-          <span className="v2-home-na-meta"><span className="v2-home-na-from">{item.sender || item.senderEmail}</span><span aria-hidden="true">·</span><span className="v2-num">{rowTime(item.receivedAt)}</span></span>
-        </span>
-      </Link>
-    </div>
-  </li>;
-}
