@@ -1779,3 +1779,34 @@ html[data-theme="dark"] .v2-home-todo[data-day="past"] { --day-tone: #9AA8C2; }
 .v2-home-todo-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: -2px; }
 .v2-home-todo-meta .v2-home-todo-date, .v2-home-todo-meta .v2-home-todo-link { flex: none; white-space: nowrap; }
 .v2-home-todo-meta .v2-home-todo-link { min-height: 24px; }
+/* Stronger day identity (user feedback 2026-11-18: "the difference is too small"). The whole card takes the day's
+   colour: tinted card, a solid accent stripe, tinted cells, a filled date chip; earlier days are visibly muted. */
+.v2-home-todo { --day-tone: var(--v2-primary); position: relative; padding: 12px 12px 10px 16px; border-radius: 20px;
+  background: color-mix(in srgb, var(--day-tone) 13%, var(--v2-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day-tone) 34%, transparent);
+  transition: background-color 280ms var(--v2-ease), box-shadow 280ms var(--v2-ease); overflow: hidden; }
+.v2-home-todo[data-day="yesterday"] { --day-tone: #D9822B; }
+.v2-home-todo[data-day="past"] { --day-tone: #6E7F9E; }
+html[data-theme="dark"] .v2-home-todo[data-day="yesterday"] { --day-tone: #F0A04B; }
+html[data-theme="dark"] .v2-home-todo[data-day="past"] { --day-tone: #8D9BB8; }
+html[data-theme="dark"] .v2-home-todo { background: color-mix(in srgb, var(--day-tone) 15%, var(--v2-surface)); }
+.v2-home-todo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--day-tone); transition: background-color 280ms var(--v2-ease); }
+.v2-home-todo .v2-home-sec-head { border-bottom: 0; padding-bottom: 2px; }
+.v2-home-todo .v2-home-sec-head h2 > span[aria-live] { color: color-mix(in srgb, var(--day-tone) 55%, var(--v2-text)); }
+.v2-home-todo .v2-home-todo-bar { background: color-mix(in srgb, var(--day-tone) 18%, transparent); }
+.v2-home-todo .v2-home-todo-stage, .v2-home-todo:is([data-day="yesterday"], [data-day="past"]) .v2-home-todo-stage { margin: -2px -4px; padding: 4px; background: transparent; box-shadow: none; }
+.v2-home-todo .v2-home-todo-item { border-color: color-mix(in srgb, var(--day-tone) 26%, transparent); background: color-mix(in srgb, var(--day-tone) 7%, var(--v2-surface)); }
+.v2-home-todo[data-day="past"] .v2-home-todo-item { color: var(--v2-text-2); opacity: .82; }
+.v2-home-todo .v2-home-todo-item[aria-pressed="true"] { border-color: color-mix(in srgb, var(--day-tone) 55%, transparent); background: color-mix(in srgb, var(--day-tone) 22%, var(--v2-surface)); }
+.v2-home-todo .v2-home-todo-box { border-color: color-mix(in srgb, var(--day-tone) 55%, var(--v2-input-line)); }
+.v2-home-todo-meta .v2-home-todo-date { height: 22px; padding: 0 10px; background: var(--day-tone); color: #fff; font-size: 11px; box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--day-tone) 80%, transparent); }
+html[data-theme="dark"] .v2-home-todo-meta .v2-home-todo-date { color: #10141F; }
+.v2-home-todo .v2-home-todo-glyph { --tone: var(--day-tone); }
+.v2-home-todo .v2-home-todo-hint { margin: 2px 0 0; }
+@media (prefers-reduced-motion: reduce) { .v2-home-todo, .v2-home-todo::before { transition: none; } }
+.v2-home-todo { padding: 10px 9px 8px 13px; }
+.v2-home-todo .v2-home-todo-item { padding-left: 9px; padding-right: 8px; gap: 7px; }
+.v2-home-todo { padding: 10px 6px 8px 10px; }
+.v2-home-todo::before { width: 4px; }
+.v2-home-todo .v2-home-sec-head, .v2-home-todo .v2-home-todo-bar, .v2-home-todo .v2-home-todo-meta { margin-left: 2px; margin-right: 4px; }
+.v2-home-todo .v2-home-todo-stage, .v2-home-todo:is([data-day="yesterday"], [data-day="past"]) .v2-home-todo-stage { margin: -2px 0; padding: 4px 0; }
+.v2-home-todo .v2-home-todo-list { gap: 5px; }
