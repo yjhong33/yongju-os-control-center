@@ -2,7 +2,8 @@
 import { CalendarDots } from "@phosphor-icons/react/ssr";
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
+import { EventCheck, checksVersion, eventCheckKey, isEventDone, subscribeChecks } from "./event-checks";
 import { AlertTriangle, Check, MoreHorizontal, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
 import PopoverMenu from "../popover-menu";
 import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
@@ -86,13 +87,16 @@ export default function HomeCalendar({today,dayWord="today",read,onAction}:{toda
  const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:Date.parse(e.start)<Date.parse(addDays(today,1)+"T00:00:00+09:00")&&Date.parse(e.end)>Date.parse(today+"T00:00:00+09:00"));
  const allDay=events.filter(e=>e.allDay), timed=events.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
  const shown=c&&['connected','cached'].includes(c.state);
+ // Done marks (this device): re-render when one changes so the row strikes through.
+ useSyncExternalStore(subscribeChecks,()=>checksVersion(),()=>0);
+ const doneSet=(e:GoogleEvent)=>isEventDone(eventCheckKey(today,e.calendarId,e.eventId));
  return <div className="v2-today" aria-label="Today’s Google Calendar events">
   <PrivateReadState read={read}/>
   {c&&!shown&&<p className="v2-meta v2-today-state">{c.state==='error'?<><span style={{color:'var(--v2-danger)'}}>Check the Google Calendar connection</span> · <Link href="/settings#gcal-h">Settings</Link></>:c.state==='configured'?<>Google Calendar not synced yet · <Link href="/settings#gcal-h">Settings</Link></>:<>Google Calendar not connected · <Link href="/settings#gcal-h">{c.configured?'Connect':'Settings'}</Link></>}</p>}
   {shown&&<>
    {events.length===0&&<p className="v2-empty">Nothing scheduled {dayWord}.</p>}
-   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link><EventButtons event={e} onAction={onAction}/></li>)}</ul></div>}
-   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")}><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link><EventButtons event={e} onAction={onAction}/></li>)}</ol>}
+   {allDay.length>0&&<div className="v2-today-allday"><span className="v2-today-label">All day</span><ul>{allDay.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")} data-done={doneSet(e)||undefined}><EventCheck checkKey={eventCheckKey(today,e.calendarId,e.eventId)} title={e.title||'(No title)'}/><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`}>{e.title||'(No title)'}</Link><EventButtons event={e} onAction={onAction}/></li>)}</ul></div>}
+   {timed.length>0&&<ol className="v2-today-list">{timed.map(e=><li key={googleEventKey(e.eventId,e.calendarId??"primary")} data-done={doneSet(e)||undefined}><EventCheck checkKey={eventCheckKey(today,e.calendarId,e.eventId)} title={e.title||'(No title)'}/><Link href={`/calendar?date=${today}&view=day&event=${encodeURIComponent(e.eventId)}${e.calendarId&&e.calendarId!=="primary"?"&calendar="+encodeURIComponent(e.calendarId):""}`} className="v2-today-item"><span className="v2-today-time v2-num">{hhmm(e.start)}</span><span className="v2-today-title">{e.title||'(No title)'}</span></Link><EventButtons event={e} onAction={onAction}/></li>)}</ol>}
    {c.source==='local_fixture'&&<p className="v2-meta v2-today-sync">Sample data</p>}
   </>}
  </div>;

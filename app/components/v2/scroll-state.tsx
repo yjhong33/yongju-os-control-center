@@ -11,16 +11,17 @@ export default function ScrollState() {
   useEffect(() => {
     endLaunch(); // UX-18: once any app screen is up, later loads use the skeleton, never the start screen again.
     const root = document.documentElement;
-    let frame = 0, scrolled: boolean | null = null, lastY = window.scrollY, dockMin = false;
+    let frame = 0, scrolled: boolean | null = null, lastY = window.scrollY, dockMin = false, upAcc = 0;
+    const setDock = (min: boolean) => { if (min === dockMin) return; dockMin = min; if (min) root.setAttribute("data-dock-min", ""); else root.removeAttribute("data-dock-min"); };
     const read = () => {
       frame = 0;
-      // HIG pass (2026-11-18): like the iOS 26 tab bar, the dock shrinks while scrolling down and returns on the way up.
-      const y = window.scrollY, dy = y - lastY;
-      if (Math.abs(dy) > 6 || y < 60) {
-        const min = y > 120 && dy > 0;
-        if (min !== dockMin) { dockMin = min; if (min) root.setAttribute("data-dock-min", ""); else root.removeAttribute("data-dock-min"); }
-        lastY = y;
-      }
+      // The dock shrinks while scrolling down (iOS 26 tab bar) and stays small until a deliberate scroll up (36px) or
+      // the top of the page. The bounce at the bottom edge (iOS rubber band) never counts as scrolling up (2026-11-18).
+      const y = window.scrollY, dy = y - lastY, max = root.scrollHeight - window.innerHeight;
+      lastY = y;
+      if (y < 60) { upAcc = 0; setDock(false); }
+      else if (dy > 0) { upAcc = 0; if (y > 120) setDock(true); }
+      else if (dy < 0 && y < max - 6) { upAcc -= dy; if (upAcc > 36) setDock(false); }
       const next = window.scrollY > 8;
       if (next === scrolled) return;
       scrolled = next;

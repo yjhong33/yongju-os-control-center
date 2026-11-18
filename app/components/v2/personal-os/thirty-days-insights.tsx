@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Info, Lightbulb, RefreshCw } from "lucide-react";
-import { CalendarCheck, ChartBar, Fire, GitDiff, ListNumbers, Sparkle } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, CalendarCheck, ChartBar, Fire, ListNumbers, Sparkle } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, coverageDates, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
@@ -53,7 +53,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   if (state.kind === "loading") return <div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">인사이트 불러오는 중…</p><span className="v2-skel v2-30d-skel-chips" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div>;
   if (state.kind === "error" || !insights || !record) return <section className="v2-panel v2-30d-panel"><Head id="ins-error" title="인사이트" icon={ChartBar} tone="teal" /><p className="v2-30d-hint" role="alert">인사이트를 불러오지 못했어요 · {state.kind === "error" ? state.message : ""}</p><button type="button" className="v2-btn v2-30d-btn" onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />다시 시도</button></section>;
 
-  const { summary, daily, items, keystone, streaks, slipping, weekday, suggestion } = insights;
+  const { summary, daily, items, recovery, streaks, slipping, weekday, suggestion } = insights;
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
   const baseOptions = record.items.filter(item => activeIds.includes(item.itemId) || Object.values(item.byDate).some(s => s === "done" || s === "missed"));
 
@@ -90,16 +90,22 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       </li>)}</ul>}
     </section>
 
-    {baseOptions.length > 1 && keystone && <section className="v2-panel v2-30d-panel" aria-labelledby="ins-ripple">
-      <Head id="ins-ripple" title="연쇄 효과" icon={GitDiff} tone="rose" />
-      <label className="v2-30d-select"><span>기준 항목</span><select value={keystone.baseItemId} onChange={event => setBaseItemId(event.target.value)}>{baseOptions.map(item => <option key={item.itemId} value={item.itemId}>{item.label}</option>)}</select></label>
-      <p className="v2-30d-hint">기준 항목을 지킨 날과 놓친 날, 나머지 항목의 달성률을 비교해요.</p>
-      <div className="v2-30d-compare">
-        <span>지킨 날 <span className="v2-30d-sub">({keystone.kept.days}일)</span></span><span className="v2-30d-meter v2-30d-meter-lg" aria-hidden="true"><i data-level="high" style={{ width: `${keystone.kept.rate ?? 0}%` }} /></span><b className="v2-num">{keystone.kept.rate === null ? "–" : `${keystone.kept.rate}%`}</b>
-        <span>놓친 날 <span className="v2-30d-sub">({keystone.missed.days}일)</span></span><span className="v2-30d-meter v2-30d-meter-lg" aria-hidden="true"><i data-level="low" style={{ width: `${keystone.missed.rate ?? 0}%`, animationDelay: "80ms" }} /></span><b className="v2-num">{keystone.missed.rate === null ? "–" : `${keystone.missed.rate}%`}</b>
-      </div>
-      <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{keystone.lowConfidence ? `표본이 ${LOW_CONFIDENCE_DAYS}일 미만이라 신뢰도가 낮아요. ` : ""}상관관계일 뿐 인과는 아니에요.</span></p>
-    </section>}
+    {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
+    <section className="v2-panel v2-30d-panel" aria-labelledby="ins-recovery">
+      <Head id="ins-recovery" title="회복력" icon={ArrowCounterClockwise} tone="rose" aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
+      <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b>이에요. 높을수록 무너져도 금방 돌아와요.</p>
+      {recovery.rate === null ? <p className="v2-30d-hint">아직 놓친 다음 날 기록이 없어요. 하루를 놓쳐도 다음 날 다시 지키면 여기에 쌓여요.</p> : <>
+        <div className="v2-30d-recovery">
+          <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
+          <span>{recovery.rate >= TARGET_RATE ? "놓쳐도 대부분 다음 날 돌아왔어요." : recovery.rate >= 50 ? "절반 정도는 다음 날 돌아왔어요." : "한 번 놓치면 연달아 놓치는 편이에요."}</span>
+        </div>
+        <ul className="v2-30d-meters">{recovery.items.slice(0, 5).map(item => <li key={item.itemId}>
+          <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
+          <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
+        </li>)}</ul>
+        <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{recovery.lowConfidence ? `아직 ${recovery.cases}번뿐이라 참고만 하세요. ` : ""}회복률이 낮은 항목은 놓친 다음 날 가장 먼저 챙길 항목이에요.</span></p>
+      </>}
+    </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-streak">
       <Head id="ins-streak" title="연속 기록" icon={Fire} tone="amber" />

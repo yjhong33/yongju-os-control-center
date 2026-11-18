@@ -81,3 +81,14 @@ test('period filters stay inside the experiment and before today', () => {
   assert.equal(week.summary.recordedDays, 0);
   assert.equal(week.suggestion, null);
 });
+
+test('recovery counts a missed day followed by a closed, recorded day; the lowest recovery comes first', () => {
+  const { recovery } = computeThirtyDayInsights(experiment, record);
+  // wake/rest/mit/reflect came back the next day; move missed 11.07 and 11.08 (11.08 → today is not counted).
+  assert.equal(recovery.cases, 5);
+  assert.equal(recovery.recovered, 4);
+  assert.equal(recovery.rate, 80);
+  assert.equal(recovery.items[0].itemId, 'move');
+  assert.equal(recovery.items[0].rate, 0);
+  assert.equal(recovery.lowConfidence, true);
+});

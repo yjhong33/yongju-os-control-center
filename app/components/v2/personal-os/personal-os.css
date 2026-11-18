@@ -514,3 +514,16 @@ html[data-theme="dark"] .v2-30d-next-k { color: var(--v2-primary); }
 .v2-30d-pill { height: 20px; }
 .v2-30d-dots { font-size: 11px; letter-spacing: -.2px; }
 .v2-30d-dots > span { white-space: nowrap; }
+/* 회복력 (2026-11-18). */
+.v2-30d-recovery { display: flex; align-items: center; gap: 14px; margin: 4px 0 6px; }
+.v2-30d-recovery strong { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -.5px; }
+.v2-30d-recovery strong small { margin-left: 1px; font-size: 15px; font-weight: 700; }
+.v2-30d-recovery strong[data-level="high"] { color: var(--v2-primary-ink); }
+.v2-30d-recovery strong[data-level="low"] { color: var(--v2-30d-miss); }
+.v2-30d-recovery > span { font-size: 13.5px; color: var(--v2-text-2); }
+/* 요일별 패턴: bars that read on both themes; before two weeks, a dashed preview outline instead of near-white blocks. */
+.v2-30d-weekday span { background: color-mix(in srgb, var(--v2-label-sky) 55%, transparent); }
+.v2-30d-weekday span[data-level="high"] { background: var(--v2-primary); }
+.v2-30d-weekday span[data-level="low"] { background: var(--v2-30d-miss); }
+.v2-30d-weekday[data-empty] span { opacity: 1; background: color-mix(in srgb, var(--v2-label-sky) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v2-label-sky) 45%, transparent); }
+.v2-30d-weekday-axis { color: var(--v2-text-2); font-weight: 600; font-size: 12px; }
