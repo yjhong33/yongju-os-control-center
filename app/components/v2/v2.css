@@ -1810,3 +1810,8 @@ html[data-theme="dark"] .v2-home-todo-meta .v2-home-todo-date { color: #10141F; 
 .v2-home-todo .v2-home-sec-head, .v2-home-todo .v2-home-todo-bar, .v2-home-todo .v2-home-todo-meta { margin-left: 2px; margin-right: 4px; }
 .v2-home-todo .v2-home-todo-stage, .v2-home-todo:is([data-day="yesterday"], [data-day="past"]) .v2-home-todo-stage { margin: -2px 0; padding: 4px 0; }
 .v2-home-todo .v2-home-todo-list { gap: 5px; }
+/* Sign-in expired bar (session-guard.tsx). */
+.v2-session-bar { position: fixed; z-index: 95; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 10px); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--v2-text); color: var(--v2-surface); font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px rgb(0 0 0 / .3); }
+.v2-session-bar > span { flex: 1; min-width: 0; }
+.v2-session-bar-btn { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--v2-primary); color: var(--v2-on-primary, #fff) !important; font-weight: 700; text-decoration: none !important; }
+@media (min-width: 720px) { .v2-session-bar { left: 50%; right: auto; width: min(520px, calc(100vw - 32px)); transform: translateX(-50%); } }

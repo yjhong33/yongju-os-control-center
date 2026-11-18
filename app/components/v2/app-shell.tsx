@@ -2,6 +2,7 @@ import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
 import DockWarmup from "./dock-warmup";
 import SaveFeedback from "./save-feedback";
+import SessionGuard from "./session-guard";
 import VisibleNavigation from "./visible-navigation";
 import NavFeedback from "./nav-feedback";
 import GmailReturnNotice from "./attention/gmail-return-notice";
@@ -39,7 +40,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /></>}
+      {!skeleton && <><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
       {!skeleton && <GmailReturnNotice />}

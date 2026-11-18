@@ -14,7 +14,7 @@ const isMail = (s: Step) => s.evidence?.kind === "url" && /^https:\/\/mail\.goog
 const ERR: Record<string, string> = {
   version_conflict: "It changed elsewhere first. The latest list was reloaded and what you typed is kept.",
   project_archived: "Tasks can’t change in an archived project.",
-  unauthenticated: "Your session ended. What you typed is kept; sign in again in a new tab, then save.",
+  unauthenticated: "Your sign-in expired. Use “Sign in again” at the top; what you typed is kept, then save again.",
 };
 const errText = (code: string) => ERR[code] ?? "Couldn’t save. What you typed is kept; please try again.";
 

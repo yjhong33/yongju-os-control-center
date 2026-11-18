@@ -54,7 +54,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
     }, (error: { code?: string }) => {
       setStatus(error?.code === "version_conflict"
         ? { tone: "conflict", text: "It changed elsewhere first. What you typed is kept — load the latest and compare." }
-        : { tone: "error", text: error?.code === "unauthenticated" ? "Your session ended. What you typed is kept; sign in again in a new tab, then save here again." : "Couldn’t save. What you typed is kept; please try again." });
+        : { tone: "error", text: error?.code === "unauthenticated" ? "Your sign-in expired. Use “Sign in again” at the top; what you typed is kept, then save again." : "Couldn’t save. What you typed is kept; please try again." });
     });
   };
 
