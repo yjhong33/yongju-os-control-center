@@ -546,3 +546,19 @@ export const personalOsDayReflections = sqliteTable("personal_os_day_reflections
 export const personalOsDayItemRevisions = sqliteTable("personal_os_day_item_revisions", {
   userId: text("user_id").notNull(), id: text("id").notNull(), itemId: text("item_id").notNull(), changedAt: text("changed_at").notNull(), oldLabel: text("old_label").notNull(), newLabel: text("new_label").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_item_revisions_item_idx").on(t.userId, t.itemId), foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);
+
+// App-only checks: no Calendar event content or provider writes.
+export const calendarEventChecks = sqliteTable("calendar_event_checks", {
+  userId: text("user_id").notNull(), date: text("date").notNull(), calendarId: text("calendar_id").notNull(),
+  eventId: text("event_id").notNull(), checkedAt: integer("checked_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.date, t.calendarId, t.eventId] })]);
+export const calendarEventCheckMutations = sqliteTable("calendar_event_check_mutations", {
+  userId: text("user_id").notNull(), clientMutationId: text("client_mutation_id").notNull(), requestHash: text("request_hash").notNull(),
+  responseJson: text("response_json").notNull(), createdAt: integer("created_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.clientMutationId] })]);
+
+// One immutable closed-day result per owner/date/location revision. NULL payload is an in-flight claim.
+export const weatherDaily = sqliteTable("weather_daily", {
+  userId: text("user_id").notNull(), date: text("date").notNull(), locationVersion: integer("location_version").notNull(),
+  payload: text("payload"), fetchedAt: integer("fetched_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.date, t.locationVersion] })]);

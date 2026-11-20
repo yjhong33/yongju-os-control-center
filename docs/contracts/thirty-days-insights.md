@@ -1,6 +1,6 @@
 # 30 Days Project insights — proposed API contract (Claude → Codex handoff)
 
-Status: aggregate Insights calculation route remains **proposed**. Implemented reads in this branch: reflections list. Frontend is unchanged; the sections below identify the new API handoffs.
+Status: aggregate Insights calculation route remains **proposed**. Implemented reads in this branch: reflections list, daily weather. Frontend is unchanged; the sections below identify the new API handoffs.
 
 ## Current Insights computation (frontend only)
 
@@ -32,11 +32,10 @@ section scrolls into view). Implemented replacement, read-only and owner-scoped 
 newest first; `from`/`to` default to the experiment period, clamped to today). Errors follow the day route (401, 404 for
 another user's project). When it ships, `thirty-days-reflections.tsx` switches to one request; nothing else changes.
 
-## Proposed: daily weather for "날씨별 패턴" (frontend handoff to Codex, 2026-11-20)
+## Implemented: daily weather for "날씨별 패턴" (frontend handoff to Codex, 2026-11-20)
 
 The user asked to show the day's weather as an icon in 30 Days insights and to compare completion by weather. Today the
-app keeps only the *current* weather (`weather_cache`, one row per user, replaced every 15 minutes), so past days have no
-weather. Proposed, read-only and owner-scoped, using the saved weather location:
+app previously kept only the *current* weather (`weather_cache`, one row per user, replaced every 15 minutes). The implemented daily API now retains closed-day data by location revision, read-only and owner-scoped, using the saved weather location:
 
 `GET /api/weather/daily?from=YYYY-MM-DD&to=YYYY-MM-DD`
 → `200 { ok: true, location: { label }, days: Array<{ date: string; code: number; tempMax: number; tempMin: number; precipitationMm: number }> }`
@@ -49,3 +48,5 @@ closed days by condition (맑음 / 흐림 / 비·눈) with the average completio
 ### Implemented: day historyDays
 
 `GET …/projects/:id/day?date=YYYY-MM-DD&historyDays=4..14` selects history[].days length; default 4. Default JSON serialization is unchanged. Invalid counts return 422 invalid_input. Reflections ranges are inclusive, default to experiment period and clamp to the period and KST today; empty/whitespace-only bodies are omitted. Invalid/reversed ranges return 422, missing/foreign projects 404. Both routes use existing OIDC and owner predicates; no schema/provider/UI change.
+
+Implementation: `lib/weather/daily-api.mjs`, contract: `docs/contracts/weather-daily.md`. Today/future dates are omitted; closed-day results are immutable per location revision. API implementation does not change frontend.

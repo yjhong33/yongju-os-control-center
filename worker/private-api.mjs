@@ -1,3 +1,5 @@
+import {createWeatherDailyApi} from '../lib/weather/daily-api.mjs';
+import {createCalendarChecksApi} from '../lib/calendar/checks-api.mjs';
 import {createHomeBootstrapApi} from '../lib/home/bootstrap-api.mjs';
 import {handlePersonalOsRequest} from '../lib/personal-os/http.mjs';
 import {createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
@@ -28,6 +30,8 @@ import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-
 import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
+ if(path==='/api/weather/daily')return createWeatherDailyApi({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if(path==='/api/calendar/checks')return createCalendarChecksApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/home/bootstrap')return createHomeBootstrapApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  // Personal OS is private local data; identity is supplied only by the verified gateway.
  if (/^\/api\/life\/(?:30days(?:\/.*)?|personal-os\/bootstrap|projects\/[^/]+(?:\/(?:day|experiment|tasks|habits|habit-logs|habit-records|reflections\/[^/]+|insights|recurrences|occurrences))?|habits\/[^/]+(?:\/logs\/[^/]+)?|tasks\/[^/]+|decisions\/[^/]+|recurrences\/[^/]+)$/.test(path)) return handlePersonalOsRequest(request,{getUser:async()=>user,db:env.DB});
