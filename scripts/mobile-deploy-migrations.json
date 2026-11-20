@@ -1,8 +1,8 @@
 {
   "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
-  "schemaSha256": "4364af663f39a4aa6036ecb1d785eea6f209068566400fbfbda3fdcc692e4168",
+  "schemaSha256": "50eaa4f86a1f20542594e2be4bd989d169bb6b451bee4a383a52bc9d84d9878c",
   "files": {
-    "db/schema.ts": "4364af663f39a4aa6036ecb1d785eea6f209068566400fbfbda3fdcc692e4168",
+    "db/schema.ts": "50eaa4f86a1f20542594e2be4bd989d169bb6b451bee4a383a52bc9d84d9878c",
     "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
     "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
     "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
@@ -11,7 +11,7 @@
     "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
     "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
     "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
-    "drizzle/meta/_journal.json": "a5fedc0b017c4021ac2dd99da4a59bf23f979276600b0e9427be3e53825c50fd",
+    "drizzle/meta/_journal.json": "420480b5ec00371ed073b3dfcb4a03ac567364de1069e7f8a07b37ac3f70e590",
     "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
     "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
     "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
@@ -35,8 +35,13 @@
     "drizzle/meta/0030_snapshot.json": "406b25b546a254df72aba8d2aa864726696988482fd09bc0b83e4ac0ee2c3c98",
     "drizzle/meta/0031_snapshot.json": "38ebb211581b986f39e8960d6ab1b3d9342be8c068c097e77cde53f6b4d67b86",
     "drizzle/0032_gmail_attention_promotions.sql": "b24f16e2f66063107eff06a1cae6ddc99f25be069b4a6a53208138204f9e03f6",
-    "drizzle/meta/0032_snapshot.json": "82c1cfc66917b07d89d3496c2ede5b8d1801222e662ca958c6f3d5d393669b33"
+    "drizzle/meta/0032_snapshot.json": "82c1cfc66917b07d89d3496c2ede5b8d1801222e662ca958c6f3d5d393669b33",
+    "drizzle/0033_calendar_event_checks.sql": "91a3b8fe46339310ad0f46580abdb1ab460061f41aeb9e7734649c7b2edffe51",
+    "drizzle/meta/0033_snapshot.json": "46da41123f962f07d8f291eb8d013d2a0ef6d6aad079bf731f0c2656f8436170",
+    "drizzle/0034_weather_daily.sql": "f0284bf256cee2db3c2b20ad921664e7132bd466d846f9b8aaf4713ca01324ff",
+    "drizzle/meta/0034_snapshot.json": "9ed523383e4afcdc8c8cf5dd12ae3861acbb732f7a5f23b1297547cc329fda68"
   },
   "reviewEvidence": "docs/results/NA-01-RELEASE-PREFLIGHT.md",
-  "personalOsReview": "Migrations 0030/0031 were reviewed against a protected export of the current production D1 and applied to an isolated restored SQLite copy; all prior 72 table row counts were preserved, integrity_check passed, and foreign_key_check returned zero violations. Production currently has 0027-0031 pending, so all five must be applied in order after explicit approval. No production migration/deployment occurred."
+  "personalOsReview": "Migrations 0030/0031 were reviewed against a protected export of the current production D1 and applied to an isolated restored SQLite copy; all prior 72 table row counts were preserved, integrity_check passed, and foreign_key_check returned zero violations. Production currently has 0027-0031 pending, so all five must be applied in order after explicit approval. No production migration/deployment occurred.",
+  "calendarWeatherReview": "Migrations 0033 (calendar_event_checks, calendar_event_check_mutations) and 0034 (weather_daily) are additive CREATE TABLE only; no existing table is altered. Owner approved remote application on 2026-11-20. Applied by .github/workflows/apply-d1-migrations.yml, which first requires the remote history to be missing exactly these two files. Evidence: docs/results/CAL-CHECK-01.md, docs/results/WEATHER-DAILY-01.md."
 }
