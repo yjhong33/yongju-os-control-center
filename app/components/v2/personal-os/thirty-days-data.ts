@@ -58,7 +58,16 @@ export const thirtyDaysApi = {
     if (!response.ok || !data.projectId) { const error = new Error(data.error?.message ?? "The project could not be prepared.") as Error & { status: number }; error.status = response.status; throw error; }
     return data.projectId;
   }),
-  day: (projectId: string, date?: string) => request<ThirtyDayView>(`projects/${enc(projectId)}/day${date ? `?date=${enc(date)}` : ""}`),
+  // historyDays (4–14, 30D-READ-01): how many days history[].days covers, ending at the date; default 4.
+  day: (projectId: string, date?: string, historyDays?: number) => {
+    const q = new URLSearchParams(); if (date) q.set("date", date); if (historyDays) q.set("historyDays", String(historyDays));
+    return request<ThirtyDayView>(`projects/${enc(projectId)}/day${q.size ? `?${q}` : ""}`);
+  },
+  /** Every written day reflection in a range (newest first); defaults to the experiment period (30D-READ-01). */
+  reflections: (projectId: string, from?: string, to?: string) => {
+    const q = new URLSearchParams(); if (from) q.set("from", from); if (to) q.set("to", to);
+    return request<{ reflections: Array<{ date: string; dayNumber: number; body: string; updatedAt: number }> }>(`projects/${enc(projectId)}/reflections${q.size ? `?${q}` : ""}`);
+  },
   addItem: (projectId: string, label: string, clientMutationId = mutationId()) => request<ThirtyDayItem>(`projects/${enc(projectId)}/items`, { method: "POST", body: { label, clientMutationId } }),
   updateItem: (id: string, patch: { label?: string; sort_order?: number }, clientMutationId = mutationId()) => request<{ id: string; label: string; sortOrder: number }>(`items/${enc(id)}`, { method: "PATCH", body: { ...patch, clientMutationId } }),
   archiveItem: (id: string, clientMutationId = mutationId()) => request<{ id: string; archived: true }>(`items/${enc(id)}`, { method: "DELETE", body: { clientMutationId } }),

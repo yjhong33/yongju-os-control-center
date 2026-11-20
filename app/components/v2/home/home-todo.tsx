@@ -16,20 +16,30 @@ const CACHE = "yj-home-todo";
 const PAGE = 6;
 const MAX_ITEMS = 12; // the 30 Days limit for active items
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+type Active = Awaited<ReturnType<typeof thirtyDaysApi.active>>;
+type DayView = Awaited<ReturnType<typeof thirtyDaysApi.day>>;
+function toData(active: Active, day: DayView): Data | null {
+  const { startDate, endDate, id } = active.experiment;
+  if (active.date < startDate || active.date > endDate) return null;
+  return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "" };
+}
 async function fetchTodo(): Promise<Data | null> {
   try {
     const active = await thirtyDaysApi.active();
     const { startDate, endDate, id } = active.experiment;
     if (active.date < startDate || active.date > endDate) return null;
-    const day = await thirtyDaysApi.day(id, active.date);
-    return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "" };
+    return toData(active, await thirtyDaysApi.day(id, active.date));
   } catch (e) { if ((e as { status?: number }).status === 404) return null; throw e; }
 }
 let primed: { at: number; promise: Promise<Data | null> } | null = null;
-/** Called by home-deferred while Home's code downloads. Used once, and only while fresh. */
-export function primeHomeTodo() {
+/**
+ * Called by home-deferred while Home's code downloads. Used once, and only while fresh. With the Home bootstrap
+ * (2026-11-20) it takes the 30 Days section from that one read: null = no experiment; a failed section reads alone.
+ */
+export function primeHomeTodo(from?: Promise<{ section: { active: Active; day: DayView } | null; failed: boolean }>) {
   if (primed) return;
-  const promise = fetchTodo(); promise.catch(() => { /* the screen retries and shows the error */ });
+  const promise = from ? from.then(r => r.failed ? fetchTodo() : r.section ? toData(r.section.active, r.section.day) : null, () => fetchTodo()) : fetchTodo();
+  promise.catch(() => { /* the screen retries and shows the error */ });
   primed = { at: Date.now(), promise };
 }
 const takePrimed = () => { const p = primed && Date.now() - primed.at < 20_000 ? primed.promise : null; primed = null; return p; };

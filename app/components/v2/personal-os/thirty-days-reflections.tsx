@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CaretRight, NotePencil } from "@phosphor-icons/react/ssr";
-import { addDays } from "@/lib/personal-os/model.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
 
 // Intended Korean (user request 2026-11-15): Insights shows the day reflections written so far.
@@ -10,11 +9,9 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind
 
 const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const label = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))} (${WEEKDAY[new Date(`${date}T00:00:00Z`).getUTCDay()]})`;
-const PARALLEL = 5;
 
 /**
- * 회고 모아보기. No list endpoint exists yet, so this reads the existing day endpoint once per elapsed day — only when the
- * section scrolls into view, five at a time (proposed GET …/reflections in docs/contracts/personal-os.md would replace it).
+ * 회고 모아보기: one read of GET …/reflections (30D-READ-01), only once the section scrolls into view.
  * The day shown in the log is taken from `view`, so an edit there appears here without another read.
  */
 export default function ThirtyDaysReflections({ view, today, from, refreshKey, onOpenDay }: { view: ThirtyDayView; today: string; from: string | null; refreshKey: number; onOpenDay: (date: string) => void }) {
@@ -36,21 +33,12 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
   useEffect(() => {
     if (!visible) return;
     let alive = true;
-    const last = today < experiment.endDate ? today : experiment.endDate;
-    const dates: string[] = [];
-    for (let d = experiment.startDate; d <= last; d = addDays(d, 1)) dates.push(d);
     if (!wanted.current) setState({ kind: "loading" });
     wanted.current = true;
-    (async () => {
-      const found: Entry[] = [];
-      try {
-        for (let i = 0; i < dates.length; i += PARALLEL) {
-          const batch = await Promise.all(dates.slice(i, i + PARALLEL).map(date => thirtyDaysApi.day(experiment.id, date)));
-          for (const day of batch) if (day.reflection.body.trim()) found.push({ date: day.date, day: day.experiment.dayNumber, body: day.reflection.body });
-        }
-        if (alive) setState({ kind: "ready", entries: found.sort((a, b) => b.date.localeCompare(a.date)) });
-      } catch { if (alive) setState(s => s.kind === "ready" ? s : { kind: "error" }); }
-    })();
+    // One read for every written reflection in the experiment (30D-READ-01), newest first.
+    thirtyDaysApi.reflections(experiment.id)
+      .then(r => { if (alive) setState({ kind: "ready", entries: r.reflections.filter(x => x.body.trim()).map(x => ({ date: x.date, day: x.dayNumber, body: x.body })) }); })
+      .catch(() => { if (alive) setState(s => s.kind === "ready" ? s : { kind: "error" }); });
     return () => { alive = false; };
   }, [visible, refreshKey, experiment.id, experiment.startDate, experiment.endDate, today]);
 

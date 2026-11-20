@@ -1,4 +1,5 @@
 "use client";
+import { homeBootThirtyDays } from "@/app/home-reads";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -16,6 +17,13 @@ export default function ThirtyDaysHomeCard() {
   const [starting, setStarting] = useState(false);
   const load = useCallback(async () => {
     try {
+      // The Home bootstrap already read active and today's day (HOME-BOOTSTRAP-01); reuse it when it covers today.
+      const boot = await homeBootThirtyDays()?.catch(() => null);
+      const section = boot && !boot.failed ? boot.section as { active: Awaited<ReturnType<typeof thirtyDaysApi.active>>; day: Awaited<ReturnType<typeof thirtyDaysApi.day>> } | null : undefined;
+      if (section === null) { setState({ kind: "missing" }); return; }
+      if (section && section.day.date === clampToPeriod(section.active.date, section.active.experiment.startDate, section.active.experiment.endDate, addDays)) {
+        setState({ kind: "ready", todayDay: section.active.experiment.dayNumber, data: section.day }); return;
+      }
       const active = await thirtyDaysApi.active();
       const { startDate, endDate } = active.experiment;
       setState({ kind: "ready", todayDay: active.experiment.dayNumber, data: await thirtyDaysApi.day(active.experiment.id, clampToPeriod(active.date, startDate, endDate, addDays)) });
@@ -62,9 +70,13 @@ let summaryCache: { at: number; promise: Promise<Summary> } | null = null;
 function readSummary() {
   if (summaryCache && Date.now() - summaryCache.at < 5000) return summaryCache.promise;
   const promise = (async () => {
-    const active = await thirtyDaysApi.active();
+    // Reuse the Home bootstrap's active + day when it covers today (HOME-BOOTSTRAP-01).
+    const boot = await homeBootThirtyDays()?.catch(() => null);
+    const section = boot && !boot.failed ? boot.section as { active: Awaited<ReturnType<typeof thirtyDaysApi.active>>; day: Awaited<ReturnType<typeof thirtyDaysApi.day>> } | null : null;
+    const active = section?.active ?? await thirtyDaysApi.active();
     const { startDate, endDate } = active.experiment;
-    const day = await thirtyDaysApi.day(active.experiment.id, clampToPeriod(active.date, startDate, endDate, addDays));
+    const target = clampToPeriod(active.date, startDate, endDate, addDays);
+    const day = section && section.day.date === target ? section.day : await thirtyDaysApi.day(active.experiment.id, target);
     return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate, endDate };
   })();
   summaryCache = { at: Date.now(), promise };

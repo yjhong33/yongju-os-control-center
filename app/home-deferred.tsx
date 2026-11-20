@@ -2,15 +2,30 @@
 import dynamic from "next/dynamic";
 import ShellSkeleton from "./components/v2/shell-skeleton";
 import LaunchScreen, { launch } from "./components/v2/launch-screen";
-import { primePrivateReads } from "./components/v2/private-read";
+import { PrivateReadError, primePrivateReads, primePrivateReadsFrom } from "./components/v2/private-read";
 import { refreshProjects } from "./components/v2/project/project-store";
 import { refreshDisplaySettings } from "./components/v2/home/display-settings";
-import { homeReadUrls } from "./home-reads";
+import { HOME_URLS, kstToday, setHomeBootThirtyDays } from "./home-reads";
 import { primeHomeTodo } from "./components/v2/home/home-todo";
 
 // UX-15: start Home's first reads while the screen's code downloads (they used to wait for it, then for the first
 // render). Browser only; each primed read is used once by the screen and nothing settled is kept.
-if (typeof window !== "undefined") { primePrivateReads(homeReadUrls()); primeHomeTodo(); void refreshProjects(); void refreshDisplaySettings(); }
+// Home bootstrap (2026-11-20, HOME-BOOTSTRAP-01): life, tasks, Attention, the week theme and 30 Days come from one
+// request; Calendar (it may contact Google) is read on its own. A failed section falls back to its own read.
+if (typeof window !== "undefined") {
+  const today = kstToday();
+  type Boot = { life?: unknown; tasks?: unknown; attention?: unknown; week?: unknown; thirtyDays?: unknown; errors?: Record<string, string> };
+  const boot: Promise<Boot> = fetch(`/api/home/bootstrap?date=${today}`, { cache: "no-store", credentials: "same-origin", redirect: "error" })
+    .then(async r => { if (!r.ok) { void r.body?.cancel().catch(() => undefined); throw new PrivateReadError(r.status); } return await r.json() as Boot; });
+  void boot.catch(() => undefined);
+  primePrivateReadsFrom(boot, { life: HOME_URLS.life, tasks: HOME_URLS.tasks, attention: HOME_URLS.attention, week: HOME_URLS.week(today) });
+  primePrivateReads([HOME_URLS.calendar(today)]);
+  const thirty = boot.then(b => ({ section: (b.thirtyDays ?? null) as never, failed: Boolean(b.errors?.thirtyDays) }));
+  void thirty.catch(() => undefined);
+  setHomeBootThirtyDays(thirty);
+  primeHomeTodo(thirty);
+  void refreshProjects(); void refreshDisplaySettings();
+}
 
 const Screen = dynamic(() => import("./home-screen"), {
   ssr: false,

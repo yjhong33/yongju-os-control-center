@@ -45,6 +45,31 @@ export function primePrivateReads(urls: string[]) {
  }
 }
 class ReadError extends Error { constructor(public status:number) { super("private_read_failed"); } }
+/**
+ * Prime reads from one combined response (Home bootstrap, 2026-11-20): each URL gets the section the combined read
+ * returns. A section that is missing or failed is read on its own; a 401 stays a 401 (the screen asks to sign in).
+ */
+export function primePrivateReadsFrom<T extends Record<string, unknown>>(source: Promise<T>, sections: Record<string, string>) {
+ const now = Date.now();
+ expirePrimed(now);
+ for (const [key, url] of Object.entries(sections)) {
+  if (primed.has(url)) continue;
+  const controller = new AbortController();
+  const fresh = () => fetch(url, {cache:"no-store", credentials:"same-origin", redirect:"error", signal: controller.signal})
+   .then(r => {if (!r.ok) {void r.body?.cancel().catch(() => undefined); if (r.status === 401) settled.clear(); throw new ReadError(r.status);} return r.json();});
+  const task = source.then(all => (all[key] ?? null) !== null ? all[key] : fresh(), error => { if (error instanceof ReadError && error.status === 401) { settled.clear(); throw error; } return fresh(); })
+   .then(data => {settled.set(url, {data, at: Date.now()}); return data;});
+  void task.catch(() => undefined);
+  const timeout = setTimeout(() => {
+   if (primed.get(url)?.task !== task) return;
+   primed.delete(url);
+   if (pending.get(url) === task) pending.delete(url);
+   controller.abort();
+  }, PRIME_MS);
+  primed.set(url, {task, at: now, timeout, controller});
+ }
+}
+export { ReadError as PrivateReadError };
 function load(url:string, signal?:AbortSignal):Promise<unknown> {
  expirePrimed();
  const early = primed.get(url);

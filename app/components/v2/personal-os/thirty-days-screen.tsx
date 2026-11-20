@@ -22,6 +22,7 @@ const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
+const HISTORY_DAYS = 7;
 const timeKo = (ms: number) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 // Session memory (user decision 2026-11-17, option A): today's record from this tab's last visit, kept in memory only for
@@ -92,7 +93,7 @@ export default function ThirtyDaysScreen() {
       const { startDate, endDate } = active.experiment;
       const nextDate = clampToPeriod(requested && isIsoDate(requested) && requested <= active.date ? requested : active.date, startDate, endDate, addDays);
       setRealToday(active.date); setTodayDay(active.experiment.dayNumber);
-      applyView(active.experiment.id, await thirtyDaysApi.day(active.experiment.id, nextDate));
+      applyView(active.experiment.id, await thirtyDaysApi.day(active.experiment.id, nextDate, HISTORY_DAYS));
     } catch (error) {
       const status = (error as { status?: number }).status;
       if (status === 401) lastToday = null;
@@ -114,7 +115,7 @@ export default function ThirtyDaysScreen() {
   };
   const refreshDay = async (id: string, selected: string) => {
     try {
-      const data = await thirtyDaysApi.day(id, selected);
+      const data = await thirtyDaysApi.day(id, selected, HISTORY_DAYS);
       setDate(data.date); setView(data); setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
       setRefreshKey(key => key + 1);
       return data;
@@ -151,17 +152,6 @@ export default function ThirtyDaysScreen() {
   const dayCache = useRef(new Map<string, ThirtyDayView>());
   const dayRequest = useRef(0);
   const [switching, setSwitching] = useState(false);
-  const [older, setOlder] = useState<{ forDate: string; history: ThirtyDayView["history"] } | null>(null);
-  useEffect(() => {
-    if (!view || !projectId) return;
-    const target = addDays(view.date, -4);
-    if (addDays(view.date, -1) < view.experiment.startDate) return; // nothing from the experiment before these 4 days
-    if (target < addDays(view.experiment.startDate, -3)) { setOlder({ forDate: view.date, history: [] }); return; }
-    let alive = true;
-    const forDate = view.date;
-    thirtyDaysApi.day(projectId, target).then(data => { if (alive) setOlder({ forDate, history: data.history }); }).catch(() => { /* the 4 recent days still show */ });
-    return () => { alive = false; };
-  }, [projectId, view?.date, view?.experiment.startDate, refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!view) return;
     dayCache.current.set(view.date, view);
@@ -176,7 +166,7 @@ export default function ThirtyDaysScreen() {
     if (cached) applyView(projectId, cached);
     const request = ++dayRequest.current;
     setSwitching(!cached);
-    thirtyDaysApi.day(projectId, next).then(data => { if (request === dayRequest.current) applyView(projectId, data); })
+    thirtyDaysApi.day(projectId, next, HISTORY_DAYS).then(data => { if (request === dayRequest.current) applyView(projectId, data); })
       .catch(error => { if (request === dayRequest.current) showNotice(error instanceof Error ? error.message : "그날 기록을 불러오지 못했어요."); })
       .finally(() => { if (request === dayRequest.current) setSwitching(false); });
   };
@@ -300,19 +290,17 @@ export default function ThirtyDaysScreen() {
   const readOnly = !canEditDate;
   const isToday = view.date === today;
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
-  // 항목별 기록 shows a week (user request 2026-11-20): the day endpoint sends the 4 days ending at a date, so the
-  // 3 days before come from the view of the date 4 days earlier (read once per viewed date). Days before the
-  // experiment's start, or before an item existed, are blank boxes, so the 7 columns always line up.
+  // 항목별 기록 shows a week (user request 2026-11-20): every day read asks for 7 days of history (30D-READ-01).
+  // Days before the experiment's start, or before an item existed, are blank boxes, so the 7 columns always line up.
   const historyDates = [-6, -5, -4, -3, -2, -1, 0].map(offset => addDays(view.date, offset));
   const historyCols = historyDates.map((date, index) => ({ date, index, before: date < view.experiment.startDate }));
-  const olderHistory = older && older.forDate === view.date ? older.history : null;
   // 항목별 기록 follows the current 할 일 list (same items, same order, current names). The day endpoint also returns
-  // renamed-away and deleted items; those stay in the data but are not rows here.
+  // renamed-away and deleted items; those stay in the data but are not rows here. An older 4-day answer (cached) lines
+  // up at the right end.
   const historyRows = view.items.map(item => {
-    const recent = view.history.find(entry => entry.itemId === item.id)?.days;
-    const past = olderHistory?.find(entry => entry.itemId === item.id)?.days;
-    // past covers offsets -7..-4 (we use -6..-4 → its indexes 1..3); recent covers -3..0.
-    const days = historyCols.map(({ index, before }) => before ? "na" as const : index < 3 ? (past?.[index + 1] ?? "na") : (recent?.[index - 3] ?? "na"));
+    const got = view.history.find(entry => entry.itemId === item.id)?.days ?? [];
+    const pad = historyDates.length - got.length;
+    const days = historyCols.map(({ index, before }) => before ? "na" as const : (got[index - pad] ?? "na"));
     return { itemId: item.id, label: item.label, days };
   });
   const TODO_PAGE = 6;

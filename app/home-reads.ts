@@ -19,3 +19,14 @@ export const HOME_URLS = {
 export function homeReadUrls(today = kstToday()) {
   return [HOME_URLS.life, HOME_URLS.attention, HOME_URLS.tasks, HOME_URLS.calendar(today), HOME_URLS.week(today)];
 }
+
+/**
+ * The 30 Days section of the Home bootstrap (HOME-BOOTSTRAP-01), shared by the cards that need it (Home 지킨 일 and the
+ * Next Actions 30 Days card) so neither reads active → day again. Used only while fresh (20 s); undefined = no bootstrap.
+ */
+type BootThirtyDays = { section: unknown; failed: boolean };
+let bootThirtyDays: { at: number; promise: Promise<BootThirtyDays> } | null = null;
+export function setHomeBootThirtyDays(promise: Promise<BootThirtyDays>) { bootThirtyDays = { at: Date.now(), promise }; }
+export function homeBootThirtyDays(): Promise<BootThirtyDays> | null {
+  return bootThirtyDays && Date.now() - bootThirtyDays.at < 20_000 ? bootThirtyDays.promise : null;
+}
