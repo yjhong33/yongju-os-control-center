@@ -1,8 +1,8 @@
 # 30 Days Project insights — proposed API contract (Claude → Codex handoff)
 
-Status: **proposed**. The Insights tab currently works without a new route. This contract describes moving the calculation to the server.
+Status: aggregate Insights calculation route remains **proposed**. Implemented reads in this branch: reflections list. Frontend is unchanged; the sections below identify the new API handoffs.
 
-## Current implementation (frontend only, no server change)
+## Current Insights computation (frontend only)
 
 - `app/components/v2/personal-os/thirty-days-insights.tsx` calls the existing `GET /api/life/30days/projects/:id/day?date=` once per 4 elapsed days (`coverageDates`, at most 8 calls for 30 days). Each response's `history` covers the selected date and the 3 days before it.
 - `lib/personal-os/thirty-days-insights.mjs` merges the responses (`mergeDayViews`) and computes everything (`computeThirtyDayInsights`). It is pure and deterministic, covered by `tests/personal-os-30days-insights.test.mjs`. There is no model call and no generated text; sentences are fixed templates.
@@ -21,11 +21,11 @@ The response is the return value of `computeThirtyDayInsights(experiment, record
 
 No D1 schema change is needed for 1. Once the route exists, the frontend swaps `load()` to call it and keeps the same rendering.
 
-## Proposed: reflections list (frontend handoff to Codex, 2026-11-15)
+## Implemented: reflections list (frontend handoff to Codex, 2026-11-15)
 
-Insights now shows "회고 모아보기" (every day reflection written so far). No list route exists, so the client reads the
+Insights now shows "회고 모아보기" (every day reflection written so far). The list route is now implemented. The unchanged client still reads the
 existing `GET /api/life/30days/projects/:id/day?date=` once per elapsed day (≤ 30 reads, five at a time, only when the
-section scrolls into view). Proposed replacement, read-only and owner-scoped like the day route:
+section scrolls into view). Implemented replacement, read-only and owner-scoped like the day route:
 
 `GET /api/life/30days/projects/:id/reflections?from=YYYY-MM-DD&to=YYYY-MM-DD`
 → `200 { reflections: Array<{ date: string; dayNumber: number; body: string; updatedAt: number }> }` (non-empty bodies only,
@@ -45,3 +45,7 @@ fetched twice; missing days omitted; 404 `weather_location_missing` when no loca
 
 Frontend plan once it exists: a weather icon under each date in 달성률 추이 (날짜별), and a third view "날씨별" grouping
 closed days by condition (맑음 / 흐림 / 비·눈) with the average completion of each (shown after ≥ 3 days per group).
+
+### Implemented: day historyDays
+
+`GET …/projects/:id/day?date=YYYY-MM-DD&historyDays=4..14` selects history[].days length; default 4. Default JSON serialization is unchanged. Invalid counts return 422 invalid_input. Reflections ranges are inclusive, default to experiment period and clamp to the period and KST today; empty/whitespace-only bodies are omitted. Invalid/reversed ranges return 422, missing/foreign projects 404. Both routes use existing OIDC and owner predicates; no schema/provider/UI change.
