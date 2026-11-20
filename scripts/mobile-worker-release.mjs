@@ -100,12 +100,12 @@ export function summarizeWranglerFailure(result, operation) {
   return `Wrangler ${operation} failed (${details}); raw output withheld to prevent credential disclosure${requests.length ? '; ' + requests.join('; ') : ''}`;
 }
 
-function wrangler(args, operation) {
+function wrangler(args, operation, spawn = spawnSync) {
   // 4.135.0 downloads dashboard route/domain metadata before upload (403 for this token).
   // 4.100.0 uploads versions without that unrelated routing read; activation still uses 4.135.0.
   const packageName = operation === 'candidate upload' ? 'wrangler-upload' : 'wrangler';
   const cli = path.join(repositoryRoot, `node_modules/${packageName}/bin/wrangler.js`);
-  const result = spawnSync(process.execPath, ['--import', path.join(repositoryRoot, 'scripts/wrangler-safe-http.mjs'), cli, ...args], {
+  const result = spawn(process.execPath, ['--import', path.join(repositoryRoot, 'scripts/wrangler-safe-http.mjs'), cli, ...args], {
     cwd: repositoryRoot,
     encoding: 'utf8',
     env: {...process.env, WRANGLER_SEND_METRICS: 'false'},
@@ -127,51 +127,74 @@ function getActiveVersionId(status) {
   return active[0].version_id;
 }
 
-function versionDetails(id, configPath) {
-  return readJson(wrangler(['versions', 'view', id, '--name', workerName, '--config', configPath, '--json'], 'version inspection'), 'version');
+function versionDetails(id, configPath, run = wrangler) {
+  return readJson(run(['versions', 'view', id, '--name', workerName, '--config', configPath, '--json'], 'version inspection'), 'version');
 }
 
-function activeDeployment(configPath) {
-  return readJson(wrangler(['deployments', 'status', '--name', workerName, '--config', configPath, '--json'], 'deployment inspection'), 'deployment');
+function activeDeployment(configPath, run = wrangler) {
+  return readJson(run(['deployments', 'status', '--name', workerName, '--config', configPath, '--json'], 'deployment inspection'), 'deployment');
+}
+
+const candidateVisibilityDelays = [3000, 6000, 10000, 15000];
+const defaultSleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Match only the fixed, sanitized summary prefix, never raw Wrangler output or arbitrary error text.
+function candidateNotVisible(error) {
+  return /^Wrangler version inspection failed \(exit [1-9]\d*, HTTP 404, Cloudflare code 100146, /.test(error?.message ?? '');
+}
+
+async function visibleCandidateDetails(id, configPath, run, sleep, log) {
+  for (let attempt = 1; ; attempt++) {
+    try { return versionDetails(id, configPath, run); }
+    catch (error) {
+      if (attempt === 5 || !candidateNotVisible(error)) throw error;
+      log(`candidate version not visible yet, retry ${attempt + 1}/5`);
+      await sleep(candidateVisibilityDelays[attempt - 1]);
+    }
+  }
 }
 
 export async function deployVerifiedWorkerVersion({
   configPath = '.sites-runtime/mobile-deploy/wrangler.json',
   sourceSha = process.env.GITHUB_SHA,
   summaryPath = process.env.GITHUB_STEP_SUMMARY,
+  spawn = spawnSync,
+  sleep = defaultSleep,
+  log = console.log,
 } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha ?? '')) fail('A valid source commit SHA is required');
   if (!/^[a-f0-9]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID ?? '') || !process.env.CLOUDFLARE_API_TOKEN) {
     fail('Cloudflare deployment credentials are required');
   }
 
-  const activeBefore = activeDeployment(configPath);
+  const run = (args, operation) => wrangler(args, operation, spawn);
+  const activeBefore = activeDeployment(configPath, run);
   const baselineId = getActiveVersionId(activeBefore);
-  const baseline = versionDetails(baselineId, configPath);
+  const baseline = versionDetails(baselineId, configPath, run);
   // This gate intentionally blocks new releases until an approved Secret-only version is active.
   assertSafeWorkerVersion(baseline, baseline);
-  console.log(`Baseline ${baselineId}: GMAIL_TOKEN_KEY=secret_text; DB=${productionDatabaseId}; Worker=${workerName}; account=${process.env.CLOUDFLARE_ACCOUNT_ID}`);
+  log(`Baseline ${baselineId}: GMAIL_TOKEN_KEY=secret_text; DB=${productionDatabaseId}; Worker=${workerName}; account=${process.env.CLOUDFLARE_ACCOUNT_ID}`);
 
   if (process.env.MOBILE_UPLOAD_DIAGNOSTICS === 'true') await inspectUploadPreflight({accountId:process.env.CLOUDFLARE_ACCOUNT_ID, token:process.env.CLOUDFLARE_API_TOKEN});
   const message = `source-git-sha:${sourceSha}`;
-  const uploadOutput = wrangler([
+  const uploadOutput = run([
     'versions', 'upload', '--config', configPath, '--keep-vars', '--name', workerName, '--message', message,
   ], 'candidate upload');
   const uploadedIds = [...uploadOutput.matchAll(/Worker Version ID:\s*([a-f0-9-]{36})/g)].map(match => match[1]);
   if (uploadedIds.length !== 1) fail('Could not identify exactly one uploaded Worker version');
   const candidateId = uploadedIds[0];
-  const candidate = versionDetails(candidateId, configPath);
+  const candidate = await visibleCandidateDetails(candidateId, configPath, run, sleep, log);
   assertSafeWorkerVersion(candidate, baseline);
   if (candidate.annotations?.['workers/message'] !== message) fail('Worker candidate is not mapped to this source commit');
 
-  wrangler([
+  run([
     'versions', 'deploy', `${candidateId}@100%`, '--config', configPath, '--name', workerName, '--yes', '--message', message,
   ], 'traffic activation');
 
-  const activeAfter = activeDeployment(configPath);
+  const activeAfter = activeDeployment(configPath, run);
   const deployedId = getActiveVersionId(activeAfter);
   if (deployedId !== candidateId) fail('Traffic verification did not identify the validated Worker candidate');
-  const deployed = versionDetails(deployedId, configPath);
+  const deployed = await visibleCandidateDetails(deployedId, configPath, run, sleep, log);
   assertSafeWorkerVersion(deployed, baseline);
 
   const lines = [
@@ -186,7 +209,7 @@ export async function deployVerifiedWorkerVersion({
     '',
   ].join('\n');
   if (summaryPath) await appendFile(summaryPath, lines);
-  console.log(`Worker version ${deployedId} passed Secret and D1 binding checks for source ${sourceSha}.`);
+  log(`Worker version ${deployedId} passed Secret and D1 binding checks for source ${sourceSha}.`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
