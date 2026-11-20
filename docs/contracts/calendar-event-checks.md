@@ -25,10 +25,12 @@ Rollback: disable this route, keep both additive tables and data. Existing provi
 
 ## One-time local upload handoff (frontend, not implemented here)
 
-1. After sign-in and successful server GET, parse the existing event-checks localStorage keys (`date|calendarId|eventId`) with the current client parser. Snapshot that local map on-device.
-2. Explicitly offer upload for this signed-in owner; do not upload under a different account or on an automatic global event. Preserve server-only checks: upload only local true entries, never blanket false entries.
+1. After sign-in and successful server GET, read localStorage `yj-event-done` as a JSON map from `date|calendarId|eventId` to a positive finite millisecond timestamp (the current writer prunes old entries after 30 days). Split only unambiguous three-part keys and validate real dates/IDs. Snapshot that local map on-device.
+2. Existing local timestamps are only import metadata: PUT does not accept checkedAt, and the server records the upload time. Keep the original timestamp map in the on-device snapshot. Explicitly offer upload for this signed-in owner; do not upload under a different account or on an automatic global event. A missing server key cannot distinguish never-checked from previously-unchecked; preview that conflict and require an explicit choice before importing a stale local true. Preserve server-only checks: upload only local true entries, never blanket false entries.
 3. For each accepted entry generate a UUID clientMutationId and persist the entry→mutation ID mapping on-device before PUT. Retry using the same ID until acknowledged; upload in bounded batches.
 4. Re-read ranges of at most 62 days and verify each acknowledged key. Mark per-account import complete only after all entries are confirmed; retain failed entries for retry. Never delete the original local map on a partial failure.
 5. Calendar ID/event ID may contain delimiters; validate using the original client encoding. Ambiguous keys must be skipped and reported, not guessed. No provider call is needed to upload an opaque local key.
 
 Tests: calendar-checks.test.mjs (concurrent idempotency, uncheck, stale retry, range, owner, 401/origin/validation, Worker dispatcher), migration-metadata.test.mjs.
+
+Account JSON export currently uses its pre-existing fixed table allowlist; it is not expanded here. Calendar checks can be read through this GET in <=62-day ranges. A full account-export extension is a separate integration task.
