@@ -14,6 +14,7 @@ type LoadState = { kind: "loading" } | { kind: "error"; message: string } | { ki
 
 const PERIODS: { id: Period; label: string }[] = [{ id: "all", label: "전체" }, { id: "week", label: "이번 주" }, { id: "d7", label: "최근 7일" }];
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+const WEEKDAY_SUN = ["일", "월", "화", "수", "목", "금", "토"];
 const addDaysIso = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
@@ -29,6 +30,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   const { experiment } = view;
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [period, setPeriod] = useState<Period>("all");
+  const [trendView, setTrendView] = useState<"date" | "weekday">("date");
   const [baseItemId, setBaseItemId] = useState<string | null>(null);
   const loaded = useRef(false);
 
@@ -53,7 +55,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   if (state.kind === "loading") return <div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">인사이트 불러오는 중…</p><span className="v2-skel v2-30d-skel-chips" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div>;
   if (state.kind === "error" || !insights || !record) return <section className="v2-panel v2-30d-panel"><Head id="ins-error" title="인사이트" icon={ChartBar} tone="teal" /><p className="v2-30d-hint" role="alert">인사이트를 불러오지 못했어요 · {state.kind === "error" ? state.message : ""}</p><button type="button" className="v2-btn v2-30d-btn" onClick={() => void load()}><RefreshCw size={15} aria-hidden="true" />다시 시도</button></section>;
 
-  const { summary, daily, items, recovery, streaks, slipping, weekday, suggestion } = insights;
+  const { summary, daily, trend, items, recovery, streaks, slipping, weekday, suggestion } = insights;
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
   const baseOptions = record.items.filter(item => activeIds.includes(item.itemId) || Object.values(item.byDate).some(s => s === "done" || s === "missed"));
 
@@ -73,13 +75,37 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         : <p className="v2-30d-hint">이 기간에 끝난 날이 아직 없어요. 오늘은 하루가 끝나면 집계돼요.</p>}
     </section>
 
+    {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-trend">
-      <Head id="ins-trend" title="일별 달성률" icon={ChartBar} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
-      <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
-        <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
-        {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * 12}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
+      <Head id="ins-trend" title="달성률 추이" icon={ChartBar} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
+      <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
+        <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => setTrendView("date")}>날짜별</button>
+        <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => setTrendView("weekday")}>요일별</button>
       </div>
-      <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
+      {trendView === "date" ? <>
+        {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
+          <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
+          <span>{trend.delta >= 5 ? "최근 3일이 그 전보다 올랐어요. 잘 지켜가고 있어요!" : trend.delta <= -5 ? "최근 3일이 그 전보다 내려갔어요. 오늘 하나만 먼저 지켜볼까요?" : "최근 3일이 그 전과 비슷해요. 꾸준히 이어가고 있어요."}</span>
+        </p> : <p className="v2-30d-hint">4일 이상 기록되면 추세를 알려드려요.</p>}
+        <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
+          <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
+          {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * 12}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
+          {trend.movingAvg.some(p => p.avg !== null) && <svg className="v2-30d-trendline" viewBox={`0 0 ${daily.length} 100`} preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={trend.movingAvg.map((p, i) => p.avg === null ? null : `${i + 0.5},${100 - p.avg}`).filter(Boolean).join(" ")} vectorEffect="non-scaling-stroke" />
+          </svg>}
+        </div>
+        <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
+        {daily.length <= 14 && <div className="v2-30d-axis-wd" aria-hidden="true" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = new Date(`${d.date}T00:00:00Z`).getUTCDay(); return <span key={d.date} data-wd={w === 0 ? "sun" : w === 6 ? "sat" : undefined}>{WEEKDAY_SUN[w]}</span>; })}</div>}
+        <p className="v2-30d-legend"><i className="v2-30d-legend-line" aria-hidden="true" />3일 평균 · 점선은 목표 {TARGET_RATE}%</p>
+      </> : <>
+        <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
+          {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: [40, 65, 50, 80, 55, 35, 60][index], days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
+        </div>
+        <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
+        {!weekday ? <p className="v2-30d-hint">2주 기록이 쌓이면 어떤 요일에 무너지는지 보여드려요. ({Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일)</p>
+          : (() => { const ranked = weekday.filter(w => w.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0)); const best = ranked[0], worst = ranked.at(-1);
+            return best && worst && best !== worst ? <p className="v2-30d-trend-note" data-dir="flat"><span>가장 잘 지킨 요일은 <b>{WEEKDAYS[best.weekday]}요일</b>({best.rate}%), 가장 약한 요일은 <b>{WEEKDAYS[worst.weekday]}요일</b>({worst.rate}%)이에요.</span></p> : null; })()}
+      </>}
     </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">
@@ -114,14 +140,6 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       {slipping.map(s => <p key={s.itemId} className="v2-30d-slip"><span><b lang="ko">{s.label}</b> {s.days}일째 미완료</span><span>{s.doneToday ? "오늘 다시 시작했어요" : "오늘 하면 다시 시작"}</span></p>)}
     </section>
 
-    <section className="v2-panel v2-30d-panel" aria-labelledby="ins-weekday">
-      <Head id="ins-weekday" title="요일별 패턴" icon={CalendarCheck} tone="sky" aside={!weekday ? <span className="v2-30d-sub v2-num">{Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일</span> : undefined} />
-      <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
-        {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: [40, 65, 50, 80, 55, 35, 60][index], days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
-      </div>
-      <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
-      {!weekday && <p className="v2-30d-hint">2주 기록이 쌓이면 어떤 요일에 무너지는지 보여드려요.</p>}
-    </section>
 
     <ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={onOpenDay}
       from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} />

@@ -92,3 +92,17 @@ test('recovery counts a missed day followed by a closed, recorded day; the lowes
   assert.equal(recovery.items[0].rate, 0);
   assert.equal(recovery.lowConfidence, true);
 });
+
+test('trend: a 3-day moving average over recorded days, and the last 3 recorded days against the 3 before', () => {
+  const longer = { ...experiment, today: '2026-11-13' };
+  const days = { '2026-11-06': 'missed', '2026-11-07': 'missed', '2026-11-08': 'done', '2026-11-09': 'done', '2026-11-10': 'done', '2026-11-11': 'done', '2026-11-12': 'done' };
+  const rec = { items: [{ itemId: 'a', label: 'a', byDate: days }, { itemId: 'b', label: 'b', byDate: { ...days, '2026-11-06': 'done' } }], weekly: {} };
+  const { trend, daily } = computeThirtyDayInsights(longer, rec, { period: 'd7' });
+  assert.deepEqual(daily.slice(0, 7).map(d => d.rate), [50, 0, 100, 100, 100, 100, 100]);
+  assert.deepEqual(trend.movingAvg.slice(0, 4).map(d => d.avg), [50, 25, 50, 67]);
+  assert.equal(trend.recent, 100);
+  assert.equal(trend.previous, 67);
+  assert.equal(trend.delta, 33);
+  const short = computeThirtyDayInsights(experiment, record).trend;
+  assert.equal(short.delta, null);
+});

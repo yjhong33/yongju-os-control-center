@@ -31,3 +31,17 @@ section scrolls into view). Proposed replacement, read-only and owner-scoped lik
 → `200 { reflections: Array<{ date: string; dayNumber: number; body: string; updatedAt: number }> }` (non-empty bodies only,
 newest first; `from`/`to` default to the experiment period, clamped to today). Errors follow the day route (401, 404 for
 another user's project). When it ships, `thirty-days-reflections.tsx` switches to one request; nothing else changes.
+
+## Proposed: daily weather for "날씨별 패턴" (frontend handoff to Codex, 2026-11-20)
+
+The user asked to show the day's weather as an icon in 30 Days insights and to compare completion by weather. Today the
+app keeps only the *current* weather (`weather_cache`, one row per user, replaced every 15 minutes), so past days have no
+weather. Proposed, read-only and owner-scoped, using the saved weather location:
+
+`GET /api/weather/daily?from=YYYY-MM-DD&to=YYYY-MM-DD`
+→ `200 { ok: true, location: { label }, days: Array<{ date: string; code: number; tempMax: number; tempMin: number; precipitationMm: number }> }`
+(KST dates; ≤ 62 days; past days from the provider's historical/archive endpoint, stored once per date so a day is never
+fetched twice; missing days omitted; 404 `weather_location_missing` when no location is saved). No new provider keys.
+
+Frontend plan once it exists: a weather icon under each date in 달성률 추이 (날짜별), and a third view "날씨별" grouping
+closed days by condition (맑음 / 흐림 / 비·눈) with the average completion of each (shown after ≥ 3 days per group).
