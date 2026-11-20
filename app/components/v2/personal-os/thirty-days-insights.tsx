@@ -16,13 +16,19 @@ const PERIODS: { id: Period; label: string }[] = [{ id: "all", label: "전체" }
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const WEEKDAY_SUN = ["일", "월", "화", "수", "목", "금", "토"];
 const addDaysIso = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-// Daily weather (WEATHER-DAILY-01, WMO codes). Three groups for 날씨별: 맑음 0–1, 흐림 2–3·45·48, 비·눈 51+.
-type DayWeather = { code: number; tempMax: number; tempMin: number };
+// Daily weather (WEATHER-DAILY-01). Open-Meteo's daily weather_code is the *most severe* condition of the day, so one
+// overcast hour or a brief drizzle decides it (user report 2026-11-20: no clear day in 9 days). Classify by what the
+// day was like instead: 비·눈 = at least 1 mm of precipitation; otherwise 맑음 for codes 0–2 (clear to partly cloudy)
+// and 흐림 for the rest. Sunshine hours / mean cloud cover would be better; proposed to Codex (WEATHER-DAILY-02).
+type DayWeather = { code: number; tempMax: number; tempMin: number; precipitationMm: number };
 type Weather = { kind: "loading" } | { kind: "off"; reason: "no_location" | "failed" } | { kind: "ready"; byDate: Record<string, DayWeather> };
-const weatherGroup = (code: number) => (code <= 1 ? "clear" : code <= 3 || code === 45 || code === 48 ? "cloudy" : "wet");
-const WEATHER_GROUPS = [{ id: "clear", label: "맑음", icon: Sun }, { id: "cloudy", label: "흐림", icon: Cloud }, { id: "wet", label: "비·눈", icon: CloudRain }] as const;
-function WeatherIcon({ code }: { code: number }) {
-  const Icon = code <= 1 ? Sun : code === 2 ? CloudSun : code === 3 ? Cloud : code === 45 || code === 48 ? CloudFog : (code >= 71 && code <= 77) || code === 85 || code === 86 ? CloudSnow : code >= 95 ? CloudLightning : CloudRain;
+const WET_MM = 1;
+const weatherGroup = (w: DayWeather) => (w.precipitationMm >= WET_MM ? "wet" : w.code <= 2 ? "clear" : "cloudy");
+const WEATHER_GROUPS = [{ id: "clear", label: "맑음", icon: CloudSun }, { id: "cloudy", label: "흐림", icon: Cloud }, { id: "wet", label: "비·눈", icon: CloudRain }] as const;
+function WeatherIcon({ w }: { w: DayWeather }) {
+  const { code } = w, snowy = (code >= 71 && code <= 77) || code === 85 || code === 86;
+  const Icon = w.precipitationMm >= WET_MM ? (snowy ? CloudSnow : code >= 95 ? CloudLightning : CloudRain)
+    : code <= 1 ? Sun : code === 2 ? CloudSun : code === 45 || code === 48 ? CloudFog : Cloud;
   return <Icon size={15} weight="duotone" aria-hidden="true" />;
 }
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
@@ -52,7 +58,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         if (r.status === 404) { setWeather({ kind: "off", reason: "no_location" }); return; }
         if (!r.ok) { setWeather({ kind: "off", reason: "failed" }); return; }
         const body = await r.json() as { days?: Array<DayWeather & { date: string }> };
-        setWeather({ kind: "ready", byDate: Object.fromEntries((body.days ?? []).map(d => [d.date, { code: d.code, tempMax: d.tempMax, tempMin: d.tempMin }])) });
+        setWeather({ kind: "ready", byDate: Object.fromEntries((body.days ?? []).map(d => [d.date, { code: d.code, tempMax: d.tempMax, tempMin: d.tempMin, precipitationMm: Number(d.precipitationMm) || 0 }])) });
       }, () => { if (alive) setWeather({ kind: "off", reason: "failed" }); });
     return () => { alive = false; };
   }, [experiment.startDate, experiment.endDate, today, refreshKey]);
@@ -122,7 +128,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         </div>
         <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
         {daily.length <= 14 && <div className="v2-30d-axis-wd" aria-hidden="true" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = new Date(`${d.date}T00:00:00Z`).getUTCDay(); return <span key={d.date} data-wd={w === 0 ? "sun" : w === 6 ? "sat" : undefined}>{WEEKDAY_SUN[w]}</span>; })}</div>}
-        {weather.kind === "ready" && daily.length <= 14 && <div className="v2-30d-axis-wx" aria-label="날씨" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = weather.byDate[d.date]; return <span key={d.date} title={w ? `${Math.round(w.tempMin)}° / ${Math.round(w.tempMax)}°` : undefined}>{w ? <WeatherIcon code={w.code} /> : <i aria-hidden="true" />}</span>; })}</div>}
+        {weather.kind === "ready" && daily.length <= 14 && <div className="v2-30d-axis-wx" aria-label="날씨" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = weather.byDate[d.date]; return <span key={d.date} title={w ? `${Math.round(w.tempMin)}° / ${Math.round(w.tempMax)}°${w.precipitationMm > 0 ? ` · ${w.precipitationMm}mm` : ""}` : undefined}>{w ? <WeatherIcon w={w} /> : <i aria-hidden="true" />}</span>; })}</div>}
         <p className="v2-30d-legend"><i className="v2-30d-legend-line" aria-hidden="true" />3일 평균 · 점선은 목표 {TARGET_RATE}%</p>
       </> : <>
         <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
@@ -185,7 +191,7 @@ function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ d
   if (weather.kind === "loading") return <div className="v2-30d-notes-skel" aria-hidden="true"><span /></div>;
   if (weather.kind === "off") return <p className="v2-30d-hint">{weather.reason === "no_location" ? "설정에서 날씨 위치를 정하면 날씨별 패턴을 보여드려요." : "날씨 기록을 불러오지 못했어요. 잠시 후 다시 볼 수 있어요."}</p>;
   const groups = WEATHER_GROUPS.map(g => {
-    const days = daily.filter(d => d.rate !== null && weather.byDate[d.date] && weatherGroup(weather.byDate[d.date].code) === g.id);
+    const days = daily.filter(d => d.rate !== null && weather.byDate[d.date] && weatherGroup(weather.byDate[d.date]) === g.id);
     return { ...g, days: days.length, rate: days.length ? Math.round(days.reduce((sum, d) => sum + (d.rate ?? 0), 0) / days.length) : null };
   });
   const enough = groups.filter(g => g.days >= 3 && g.rate !== null);
@@ -197,6 +203,7 @@ function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ d
       <span className="v2-30d-meter" aria-hidden="true"><i data-level={(g.rate ?? 0) >= TARGET_RATE ? "high" : "low"} style={{ width: `${g.days >= 3 ? Math.max(g.rate ?? 0, 3) : 0}%` }} /></span>
       <b className="v2-num">{g.days >= 3 && g.rate !== null ? `${g.rate}%` : "–"}</b>
     </li>; })}</ul>
+    <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>맑음 = 맑음~구름 조금, 비·눈 = 하루 강수 1mm 이상. Open-Meteo 일별 추정값이라 기상청 관측과 조금 다를 수 있어요.</span></p>
     <p className="v2-30d-hint">{best && worst && best !== worst ? <>{best.label}인 날 가장 잘 지켰고({best.rate}%), {worst.label}인 날 가장 낮았어요({worst.rate}%).</> : "날씨마다 3일 이상 쌓이면 어떤 날씨에 잘 지키는지 비교해 드려요."}</p>
   </>;
 }
