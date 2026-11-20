@@ -556,3 +556,9 @@ export const calendarEventCheckMutations = sqliteTable("calendar_event_check_mut
   userId: text("user_id").notNull(), clientMutationId: text("client_mutation_id").notNull(), requestHash: text("request_hash").notNull(),
   responseJson: text("response_json").notNull(), createdAt: integer("created_at").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.clientMutationId] })]);
+
+// One immutable closed-day result per owner/date/location revision. NULL payload is an in-flight claim.
+export const weatherDaily = sqliteTable("weather_daily", {
+  userId: text("user_id").notNull(), date: text("date").notNull(), locationVersion: integer("location_version").notNull(),
+  payload: text("payload"), fetchedAt: integer("fetched_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.date, t.locationVersion] })]);
