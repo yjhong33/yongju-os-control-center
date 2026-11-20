@@ -1,8 +1,8 @@
 # 30 Days Project insights — proposed API contract (Claude → Codex handoff)
 
-Status: **proposed**. The Insights tab currently works without a new route. This contract describes moving the calculation to the server.
+Status: aggregate Insights calculation route remains **proposed**. Implemented reads in this branch: daily weather. Frontend is unchanged; the sections below identify the new API handoffs.
 
-## Current implementation (frontend only, no server change)
+## Current Insights computation (frontend only)
 
 - `app/components/v2/personal-os/thirty-days-insights.tsx` calls the existing `GET /api/life/30days/projects/:id/day?date=` once per 4 elapsed days (`coverageDates`, at most 8 calls for 30 days). Each response's `history` covers the selected date and the 3 days before it.
 - `lib/personal-os/thirty-days-insights.mjs` merges the responses (`mergeDayViews`) and computes everything (`computeThirtyDayInsights`). It is pure and deterministic, covered by `tests/personal-os-30days-insights.test.mjs`. There is no model call and no generated text; sentences are fixed templates.
@@ -35,8 +35,7 @@ another user's project). When it ships, `thirty-days-reflections.tsx` switches t
 ## Implemented: daily weather for "날씨별 패턴" (frontend handoff to Codex, 2026-11-20)
 
 The user asked to show the day's weather as an icon in 30 Days insights and to compare completion by weather. Today the
-app keeps only the *current* weather (`weather_cache`, one row per user, replaced every 15 minutes), so past days have no
-weather. Proposed, read-only and owner-scoped, using the saved weather location:
+app previously kept only the *current* weather (`weather_cache`, one row per user, replaced every 15 minutes). The implemented daily API now retains closed-day data by location revision, read-only and owner-scoped, using the saved weather location:
 
 `GET /api/weather/daily?from=YYYY-MM-DD&to=YYYY-MM-DD`
 → `200 { ok: true, location: { label }, days: Array<{ date: string; code: number; tempMax: number; tempMin: number; precipitationMm: number }> }`
