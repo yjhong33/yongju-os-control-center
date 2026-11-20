@@ -22,7 +22,7 @@ test('pinned upload CLI reaches version creation for dashboard Worker without ro
     await writeFile(path.join(dir,'index.js'),'export default {fetch(){return new Response("fixture")}}');
     await writeFile(path.join(dir,'wrangler.json'),JSON.stringify({name:'yongju-os-private-trial',account_id:'a'.repeat(32),main:'index.js',compatibility_date:'2026-05-01'}));
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-    const child=spawn(process.execPath,[path.join(root,'node_modules/wrangler-upload/bin/wrangler.js'),'versions','upload','--keep-vars','--config',path.join(dir,'wrangler.json')],{env:{...process.env,CI:'true',CLOUDFLARE_API_TOKEN:'synthetic-fixture',CLOUDFLARE_API_KEY:'',CLOUDFLARE_EMAIL:'',CLOUDFLARE_API_BASE_URL:`http://127.0.0.1:${server.address().port}`,WRANGLER_SEND_METRICS:'false'},stdio:'ignore'});
+    const child=spawn(process.execPath,[path.join(root,'node_modules/wrangler-upload/bin/wrangler.js'),'versions','upload','--keep-vars','--config',path.join(dir,'wrangler.json')],{env:{...process.env,XDG_CONFIG_HOME:path.join(dir,'config'),WRANGLER_LOG_PATH:path.join(dir,'wrangler.log'),CI:'true',CLOUDFLARE_API_TOKEN:'synthetic-fixture',CLOUDFLARE_API_KEY:'',CLOUDFLARE_EMAIL:'',CLOUDFLARE_API_BASE_URL:`http://127.0.0.1:${server.address().port}`,WRANGLER_SEND_METRICS:'false'},stdio:'ignore'});
     const status=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve);});
     assert.equal(status,1); // The mock deliberately rejects POST; no real Cloudflare mutation occurs.
     assert.ok(calls.some(call=>call.startsWith('POST ')&&call.split('?')[0].endsWith('/versions')),JSON.stringify(calls));
