@@ -151,6 +151,17 @@ export default function ThirtyDaysScreen() {
   const dayCache = useRef(new Map<string, ThirtyDayView>());
   const dayRequest = useRef(0);
   const [switching, setSwitching] = useState(false);
+  const [older, setOlder] = useState<{ forDate: string; history: ThirtyDayView["history"] } | null>(null);
+  useEffect(() => {
+    if (!view || !projectId) return;
+    const target = addDays(view.date, -4);
+    if (addDays(view.date, -1) < view.experiment.startDate) return; // nothing from the experiment before these 4 days
+    if (target < addDays(view.experiment.startDate, -3)) { setOlder({ forDate: view.date, history: [] }); return; }
+    let alive = true;
+    const forDate = view.date;
+    thirtyDaysApi.day(projectId, target).then(data => { if (alive) setOlder({ forDate, history: data.history }); }).catch(() => { /* the 4 recent days still show */ });
+    return () => { alive = false; };
+  }, [projectId, view?.date, view?.experiment.startDate, refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!view) return;
     dayCache.current.set(view.date, view);
@@ -289,15 +300,20 @@ export default function ThirtyDaysScreen() {
   const readOnly = !canEditDate;
   const isToday = view.date === today;
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
-  const historyDates = [-3, -2, -1, 0].map(offset => addDays(view.date, offset));
-  // The day endpoint always sends the 4 days ending at the viewed date. Days before the experiment's start are not
-  // records of this experiment, so 항목별 기록 starts at the start date (e.g. moved to 11/12 → no 11/9–11/11 columns).
-  const historyCols = historyDates.map((date, index) => ({ date, index })).filter(col => col.date >= view.experiment.startDate);
+  // 항목별 기록 shows a week (user request 2026-11-20): the day endpoint sends the 4 days ending at a date, so the
+  // 3 days before come from the view of the date 4 days earlier (read once per viewed date). Days before the
+  // experiment's start, or before an item existed, are blank boxes, so the 7 columns always line up.
+  const historyDates = [-6, -5, -4, -3, -2, -1, 0].map(offset => addDays(view.date, offset));
+  const historyCols = historyDates.map((date, index) => ({ date, index, before: date < view.experiment.startDate }));
+  const olderHistory = older && older.forDate === view.date ? older.history : null;
   // 항목별 기록 follows the current 할 일 list (same items, same order, current names). The day endpoint also returns
   // renamed-away and deleted items; those stay in the data but are not rows here.
   const historyRows = view.items.map(item => {
-    const row = view.history.find(entry => entry.itemId === item.id);
-    return { itemId: item.id, label: item.label, days: row?.days ?? historyDates.map(() => "na" as const) };
+    const recent = view.history.find(entry => entry.itemId === item.id)?.days;
+    const past = olderHistory?.find(entry => entry.itemId === item.id)?.days;
+    // past covers offsets -7..-4 (we use -6..-4 → its indexes 1..3); recent covers -3..0.
+    const days = historyCols.map(({ index, before }) => before ? "na" as const : index < 3 ? (past?.[index + 1] ?? "na") : (recent?.[index - 3] ?? "na"));
+    return { itemId: item.id, label: item.label, days };
   });
   const TODO_PAGE = 6;
   // The list ends with a dashed 추가하기 cell (same as Home) that opens the edit form with its field focused.
@@ -387,12 +403,12 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
-        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date}>{Number(col.date.slice(8))}</span>)}</span>)}
-        {historyCols.length === 0 ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{historyRows.map(row => <li key={row.itemId}>
+        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-30d-dots-week v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date} data-before={col.before || undefined} data-today={col.date === today || undefined}>{Number(col.date.slice(8))}</span>)}</span>)}
+        {view.date < view.experiment.startDate ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{historyRows.map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
-          <span className="v2-30d-dots">{historyCols.map(({ date, index }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(date)} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>
+          <span className="v2-30d-dots v2-30d-dots-week">{historyCols.map(({ date, index }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(date)} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>
         </li>)}</ul>}
-        <div className="v2-30d-legend" aria-hidden="true"><span><i data-state="done" />완료</span><span><i data-state="missed" />미완료</span><span><i data-state="pending" />진행 중</span></div>
+        <div className="v2-30d-legend" aria-hidden="true"><span><i data-state="done" />완료</span><span><i data-state="missed" />미완료</span><span><i data-state="pending" />진행 중</span><span><i data-state="na" />기록 없음</span></div>
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title">

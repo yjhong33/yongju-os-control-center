@@ -549,3 +549,11 @@ html[data-theme="dark"] .v2-30d-trendline polyline { stroke: #A9C6F5; }
 html[data-theme="dark"] .v2-30d-legend-line { background: #A9C6F5; }
 .v2-30d-legend .v2-30d-legend-line { width: 16px; height: 3px; border: 0; border-radius: 2px; background: var(--v2-label-blue) !important; box-shadow: none; }
 html[data-theme="dark"] .v2-30d-legend .v2-30d-legend-line { background: #A9C6F5 !important; }
+/* 항목별 기록 · a week (2026-11-20): 7 columns; "no record" is a visible dashed blank box. */
+.v2-30d-dots-week { gap: 4px; }
+.v2-30d-dots-week > span, .v2-30d-dots-week .v2-30d-dot { width: 15px; }
+.v2-30d-dots-week .v2-30d-dot { height: 15px; }
+.v2-30d-dot[data-state="na"], .v2-30d-legend i[data-state="na"] { border: 1.5px dashed color-mix(in srgb, var(--v2-text-3) 55%, transparent); background: transparent; }
+.v2-30d-dots-week > span[data-before] { color: color-mix(in srgb, var(--v2-text-3) 55%, transparent); }
+.v2-30d-dots-week > span[data-today] { color: var(--v2-primary-ink); font-weight: 800; }
+.v2-30d-legend { flex-wrap: wrap; row-gap: 6px; }
