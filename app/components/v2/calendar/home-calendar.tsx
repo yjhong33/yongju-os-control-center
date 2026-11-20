@@ -3,7 +3,7 @@ import { CalendarDots } from "@phosphor-icons/react/ssr";
 import {googleEventKey,addDays} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
-import { EventCheck, checksVersion, eventCheckKey, isEventDone, subscribeChecks } from "./event-checks";
+import { EventCheck, checksVersion, eventCheckKey, importLocalEventChecks, isEventDone, loadEventChecks, subscribeChecks } from "./event-checks";
 import { AlertTriangle, Check, MoreHorizontal, Plus, RefreshCw, X, Pencil, Trash2 } from "lucide-react";
 import PopoverMenu from "../popover-menu";
 import { calendarSyncState, type CalendarSyncPhase } from "./calendar-auto-sync";
@@ -87,8 +87,9 @@ export default function HomeCalendar({today,dayWord="today",read,onAction}:{toda
  const events=(read.data?.events??[]).filter(e=>e.allDay?e.start<=today&&today<e.end:Date.parse(e.start)<Date.parse(addDays(today,1)+"T00:00:00+09:00")&&Date.parse(e.end)>Date.parse(today+"T00:00:00+09:00"));
  const allDay=events.filter(e=>e.allDay), timed=events.filter(e=>!e.allDay).sort((a,b)=>a.start.localeCompare(b.start));
  const shown=c&&['connected','cached'].includes(c.state);
- // Done marks (this device): re-render when one changes so the row strikes through.
+ // Done marks: the server's record (CAL-CHECK-01) for the days Home swipes through; earlier on-device ticks are uploaded once.
  useSyncExternalStore(subscribeChecks,()=>checksVersion(),()=>0);
+ useEffect(()=>{if(!shown)return;let alive=true;void importLocalEventChecks().finally(()=>{if(alive)void loadEventChecks(addDays(today,-1),addDays(today,1));});return()=>{alive=false;};},[shown,today]);
  const doneSet=(e:GoogleEvent)=>isEventDone(eventCheckKey(today,e.calendarId,e.eventId));
  return <div className="v2-today" aria-label="Today’s Google Calendar events">
   <PrivateReadState read={read}/>

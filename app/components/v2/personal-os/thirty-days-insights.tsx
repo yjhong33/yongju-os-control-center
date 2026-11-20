@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Info, Lightbulb, RefreshCw } from "lucide-react";
-import { ArrowCounterClockwise, CalendarCheck, ChartBar, Fire, ListNumbers, Sparkle } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, CalendarCheck, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, coverageDates, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
@@ -16,6 +16,15 @@ const PERIODS: { id: Period; label: string }[] = [{ id: "all", label: "전체" }
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const WEEKDAY_SUN = ["일", "월", "화", "수", "목", "금", "토"];
 const addDaysIso = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+// Daily weather (WEATHER-DAILY-01, WMO codes). Three groups for 날씨별: 맑음 0–1, 흐림 2–3·45·48, 비·눈 51+.
+type DayWeather = { code: number; tempMax: number; tempMin: number };
+type Weather = { kind: "loading" } | { kind: "off"; reason: "no_location" | "failed" } | { kind: "ready"; byDate: Record<string, DayWeather> };
+const weatherGroup = (code: number) => (code <= 1 ? "clear" : code <= 3 || code === 45 || code === 48 ? "cloudy" : "wet");
+const WEATHER_GROUPS = [{ id: "clear", label: "맑음", icon: Sun }, { id: "cloudy", label: "흐림", icon: Cloud }, { id: "wet", label: "비·눈", icon: CloudRain }] as const;
+function WeatherIcon({ code }: { code: number }) {
+  const Icon = code <= 1 ? Sun : code === 2 ? CloudSun : code === 3 ? Cloud : code === 45 || code === 48 ? CloudFog : (code >= 71 && code <= 77) || code === 85 || code === 86 ? CloudSnow : code >= 95 ? CloudLightning : CloudRain;
+  return <Icon size={15} weight="duotone" aria-hidden="true" />;
+}
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
 function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode }) {
@@ -30,7 +39,23 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   const { experiment } = view;
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [period, setPeriod] = useState<Period>("all");
-  const [trendView, setTrendView] = useState<"date" | "weekday">("date");
+  const [trendView, setTrendView] = useState<"date" | "weekday" | "weather">("date");
+  const [weather, setWeather] = useState<Weather>({ kind: "loading" });
+  // One read of the closed days' weather for the experiment (today is never included; days are cached server-side).
+  useEffect(() => {
+    const to = addDaysIso(today, -1) < experiment.endDate ? addDaysIso(today, -1) : experiment.endDate;
+    if (to < experiment.startDate) { setWeather({ kind: "ready", byDate: {} }); return; }
+    let alive = true;
+    fetch(`/api/weather/daily?from=${experiment.startDate}&to=${to}`, { cache: "no-store", credentials: "same-origin" })
+      .then(async r => {
+        if (!alive) return;
+        if (r.status === 404) { setWeather({ kind: "off", reason: "no_location" }); return; }
+        if (!r.ok) { setWeather({ kind: "off", reason: "failed" }); return; }
+        const body = await r.json() as { days?: Array<DayWeather & { date: string }> };
+        setWeather({ kind: "ready", byDate: Object.fromEntries((body.days ?? []).map(d => [d.date, { code: d.code, tempMax: d.tempMax, tempMin: d.tempMin }])) });
+      }, () => { if (alive) setWeather({ kind: "off", reason: "failed" }); });
+    return () => { alive = false; };
+  }, [experiment.startDate, experiment.endDate, today, refreshKey]);
   const [baseItemId, setBaseItemId] = useState<string | null>(null);
   const loaded = useRef(false);
 
@@ -81,8 +106,9 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
         <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => setTrendView("date")}>날짜별</button>
         <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => setTrendView("weekday")}>요일별</button>
+        <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => setTrendView("weather")}>날씨별</button>
       </div>
-      {trendView === "date" ? <>
+      {trendView === "weather" ? <WeatherPattern weather={weather} daily={daily} /> : trendView === "date" ? <>
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
           <span>{trend.delta >= 5 ? "최근 3일이 그 전보다 올랐어요. 잘 지켜가고 있어요!" : trend.delta <= -5 ? "최근 3일이 그 전보다 내려갔어요. 오늘 하나만 먼저 지켜볼까요?" : "최근 3일이 그 전과 비슷해요. 꾸준히 이어가고 있어요."}</span>
@@ -96,6 +122,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         </div>
         <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
         {daily.length <= 14 && <div className="v2-30d-axis-wd" aria-hidden="true" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = new Date(`${d.date}T00:00:00Z`).getUTCDay(); return <span key={d.date} data-wd={w === 0 ? "sun" : w === 6 ? "sat" : undefined}>{WEEKDAY_SUN[w]}</span>; })}</div>}
+        {weather.kind === "ready" && daily.length <= 14 && <div className="v2-30d-axis-wx" aria-label="날씨" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = weather.byDate[d.date]; return <span key={d.date} title={w ? `${Math.round(w.tempMin)}° / ${Math.round(w.tempMax)}°` : undefined}>{w ? <WeatherIcon code={w.code} /> : <i aria-hidden="true" />}</span>; })}</div>}
         <p className="v2-30d-legend"><i className="v2-30d-legend-line" aria-hidden="true" />3일 평균 · 점선은 목표 {TARGET_RATE}%</p>
       </> : <>
         <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
@@ -151,4 +178,25 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" onClick={onEditItems}>할 일 수정</button>
     </section>}
   </div>;
+}
+
+/** 날씨별: average completion of closed days grouped by weather (shown per group once it has 3 days). */
+function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ date: string; rate: number | null }> }) {
+  if (weather.kind === "loading") return <div className="v2-30d-notes-skel" aria-hidden="true"><span /></div>;
+  if (weather.kind === "off") return <p className="v2-30d-hint">{weather.reason === "no_location" ? "설정에서 날씨 위치를 정하면 날씨별 패턴을 보여드려요." : "날씨 기록을 불러오지 못했어요. 잠시 후 다시 볼 수 있어요."}</p>;
+  const groups = WEATHER_GROUPS.map(g => {
+    const days = daily.filter(d => d.rate !== null && weather.byDate[d.date] && weatherGroup(weather.byDate[d.date].code) === g.id);
+    return { ...g, days: days.length, rate: days.length ? Math.round(days.reduce((sum, d) => sum + (d.rate ?? 0), 0) / days.length) : null };
+  });
+  const enough = groups.filter(g => g.days >= 3 && g.rate !== null);
+  const best = [...enough].sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))[0], worst = [...enough].sort((a, b) => (a.rate ?? 0) - (b.rate ?? 0))[0];
+  return <>
+    <ul className="v2-30d-wx-groups">{groups.map(g => { const Icon = g.icon; return <li key={g.id} data-few={g.days < 3 || undefined}>
+      <span className="v2-30d-wx-ico" data-wx={g.id}><Icon size={20} weight="duotone" aria-hidden="true" /></span>
+      <span className="v2-30d-wx-label">{g.label}<small className="v2-num">{g.days}일</small></span>
+      <span className="v2-30d-meter" aria-hidden="true"><i data-level={(g.rate ?? 0) >= TARGET_RATE ? "high" : "low"} style={{ width: `${g.days >= 3 ? Math.max(g.rate ?? 0, 3) : 0}%` }} /></span>
+      <b className="v2-num">{g.days >= 3 && g.rate !== null ? `${g.rate}%` : "–"}</b>
+    </li>; })}</ul>
+    <p className="v2-30d-hint">{best && worst && best !== worst ? <>{best.label}인 날 가장 잘 지켰고({best.rate}%), {worst.label}인 날 가장 낮았어요({worst.rate}%).</> : "날씨마다 3일 이상 쌓이면 어떤 날씨에 잘 지키는지 비교해 드려요."}</p>
+  </>;
 }
