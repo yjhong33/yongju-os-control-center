@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { StatusBadge } from "../ui";
 import "../settings/settings.css";
 import RichText from "../rich-text";
+import { splitStoredSummary } from "./stored-summary.mjs";
 
 type Detail = {
   item: { id: string; kind: string; title: string; sourceService: string; receivedOn: string | null; topic: string | null; summary: string | null; body: string | null; archivedAt: string | null; provenance?:string };
@@ -39,6 +40,10 @@ export default function LibraryDetail({ id }: { id: string }) {
   if (state.phase === "failed" || !state.data) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the material. It is safe. <button type="button" className="v2-btn" onClick={() => { setState({ phase: "loading" }); setAttempt(n => n + 1); }}>Try again</button></div>;
 
   const { item, original, project, projectReference, lamLinks } = state.data;
+  // Diary-section lessons keep their import record in `summary`; show a couple of its facts, never the JSON.
+  const summary = splitStoredSummary(item.summary);
+  const lesson = summary.provenance;
+  const lessonFacts = lesson ? [lesson.dayNumber ? `Day ${lesson.dayNumber}` : null, lesson.lessonDate ? `Lesson date ${lesson.lessonDate}` : null].filter(Boolean).join(" · ") : "";
   return (
     <div className="v2-settings">
       <Link href="/search" className="v2-back">‹ Search</Link>
@@ -51,7 +56,8 @@ export default function LibraryDetail({ id }: { id: string }) {
       <p className="v2-meta" style={{ margin: 0 }}>Source {SOURCE[item.sourceService] ?? item.sourceService}{item.receivedOn ? ` · ${item.receivedOn}` : ""}{item.topic ? ` · ${item.topic}` : ""}</p>
       <section className="v2-panel" aria-labelledby="lib-body">
         <h2 id="lib-body" className="v2-h2">Saved text</h2>
-        {item.summary && <p className="v2-text v2-plain">{item.summary}</p>}
+        {lessonFacts && <p className="v2-meta" style={{ margin: 0 }}>{lessonFacts}</p>}
+        {summary.text && <p className="v2-text v2-plain">{summary.text}</p>}
         {item.body ? <RichText text={item.body} variant="reading" /> : <p className="v2-meta" style={{ margin: 0 }}>No saved text.</p>}
         <p className="v2-meta" style={{ margin: 0 }}>A copy saved on this site. The original isn’t re-fetched and Notion content isn’t copied.</p>
       </section>
