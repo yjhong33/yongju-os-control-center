@@ -103,7 +103,7 @@ export default function SettingsScreen() {
 
     <section id="display" className="v2-settings-section" aria-labelledby="display-h" hidden={!shown("display")}>
       <h2 id="display-h" className="v2-settings-section-title">Display</h2>
-      <div className="v2-panel"><p className="v2-section-label">Theme</p><ThemeSetting /><p className="v2-meta" style={{ margin: 0 }}>Saved in this browser. Choose separately on other devices.</p></div>
+      <div className="v2-panel"><ThemeSetting /><p className="v2-meta" style={{ margin: 0 }}>Saved in this browser. Choose separately on other devices.</p></div>
     </section>
 
     <section id="connections" className="v2-settings-section" aria-labelledby="connections-h" hidden={!shown("connections")}>

@@ -244,11 +244,11 @@ html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="high"] { background: v
 html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: color-mix(in srgb, var(--hue-mint-fill) 50%, var(--v2-surface)); color: var(--v2-text); }
 html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: color-mix(in srgb, var(--hue-mint-fill) 22%, var(--v2-surface)); color: var(--v2-text); }
 html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="done"] { border-color: var(--hue-mint-fill); background: var(--hue-mint-fill); color: var(--v2-on-check); }
-html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="missed"] { border-color: transparent; background: var(--hue-peach-bg); color: var(--hue-peach); }
+html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="missed"] { border-color: transparent; background: var(--miss-bg); color: var(--miss-ink); }
 html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="high"] { background: var(--hue-mint-fill); }
-html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="low"] { background: var(--hue-peach-fill); }
+html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="low"] { background: var(--miss-fill); }
 html[data-theme] .v2-root .v2-30d-recovery strong[data-level="high"] { color: var(--hue-mint); }
-html[data-theme] .v2-root .v2-30d-recovery strong[data-level="low"] { color: var(--hue-peach); }
+html[data-theme] .v2-root .v2-30d-recovery strong[data-level="low"] { color: var(--miss-ink); }
 html[data-theme] .v2-root .v2-30d-prompts { background: var(--hue-butter-bg); }
 html[data-theme] .v2-root .v2-30d-prompts b { color: var(--hue-butter); }
 /* Section headers: no rule under the title (iOS grouped lists separate by spacing, not lines). */
@@ -300,3 +300,37 @@ html[data-theme] .v2-root .v2-weekly-card .v2-section-label .v2-meta { color: va
 html[data-theme] .v2-root .v2-weekly-card { padding: 12px 12px 14px 14px; gap: 6px; }
 html[data-theme] .v2-root .v2-weekly-card > :is(.v2-weekly-title, .v2-meta, .v2-weekly-body) { padding-left: 35px; }
 html[data-theme] .v2-root .v2-na-labeltab svg { flex: none; opacity: .8; }
+
+/* Round 5 (2026-11-22, user: "Light: use another palette, no pink; Dark is good"). Dark is unchanged.
+   Light moves off the warm cream (with peach it read pinkish) to a cool, clean mist grey with white cards. Peach is not
+   used in Light: This week is ocean teal, yesterday butter, misses a neutral sand; destructive is a clear brick orange on
+   a neutral fill. Misses use their own tokens so Dark keeps its peach. */
+html[data-theme="dark"] .v2-root { --miss-bg: var(--hue-peach-bg); --miss-ink: var(--hue-peach); --miss-fill: var(--hue-peach-fill); }
+html[data-theme="light"] .v2-root {
+  --v2-bg: #F1F3F5; --v2-surface: #FFFFFF; --v2-surface-2: #F4F6F8; --v2-elevated: #FFFFFF;
+  --v2-line: #E1E5EA; --v2-line-soft: #EAEDF1; --v2-input-line: #CBD2DA;
+  --v2-text: #1C1F24; --v2-text-2: #3A4049; --v2-text-3: #687180;
+  --v2-seg-bg: #E9ECF0; --v2-hover: #F4F6F8; --v2-row-hover: #F7F9FA; --v2-placeholder: #8B939F; --v2-dash: #CBD2DA;
+  --v2-todo-cell: #F4F6F8; --v2-room: #F1F3F5; --v2-room-floor: #F1F3F5;
+  --v2-glass-bar: rgb(250 251 252 / .9); --v2-tabbar-bg: rgb(250 251 252 / .9);
+  --card-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 3px 12px rgb(16 24 40 / .06);
+  --hue-peach: #1D6F7C; --hue-peach-bg: #D9EFF2; --hue-peach-fill: #3C9DAD;
+  --miss-bg: #EEE9DD; --miss-ink: #7D6235; --miss-fill: #C9AE7A;
+  --v2-danger: #B0502A; --v2-danger-bg: #F4EEE7; --v2-danger-line: #E5D3C2; --v2-danger-hover: #93421F;
+  --v2-deadline: #946A1E; --v2-deadline-bg: #F5EEDC;
+  --v2-label-rose: #B0502A; --v2-pc-rose: #C46E3C; --v2-pc-rose-ink: #8F4A24;
+}
+html[data-theme="light"], html[data-theme="light"] body { background: #F1F3F5; }
+html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: var(--hue-butter); --day-fill: var(--hue-butter-fill); --day-bg: var(--hue-butter-bg); }
+html[data-theme="light"] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: #F0E0CF; color: var(--v2-danger); }
+
+/* Dark mode switch (Settings › Display), iOS style. */
+.v2-theme-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--v2-text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.v2-theme-switch-track { position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--v2-seg-bg); box-shadow: inset 0 0 0 1px var(--v2-line); transition: background-color 200ms ease; }
+.v2-theme-switch-thumb { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgb(0 0 0 / .18); transition: transform 220ms cubic-bezier(.3, 1.3, .5, 1); }
+.v2-theme-switch[aria-checked="true"] .v2-theme-switch-track { background: var(--hue-mint-fill); box-shadow: none; }
+.v2-theme-switch[aria-checked="true"] .v2-theme-switch-thumb { transform: translateX(20px); }
+.v2-theme-switch:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 4px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .v2-theme-switch-track, .v2-theme-switch-thumb { transition: none; } }
+/* Midnight leftovers (navy translucent sticky bars on Settings, projects and Personal OS): plain page colour now. */
+html[data-theme] .v2-root :is(.v2-project-tabs, .v2-settings-tabs, .v2-pos-sticky) { background: var(--v2-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--v2-line-soft); }

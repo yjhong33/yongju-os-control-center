@@ -67,3 +67,16 @@ as labels; Needs Attention doesn't sync; the Daily label is missing.
   sparkle); This week has a peach compass tile; mail tabs show Inbox / tag icons.
 - Mail: sync stays within the Workers subrequest budget; label tabs list every Gmail label with mail and read the label
   from Gmail when opened, so labels that skip the Inbox (Daily) work. See `docs/contracts/needs-attention-mailbox.md`.
+
+## Round 5 (2026-11-22) — Light palette without pink, Dark mode switch
+
+User feedback: Light needs another palette, no pink (Dark is good); Settings' "Midnight" option and its sample palette
+don't match the current colours — a dark mode on/off toggle is enough.
+
+- Light: cool mist grey page #F1F3F5, white cards with a soft shadow, cool greys for text and lines. Peach is not used in
+  Light: This week is ocean teal, yesterday butter, misses a neutral sand (own `--miss-*` tokens, Dark keeps peach),
+  destructive a brick orange on a neutral fill. Boot and status-bar colours match. Dark unchanged.
+- Settings › Display: one iOS-style "Dark mode" switch (role=switch) instead of the Midnight/Light swatches; leftover
+  navy translucent sticky bars (Settings, project tabs, Personal OS) use the page colour.
+- Verification: `tests/ios-look.browser.mjs` (light background, switch state and flip both ways, no swatches); test:all
+  715 pass; validate, typecheck; lint baseline unchanged.

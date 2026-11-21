@@ -47,7 +47,7 @@ try{
   // Home
   await p.goto(origin+'/');await p.locator('.v2-home-todo, .v2-weekly-card').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
-  assert.equal(home.bg,theme==='light'?'rgb(245, 244, 239)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
+  assert.equal(home.bg,theme==='light'?'rgb(241, 243, 245)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
   assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(41, 40, 38)',`${theme}: solid card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
   // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
@@ -83,6 +83,12 @@ try{
   const sw=await p.evaluate(()=>[...document.querySelectorAll('.v2-swipe[data-open] .v2-swipe-btn')].map(b=>getComputedStyle(b).backgroundColor));
   assert.equal(sw.length,2);assert.ok(sw.every(c=>!/rgb\((0, 113, 227|215, 0, 21|10, 132, 255|255, 69, 58)\)/.test(c)),`soft swipe fills ${sw}`);
   await p.screenshot({path:`${out}/mail-swipe-${theme}.png`,clip:{x:0,y:0,width:390,height:420}});
+  // Settings › Display: one Dark mode switch (no Midnight/Light swatches); it flips the theme and back.
+  await p.goto(origin+'/settings');const dm=p.getByRole('switch',{name:'Dark mode'});await dm.waitFor();
+  assert.equal(await dm.getAttribute('aria-checked'),String(theme==='dark'));assert.equal(await p.locator('.v2-theme-swatch').count(),0);
+  await p.screenshot({path:`${out}/settings-${theme}.png`,clip:{x:0,y:0,width:390,height:520}});
+  await dm.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme==='dark'?'light':'dark');
+  await dm.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme);
   // 30 Days
   await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor();
   const tabsPos=await p.locator('.v2-30d-tabs').evaluate(e=>getComputedStyle(e).position);assert.notEqual(tabsPos,'sticky','기록/인사이트 bar scrolls with the page');await p.screenshot({path:`${out}/30days-${theme}.png`,fullPage:true});
