@@ -1,0 +1,132 @@
+/* iOS system look (2026-11-22, user request: "less Claude-design, more iPhone; professional colours; smaller type").
+   Loaded last (app/layout.tsx), so it re-points the shared design tokens for both themes instead of rewriting every
+   component:
+   - Light: iOS grouped background #F2F2F7 with plain white cards; no warm "room" gradient, no glass on content.
+   - Dark: true black with #1C1C1E cards (iOS dark grouped), no navy gradient or glows.
+   - One accent for actions and selection (Apple blue, AA on white / with white text), iOS green only for "done",
+     iOS red only for destructive actions. Neutral greys for everything else.
+   - System font (SF Pro on Apple devices) at a slightly smaller scale; tighter corner radii like iOS lists. */
+
+html[data-theme="light"] .v2-root, .v2-root {
+  --v2-bg: #F2F2F7; --v2-surface: #FFFFFF; --v2-surface-2: #F2F2F7; --v2-elevated: #FFFFFF;
+  --v2-line: #D8D8DD; --v2-line-soft: #E5E5EA; --v2-input-line: #C7C7CC;
+  --v2-text: #1C1C1E; --v2-text-2: #3A3A3C; --v2-text-3: #6E6E73;
+  --v2-primary: #0071E3; --v2-primary-hover: #0062C4; --v2-primary-soft: #E8F1FD; --v2-primary-ink: #0060C0;
+  --v2-primary-line: #B7D3F7; --v2-primary-soft-hover: #DCEAFC; --v2-on-primary: #FFFFFF; --v2-spin-track: #B7D3F7;
+  --v2-done: #1E7E34; --v2-done-bg: #E7F6EB; --v2-check: #34C759;
+  --v2-danger: #D70015; --v2-danger-bg: #FFEDEC; --v2-danger-line: #F7C6C3; --v2-danger-hover: #A80010;
+  --v2-seg-bg: #E9E9EE; --v2-hover: #F2F2F7; --v2-row-hover: #F7F7FA; --v2-placeholder: #8E8E93; --v2-dash: #C7C7CC;
+  --v2-today-bg: rgb(0 113 227 / .06); --v2-selection: rgb(0 113 227 / .18);
+  --v2-toast-bg: #1C1C1E; --v2-toast-ink: #FFFFFF; --v2-toast-link: #64AAFF;
+  --v2-shadow: rgb(0 0 0 / .08); --v2-shadow-card: none;
+  --v2-shadow-lift: 0 1px 3px rgb(0 0 0 / .08);
+  --v2-shadow-pop: 0 10px 30px rgb(0 0 0 / .16), 0 0 0 .5px rgb(0 0 0 / .08);
+  --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
+  --v2-role-week: #8E8E93; --v2-role-weather: #8E8E93; --v2-role-attention: #8E8E93; --v2-role-project: #8E8E93;
+  --v2-role-learn: #8E8E93; --v2-role-schedule: #8E8E93;
+  --v2-cal-event: #0071E3; --v2-cal-event-ink: #0060C0; --v2-cal-learn: #8E5BD8; --v2-cal-learn-ink: #6B3FB5;
+  --v2-cal-project: #C77700; --v2-cal-project-ink: #8A5300;
+  --v2-r-xl: 18px; --v2-r-lg: 14px; --v2-r-md: 12px; --v2-r-sm: 10px;
+  /* Glass only for the floating tab bar and popovers; content cards are solid. */
+  --v2-glass: #FFFFFF; --v2-glass-soft: #FFFFFF; --v2-glass-read: #FFFFFF; --v2-glass-blur: none;
+  --v2-glass-shadow: none; --v2-glass-shadow-soft: none;
+  --v2-glass-bar: rgb(249 249 249 / .86); --v2-glass-bar-blur: blur(20px) saturate(180%);
+  --v2-tabbar-bg: var(--v2-glass-bar); --v2-pop-bg: rgb(255 255 255 / .98);
+  --v2-room: #F2F2F7; --v2-room-floor: #F2F2F7;
+  --na-sheet: #FFFFFF;
+  accent-color: #0071E3;
+}
+html[data-theme="dark"] .v2-root {
+  --v2-bg: #000000; --v2-surface: #1C1C1E; --v2-surface-2: #2C2C2E; --v2-elevated: #2C2C2E;
+  --v2-line: #38383A; --v2-line-soft: #2C2C2E; --v2-input-line: #48484A;
+  --v2-text: #F5F5F7; --v2-text-2: #D1D1D6; --v2-text-3: #98989F;
+  --v2-primary: #0A84FF; --v2-primary-hover: #409CFF; --v2-primary-soft: #0F2A47; --v2-primary-ink: #5AA9FF;
+  --v2-primary-line: #1D4A7A; --v2-primary-soft-hover: #143457; --v2-on-primary: #FFFFFF; --v2-spin-track: #1D4A7A;
+  --v2-done: #30D158; --v2-done-bg: #0E2E17; --v2-check: #30D158;
+  --v2-danger: #FF453A; --v2-danger-bg: #3A1715; --v2-danger-line: #5C2421; --v2-danger-hover: #FF6961;
+  --v2-seg-bg: #2C2C2E; --v2-hover: #2C2C2E; --v2-row-hover: #242426; --v2-placeholder: #7C7C80; --v2-dash: #48484A;
+  --v2-today-bg: rgb(10 132 255 / .12); --v2-selection: rgb(10 132 255 / .3);
+  --v2-toast-bg: #F2F2F7; --v2-toast-ink: #000000; --v2-toast-link: #0060C0;
+  --v2-shadow: rgb(0 0 0 / .6); --v2-shadow-card: none;
+  --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .1);
+  --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
+  --v2-role-week: #98989F; --v2-role-weather: #98989F; --v2-role-attention: #98989F; --v2-role-project: #98989F;
+  --v2-role-learn: #98989F; --v2-role-schedule: #98989F;
+  --v2-cal-event: #0A84FF; --v2-cal-event-ink: #5AA9FF; --v2-cal-learn: #BF5AF2; --v2-cal-learn-ink: #D49BF7;
+  --v2-cal-project: #FF9F0A; --v2-cal-project-ink: #FFC266;
+  --v2-pop-bg: rgb(44 44 46 / .98); --v2-tabbar-bg: rgb(28 28 30 / .82);
+  --na-sheet: #1C1C1E;
+  accent-color: #0A84FF;
+}
+
+/* Plain backgrounds (no gradients, glows or warm room). */
+html[data-theme="light"], html[data-theme="light"] body { background: #F2F2F7; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #000000; }
+html[data-theme] .v2-root:not(.v2-overlay-root) { background: var(--v2-bg); }
+
+/* Cards: iOS inset-grouped — solid, no border in Light, no blur, tighter radius. */
+html[data-theme] .v2-root :is(.v2-panel, .v2-disc, .v2-mail-msg, .v2-focus, .v2-lam-block, .v2-list, .v2-today-list, .v2-tinted) {
+  border: 0; border-radius: var(--v2-r-lg); background: var(--v2-surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme] .v2-root :is(.v2-panel, .v2-disc, .v2-list) :is(.v2-panel, .v2-disc, .v2-list, .v2-tinted) { background: var(--v2-surface-2); }
+html[data-theme] .v2-root .v2-panel { padding: 16px; gap: 10px; }
+
+/* Type: system font, a step smaller (user request), iOS weights. */
+.v2-root { font-size: 15px; letter-spacing: -.01em; }
+html[data-theme] .v2-root .v2-h1 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+@media (min-width: 1024px) { html[data-theme] .v2-root .v2-h1 { font-size: 24px; line-height: 30px; } }
+html[data-theme] .v2-root .v2-h2 { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; }
+html[data-theme] .v2-root .v2-section-label { font-size: 13px; letter-spacing: 0; }
+.yh-wordmark-text { font-size: 1.12em; font-weight: 600; letter-spacing: -.015em; color: var(--v2-text); white-space: nowrap; }
+
+/* Buttons: iOS filled / tinted / plain. */
+html[data-theme] .v2-root .v2-btn-primary { background: var(--v2-primary); border-color: var(--v2-primary); color: var(--v2-on-primary) !important; }
+html[data-theme] .v2-root .v2-btn-soft { background: var(--v2-primary-soft); border-color: transparent; color: var(--v2-primary-ink) !important; }
+
+/* Touch: no grey flash on tap, no double-tap zoom delay. */
+.v2-root :is(a, button, [role="button"], label, summary) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* Section glyphs: plain grey icons, no coloured tiles. */
+html[data-theme] .v2-root .v2-sec-glyph { --tone: var(--v2-text-3); background: transparent; box-shadow: none; width: 22px; flex-basis: 22px; }
+html[data-theme] .v2-root .v2-sec-icon { background: transparent; box-shadow: none; color: var(--v2-text-3); }
+
+/* Tab bar: the current tab is the accent colour on a light neutral pill (no glow or gradient). */
+html[data-theme] .v2-root .v2-tab[aria-current="page"] { background: color-mix(in srgb, var(--v2-text) 8%, transparent); color: var(--v2-primary) !important; box-shadow: none; animation: none; }
+
+/* This week: a quiet one-line card (user: "too big, too designed"). Label + date small and grey, the theme in body text. */
+html[data-theme] .v2-root .v2-weekly-card { overflow: hidden; border: 0; border-radius: var(--v2-r-lg); padding: 10px 12px 12px 16px; background: var(--v2-surface); box-shadow: none; gap: 2px; }
+html[data-theme] .v2-root .v2-weekly-card::after, html[data-theme] .v2-root .v2-weekly-card::before { display: none; }
+html[data-theme] .v2-root .v2-weekly-card .v2-section-label, html[data-theme] .v2-root .v2-weekly-card .v2-section-label .v2-meta { color: var(--v2-text-3); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+html[data-theme] .v2-root .v2-weekly-title { color: var(--v2-text); font-size: 15px; line-height: 21px; font-weight: 600; }
+html[data-theme] .v2-root .v2-weekly-card :is(.v2-meta, .v2-weekly-body) { color: var(--v2-text-2); font-size: 14px; }
+html[data-theme] .v2-root .v2-weekly-card .v2-icon-btn { color: var(--v2-primary); }
+
+/* 오늘 지킨 일 (user: dark/light colours "too cute"): a neutral card; only the date pill carries the day (today blue,
+   yesterday orange, earlier grey); cells are grey fills; done = iOS green check + muted text. */
+html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-surface); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
+html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #B25000; }
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #FF9F0A; }
+html[data-theme="light"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #6E6E73; }
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #98989F; }
+html[data-theme] .v2-root .v2-home-todo::before { display: none; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-sec-head h2 > span[aria-live] { color: var(--v2-text); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar { background: var(--v2-seg-bg); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar i { background: var(--v2-check); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-count { background: var(--v2-seg-bg); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-count b { color: var(--v2-text); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item { border-color: transparent; background: var(--v2-surface-2); color: var(--v2-text); font-size: 14px; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] { border-color: transparent; background: var(--v2-surface-2); color: var(--v2-text-3); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--v2-check); background: var(--v2-check); color: #FFFFFF; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-box { border-color: var(--v2-input-line); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-dots button[aria-current="true"] span { background: var(--v2-text-2); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-add { border-color: var(--v2-line) !important; color: var(--v2-primary-ink) !important; }
+html[data-theme] .v2-root .v2-30d-ico { background: transparent !important; color: var(--v2-text-3) !important; box-shadow: none !important; }
+
+/* Mail rows: plain white/graphite rows; swipe actions like iOS Mail (solid blue Confirm, solid red Delete). */
+html[data-theme] .v2-root :is(.v2-swipe-front, .v2-swipe-actions) { background: var(--v2-surface); }
+html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--v2-primary); color: #FFFFFF; }
+html[data-theme] .v2-root .v2-swipe-btn[data-kind="delete"], html[data-theme] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: var(--v2-danger); color: #FFFFFF; }
+html[data-theme] .v2-root .v2-na-avatar { background: var(--v2-seg-bg); color: var(--v2-text-2); }
+
+/* iPhone touch basics: no text selection or link callout on controls; momentum scrolling stays native. */
+.v2-root :is(.v2-tabs, .v2-tab, button, .v2-chip, .v2-na-labeltab, .v2-30d-check, .v2-home-todo-item) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

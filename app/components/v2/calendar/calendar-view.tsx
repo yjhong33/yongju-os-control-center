@@ -187,7 +187,9 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
   };
   const onSwipeStart = (event: TouchEvent<HTMLElement>) => {
     const touch = event.touches[0];
-    swipe.current = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dx: 0, active: false } : null;
+    // Not from the screen edges (iOS system gestures) — same rule as the tab swipe (tab-swipe.ts).
+    const edge = touch && (touch.clientX < 24 || touch.clientX > window.innerWidth - 24);
+    swipe.current = touch && !edge && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dx: 0, active: false } : null;
   };
   const onSwipeMove = (event: TouchEvent<HTMLElement>) => {
     const s = swipe.current, touch = event.touches[0];

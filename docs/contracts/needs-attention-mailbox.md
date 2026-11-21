@@ -193,3 +193,15 @@ HTML 정리(서버, 허용 목록 방식):
 - 테스트: `tests/gmail-attention-removed.test.mjs`.
 - 2026-11-12 추가: `POST /api/gmail/attention/:messageId/untrash`(삭제 직후 Undo, `gmail.modify` 필요, `hidden_at` 해제). `GET /api/gmail/connect?access=modify&returnTo=/attention?m=…`는 동의 후 그 화면으로 돌아옴(`/attention`·`/settings`만 허용, HttpOnly 쿠키 10분).
 - 2026-11-12 수정(버그): 동의 콜백이 받은 범위와 관계없이 `gmail.readonly`를 저장해 Delete가 계속 꺼져 있던 문제 → 실제 부여된 범위를 저장. 토큰 `scope`가 여러 값을 가질 수 있어 `normalizeGmailScope`(readonly·modify만 허용, modify 우선)로 판정. 콜백 실패는 JSON 대신 돌아갈 화면으로 `?gmail_error=<code>` 리디렉트(`gmail_modify_not_granted` 신설: Delete를 켜려 했는데 Google이 읽기 전용만 줌), 성공 시 `?gmail=authorized[&delete=on]`. 돌아갈 화면 허용: `/`, `/attention…`, `/settings…`.
+
+## Inbox scope and Gmail label tabs (2026-11-22, user request)
+
+- `GET /api/gmail/attention` accepts `scope=inbox` (every stored received message, newest per thread, not hidden or
+  snoozed; trashed/spam mail already leaves the store) and `label=<id>` (a Gmail label id: system `INBOX`-style or the
+  user's own `Label_123`). The cursor carries scope and label; a cursor from another view is `400 invalid_contract`.
+  Default (no `scope`) keeps the attention cohort unchanged.
+- `GET /api/gmail/attention/summary` adds `labels: [{ id, total, unconfirmed }]` for the user's own labels on received mail.
+- Sync now keeps the user's own label ids (`Label_\d+`) in `labels_json` (no schema change). Messages stored earlier get
+  them when Gmail reports a label change or the message is re-read.
+- UI: the Attention tab lists received mail with tabs All + labels (names from `GET /api/gmail/labels`).
+- Tests: `tests/gmail-mailbox.test.mjs` (inbox scope, label filter + cursor, summary labels), `tests/ios-look.browser.mjs`.

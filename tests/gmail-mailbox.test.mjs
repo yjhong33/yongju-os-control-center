@@ -193,3 +193,29 @@ test('promotion migration and rollback preserve existing mail and triage state',
     db.close();
   }
 });
+
+test('inbox scope lists all received mail (newest per thread) and filters by the user\'s Gmail labels (2026-11-22)', async t => {
+  const { add, call } = await fixture(t);
+  await add('attend001', { labels: ['INBOX', 'Label_12'], at: now - 3 });
+  await add('lowprior1', { category: 'low_priority', labels: ['INBOX', 'Label_12'], at: now - 2 });
+  await add('promo0001', { category: 'low_priority', labels: ['INBOX', 'CATEGORY_PROMOTIONS', 'Label_7'], at: now - 1 });
+  await add('hiddenmsg', { labels: ['INBOX', 'Label_12'], hidden: now - 1 });
+  await add('plainmail', { labels: ['INBOX'], at: now - 4 });
+  // Attention scope (default) keeps its meaning: no low-priority mail.
+  const attention = await call('attention?range=all&status=all&limit=50');
+  assert.ok(!attention.body.items.some(x => x.messageId === 'lowprior1'));
+  // Inbox scope: every received message that isn't hidden, newest first.
+  const inbox = await call('attention?range=all&status=all&scope=inbox&limit=50');
+  assert.equal(inbox.status, 200, JSON.stringify(inbox.body));
+  assert.deepEqual(inbox.body.items.map(x => x.messageId), ['promo0001', 'lowprior1', 'attend001', 'plainmail']);
+  // Label filter, with a stable cursor across pages.
+  const first = await call('attention?range=all&status=all&scope=inbox&label=Label_12&limit=1');
+  assert.deepEqual(first.body.items.map(x => x.messageId), ['lowprior1']);
+  const second = await call('attention?range=all&status=all&scope=inbox&label=Label_12&limit=1&cursor=' + first.body.page.nextCursor);
+  assert.deepEqual(second.body.items.map(x => x.messageId), ['attend001']);
+  assert.equal((await call('attention?range=all&status=all&scope=inbox&label=Label_7&limit=1&cursor=' + first.body.page.nextCursor)).status, 400, 'cursor is tied to its label');
+  for (const bad of ['scope=everything', 'scope=inbox&label=bad%20label', 'scope=inbox&label=Label_x']) assert.equal((await call('attention?range=all&' + bad)).status, 400, bad);
+  // Summary: label counts over received mail (user labels only).
+  const summary = await call('attention/summary', { connection: { state: 'connected', scopes: 'fixture' } });
+  assert.deepEqual(summary.body.labels, [{ id: 'Label_12', total: 2, unconfirmed: 2 }, { id: 'Label_7', total: 1, unconfirmed: 1 }]);
+});

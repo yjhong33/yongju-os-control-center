@@ -12,7 +12,7 @@ export type MailboxPage = {
   page: { limit: number; hasMore: boolean; nextCursor?: string | null };
   sync: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean; nextAllowedAt?: number | null };
 };
-export type MailboxSummary = { ok: true; state: string; badge: number; canDelete?: boolean; byCategory: Partial<Record<AttentionCategory, { total: number; unconfirmed: number }>>; sync?: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean } };
+export type MailboxSummary = { ok: true; state: string; badge: number; canDelete?: boolean; labels?: Array<{ id: string; total: number; unconfirmed: number }>; byCategory: Partial<Record<AttentionCategory, { total: number; unconfirmed: number }>>; sync?: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean } };
 export type MailContent = {
   ok: true; messageId: string; threadId: string; rfc822MessageId: string | null; subject: string;
   from: { name: string | null; email: string }; to: Array<{ name: string | null; email: string }>; receivedAt: number; category: string; labels: string[];
@@ -68,8 +68,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const attentionApi = {
-  list: (status: AttentionStatus, category: AttentionCategory | "all", cursor?: string | null) => {
+  /** `inbox` (2026-11-22): every received mail, optionally one Gmail label; otherwise the attention cohort. */
+  list: (status: AttentionStatus, category: AttentionCategory | "all", cursor?: string | null, inbox?: { label: string | null }) => {
     const q = new URLSearchParams({ range: "all", status, category, limit: "50" });
+    if (inbox) { q.set("scope", "inbox"); if (inbox.label) q.set("label", inbox.label); }
     if (cursor) q.set("cursor", cursor);
     return call<MailboxPage>(`attention?${q}`);
   },
