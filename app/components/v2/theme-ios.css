@@ -334,3 +334,40 @@ html[data-theme="light"] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="
 @media (prefers-reduced-motion: reduce) { .v2-theme-switch-track, .v2-theme-switch-thumb { transition: none; } }
 /* Midnight leftovers (navy translucent sticky bars on Settings, projects and Personal OS): plain page colour now. */
 html[data-theme] .v2-root :is(.v2-project-tabs, .v2-settings-tabs, .v2-pos-sticky) { background: var(--v2-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--v2-line-soft); }
+
+/* Round 6 (2026-11-22, user: "peach still reads pink; make Light like Claude's light mode with other colours").
+   Light follows Claude's light UI: ivory page, white cards edged by a hairline ring and a faint shadow, warm slate text.
+   Accents come from the same family minus clay/fig (the pink-leaning ones): olive (done), sky (schedule, actions),
+   heather (projects), manilla (mail, notes, yesterday), cactus (this week); misses are oat. No peach anywhere —
+   Dark keeps its neutrals and only swaps peach for cactus/manilla/oat and an ochre destructive. */
+html[data-theme="light"] .v2-root {
+  --v2-bg: #FAF9F5; --v2-surface: #FFFFFF; --v2-surface-2: #F5F4EE; --v2-elevated: #FFFFFF;
+  --v2-line: #E4E1D7; --v2-line-soft: #EDEBE4; --v2-input-line: #D3D0C5;
+  --v2-text: #141413; --v2-text-2: #3D3D3A; --v2-text-3: #6F6E69;
+  --v2-seg-bg: #EFEDE6; --v2-hover: #F5F4EE; --v2-row-hover: #F8F7F2; --v2-placeholder: #8E8C85; --v2-dash: #D3D0C5;
+  --v2-todo-cell: #F5F4EE; --v2-room: #FAF9F5; --v2-room-floor: #FAF9F5;
+  --v2-glass-bar: rgb(252 251 248 / .92); --v2-tabbar-bg: rgb(252 251 248 / .92);
+  --card-shadow: 0 0 0 1px rgb(20 20 19 / .06), 0 2px 6px rgb(20 20 19 / .04);
+  --v2-primary: #3F6E9C; --v2-primary-hover: #345D86; --v2-primary-soft: #E6EEF6; --v2-primary-ink: #345F8A; --v2-primary-line: #C7D7E8;
+  --v2-primary-soft-hover: #DAE6F2; --v2-spin-track: #C7D7E8; --v2-today-bg: rgb(106 155 204 / .08); --v2-selection: rgb(106 155 204 / .22);
+  --hue-mint: #55663C; --hue-mint-bg: #E8EDDF; --hue-mint-fill: #788C5D;
+  --hue-sky: #3F6E9C; --hue-sky-bg: #E3ECF5; --hue-sky-fill: #6A9BCC;
+  --hue-lav: #57557E; --hue-lav-bg: #E9E8F1; --hue-lav-fill: #8E8BB2;
+  --hue-butter: #765C25; --hue-butter-bg: #F3EBD8; --hue-butter-fill: #C4A060;
+  --hue-peach: #3D6964; --hue-peach-bg: #E0ECE9; --hue-peach-fill: #6E9E97;
+  --v2-check: #788C5D; --v2-on-check: #FFFFFF; --v2-done: #55663C; --v2-done-bg: #E8EDDF;
+  --miss-bg: #EDE8DE; --miss-ink: #75664C; --miss-fill: #BCAD90;
+  --v2-cal-event: #6A9BCC; --v2-cal-event-ink: #3F6E9C;
+  --v2-pc-blue: #6A9BCC; --v2-pc-blue-ink: #3F6E9C; --v2-pc-green: #788C5D; --v2-pc-green-ink: #55663C;
+  --v2-pc-violet: #8E8BB2; --v2-pc-violet-ink: #57557E; --v2-pc-amber: #C4A060; --v2-pc-amber-ink: #765C25;
+  accent-color: #3F6E9C;
+}
+html[data-theme="light"], html[data-theme="light"] body { background: #FAF9F5; }
+html[data-theme="dark"] .v2-root {
+  --hue-peach: #9CC9C1; --hue-peach-bg: rgb(156 201 193 / .16); --hue-peach-fill: #7FB3AB;
+  --miss-bg: rgb(205 187 152 / .18); --miss-ink: #CDBB98; --miss-fill: #B5A27F;
+  --v2-danger: #DA8F4E; --v2-danger-bg: #3A2F24; --v2-danger-line: #5A4532; --v2-danger-hover: #E6A469;
+  --v2-label-rose: #DA8F4E; --v2-pc-rose: #DA8F4E; --v2-pc-rose-ink: #EBB27E;
+}
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: var(--hue-butter); --day-fill: var(--hue-butter-fill); --day-bg: var(--hue-butter-bg); }
+html[data-theme="light"] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: #EFE3D3; }

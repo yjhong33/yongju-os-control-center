@@ -80,3 +80,15 @@ don't match the current colours — a dark mode on/off toggle is enough.
   navy translucent sticky bars (Settings, project tabs, Personal OS) use the page colour.
 - Verification: `tests/ios-look.browser.mjs` (light background, switch state and flip both ways, no swatches); test:all
   715 pass; validate, typecheck; lint baseline unchanged.
+
+## Round 6 (2026-11-22) — Claude-like Light, no peach
+
+User feedback: peach still reads pink; make Light like Claude's light mode with other colours.
+
+- Light: ivory page #FAF9F5, white cards edged by a hairline ring and faint shadow, warm slate text (#141413 /
+  #3D3D3A / #6F6E69). Accents from the same family minus the pink-leaning clay/fig: olive (done), sky (schedule and
+  actions), heather (projects), manilla (mail, notes, yesterday), cactus (this week); misses are oat.
+- Dark keeps its neutrals; peach is replaced by cactus (this week), manilla (yesterday), oat (misses) and an ochre
+  destructive. Boot and status-bar colours match.
+- Verification: `tests/ios-look.browser.mjs` light background rgb(250, 249, 245); test:all; validate; typecheck; lint
+  baseline unchanged.

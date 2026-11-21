@@ -47,7 +47,7 @@ try{
   // Home
   await p.goto(origin+'/');await p.locator('.v2-home-todo, .v2-weekly-card').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
-  assert.equal(home.bg,theme==='light'?'rgb(241, 243, 245)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
+  assert.equal(home.bg,theme==='light'?'rgb(250, 249, 245)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
   assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(41, 40, 38)',`${theme}: solid card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
   // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
