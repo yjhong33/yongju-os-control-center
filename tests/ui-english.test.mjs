@@ -23,6 +23,7 @@ const NOT_UI = new Map([
   ['app/components/v2/launch-screen.tsx', 'intended Korean (UX-26): the start screen design\'s waiting line 잠시만 기다려 주세요; the rest stays English'],
   ['app/components/v2/personal-os/thirty-days-screen.tsx', 'intended Korean (user request 2026-11-12): the 30 Days record screen is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-manage.tsx', 'intended Korean (user request 2026-11-12): the 30 Days list manager is part of the Korean record screen'],
+  ['app/components/v2/personal-os/item-icon.tsx', 'Korean keywords that pick a to-do icon from the item name (matching data, not UI text)'],
   ['app/components/v2/personal-os/thirty-days-insights.tsx', 'intended Korean (user request 2026-11-12): the 30 Days insights tab is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-reflections.tsx', 'intended Korean (user request 2026-11-15): the reflections list in the 30 Days insights tab is written in Korean'],
   ['app/components/v2/save-feedback.tsx', 'intended Korean (user request 2026-11-17): a Korean save button (저장) answers in Korean (저장됨)'],

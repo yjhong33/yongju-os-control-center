@@ -44,8 +44,8 @@ try{
   // Home
   await p.goto(origin+'/');await p.locator('.v2-home-todo, .v2-weekly-card').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
-  assert.equal(home.bg,theme==='light'?'rgb(242, 242, 245)':'rgb(27, 27, 29)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
-  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(37, 37, 40)',`${theme}: solid card (${home.panelBg})`);
+  assert.equal(home.bg,theme==='light'?'rgb(245, 244, 239)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
+  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(41, 40, 38)',`${theme}: solid card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
   // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
   await p.locator('.v2-today-allday li').nth(1).waitFor();await p.locator('.v2-today-list li').nth(1).waitFor();

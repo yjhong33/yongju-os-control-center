@@ -41,7 +41,7 @@ async function fixture(t) {
   const db = h.db();
   await db.prepare("INSERT INTO gmail_connection(user_id,token_enc,scopes,state,generation) VALUES(?,'fixture','fixture','disconnected',1)").bind("owner").run();
   async function add(id, options = {}) {
-    const { owner = 'owner', category = 'general', labels = [], subject = 'Example', at = now - 1,
+    const { owner = 'owner', category = 'general', labels = ['INBOX'], subject = 'Example', at = now - 1,
       pinned = null, hidden = null, snoozed = null, confirmed = null, thread = id } = options;
     await db.prepare(`INSERT INTO gmail_attention_messages
       (user_id,message_id,thread_id,sender,sender_email,subject,snippet,received_at,labels_json,category,
@@ -68,7 +68,7 @@ test('mailbox filters legacy promotions and pages a stable thread cohort with pi
   await add('general02', { at: now - 10 * 86400000 });
   await add('general03', { thread: 'general01', at: now - 2 });
   await add('pinned001', { pinned: now - 1 });
-  await add('promoted1', { category: 'low_priority', labels: ['CATEGORY_PROMOTIONS'], confirmed: now - 1 });
+  await add('promoted1', { category: 'low_priority', labels: ['INBOX', 'CATEGORY_PROMOTIONS'], confirmed: now - 1 });
   await add('promoted2', { category: 'low_priority', subject: 'Weekly newsletter' });
   await add('lowprior1', { category: 'low_priority' });
   const first = await call('attention?range=all&limit=1');
@@ -102,7 +102,8 @@ test('mailbox filters legacy promotions and pages a stable thread cohort with pi
 test('badge excludes promotions, confirmed, low priority, hidden and active snoozes', async t => {
   const { add, call } = await fixture(t);
   await add('included1');
-  await add('promoted1', { labels: ['CATEGORY_PROMOTIONS'] });
+  await add('promoted1', { labels: ['INBOX', 'CATEGORY_PROMOTIONS'] });
+  await add('archived2', { labels: ['UNREAD'] }); // archived in Gmail: handled, not counted
   await add('confirm01', { confirmed: now - 1 });
   await add('lowprior1', { category: 'low_priority' });
   await add('hidden001', { hidden: now - 1 });
@@ -216,8 +217,13 @@ test('inbox scope lists all received mail (newest per thread) and filters by the
   const second = await call('attention?range=all&status=all&scope=inbox&label=Label_12&limit=1&cursor=' + first.body.page.nextCursor);
   assert.deepEqual(second.body.items.map(x => x.messageId), ['attend001']);
   assert.equal((await call('attention?range=all&status=all&scope=inbox&label=Label_7&limit=1&cursor=' + first.body.page.nextCursor)).status, 400, 'cursor is tied to its label');
+  // A label tab also lists that label's mail outside the Inbox (Gmail filters that skip the Inbox, e.g. Daily); never Trash.
+  const third = await call('attention?range=all&status=all&scope=inbox&label=Label_12&limit=1&cursor=' + second.body.page.nextCursor);
+  assert.deepEqual(third.body.items.map(x => x.messageId), ['archived1']);
+  assert.equal(third.body.page.hasMore, false);
+  assert.ok(!attention.body.items.some(x => x.messageId === 'archived1'), 'attention only counts mail in the Inbox');
   for (const bad of ['scope=everything', 'scope=inbox&label=bad%20label', 'scope=inbox&label=Label_x']) assert.equal((await call('attention?range=all&' + bad)).status, 400, bad);
-  // Summary: label counts over received mail (user labels only).
+  // Summary: label counts over the label's mail in and out of the Inbox (user labels only).
   const summary = await call('attention/summary', { connection: { state: 'connected', scopes: 'fixture' } });
-  assert.deepEqual(summary.body.labels, [{ id: 'Label_12', total: 2, unconfirmed: 2 }, { id: 'Label_7', total: 1, unconfirmed: 1 }]);
+  assert.deepEqual(summary.body.labels, [{ id: 'Label_12', total: 3, unconfirmed: 3 }, { id: 'Label_7', total: 1, unconfirmed: 1 }]);
 });

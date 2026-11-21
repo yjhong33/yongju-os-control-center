@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@phosphor-icons/react/ssr";
+import { ItemIcon } from "../personal-os/item-icon";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { thirtyDaysApi, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
@@ -307,6 +308,7 @@ export default function HomeTodo() {
             : <li key={cell.id}>
             <button type="button" className="v2-home-todo-item" aria-pressed={cell.done} aria-busy={pending.has(cell.id) || undefined} disabled={!editable} onClick={() => void toggle(cell)}>
               <span className="v2-home-todo-box" aria-hidden="true">{cell.done && <Check size={11} weight="bold" />}</span>
+              <ItemIcon label={cell.label} size={15} />
               <span className="v2-home-todo-label" lang="ko">{cell.label}</span>
             </button>
           </li>)}

@@ -205,3 +205,24 @@ HTML 정리(서버, 허용 목록 방식):
   them when Gmail reports a label change or the message is re-read.
 - UI: the Attention tab lists received mail with tabs All + labels (names from `GET /api/gmail/labels`).
 - Tests: `tests/gmail-mailbox.test.mjs` (inbox scope, label filter + cursor, summary labels), `tests/ios-look.browser.mjs`.
+
+## 2026-11-22 (2) — sync budget, labels outside the Inbox
+
+User report: "Needs Attention doesn't sync" and "the Daily label isn't there".
+
+- **Sync budget.** A sync read metadata for every listed message (latest 20 + backfill 20 + history) plus 40 re-checks,
+  about 65 Gmail calls; Workers allow 50 external subrequests per invocation, so once the mailbox was large every
+  sync failed. Now every Gmail call of `POST attention/sync` stays within 46: new mail first (latest, history, then
+  backfill), then listed mail not read for 10 minutes, then re-checks. Backfill and history only advance when all their
+  new mail was read, so nothing is skipped (`tests/gmail-attention.test.mjs`, budget tests).
+- **Attention needs the Inbox.** scope `attention` (Home, badge) now also requires the `INBOX` label: archived mail is
+  handled, and label mail that skips the Inbox never counts.
+- **Label tabs.** `GET attention?scope=inbox&label=Label_n` lists that label's mail in and out of the Inbox (never
+  Trash/Spam); `summary.labels` counts the same. The client shows every user label from `GET /api/gmail/labels` that
+  has mail.
+- **New `POST attention/label-sync {labelId}`** (`Label_\d+`): refresh + profile + one label list + at most 20 metadata
+  reads; stores only mail not yet stored (`ON CONFLICT DO NOTHING`, same classification); returns
+  `{ ok, labelId, listed, stored }`. The Mail screen calls it when a label tab opens (at most every 5 minutes per label).
+- `POST attention/recheck` also returns `gone` (deleted/trashed); `removed` keeps its meaning (gone or archived).
+  A label tab drops only `gone`.
+- No schema change, no new scope (read-only list/metadata as before).

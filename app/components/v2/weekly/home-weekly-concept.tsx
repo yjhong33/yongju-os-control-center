@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import { Compass } from "@phosphor-icons/react/ssr";
 import {Pencil} from 'lucide-react';
 import {usePrivateRead, PrivateReadState} from '../private-read';
 import {weekRangeLabel, weekStartOf} from '@/lib/integrations/weekly-concept.mjs';
@@ -13,7 +14,7 @@ export default function HomeWeeklyConcept({today}:{today:string}) {
   const empty = !read.error && read.data && !item;
   return <section className="v2-panel v2-weekly-card v2-tinted v2-role-week" aria-labelledby="home-weekly-heading">
     <div className="v2-weekly-card-head">
-      <h2 id="home-weekly-heading" className="v2-section-label">This week <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
+      <h2 id="home-weekly-heading" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="peach" aria-hidden="true"><Compass size={15} weight="duotone" /></span>This week <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
       <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="Open this week’s theme" title={item?'Edit theme':'Write a theme'}><Pencil size={16} aria-hidden="true" /></Link>
     </div>
     <PrivateReadState read={read} />

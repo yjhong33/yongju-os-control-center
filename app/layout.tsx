@@ -24,13 +24,13 @@ export const metadata: Metadata = {
 
 /** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). The app does not zoom (user request, 2026-10-26):
  * maximum-scale=1 + user-scalable=no, plus touch-action and the gesturestart guard below for iOS, which ignores the meta. */
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#1B1B1D", colorScheme: "dark light" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#1F1E1C", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
 // Save feedback (2026-11-17): announce same-origin /api writes as "yj-api-write" events. It must run before any module,
 // because data sources keep their own reference to fetch from load time; save-feedback.tsx listens and shows "Saved".
 const WRITE_BOOT = "(function(){var f=window.fetch;if(!f||f.__yj)return;var n=0;function e(d){try{window.dispatchEvent(new CustomEvent('yj-api-write',{detail:d}))}catch(x){}}var w=function(i,o){var m=String((o&&o.method)||(i&&typeof i==='object'&&i.method)||'GET').toUpperCase();var u=typeof i==='string'?i:(i&&i.url)||String(i);var p='';try{var q=new URL(u,location.href);if(q.origin===location.origin)p=q.pathname}catch(x){}if(m==='GET'||m==='HEAD'||m==='OPTIONS'||p.indexOf('/api/')!==0)return f.apply(window,arguments);var id=++n;e({id:id,phase:'start',path:p});return f.apply(window,arguments).then(function(r){e({id:id,phase:'end',ok:r.ok,status:r.status,path:p});return r},function(x){e({id:id,phase:'end',ok:false,path:p});throw x})};w.__yj=1;window.fetch=w})();";
-const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F2F2F5')}}catch(e){document.documentElement.dataset.theme='dark'}";
+const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#F5F4EF')}}catch(e){document.documentElement.dataset.theme='dark'}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white.
 // UX-26: the Curlio start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before
 // first paint. An installed app (standalone) keeps it dark to continue Android's dark system splash, then fades into Light.
@@ -48,8 +48,8 @@ const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg);opac
   + `@media (prefers-reduced-motion:reduce){.yh-launch .yh-moment-ring,.yh-launch .yh-moment-dot,.yh-launch .yh-moment-orbit,.yh-launch-word,.yh-launch-foot,.yh-launch-breathe{animation:none}.yh-launch-wait{animation:curlio-show 1ms ${D(1.6)} both}}`;
 // Start screen edge to edge (2026-11-21): iOS paints the status-bar strip and the home-indicator strip with the page
 // background, not with the fixed start screen, so the root takes the start screen's colour while it is mounted.
-const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#161616!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#F2F2F5!important}@media (display-mode:standalone){html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#161616!important}}";
-const PAINT_BOOT = LAUNCH_ROOT + "html{background:#1B1B1D;color-scheme:dark}html[data-theme=light]{background:#F2F2F5;color-scheme:light}html[data-theme=light] .yh-launch{background:#F2F2F5!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
+const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#161616!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#F5F4EF!important}@media (display-mode:standalone){html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#161616!important}}";
+const PAINT_BOOT = LAUNCH_ROOT + "html{background:#1F1E1C;color-scheme:dark}html[data-theme=light]{background:#F5F4EF;color-scheme:light}html[data-theme=light] .yh-launch{background:#F5F4EF!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

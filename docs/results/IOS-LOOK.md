@@ -54,3 +54,16 @@ Light is all white, give cards depth or colour labels; review as a senior UX des
 - Verification: `tests/ios-look.browser.mjs` (plain cards, distinct pastel tiles, Light card shadow, swipe fills not
   vivid blue/red, Today separators/type, Inbox tab, non-sticky 30 Days tabs) with screenshots in Light/Dark; test:all
   712 pass; validate, typecheck; lint baseline unchanged; 30 Days manage, calendar, save label and dock browser tests.
+
+## Round 4 (2026-11-22) — warm neutrals, icons as labels, mail sync
+
+User feedback: still a hazy whitish grey (avoid it; Claude's UI colours are a fine reference); use more varied icons
+as labels; Needs Attention doesn't sync; the Daily label is missing.
+
+- Warm, solid neutrals: Light cream #F5F4EF page with white cards and a warm shadow; Dark charcoal #1F1E1C with
+  #292826 cards; no white-alpha overlays or light top edges (they read as haze). Boot and status-bar colours match.
+- Icons: every to-do item (Home and 30 Days) shows an icon picked from its words (`item-icon.tsx`: 기상→alarm,
+  물 마시기→drop, 손톱→hand, 눕지→bed, 운동→barbell, 회고→note, 코딩→code, 릴스/영상→film, 독서→book …, else
+  sparkle); This week has a peach compass tile; mail tabs show Inbox / tag icons.
+- Mail: sync stays within the Workers subrequest budget; label tabs list every Gmail label with mail and read the label
+  from Gmail when opened, so labels that skip the Inbox (Daily) work. See `docs/contracts/needs-attention-mailbox.md`.

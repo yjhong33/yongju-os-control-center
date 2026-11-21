@@ -259,3 +259,44 @@ html[data-theme="dark"] .v2-root { --hue-peach-bg: rgb(243 189 142 / .22); }
 html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: rgb(108 199 162 / .42); }
 html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: rgb(108 199 162 / .16); }
 html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--hue-mint-bg); color: var(--hue-mint); }
+
+/* Round 4 (2026-11-22, user: "there's still a hazy whitish grey; avoid it — Claude's UI colours are a fine reference;
+   use more varied icons, icons work as labels").
+   Neutrals are warm (Claude-like charcoal and cream) and solid: no white-alpha overlays, no light top edges, no
+   frosted greys. Light: cream page, white cards with a soft warm shadow. Dark: warm charcoal page, cards one step up. */
+html[data-theme="light"] .v2-root {
+  --v2-bg: #F5F4EF; --v2-surface: #FFFFFF; --v2-surface-2: #F5F4EF; --v2-elevated: #FFFFFF;
+  --v2-line: #E3E1D8; --v2-line-soft: #ECEAE3; --v2-input-line: #CFCCC2;
+  --v2-text: #1F1E1D; --v2-text-2: #3D3C39; --v2-text-3: #73716B;
+  --v2-seg-bg: #ECEAE3; --v2-hover: #F5F4EF; --v2-row-hover: #F8F7F3; --v2-placeholder: #8F8C84; --v2-dash: #CFCCC2;
+  --v2-todo-cell: #F6F5F0; --v2-room: #F5F4EF; --v2-room-floor: #F5F4EF;
+  --v2-glass-bar: rgb(252 251 248 / .9); --v2-tabbar-bg: rgb(252 251 248 / .9);
+  --card-shadow: 0 1px 2px rgb(60 50 30 / .05), 0 3px 12px rgb(60 50 30 / .06);
+}
+html[data-theme="dark"] .v2-root {
+  --v2-bg: #1F1E1C; --v2-surface: #292826; --v2-surface-2: #32312E; --v2-elevated: #32312E;
+  --v2-line: #3B3A36; --v2-line-soft: #31302D; --v2-input-line: #4B4944;
+  --v2-text: #EFEDE6; --v2-text-2: #C9C6BC; --v2-text-3: #9D9A90;
+  --v2-seg-bg: #33322F; --v2-hover: #32312E; --v2-row-hover: #2D2C2A; --v2-placeholder: #807D75; --v2-dash: #4B4944;
+  --v2-todo-cell: #31302D; --v2-room: #1F1E1C; --v2-room-floor: #1F1E1C;
+  --v2-pop-bg: #32312E; --v2-tabbar-bg: rgb(41 40 38 / .92); --v2-glass-bar: rgb(41 40 38 / .92);
+  --v2-primary-soft: #2D3340; --v2-primary-soft-hover: #343B4A; --v2-primary-line: #44506A;
+  --v2-toast-bg: #EFEDE6; --v2-toast-ink: #1F1E1C;
+  --card-shadow: none; --na-sheet: #292826;
+}
+html[data-theme="light"], html[data-theme="light"] body { background: #F5F4EF; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #1F1E1C; }
+/* Inputs and chips sit on solid warm fills, not translucent white. */
+html[data-theme="dark"] .v2-root :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]) { background-color: #242321; }
+html[data-theme] .v2-root .v2-na-labeltab[aria-pressed="true"] { background: var(--v2-text); color: var(--v2-bg); }
+
+/* Icons as labels: every to-do item carries a small icon from its words; This week gets its own tile. */
+html[data-theme] .v2-root .v2-item-icon { flex: none; color: var(--v2-text-3); }
+html[data-theme] .v2-root :is(.v2-home-todo-item, .v2-30d-check)[aria-pressed="true"] .v2-item-icon { color: var(--hue-mint); }
+html[data-theme] .v2-root .v2-home-todo-item, html[data-theme] .v2-root .v2-30d-check { gap: 7px; }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="peach"] { --tile: var(--hue-peach-bg); --tone: var(--hue-peach); }
+html[data-theme] .v2-root .v2-weekly-card .v2-section-label { display: flex; align-items: center; gap: 9px; color: var(--v2-text); font-size: 15px; font-weight: 600; }
+html[data-theme] .v2-root .v2-weekly-card .v2-section-label .v2-meta { color: var(--v2-text-3); font-size: 12px; font-weight: 400; }
+html[data-theme] .v2-root .v2-weekly-card { padding: 12px 12px 14px 14px; gap: 6px; }
+html[data-theme] .v2-root .v2-weekly-card > :is(.v2-weekly-title, .v2-meta, .v2-weekly-body) { padding-left: 35px; }
+html[data-theme] .v2-root .v2-na-labeltab svg { flex: none; opacity: .8; }

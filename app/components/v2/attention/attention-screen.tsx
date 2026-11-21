@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDown, Check, Inbox, RefreshCw, RotateCcw } from "lucide-react";
+import { ArrowDown, Check, Inbox, RefreshCw, RotateCcw, Tag } from "lucide-react";
 import AppShell from "../app-shell";
 import SwipeRow from "./swipe-row";
 import { EmptyState } from "../icon-tile";
@@ -18,11 +18,15 @@ let listScrollY = 0;
 /** "All" or one of the user's Gmail labels (its id, e.g. Label_12). */
 type LabelView = string;
 const ALL = "all";
-/** Gmail label names, read once per session (GET /api/gmail/labels). */
-let labelNames: Promise<Record<string, string>> | null = null;
-const loadLabelNames = () => labelNames ??= fetch("/api/gmail/labels", { credentials: "same-origin", cache: "no-store" })
-  .then(r => (r.ok ? r.json() : { labels: [] }) as Promise<{ labels?: Array<{ id: string; name: string }> }>).then(body => Object.fromEntries((body.labels ?? []).map(l => [l.id, l.name])))
-  .catch(() => { labelNames = null; return {}; });
+/** The user's Gmail labels (id, name, message count), read once per session (GET /api/gmail/labels). */
+type GmailLabel = { id: string; name: string; total: number };
+let labelList: Promise<GmailLabel[]> | null = null;
+const loadLabels = () => labelList ??= fetch("/api/gmail/labels", { credentials: "same-origin", cache: "no-store" })
+  .then(r => (r.ok ? r.json() : { labels: [] }) as Promise<{ labels?: Array<{ id: string; name: string; messagesTotal?: number }> }>)
+  .then(body => (body.labels ?? []).filter(l => /^Label_\d+$/.test(l.id)).map(l => ({ id: l.id, name: l.name, total: Number(l.messagesTotal ?? 0) })))
+  .catch(() => { labelList = null; return []; });
+/** Label tabs read their label from Gmail (incl. mail that skips the Inbox) at most every 5 minutes per label. */
+const labelSyncedAt = new Map<string, number>();
 
 const readUrl = () => {
   const q = new URLSearchParams(window.location.search);
@@ -38,8 +42,8 @@ const readUrl = () => {
  */
 export default function AttentionScreen() {
   const [label, setLabel] = useState<LabelView>(ALL);
-  const [names, setNames] = useState<Record<string, string>>({});
-  useEffect(() => { let alive = true; void loadLabelNames().then(map => { if (alive) setNames(map); }); return () => { alive = false; }; }, []);
+  const [gmailLabels, setGmailLabels] = useState<GmailLabel[]>([]);
+  useEffect(() => { let alive = true; void loadLabels().then(list => { if (alive) setGmailLabels(list); }); return () => { alive = false; }; }, []);
   // Returning to the tab paints the last first page at once (listCache); a fresh read replaces it.
   const [cached] = useState(() => listCache.get("inbox|all") ?? null);
   const [items, setItems] = useState<MailItem[]>(cached?.items ?? []);
@@ -68,8 +72,10 @@ export default function AttentionScreen() {
       // Mail deleted or archived in Gmail leaves now, not at the next background re-check (2026-11-22).
       const shown = [...(page.pinned ?? []), ...page.items].slice(0, 20).map(x => x.messageId);
       if (shown.length) void attentionApi.recheck(shown).then(r => {
-        if (gen !== generation.current || !r.removed?.length) return;
-        const drop = (rows: MailItem[]) => rows.filter(x => !r.removed.includes(x.messageId));
+        // The Inbox drops archived mail too; a label tab keeps it (Gmail labels list archived mail) and drops only deleted.
+        const leave = (l === ALL ? r.removed : r.gone ?? []) ?? [];
+        if (gen !== generation.current || !leave.length) return;
+        const drop = (rows: MailItem[]) => rows.filter(x => !leave.includes(x.messageId));
         setItems(drop); setPinned(drop); announceAttentionChange();
       }, () => undefined);
       listCache.set(`inbox|${l}`, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
@@ -93,7 +99,14 @@ export default function AttentionScreen() {
     document.addEventListener("pointerdown", shut, true);
     return () => document.removeEventListener("pointerdown", shut, true);
   }, [swipeOpen]);
-  const changeLabel = (l: LabelView) => { if (l === label) return; showView(l); setLabel(l); };
+  const changeLabel = (l: LabelView) => {
+    if (l === label) return; showView(l); setLabel(l);
+    // Labels whose Gmail filter skips the Inbox (e.g. Daily) were never synced: read this label's newest mail first.
+    if (l !== ALL && Date.now() - (labelSyncedAt.get(l) ?? 0) > 5 * 60_000) {
+      labelSyncedAt.set(l, Date.now());
+      void attentionApi.labelSync(l).then(r => { if (r.stored > 0) { void fetchList(l); void refreshSummary(); } }, () => labelSyncedAt.delete(l));
+    }
+  };
 
   useEffect(() => {
     const onPop = () => { const u = readUrl(); setOpenId(u.open); if (!u.open) setTriage(null); };
@@ -250,8 +263,12 @@ export default function AttentionScreen() {
     </AppShell>;
   }
 
-  // Label tabs: the user's own Gmail labels that have mail, most used first (summary.labels), named from Gmail.
-  const labelTabs = (summary?.labels ?? []).filter(l => names[l.id]).map(l => ({ id: l.id, name: names[l.id], count: l.total }));
+  // Label tabs: every user label in Gmail that has mail (2026-11-22: Daily was missing because its mail skips the Inbox);
+  // labels with mail here first (most first), then the rest by name. The count is the mail stored here.
+  const stored = new Map((summary?.labels ?? []).map(l => [l.id, l.total]));
+  const labelTabs = gmailLabels.filter(l => l.total > 0 || stored.has(l.id))
+    .map(l => ({ id: l.id, name: l.name, count: stored.get(l.id) ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const lastSync = summary?.sync?.lastSuccessAt;
 
   return <AppShell active="attention" maxWidth={760} newTask={false}>
@@ -269,9 +286,9 @@ export default function AttentionScreen() {
 
       <div className="v2-na-labels-wrap">
         <div className="v2-na-labels" role="group" aria-label="Gmail labels">
-          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}>Inbox</button>
+          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}><Inbox size={15} aria-hidden="true" />Inbox</button>
           {labelTabs.map(tab => <button key={tab.id} type="button" className="v2-na-labeltab" aria-pressed={label === tab.id} onClick={() => changeLabel(tab.id)}>
-            <span className="v2-na-labelname">{tab.name}</span><span className="v2-num v2-na-labelcount">{tab.count}</span></button>)}
+            <Tag size={14} aria-hidden="true" /><span className="v2-na-labelname">{tab.name}</span>{tab.count > 0 && <span className="v2-num v2-na-labelcount">{tab.count}</span>}</button>)}
         </div>
       </div>
 
@@ -279,7 +296,7 @@ export default function AttentionScreen() {
       {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
       {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. Nothing was changed. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
       {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}>Connect Gmail (read-only) to see mail here.</EmptyState>}
-      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Your Gmail inbox is empty." : "No inbox mail with this label."}</EmptyState>}
+      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Your Gmail inbox is empty." : "No mail with this label yet."}</EmptyState>}
 
       {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>
         <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>

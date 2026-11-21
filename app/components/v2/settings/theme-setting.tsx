@@ -12,7 +12,7 @@ export default function ThemeSetting() {
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     // UX-15: the browser/status bar colour follows the page colour of the chosen theme.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#F2F2F5" : "#1B1B1D");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#F5F4EF" : "#1F1E1C");
     try { localStorage.setItem(KEY, next); } catch { /* private mode: applies to this visit only */ }
   };
   return (

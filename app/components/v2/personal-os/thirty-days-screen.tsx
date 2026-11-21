@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ItemIcon } from "./item-icon";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
@@ -298,6 +299,7 @@ export default function ThirtyDaysScreen() {
   </li> : <li key={item.id} className="v2-30d-item">
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
+      <ItemIcon label={item.label} size={15} />
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
   </li>;
