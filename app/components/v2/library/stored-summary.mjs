@@ -4,8 +4,8 @@
  * The Gmail diary-section import (lib/gmail/import-store.mjs) stores its provenance record — a versioned JSON object
  * `{version:1, sourceKind:'morning_diary_lam_section', sourceBodyHash, relationKind, sectionKey, lessonDate, dayNumber, …}` —
  * in the `summary` column, which every other library item uses for human-written text. This splits the two so the
- * detail screen never prints the JSON as "Saved text". Stored data is not changed (backend handoff:
- * docs/contracts/library-summary-provenance.md).
+ * detail screen never prints the JSON as "Saved text". The API already returns summary null plus `lesson` for these rows;
+ * this stays as a guard (docs/contracts/library-summary-provenance.md).
  *
  * Only that exact shape is treated as metadata; any other summary, including other JSON-looking text a person
  * typed, is returned unchanged as text.
