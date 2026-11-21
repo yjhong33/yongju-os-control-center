@@ -547,6 +547,13 @@ export const personalOsDayItemRevisions = sqliteTable("personal_os_day_item_revi
   userId: text("user_id").notNull(), id: text("id").notNull(), itemId: text("item_id").notNull(), changedAt: text("changed_at").notNull(), oldLabel: text("old_label").notNull(), newLabel: text("new_label").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.id] }), index("personal_os_day_item_revisions_item_idx").on(t.userId, t.itemId), foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);
 
+// 30 Days item weekdays (2026-11-21): which days an item counts, from `effective_from` on (KST date), so changing it
+// never rewrites past days. Bitmask Mon=1 … Sun=64 (1–127). No row = every day (all existing items).
+export const personalOsDayItemSchedules = sqliteTable("personal_os_day_item_schedules", {
+  userId: text("user_id").notNull(), itemId: text("item_id").notNull(), effectiveFrom: text("effective_from").notNull(),
+  weekdays: integer("weekdays").notNull(), createdAt: text("created_at").notNull(),
+}, t => [primaryKey({ columns: [t.userId, t.itemId, t.effectiveFrom] }), foreignKey({ columns: [t.userId, t.itemId], foreignColumns: [personalOsDayItems.userId, personalOsDayItems.id] })]);
+
 // App-only checks: no Calendar event content or provider writes.
 export const calendarEventChecks = sqliteTable("calendar_event_checks", {
   userId: text("user_id").notNull(), date: text("date").notNull(), calendarId: text("calendar_id").notNull(),

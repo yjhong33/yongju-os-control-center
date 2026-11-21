@@ -1,8 +1,8 @@
 {
   "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
-  "schemaSha256": "50eaa4f86a1f20542594e2be4bd989d169bb6b451bee4a383a52bc9d84d9878c",
+  "schemaSha256": "d4454a5a407957a6114a766fb4dc3bde07b65ce7e3a791d25b3df59f1df55379",
   "files": {
-    "db/schema.ts": "50eaa4f86a1f20542594e2be4bd989d169bb6b451bee4a383a52bc9d84d9878c",
+    "db/schema.ts": "d4454a5a407957a6114a766fb4dc3bde07b65ce7e3a791d25b3df59f1df55379",
     "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
     "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
     "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
@@ -11,7 +11,7 @@
     "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
     "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
     "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
-    "drizzle/meta/_journal.json": "420480b5ec00371ed073b3dfcb4a03ac567364de1069e7f8a07b37ac3f70e590",
+    "drizzle/meta/_journal.json": "ca4482979a6f5ca574f18edf8b2da1ee7160dad589214afeb525f0b948486bc0",
     "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
     "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
     "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
@@ -39,7 +39,9 @@
     "drizzle/0033_calendar_event_checks.sql": "91a3b8fe46339310ad0f46580abdb1ab460061f41aeb9e7734649c7b2edffe51",
     "drizzle/meta/0033_snapshot.json": "46da41123f962f07d8f291eb8d013d2a0ef6d6aad079bf731f0c2656f8436170",
     "drizzle/0034_weather_daily.sql": "f0284bf256cee2db3c2b20ad921664e7132bd466d846f9b8aaf4713ca01324ff",
-    "drizzle/meta/0034_snapshot.json": "9ed523383e4afcdc8c8cf5dd12ae3861acbb732f7a5f23b1297547cc329fda68"
+    "drizzle/meta/0034_snapshot.json": "9ed523383e4afcdc8c8cf5dd12ae3861acbb732f7a5f23b1297547cc329fda68",
+    "drizzle/0035_thirty_days_item_schedules.sql": "d532e1ada1c9ac0cdc21371d776f22da17ed3d9074ebc7ea164404785302ba33",
+    "drizzle/meta/0035_snapshot.json": "797a1524aaa39bba76fd9457e0da4d3f39cdd076531f57b01c69a71721d2106e"
   },
   "reviewEvidence": "docs/results/NA-01-RELEASE-PREFLIGHT.md",
   "personalOsReview": "Migrations 0030/0031 were reviewed against a protected export of the current production D1 and applied to an isolated restored SQLite copy; all prior 72 table row counts were preserved, integrity_check passed, and foreign_key_check returned zero violations. Production currently has 0027-0031 pending, so all five must be applied in order after explicit approval. No production migration/deployment occurred.",

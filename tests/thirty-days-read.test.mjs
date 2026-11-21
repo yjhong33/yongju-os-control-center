@@ -14,7 +14,11 @@ async function fixture(t) {
 }
 test('default day response is byte-identical to the pre-change golden response; history counts validate 3/4/14/15',async t=>{
  const f=await fixture(t),body=await(await f.call('day?date=2026-11-09')).text();
- assert.equal(body,readFileSync(new URL('./fixtures/thirty-days-default-response.json',import.meta.url),'utf8'));
+ // 2026-11-21: the response gained additive weekday fields (items[].weekdays, listItems). Without them it is still
+ // byte-identical to the golden response; with every existing item on every day they read 127 / scheduled.
+ const parsed=JSON.parse(body),{listItems,...rest}=parsed;
+ assert.ok(parsed.items.every(item=>item.weekdays===127)&&listItems.length===parsed.items.length&&listItems.every(item=>item.weekdays===127&&item.scheduled===true));
+ assert.equal(JSON.stringify({...rest,items:rest.items.map(item=>{const copy={...item};delete copy.weekdays;return copy;})}),readFileSync(new URL('./fixtures/thirty-days-default-response.json',import.meta.url),'utf8'));
  assert.equal(body,await(await f.call('day?date=2026-11-09&historyDays=4')).text());
  const large=await(await f.call('day?date=2026-11-09&historyDays=14')).json();
  assert.ok(large.history.every(row=>row.days.length===14));

@@ -28,3 +28,16 @@ Worker + isolated D1: chips, restore keeps the item id, active duplicate blocked
 validate / typecheck / build pass, lint unchanged from base. `personal-os-ui.browser.mjs` has the same 8 failures on the
 deployed base (older habits screen touch targets, alert ambiguity) — not caused by this change.
 Evidence: `docs/evidence/30d-item-pick/`.
+
+## Round 2 — per-weekday targets (2026-11-21, user: "너가 직접 해줘")
+
+Implemented end to end (D1 migration 0035, API, server-side rates/streak/history, edit UI). Contract and details:
+`docs/contracts/thirty-days-item-schedule.md` §7. Each item's weekday button opens 월–일 + 매일/평일/주말; a change saves at
+once and applies **from today** (past rates unchanged). Off days: not on the check list (shown as "쉬는 요일"), not counted,
+can't be checked, `na` in history; a day with nothing scheduled doesn't break the streak.
+
+Verification: `test:all` 698/698 (new `thirty-days-weekdays.test.mjs`; migration-count / journal / golden tests updated for
+the additive table and fields), `thirty-days-weekdays.browser.mjs` (390 light, 360 dark), `thirty-days-item-pick` and
+`calendar-fill-delete` pass, validate / typecheck / build pass, lint same as base, deploy guard accepts the reviewed bundle
+(`scripts/mobile-deploy-migrations.json`). **Remote D1 not yet migrated** — needs the owner's approval; the deploy workflow
+refuses to deploy until 0035 is applied. Evidence: `docs/evidence/30d-weekdays/`.

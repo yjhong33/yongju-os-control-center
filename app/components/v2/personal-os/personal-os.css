@@ -586,3 +586,20 @@ html[data-theme="dark"] .v2-30d-pick[data-kind="earlier"] { color: var(--v2-prim
 .v2-home-todo-match-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
 @keyframes v2-30d-match-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .v2-30d-match { animation: none; } }
+
+/* Weekdays per item (2026-11-21): a summary button on each edit row opens 월–일 toggles and 매일 / 평일 / 주말. */
+.v2-30d-edit-list li { flex-wrap: wrap; }
+.v2-30d-days-btn { position: relative; flex: 0 0 auto; min-width: 52px; max-width: 96px; min-height: 38px; padding: 0 10px; border: 1px solid var(--v2-primary-line); border-radius: 10px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2-30d-days-btn[data-every] { border-color: var(--v2-line); background: transparent; color: var(--v2-text-2); font-weight: 600; }
+.v2-30d-days-btn[aria-expanded="true"] { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-30d-days-btn::after { content: ""; position: absolute; inset: -4px -2px; }
+html[data-theme="dark"] .v2-30d-days-btn:not([data-every]) { color: var(--v2-primary); }
+.v2-30d-days { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-surface-2, var(--v2-bg)); }
+.v2-30d-days-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.v2-30d-day { min-height: 44px; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 14px; font-weight: 600; transition: background-color 140ms var(--v2-ease, ease-out), color 140ms var(--v2-ease, ease-out); }
+.v2-30d-day[data-weekend] { color: var(--v2-text-3); }
+.v2-30d-day[aria-pressed="true"] { border-color: var(--v2-primary); background: var(--v2-primary); color: var(--v2-on-primary); }
+.v2-30d-days-quick { display: flex; gap: 6px; }
+.v2-30d-days-quick .v2-30d-chip { min-height: 36px; }
+.v2-30d-resting { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .v2-30d-day { transition: none; } }

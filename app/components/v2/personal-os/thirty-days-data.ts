@@ -1,10 +1,16 @@
-export type ThirtyDayItem = { id: string; label: string; sortOrder: number; done: boolean };
+export type ThirtyDayItem = { id: string; label: string; sortOrder: number; done: boolean; weekdays?: number };
+/** Every item on the list that day, including ones not counted on that weekday (for editing; 2026-11-21). */
+export type ThirtyDayListItem = { id: string; label: string; sortOrder: number; weekdays: number; scheduled: boolean };
+// Weekdays an item counts on: bitmask Mon=1 … Sun=64 (server: lib/personal-os/thirty-days.mjs).
+export const EVERY_DAY = 127, WEEKDAYS_ONLY = 31, WEEKEND_ONLY = 96;
+
 export type ThirtyDayCell = { date: string; rate: number | null; isToday: boolean; isFuture: boolean };
 export type ThirtyDayHistory = { itemId: string; label: string; days: ("done" | "missed" | "pending" | "na")[] };
 export type ThirtyDayView = {
   experiment: { id: string; title: string; startDate: string; endDate: string; dayNumber: number; totalDays: number };
   date: string;
   items: ThirtyDayItem[];
+  listItems?: ThirtyDayListItem[];
   summary: { cumulativeRate: number; longestStreak: number };
   weekly: { weekStart: string; kept: boolean | null };
   calendar: ThirtyDayCell[];
@@ -68,8 +74,8 @@ export const thirtyDaysApi = {
     const q = new URLSearchParams(); if (from) q.set("from", from); if (to) q.set("to", to);
     return request<{ reflections: Array<{ date: string; dayNumber: number; body: string; updatedAt: number }> }>(`projects/${enc(projectId)}/reflections${q.size ? `?${q}` : ""}`);
   },
-  addItem: (projectId: string, label: string, clientMutationId = mutationId()) => request<ThirtyDayItem>(`projects/${enc(projectId)}/items`, { method: "POST", body: { label, clientMutationId } }),
-  updateItem: (id: string, patch: { label?: string; sort_order?: number }, clientMutationId = mutationId()) => request<{ id: string; label: string; sortOrder: number }>(`items/${enc(id)}`, { method: "PATCH", body: { ...patch, clientMutationId } }),
+  addItem: (projectId: string, label: string, clientMutationId = mutationId(), weekdays?: number) => request<ThirtyDayItem>(`projects/${enc(projectId)}/items`, { method: "POST", body: { label, ...(weekdays !== undefined && weekdays !== EVERY_DAY ? { weekdays } : {}), clientMutationId } }),
+  updateItem: (id: string, patch: { label?: string; sort_order?: number; weekdays?: number }, clientMutationId = mutationId()) => request<{ id: string; label: string; sortOrder: number; weekdays?: number }>(`items/${enc(id)}`, { method: "PATCH", body: { ...patch, clientMutationId } }),
   archiveItem: (id: string, clientMutationId = mutationId()) => request<{ id: string; archived: true }>(`items/${enc(id)}`, { method: "DELETE", body: { clientMutationId } }),
   restoreItem: (id: string, clientMutationId = mutationId()) => request<{ id: string; restored: true }>(`items/${enc(id)}/restore`, { method: "POST", body: { clientMutationId } }),
   check: (id: string, date: string, done: boolean, clientMutationId = mutationId()) => request<{ itemId: string; date: string; done: boolean }>(`items/${enc(id)}/checks/${enc(date)}`, { method: "PUT", body: { done, clientMutationId } }),

@@ -8,7 +8,7 @@ import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
-type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }> };
+type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }> };
 
 // Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
 // after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
@@ -24,7 +24,9 @@ function toData(active: Active, day: DayView): Data | null {
   if (active.date < startDate || active.date > endDate) return null;
   return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "",
     // Items deleted earlier (still in the record history): typing one of them again turns it back on (2026-11-21).
-    earlier: (day.history ?? []).filter(row => !day.items.some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
+    // Items on the list but not counted today (their weekday is off): not checkable here, but still "already on the list".
+    resting: (day.listItems ?? []).filter(item => !item.scheduled).map(item => ({ id: item.id, label: item.label })),
+    earlier: (day.history ?? []).filter(row => !(day.listItems ?? day.items).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
 async function fetchTodo(): Promise<Data | null> {
   try {
@@ -187,7 +189,7 @@ export default function HomeTodo() {
     if (!value) { addInput.current?.focus(); return; }
     if (!today || !value || savingItem) return;
     if (match && match.typed === value) { await create(value); return; } // ✓ again: keep the typed name
-    const found = resolveNewItem(value, { active: today.items, earlier: today.earlier ?? [] });
+    const found = resolveNewItem(value, { active: [...today.items, ...(today.resting ?? [])], earlier: today.earlier ?? [] });
     if (found.kind === "active") { setMatch(null); setError(`‘${found.item.label}’이(가) 이미 있어요.`); return; }
     if (found.kind === "earlier") { setError(null); setMatch({ typed: value, label: found.item.label, id: found.item.id }); return; }
     if (found.kind === "preset") { setError(null); setMatch({ typed: value, label: found.label }); return; }

@@ -1,8 +1,8 @@
-# 계약 · 30 Days 할 일 — 요일별 대상 (제안 · 구현 전)
+# 계약 · 30 Days 할 일 — 요일별 대상 (구현됨 · 원격 D1 적용 승인 대기)
 
 **요청 (2026-11-21, 사용자):** 요일마다 지키려는 기본 항목이 다르다. 예: "06:45 기상"은 평일만, 주말은 대상이 아님. 요일별
 기본값을 사용자가 정할 수 있어야 한다.
-**담당:** Codex(D1·API·집계·테스트) → Claude Code(편집 UI). **원격 D1 migration은 사용자 승인 후 별도 작업으로 적용**한다
+**담당:** 사용자 지시(2026-11-21 "너가 직접 해줘")로 Claude Code가 D1·API·집계·UI를 함께 구현했다. **원격 D1 migration은 사용자 승인 후 별도 작업으로 적용**한다
 (`docs/MOBILE_DEPLOY.md`: 배포 workflow는 migration이 원격과 다르면 중단한다).
 **현재:** 항목은 매일 대상이다(`lib/personal-os/thirty-days.mjs`의 `target(row, day)` = 생성일 ≤ day < 보관일). 달성률·연속
 기록·항목별 기록(`missed`)이 서버에서 계산되므로, 화면에서만 숨기면 주말의 "기상"이 미완료로 집계된다.
@@ -72,3 +72,14 @@ CREATE TABLE personal_os_day_item_schedules (
 
 중복 이름 방지 — "독서하기 / 책 읽기 / 독서 20분"을 한 항목으로: 추가할 때 예전 항목(복원 → 기록 이어짐)과 흔한 습관을
 골라서 추가하고, 비슷한 이름을 쓰면 먼저 안내한다(`lib/personal-os/item-match.mjs`). 서버 변경 없음.
+
+## 7. 구현 기록 (2026-11-21)
+
+- migration `drizzle/0035_thirty_days_item_schedules.sql` (additive: 새 테이블 1개, 기존 테이블·행 변경 없음). §2의 `CHECK`는 넣지 않고
+  API에서 1–127 정수만 받는다.
+- `lib/personal-os/thirty-days.mjs`: `listed()`(목록에 있음) / `target()`(그날 요일에 집계됨) 분리. 응답에 `items[].weekdays`,
+  `listItems[]`(`scheduled` 포함) 추가. 연속 기록은 아무것도 대상이 아닌 날을 건너뛴다(끊지 않음). 체크 해제는 목록에만 있으면 허용.
+- 화면: 편집 목록에 요일 버튼(매일/평일/주말/월·수·금) → 월–일 토글 + 빠른 선택. 체크 화면은 오늘 대상만, "쉬는 요일" 한 줄.
+  항목별 기록·인사이트는 쉬는 항목도 목록에 있는 항목으로 본다.
+- 테스트: `tests/thirty-days-weekdays.test.mjs`(4), `tests/thirty-days-weekdays.browser.mjs`. 기존 golden 응답은 추가 필드를
+  제외하면 바이트 단위로 같다(`tests/thirty-days-read.test.mjs`).

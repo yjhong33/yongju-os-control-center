@@ -88,7 +88,8 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load, refreshKey]);
 
   const record = state.kind === "ready" ? state.record : null;
-  const activeIds = useMemo(() => view.items.map(item => item.id), [view.items]);
+  // Items still on the list, including one resting today on its weekday (2026-11-21), are not "deleted" here.
+  const activeIds = useMemo(() => (view.listItems ?? view.items).map(item => item.id), [view.listItems, view.items]);
   const base = baseItemId ?? view.items[0]?.id ?? record?.items[0]?.itemId ?? null;
   const insights = useMemo(() => record ? computeThirtyDayInsights({ startDate: experiment.startDate, endDate: experiment.endDate, today }, record, { period, baseItemId: base, activeItemIds: activeIds }) : null, [record, experiment.startDate, experiment.endDate, today, period, base, activeIds]);
 

@@ -6,7 +6,7 @@ import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } fro
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
-import { clampToPeriod, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayView } from "./thirty-days-data";
+import { clampToPeriod, EVERY_DAY, mutationId, thirtyDaysApi, WEEKDAYS_ONLY, WEEKEND_ONLY, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useTabSwipe } from "../tab-swipe";
 import { itemSuggestions, resolveNewItem } from "@/lib/personal-os/item-match.mjs";
@@ -22,6 +22,12 @@ const draftKey = (projectId: string, date: string) => `curlio-30days:reflection:
 const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤 상황에서 무너졌나?", "내일 하나만 바꾼다면?"];
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
+const WEEKDAY_NAMES = WEEKDAYS_KO;
+/** "매일" / "평일" / "주말", or the days themselves ("월·수·금"). */
+const weekdaySummary = (mask = EVERY_DAY) => mask === EVERY_DAY ? "매일" : mask === WEEKDAYS_ONLY ? "평일" : mask === WEEKEND_ONLY ? "주말"
+  : WEEKDAY_NAMES.filter((_, index) => mask & (1 << index)).join("·");
+/** Everything on the list that day (also items not counted on its weekday). Older servers: the counted items, every day. */
+const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const HISTORY_DAYS = 7;
 const timeKo = (ms: number) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
@@ -51,7 +57,7 @@ export default function ThirtyDaysScreen() {
   const [newLabel, setNewLabel] = useState("");
   // One habit, one item (2026-11-21): before a typed name is saved, a similar existing / earlier / common item is offered.
   const [addPrompt, setAddPrompt] = useState<{ typed: string; kind: "active" | "earlier" | "preset"; label: string; id?: string } | null>(null);
-  const [editValues, setEditValues] = useState<Record<string, string>>(() => memo ? Object.fromEntries(memo.data.items.map(item => [item.id, item.label])) : {});
+  const [editValues, setEditValues] = useState<Record<string, string>>(() => memo ? Object.fromEntries(listOf(memo.data).map(item => [item.id, item.label])) : {});
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [reflectionValue, setReflectionValue] = useState(memo?.data.reflection.body ?? "");
   const [reflectionSave, setReflectionSave] = useState<SaveState>("idle");
@@ -81,7 +87,7 @@ export default function ThirtyDaysScreen() {
 
   const applyView = (id: string, data: ThirtyDayView) => {
     setProjectId(id); setDate(data.date); setView(data);
-    setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
+    setEditValues(Object.fromEntries(listOf(data).map(item => [item.id, item.label])));
     let draft = data.reflection.body;
     try { const cached = localStorage.getItem(draftKey(id, data.date)); if (cached !== null) draft = cached; } catch { /* local draft storage is optional */ }
     setReflectionValue(draft); setReflectionSave(draft === data.reflection.body ? "idle" : "pending"); setPageState("ready");
@@ -119,7 +125,7 @@ export default function ThirtyDaysScreen() {
   const refreshDay = async (id: string, selected: string) => {
     try {
       const data = await thirtyDaysApi.day(id, selected, HISTORY_DAYS);
-      setDate(data.date); setView(data); setEditValues(Object.fromEntries(data.items.map(item => [item.id, item.label])));
+      setDate(data.date); setView(data); setEditValues(Object.fromEntries(listOf(data).map(item => [item.id, item.label])));
       setRefreshKey(key => key + 1);
       return data;
     } catch {
@@ -219,7 +225,7 @@ export default function ThirtyDaysScreen() {
     }
   };
   // Items deleted earlier in this project (still in the record history). Choosing one turns it back on, so its days continue.
-  const earlierItems = view ? view.history.filter(row => !view.items.some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) : [];
+  const earlierItems = view ? view.history.filter(row => !listOf(view).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) : [];
   const createItem = async (label: string) => {
     if (!view || busy) return;
     setBusy(true);
@@ -240,13 +246,13 @@ export default function ThirtyDaysScreen() {
     const field = document.getElementById("thirty-day-new-item") as HTMLInputElement | null;
     const label = (field?.value ?? newLabel).trim(); if (!label || !view || busy) return;
     if ([...label].length > 30) { showNotice("이름은 30자 이하로 입력해 주세요."); return; }
-    const found = resolveNewItem(label, { active: view.items, earlier: earlierItems });
+    const found = resolveNewItem(label, { active: listOf(view), earlier: earlierItems });
     if (found.kind === "active") { setAddPrompt({ typed: label, kind: "active", label: found.item.label }); return; }
     if (found.kind === "earlier") { setAddPrompt({ typed: label, kind: "earlier", label: found.item.label, id: found.item.id }); return; }
     if (found.kind === "preset") { setAddPrompt({ typed: label, kind: "preset", label: found.label }); return; }
     await createItem(label);
   };
-  const saveLabel = async (item: ThirtyDayItem) => {
+  const saveLabel = async (item: { id: string; label: string }) => {
     const label = (editValues[item.id] ?? item.label).trim();
     if (label === item.label) return;
     if (!label || [...label].length > 30) { setEditValues(values => ({ ...values, [item.id]: item.label })); showNotice("이름은 1–30자로 입력해 주세요."); return; }
@@ -255,7 +261,18 @@ export default function ThirtyDaysScreen() {
     catch (error) { setEditValues(values => ({ ...values, [item.id]: item.label })); showNotice(error instanceof Error ? error.message : "저장하지 못했어요."); }
     finally { setBusy(false); }
   };
-  const archive = async (item: ThirtyDayItem) => {
+  // Weekdays an item counts on (2026-11-21): saved at once, from today on; earlier days keep their rule.
+  const [openDays, setOpenDays] = useState<string | null>(null);
+  const [dayDrafts, setDayDrafts] = useState<Record<string, number>>({});
+  const saveWeekdays = async (item: ThirtyDayListItem, next: number) => {
+    if (next === 0) { showNotice("하루 이상은 남겨 주세요."); return; }
+    const before = dayDrafts[item.id] ?? item.weekdays;
+    if (next === before) return;
+    setDayDrafts(drafts => ({ ...drafts, [item.id]: next }));
+    try { await thirtyDaysApi.updateItem(item.id, { weekdays: next }); if (view) await refreshDay(projectId, view.date); setDayDrafts(drafts => { const rest = { ...drafts }; delete rest[item.id]; return rest; }); }
+    catch (error) { setDayDrafts(drafts => ({ ...drafts, [item.id]: before })); showNotice(error instanceof Error ? error.message : "요일을 저장하지 못했어요."); }
+  };
+  const archive = async (item: { id: string; label: string }) => {
     setBusy(true);
     try {
       await thirtyDaysApi.archiveItem(item.id); if (view) await refreshDay(projectId, view.date);
@@ -307,6 +324,8 @@ export default function ThirtyDaysScreen() {
   const todayInWindow = today >= addDays(view.experiment.startDate, -3) && today <= view.experiment.endDate;
   const draftDays = periodProblem ? null : diffDays(periodDraft.end, periodDraft.start) + 1;
   const done = view.items.filter(item => item.done).length;
+  const listed = listOf(view);
+  const resting = listed.filter(item => !item.scheduled);
   const readOnly = !canEditDate;
   const isToday = view.date === today;
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
@@ -317,7 +336,8 @@ export default function ThirtyDaysScreen() {
   // 항목별 기록 follows the current 할 일 list (same items, same order, current names). The day endpoint also returns
   // renamed-away and deleted items; those stay in the data but are not rows here. An older 4-day answer (cached) lines
   // up at the right end.
-  const historyRows = view.items.map(item => {
+  // Every item on the list, including one resting today (its off days show as 대상 아님).
+  const historyRows = listed.map(item => {
     const got = view.history.find(entry => entry.itemId === item.id)?.days ?? [];
     const pad = historyDates.length - got.length;
     const days = historyCols.map(({ index, before }) => before ? "na" as const : (got[index - pad] ?? "na"));
@@ -325,7 +345,7 @@ export default function ThirtyDaysScreen() {
   });
   const TODO_PAGE = 6;
   // The list ends with a dashed 추가하기 cell (same as Home) that opens the edit form with its field focused.
-  const canAddCell = !readOnly && view.items.length > 0 && view.items.length < 12;
+  const canAddCell = !readOnly && view.items.length > 0 && listed.length < 12;
   const todoCells: Array<ThirtyDayItem | "add"> = [...view.items, ...(canAddCell ? ["add" as const] : [])];
   const todoPages = Array.from({ length: Math.ceil(todoCells.length / TODO_PAGE) }, (_, i) => todoCells.slice(i * TODO_PAGE, (i + 1) * TODO_PAGE));
   const openAdd = () => { setEditMode(true); setNewLabel(""); window.setTimeout(() => document.getElementById("thirty-day-new-item")?.focus(), 60); };
@@ -375,7 +395,7 @@ export default function ThirtyDaysScreen() {
         {head("todo-title", "할 일", ListChecks, "teal", <span className="v2-30d-pill v2-num" aria-label={`${view.items.length}개 중 ${done}개 완료`}><b>{done}</b>/{view.items.length}</span>,
           <button type="button" className="v2-icon-btn v2-30d-edit-btn" aria-label={editMode ? "편집 완료" : "할 일 편집"} aria-pressed={editMode} onClick={() => { setEditMode(value => !value); setNewLabel(""); }}>{editMode ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>)}
         {!editMode ? <div className="v2-30d-fade" key="check">
-          {!view.items.length ? <p className="v2-30d-hint">아직 항목이 없어요. 연필 버튼으로 추가해 보세요.</p>
+          {!view.items.length ? <p className="v2-30d-hint">{resting.length ? "이날은 지킬 항목이 없는 요일이에요." : "아직 항목이 없어요. 연필 버튼으로 추가해 보세요."}</p>
             : todoPages.length <= 1 ? <ul className="v2-30d-items">{todoCells.map(checkItem)}</ul>
             : <>
               {/* Up to 6 per page; more slide sideways (its own scroller, so the tab swipe leaves it alone). */}
@@ -386,31 +406,38 @@ export default function ThirtyDaysScreen() {
               <div className="v2-30d-page-dots" role="group" aria-label="할 일 쪽 이동">{todoPages.map((_, index) => <button key={index} type="button" aria-label={`${index + 1}쪽`} aria-current={index === todoPage || undefined}
                 onClick={() => { const el = todoPager.current; if (el) el.scrollTo({ left: index * el.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span aria-hidden="true" /></button>)}</div>
             </>}
+          {resting.length > 0 && <p className="v2-30d-hint v2-30d-resting">쉬는 요일 · {resting.map(item => item.label).join(", ")}</p>}
         </div> : <div className="v2-30d-fade v2-30d-edit" key="edit">
-          <ul className="v2-30d-edit-list">{view.items.map(item => <li key={item.id}>
+          <ul className="v2-30d-edit-list">{listed.map(item => { const mask = dayDrafts[item.id] ?? item.weekdays, open = openDays === item.id; return <li key={item.id} data-open={open || undefined}>
             <input aria-label={`${item.label} 이름`} className="v2-control" lang="ko" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />
-            <button type="button" className="v2-30d-delete" aria-label={`${item.label} 삭제`} disabled={busy || view.items.length <= 1} onClick={() => void archive(item)}><Trash2 size={17} aria-hidden="true" /></button>
-          </li>)}</ul>
+            <button type="button" className="v2-30d-days-btn" data-every={mask === EVERY_DAY || undefined} aria-expanded={open} aria-controls={`days-${item.id}`} aria-label={`${item.label} 요일: ${weekdaySummary(mask)}. 바꾸기`} onClick={() => setOpenDays(open ? null : item.id)}>{weekdaySummary(mask)}</button>
+            <button type="button" className="v2-30d-delete" aria-label={`${item.label} 삭제`} disabled={busy || listed.length <= 1} onClick={() => void archive(item)}><Trash2 size={17} aria-hidden="true" /></button>
+            {open && <div id={`days-${item.id}`} className="v2-30d-days v2-30d-fade" role="group" aria-label={`${item.label} 지킬 요일`}>
+              <div className="v2-30d-days-week">{WEEKDAY_NAMES.map((name, index) => { const bit = 1 << index; return <button key={name} type="button" className="v2-30d-day" data-weekend={index >= 5 || undefined} aria-pressed={(mask & bit) !== 0} aria-label={`${name}요일`} onClick={() => void saveWeekdays(item, mask ^ bit)}>{name}</button>; })}</div>
+              <div className="v2-30d-days-quick">{([["매일", EVERY_DAY], ["평일", WEEKDAYS_ONLY], ["주말", WEEKEND_ONLY]] as const).map(([name, value]) => <button key={name} type="button" className="v2-30d-chip" aria-pressed={mask === value} onClick={() => void saveWeekdays(item, value)}>{name}</button>)}</div>
+              <p className="v2-30d-hint">오늘부터 적용돼요. 지난 날의 기록과 달성률은 그대로예요. 쉬는 요일에는 목록에 나오지 않고 달성률에도 들어가지 않아요.</p>
+            </div>}
+          </li>; })}</ul>
           <form className="v2-30d-add" onSubmit={addItem}>
             <label className="v2-sr-only" htmlFor="thirty-day-new-item">새 할 일</label>
             <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => { setNewLabel(event.target.value); setAddPrompt(null); }} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="고르거나 새로 쓰기" aria-describedby="thirty-day-pick-hint" />
-            <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onPointerDown={event => event.preventDefault()}><Plus size={16} aria-hidden="true" />추가</button>
+            <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || listed.length >= 12} onPointerDown={event => event.preventDefault()}><Plus size={16} aria-hidden="true" />추가</button>
           </form>
           {addPrompt && <div className="v2-30d-match" role="alert">
             {addPrompt.kind === "active" ? <p>‘{addPrompt.label}’이(가) 이미 목록에 있어요. 같은 습관은 한 항목으로 기록해요.</p>
               : addPrompt.kind === "earlier" ? <p>예전에 쓰던 ‘{addPrompt.label}’이(가) 있어요. 다시 켜면 지난 기록이 이어져요.</p>
               : <p>‘{addPrompt.typed}’은(는) 보통 ‘{addPrompt.label}’(으)로 기록해요. 이름을 맞추면 기록이 한곳에 모여요.</p>}
             <div className="v2-30d-match-actions">
-              {addPrompt.kind === "earlier" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void restoreEarlier(addPrompt.id!, addPrompt.label)}><History size={15} aria-hidden="true" />‘{addPrompt.label}’ 다시 켜기</button>}
-              {addPrompt.kind === "preset" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void createItem(addPrompt.label)}><Plus size={15} aria-hidden="true" />‘{addPrompt.label}’(으)로 추가</button>}
-              {addPrompt.kind !== "active" && <button type="button" className="v2-btn v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void createItem(addPrompt.typed)}>‘{addPrompt.typed}’ 그대로 추가</button>}
+              {addPrompt.kind === "earlier" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || listed.length >= 12} onClick={() => void restoreEarlier(addPrompt.id!, addPrompt.label)}><History size={15} aria-hidden="true" />‘{addPrompt.label}’ 다시 켜기</button>}
+              {addPrompt.kind === "preset" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || listed.length >= 12} onClick={() => void createItem(addPrompt.label)}><Plus size={15} aria-hidden="true" />‘{addPrompt.label}’(으)로 추가</button>}
+              {addPrompt.kind !== "active" && <button type="button" className="v2-btn v2-30d-btn" disabled={busy || listed.length >= 12} onClick={() => void createItem(addPrompt.typed)}>‘{addPrompt.typed}’ 그대로 추가</button>}
               <button type="button" className="v2-btn v2-btn-ghost v2-30d-btn" onClick={() => setAddPrompt(null)}>취소</button>
             </div>
           </div>}
           {(() => {
-            const choices = itemSuggestions(newLabel, { active: view.items, earlier: earlierItems });
+            const choices = itemSuggestions(newLabel, { active: listed, earlier: earlierItems });
             return choices.length > 0 && <div className="v2-30d-picks" role="group" aria-label="골라서 추가">
-              {choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={busy || view.items.length >= 12}
+              {choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={busy || listed.length >= 12}
                 aria-label={choice.kind === "earlier" ? `${choice.label} 다시 켜기, 지난 기록 이어짐` : `${choice.label} 추가`}
                 onClick={() => void (choice.kind === "earlier" ? restoreEarlier(choice.id!, choice.label) : createItem(choice.label))}>
                 {choice.kind === "earlier" ? <History size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}{choice.label}</button>)}

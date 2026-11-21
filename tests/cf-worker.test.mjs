@@ -7,7 +7,7 @@ test('current OIDC Worker applies all migrations once and synthetic project data
   try {
     assert.equal((await h.login()).status, 303);
     const before = (await h.db().prepare('SELECT * FROM __drizzle_migrations ORDER BY id').all()).results;
-    assert.equal(before.length, 35);
+    assert.equal(before.length, 36); // 0035 (30 Days item weekdays, 2026-11-21)
     await h.migrate();
     assert.deepEqual((await h.db().prepare('SELECT * FROM __drizzle_migrations ORDER BY id').all()).results, before);
 
