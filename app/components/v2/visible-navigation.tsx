@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { navigationBaseGap, nextNavigationLift } from "@/lib/mobile-navigation.mjs";
+import { isAppleTouchDevice, navigationBaseGap, nextNavigationLift } from "@/lib/mobile-navigation.mjs";
 
 /** Some installed Android browsers retain a taller layout viewport than the visible screen.
  * Measure the actual bar instead of assuming position:fixed implies it is fully visible. */
@@ -8,7 +8,9 @@ export default function VisibleNavigation() {
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>(".v2-tabs");
     const viewport = window.visualViewport;
-    if (!bar || !viewport) return;
+    // iOS keeps a fixed bottom bar in place by itself; its visual viewport shrinks for a moment while scrolling and the
+    // lift then floated the dock up the screen (2026-11-21). The dock stays fixed there.
+    if (!bar || !viewport || isAppleTouchDevice(navigator)) return;
     let frame = 0, lift = 0;
     const update = () => {
       frame = 0;
