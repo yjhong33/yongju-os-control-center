@@ -76,6 +76,8 @@ export const attentionApi = {
     return call<MailboxPage>(`attention?${q}`);
   },
   summary: () => call<MailboxSummary>("attention/summary"),
+  /** Re-read up to 20 shown mails from Gmail; returns the ones no longer in the Inbox (deleted, spam or archived). */
+  recheck: (messageIds: string[]) => call<{ ok: true; checked: number; removed: string[] }>("attention/recheck", { method: "POST", body: JSON.stringify({ messageIds: messageIds.slice(0, 20) }) }),
   content: (messageId: string) => call<MailContent>(`attention/${encodeURIComponent(messageId)}/content`),
   acknowledge: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/acknowledge`, { method: "POST", body: "{}" }),
   untrash: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/untrash`, { method: "POST", body: "{}" }),

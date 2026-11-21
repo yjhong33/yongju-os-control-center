@@ -667,3 +667,9 @@ html[data-theme="dark"] .v2-30d-row-days { color: var(--v2-primary); }
 .v2-30d-sheet-delete:disabled { color: var(--v2-text-3); }
 .v2-30d-daykind { margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 11.5px; font-weight: 700; line-height: 18px; }
 html[data-theme="dark"] .v2-30d-daykind { color: var(--v2-primary); }
+
+/* 2026-11-22 (user: "the to-do pager floats; it should only move left/right" and "the 기록/인사이트 bar shakes while
+   scrolling; it doesn't need to stay pinned"). The pager never scrolls vertically and doesn't bounce or hand the
+   gesture to the page sideways; the tab bar scrolls away with the page (no sticky, no blur). */
+.v2-30d-pages { overflow-y: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
+.v2-30d-tabs { position: relative; top: auto; z-index: auto; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }

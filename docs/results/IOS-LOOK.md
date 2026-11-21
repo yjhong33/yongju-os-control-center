@@ -17,3 +17,21 @@ Not removed: Home sections (none chosen when asked); the photo mentioned in the 
 Verification: `tests/ios-look.browser.mjs` (Light/Dark: background, solid cards, system font, mail label tabs filter),
 `tests/gmail-mailbox.test.mjs` (+1), calendar / 30 Days / save-label browser tests pass, `test:all` 711/711, validate /
 typecheck / build pass, lint unchanged. Evidence: `docs/evidence/ios-look/`.
+
+## Round 2 (2026-11-22) — soft palette, inbox only
+
+User feedback: cards all monotone; Today rows not separated; type sizes/weights uneven (Today text too large); deleted mail
+still shown, show only the Inbox; Confirm/Delete and blue/red too vivid; 30 Days to-do pager floats; 기록/인사이트 bar shakes
+when scrolling; dark mode should not be pure black.
+
+- Palette (`app/components/v2/theme-ios.css`): slate-blue accent (#4A6A9C light / #8EA6D0 dark), sage for done, muted brick
+  for destructive, sand for missed/deadline; project colours in the same muted family. Dark is graphite #1B1B1D with
+  #252528 cards (boot colour and status-bar colour updated in `app/layout.tsx` and the theme setting).
+- Two card tints only: sage for 오늘 지킨 일, slate for today's schedule. Type: section titles 15/600, rows 14/400, time 13.
+- Today: all-day and timed blocks are cards with hairline separators between rows.
+- Mail: Inbox tab (INBOX label, not Trash/Spam) instead of All; the first 20 shown rows are re-checked against Gmail on
+  view (`POST /api/gmail/attention/recheck`, 30-min freshness) so deleted/archived mail drops out. Swipe actions are soft
+  tinted fills.
+- 30 Days: the to-do pager never scrolls vertically or bounces; the 기록/인사이트 bar is no longer sticky.
+- Verification: `tests/ios-look.browser.mjs` (colours, Today separators/type, tints, non-sticky tabs, Inbox tab),
+  gmail-mailbox/gmail-attention unit tests, test:all 712 pass, validate, typecheck, lint baseline unchanged.

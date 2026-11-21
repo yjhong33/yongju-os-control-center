@@ -1,67 +1,73 @@
 /* iOS system look (2026-11-22, user request: "less Claude-design, more iPhone; professional colours; smaller type").
    Loaded last (app/layout.tsx), so it re-points the shared design tokens for both themes instead of rewriting every
-   component:
-   - Light: iOS grouped background #F2F2F7 with plain white cards; no warm "room" gradient, no glass on content.
-   - Dark: true black with #1C1C1E cards (iOS dark grouped), no navy gradient or glows.
-   - One accent for actions and selection (Apple blue, AA on white / with white text), iOS green only for "done",
-     iOS red only for destructive actions. Neutral greys for everything else.
-   - System font (SF Pro on Apple devices) at a slightly smaller scale; tighter corner radii like iOS lists. */
+   component.
+   Round 2 (2026-11-22, user: "blue and red are too vivid; softer palette; dark not pure black; cards need one or two
+   colours to tell apart"):
+   - Accent: a muted slate blue instead of Apple blue; "done" is sage, destructive is a muted brick. Still AA for text.
+   - Light: iOS grouped grey with white cards. Dark: warm graphite (#1B1B1D) with #252528 cards, not black/neon.
+   - Two soft card tints only: sage for 오늘 지킨 일, slate blue for today's schedule. Everything else stays neutral.
+   - One type scale: section titles 15/600, rows 14/400, meta 12–13. */
 
 html[data-theme="light"] .v2-root, .v2-root {
-  --v2-bg: #F2F2F7; --v2-surface: #FFFFFF; --v2-surface-2: #F2F2F7; --v2-elevated: #FFFFFF;
-  --v2-line: #D8D8DD; --v2-line-soft: #E5E5EA; --v2-input-line: #C7C7CC;
-  --v2-text: #1C1C1E; --v2-text-2: #3A3A3C; --v2-text-3: #6E6E73;
-  --v2-primary: #0071E3; --v2-primary-hover: #0062C4; --v2-primary-soft: #E8F1FD; --v2-primary-ink: #0060C0;
-  --v2-primary-line: #B7D3F7; --v2-primary-soft-hover: #DCEAFC; --v2-on-primary: #FFFFFF; --v2-spin-track: #B7D3F7;
-  --v2-done: #1E7E34; --v2-done-bg: #E7F6EB; --v2-check: #34C759;
-  --v2-danger: #D70015; --v2-danger-bg: #FFEDEC; --v2-danger-line: #F7C6C3; --v2-danger-hover: #A80010;
-  --v2-seg-bg: #E9E9EE; --v2-hover: #F2F2F7; --v2-row-hover: #F7F7FA; --v2-placeholder: #8E8E93; --v2-dash: #C7C7CC;
-  --v2-today-bg: rgb(0 113 227 / .06); --v2-selection: rgb(0 113 227 / .18);
-  --v2-toast-bg: #1C1C1E; --v2-toast-ink: #FFFFFF; --v2-toast-link: #64AAFF;
+  --v2-bg: #F2F2F5; --v2-surface: #FFFFFF; --v2-surface-2: #F3F3F6; --v2-elevated: #FFFFFF;
+  --v2-line: #DADADF; --v2-line-soft: #E8E8EC; --v2-input-line: #C9C9CF;
+  --v2-text: #1F1F22; --v2-text-2: #3C3C41; --v2-text-3: #6D6D74;
+  --v2-primary: #4A6A9C; --v2-primary-hover: #3F5D8C; --v2-primary-soft: #EAEFF6; --v2-primary-ink: #3D5C8C;
+  --v2-primary-line: #C8D4E6; --v2-primary-soft-hover: #DFE7F1; --v2-on-primary: #FFFFFF; --v2-spin-track: #C8D4E6;
+  --v2-done: #3E7656; --v2-done-bg: #EAF3EE; --v2-check: #5F9A78; --v2-on-check: #FFFFFF;
+  --v2-danger: #A5504A; --v2-danger-bg: #F7ECEA; --v2-danger-line: #E7C9C5; --v2-danger-hover: #8E423D;
+  --v2-seg-bg: #EAEAEE; --v2-hover: #F3F3F6; --v2-row-hover: #F7F7F9; --v2-placeholder: #8E8E95; --v2-dash: #C9C9CF;
+  --v2-today-bg: rgb(74 106 156 / .06); --v2-selection: rgb(74 106 156 / .18);
+  --v2-toast-bg: #2A2A2E; --v2-toast-ink: #FFFFFF; --v2-toast-link: #A9BEE0;
   --v2-shadow: rgb(0 0 0 / .08); --v2-shadow-card: none;
   --v2-shadow-lift: 0 1px 3px rgb(0 0 0 / .08);
-  --v2-shadow-pop: 0 10px 30px rgb(0 0 0 / .16), 0 0 0 .5px rgb(0 0 0 / .08);
+  --v2-shadow-pop: 0 10px 30px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .08);
   --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
-  --v2-role-week: #8E8E93; --v2-role-weather: #8E8E93; --v2-role-attention: #8E8E93; --v2-role-project: #8E8E93;
-  --v2-role-learn: #8E8E93; --v2-role-schedule: #8E8E93;
-  --v2-cal-event: #0071E3; --v2-cal-event-ink: #0060C0; --v2-cal-learn: #8E5BD8; --v2-cal-learn-ink: #6B3FB5;
-  --v2-cal-project: #C77700; --v2-cal-project-ink: #8A5300;
+  --v2-role-week: #8E8E95; --v2-role-weather: #8E8E95; --v2-role-attention: #8E8E95; --v2-role-project: #8E8E95;
+  --v2-role-learn: #8E8E95; --v2-role-schedule: #8E8E95;
+  --v2-cal-event: #5A7BAE; --v2-cal-event-ink: #3D5C8C; --v2-cal-learn: #8A74B5; --v2-cal-learn-ink: #654F91;
+  --v2-cal-project: #B08447; --v2-cal-project-ink: #7D5A2B;
+  --v2-label-blue: #3D5C8C; --v2-label-violet: #654F91; --v2-label-amber: #85602A; --v2-label-rose: #A5504A; --v2-label-sky: #3C6E86;
+  --v2-tint-sage: color-mix(in srgb, #6F9C80 9%, #FFFFFF); --v2-tint-slate: color-mix(in srgb, #5A7BAE 8%, #FFFFFF);
   --v2-r-xl: 18px; --v2-r-lg: 14px; --v2-r-md: 12px; --v2-r-sm: 10px;
   /* Glass only for the floating tab bar and popovers; content cards are solid. */
   --v2-glass: #FFFFFF; --v2-glass-soft: #FFFFFF; --v2-glass-read: #FFFFFF; --v2-glass-blur: none;
   --v2-glass-shadow: none; --v2-glass-shadow-soft: none;
-  --v2-glass-bar: rgb(249 249 249 / .86); --v2-glass-bar-blur: blur(20px) saturate(180%);
+  --v2-glass-bar: rgb(250 250 251 / .88); --v2-glass-bar-blur: blur(20px) saturate(160%);
   --v2-tabbar-bg: var(--v2-glass-bar); --v2-pop-bg: rgb(255 255 255 / .98);
-  --v2-room: #F2F2F7; --v2-room-floor: #F2F2F7;
+  --v2-room: #F2F2F5; --v2-room-floor: #F2F2F5;
   --na-sheet: #FFFFFF;
-  accent-color: #0071E3;
+  accent-color: #4A6A9C;
 }
 html[data-theme="dark"] .v2-root {
-  --v2-bg: #000000; --v2-surface: #1C1C1E; --v2-surface-2: #2C2C2E; --v2-elevated: #2C2C2E;
-  --v2-line: #38383A; --v2-line-soft: #2C2C2E; --v2-input-line: #48484A;
-  --v2-text: #F5F5F7; --v2-text-2: #D1D1D6; --v2-text-3: #98989F;
-  --v2-primary: #0A84FF; --v2-primary-hover: #409CFF; --v2-primary-soft: #0F2A47; --v2-primary-ink: #5AA9FF;
-  --v2-primary-line: #1D4A7A; --v2-primary-soft-hover: #143457; --v2-on-primary: #FFFFFF; --v2-spin-track: #1D4A7A;
-  --v2-done: #30D158; --v2-done-bg: #0E2E17; --v2-check: #30D158;
-  --v2-danger: #FF453A; --v2-danger-bg: #3A1715; --v2-danger-line: #5C2421; --v2-danger-hover: #FF6961;
-  --v2-seg-bg: #2C2C2E; --v2-hover: #2C2C2E; --v2-row-hover: #242426; --v2-placeholder: #7C7C80; --v2-dash: #48484A;
-  --v2-today-bg: rgb(10 132 255 / .12); --v2-selection: rgb(10 132 255 / .3);
-  --v2-toast-bg: #F2F2F7; --v2-toast-ink: #000000; --v2-toast-link: #0060C0;
-  --v2-shadow: rgb(0 0 0 / .6); --v2-shadow-card: none;
-  --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .1);
+  --v2-bg: #1B1B1D; --v2-surface: #252528; --v2-surface-2: #2F2F33; --v2-elevated: #2F2F33;
+  --v2-line: #3A3A3F; --v2-line-soft: #313135; --v2-input-line: #4B4B51;
+  --v2-text: #ECECEE; --v2-text-2: #C8C8CD; --v2-text-3: #9B9BA2;
+  --v2-primary: #8EA6D0; --v2-primary-hover: #A2B7DB; --v2-primary-soft: #2C3443; --v2-primary-ink: #AEC0E2;
+  --v2-primary-line: #405069; --v2-primary-soft-hover: #333D4F; --v2-on-primary: #17191E; --v2-spin-track: #405069;
+  --v2-done: #93C2A4; --v2-done-bg: #25302A; --v2-check: #7FAF90; --v2-on-check: #16201A;
+  --v2-danger: #DB9993; --v2-danger-bg: #3A2B29; --v2-danger-line: #5A403D; --v2-danger-hover: #E6AEA9;
+  --v2-seg-bg: #2F2F33; --v2-hover: #2F2F33; --v2-row-hover: #2A2A2D; --v2-placeholder: #7E7E85; --v2-dash: #4B4B51;
+  --v2-today-bg: rgb(142 166 208 / .10); --v2-selection: rgb(142 166 208 / .28);
+  --v2-toast-bg: #ECECEE; --v2-toast-ink: #1B1B1D; --v2-toast-link: #3D5C8C;
+  --v2-shadow: rgb(0 0 0 / .45); --v2-shadow-card: none;
+  --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .45), 0 0 0 .5px rgb(255 255 255 / .08);
   --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
-  --v2-role-week: #98989F; --v2-role-weather: #98989F; --v2-role-attention: #98989F; --v2-role-project: #98989F;
-  --v2-role-learn: #98989F; --v2-role-schedule: #98989F;
-  --v2-cal-event: #0A84FF; --v2-cal-event-ink: #5AA9FF; --v2-cal-learn: #BF5AF2; --v2-cal-learn-ink: #D49BF7;
-  --v2-cal-project: #FF9F0A; --v2-cal-project-ink: #FFC266;
-  --v2-pop-bg: rgb(44 44 46 / .98); --v2-tabbar-bg: rgb(28 28 30 / .82);
-  --na-sheet: #1C1C1E;
-  accent-color: #0A84FF;
+  --v2-role-week: #9B9BA2; --v2-role-weather: #9B9BA2; --v2-role-attention: #9B9BA2; --v2-role-project: #9B9BA2;
+  --v2-role-learn: #9B9BA2; --v2-role-schedule: #9B9BA2;
+  --v2-cal-event: #8EA6D0; --v2-cal-event-ink: #AEC0E2; --v2-cal-learn: #B2A1D6; --v2-cal-learn-ink: #C9BCE5;
+  --v2-cal-project: #D3AA72; --v2-cal-project-ink: #E3C497;
+  --v2-label-blue: #AEC0E2; --v2-label-violet: #C9BCE5; --v2-label-amber: #DDB77E; --v2-label-rose: #DB9993; --v2-label-sky: #9CC3D6;
+  --v2-tint-sage: color-mix(in srgb, #7FAF90 10%, #252528); --v2-tint-slate: color-mix(in srgb, #8EA6D0 10%, #252528);
+  --v2-pop-bg: rgb(47 47 51 / .98); --v2-tabbar-bg: rgb(37 37 40 / .86); --v2-glass-bar: rgb(37 37 40 / .86);
+  --v2-room: #1B1B1D; --v2-room-floor: #1B1B1D;
+  --na-sheet: #252528;
+  accent-color: #8EA6D0;
 }
 
 /* Plain backgrounds (no gradients, glows or warm room). */
-html[data-theme="light"], html[data-theme="light"] body { background: #F2F2F7; }
-html[data-theme="dark"], html[data-theme="dark"] body { background: #000000; }
+html[data-theme="light"], html[data-theme="light"] body { background: #F2F2F5; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #1B1B1D; }
 html[data-theme] .v2-root:not(.v2-overlay-root) { background: var(--v2-bg); }
 
 /* Cards: iOS inset-grouped — solid, no border in Light, no blur, tighter radius. */
@@ -103,30 +109,73 @@ html[data-theme] .v2-root .v2-weekly-card .v2-icon-btn { color: var(--v2-primary
 
 /* 오늘 지킨 일 (user: dark/light colours "too cute"): a neutral card; only the date pill carries the day (today blue,
    yesterday orange, earlier grey); cells are grey fills; done = iOS green check + muted text. */
-html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-surface); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
-html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #B25000; }
-html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #FF9F0A; }
-html[data-theme="light"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #6E6E73; }
-html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #98989F; }
+html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-tint-sage); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
+html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #8A6430; }
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #D6AD72; }
+html[data-theme="light"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #6D6D74; }
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #9B9BA2; }
 html[data-theme] .v2-root .v2-home-todo::before { display: none; }
 html[data-theme] .v2-root .v2-home-todo .v2-home-sec-head h2 > span[aria-live] { color: var(--v2-text); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar { background: var(--v2-seg-bg); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar i { background: var(--v2-check); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-count { background: var(--v2-seg-bg); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-count b { color: var(--v2-text); }
-html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item { border-color: transparent; background: var(--v2-surface-2); color: var(--v2-text); font-size: 14px; }
-html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] { border-color: transparent; background: var(--v2-surface-2); color: var(--v2-text-3); }
-html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--v2-check); background: var(--v2-check); color: #FFFFFF; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item { border-color: transparent; background: var(--v2-todo-cell); color: var(--v2-text); font-size: 14px; font-weight: 400; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] { border-color: transparent; background: var(--v2-todo-cell); color: var(--v2-text-3); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--v2-check); background: var(--v2-check); color: var(--v2-on-check); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-box { border-color: var(--v2-input-line); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-dots button[aria-current="true"] span { background: var(--v2-text-2); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-add { border-color: var(--v2-line) !important; color: var(--v2-primary-ink) !important; }
 html[data-theme] .v2-root .v2-30d-ico { background: transparent !important; color: var(--v2-text-3) !important; box-shadow: none !important; }
 
-/* Mail rows: plain white/graphite rows; swipe actions like iOS Mail (solid blue Confirm, solid red Delete). */
+/* Mail rows: plain rows; swipe actions as soft tinted fills (user: "Confirm/Delete blue and red are too vivid"). */
 html[data-theme] .v2-root :is(.v2-swipe-front, .v2-swipe-actions) { background: var(--v2-surface); }
-html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--v2-primary); color: #FFFFFF; }
-html[data-theme] .v2-root .v2-swipe-btn[data-kind="delete"], html[data-theme] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: var(--v2-danger); color: #FFFFFF; }
+html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+html[data-theme] .v2-root .v2-swipe-btn[data-kind="delete"] { background: var(--v2-danger-bg); color: var(--v2-danger); }
+html[data-theme] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: color-mix(in srgb, var(--v2-danger) 24%, var(--v2-surface)); color: var(--v2-danger); }
 html[data-theme] .v2-root .v2-na-avatar { background: var(--v2-seg-bg); color: var(--v2-text-2); }
 
 /* iPhone touch basics: no text selection or link callout on controls; momentum scrolling stays native. */
 .v2-root :is(.v2-tabs, .v2-tab, button, .v2-chip, .v2-na-labeltab, .v2-30d-check, .v2-home-todo-item) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Round 2 (2026-11-22). */
+html[data-theme="light"] .v2-root { --v2-todo-cell: #FFFFFF; }
+html[data-theme="dark"] .v2-root { --v2-todo-cell: rgb(255 255 255 / .05); }
+/* Checked marks sit on the soft accent, so the tick uses the paired ink instead of white (dark accent is light). */
+html[data-theme] .v2-root .v2-event-check[aria-pressed="true"] > span { border-color: var(--v2-check); background: var(--v2-check); color: var(--v2-on-check); }
+
+/* Type scale: section titles 15/600; rows 14/400; time and labels 12–13. */
+html[data-theme] .v2-root .v2-home-sec-head .v2-section-label { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+html[data-theme] .v2-root .v2-weekly-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+
+/* Home "Today": one card per block with hairline rows, so first and second items read apart; a soft slate tint
+   marks the schedule (the second card colour). Smaller, regular-weight rows (user: "Today text is unusually large"). */
+html[data-theme] .v2-root .v2-today-allday,
+html[data-theme] .v2-root .v2-today-list { padding: 2px 12px 2px 14px; border: 0; border-radius: var(--v2-r-lg); background: var(--v2-tint-slate); box-shadow: none; }
+html[data-theme] .v2-root .v2-today-allday { gap: 8px; }
+html[data-theme] .v2-root :is(.v2-today-allday li + li, .v2-today-list li + li) { border-top: .5px solid color-mix(in srgb, var(--v2-text) 12%, transparent); }
+html[data-theme] .v2-root .v2-today-allday li, html[data-theme] .v2-root .v2-today-list > li { min-height: 44px; }
+html[data-theme] .v2-root .v2-today-allday a, html[data-theme] .v2-root .v2-today-title { font-size: 14px; line-height: 19px; font-weight: 400; }
+html[data-theme] .v2-root .v2-today-item { min-height: 44px; gap: 8px; }
+html[data-theme] .v2-root .v2-today-label { flex-basis: 44px; padding-top: 12px; font-size: 12px; line-height: 19px; font-weight: 600; color: var(--v2-cal-event-ink); }
+html[data-theme] .v2-root .v2-today-list .v2-today-time { flex-basis: 44px; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--v2-cal-event-ink); }
+html[data-theme] .v2-root .v2-today-state { font-size: 14px; }
+
+/* Home lists: same row type everywhere. */
+html[data-theme] .v2-root .v2-home-na-subject { font-size: 14px; font-weight: 500; }
+html[data-theme] .v2-root .v2-home-na-count { background: var(--v2-seg-bg); color: var(--v2-text-2); }
+.v2-home-todo-pages { overflow-y: hidden; overscroll-behavior: none; }
+/* Project colours in the same muted family (dark used neon sky/teal). */
+html[data-theme="light"] .v2-root {
+  --v2-pc-blue: #5A7BAE; --v2-pc-blue-ink: #3D5C8C; --v2-pc-green: #5F9A78; --v2-pc-green-ink: #3E7656;
+  --v2-pc-amber: #B08447; --v2-pc-amber-ink: #7D5A2B; --v2-pc-violet: #8A74B5; --v2-pc-violet-ink: #654F91;
+  --v2-pc-rose: #B9736C; --v2-pc-rose-ink: #8E4A44;
+}
+html[data-theme="dark"] .v2-root {
+  --v2-pc-blue: #8EA6D0; --v2-pc-blue-ink: #AEC0E2; --v2-pc-green: #7FAF90; --v2-pc-green-ink: #A3CBB1;
+  --v2-pc-amber: #D3AA72; --v2-pc-amber-ink: #E3C497; --v2-pc-violet: #B2A1D6; --v2-pc-violet-ink: #C9BCE5;
+  --v2-pc-rose: #DB9993; --v2-pc-rose-ink: #E8B9B4;
+}
+/* "Missed" and deadline marks: muted sand instead of bright orange. */
+html[data-theme="light"] .v2-root { --v2-deadline: #A9773A; --v2-deadline-bg: #F6EEE2; }
+html[data-theme="dark"] .v2-root { --v2-deadline: #CDA26C; --v2-deadline-bg: #362F26; }

@@ -201,6 +201,8 @@ test('inbox scope lists all received mail (newest per thread) and filters by the
   await add('promo0001', { category: 'low_priority', labels: ['INBOX', 'CATEGORY_PROMOTIONS', 'Label_7'], at: now - 1 });
   await add('hiddenmsg', { labels: ['INBOX', 'Label_12'], hidden: now - 1 });
   await add('plainmail', { labels: ['INBOX'], at: now - 4 });
+  await add('archived1', { labels: ['Label_12'], at: now - 5 });
+  await add('trashed01', { labels: ['INBOX', 'TRASH', 'Label_12'], at: now - 6 });
   // Attention scope (default) keeps its meaning: no low-priority mail.
   const attention = await call('attention?range=all&status=all&limit=50');
   assert.ok(!attention.body.items.some(x => x.messageId === 'lowprior1'));

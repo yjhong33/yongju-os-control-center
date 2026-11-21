@@ -13,6 +13,9 @@ const api=async(path,method='GET',body)=>{const r=await h.fetch(path,{method,hea
 const kst=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
 const monday=(()=>{const d=new Date(`${kst}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);})();
 const mail=(id,sender,subject,labels,ago,extra={})=>({id:`mail_${id}`,messageId:id,threadId:id,sender,senderEmail:`${sender.toLowerCase().replace(/\s/g,'')}@example.com`,subject,snippet:'합성 미리보기 본문입니다.',receivedAt:Date.now()-ago,category:'general',confirmed:false,pinned:false,snoozedUntil:null,originalUrl:'https://mail.google.com/',gmailReadState:'unread',labels,...extra});
+const next=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(Date.parse(`${kst}T12:00:00+09:00`)+864e5));
+const ev=(id,title,allDay,start,end)=>({eventId:id,etag:'"1"',title,description:'',location:'',allDay,start,end,organizerSelf:true,recurring:false,otherAttendeeCount:0,htmlLink:null,source:'local_fixture',calendarId:'primary'});
+const events=[ev('e1','[합성] 이케아 액자 구매',true,kst,next),ev('e2','[합성] 병원 예약 확인',true,kst,next),ev('e3','[합성] 팀 미팅',false,`${kst}T10:00:00+09:00`,`${kst}T11:00:00+09:00`),ev('e4','[합성] 저녁 운동',false,`${kst}T19:00:00+09:00`,`${kst}T20:00:00+09:00`)];
 const mails=[mail('m00000001','Lam Research','[합성] Day 12 학습 자료',['INBOX','Label_1'],3e5),mail('m00000002','특허법인','[합성] 출원 진행 안내',['INBOX','Label_2'],7e6),mail('m00000003','Newsletter','[합성] Weekly digest',['INBOX'],9e7,{gmailReadState:'read'})];
 try{
  await h.login();
@@ -30,29 +33,39 @@ try{
    if(u.pathname==='/api/gmail/attention/summary')return r.fulfill({json:{ok:true,state:'connected',badge:3,canDelete:true,byCategory:{general:{total:3,unconfirmed:3}},labels:[{id:'Label_1',total:1,unconfirmed:1},{id:'Label_2',total:1,unconfirmed:1}],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}});
    if(u.pathname==='/api/gmail/labels')return r.fulfill({json:{state:'connected',source:'gmail',labels:[{id:'Label_1',name:'LAM',messagesTotal:1},{id:'Label_2',name:'특허',messagesTotal:1},{id:'INBOX',name:'INBOX',messagesTotal:3}]}});
    if(u.pathname==='/api/gmail/attention'){lastLabel=u.searchParams.get('label');assert.equal(u.searchParams.get('scope'),'inbox');const items=lastLabel?mails.filter(x=>x.labels.includes(lastLabel)):mails;return r.fulfill({json:{ok:true,state:'connected',items,pinned:[],summary:{total:items.length,unconfirmed:items.length,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});}
+   if(u.pathname==='/api/gmail/attention/recheck')return r.fulfill({json:{ok:true,checked:0,removed:[]}});
    return r.fulfill({json:{ok:true,state:'connected'}});});
   await p.route('**/api/calendar/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/api/calendar/status')return r.fulfill({json:{ok:true,state:'connected',configured:true,canCreate:true,canEdit:true,canDelete:true,manualCreateEnabled:true,lastSuccessAt:new Date().toISOString()}});
-   if(u.pathname==='/api/calendar/events')return r.fulfill({json:{ok:true,connection:{state:'connected'},events:[{eventId:'e1',etag:'"1"',title:'[합성] 이케아 액자 구매',description:'',location:'',allDay:true,start:kst,end:kst,organizerSelf:true,recurring:false,otherAttendeeCount:0,htmlLink:null,source:'local_fixture',calendarId:'primary'}]}});
+   if(u.pathname==='/api/calendar/events')return r.fulfill({json:{ok:true,connection:{state:'connected'},events}});
    return r.fulfill({json:{ok:true,state:'connected',changed:0}});});
   const look=()=>p.evaluate(()=>{const root=document.querySelector('.v2-root'),cs=getComputedStyle(root),panel=document.querySelector('.v2-panel'),ps=panel&&getComputedStyle(panel);
    return {bg:cs.backgroundImage==='none'?cs.backgroundColor:cs.backgroundImage,font:cs.fontFamily.split(',')[0],panelBg:ps?.backgroundColor,blur:ps?.backdropFilter,sw:document.documentElement.scrollWidth-innerWidth};});
   // Home
   await p.goto(origin+'/');await p.locator('.v2-home-todo, .v2-weekly-card').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
-  assert.equal(home.bg,theme==='light'?'rgb(242, 242, 247)':'rgb(0, 0, 0)',`${theme}: plain iOS background (${home.bg})`);
-  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(28, 28, 30)',`${theme}: solid card (${home.panelBg})`);
+  assert.equal(home.bg,theme==='light'?'rgb(242, 242, 245)':'rgb(27, 27, 29)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
+  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(37, 37, 40)',`${theme}: solid card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
+  // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
+  await p.locator('.v2-today-allday li').nth(1).waitFor();await p.locator('.v2-today-list li').nth(1).waitFor();
+  const today=await p.evaluate(()=>{const s=e=>getComputedStyle(e);const a=document.querySelectorAll('.v2-today-allday li'),t=document.querySelectorAll('.v2-today-list > li');
+   return {allSep:parseFloat(s(a[1]).borderTopWidth),listSep:parseFloat(s(t[1]).borderTopWidth),allFont:s(a[0].querySelector('a')).fontSize,allWeight:s(a[0].querySelector('a')).fontWeight,titleFont:s(document.querySelector('.v2-today-title')).fontSize,
+    tint:s(document.querySelector('.v2-today-allday')).backgroundColor,todo:s(document.querySelector('.v2-home-todo')).backgroundColor,card:s(document.querySelector('.v2-weekly-card')).backgroundColor};});
+  assert.ok(today.allSep>0&&today.listSep>0,`${theme}: Today rows separated ${JSON.stringify(today)}`);
+  assert.equal(today.allFont,'14px');assert.equal(today.titleFont,'14px');assert.equal(today.allWeight,'400');
+  assert.notEqual(today.tint,today.card,'schedule card tinted');assert.notEqual(today.todo,today.card,'오늘 지킨 일 card tinted');assert.notEqual(today.tint,today.todo,'two different tints');
   await p.screenshot({path:`${out}/home-${theme}.png`,fullPage:true});
   // Mail: All + label tabs; a label narrows the list.
   await p.goto(origin+'/attention');const tabs=p.getByRole('group',{name:'Gmail labels'});await tabs.getByRole('button',{name:/^LAM/}).waitFor();
-  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['All','LAM 1','특허 1']);
+  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','LAM 1','특허 1']);
   await p.getByText('[합성] Weekly digest').waitFor();
   await tabs.getByRole('button',{name:/^LAM/}).click();await p.waitForFunction(()=>!document.body.innerText.includes('[합성] Weekly digest'));
   await p.getByText('[합성] Day 12 학습 자료').waitFor();assert.equal(lastLabel,'Label_1');assert.equal(await p.getByText('[합성] 출원 진행 안내').count(),0);
   await p.screenshot({path:`${out}/mail-${theme}.png`,fullPage:true});
   // 30 Days
-  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor();await p.screenshot({path:`${out}/30days-${theme}.png`,fullPage:true});
+  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor();
+  const tabsPos=await p.locator('.v2-30d-tabs').evaluate(e=>getComputedStyle(e).position);assert.notEqual(tabsPos,'sticky','기록/인사이트 bar scrolls with the page');await p.screenshot({path:`${out}/30days-${theme}.png`,fullPage:true});
   assert.deepEqual(errors,[]);console.log(`PASS ${theme}: iOS background ${home.bg}, solid cards, system font; mail label tabs filter`);await c.close();
  }
 }finally{await browser?.close();await h.close();}

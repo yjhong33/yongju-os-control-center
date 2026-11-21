@@ -98,3 +98,37 @@ test('sync stores metadata with pagination and idempotency; acknowledgement, pin
   currentUser = { userId: 'u', email: 'owner@example.com' };
   const repeated = await call('POST', 'attention/sync', {}); assert.equal(repeated.body.state, 'throttled');
 });
+
+test('on-view recheck hides mail deleted in Gmail, drops archived mail from the Inbox list and skips fresh rows (2026-11-22)', async t => {
+  const h = await harness(); t.after(() => h.close());
+  let now = Date.UTC(2026, 10, 22, 3);
+  const currentUser = { userId: 'u', email: 'owner@example.com' };
+  await h.db().prepare("INSERT INTO gmail_connection(user_id,token_enc,scopes,state,generation) VALUES(?,?,?,'connected',1)").bind('u', await sealGmail('refresh', key, 'u'), GMAIL_READ_SCOPE).run();
+  const add = (id, labels, syncedAt) => h.db().prepare(`INSERT INTO gmail_attention_messages(user_id,message_id,thread_id,sender,sender_email,subject,snippet,received_at,labels_json,category,priority_score,confidence,reason,is_attention,synced_at)
+    VALUES('u',?,?,'S','s@example.com','Subject','Preview',?,?,'general',50,80,'Fixture',1,?)`).bind(id, id, now - 1000, JSON.stringify(labels), syncedAt).run();
+  await add('keep00001', ['INBOX'], now - 2 * 3600_000);
+  await add('trashed01', ['INBOX'], now - 2 * 3600_000);
+  await add('archived1', ['INBOX', 'Label_3'], now - 2 * 3600_000);
+  await add('fresh0001', ['INBOX'], now - 60_000);
+  const reads = [];
+  const gmail = { keep00001: ['INBOX', 'Label_3'], trashed01: ['TRASH'], archived1: ['Label_3'] };
+  const transport = { refresh: async () => ({ access_token: 'access', scope: GMAIL_READ_SCOPE }), profile: async () => currentUser.email,
+    metadata: async (_token, id) => { reads.push(id); return { id, threadId: id, labelIds: gmail[id], payload: { headers: [] } }; } };
+  const api = createGmailApi({ getUser: async () => currentUser, getDb: () => h.db(), getTransport: () => transport, getConfig: () => config, getSource: () => 'google_remote', now: () => now });
+  const call = async (method, path, body) => { const response = await api(new Request(`https://app.local/api/gmail/${path}`, { method, headers: body === undefined ? {} : { 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })); return { status: response.status, body: await response.json() }; };
+  // Inbox list before: all four (stale labels).
+  assert.equal((await call('GET', 'attention?range=all&status=all&scope=inbox&limit=50')).body.items.length, 4);
+  const checked = await call('POST', 'attention/recheck', { messageIds: ['keep00001', 'trashed01', 'archived1', 'fresh0001'] });
+  assert.equal(checked.status, 200, JSON.stringify(checked.body));
+  assert.deepEqual(reads.sort(), ['archived1', 'keep00001', 'trashed01'], 'the fresh row is not re-read');
+  assert.deepEqual(checked.body.removed.sort(), ['archived1', 'trashed01']);
+  const inbox = await call('GET', 'attention?range=all&status=all&scope=inbox&limit=50');
+  assert.deepEqual(inbox.body.items.map(x => x.messageId).sort(), ['fresh0001', 'keep00001']);
+  assert.deepEqual((await call('GET', 'attention?range=all&status=all&scope=inbox&label=Label_3&limit=50')).body.items.map(x => x.messageId), ['keep00001'], 'labels refreshed');
+  // Again right away: nothing is due, no Gmail call.
+  reads.length = 0;
+  assert.deepEqual((await call('POST', 'attention/recheck', { messageIds: ['keep00001'] })).body, { ok: true, checked: 0, removed: [] });
+  assert.equal(reads.length, 0);
+  for (const bad of [{}, { messageIds: 'x' }, { messageIds: Array.from({ length: 21 }, (_, i) => `message${String(i).padStart(3, '0')}`) }, { messageIds: ['bad id'] }, { messageIds: [], extra: 1 }])
+    assert.equal((await call('POST', 'attention/recheck', bad)).status, 400, JSON.stringify(bad));
+});

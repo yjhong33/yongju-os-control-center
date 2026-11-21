@@ -65,6 +65,13 @@ export default function AttentionScreen() {
       if (gen !== generation.current) return;
       setItems(page.items); setPinned(page.pinned ?? []); setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore);
       setMoreAvailable(page.sync?.moreAvailable ?? false); setState(page.state); setLoad({ phase: "ready" });
+      // Mail deleted or archived in Gmail leaves now, not at the next background re-check (2026-11-22).
+      const shown = [...(page.pinned ?? []), ...page.items].slice(0, 20).map(x => x.messageId);
+      if (shown.length) void attentionApi.recheck(shown).then(r => {
+        if (gen !== generation.current || !r.removed?.length) return;
+        const drop = (rows: MailItem[]) => rows.filter(x => !r.removed.includes(x.messageId));
+        setItems(drop); setPinned(drop); announceAttentionChange();
+      }, () => undefined);
       listCache.set(`inbox|${l}`, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
     } catch (e) { if (gen === generation.current) setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0 }); }
   }, []);
@@ -262,7 +269,7 @@ export default function AttentionScreen() {
 
       <div className="v2-na-labels-wrap">
         <div className="v2-na-labels" role="group" aria-label="Gmail labels">
-          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}>All</button>
+          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}>Inbox</button>
           {labelTabs.map(tab => <button key={tab.id} type="button" className="v2-na-labeltab" aria-pressed={label === tab.id} onClick={() => changeLabel(tab.id)}>
             <span className="v2-na-labelname">{tab.name}</span><span className="v2-num v2-na-labelcount">{tab.count}</span></button>)}
         </div>
@@ -272,7 +279,7 @@ export default function AttentionScreen() {
       {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
       {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. Nothing was changed. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
       {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}>Connect Gmail (read-only) to see mail here.</EmptyState>}
-      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Nothing received yet." : "No mail with this label."}</EmptyState>}
+      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Your Gmail inbox is empty." : "No inbox mail with this label."}</EmptyState>}
 
       {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>
         <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>
