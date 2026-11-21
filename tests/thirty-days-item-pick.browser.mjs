@@ -27,34 +27,37 @@ try{
  await c.addInitScript(()=>{try{localStorage.setItem('yj-theme','light');}catch{}});
  const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(origin+'/projects/30days');await p.getByRole('button',{name:'할 일 편집'}).click();
- const field=p.locator('#thirty-day-new-item'),add=p.getByRole('button',{name:'추가',exact:true});
+ // 2026-11-22: adding happens in the "새 항목" sheet (thirty-days-manage.tsx).
+ const openAdd=async()=>{await p.getByRole('button',{name:'새 항목'}).click();const s=p.getByRole('dialog',{name:'새 항목'});await s.waitFor();return s;};
+ let sheet=await openAdd();const field=sheet.locator('input[name="label"]'),add=sheet.getByRole('button',{name:'추가',exact:true});
 
- // 1. Chips: the deleted "독서" first (restore), common habits after; active habits are not offered.
- const picks=p.getByRole('group',{name:'골라서 추가'});await picks.waitFor();
+ // 1. Chips: the deleted "독서" (restore) first, common habits after; active habits are not offered.
+ const picks=sheet.getByRole('group',{name:'골라서 추가'});await picks.waitFor();
  const chips=await picks.getByRole('button').allInnerTexts();
  assert.equal(await picks.locator('[data-kind="earlier"]').filter({hasText:/^독서$/}).count(),1,'deleted 독서 is offered as an earlier item');assert.equal(await picks.locator('button').first().getAttribute('data-kind'),'earlier','earlier items first');assert.ok(!chips.some(t=>/운동|기상$/.test(t.trim())),'active habits not offered: '+chips.join('|'));
  await p.screenshot({path:`${out}/edit-picks.png`});
 
  // 2. Typing "책 읽기" → offer to turn "독서" back on; doing so restores the same item (record continues).
  await field.fill('책 읽기');await add.click();
- const prompt=p.locator('.v2-30d-match');await prompt.getByText('예전에 쓰던 ‘독서’').waitFor();await p.screenshot({path:`${out}/earlier-prompt.png`});
- await prompt.getByRole('button',{name:'‘독서’ 다시 켜기'}).click();await prompt.waitFor({state:'detached'});
+ const prompt=sheet.locator('.v2-30d-match');await prompt.getByText('예전에 쓰던 ‘독서’').waitFor();await p.screenshot({path:`${out}/earlier-prompt.png`});
+ await prompt.getByRole('button',{name:'‘독서’ 다시 켜기'}).click();await sheet.waitFor({state:'detached'});
  const after=await day();assert.ok(after.items.some(i=>i.id===reading.id&&i.label==='독서'),'same item id restored');assert.ok(!after.items.some(i=>i.label==='책 읽기'),'no second reading item');
 
  // 3. A name meaning an active item is not added.
- await field.fill('헬스');await add.click();await prompt.getByText(/‘매일 운동(하기)?’이\(가\) 이미 목록에 있어요/).waitFor();
- assert.equal(await prompt.getByRole('button',{name:/그대로 추가/}).count(),0,'no way to add a duplicate of an active item');
- await prompt.getByRole('button',{name:'취소'}).click();
+ sheet=await openAdd();await sheet.locator('input[name="label"]').fill('헬스');await sheet.getByRole('button',{name:'추가',exact:true}).click();
+ await sheet.locator('.v2-30d-match').getByText(/‘매일 운동(하기)?’이\(가\) 이미 목록에 있어요/).waitFor();
+ assert.equal(await sheet.locator('.v2-30d-match').getByRole('button',{name:/그대로 추가/}).count(),0,'no way to add a duplicate of an active item');
+ await p.keyboard.press('Escape');await sheet.waitFor({state:'detached'});
 
- // 4. A common habit typed another way → offered under its usual name; "그대로 추가" still keeps the typed name.
- await field.fill('걷기');await add.click();await prompt.getByText('보통 ‘산책’(으)로 기록해요').waitFor();
- await prompt.getByRole('button',{name:'‘산책’(으)로 추가'}).click();await prompt.waitFor({state:'detached'});
+ // 4. A common habit typed another way → offered under its usual name; a new habit is added directly.
+ sheet=await openAdd();await sheet.locator('input[name="label"]').fill('걷기');await sheet.getByRole('button',{name:'추가',exact:true}).click();await sheet.locator('.v2-30d-match').getByText('보통 ‘산책’(으)로 기록해요').waitFor();
+ await sheet.locator('.v2-30d-match').getByRole('button',{name:'‘산책’(으)로 추가'}).click();await sheet.waitFor({state:'detached'});
  assert.ok((await day()).items.some(i=>i.label==='산책'));
- await field.fill('피아노 연습');await add.click();await p.waitForFunction(()=>!document.querySelector('.v2-30d-match'));
- await p.waitForTimeout(500);assert.ok((await day()).items.some(i=>i.label==='피아노 연습'),'a new habit is added directly');
+ sheet=await openAdd();await sheet.locator('input[name="label"]').fill('피아노 연습');await sheet.getByRole('button',{name:'추가',exact:true}).click();await sheet.waitFor({state:'detached'});
+ assert.ok((await day()).items.some(i=>i.label==='피아노 연습'),'a new habit is added directly');
 
  // 5. One tap on a chip adds a common habit.
- await field.fill('명');await picks.getByRole('button',{name:'명상 추가'}).click();await p.waitForTimeout(600);
+ sheet=await openAdd();await sheet.locator('input[name="label"]').fill('명');await sheet.getByRole('group',{name:'골라서 추가'}).getByRole('button',{name:'명상 추가'}).click();await sheet.waitFor({state:'detached'});
  assert.ok((await day()).items.some(i=>i.label==='명상'));
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0,'no sideways scroll');
 

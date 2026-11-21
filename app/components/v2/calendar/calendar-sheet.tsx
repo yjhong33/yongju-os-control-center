@@ -10,7 +10,7 @@ const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:
  * Escape, a downward drag on the handle or the sheet's own Close; focus moves in and is trapped while it is open. While
  * `locked` (a save is in flight) it can't be dismissed, so a result is never hidden half-way.
  */
-export default function CalendarSheet({ label, onClose, locked = false, children }: { label: string; onClose: () => void; locked?: boolean; children: ReactNode }) {
+export default function CalendarSheet({ label, onClose, locked = false, className = "v2-cal-sheet v2-cal-detail", children }: { label: string; onClose: () => void; locked?: boolean; className?: string; children: ReactNode }) {
   const sheet = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ y: number; dy: number } | null>(null);
   const [dragY, setDragY] = useState(0);
@@ -43,7 +43,7 @@ export default function CalendarSheet({ label, onClose, locked = false, children
 
   return <TopLayer><div className="v2-sheet-layer v2-cal-sheet-layer" data-no-swipe>
     <div className="v2-sheet-scrim" aria-hidden="true" onClick={() => { if (!locked) onClose(); }} />
-    <div ref={sheet} className="v2-sheet v2-cal-sheet v2-cal-detail" role="dialog" aria-modal="true" aria-label={label}
+    <div ref={sheet} className={`v2-sheet ${className}`} role="dialog" aria-modal="true" aria-label={label}
       style={dragY ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined}>
       <div className="v2-sheet-grip" aria-hidden="true"
         onPointerDown={event => { drag.current = { y: event.clientY, dy: 0 }; event.currentTarget.setPointerCapture(event.pointerId); }}

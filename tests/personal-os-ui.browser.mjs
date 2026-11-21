@@ -72,15 +72,16 @@ try {
     await p.reload(); await p.getByRole('heading', { level: 1, name: '30 Days Project' }).waitFor();
     check('30 Days check survives refresh', await p.locator('.v2-30d-item').first().locator('button.v2-30d-check').getAttribute('aria-pressed') === 'true');
     await p.getByRole('button', { name: '할 일 편집' }).click();
-    await p.locator('#thirty-day-new-item').fill('Browser test item'); await p.getByRole('button', { name: '추가', exact: true }).click();
-    await p.getByLabel('Browser test item 이름').waitFor();
+    // 2026-11-22 manage view: add and rename happen in sheets (thirty-days-manage.tsx).
+    await p.getByRole('button', { name: '새 항목' }).click(); await p.getByRole('dialog', { name: '새 항목' }).locator('input[name="label"]').fill('Browser test item'); await p.getByRole('dialog', { name: '새 항목' }).getByRole('button', { name: '추가', exact: true }).click();
+    const addedRow = p.getByRole('button', { name: /^Browser test item, / }); await addedRow.waitFor();
     check('30 Days item add saved to API', true);
-    await p.getByLabel('Browser test item 이름').fill('Rename test'); await p.keyboard.press('Enter');
-    await p.getByLabel('Rename test 이름').waitFor();
+    await addedRow.click(); const itemSheet = p.getByRole('dialog', { name: 'Browser test item 바꾸기' }); await itemSheet.getByLabel('이름').fill('Rename test'); await itemSheet.getByRole('button', { name: '저장', exact: true }).click();
+    await p.getByRole('button', { name: /^Rename test, / }).waitFor();
     check('30 Days item rename saved', true);
-    await p.getByRole('button', { name: 'Rename test 삭제' }).click();
+    await p.getByRole('button', { name: /^Rename test, / }).click(); await p.getByRole('dialog', { name: 'Rename test 바꾸기' }).getByRole('button', { name: '이 항목 삭제' }).click();
     await p.getByRole('button', { name: '실행 취소' }).click();
-    await p.getByLabel('Rename test 이름').waitFor();
+    await p.getByRole('button', { name: /^Rename test, / }).waitFor();
     check('30 Days soft archive can be undone', true);
     await p.getByRole('button', { name: '편집 완료' }).click();
     const reflection = p.getByLabel("오늘의 코멘트"); await reflection.fill('30-day reflection raw text\npreservation test');
