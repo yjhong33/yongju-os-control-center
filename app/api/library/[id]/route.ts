@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { NextResponse } from "next/server";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
-import { createLibraryStore, validateLibraryPatch } from "@/lib/library/library-store.mjs";
+import { createLibraryStore, ProvenanceSummaryError, validateLibraryPatch } from "@/lib/library/library-store.mjs";
 
 // Read state, archive, summary/topic and goal/project links. There is no DELETE: archiving is the reversible way to hide an item.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +20,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!updated) return NextResponse.json({ error: "The material was not found." }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch (error) {
+    // A Gmail diary-section lesson keeps its import record in `summary`; editing it would lose the record.
+    if (error instanceof ProvenanceSummaryError) return NextResponse.json({ error: "This lesson's summary can't be edited.", fields: { summary: "Imported lesson record" } }, { status: 422 });
     if (error instanceof Error && error.message === "INVALID_RELATION") return NextResponse.json({ error: "The linked goal or project was not found." }, { status: 422 });
     console.error("Library update failed", error instanceof Error ? error.name : "unknown");
     return NextResponse.json({ error: "Could not save your changes." }, { status: 503 });

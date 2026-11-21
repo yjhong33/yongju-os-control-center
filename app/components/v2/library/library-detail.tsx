@@ -8,7 +8,7 @@ import RichText from "../rich-text";
 import { splitStoredSummary } from "./stored-summary.mjs";
 
 type Detail = {
-  item: { id: string; kind: string; title: string; sourceService: string; receivedOn: string | null; topic: string | null; summary: string | null; body: string | null; archivedAt: string | null; provenance?:string };
+  item: { id: string; kind: string; title: string; sourceService: string; receivedOn: string | null; topic: string | null; summary: string | null; body: string | null; archivedAt: string | null; provenance?:string; lesson?: { lessonDate: string | null; dayNumber: number | null; sourceHeading: string | null } | null };
   original: { url: string | null; state: "none" | "unverified"; source: string };
   project: { id: string; title: string; href?: string } | null;
   projectReference: "none" | "linked" | "unavailable";
@@ -40,9 +40,9 @@ export default function LibraryDetail({ id }: { id: string }) {
   if (state.phase === "failed" || !state.data) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the material. It is safe. <button type="button" className="v2-btn" onClick={() => { setState({ phase: "loading" }); setAttempt(n => n + 1); }}>Try again</button></div>;
 
   const { item, original, project, projectReference, lamLinks } = state.data;
-  // Diary-section lessons keep their import record in `summary`; show a couple of its facts, never the JSON.
+  // Diary-section lessons: the API returns summary null plus `lesson` facts; splitStoredSummary still guards the raw record.
   const summary = splitStoredSummary(item.summary);
-  const lesson = summary.provenance;
+  const lesson = item.lesson ?? summary.provenance;
   const lessonFacts = lesson ? [lesson.dayNumber ? `Day ${lesson.dayNumber}` : null, lesson.lessonDate ? `Lesson date ${lesson.lessonDate}` : null].filter(Boolean).join(" · ") : "";
   return (
     <div className="v2-settings">
