@@ -16,6 +16,7 @@ const mail=(id,sender,subject,labels,ago,extra={})=>({id:`mail_${id}`,messageId:
 const next=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(Date.parse(`${kst}T12:00:00+09:00`)+864e5));
 const ev=(id,title,allDay,start,end)=>({eventId:id,etag:'"1"',title,description:'',location:'',allDay,start,end,organizerSelf:true,recurring:false,otherAttendeeCount:0,htmlLink:null,source:'local_fixture',calendarId:'primary'});
 const events=[ev('e1','[합성] 이케아 액자 구매',true,kst,next),ev('e2','[합성] 병원 예약 확인',true,kst,next),ev('e3','[합성] 팀 미팅',false,`${kst}T10:00:00+09:00`,`${kst}T11:00:00+09:00`),ev('e4','[합성] 저녁 운동',false,`${kst}T19:00:00+09:00`,`${kst}T20:00:00+09:00`)];
+const daily={id:'mail_d0000001',messageId:'d0000001',threadId:'d0000001',sender:'Daily',senderEmail:'daily@example.com',subject:'[합성] Daily Day 12',snippet:'합성 미리보기',receivedAt:Date.now()-6e5,category:'general',confirmed:false,pinned:false,snoozedUntil:null,originalUrl:'https://mail.google.com/',gmailReadState:'unread',labels:['Label_9']};
 const mails=[mail('m00000001','Lam Research','[합성] Day 12 학습 자료',['INBOX','Label_1'],3e5),mail('m00000002','특허법인','[합성] 출원 진행 안내',['INBOX','Label_2'],7e6),mail('m00000003','Newsletter','[합성] Weekly digest',['INBOX'],9e7,{gmailReadState:'read'})];
 try{
  await h.login();
@@ -28,11 +29,13 @@ try{
   await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);
   const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  let lastLabel=null;
+  let lastLabel=null,dailyStored=false;const labelSyncs=[];
   await p.route('**/api/gmail/**',r=>{const u=new URL(r.request().url());
    if(u.pathname==='/api/gmail/attention/summary')return r.fulfill({json:{ok:true,state:'connected',badge:3,canDelete:true,byCategory:{general:{total:3,unconfirmed:3}},labels:[{id:'Label_1',total:1,unconfirmed:1},{id:'Label_2',total:1,unconfirmed:1}],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}});
-   if(u.pathname==='/api/gmail/labels')return r.fulfill({json:{state:'connected',source:'gmail',labels:[{id:'Label_1',name:'LAM',messagesTotal:1},{id:'Label_2',name:'특허',messagesTotal:1},{id:'INBOX',name:'INBOX',messagesTotal:3}]}});
-   if(u.pathname==='/api/gmail/attention'){lastLabel=u.searchParams.get('label');assert.equal(u.searchParams.get('scope'),'inbox');const items=lastLabel?mails.filter(x=>x.labels.includes(lastLabel)):mails;return r.fulfill({json:{ok:true,state:'connected',items,pinned:[],summary:{total:items.length,unconfirmed:items.length,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});}
+   // Like Gmail's labels.list: no message counts (the transport reports 0). Daily has no mail stored yet (its filter skips the Inbox).
+   if(u.pathname==='/api/gmail/labels')return r.fulfill({json:{state:'connected',source:'gmail',labels:[{id:'Label_1',name:'LAM',messagesTotal:0},{id:'Label_2',name:'특허',messagesTotal:0},{id:'Label_9',name:'Daily',messagesTotal:0}]}});
+   if(u.pathname==='/api/gmail/attention/label-sync'){labelSyncs.push(r.request().postDataJSON().labelId);dailyStored=true;return r.fulfill({json:{ok:true,labelId:'Label_9',listed:1,stored:1}});}
+   if(u.pathname==='/api/gmail/attention'){lastLabel=u.searchParams.get('label');assert.equal(u.searchParams.get('scope'),'inbox');const items=lastLabel==='Label_9'?(dailyStored?[daily]:[]):lastLabel?mails.filter(x=>x.labels.includes(lastLabel)):mails;return r.fulfill({json:{ok:true,state:'connected',items,pinned:[],summary:{total:items.length,unconfirmed:items.length,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});}
    if(u.pathname==='/api/gmail/attention/recheck')return r.fulfill({json:{ok:true,checked:0,removed:[]}});
    return r.fulfill({json:{ok:true,state:'connected'}});});
   await p.route('**/api/calendar/**',r=>{const u=new URL(r.request().url());
@@ -64,10 +67,14 @@ try{
   await p.screenshot({path:`${out}/home-${theme}.png`,fullPage:true});
   // Mail: All + label tabs; a label narrows the list.
   await p.goto(origin+'/attention');const tabs=p.getByRole('group',{name:'Gmail labels'});await tabs.getByRole('button',{name:/^LAM/}).waitFor();
-  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','LAM 1','특허 1']);
+  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','LAM 1','특허 1','Daily'],'every Gmail label is a tab, even with no mail stored yet');
   await p.getByText('[합성] Weekly digest').waitFor();
   await tabs.getByRole('button',{name:/^LAM/}).click();await p.waitForFunction(()=>!document.body.innerText.includes('[합성] Weekly digest'));
   await p.getByText('[합성] Day 12 학습 자료').waitFor();assert.equal(lastLabel,'Label_1');assert.equal(await p.getByText('[합성] 출원 진행 안내').count(),0);
+  // Daily: opening the tab reads the label from Gmail, then lists its mail (outside the Inbox).
+  await tabs.getByRole('button',{name:/^Daily/}).click();await p.getByText('[합성] Daily Day 12').waitFor();
+  assert.ok(labelSyncs.includes('Label_9'),'opening Daily reads it from Gmail');
+  await tabs.getByRole('button',{name:/^LAM/}).click();await p.getByText('[합성] Day 12 학습 자료').waitFor();
   await p.screenshot({path:`${out}/mail-${theme}.png`,fullPage:true});
   // Swipe a row open: Confirm (mint) and Delete (terracotta) are soft fills, not solid blue/red.
   const front=p.locator('.v2-swipe-front').first(),bx=await front.boundingBox();

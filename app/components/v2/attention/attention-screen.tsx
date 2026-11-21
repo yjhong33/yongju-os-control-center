@@ -19,11 +19,11 @@ let listScrollY = 0;
 type LabelView = string;
 const ALL = "all";
 /** The user's Gmail labels (id, name, message count), read once per session (GET /api/gmail/labels). */
-type GmailLabel = { id: string; name: string; total: number };
+type GmailLabel = { id: string; name: string };
 let labelList: Promise<GmailLabel[]> | null = null;
 const loadLabels = () => labelList ??= fetch("/api/gmail/labels", { credentials: "same-origin", cache: "no-store" })
-  .then(r => (r.ok ? r.json() : { labels: [] }) as Promise<{ labels?: Array<{ id: string; name: string; messagesTotal?: number }> }>)
-  .then(body => (body.labels ?? []).filter(l => /^Label_\d+$/.test(l.id)).map(l => ({ id: l.id, name: l.name, total: Number(l.messagesTotal ?? 0) })))
+  .then(r => (r.ok ? r.json() : { labels: [] }) as Promise<{ labels?: Array<{ id: string; name: string }> }>)
+  .then(body => (body.labels ?? []).filter(l => /^Label_\d+$/.test(l.id)).map(l => ({ id: l.id, name: l.name })))
   .catch(() => { labelList = null; return []; });
 /** Label tabs read their label from Gmail (incl. mail that skips the Inbox) at most every 5 minutes per label. */
 const labelSyncedAt = new Map<string, number>();
@@ -263,10 +263,11 @@ export default function AttentionScreen() {
     </AppShell>;
   }
 
-  // Label tabs: every user label in Gmail that has mail (2026-11-22: Daily was missing because its mail skips the Inbox);
-  // labels with mail here first (most first), then the rest by name. The count is the mail stored here.
+  // Label tabs: every user label in Gmail (2026-11-22: Daily was missing — its mail skips the Inbox, and Gmail's label
+  // list carries no message counts, so "has mail" can't be known up front). Labels with mail stored here come first
+  // (most first), then the rest by name; opening one reads it from Gmail. The count is the mail stored here.
   const stored = new Map((summary?.labels ?? []).map(l => [l.id, l.total]));
-  const labelTabs = gmailLabels.filter(l => l.total > 0 || stored.has(l.id))
+  const labelTabs = gmailLabels
     .map(l => ({ id: l.id, name: l.name, count: stored.get(l.id) ?? 0 }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const lastSync = summary?.sync?.lastSuccessAt;

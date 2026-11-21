@@ -226,3 +226,6 @@ User report: "Needs Attention doesn't sync" and "the Daily label isn't there".
 - `POST attention/recheck` also returns `gone` (deleted/trashed); `removed` keeps its meaning (gone or archived).
   A label tab drops only `gone`.
 - No schema change, no new scope (read-only list/metadata as before).
+- Fix (same day, user: "the Daily tab isn't shown"): Gmail's `labels.list` carries no message counts (`messagesTotal`
+  reads 0), so filtering tabs by "has mail" hid every label without stored mail — Daily included. The Mail screen now
+  shows every user label; opening one runs `label-sync`. `tests/ios-look.browser.mjs` uses count-less labels.
