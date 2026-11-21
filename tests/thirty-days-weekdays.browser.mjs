@@ -40,11 +40,11 @@ try{
    await group.getByRole('button',{name:'매일',exact:true}).click();await p.waitForTimeout(600);
    assert.ok((await day()).items.some(x=>x.id===first.id),'back on today');
    // 평일 / 주말 quick choices set the mask.
-   await group.getByRole('button',{name:dow>=5?/^루틴/:/^주말/}).click();await p.waitForTimeout(600);
+   await group.getByRole('button',{name:dow>=5?/^Routine/:/^Weekend/}).click();await p.waitForTimeout(600);
    assert.equal((await day()).listItems.find(x=>x.id===first.id).weekdays,dow>=5?31:96);
    // Sets: the item now sits under 루틴 / 주말; "주말에 추가" adds a new item straight into 주말 (Sat·Sun).
    await p.locator(`.v2-30d-set[data-set="${dow>=5?'routine':'weekend'}"]`).getByRole('textbox',{name:`${first.label} 이름`}).waitFor();
-   await p.getByRole('button',{name:'주말에 추가'}).click();await p.locator('#thirty-day-new-item').fill('주말 대청소');await p.getByRole('button',{name:'추가',exact:true}).click();
+   await p.getByRole('button',{name:'Weekend에 추가'}).click();await p.locator('#thirty-day-new-item').fill('주말 대청소');await p.getByRole('button',{name:'추가',exact:true}).click();
    await p.locator('.v2-30d-set[data-set="weekend"]').getByRole('textbox',{name:'주말 대청소 이름'}).waitFor();
    assert.equal((await day()).listItems.find(x=>x.label==='주말 대청소').weekdays,96);
    await p.screenshot({path:`${out}/sets-${w}-${theme}.png`,fullPage:true});
@@ -52,7 +52,7 @@ try{
    await p.locator('.v2-30d-resting').getByText(first.label).waitFor();assert.equal(await p.locator('.v2-30d-items').getByText(first.label,{exact:true}).count(),0,'resting item is not on today\'s check list');
    await p.screenshot({path:`${out}/check-resting-${w}-${theme}.png`});
   } else {
-   assert.match(await btn.innerText(),/루틴|주말/);await p.screenshot({path:`${out}/edit-${w}-${theme}.png`});
+   assert.match(await btn.innerText(),/Routine|Weekend/);await p.screenshot({path:`${out}/edit-${w}-${theme}.png`});
   }
   const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0,`${w}: no sideways scroll`);
   assert.deepEqual(errors,[]);console.log(`PASS ${w} ${theme}: weekday button, toggles save from today, resting item off the check list, 매일/평일/주말`);await c.close();

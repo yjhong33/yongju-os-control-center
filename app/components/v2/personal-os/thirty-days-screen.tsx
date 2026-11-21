@@ -24,17 +24,17 @@ const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 const WEEKDAY_NAMES = WEEKDAYS_KO;
 /**
- * Sets (user request 2026-11-22): every item belongs to 매일 (the default), 루틴 (weekdays), 주말, or 직접 (chosen days).
+ * Sets (user request 2026-11-22): every item belongs to 매일 (the default), Routine (weekdays), Weekend, or 직접 (chosen days); Routine / Weekend are written in English (user request).
  * They are named weekday rules on the same per-item weekdays, so records and rates follow them from the day of a change.
  */
 const SETS = [
   { key: "daily", name: "매일", days: "기본 · 요일 상관없이", mask: EVERY_DAY },
-  { key: "routine", name: "루틴", days: "월–금", mask: WEEKDAYS_ONLY },
-  { key: "weekend", name: "주말", days: "토·일", mask: WEEKEND_ONLY },
+  { key: "routine", name: "Routine", days: "월–금", mask: WEEKDAYS_ONLY },
+  { key: "weekend", name: "Weekend", days: "토·일", mask: WEEKEND_ONLY },
 ] as const;
 type SetKey = (typeof SETS)[number]["key"] | "custom";
 const setOf = (mask = EVERY_DAY): SetKey => SETS.find(set => set.mask === mask)?.key ?? "custom";
-/** "매일" / "루틴" / "주말", or the days themselves ("월·수·금"). */
+/** "매일" / "Routine" / "Weekend", or the days themselves ("월·수·금"). */
 const weekdaySummary = (mask = EVERY_DAY) => SETS.find(set => set.mask === mask)?.name ?? WEEKDAY_NAMES.filter((_, index) => mask & (1 << index)).join("·");
 /** Everything on the list that day (also items not counted on its weekday). Older servers: the counted items, every day. */
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));

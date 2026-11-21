@@ -275,7 +275,7 @@ export default function HomeTodo() {
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
     <div className="v2-home-todo-meta">
-      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? "오늘" : dayKind === "yesterday" ? "어제" : "지난 기록"} · {shortDay(viewDate)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "주말" : "루틴"}</>}</span>
+      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? "오늘" : dayKind === "yesterday" ? "어제" : "지난 기록"} · {shortDay(viewDate)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
       <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
