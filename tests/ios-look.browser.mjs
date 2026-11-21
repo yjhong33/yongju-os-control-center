@@ -54,7 +54,13 @@ try{
     tint:s(document.querySelector('.v2-today-allday')).backgroundColor,todo:s(document.querySelector('.v2-home-todo')).backgroundColor,card:s(document.querySelector('.v2-weekly-card')).backgroundColor};});
   assert.ok(today.allSep>0&&today.listSep>0,`${theme}: Today rows separated ${JSON.stringify(today)}`);
   assert.equal(today.allFont,'14px');assert.equal(today.titleFont,'14px');assert.equal(today.allWeight,'400');
-  assert.notEqual(today.tint,today.card,'schedule card tinted');assert.notEqual(today.todo,today.card,'오늘 지킨 일 card tinted');assert.notEqual(today.tint,today.todo,'two different tints');
+  // Round 3: neutral cards (no hazy tints) with depth in Light; colour comes from pastel section tiles, each different.
+  assert.equal(today.tint,today.card,'schedule card is a plain card');assert.equal(today.todo,today.card,'오늘 지킨 일 is a plain card');
+  const tiles=await p.evaluate(()=>[...document.querySelectorAll('.v2-home-sec-head .v2-sec-glyph')].map(e=>getComputedStyle(e).backgroundColor));
+  assert.ok(tiles.length>=3&&new Set(tiles).size===tiles.length,`${theme}: each section has its own pastel tile ${tiles}`);
+  if(theme==='light')assert.notEqual(await p.locator('.v2-weekly-card').evaluate(e=>getComputedStyle(e).boxShadow),'none','light cards have depth');
+  // Two checked items show the pressed (mint) state in the screenshot.
+  for(const n of [0,2]){const it=p.locator('.v2-home-todo-item').nth(n);if(await it.getAttribute('aria-pressed')!=='true')await it.click();}await p.waitForTimeout(400);
   await p.screenshot({path:`${out}/home-${theme}.png`,fullPage:true});
   // Mail: All + label tabs; a label narrows the list.
   await p.goto(origin+'/attention');const tabs=p.getByRole('group',{name:'Gmail labels'});await tabs.getByRole('button',{name:/^LAM/}).waitFor();
@@ -63,6 +69,13 @@ try{
   await tabs.getByRole('button',{name:/^LAM/}).click();await p.waitForFunction(()=>!document.body.innerText.includes('[합성] Weekly digest'));
   await p.getByText('[합성] Day 12 학습 자료').waitFor();assert.equal(lastLabel,'Label_1');assert.equal(await p.getByText('[합성] 출원 진행 안내').count(),0);
   await p.screenshot({path:`${out}/mail-${theme}.png`,fullPage:true});
+  // Swipe a row open: Confirm (mint) and Delete (terracotta) are soft fills, not solid blue/red.
+  const front=p.locator('.v2-swipe-front').first(),bx=await front.boundingBox();
+  await p.mouse.move(bx.x+bx.width-30,bx.y+bx.height/2);await p.mouse.down();for(let k=1;k<=8;k++)await p.mouse.move(bx.x+bx.width-30-k*18,bx.y+bx.height/2+1);await p.mouse.up();
+  await p.locator('.v2-swipe[data-open]').first().waitFor();await p.waitForTimeout(350);
+  const sw=await p.evaluate(()=>[...document.querySelectorAll('.v2-swipe[data-open] .v2-swipe-btn')].map(b=>getComputedStyle(b).backgroundColor));
+  assert.equal(sw.length,2);assert.ok(sw.every(c=>!/rgb\((0, 113, 227|215, 0, 21|10, 132, 255|255, 69, 58)\)/.test(c)),`soft swipe fills ${sw}`);
+  await p.screenshot({path:`${out}/mail-swipe-${theme}.png`,clip:{x:0,y:0,width:390,height:420}});
   // 30 Days
   await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor();
   const tabsPos=await p.locator('.v2-30d-tabs').evaluate(e=>getComputedStyle(e).position);assert.notEqual(tabsPos,'sticky','기록/인사이트 bar scrolls with the page');await p.screenshot({path:`${out}/30days-${theme}.png`,fullPage:true});

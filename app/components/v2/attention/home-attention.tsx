@@ -67,7 +67,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
   const rows = read ? [...(read.pinned ?? []), ...read.items].filter(item => !gone.has(item.messageId)).slice(0, SHOWN) : [];
   const head = <div className="v2-home-sec-head v2-home-na-head">
     <Link href="/attention" className="v2-home-na-title">
-      <h2 id="na-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="rose" aria-hidden="true"><Tray size={16} weight="duotone" /></span>Needs Attention</h2>
+      <h2 id="na-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="amber" aria-hidden="true"><Tray size={16} weight="duotone" /></span>Needs Attention</h2>
       {count > 0 && <span className="v2-home-na-count v2-num" aria-label={`${count} to confirm`}>{count > 99 ? "99+" : count}</span>}
       <CaretRight size={13} weight="bold" aria-hidden="true" className="v2-home-na-caret" />
     </Link>

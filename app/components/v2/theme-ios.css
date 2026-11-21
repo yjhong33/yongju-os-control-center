@@ -5,7 +5,7 @@
    colours to tell apart"):
    - Accent: a muted slate blue instead of Apple blue; "done" is sage, destructive is a muted brick. Still AA for text.
    - Light: iOS grouped grey with white cards. Dark: warm graphite (#1B1B1D) with #252528 cards, not black/neon.
-   - Two soft card tints only: sage for 오늘 지킨 일, slate blue for today's schedule. Everything else stays neutral.
+   - Round 3 below replaces the card tints with pastel section tiles (see the end of this file).
    - One type scale: section titles 15/600, rows 14/400, meta 12–13. */
 
 html[data-theme="light"] .v2-root, .v2-root {
@@ -15,7 +15,7 @@ html[data-theme="light"] .v2-root, .v2-root {
   --v2-primary: #4A6A9C; --v2-primary-hover: #3F5D8C; --v2-primary-soft: #EAEFF6; --v2-primary-ink: #3D5C8C;
   --v2-primary-line: #C8D4E6; --v2-primary-soft-hover: #DFE7F1; --v2-on-primary: #FFFFFF; --v2-spin-track: #C8D4E6;
   --v2-done: #3E7656; --v2-done-bg: #EAF3EE; --v2-check: #5F9A78; --v2-on-check: #FFFFFF;
-  --v2-danger: #A5504A; --v2-danger-bg: #F7ECEA; --v2-danger-line: #E7C9C5; --v2-danger-hover: #8E423D;
+  --v2-danger: #A8512F; --v2-danger-bg: #FAEDE5; --v2-danger-line: #EBCDBD; --v2-danger-hover: #8F4427;
   --v2-seg-bg: #EAEAEE; --v2-hover: #F3F3F6; --v2-row-hover: #F7F7F9; --v2-placeholder: #8E8E95; --v2-dash: #C9C9CF;
   --v2-today-bg: rgb(74 106 156 / .06); --v2-selection: rgb(74 106 156 / .18);
   --v2-toast-bg: #2A2A2E; --v2-toast-ink: #FFFFFF; --v2-toast-link: #A9BEE0;
@@ -27,8 +27,7 @@ html[data-theme="light"] .v2-root, .v2-root {
   --v2-role-learn: #8E8E95; --v2-role-schedule: #8E8E95;
   --v2-cal-event: #5A7BAE; --v2-cal-event-ink: #3D5C8C; --v2-cal-learn: #8A74B5; --v2-cal-learn-ink: #654F91;
   --v2-cal-project: #B08447; --v2-cal-project-ink: #7D5A2B;
-  --v2-label-blue: #3D5C8C; --v2-label-violet: #654F91; --v2-label-amber: #85602A; --v2-label-rose: #A5504A; --v2-label-sky: #3C6E86;
-  --v2-tint-sage: color-mix(in srgb, #6F9C80 9%, #FFFFFF); --v2-tint-slate: color-mix(in srgb, #5A7BAE 8%, #FFFFFF);
+  --v2-label-blue: #3D5C8C; --v2-label-violet: #654F91; --v2-label-amber: #85602A; --v2-label-rose: #A8512F; --v2-label-sky: #3C6E86;
   --v2-r-xl: 18px; --v2-r-lg: 14px; --v2-r-md: 12px; --v2-r-sm: 10px;
   /* Glass only for the floating tab bar and popovers; content cards are solid. */
   --v2-glass: #FFFFFF; --v2-glass-soft: #FFFFFF; --v2-glass-read: #FFFFFF; --v2-glass-blur: none;
@@ -46,7 +45,7 @@ html[data-theme="dark"] .v2-root {
   --v2-primary: #8EA6D0; --v2-primary-hover: #A2B7DB; --v2-primary-soft: #2C3443; --v2-primary-ink: #AEC0E2;
   --v2-primary-line: #405069; --v2-primary-soft-hover: #333D4F; --v2-on-primary: #17191E; --v2-spin-track: #405069;
   --v2-done: #93C2A4; --v2-done-bg: #25302A; --v2-check: #7FAF90; --v2-on-check: #16201A;
-  --v2-danger: #DB9993; --v2-danger-bg: #3A2B29; --v2-danger-line: #5A403D; --v2-danger-hover: #E6AEA9;
+  --v2-danger: #E8A070; --v2-danger-bg: #3A2D24; --v2-danger-line: #5B4232; --v2-danger-hover: #F0B488;
   --v2-seg-bg: #2F2F33; --v2-hover: #2F2F33; --v2-row-hover: #2A2A2D; --v2-placeholder: #7E7E85; --v2-dash: #4B4B51;
   --v2-today-bg: rgb(142 166 208 / .10); --v2-selection: rgb(142 166 208 / .28);
   --v2-toast-bg: #ECECEE; --v2-toast-ink: #1B1B1D; --v2-toast-link: #3D5C8C;
@@ -57,8 +56,7 @@ html[data-theme="dark"] .v2-root {
   --v2-role-learn: #9B9BA2; --v2-role-schedule: #9B9BA2;
   --v2-cal-event: #8EA6D0; --v2-cal-event-ink: #AEC0E2; --v2-cal-learn: #B2A1D6; --v2-cal-learn-ink: #C9BCE5;
   --v2-cal-project: #D3AA72; --v2-cal-project-ink: #E3C497;
-  --v2-label-blue: #AEC0E2; --v2-label-violet: #C9BCE5; --v2-label-amber: #DDB77E; --v2-label-rose: #DB9993; --v2-label-sky: #9CC3D6;
-  --v2-tint-sage: color-mix(in srgb, #7FAF90 10%, #252528); --v2-tint-slate: color-mix(in srgb, #8EA6D0 10%, #252528);
+  --v2-label-blue: #AEC0E2; --v2-label-violet: #C9BCE5; --v2-label-amber: #DDB77E; --v2-label-rose: #E8A070; --v2-label-sky: #9CC3D6;
   --v2-pop-bg: rgb(47 47 51 / .98); --v2-tabbar-bg: rgb(37 37 40 / .86); --v2-glass-bar: rgb(37 37 40 / .86);
   --v2-room: #1B1B1D; --v2-room-floor: #1B1B1D;
   --na-sheet: #252528;
@@ -93,7 +91,6 @@ html[data-theme] .v2-root .v2-btn-soft { background: var(--v2-primary-soft); bor
 .v2-root :is(a, button, [role="button"], label, summary) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 /* Section glyphs: plain grey icons, no coloured tiles. */
-html[data-theme] .v2-root .v2-sec-glyph { --tone: var(--v2-text-3); background: transparent; box-shadow: none; width: 22px; flex-basis: 22px; }
 html[data-theme] .v2-root .v2-sec-icon { background: transparent; box-shadow: none; color: var(--v2-text-3); }
 
 /* Tab bar: the current tab is the accent colour on a light neutral pill (no glow or gradient). */
@@ -109,7 +106,7 @@ html[data-theme] .v2-root .v2-weekly-card .v2-icon-btn { color: var(--v2-primary
 
 /* 오늘 지킨 일 (user: dark/light colours "too cute"): a neutral card; only the date pill carries the day (today blue,
    yesterday orange, earlier grey); cells are grey fills; done = iOS green check + muted text. */
-html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-tint-sage); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
+html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-surface); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
 html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #8A6430; }
 html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #D6AD72; }
 html[data-theme="light"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #6D6D74; }
@@ -126,7 +123,6 @@ html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] 
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-box { border-color: var(--v2-input-line); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-dots button[aria-current="true"] span { background: var(--v2-text-2); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-add { border-color: var(--v2-line) !important; color: var(--v2-primary-ink) !important; }
-html[data-theme] .v2-root .v2-30d-ico { background: transparent !important; color: var(--v2-text-3) !important; box-shadow: none !important; }
 
 /* Mail rows: plain rows; swipe actions as soft tinted fills (user: "Confirm/Delete blue and red are too vivid"). */
 html[data-theme] .v2-root :is(.v2-swipe-front, .v2-swipe-actions) { background: var(--v2-surface); }
@@ -151,7 +147,7 @@ html[data-theme] .v2-root .v2-weekly-title { font-size: 14px; line-height: 20px;
 /* Home "Today": one card per block with hairline rows, so first and second items read apart; a soft slate tint
    marks the schedule (the second card colour). Smaller, regular-weight rows (user: "Today text is unusually large"). */
 html[data-theme] .v2-root .v2-today-allday,
-html[data-theme] .v2-root .v2-today-list { padding: 2px 12px 2px 14px; border: 0; border-radius: var(--v2-r-lg); background: var(--v2-tint-slate); box-shadow: none; }
+html[data-theme] .v2-root .v2-today-list { padding: 2px 12px 2px 14px; border: 0; border-radius: var(--v2-r-lg); background: var(--v2-surface); box-shadow: none; }
 html[data-theme] .v2-root .v2-today-allday { gap: 8px; }
 html[data-theme] .v2-root :is(.v2-today-allday li + li, .v2-today-list li + li) { border-top: .5px solid color-mix(in srgb, var(--v2-text) 12%, transparent); }
 html[data-theme] .v2-root .v2-today-allday li, html[data-theme] .v2-root .v2-today-list > li { min-height: 44px; }
@@ -169,13 +165,97 @@ html[data-theme] .v2-root .v2-home-na-count { background: var(--v2-seg-bg); colo
 html[data-theme="light"] .v2-root {
   --v2-pc-blue: #5A7BAE; --v2-pc-blue-ink: #3D5C8C; --v2-pc-green: #5F9A78; --v2-pc-green-ink: #3E7656;
   --v2-pc-amber: #B08447; --v2-pc-amber-ink: #7D5A2B; --v2-pc-violet: #8A74B5; --v2-pc-violet-ink: #654F91;
-  --v2-pc-rose: #B9736C; --v2-pc-rose-ink: #8E4A44;
+  --v2-pc-rose: #C7764E; --v2-pc-rose-ink: #8F4C2C;
 }
 html[data-theme="dark"] .v2-root {
   --v2-pc-blue: #8EA6D0; --v2-pc-blue-ink: #AEC0E2; --v2-pc-green: #7FAF90; --v2-pc-green-ink: #A3CBB1;
   --v2-pc-amber: #D3AA72; --v2-pc-amber-ink: #E3C497; --v2-pc-violet: #B2A1D6; --v2-pc-violet-ink: #C9BCE5;
-  --v2-pc-rose: #DB9993; --v2-pc-rose-ink: #E8B9B4;
+  --v2-pc-rose: #E8A070; --v2-pc-rose-ink: #F0BE98;
 }
 /* "Missed" and deadline marks: muted sand instead of bright orange. */
 html[data-theme="light"] .v2-root { --v2-deadline: #A9773A; --v2-deadline-bg: #F6EEE2; }
 html[data-theme="dark"] .v2-root { --v2-deadline: #CDA26C; --v2-deadline-bg: #362F26; }
+
+/* Round 3 (2026-11-22, user: "no pink; dark 오늘 지킨 일 looks hazy, use pastel colours common in iPhone apps; Light is all
+   white, give cards depth or colour labels; vary the colour in both themes").
+   Design: neutral cards (white with a soft shadow in Light, graphite in Dark) and one pastel hue per section, shown the
+   iOS way: a tinted icon tile next to the title, plus that section's chips, checks and progress. Hues: mint (오늘 지킨 일,
+   할 일), sky (schedule), lavender (projects, records), butter (mail, notes), peach (this week, yesterday). No pink/rose. */
+html[data-theme="light"] .v2-root {
+  --hue-mint: #2C8564; --hue-mint-bg: #DDF2E8; --hue-mint-fill: #4FB38C;
+  --hue-sky: #2B72AB; --hue-sky-bg: #DCECF9; --hue-sky-fill: #4C98D3;
+  --hue-lav: #6253B8; --hue-lav-bg: #E9E6FA; --hue-lav-fill: #8A7EDB;
+  --hue-butter: #876510; --hue-butter-bg: #F8EDC6; --hue-butter-fill: #D8B03E;
+  --hue-peach: #A35C1E; --hue-peach-bg: #FBE8D6; --hue-peach-fill: #E09552;
+  --v2-check: #4FB38C; --v2-on-check: #FFFFFF; --v2-done: #2C8564; --v2-done-bg: #E6F5EE;
+  --v2-todo-cell: #F4F5F7;
+  --card-shadow: 0 1px 2px rgb(20 24 40 / .05), 0 3px 12px rgb(20 24 40 / .06);
+}
+html[data-theme="dark"] .v2-root {
+  --hue-mint: #86D9B8; --hue-mint-bg: rgb(134 217 184 / .16); --hue-mint-fill: #6CC7A2;
+  --hue-sky: #91C9F2; --hue-sky-bg: rgb(145 201 242 / .16); --hue-sky-fill: #7DB8E6;
+  --hue-lav: #B7AEF5; --hue-lav-bg: rgb(183 174 245 / .16); --hue-lav-fill: #A399EE;
+  --hue-butter: #EDD27F; --hue-butter-bg: rgb(237 210 127 / .15); --hue-butter-fill: #E2C266;
+  --hue-peach: #F3BD8E; --hue-peach-bg: rgb(243 189 142 / .15); --hue-peach-fill: #EBA873;
+  --v2-check: #6CC7A2; --v2-on-check: #10241B; --v2-done: #86D9B8; --v2-done-bg: rgb(134 217 184 / .14);
+  --v2-todo-cell: #2F2F33;
+  --card-shadow: inset 0 .5px 0 rgb(255 255 255 / .05);
+}
+
+/* Cards: depth in Light, a faint top edge in Dark. */
+html[data-theme] .v2-root :is(.v2-panel, .v2-weekly-card, .v2-home-todo, .v2-today-allday, .v2-today-list, .v2-home-na-list, .v2-list, .v2-mail-msg) { box-shadow: var(--card-shadow); }
+html[data-theme="light"] .v2-root .v2-home-na-list { background: var(--v2-surface); }
+
+/* Section icon tiles (iOS style: pastel square, deeper glyph). */
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico) { --tile: var(--v2-seg-bg); --tone: var(--v2-text-2); width: 26px; height: 26px; flex: 0 0 26px; border-radius: 7px; background: var(--tile) !important; color: var(--tone) !important; box-shadow: none !important; }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="teal"], html[data-theme] .v2-root .v2-home-todo-glyph { --tile: var(--hue-mint-bg); --tone: var(--hue-mint); }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="blue"] { --tile: var(--hue-sky-bg); --tone: var(--hue-sky); }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="violet"] { --tile: var(--hue-lav-bg); --tone: var(--hue-lav); }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="amber"] { --tile: var(--hue-butter-bg); --tone: var(--hue-butter); }
+html[data-theme] .v2-root :is(.v2-sec-glyph, .v2-30d-ico)[data-tone="rose"] { --tile: var(--hue-peach-bg); --tone: var(--hue-peach); }
+
+/* This week: peach label and pencil. */
+html[data-theme] .v2-root .v2-weekly-card .v2-section-label { color: var(--hue-peach); }
+html[data-theme] .v2-root .v2-weekly-card .v2-icon-btn { color: var(--hue-peach); }
+
+/* 오늘 지킨 일: neutral card, mint for today (peach yesterday, grey earlier) on the tile, date chip, progress and checks. */
+html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--hue-mint); --day-fill: var(--hue-mint-fill); --day-bg: var(--hue-mint-bg); }
+html[data-theme] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: var(--hue-peach); --day-fill: var(--hue-peach-fill); --day-bg: var(--hue-peach-bg); }
+html[data-theme] .v2-root .v2-home-todo[data-day="past"] { --day-tone: var(--v2-text-3); --day-fill: var(--v2-text-3); --day-bg: var(--v2-seg-bg); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-glyph { --tile: var(--day-bg); --tone: var(--day-tone); }
+html[data-theme] .v2-root .v2-home-todo-meta .v2-home-todo-date { background: var(--day-bg); color: var(--day-tone); box-shadow: none; font-weight: 600; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar { background: var(--v2-seg-bg); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar i { background: var(--day-fill); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] { background: var(--day-bg); color: var(--v2-text-2); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-box { border-color: var(--day-fill); background: var(--day-fill); }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-dots button[aria-current="true"] span { background: var(--day-tone); }
+
+/* Today's schedule: sky. */
+html[data-theme] .v2-root .v2-home-schedule { --v2-cal-event: var(--hue-sky-fill); --v2-cal-event-ink: var(--hue-sky); }
+
+/* 30 Days screen: the same mint for 할 일 checks and progress. */
+html[data-theme] .v2-root .v2-30d-pill { background: var(--hue-mint-bg); color: var(--hue-mint); }
+
+/* Critic pass 1: "achievement" reads the same everywhere — mint (Home showed mint, 30 Days slate). Misses become a light
+   peach mark instead of a row of solid brown boxes; reflection prompts take the butter of the notes section. */
+html[data-theme] .v2-root .v2-30d-check[aria-pressed="true"] { border-color: transparent; background: var(--hue-mint-bg); }
+html[data-theme] .v2-root .v2-30d-check[aria-pressed="true"] .v2-30d-box { border-color: var(--hue-mint-fill); background: var(--hue-mint-fill); color: var(--v2-on-check); }
+html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="high"] { background: var(--hue-mint-fill); color: var(--v2-on-check); }
+html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: color-mix(in srgb, var(--hue-mint-fill) 50%, var(--v2-surface)); color: var(--v2-text); }
+html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: color-mix(in srgb, var(--hue-mint-fill) 22%, var(--v2-surface)); color: var(--v2-text); }
+html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="done"] { border-color: var(--hue-mint-fill); background: var(--hue-mint-fill); color: var(--v2-on-check); }
+html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="missed"] { border-color: transparent; background: var(--hue-peach-bg); color: var(--hue-peach); }
+html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="high"] { background: var(--hue-mint-fill); }
+html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="low"] { background: var(--hue-peach-fill); }
+html[data-theme] .v2-root .v2-30d-recovery strong[data-level="high"] { color: var(--hue-mint); }
+html[data-theme] .v2-root .v2-30d-recovery strong[data-level="low"] { color: var(--hue-peach); }
+html[data-theme] .v2-root .v2-30d-prompts { background: var(--hue-butter-bg); }
+html[data-theme] .v2-root .v2-30d-prompts b { color: var(--hue-butter); }
+/* Section headers: no rule under the title (iOS grouped lists separate by spacing, not lines). */
+html[data-theme] .v2-root .v2-home-sec-head { border-bottom: 0; padding-bottom: 2px; }
+/* Critic pass 2: in Dark the heat cells read muddy green and the miss mark disappeared; Confirm in Mail is "handled",
+   so it takes the same mint as done (Delete stays terracotta, never red or pink). */
+html[data-theme="dark"] .v2-root { --hue-peach-bg: rgb(243 189 142 / .22); }
+html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: rgb(108 199 162 / .42); }
+html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: rgb(108 199 162 / .16); }
+html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--hue-mint-bg); color: var(--hue-mint); }

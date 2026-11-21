@@ -35,3 +35,22 @@ when scrolling; dark mode should not be pure black.
 - 30 Days: the to-do pager never scrolls vertically or bounces; the 기록/인사이트 bar is no longer sticky.
 - Verification: `tests/ios-look.browser.mjs` (colours, Today separators/type, tints, non-sticky tabs, Inbox tab),
   gmail-mailbox/gmail-attention unit tests, test:all 712 pass, validate, typecheck, lint baseline unchanged.
+
+## Round 3 (2026-11-22) — pastel section colours, card depth, no pink
+
+User feedback (iPhone screenshots): avoid pink; Dark 오늘 지킨 일 looks hazy; use pastel colours common in iPhone apps;
+Light is all white, give cards depth or colour labels; review as a senior UX designer and a critic, iterate, then deploy.
+
+- Designer pass: cards are neutral (white + soft shadow in Light, graphite + faint top edge in Dark; the hazy
+  sage/slate card tints are gone). Colour comes from one pastel hue per section, shown the iOS way: a tinted icon tile
+  by the title, plus that section's chips, checks and progress — mint (오늘 지킨 일, 할 일), sky (schedule), lavender
+  (projects, records), butter (mail, notes), peach (this week, yesterday). Needs Attention moved from rose to butter;
+  destructive colour is terracotta, project "rose" is terracotta — no pink/rose anywhere.
+- Critic pass 1: 30 Days used slate for "done" while Home used mint → done is mint everywhere (checks, calendar heat,
+  history marks, bars); missed is a light peach mark instead of solid brown boxes; reflection prompts in butter;
+  no rule under section titles.
+- Critic pass 2: Dark heat cells looked muddy and the miss mark vanished → alpha-based mint heat and a stronger peach
+  mark; Mail Confirm means "handled" so it is mint, Delete terracotta (both soft fills).
+- Verification: `tests/ios-look.browser.mjs` (plain cards, distinct pastel tiles, Light card shadow, swipe fills not
+  vivid blue/red, Today separators/type, Inbox tab, non-sticky 30 Days tabs) with screenshots in Light/Dark; test:all
+  712 pass; validate, typecheck; lint baseline unchanged; 30 Days manage, calendar, save label and dock browser tests.
