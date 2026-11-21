@@ -603,3 +603,21 @@ html[data-theme="dark"] .v2-30d-days-btn:not([data-every]) { color: var(--v2-pri
 .v2-30d-days-quick .v2-30d-chip { min-height: 36px; }
 .v2-30d-resting { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .v2-30d-day { transition: none; } }
+
+/* Sets (2026-11-22): the edit list grouped as 매일 / 루틴 (월–금) / 주말 (토·일) / 직접 고른 요일, each with its own "+ 추가". */
+.v2-30d-sets { display: flex; flex-direction: column; gap: 14px; }
+.v2-30d-set { display: flex; flex-direction: column; gap: 6px; }
+.v2-30d-set-head { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.v2-30d-set-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--v2-text); }
+.v2-30d-set-days { font-size: 12px; font-weight: 500; color: var(--v2-text-3); }
+.v2-30d-set-count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--v2-seg-bg); font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; color: var(--v2-text-2); }
+.v2-30d-set[data-set="routine"] .v2-30d-set-count, .v2-30d-set[data-set="weekend"] .v2-30d-set-count { background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+html[data-theme="dark"] .v2-30d-set[data-set="routine"] .v2-30d-set-count, html[data-theme="dark"] .v2-30d-set[data-set="weekend"] .v2-30d-set-count { color: var(--v2-primary); }
+.v2-30d-set-add { position: relative; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; min-height: 32px; padding: 0 10px; border: 1px solid var(--v2-line); border-radius: 16px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 12.5px; font-weight: 600; }
+.v2-30d-set-add::after { content: ""; position: absolute; inset: -6px -2px; }
+.v2-30d-set-add:disabled { opacity: .45; }
+.v2-30d-set + .v2-30d-set { padding-top: 12px; border-top: 1px solid var(--v2-line-soft); }
+.v2-30d-add-to { display: flex; align-items: center; gap: 6px; padding-top: 6px; }
+.v2-30d-add-to .v2-30d-hint { margin-left: 2px; }
+.v2-30d-days-label { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--v2-text-3); }
+.v2-30d-days-quick .v2-30d-set-days { font-size: 11px; }

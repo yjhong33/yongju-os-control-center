@@ -1674,6 +1674,9 @@ html[data-theme="light"] .v2-home-todo-note { background: #FFFDFA; }
 .v2-home-todo-add-form:has(.v2-home-todo-add-input:placeholder-shown) .v2-home-todo-add-ok { opacity: .4; }
 /* App-wide "Saved" feedback (save-feedback.tsx, 2026-11-17): the button keeps its size; its label turns into ✓ Saved. */
 .v2-root button[data-save-state="saved"] { position: relative; color: transparent !important; opacity: 1 !important; --v2-save-ink: var(--v2-primary-ink); }
+/* Wins over theme button colours (Light .v2-btn-primary sets color: #fff !important with the same specificity, so "Save"
+   stayed visible under "✓ Saved" — user report 2026-11-22). */
+html .v2-root button[data-save-state="saved"][data-save-state] { color: transparent !important; }
 .v2-root button[data-save-state="saved"] > * { visibility: hidden; }
 .v2-root .v2-btn-primary[data-save-state="saved"], .v2-root .v2-home-todo-add-ok[data-save-state="saved"] { --v2-save-ink: var(--v2-on-primary, #fff); }
 .v2-root button[data-save-state="saved"]::after { content: attr(data-save-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--v2-save-ink); font-weight: 700; white-space: nowrap; animation: v2-save-in 220ms var(--v2-ease) both; }
@@ -1890,3 +1893,7 @@ html[data-theme="light"] .v2-root .v2-mobile-top > .v2-icon-link, html[data-them
 .v2-today :is(.v2-today-allday li, .v2-today-list > li)[data-done] :is(a, .v2-today-title) { color: var(--v2-text-3) !important; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--v2-text-3) 70%, transparent); }
 .v2-today .v2-today-list > li[data-done] .v2-today-time { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .v2-event-check > span { transition: none; } }
+
+/* iOS draws date/time fields at their own intrinsic width, wider than a phone form (user report 2026-11-22). */
+.v2-root input[type="date"], .v2-root input[type="time"], .v2-root input[type="datetime-local"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+.v2-root input[type="date"]::-webkit-date-and-time-value, .v2-root input[type="time"]::-webkit-date-and-time-value { text-align: left; }

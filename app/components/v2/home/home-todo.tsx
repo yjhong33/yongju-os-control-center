@@ -8,7 +8,7 @@ import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
-type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }> };
+type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean };
 
 // Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
 // after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
@@ -25,6 +25,8 @@ function toData(active: Active, day: DayView): Data | null {
   return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "",
     // Items deleted earlier (still in the record history): typing one of them again turns it back on (2026-11-21).
     // Items on the list but not counted today (their weekday is off): not checkable here, but still "already on the list".
+    // Any item in 루틴 / 주말 / chosen days (2026-11-22): the date then says which set the day follows.
+    usesSets: (day.listItems ?? []).some(item => item.weekdays !== 127),
     resting: (day.listItems ?? []).filter(item => !item.scheduled).map(item => ({ id: item.id, label: item.label })),
     earlier: (day.history ?? []).filter(row => !(day.listItems ?? day.items).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
@@ -273,7 +275,7 @@ export default function HomeTodo() {
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
     <div className="v2-home-todo-meta">
-      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? "오늘" : dayKind === "yesterday" ? "어제" : "지난 기록"} · {shortDay(viewDate)}</span>
+      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? "오늘" : dayKind === "yesterday" ? "어제" : "지난 기록"} · {shortDay(viewDate)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "주말" : "루틴"}</>}</span>
       <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>

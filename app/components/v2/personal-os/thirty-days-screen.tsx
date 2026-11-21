@@ -23,9 +23,19 @@ const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 const WEEKDAY_NAMES = WEEKDAYS_KO;
-/** "매일" / "평일" / "주말", or the days themselves ("월·수·금"). */
-const weekdaySummary = (mask = EVERY_DAY) => mask === EVERY_DAY ? "매일" : mask === WEEKDAYS_ONLY ? "평일" : mask === WEEKEND_ONLY ? "주말"
-  : WEEKDAY_NAMES.filter((_, index) => mask & (1 << index)).join("·");
+/**
+ * Sets (user request 2026-11-22): every item belongs to 매일 (the default), 루틴 (weekdays), 주말, or 직접 (chosen days).
+ * They are named weekday rules on the same per-item weekdays, so records and rates follow them from the day of a change.
+ */
+const SETS = [
+  { key: "daily", name: "매일", days: "기본 · 요일 상관없이", mask: EVERY_DAY },
+  { key: "routine", name: "루틴", days: "월–금", mask: WEEKDAYS_ONLY },
+  { key: "weekend", name: "주말", days: "토·일", mask: WEEKEND_ONLY },
+] as const;
+type SetKey = (typeof SETS)[number]["key"] | "custom";
+const setOf = (mask = EVERY_DAY): SetKey => SETS.find(set => set.mask === mask)?.key ?? "custom";
+/** "매일" / "루틴" / "주말", or the days themselves ("월·수·금"). */
+const weekdaySummary = (mask = EVERY_DAY) => SETS.find(set => set.mask === mask)?.name ?? WEEKDAY_NAMES.filter((_, index) => mask & (1 << index)).join("·");
 /** Everything on the list that day (also items not counted on its weekday). Older servers: the counted items, every day. */
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
@@ -56,6 +66,8 @@ export default function ThirtyDaysScreen() {
   const todoPager = useRef<HTMLDivElement | null>(null);
   const [newLabel, setNewLabel] = useState("");
   // One habit, one item (2026-11-21): before a typed name is saved, a similar existing / earlier / common item is offered.
+  // Which set a new item goes into (매일 by default; a set's "+ 추가" picks it).
+  const [addSet, setAddSet] = useState<(typeof SETS)[number]["key"]>("daily");
   const [addPrompt, setAddPrompt] = useState<{ typed: string; kind: "active" | "earlier" | "preset"; label: string; id?: string } | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string>>(() => memo ? Object.fromEntries(listOf(memo.data).map(item => [item.id, item.label])) : {});
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -229,7 +241,7 @@ export default function ThirtyDaysScreen() {
   const createItem = async (label: string) => {
     if (!view || busy) return;
     setBusy(true);
-    try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); setAddPrompt(null); await refreshDay(projectId, view.date); }
+    try { await thirtyDaysApi.addItem(projectId, label, undefined, SETS.find(set => set.key === addSet)?.mask); setNewLabel(""); setAddPrompt(null); await refreshDay(projectId, view.date); }
     catch (error) { showNotice(error instanceof Error ? error.message : "저장하지 못했어요."); }
     finally { setBusy(false); }
   };
@@ -408,19 +420,29 @@ export default function ThirtyDaysScreen() {
             </>}
           {resting.length > 0 && <p className="v2-30d-hint v2-30d-resting">쉬는 요일 · {resting.map(item => item.label).join(", ")}</p>}
         </div> : <div className="v2-30d-fade v2-30d-edit" key="edit">
-          <ul className="v2-30d-edit-list">{listed.map(item => { const mask = dayDrafts[item.id] ?? item.weekdays, open = openDays === item.id; return <li key={item.id} data-open={open || undefined}>
-            <input aria-label={`${item.label} 이름`} className="v2-control" lang="ko" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />
-            <button type="button" className="v2-30d-days-btn" data-every={mask === EVERY_DAY || undefined} aria-expanded={open} aria-controls={`days-${item.id}`} aria-label={`${item.label} 요일: ${weekdaySummary(mask)}. 바꾸기`} onClick={() => setOpenDays(open ? null : item.id)}>{weekdaySummary(mask)}</button>
-            <button type="button" className="v2-30d-delete" aria-label={`${item.label} 삭제`} disabled={busy || listed.length <= 1} onClick={() => void archive(item)}><Trash2 size={17} aria-hidden="true" /></button>
-            {open && <div id={`days-${item.id}`} className="v2-30d-days v2-30d-fade" role="group" aria-label={`${item.label} 지킬 요일`}>
-              <div className="v2-30d-days-week">{WEEKDAY_NAMES.map((name, index) => { const bit = 1 << index; return <button key={name} type="button" className="v2-30d-day" data-weekend={index >= 5 || undefined} aria-pressed={(mask & bit) !== 0} aria-label={`${name}요일`} onClick={() => void saveWeekdays(item, mask ^ bit)}>{name}</button>; })}</div>
-              <div className="v2-30d-days-quick">{([["매일", EVERY_DAY], ["평일", WEEKDAYS_ONLY], ["주말", WEEKEND_ONLY]] as const).map(([name, value]) => <button key={name} type="button" className="v2-30d-chip" aria-pressed={mask === value} onClick={() => void saveWeekdays(item, value)}>{name}</button>)}</div>
-              <p className="v2-30d-hint">오늘부터 적용돼요. 지난 날의 기록과 달성률은 그대로예요. 쉬는 요일에는 목록에 나오지 않고 달성률에도 들어가지 않아요.</p>
-            </div>}
-          </li>; })}</ul>
+          {(() => { const row = (item: ThirtyDayListItem) => { const mask = dayDrafts[item.id] ?? item.weekdays, open = openDays === item.id; return <li key={item.id} data-open={open || undefined}>
+              <input aria-label={`${item.label} 이름`} className="v2-control" lang="ko" maxLength={30} value={editValues[item.id] ?? item.label} onChange={event => setEditValues(values => ({ ...values, [item.id]: event.target.value }))} onBlur={() => void saveLabel(item)} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />
+              <button type="button" className="v2-30d-days-btn" data-every={mask === EVERY_DAY || undefined} aria-expanded={open} aria-controls={`days-${item.id}`} aria-label={`${item.label}: ${weekdaySummary(mask)}. 바꾸기`} onClick={() => setOpenDays(open ? null : item.id)}>{weekdaySummary(mask)}</button>
+              <button type="button" className="v2-30d-delete" aria-label={`${item.label} 삭제`} disabled={busy || listed.length <= 1} onClick={() => void archive(item)}><Trash2 size={17} aria-hidden="true" /></button>
+              {open && <div id={`days-${item.id}`} className="v2-30d-days v2-30d-fade" role="group" aria-label={`${item.label} 지킬 요일`}>
+                <div className="v2-30d-days-quick">{SETS.map(set => <button key={set.key} type="button" className="v2-30d-chip" aria-pressed={mask === set.mask} onClick={() => void saveWeekdays(item, set.mask)}>{set.name}<span className="v2-30d-set-days"> {set.key === "daily" ? "" : set.days}</span></button>)}</div>
+                <p className="v2-30d-days-label">직접 고르기</p>
+                <div className="v2-30d-days-week">{WEEKDAY_NAMES.map((name, index) => { const bit = 1 << index; return <button key={name} type="button" className="v2-30d-day" data-weekend={index >= 5 || undefined} aria-pressed={(mask & bit) !== 0} aria-label={`${name}요일`} onClick={() => void saveWeekdays(item, mask ^ bit)}>{name}</button>; })}</div>
+                <p className="v2-30d-hint">오늘부터 적용돼요. 지난 날의 기록과 달성률은 그대로예요. 해당하지 않는 요일에는 목록에 나오지 않고 달성률에도 들어가지 않아요.</p>
+              </div>}
+            </li>; };
+            const groups: Array<{ key: SetKey; name: string; days: string }> = [...SETS, { key: "custom", name: "직접 고른 요일", days: "요일을 골라 둔 항목" }];
+            return <div className="v2-30d-sets">{groups.map(group => { const members = listed.filter(item => setOf(dayDrafts[item.id] ?? item.weekdays) === group.key); if (group.key === "custom" && !members.length) return null;
+              return <section key={group.key} className="v2-30d-set" data-set={group.key} aria-labelledby={`set-${group.key}`}>
+                <div className="v2-30d-set-head"><h3 id={`set-${group.key}`}>{group.name}</h3><span className="v2-30d-set-days">{group.days}</span><span className="v2-30d-set-count v2-num">{members.length}</span>
+                  {group.key !== "custom" && <button type="button" className="v2-30d-set-add" aria-label={`${group.name}에 추가`} disabled={busy || listed.length >= 12} onClick={() => { setAddSet(group.key as (typeof SETS)[number]["key"]); window.setTimeout(() => document.getElementById("thirty-day-new-item")?.focus(), 30); }}><Plus size={14} aria-hidden="true" />추가</button>}</div>
+                {members.length ? <ul className="v2-30d-edit-list">{members.map(row)}</ul> : <p className="v2-30d-hint">{group.key === "weekend" ? "주말에만 지킬 항목을 넣어 보세요." : group.key === "routine" ? "평일(월–금)에만 지킬 항목을 넣어 보세요." : "매일 지킬 항목이 없어요."}</p>}
+              </section>; })}</div>;
+          })()}
+          <div className="v2-30d-add-to" role="group" aria-label="추가할 곳">{SETS.map(set => <button key={set.key} type="button" aria-pressed={addSet === set.key} className="v2-30d-chip" onClick={() => setAddSet(set.key)}>{set.name}</button>)}<span className="v2-30d-hint">에 추가</span></div>
           <form className="v2-30d-add" onSubmit={addItem}>
             <label className="v2-sr-only" htmlFor="thirty-day-new-item">새 할 일</label>
-            <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => { setNewLabel(event.target.value); setAddPrompt(null); }} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="고르거나 새로 쓰기" aria-describedby="thirty-day-pick-hint" />
+            <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => { setNewLabel(event.target.value); setAddPrompt(null); }} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder={`${SETS.find(set => set.key === addSet)?.name}에 추가 · 고르거나 새로 쓰기`} aria-describedby="thirty-day-pick-hint" />
             <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || listed.length >= 12} onPointerDown={event => event.preventDefault()}><Plus size={16} aria-hidden="true" />추가</button>
           </form>
           {addPrompt && <div className="v2-30d-match" role="alert">
