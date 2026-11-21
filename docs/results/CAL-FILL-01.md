@@ -60,3 +60,26 @@ Evidence: `docs/evidence/cal-fill-01/before/`, `docs/evidence/cal-fill-01/after/
 - Real Google Calendar data and a real phone (iOS Safari keyboard with the sheet form, `overflow-y: clip` support on old
   Safari < 16 — falls back to bars clipped at the cell edge). All browser checks used mocked Calendar responses.
 - Not deployed; deployment follows the normal review → merge → private Worker release.
+
+## Round 2 (2026-11-21, user follow-up)
+
+Request: "Sep/Oct have Google events, make every month sync" and "remove the LAM calendar and its banner; use the space
+for the calendar — LAM study has its own screens."
+
+**Cause of the missing months:** the background sync (`lib/integrations/calendar-auto-sync.mjs`) only refreshes
+today −7 … +60 days. Sep/Oct had events because the app was open while they were inside that window; months outside it
+were never read from Google.
+
+**Changes**
+
+| Change | Detail |
+|---|---|
+| Month sync | Opening a month syncs that month's 6-week grid from Google (`POST /api/calendar/sync`, existing contract, primary calendar, ≤ 42 days), then shows it. Stopping on a month for 350 ms triggers it; each month at most once per 5 min per tab. A thin bar runs along the top of the calendar while it updates; a failed update keeps the saved events and offers Try again. |
+| LAM removed from Calendar | No Google / LAM switch; the page reads Google Calendar only (server no longer loads goals / LAM entries for it; the client no longer calls `/api/lam-journal`). Old `?show=lam` links open the Google calendar. LAM lesson detail's fallback back-link now goes to LAM Onboarding › 학습. No data is deleted. |
+| Header | Phones: one row `[November ▾] [‹ Today ›] [+]`; Month / Week / Day moved into the panel under the title (with the month chips and sync time). The status line appears only when something needs attention (read only, out of date, not connected). Desktop shows "Synced HH:MM" beside + Event. |
+| Space | Phone (390×844): grid starts at 124px (round 1: 184px, before: ~270px); rows 93 → 103px. Desktop rows 112 → 122px. Desktop title no longer truncates. |
+
+**Verification:** `calendar-fill-delete` (now also checks: no source switch, this month / next month / a month 5 months ahead
+are synced, view switch in the panel on phones), `ux16-calendar-week-endtime` (LAM section removed), `calendar-edit`,
+`home-calendar-actions` all pass; `pnpm test:all` 688/688; validate, typecheck and build pass; lint unchanged from base.
+Real Google sync of far months is not verified here (mocked); the server's existing sync route does the Google read.

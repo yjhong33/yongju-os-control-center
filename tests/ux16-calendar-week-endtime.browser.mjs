@@ -32,12 +32,12 @@ try{
    if(u.pathname==='/api/calendar/events'&&r.request().method()==='POST'){created=r.request().postDataJSON();return r.fulfill({status:201,json:{ok:true,state:'succeeded',event:ev(created.eventId,created.title,created.allDay,created.start,created.end)}});}
    return r.fallback();});
   // Month: titles stay compact (UX-13).
-  await p.goto(origin+`/calendar?date=${day}&view=month&show=google`);const cell=p.locator(`.v2-cal-cell[data-date="${day}"]`);await cell.locator('.v2-cal-pill').first().waitFor();
+  await p.goto(origin+`/calendar?date=${day}&view=month`);const cell=p.locator(`.v2-cal-cell[data-date="${day}"]`);await cell.locator('.v2-cal-pill').first().waitFor();
   const month=await cell.evaluate(e=>Math.max(...[...e.querySelectorAll('.v2-cal-pill')].filter(x=>getComputedStyle(x).display!=='none').map(x=>parseFloat(getComputedStyle(x).fontSize))));
   // 2026-11-21 full-height month: one-line 11px titles on every width (the taller rows fit more of them).
   assert.ok(month<=11,`${w}: month titles ${month}px`);
   // Week: phones show up to three short titles per day and "+N"; desktop keeps the week grid and hides strip titles.
-  await p.goto(origin+`/calendar?date=${day}&view=week&show=google`);const strip=p.locator('.v2-cal-strip');await strip.waitFor();await p.locator('.v2-cal-strip-day').first().waitFor();
+  await p.goto(origin+`/calendar?date=${day}&view=week`);const strip=p.locator('.v2-cal-strip');await strip.waitFor();await p.locator('.v2-cal-strip-day').first().waitFor();
   await p.waitForFunction(d=>document.querySelectorAll('.v2-cal-strip .v2-cal-pill').length>0,day);
   const wk=await p.locator('.v2-cal-strip-day[aria-pressed="true"]').evaluate(e=>{const vis=[...e.querySelectorAll('.v2-cal-pill')].filter(x=>getComputedStyle(x).display!=='none');const more=[...e.querySelectorAll('.v2-cal-more')].find(x=>getComputedStyle(x).display!=='none');
    return {n:vis.length,font:Math.max(0,...vis.map(x=>parseFloat(getComputedStyle(x).fontSize))),lines:Math.max(0,...vis.filter(x=>!x.dataset.cont).map(x=>Math.round(x.clientHeight/parseFloat(getComputedStyle(x).lineHeight)))),ell:vis.every(x=>getComputedStyle(x).textOverflow==='ellipsis'),
@@ -48,19 +48,10 @@ try{
   } else assert.equal(wk.n,0,'desktop strip has no titles (the week grid shows them)');
   assert.equal(wk.sw,wk.iw,`${w}: no sideways scroll`);
   await p.screenshot({path:`${out}/week-${w}-${theme}.png`});
-  // LAM Research in the week view: the same lessons/records as the month, at the same compact size.
-  await p.goto(origin+`/calendar?date=${today}&view=month&show=lam`);await p.locator(`.v2-cal-cell[data-date="${today}"] .v2-cal-pill`).first().waitFor();
-  const lamMonth=await p.locator(`.v2-cal-cell[data-date="${today}"] .v2-cal-pill`).allTextContents();
-  await p.goto(origin+`/calendar?date=${today}&view=week&show=lam`);
-  if(w<1024){const lw=p.locator('.v2-cal-strip-day[aria-pressed="true"] .v2-cal-pill');await lw.first().waitFor();
-   const lam=await lw.evaluateAll(xs=>xs.filter(x=>getComputedStyle(x).display!=='none').map(x=>({t:x.textContent,f:parseFloat(getComputedStyle(x).fontSize)})));
-   assert.ok(lam.length>=1&&lam.every(x=>x.f===10),`${w}: LAM titles in the week strip at 10px ${JSON.stringify(lam)}`);
-   assert.ok(lamMonth.slice(0,lam.length).every(t=>lam.some(x=>x.t===t)),`${w}: week shows the same LAM items as the month`);
-   await p.screenshot({path:`${out}/week-lam-${w}-${theme}.png`});
-  } else {await p.locator('.v2-cal-week .v2-cal-item-learn').first().waitFor();}
+  // (LAM Research left the Calendar on 2026-11-21; lessons and study dates are in LAM Onboarding.)
   // New event: Start moves End to one hour later; overnight moves the end date; a manual End is kept until Start changes.
   if(w===390||w===1440){
-   await p.goto(origin+`/calendar?date=${day}&view=day&show=google`);await p.getByRole('button',{name:'Add event'}).click();const form=p.locator('form.v2-weekly-form');await form.getByLabel('Title').waitFor();
+   await p.goto(origin+`/calendar?date=${day}&view=day`);await p.getByRole('button',{name:'Add event'}).click();const form=p.locator('form.v2-weekly-form');await form.getByLabel('Title').waitFor();
    const startIn=form.getByLabel('Start',{exact:true}),endIn=form.getByLabel('End',{exact:true}),endDate=form.getByLabel('End date');
    await startIn.fill('14:30');assert.equal(await endIn.inputValue(),'15:30');assert.equal(await endDate.inputValue(),day);
    await endIn.fill('17:00');assert.equal(await endIn.inputValue(),'17:00','manual end kept');
@@ -68,7 +59,7 @@ try{
    await startIn.fill('09:15');assert.equal(await endIn.inputValue(),'10:15');assert.equal(await endDate.inputValue(),day,'back on the start day');
    await form.getByLabel('Title').fill('[합성] 종료 자동 설정');await form.getByRole('button',{name:'Save'}).click();await p.waitForTimeout(600);assert.ok(created,'create request sent');assert.match(created.start,/T09:15/);assert.match(created.end,/T10:15/);
    // Editing an existing event never moves its end.
-   await p.goto(origin+`/calendar?date=${day}&view=day&show=google`);await p.getByRole('button',{name:/특허법인 미팅/}).first().click();
+   await p.goto(origin+`/calendar?date=${day}&view=day`);await p.getByRole('button',{name:/특허법인 미팅/}).first().click();
    const edit=p.getByRole('button',{name:/^Edit/}).first();if(await edit.count()){await edit.click();const f2=p.locator('form.v2-weekly-form');await f2.getByLabel('Start',{exact:true}).fill('10:30');assert.equal(await f2.getByLabel('End',{exact:true}).inputValue(),'11:00','existing end unchanged');}
   }
   assert.deepEqual(errors,[]);console.log(`PASS ${w} ${theme}: month ${month}px, week strip ${w<1024?`${wk.n} titles ${wk.font}px ≤2 lines +N`:'grid only'}${w===390||w===1440?', end = start + 1h':''}`);await c.close();

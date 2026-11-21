@@ -54,7 +54,7 @@ export default function LamProject({ projectId, lamEntries: initialEntries, libr
     if (params.from === "calendar") {
       let from: string | null = null;
       try { from = sessionStorage.getItem(LESSON_FROM_CALENDAR); sessionStorage.removeItem(LESSON_FROM_CALENDAR); } catch { /* ignore */ }
-      if (from) window.history.back(); else router.push("/calendar?show=lam");
+      if (from) window.history.back(); else router.push("/projects?module=lam&pt=learning");
       return;
     }
     let fromList = false;

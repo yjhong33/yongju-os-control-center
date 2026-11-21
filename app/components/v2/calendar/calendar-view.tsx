@@ -3,11 +3,9 @@
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
-import LessonContent from "../lam/lesson-content";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
-import { LESSON_FROM_CALENDAR } from "./lesson-link";
 import CalendarSheet from "./calendar-sheet";
 import "./calendar.css";
 
@@ -21,46 +19,47 @@ export type EditorState = { mode: "new"; date: string } | { mode: "edit"; date: 
 export type CalendarConnection = { state: keyof typeof CALENDAR_STATE; canWrite: boolean; lastSuccessAt: string | null; configured?: boolean };
 type View = "month" | "week" | "day";
 type Category = keyof typeof CATEGORIES;
-/** Filters shown, in order (UX-08). Goal dates ("project") are no longer drawn on the calendar; their data is untouched. */
-export type Shown = Exclude<Category, "project">;
-const FILTERS: Shown[] = ["personal", "learn"];
+/**
+ * The calendar shows Google Calendar only (2026-11-21, user decision): LAM lessons and study dates live in LAM Onboarding's
+ * study screens, so the Google / LAM switch and its row were removed to give the month more room.
+ */
+const SHOWN: Category = "personal";
 
 const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
 export const ALL_DAY = "All day";
-// Google events use the "personal" category; the chip names what it actually filters. The short half is hidden on phones.
-const CATEGORY_LABEL: Record<Shown, [string, string]> = { personal: ["Google", " Calendar"], learn: ["LAM", " Research"] };
 
 /**
  * Google event operations; present only when the server reports the capability. `renderEditor` draws the create/edit form
  * (reporting while a save is in flight so a sheet can't be dismissed mid-save) and `renderDelete` the delete confirmation.
  */
-export type CalendarActions = Partial<{ createEvent: true; editEvent: true; deleteEvent: true; editPermissionAction: {href:string;label:string}; createReason: string | null; renderEditor: (editor: EditorState, close: () => void, onLockChange: (locked: boolean) => void) => ReactNode; renderDelete: (event: GoogleEvent, date: string, close: () => void, done: () => void) => ReactNode; onSourceChange: (source: "google"|"lam") => void; onMonthChange: (iso: string) => void }>;
+export type CalendarActions = Partial<{ createEvent: true; editEvent: true; deleteEvent: true; editPermissionAction: {href:string;label:string}; createReason: string | null; renderEditor: (editor: EditorState, close: () => void, onLockChange: (locked: boolean) => void) => ReactNode; renderDelete: (event: GoogleEvent, date: string, close: () => void, done: () => void) => ReactNode; onMonthChange: (iso: string) => void }>;
 
 // Phones and tablets (the bottom tab bar is shown): the month fills the screen and details open as a bottom sheet.
 const NARROW = "(max-width: 1023px)";
 const subscribeNarrow = (notify: () => void) => { const query = window.matchMedia(NARROW); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
 const useNarrow = () => useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+// Phones: the header is one row; Month / Week / Day moves into the panel under the title.
+const PHONE = "(max-width: 639px)";
+const subscribePhone = (notify: () => void) => { const query = window.matchMedia(PHONE); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
+const usePhone = () => useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shiftYm = (ym: string, by: number) => { const total = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + by; return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`; };
 
-export default function CalendarView({ todayIso, initialDate, initialView = "month", initialEventId, initialCalendarId = "primary", initialShow, learnState = "ready", learnUnlinked = 0, onRetryLearn, sourceState = "ready", items, connection, loadFailed = false, actions = {} }: {
-  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; learnState?: "loading" | "ready" | "failed"; learnUnlinked?: number; onRetryLearn?: () => void; sourceState?: "ready"|"loading"|"error"; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
+export default function CalendarView({ todayIso, initialDate, initialView = "month", initialEventId, initialCalendarId = "primary", sourceState = "ready", syncing = false, items, connection, actions = {} }: {
+  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; sourceState?: "ready"|"loading"|"error"; syncing?: boolean; items: AppDateItem[]; connection: CalendarConnection; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const narrow = useNarrow();
+  const phone = usePhone();
   const [view, setView] = useState<View>(initialView);
   const [date, setDate] = useState(initialDate ?? todayIso);
   const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   const detailRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
-  // UX-12: one source at a time — Google Calendar or LAM Research (single-select). First visit shows Google; the choice is
-  // kept in the URL (?show=google|lam). An old two-source link (show=google,lam) opens Google.
-  const [source, setSource] = useState<Shown>(() => (initialShow?.length === 1 && initialShow[0] === "learn" ? "learn" : "personal"));
-  const pickSource = (next: Shown) => { if (next === source) return; setSource(next); actions.onSourceChange?.(next === "personal" ? "google" : "lam"); setSelectedId(null); };
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [editorLocked, setEditorLocked] = useState(false);
   const [deleting, setDeleting] = useState<{ event: GoogleEvent; date: string } | null>(null);
@@ -73,14 +72,13 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
   // Keep the shown date/view in the URL (replace, not push) so refresh and back from another page return here.
   useEffect(() => {
     const url = new URL(window.location.href);
-    const show = source === "personal" ? "google" : "lam";
-    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view && (url.searchParams.get("show") ?? "google") === show && !url.searchParams.has("event")) return;
+    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view && !url.searchParams.has("show") && !url.searchParams.has("event")) return;
     url.searchParams.delete("event");
     url.searchParams.set("date", date);
     url.searchParams.set("view", view);
-    if (show === "google") url.searchParams.delete("show"); else url.searchParams.set("show", show);
+    url.searchParams.delete("show"); // old ?show=lam / google links
     window.history.replaceState(window.history.state, "", url);
-  }, [date, view, source]);
+  }, [date, view]);
   const monthRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
@@ -89,7 +87,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
   const month = date.slice(0, 7);
   useEffect(() => { onMonthChange?.(`${month}-01`); }, [month, onMonthChange]);
 
-  const visible = useMemo(() => items.filter(item => item.category === source), [items, source]);
+  const visible = useMemo(() => items.filter(item => item.category === SHOWN), [items]);
   const grid = useMemo(() => monthGrid(`${month}-01`) as string[][], [month]);
   const byDate = useMemo(() => {
     const map = new Map<string, AppDateItem[]>(),from=grid[0][0],to=addDays(grid[grid.length-1][6],1);
@@ -104,10 +102,9 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
   const week = weekDates(date);
   const selected = visible.find(item => item.id === selectedId) ?? null;
   const dayItems = byDate.get(date) ?? [];
-  // Empty-day copy says why: LAM still loading / failed / nothing that day, or Google not connected vs nothing scheduled.
-  const emptyText = sourceState === "loading" ? `Loading ${source === "learn" ? "LAM Research" : "Google Calendar"}…` : sourceState === "error" ? `Couldn’t load ${source === "learn" ? "LAM Research" : "Google Calendar"}, so this day can’t be shown.` : source === "learn"
-    ? (learnState === "loading" ? "Loading LAM Research…" : learnState === "failed" ? "Couldn’t load LAM Research, so this day can’t be shown." : "No LAM Research lesson or study record on this day.")
-    : (googleShown ? "Nothing on this day." : "Google Calendar isn’t connected, so no events are shown.");
+  // Empty-day copy says why: still loading / failed, Google not connected, or nothing scheduled.
+  const emptyText = sourceState === "loading" ? "Loading Google Calendar…" : sourceState === "error" ? "Couldn’t load Google Calendar, so this day can’t be shown."
+    : googleShown ? "Nothing on this day." : "Google Calendar isn’t connected, so no events are shown.";
   const state = CALENDAR_STATE[connection.state];
 
   // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view (a sheet on phones).
@@ -225,22 +222,23 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
     requestAnimationFrame(() => monthRef.current?.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus());
   };
 
-  // Status line: when Google is connected and can add events, phones keep it out of the way (the month chooser shows the
-  // sync time); anything that needs attention (read only, out of date, not connected, LAM loading) stays visible.
-  const quietStatus = source === "personal" && connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason;
-  const syncText = connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet";
+  // Status line: only when something needs attention (read only, out of date, not connected, sync error). When Google is
+  // connected and can add events there is no line at all; the sync time is in the panel under the title (and beside it on
+  // desktop), so the month gets the room.
+  const quietStatus = connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason;
+  const syncText = syncing ? "Updating from Google…" : connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet";
 
   // The detail: the event form, a selected item, or (desktop) the chosen day's summary. Phones show it in a bottom sheet.
-  const showEditor = Boolean(editor && actions.renderEditor && source === "personal");
+  const showEditor = Boolean(editor && actions.renderEditor);
   const detail = <>
-    {editor && actions.renderEditor && <div hidden={source !== "personal"}>{actions.renderEditor(editor, closeEditor, setEditorLocked)}</div>}
+    {editor && actions.renderEditor && actions.renderEditor(editor, closeEditor, setEditorLocked)}
     {showEditor ? null : selected ? (
       <>
         <div className="v2-cal-detail-head">
           <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
           <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
         </div>
-        {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} canDelete={Boolean(actions.deleteEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
+        {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} canDelete={Boolean(actions.deleteEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : (
           <>
             <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
             <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
@@ -253,6 +251,9 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
     )}
   </>;
   const sheetOpen = narrow && (showEditor || Boolean(selected));
+  const viewSwitch = <div className="v2-cal-seg" role="group" aria-label="View">
+    {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => switchView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
+  </div>;
   const paneKey = `${view}:${view === "month" ? month : view === "week" ? week[0] : date}`;
 
   return (
@@ -260,7 +261,7 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
       <div ref={topRef} className="v2-cal-top">
         <header className="v2-cal-head">
           <h1 className="v2-h1 v2-num v2-cal-title" aria-live="polite">
-            <button type="button" className="v2-cal-title-btn" aria-expanded={monthsOpen} aria-controls="v2-cal-months" aria-label={`${rangeLabel}, choose a month`} onClick={() => setMonthsOpen(open => !open)}>
+            <button type="button" className="v2-cal-title-btn" aria-expanded={monthsOpen} aria-controls="v2-cal-months" aria-label={`${rangeLabel}, choose a month${phone ? " or view" : ""}`} onClick={() => setMonthsOpen(open => !open)}>
               <span className="v2-cal-title-text">{narrow ? shortLabel : rangeLabel}</span>{narrow && view === "month" && sameYear && <span className="v2-cal-title-text v2-cal-title-abbr">{MONTHS[Number(month.slice(5)) - 1]}</span>}<ChevronDown className="v2-cal-caret" size={18} aria-hidden="true" />
             </button>
           </h1>
@@ -269,43 +270,32 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
             <button type="button" className="v2-btn v2-cal-today" onClick={() => go(todayIso, todayIso > date ? 1 : todayIso < date ? -1 : 0)} aria-current={date === todayIso ? "date" : undefined}>Today</button>
             <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Next month" : view === "week" ? "Next week" : "Next day"} onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
-          <div className="v2-cal-seg" role="group" aria-label="View">
-            {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => switchView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
-          </div>
-          {source === "personal" && <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={18} aria-hidden="true" /><span className="v2-cal-add-label">Event</span></button>}
+          {!phone && viewSwitch}
+          {quietStatus && <span className="v2-meta v2-num v2-cal-synced">{syncText}</span>}
+          <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={18} aria-hidden="true" /><span className="v2-cal-add-label">Event</span></button>
         </header>
 
         <div id="v2-cal-months" className="v2-cal-months" data-open={monthsOpen || undefined} inert={!monthsOpen}>
           <div className="v2-cal-months-inner">
+            {phone && viewSwitch}
             <div ref={chipsRef} className="v2-cal-months-scroll" role="group" aria-label="Choose a month">
               {chooserMonths.map((ym, k) => <Fragment key={ym}>
                 {(k === 0 || ym.endsWith("-01")) && <span className="v2-cal-year v2-num" aria-hidden="true">{ym.slice(0, 4)}</span>}
                 <button type="button" className="v2-cal-month-chip" aria-pressed={ym === month} aria-label={formatMonth(`${ym}-01`)} data-today={ym === todayIso.slice(0, 7) || undefined} onClick={() => jumpToMonth(ym)}>{MONTHS[Number(ym.slice(5)) - 1]}</button>
               </Fragment>)}
             </div>
-            {source === "personal" && googleShown && <p className="v2-meta v2-num v2-cal-months-sync">Google Calendar · {syncText}{connection.state === "cached" ? " · out of date" : ""}</p>}
+            {googleShown && <p className="v2-meta v2-num v2-cal-months-sync">Google Calendar · {syncText}{connection.state === "cached" ? " · out of date" : ""}</p>}
           </div>
         </div>
 
-        <div className="v2-cal-bar">
-          <div className="v2-seg v2-cal-source" role="radiogroup" aria-label="Calendar source" onKeyDown={event => {
-            const d = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0; if (!d) return;
-            event.preventDefault(); const next = FILTERS[(FILTERS.indexOf(source) + d + FILTERS.length) % FILTERS.length]; pickSource(next);
-            requestAnimationFrame(() => document.getElementById(`cal-src-${next}`)?.focus());
-          }}>
-            {FILTERS.map(key => <button key={key} id={`cal-src-${key}`} type="button" role="radio" className="v2-seg-btn" aria-checked={source === key} tabIndex={source === key ? 0 : -1} onClick={() => pickSource(key)}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key][0]}<span className="v2-cal-src-long">{CATEGORY_LABEL[key][1]}</span></button>)}
-          </div>
-          {source === "learn" ? <p className="v2-cal-status" role="note"><span className="v2-meta">{learnState === "loading" ? "Loading LAM Research…" : learnState === "failed" ? <>Couldn’t load LAM Research. {onRetryLearn && <button type="button" className="v2-link-btn" onClick={onRetryLearn}>Try again</button>}</> : <>Lessons on their class date and your study records, from LAM Onboarding.{learnUnlinked > 0 && <> {learnUnlinked} {learnUnlinked === 1 ? "lesson has" : "lessons have"} no class date yet — <Link href="/projects?module=lam&pt=learning" className="v2-inline-target">see them in LAM Onboarding</Link>.</>}</>}</span></p> :
-          <p id={pendingId} className="v2-cal-status" role="note" data-quiet={quietStatus || undefined}>
+        {!quietStatus && <p id={pendingId} className="v2-cal-status" role="note">
             {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
-              : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. LAM Research dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
-          </p>}
-        </div>
+              : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
+        </p>}
       </div>
-      {loadFailed && source === "learn" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
 
       <div className="v2-cal-body">
-        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={() => { swipe.current = null; resetPane(true); }}>
+        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} aria-busy={syncing || undefined} data-syncing={syncing || undefined} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={() => { swipe.current = null; resetPane(true); }}>
           {/* The month as a quiet watermark behind the grid ("Oct."); decorative, the heading already names it. Keyed by month so a
               new month fades in. */}
           {view === "month" && <span key={month} className="v2-cal-watermark" aria-hidden="true">{monthAbbr(date)}</span>}
@@ -499,84 +489,11 @@ function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction,
 }
 
 /** The chosen date with no item selected: what the day holds, or plainly that it holds nothing. */
-/**
- * Study record status for a LAM Research item (UX-11). Planned and done are told apart from real data only: a lesson is
- * "Studied" when a saved study record has the same Day, "Scheduled" when its lesson date is still ahead, otherwise "No study
- * record yet". A revisit comes from a saved record; revisits are not marked done in this app, so none is claimed. Records can
- * be written and edited from the same saved ledger in LAM Onboarding.
- */
-function StudyRecord({ item, material }: { item: AppDateItem; material: Material | null }) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-  const lesson = item.lesson;
-  const [tone, label]: [BadgeTone, string] = lesson
-    ? (lesson.studiedOn.length ? ["done", "Studied"] : item.date > today ? ["neutral", "Scheduled"] : ["unverified", "No study record yet"])
-    : [item.date > today ? "neutral" : "deadline", item.date > today ? "Revisit planned" : item.date === today ? "Revisit today" : "Revisit date passed"];
-  const logHref = material ? `${material.href}${material.href.includes("?") ? "&" : "?"}log=1#lesson-log` : null;
-  return <section className="v2-cal-material v2-cal-record" aria-labelledby={`rec-${item.id}`}>
-    <div className="v2-home-sec-head"><h3 id={`rec-${item.id}`} className="v2-section-label">Study record</h3><StatusBadge tone={tone}>{label}</StatusBadge></div>
-    <p className="v2-meta" style={{ margin: 0 }}>{lesson
-      ? (lesson.studiedOn.length ? `Saved for ${lesson.studiedOn.map(formatShort).join(", ")}.` : "No record is saved for this lesson’s Day.")
-      : "From your saved study record (revisit date)."}</p>
-    <div className="v2-cal-actions">
-      {(material || item.kind === "lam_review") && <Link href={material?.href ?? `/projects?module=lam&pt=learning&entry=${encodeURIComponent(item.id.slice(4))}`} className="v2-btn v2-btn-ghost">View or edit records</Link>}
-      {logHref && lesson && <Link href={logHref} className="v2-btn" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Log a session</Link>}
-      <Link href="/projects?module=lam&pt=learning" className="v2-btn v2-btn-ghost">Open LAM Onboarding</Link>
-    </div>
-  </section>;
-}
-
 function DaySummary({ date, items, emptyText = "Nothing on this day." }: { date: string; items: AppDateItem[]; emptyText?: string }) {
-  const google = items.filter(i => i.kind === "google").length, learn = items.filter(i => i.category === "learn").length;
+  const google = items.filter(i => i.kind === "google").length;
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>{emptyText}</p>
-      : <p className="v2-meta" style={{ margin: 0 }}>{[google ? `Google ${google}` : null, learn ? `LAM Research ${learn}` : null].filter(Boolean).join(" · ")} · Tap an item to see its material and links.</p>}
+      : <p className="v2-meta" style={{ margin: 0 }}>{google === 1 ? "1 event" : `${google} events`} · Tap an item to see its material and links.</p>}
   </div>;
-}
-
-/**
- * LAM Research item (a class on its lesson date, or a revisit date from a study record). Hierarchy: date → title →
- * linked material → open → study record.
- * The saved lesson opens in the app (primary); Gmail is a secondary link. No material is a distinct state, not an empty day.
- */
-function LearnDetail({ item }: { item: AppDateItem }) {
-  const lesson = item.lesson, material = item.material ?? null;
-  return (
-    <>
-      <p className="v2-cal-when v2-num"><b>{formatDay(item.date)}</b><span className="v2-meta">{lesson ? `Lesson date${lesson.day !== null ? ` · Day ${lesson.day}` : ""}${lesson.supplement ? " · supplement mail" : ""}` : "Revisit date"}</span></p>
-      <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{lesson ? lesson.topic : item.title}</h2>
-      <section className="v2-cal-material" aria-labelledby={`mat-${item.id}`}>
-        <h3 id={`mat-${item.id}`} className="v2-section-label">Linked material</h3>
-        {material ? <>
-          <p className="v2-cal-material-title"><BookOpen size={16} aria-hidden="true" /><span className="v2-break-any">{material.title}</span></p>
-          {material.diary && <p className="v2-meta" style={{ margin: 0 }}>Learning section{material.diary.heading ? ` “${material.diary.heading}”` : ""} of a morning diary mail{material.diary.fullMailUrl ? "; Gmail opens the full mail" : ""}.</p>}
-          {material.receivedOn && <p className="v2-meta v2-num" style={{ margin: 0 }}>Mail received {formatShort(material.receivedOn)}</p>}
-          <div className="v2-cal-actions">
-            <Link href={material.href} className="v2-btn v2-btn-primary" onClick={() => { try { sessionStorage.setItem(LESSON_FROM_CALENDAR, window.location.href); } catch { /* ignore */ } }}>Open material</Link>
-            {material.original ? <a href={material.original} className="v2-btn v2-btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="Open the lesson mail in Gmail (new tab)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
-              : <span className="v2-meta">No mail link</span>}
-          </div>
-        </> : <p className="v2-empty" style={{ padding: 12 }}>Materials not linked to this date.{item.kind === "lam_review" ? " Once the lesson with the same Day is saved, it opens here." : ""}</p>}
-      </section>
-      {lesson && <dl className="v2-lam-facts v2-num">
-        <div><dt>Lesson</dt><dd>{formatShort(item.date)}</dd></div>
-        <div><dt>Mail received</dt><dd>{lesson.receivedOn ? formatShort(lesson.receivedOn) : "—"}</dd></div>
-        <div><dt>Studied</dt><dd>{lesson.studiedOn.length ? lesson.studiedOn.map(formatShort).join(", ") : "Not yet"}</dd></div>
-      </dl>}
-      {material?.id && <ReadLesson key={material.id} lessonId={material.id} />}
-      <StudyRecord item={item} material={material} />
-    </>
-  );
-}
-
-/**
- * The full lesson, on demand (UX-12): the same LessonContent as LAM Onboarding › 학습 (same API, parser and blocks), mounted
- * only when opened so browsing dates never downloads every lesson body.
- */
-function ReadLesson({ lessonId }: { lessonId: string }) {
-  const [open, setOpen] = useState(false);
-  return <details className="v2-details v2-cal-lesson" onToggle={e => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-    <summary>Read the lesson</summary>
-    {open && <div className="v2-cal-lesson-body"><LessonContent key={lessonId} lessonId={lessonId} /></div>}
-  </details>;
 }

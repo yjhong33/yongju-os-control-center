@@ -213,8 +213,8 @@
      chooser folds open. Reduced motion turns all of it off.
    - Phones: a selected item or the event form opens as a bottom sheet (calendar-sheet.tsx) instead of below the grid. */
 .v2-cal-top { display: flex; flex-direction: column; gap: 12px; }
-.v2-cal-title { min-width: 0; }
-.v2-cal-title-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: var(--v2-r-sm); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.v2-cal-title { min-width: 0; margin-left: -8px; }
+.v2-cal-title-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--v2-r-sm); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .v2-cal-title-btn:hover { background: var(--v2-hover, var(--v2-seg-bg)); }
 .v2-cal-title-btn:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
 .v2-cal-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -282,10 +282,11 @@
 .v2-cal-add-label { display: inline; }
 @media (max-width: 639px) {
   .v2-cal-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 6px; }
-  .v2-cal-head, .v2-cal-bar { display: contents; }
+  .v2-cal-head { display: contents; }
   .v2-cal-title { grid-column: 1; grid-row: 1; }
   .v2-root .v2-cal-head .v2-cal-title.v2-h1 { font-size: 19px; line-height: 26px; letter-spacing: -.01em; white-space: nowrap; }
-  .v2-cal-title-btn { gap: 2px; margin-left: -4px; padding: 0 4px; }
+  .v2-cal-title-btn { gap: 2px; padding: 0 4px; }
+  .v2-cal-title { margin-left: -4px; }
   .v2-cal-nav { grid-column: 2; grid-row: 1; gap: 4px; }
   .v2-cal-today { padding: 0 10px; }
   .v2-cal-add { grid-column: 3; grid-row: 1; width: 44px; min-width: 44px; margin-left: 0; padding: 0; }
@@ -293,20 +294,15 @@
   .v2-cal-months { grid-column: 1 / -1; grid-row: 2; }
   .v2-cal-months:not([data-open]) { margin-block: -4px; }
   .v2-cal-months-scroll { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right))); padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
-  .v2-cal-source { grid-column: 1; grid-row: 3; min-width: 0; max-width: none; }
-  .v2-cal-source .v2-seg-btn { padding: 0 10px; }
-  .v2-cal-src-long { display: none; }
-  .v2-cal-seg { grid-column: 2 / -1; grid-row: 3; justify-self: end; }
-  .v2-cal-seg > button { padding: 0 10px; }
-  .v2-cal-status { grid-column: 1 / -1; grid-row: 4; }
-  .v2-cal-status[data-quiet] { display: none; }
+  .v2-cal-status { grid-column: 1 / -1; grid-row: 3; }
+  /* Month / Week / Day sits at the top of the panel under the title. */
+  .v2-cal-months .v2-cal-seg { display: flex; margin: 2px 0 8px; }
+  .v2-cal-months .v2-cal-seg > button { flex: 1; }
 }
 @media (max-width: 379px) {
   .v2-root .v2-cal-head .v2-cal-title.v2-h1 { font-size: 18px; }
   .v2-cal-title-abbr { display: inline; }
   .v2-cal-title-text:not(.v2-cal-title-abbr):has(+ .v2-cal-title-abbr) { display: none; }
-  .v2-cal-source .v2-cal-dot { display: none; }
-  .v2-cal-seg > button { padding: 0 8px; }
 }
 
 /* Phone detail sheet (shared .v2-sheet look) */
@@ -321,3 +317,14 @@
   .v2-cal-months, .v2-cal-caret, .v2-cal-month-chip { transition: none; }
 }
 @media (min-width: 640px) { .v2-cal-title { flex: 0 0 auto; } }
+
+/* 2026-11-21 (2): Google Calendar only — the Google / LAM row is gone. Desktop shows the sync time beside + Event; a thin
+   bar runs along the top of the calendar while the shown month is being updated from Google. */
+.v2-cal-synced { margin-left: auto; font-size: 13px; }
+.v2-cal-synced + .v2-cal-add { margin-left: 4px; }
+@media (max-width: 639px) { .v2-cal-synced { display: none; } }
+.v2-cal-main { position: relative; }
+.v2-cal-main[data-syncing]::before { content: ""; position: absolute; z-index: 3; top: 0; left: 0; width: 36%; height: 2px; border-radius: 1px; background: var(--v2-primary);
+  animation: v2-cal-syncing 1.1s var(--v2-ease, ease-in-out) infinite; pointer-events: none; }
+@keyframes v2-cal-syncing { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
+@media (prefers-reduced-motion: reduce) { .v2-cal-main[data-syncing]::before { width: 100%; opacity: .5; animation: none; } }
