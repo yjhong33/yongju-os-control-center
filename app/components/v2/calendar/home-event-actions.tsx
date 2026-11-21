@@ -15,7 +15,9 @@ export default function HomeEventActions({event,mode,day,source,onSaved,onClose}
  const [opId]=useState(()=>crypto.randomUUID());
  const [editLocked,setEditLocked]=useState(false);
  const locked=phase!=="idle"||editLocked;
- useEffect(()=>{const node=dialog.current;node?.showModal();return()=>node?.close();},[]);
+ const cancel=useRef<HTMLButtonElement>(null);
+ // Delete opens with Cancel focused (calendar contract §5-4), so Enter never deletes by accident.
+ useEffect(()=>{const node=dialog.current;node?.showModal();if(mode==="delete")cancel.current?.focus();return()=>node?.close();},[mode]);
  useEffect(()=>{let alive=true;source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});return()=>{alive=false;};},[source]);
  const permission=createPermission(status);
  const reason=!event.organizerSelf?"Only events you organize can be changed here.":event.recurring?"Manage recurring events in Google Calendar.":event.otherAttendeeCount>0?"Manage events with guests in Google Calendar.":!permission.canEdit?permission.reason??"This connection can’t change events.":mode==="delete"&&status?.canDelete!==true?"This connection can’t delete events.":null;
@@ -33,7 +35,7 @@ export default function HomeEventActions({event,mode,day,source,onSaved,onClose}
    {message&&<p role="alert" className="v2-alert v2-alert-danger">{message}</p>}
    <div className="v2-form-actions"><button type="button" className="v2-btn v2-btn-danger" disabled={!!reason||locked} onClick={()=>void remove()}>{phase==="saving"?"Deleting…":"Delete event"}</button>
    {(phase==="unknown"||phase==="verifying")&&<button type="button" className="v2-btn" disabled={phase==="verifying"} onClick={()=>void verify()}>Check result</button>}
-   <button type="button" className="v2-btn" disabled={locked} onClick={onClose}>Cancel</button></div>
+   <button ref={cancel} type="button" className="v2-btn" disabled={locked} onClick={onClose}>Cancel</button></div>
   </div>}
  </dialog>;
 }

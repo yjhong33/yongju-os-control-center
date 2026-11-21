@@ -105,14 +105,6 @@
 .v2-cal-week-col { min-height: 120px; }
 @media (min-width: 1024px) { .v2-cal-strip { margin-left: 0; } }
 @media (max-width: 1023px) { .v2-cal-detail[data-empty] { display: none; } }
-/* Mobile header: title + add on one row, period nav + view switch on the next (no lone add-button row). */
-@media (max-width: 639px) {
-  .v2-cal-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: center; }
-  .v2-cal-head .v2-h1 { grid-column: 1; grid-row: 1; font-size: 20px; }
-  .v2-cal-head .v2-cal-add { grid-column: 2; grid-row: 1; margin-left: 0; justify-self: end; }
-  .v2-cal-head .v2-cal-nav { grid-column: 1; grid-row: 2; }
-  .v2-cal-head .v2-cal-seg { grid-column: 2; grid-row: 2; }
-}
 /* UX-09 detail hierarchy: date → title → 연결 자료 (open in app first, Gmail second). */
 .v2-cal-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 14px; }
 .v2-cal-material { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-md); background: var(--v2-bg); }
@@ -167,13 +159,6 @@
 .v2-cal-day-box[data-deadline], .v2-cal-item[data-deadline] { border-color: var(--v2-deadline-line); }
 .v2-cal-record .v2-home-sec-head { margin-bottom: 4px; }
 .v2-perm-action { margin: 6px 0 0; padding: 0 14px; }
-/* UX-11: below 380px the ‹ Today › group and Month · Week · Day no longer fit on one row (the › button slid under the
-   view switch). The view switch takes its own full-width row there. */
-@media (max-width: 379px) {
-  .v2-cal-head .v2-cal-seg { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
-  .v2-cal-head .v2-cal-seg > button { flex: 1; }
-}
-
 /* UX-16 week strip on phones: each day shows up to three short titles like the month cells (same pill styles, 10px, up to
    2 lines each) and "+N", so the week can be scanned without opening each day. The selected day uses the month's soft
    highlight so titles stay readable; the date dot is replaced by the titles. Desktop keeps the full week grid instead. */
@@ -217,3 +202,122 @@
   color: var(--v2-text); opacity: .065; animation: v2-cal-wm-in 360ms var(--v2-ease, ease-out) both; }
 @keyframes v2-cal-wm-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: .065; transform: translate(-50%, -50%); } }
 @media (prefers-reduced-motion: reduce) { .v2-cal-watermark { animation: none; } }
+
+/* ===== Full-height calendar (2026-11-21, user request: "the calendar should take more of the screen") =====
+   - Header: the period name is a button that opens a row of month chips; ‹ Today › and + share its row; source and view
+     switches share the next row on phones. The healthy "Connected · can add events" line moves into the month chooser.
+   - Month: the grid fills the screen down to the tab bar (phones, edge to edge) or the window (desktop). Row height is
+     measured in calendar-view.tsx and the number of one-line titles per day follows from it (--cal-head / --cal-lane).
+   - A multi-day event is one bar across the week (lanes), like a phone calendar.
+   - Motion: the new month / week / day slides in from the side it came from and follows the finger while swiping; the
+     chooser folds open. Reduced motion turns all of it off.
+   - Phones: a selected item or the event form opens as a bottom sheet (calendar-sheet.tsx) instead of below the grid. */
+.v2-cal-top { display: flex; flex-direction: column; gap: 12px; }
+.v2-cal-title { min-width: 0; }
+.v2-cal-title-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: var(--v2-r-sm); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.v2-cal-title-btn:hover { background: var(--v2-hover, var(--v2-seg-bg)); }
+.v2-cal-title-btn:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-cal-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-cal-title-abbr { display: none; }
+.v2-cal-caret { flex: 0 0 auto; color: var(--v2-text-3); transition: transform 220ms var(--v2-ease, ease-out); }
+.v2-cal-title-btn[aria-expanded="true"] .v2-cal-caret { transform: rotate(180deg); }
+.v2-cal-today { padding: 0 14px; }
+
+/* Month chooser */
+.v2-cal-months { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms var(--v2-ease, ease-out), opacity 200ms var(--v2-ease, ease-out); }
+.v2-cal-months[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.v2-cal-months:not([data-open]) { margin-block: -6px; }
+.v2-cal-months-inner { min-height: 0; overflow: hidden; }
+.v2-cal-months-scroll { position: relative; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.v2-cal-months-scroll::-webkit-scrollbar { display: none; }
+.v2-cal-year { flex: 0 0 auto; padding: 0 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--v2-text); }
+.v2-cal-year:first-child { padding-left: 2px; }
+.v2-cal-month-chip { flex: 0 0 auto; min-width: 60px; min-height: 44px; padding: 0 14px; border: 1px solid var(--v2-line); border-radius: 999px; background: transparent; color: var(--v2-text); font-size: 14px; font-weight: 600; scroll-snap-align: center; transition: background-color 150ms var(--v2-ease, ease-out), color 150ms var(--v2-ease, ease-out); }
+.v2-cal-month-chip[data-today] { border-color: var(--v2-primary); }
+.v2-cal-month-chip[aria-pressed="true"] { background: var(--v2-primary); border-color: var(--v2-primary); color: var(--v2-on-primary); }
+.v2-cal-months-sync { margin: 4px 0 0; font-size: 12px; }
+
+/* Period change: slide in from the side it came from; a view switch only fades. */
+.v2-cal-pane { min-width: 0; }
+.v2-cal-pane[data-dir="next"] { animation: v2-cal-from-next 260ms var(--v2-ease, ease-out) both; }
+.v2-cal-pane[data-dir="prev"] { animation: v2-cal-from-prev 260ms var(--v2-ease, ease-out) both; }
+.v2-cal-pane:not([data-dir]) { animation: v2-cal-pane-fade 180ms var(--v2-ease, ease-out) both; }
+@keyframes v2-cal-from-next { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes v2-cal-from-prev { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes v2-cal-pane-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Month grid: no inner card (the panel is the card); rows share the measured height. */
+.v2-cal-main .v2-cal-month { --cal-head: 30px; --cal-lane: 18px; --cal-row-min: 96px; --cal-bottom: 28px; --cal-pad-x: 6px;
+  padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.v2-cal-main .v2-cal-month .v2-cal-cell { gap: 2px; padding: 4px var(--cal-pad-x) 2px; overflow: hidden; overflow-x: visible; overflow-y: clip; }
+.v2-cal-main .v2-cal-month[data-fill] .v2-cal-cell { height: var(--cal-row-h); min-height: 0; }
+.v2-cal-main .v2-cal-month .v2-cal-cell-n { flex: 0 0 auto; min-width: 24px; height: 24px; border-radius: 12px; font-size: 13px; }
+.v2-cal-main .v2-cal-month .v2-cal-pill { display: block; flex: 0 0 auto; position: relative; z-index: 1; box-sizing: border-box; height: 16px; padding: 0 4px; border-radius: 4px;
+  font-size: 11px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: clip; -webkit-line-clamp: unset; pointer-events: none; }
+.v2-cal-main .v2-cal-month .v2-cal-pill[data-span] { width: calc(var(--span) * 100% + (var(--span) - 1) * 2 * var(--cal-pad-x)); }
+.v2-cal-main .v2-cal-month .v2-cal-pill[data-cont] { visibility: hidden; height: 16px; margin: 0; }
+.v2-cal-main .v2-cal-month .v2-cal-lane-gap { flex: 0 0 16px; }
+.v2-cal-main .v2-cal-month .v2-cal-more { display: block; flex: 0 0 auto; padding-left: 4px; font-size: 11px; line-height: 16px; }
+/* Phones and tablets: edge to edge under the header, light column lines, numbers centred, tighter title lines. */
+@media (max-width: 1023px) {
+  .v2-root .v2-cal[data-view="month"] .v2-cal-main.v2-panel { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right)));
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .v2-cal-main .v2-cal-month { --cal-head: 27px; --cal-lane: 16px; --cal-row-min: 72px; --cal-bottom: 6px; --cal-pad-x: 2px; }
+  .v2-cal-main .v2-cal-month .v2-cal-cell { gap: 1px; padding: 3px var(--cal-pad-x) 1px; border-radius: 0; }
+  .v2-cal-main .v2-cal-month .v2-cal-cell + .v2-cal-cell { box-shadow: inset 1px 0 0 var(--v2-line-soft); }
+  .v2-cal-main .v2-cal-month .v2-cal-cell[aria-selected="true"] { border-radius: 0; }
+  .v2-cal-main .v2-cal-month .v2-cal-cell-n { align-self: center; min-width: 22px; height: 22px; border-radius: 11px; font-size: 13px; }
+  .v2-cal-main .v2-cal-month .v2-cal-pill { height: 15px; padding: 0 3px; border-radius: 3px; line-height: 15px; letter-spacing: -.02em; }
+  .v2-cal-main .v2-cal-month .v2-cal-pill[data-cont] { height: 15px; }
+  .v2-cal-main .v2-cal-month .v2-cal-lane-gap { flex-basis: 15px; }
+  .v2-cal-main .v2-cal-month .v2-cal-more { padding-left: 3px; line-height: 15px; }
+  .v2-cal-main .v2-cal-month .v2-cal-wd > span { padding: 2px 0 6px; }
+}
+/* Desktop: the month fills the window beside the detail panel. */
+@media (min-width: 1024px) {
+  .v2-cal-main .v2-cal-month .v2-cal-cell-n { align-self: flex-start; }
+}
+
+/* Phone header: [period ▾] [‹ Today ›] [+] on one row; the month chooser under it; [source] [view] on the next. */
+.v2-cal-add-label { display: inline; }
+@media (max-width: 639px) {
+  .v2-cal-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 6px; }
+  .v2-cal-head, .v2-cal-bar { display: contents; }
+  .v2-cal-title { grid-column: 1; grid-row: 1; }
+  .v2-root .v2-cal-head .v2-cal-title.v2-h1 { font-size: 19px; line-height: 26px; letter-spacing: -.01em; white-space: nowrap; }
+  .v2-cal-title-btn { gap: 2px; margin-left: -4px; padding: 0 4px; }
+  .v2-cal-nav { grid-column: 2; grid-row: 1; gap: 4px; }
+  .v2-cal-today { padding: 0 10px; }
+  .v2-cal-add { grid-column: 3; grid-row: 1; width: 44px; min-width: 44px; margin-left: 0; padding: 0; }
+  .v2-cal-add-label { display: none; }
+  .v2-cal-months { grid-column: 1 / -1; grid-row: 2; }
+  .v2-cal-months:not([data-open]) { margin-block: -4px; }
+  .v2-cal-months-scroll { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right))); padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .v2-cal-source { grid-column: 1; grid-row: 3; min-width: 0; max-width: none; }
+  .v2-cal-source .v2-seg-btn { padding: 0 10px; }
+  .v2-cal-src-long { display: none; }
+  .v2-cal-seg { grid-column: 2 / -1; grid-row: 3; justify-self: end; }
+  .v2-cal-seg > button { padding: 0 10px; }
+  .v2-cal-status { grid-column: 1 / -1; grid-row: 4; }
+  .v2-cal-status[data-quiet] { display: none; }
+}
+@media (max-width: 379px) {
+  .v2-root .v2-cal-head .v2-cal-title.v2-h1 { font-size: 18px; }
+  .v2-cal-title-abbr { display: inline; }
+  .v2-cal-title-text:not(.v2-cal-title-abbr):has(+ .v2-cal-title-abbr) { display: none; }
+  .v2-cal-source .v2-cal-dot { display: none; }
+  .v2-cal-seg > button { padding: 0 8px; }
+}
+
+/* Phone detail sheet (shared .v2-sheet look) */
+.v2-cal-sheet { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.v2-cal-sheet-body { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; }
+.v2-cal-sheet .v2-cal-detail-head { margin: 0 -8px 0 0; }
+.v2-cal-delete { color: var(--v2-danger); }
+.v2-cal-delete:disabled { color: var(--v2-text-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-cal-pane { animation: none !important; }
+  .v2-cal-months, .v2-cal-caret, .v2-cal-month-chip { transition: none; }
+}
+@media (min-width: 640px) { .v2-cal-title { flex: 0 0 auto; } }

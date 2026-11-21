@@ -2,12 +2,13 @@
 
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, X } from "lucide-react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import LessonContent from "../lam/lesson-content";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
 import { LESSON_FROM_CALENDAR } from "./lesson-link";
+import CalendarSheet from "./calendar-sheet";
 import "./calendar.css";
 
 export type GoogleEvent = { calendarId?: string; eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
@@ -25,18 +26,32 @@ export type Shown = Exclude<Category, "project">;
 const FILTERS: Shown[] = ["personal", "learn"];
 
 const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
 export const ALL_DAY = "All day";
-// Google events use the "personal" category; the chip names what it actually filters.
-const CATEGORY_LABEL: Record<Shown, string> = { personal: "Google Calendar", learn: "LAM Research" };
+// Google events use the "personal" category; the chip names what it actually filters. The short half is hidden on phones.
+const CATEGORY_LABEL: Record<Shown, [string, string]> = { personal: ["Google", " Calendar"], learn: ["LAM", " Research"] };
 
-/** Google event operations; present only when the server reports canWrite. `renderEditor` draws the create/edit form. */
-export type CalendarActions = Partial<{ createEvent: true; editEvent: true; editPermissionAction: {href:string;label:string}; createReason: string | null; renderEditor: (editor: EditorState, close: () => void) => ReactNode; onSourceChange: (source: "google"|"lam") => void; onMonthChange: (iso: string) => void }>;
+/**
+ * Google event operations; present only when the server reports the capability. `renderEditor` draws the create/edit form
+ * (reporting while a save is in flight so a sheet can't be dismissed mid-save) and `renderDelete` the delete confirmation.
+ */
+export type CalendarActions = Partial<{ createEvent: true; editEvent: true; deleteEvent: true; editPermissionAction: {href:string;label:string}; createReason: string | null; renderEditor: (editor: EditorState, close: () => void, onLockChange: (locked: boolean) => void) => ReactNode; renderDelete: (event: GoogleEvent, date: string, close: () => void, done: () => void) => ReactNode; onSourceChange: (source: "google"|"lam") => void; onMonthChange: (iso: string) => void }>;
+
+// Phones and tablets (the bottom tab bar is shown): the month fills the screen and details open as a bottom sheet.
+const NARROW = "(max-width: 1023px)";
+const subscribeNarrow = (notify: () => void) => { const query = window.matchMedia(NARROW); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
+const useNarrow = () => useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const shiftYm = (ym: string, by: number) => { const total = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + by; return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`; };
 
 export default function CalendarView({ todayIso, initialDate, initialView = "month", initialEventId, initialCalendarId = "primary", initialShow, learnState = "ready", learnUnlinked = 0, onRetryLearn, sourceState = "ready", items, connection, loadFailed = false, actions = {} }: {
   todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; initialShow?: Shown[]; learnState?: "loading" | "ready" | "failed"; learnUnlinked?: number; onRetryLearn?: () => void; sourceState?: "ready"|"loading"|"error"; items: AppDateItem[]; connection: CalendarConnection; loadFailed?: boolean; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
+  const narrow = useNarrow();
   const [view, setView] = useState<View>(initialView);
   const [date, setDate] = useState(initialDate ?? todayIso);
   const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
@@ -47,6 +62,12 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
   const [source, setSource] = useState<Shown>(() => (initialShow?.length === 1 && initialShow[0] === "learn" ? "learn" : "personal"));
   const pickSource = (next: Shown) => { if (next === source) return; setSource(next); actions.onSourceChange?.(next === "personal" ? "google" : "lam"); setSelectedId(null); };
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [editorLocked, setEditorLocked] = useState(false);
+  const [deleting, setDeleting] = useState<{ event: GoogleEvent; date: string } | null>(null);
+  // The month chooser under the title (2026-11-21): a row of month chips, like a phone calendar's month drop-down.
+  const [monthsOpen, setMonthsOpen] = useState(false);
+  // Direction of the last move, so the new period slides in from the side it came from (0 = fade only).
+  const [motionDir, setMotionDir] = useState<-1 | 0 | 1>(0);
   // Google events are on screen only while the connection has events to show; empty-day copy follows that.
   const googleShown = ["connected", "cached", "configured"].includes(connection.state);
   // Keep the shown date/view in the URL (replace, not push) so refresh and back from another page return here.
@@ -61,20 +82,25 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
     window.history.replaceState(window.history.state, "", url);
   }, [date, view, source]);
   const monthRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   const onMonthChange = actions.onMonthChange;
   const month = date.slice(0, 7);
   useEffect(() => { onMonthChange?.(`${month}-01`); }, [month, onMonthChange]);
 
   const visible = useMemo(() => items.filter(item => item.category === source), [items, source]);
+  const grid = useMemo(() => monthGrid(`${month}-01`) as string[][], [month]);
   const byDate = useMemo(() => {
-    const map = new Map<string, AppDateItem[]>(),grid=monthGrid(date),from=grid[0][0],to=addDays(grid[grid.length-1][6],1);
+    const map = new Map<string, AppDateItem[]>(),from=grid[0][0],to=addDays(grid[grid.length-1][6],1);
     for(const item of visible){
       const spans=item.google?calendarDayItems([item.google],from,to).map((day:{date:string;continuesBefore:boolean})=>({...item,date:day.date,cont:day.continuesBefore})):[item];
       for(const row of spans)map.set(row.date,[...(map.get(row.date)??[]),row]);
     }
     return map;
-  }, [visible,date]);
-  const monthByDate=byDate;
+  }, [visible,grid]);
+  // Month rows laid out in lanes so an event that runs over several days stays on one line across the week (2026-11-21).
+  const lanes = useMemo(() => grid.map(row => layoutWeek(row, byDate)), [grid, byDate]);
   const week = weekDates(date);
   const selected = visible.find(item => item.id === selectedId) ?? null;
   const dayItems = byDate.get(date) ?? [];
@@ -84,112 +110,232 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
     : (googleShown ? "Nothing on this day." : "Google Calendar isn’t connected, so no events are shown.");
   const state = CALENDAR_STATE[connection.state];
 
-  // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view on narrow screens.
+  // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view (a sheet on phones).
   const arrived = useRef(false);
   const initialSelected = Boolean(initialEventId) && items.some(item => item.id === googleEventKey(initialEventId,initialCalendarId));
   useEffect(() => {
     if (!initialSelected || arrived.current) return;
     arrived.current = true;
-    if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
+    if (window.matchMedia(NARROW).matches) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: "start" }));
   }, [initialSelected]);
   const select = (iso: string) => { setDate(iso); setSelectedId(null); };
-  // Open a detail: remember the row so closing returns focus (and scroll) to it; on narrow screens bring the detail into view.
+  /** Move to another date; `dir` makes the new month / week / day slide in from that side. */
+  const go = (iso: string, dir: -1 | 0 | 1) => { setMotionDir(dir); select(iso); };
+  const step = (dir: -1 | 1) => go(stepDate(date, view, dir), dir);
+  const switchView = (next: View) => { if (next === view) return; setMotionDir(0); setView(next); };
+  // Open a detail: remember the row so closing returns focus (and scroll) to it. Phones show it as a bottom sheet.
   const openItem = (id: string, iso?: string) => {
     if (iso) setDate(iso);
     returnFocus.current = id; setSelectedId(id); setEditor(null);
-    requestAnimationFrame(() => { if (window.matchMedia("(max-width: 1023px)").matches) detailRef.current?.scrollIntoView({ block: "start" }); });
   };
   const closeDetail = () => {
     const id = returnFocus.current;
     setSelectedId(null); setEditor(null);
     requestAnimationFrame(() => { const row = id ? document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(id)}"]`) : null; row?.focus(); row?.scrollIntoView({ block: "nearest" }); });
   };
-  // On narrow screens the form sits under the list, so bring it into view when it opens.
-  const openEditor = (next: EditorState) => {
-    setSelectedId(null); setEditor(next);
-    requestAnimationFrame(() => { if (window.matchMedia("(max-width: 1023px)").matches) detailRef.current?.scrollIntoView({ block: "start" }); });
-  };
+  const openEditor = (next: EditorState) => { setSelectedId(null); setEditorLocked(false); setEditor(next); };
+  const closeEditor = () => { setEditor(null); setEditorLocked(false); };
   const rangeLabel = view === "month" ? formatMonth(date) : view === "day" ? formatDay(date) : `${formatShort(week[0])} – ${formatShort(week[6])}`;
+  // Phones: a shorter title so the period, ‹ Today › and + share one row. Like a phone calendar, this year's months drop the
+  // year (the month chooser shows it); the full period stays in the button's accessible name.
+  const sameYear = month.slice(0, 4) === todayIso.slice(0, 4);
+  const shortLabel = view === "month" ? (sameYear ? MONTH_NAMES[Number(month.slice(5)) - 1] : `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`) : view === "day" ? formatShort(date)
+    : week[0].slice(0, 7) === week[6].slice(0, 7) ? `${formatShort(week[0])}–${Number(week[6].slice(8))}` : `${formatShort(week[0])}–${formatShort(week[6])}`;
 
-  // Swipe the calendar panel: left → next month / week / day, right → previous. Mostly-vertical drags stay a page scroll.
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  // Month chooser: the shown month in the middle of a year either side; years are marked where they change.
+  const chooserMonths = useMemo(() => Array.from({ length: 25 }, (_, k) => shiftYm(month, k - 12)), [month]);
+  const jumpToMonth = (ym: string) => { if (ym === month) return; go(ym === todayIso.slice(0, 7) ? todayIso : `${ym}-01`, ym > month ? 1 : -1); };
+  useEffect(() => {
+    if (!monthsOpen) return;
+    const box = chipsRef.current, chip = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (box && chip) box.scrollTo({ left: chip.offsetLeft - (box.clientWidth - chip.offsetWidth) / 2, behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [monthsOpen, month]);
+
+  // Month fills the screen down to the tab bar (phones) or the window (desktop): each row gets an equal share, and the number
+  // of event lines per day follows from that height. Measured, not guessed, so it holds for any header or alert above.
+  const [fit, setFit] = useState<{ rowH: number; lanes: number } | null>(null);
+  useClientLayoutEffect(() => {
+    if (view !== "month") return;
+    const measure = () => {
+      const el = monthRef.current;
+      if (!el || document.documentElement.dataset.keyboard === "open") return;
+      const css = getComputedStyle(el), num = (name: string, fallback: number) => parseFloat(css.getPropertyValue(name)) || fallback;
+      const head = num("--cal-head", 28), lane = num("--cal-lane", 16), min = num("--cal-row-min", 72), gap = num("--cal-bottom", 8);
+      const weekdays = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+      const top = el.getBoundingClientRect().top + window.scrollY + weekdays;
+      const tabs = document.querySelector<HTMLElement>(".v2-tabs");
+      const floor = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect().top : window.innerHeight;
+      const rowH = Math.max(min, Math.floor((floor - gap - top) / grid.length));
+      const next = { rowH, lanes: Math.max(1, Math.floor((rowH - head) / lane)) };
+      setFit(prev => prev && prev.rowH === next.rowH && prev.lanes === next.lanes ? prev : next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (topRef.current) observer.observe(topRef.current);
+    const content = monthRef.current?.closest(".v2-content");
+    if (content?.parentElement) observer.observe(content.parentElement);
+    window.addEventListener("resize", measure);
+    void document.fonts?.ready.then(measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [view, grid.length, narrow]);
+  const laneCount = fit?.lanes ?? (narrow ? 2 : 3);
+
+  // Swipe the calendar: the period follows the finger, then the next / previous one slides in (or it springs back).
+  // Mostly-vertical drags stay a page scroll.
+  const swipe = useRef<{ x: number; y: number; dx: number; active: boolean } | null>(null);
+  const resetPane = (animate: boolean) => {
+    const pane = paneRef.current; if (!pane) return;
+    pane.style.transition = animate ? "transform 180ms var(--v2-ease, ease-out), opacity 180ms var(--v2-ease, ease-out)" : "";
+    pane.style.transform = ""; pane.style.opacity = "";
+  };
   const onSwipeStart = (event: TouchEvent<HTMLElement>) => {
     const touch = event.touches[0];
-    swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    swipe.current = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dx: 0, active: false } : null;
+  };
+  const onSwipeMove = (event: TouchEvent<HTMLElement>) => {
+    const s = swipe.current, touch = event.touches[0];
+    if (!s || !touch) return;
+    const dx = touch.clientX - s.x, dy = touch.clientY - s.y;
+    s.dx = dx;
+    if (!s.active) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) s.active = true;
+      else if (Math.abs(dy) > 12) { swipe.current = null; return; }
+      else return;
+    }
+    const pane = paneRef.current;
+    if (pane && !reducedMotion()) { pane.style.transition = "none"; pane.style.transform = `translateX(${dx * 0.45}px)`; pane.style.opacity = String(1 - Math.min(Math.abs(dx) / 700, 0.35)); }
   };
   const onSwipeEnd = (event: TouchEvent<HTMLElement>) => {
-    const start = swipeStart.current, touch = event.changedTouches[0];
-    swipeStart.current = null;
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    select(stepDate(date, view, dx < 0 ? 1 : -1));
+    const s = swipe.current, touch = event.changedTouches[0];
+    swipe.current = null;
+    if (!s || !touch) return;
+    const dx = touch.clientX - s.x, dy = touch.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) { resetPane(true); return; }
+    resetPane(false);
+    step(dx < 0 ? 1 : -1);
   };
 
   const onMonthKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
     if (delta === undefined && event.key !== "Enter") return;
     event.preventDefault();
-    if (event.key === "Enter") { setView("day"); return; }
+    if (event.key === "Enter") { switchView("day"); return; }
     const next = addDays(date, delta!);
-    select(next);
+    go(next, next.slice(0, 7) === month ? 0 : delta! > 0 ? 1 : -1);
     requestAnimationFrame(() => monthRef.current?.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus());
   };
 
-  return (
-    <div className="v2-cal">
-      <header className="v2-cal-head">
-        <h1 className="v2-h1 v2-num" aria-live="polite">{rangeLabel}</h1>
-        <div className="v2-cal-nav" role="group" aria-label="Move period">
-          <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Previous month" : view === "week" ? "Previous week" : "Previous day"} onClick={() => select(stepDate(date, view, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
-          <button type="button" className="v2-btn" onClick={() => select(todayIso)} aria-current={date === todayIso ? "date" : undefined}>Today</button>
-          <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Next month" : view === "week" ? "Next week" : "Next day"} onClick={() => select(stepDate(date, view, 1))}><ChevronRight size={18} aria-hidden="true" /></button>
-        </div>
-        <div className="v2-cal-seg" role="group" aria-label="View">
-          {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
-        </div>
-        {source === "personal" && <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={16} aria-hidden="true" />Event</button>}
-      </header>
+  // Status line: when Google is connected and can add events, phones keep it out of the way (the month chooser shows the
+  // sync time); anything that needs attention (read only, out of date, not connected, LAM loading) stays visible.
+  const quietStatus = source === "personal" && connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason;
+  const syncText = connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet";
 
-      <div className="v2-cal-bar">
-        <div className="v2-seg v2-cal-source" role="radiogroup" aria-label="Calendar source" onKeyDown={event => {
-          const d = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0; if (!d) return;
-          event.preventDefault(); const next = FILTERS[(FILTERS.indexOf(source) + d + FILTERS.length) % FILTERS.length]; pickSource(next);
-          requestAnimationFrame(() => document.getElementById(`cal-src-${next}`)?.focus());
-        }}>
-          {FILTERS.map(key => <button key={key} id={`cal-src-${key}`} type="button" role="radio" className="v2-seg-btn" aria-checked={source === key} tabIndex={source === key ? 0 : -1} onClick={() => pickSource(key)}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key]}</button>)}
+  // The detail: the event form, a selected item, or (desktop) the chosen day's summary. Phones show it in a bottom sheet.
+  const showEditor = Boolean(editor && actions.renderEditor && source === "personal");
+  const detail = <>
+    {editor && actions.renderEditor && <div hidden={source !== "personal"}>{actions.renderEditor(editor, closeEditor, setEditorLocked)}</div>}
+    {showEditor ? null : selected ? (
+      <>
+        <div className="v2-cal-detail-head">
+          <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
+          <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
         </div>
-        {source === "learn" ? <p className="v2-cal-status" role="note"><span className="v2-meta">{learnState === "loading" ? "Loading LAM Research…" : learnState === "failed" ? <>Couldn’t load LAM Research. {onRetryLearn && <button type="button" className="v2-link-btn" onClick={onRetryLearn}>Try again</button>}</> : <>Lessons on their class date and your study records, from LAM Onboarding.{learnUnlinked > 0 && <> {learnUnlinked} {learnUnlinked === 1 ? "lesson has" : "lessons have"} no class date yet — <Link href="/projects?module=lam&pt=learning" className="v2-inline-target">see them in LAM Onboarding</Link>.</>}</>}</span></p> :
-        <p id={pendingId} className="v2-cal-status" role="note">
-          {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet"}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
-            : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. LAM Research dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
-        </p>}
+        {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} canDelete={Boolean(actions.deleteEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
+          <>
+            <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
+            <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
+            <Link href={selected.href} className="v2-btn" style={{ alignSelf: "flex-start" }}>Open where it’s saved</Link>
+          </>
+        )}
+      </>
+    ) : narrow ? null : (
+      <DaySummary date={date} items={sourceState === "ready" ? dayItems : []} emptyText={emptyText} />
+    )}
+  </>;
+  const sheetOpen = narrow && (showEditor || Boolean(selected));
+  const paneKey = `${view}:${view === "month" ? month : view === "week" ? week[0] : date}`;
+
+  return (
+    <div className="v2-cal" data-view={view}>
+      <div ref={topRef} className="v2-cal-top">
+        <header className="v2-cal-head">
+          <h1 className="v2-h1 v2-num v2-cal-title" aria-live="polite">
+            <button type="button" className="v2-cal-title-btn" aria-expanded={monthsOpen} aria-controls="v2-cal-months" aria-label={`${rangeLabel}, choose a month`} onClick={() => setMonthsOpen(open => !open)}>
+              <span className="v2-cal-title-text">{narrow ? shortLabel : rangeLabel}</span>{narrow && view === "month" && sameYear && <span className="v2-cal-title-text v2-cal-title-abbr">{MONTHS[Number(month.slice(5)) - 1]}</span>}<ChevronDown className="v2-cal-caret" size={18} aria-hidden="true" />
+            </button>
+          </h1>
+          <div className="v2-cal-nav" role="group" aria-label="Move period">
+            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Previous month" : view === "week" ? "Previous week" : "Previous day"} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+            <button type="button" className="v2-btn v2-cal-today" onClick={() => go(todayIso, todayIso > date ? 1 : todayIso < date ? -1 : 0)} aria-current={date === todayIso ? "date" : undefined}>Today</button>
+            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Next month" : view === "week" ? "Next week" : "Next day"} onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+          <div className="v2-cal-seg" role="group" aria-label="View">
+            {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => switchView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
+          </div>
+          {source === "personal" && <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={18} aria-hidden="true" /><span className="v2-cal-add-label">Event</span></button>}
+        </header>
+
+        <div id="v2-cal-months" className="v2-cal-months" data-open={monthsOpen || undefined} inert={!monthsOpen}>
+          <div className="v2-cal-months-inner">
+            <div ref={chipsRef} className="v2-cal-months-scroll" role="group" aria-label="Choose a month">
+              {chooserMonths.map((ym, k) => <Fragment key={ym}>
+                {(k === 0 || ym.endsWith("-01")) && <span className="v2-cal-year v2-num" aria-hidden="true">{ym.slice(0, 4)}</span>}
+                <button type="button" className="v2-cal-month-chip" aria-pressed={ym === month} aria-label={formatMonth(`${ym}-01`)} data-today={ym === todayIso.slice(0, 7) || undefined} onClick={() => jumpToMonth(ym)}>{MONTHS[Number(ym.slice(5)) - 1]}</button>
+              </Fragment>)}
+            </div>
+            {source === "personal" && googleShown && <p className="v2-meta v2-num v2-cal-months-sync">Google Calendar · {syncText}{connection.state === "cached" ? " · out of date" : ""}</p>}
+          </div>
+        </div>
+
+        <div className="v2-cal-bar">
+          <div className="v2-seg v2-cal-source" role="radiogroup" aria-label="Calendar source" onKeyDown={event => {
+            const d = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0; if (!d) return;
+            event.preventDefault(); const next = FILTERS[(FILTERS.indexOf(source) + d + FILTERS.length) % FILTERS.length]; pickSource(next);
+            requestAnimationFrame(() => document.getElementById(`cal-src-${next}`)?.focus());
+          }}>
+            {FILTERS.map(key => <button key={key} id={`cal-src-${key}`} type="button" role="radio" className="v2-seg-btn" aria-checked={source === key} tabIndex={source === key ? 0 : -1} onClick={() => pickSource(key)}><span className={`v2-cal-dot v2-cal-dot-${key}`} aria-hidden="true" />{CATEGORY_LABEL[key][0]}<span className="v2-cal-src-long">{CATEGORY_LABEL[key][1]}</span></button>)}
+          </div>
+          {source === "learn" ? <p className="v2-cal-status" role="note"><span className="v2-meta">{learnState === "loading" ? "Loading LAM Research…" : learnState === "failed" ? <>Couldn’t load LAM Research. {onRetryLearn && <button type="button" className="v2-link-btn" onClick={onRetryLearn}>Try again</button>}</> : <>Lessons on their class date and your study records, from LAM Onboarding.{learnUnlinked > 0 && <> {learnUnlinked} {learnUnlinked === 1 ? "lesson has" : "lessons have"} no class date yet — <Link href="/projects?module=lam&pt=learning" className="v2-inline-target">see them in LAM Onboarding</Link>.</>}</>}</span></p> :
+          <p id={pendingId} className="v2-cal-status" role="note" data-quiet={quietStatus || undefined}>
+            {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
+              : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected. LAM Research dates still show.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
+          </p>}
+        </div>
       </div>
       {loadFailed && source === "learn" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load learning dates. Your records are safe; refresh in a moment.</p>}
 
       <div className="v2-cal-body">
-        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+        <section className="v2-panel v2-cal-main" aria-label={`${rangeLabel} ${view} view`} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={() => { swipe.current = null; resetPane(true); }}>
           {/* The month as a quiet watermark behind the grid ("Oct."); decorative, the heading already names it. Keyed by month so a
               new month fades in. */}
-          {view === "month" && <span key={date.slice(0, 7)} className="v2-cal-watermark" aria-hidden="true">{monthAbbr(date)}</span>}
+          {view === "month" && <span key={month} className="v2-cal-watermark" aria-hidden="true">{monthAbbr(date)}</span>}
+          <div ref={paneRef} key={paneKey} className="v2-cal-pane" data-dir={motionDir === 1 ? "next" : motionDir === -1 ? "prev" : undefined}>
           {view === "month" && (
-            <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey}>
+            <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey} data-fill={fit ? "" : undefined}
+              style={fit ? { "--cal-row-h": `${fit.rowH}px` } as CSSProperties : undefined}>
               <div role="row" className="v2-cal-month-row v2-cal-wd">{WD.map(name => <span key={name} role="columnheader">{name}</span>)}</div>
-              {monthGrid(date).map(weekRow => (
+              {grid.map((weekRow, r) => (
                 <div key={weekRow[0]} role="row" className="v2-cal-month-row">
-                  {weekRow.map(iso => {
-                    const cellItems = monthByDate.get(iso) ?? [];
-                    const inMonth = iso.slice(0, 7) === date.slice(0, 7);
+                  {weekRow.map((iso, c) => {
+                    const cellItems = byDate.get(iso) ?? [];
+                    const inMonth = iso.slice(0, 7) === month;
+                    const cellLanes = lanes[r][c];
+                    // Every lane fits, or all but one and a "+N" for the rest.
+                    const shown = cellLanes.length <= laneCount ? cellLanes : cellLanes.slice(0, Math.max(0, laneCount - 1));
+                    const more = cellLanes.length - shown.length > 0 ? cellLanes.slice(shown.length).filter(Boolean).length : 0;
                     return (
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
-                        aria-label={`${formatDay(iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined}
-                        onClick={() => { select(iso); setView("day"); }}>
+                        aria-label={`${formatDay(iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-weekend={c >= 5 || undefined}
+                        onClick={() => { select(iso); switchView("day"); }}>
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
-                        {/* Up to three short titles; CSS shows 1 / 2 / 3 by width and the matching "+N" (UX-11). Full titles are in
-                            the day view and the cell's accessible name. */}
-                        {cellItems.slice(0, 3).map((item, k) => <span key={`${item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${item.category}`} data-n={k + 1}
-                          data-allday={isAllDay(item) || undefined} data-cont={item.cont || undefined} data-deadline={item.deadline || undefined}>{item.cont ? "" : item.lesson?.topic || item.title}</span>)}
-                        {[1, 2, 3].map(shown => cellItems.length > shown && <span key={shown} aria-hidden="true" className="v2-meta v2-cal-more" data-after={shown}>+{cellItems.length - shown}</span>)}
+                        {/* Short titles, one line each, as many as the row height allows (aria-hidden; the full titles are in the
+                            cell's accessible name and the day view). A multi-day event is one bar across its days in the week:
+                            the title on its first day there, then reserved space (data-cont) so the bar keeps its line. */}
+                        {shown.map((lane, k) => lane === null ? <span key={`gap-${k}`} aria-hidden="true" className="v2-cal-lane-gap" />
+                          : <span key={`${lane.item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${lane.item.category}`}
+                            data-allday={lane.span > 1 || !lane.start || isAllDay(lane.item) || undefined} data-cont={!lane.start || undefined} data-span={lane.start && lane.span > 1 ? lane.span : undefined}
+                            data-deadline={lane.item.deadline || undefined} style={lane.start && lane.span > 1 ? { "--span": lane.span } as CSSProperties : undefined}>{lane.start ? lane.item.lesson?.topic || lane.item.title : ""}</span>)}
+                        {more > 0 && <span aria-hidden="true" className="v2-meta v2-cal-more">+{more}</span>}
                       </button>
                     );
                   })}
@@ -230,32 +376,49 @@ export default function CalendarView({ todayIso, initialDate, initialView = "mon
           )}
 
           {view === "day" && <DayList items={sourceState === "ready" ? dayItems : []} date={date} selectedId={selectedId} onSelect={id => openItem(id)} googleShown={googleShown} emptyText={emptyText} />}
+          </div>
         </section>
 
-        <aside ref={detailRef} className="v2-panel v2-cal-detail" aria-label="Selected item" data-empty={!(editor && actions.renderEditor) && !selected || undefined}>
-          {editor && actions.renderEditor && <div hidden={source !== "personal"}>{actions.renderEditor(editor, () => setEditor(null))}</div>}
-          {editor && source === "personal" && actions.renderEditor ? null : selected ? (
-            <>
-              <div className="v2-cal-detail-head">
-                <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
-                <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
-              </div>
-              {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} /> : selected.category === "learn" ? <LearnDetail item={selected} /> : (
-                <>
-                  <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
-                  <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
-                  <Link href={selected.href} className="v2-btn" style={{ alignSelf: "flex-start" }}>Open where it’s saved</Link>
-                </>
-              )}
-            </>
-          ) : (
-            <DaySummary date={date} items={sourceState === "ready" ? dayItems : []} emptyText={emptyText} />
-          )}
-        </aside>
+        {!narrow && <aside ref={detailRef} className="v2-panel v2-cal-detail" aria-label="Selected item" data-empty={!showEditor && !selected || undefined}>{detail}</aside>}
       </div>
+      {sheetOpen && <CalendarSheet label={showEditor ? (editor?.mode === "edit" ? "Edit event" : "Add event") : "Selected item"} locked={showEditor && editorLocked} onClose={showEditor ? closeEditor : closeDetail}>{detail}</CalendarSheet>}
+      {deleting && actions.renderDelete?.(deleting.event, deleting.date, () => setDeleting(null), () => setSelectedId(null))}
     </div>
   );
 }
+
+type LaneSlot = { item: AppDateItem; start: boolean; span: number } | null;
+/**
+ * Lays one week of the month out in lanes (2026-11-21). Events that appear on two or more days of the week get the lowest
+ * lane free on all of those days, longest first, so their bar runs straight across; single-day items (all-day first, then by
+ * start time) fill the remaining lanes of their day. Empty lanes below a bar stay as gaps so later rows line up.
+ */
+function layoutWeek(days: string[], byDate: Map<string, AppDateItem[]>): LaneSlot[][] {
+  const perDay = days.map(iso => byDate.get(iso) ?? []);
+  const where = new Map<string, number[]>();
+  perDay.forEach((dayItems, d) => { for (const item of dayItems) where.set(item.id, [...(where.get(item.id) ?? []), d]); });
+  const out: LaneSlot[][] = days.map(() => []);
+  const free = (from: number, to: number, lane: number) => { for (let d = from; d <= to; d++) if (out[d][lane]) return false; return true; };
+  const spans = [...where.entries()].filter(([, ds]) => ds.length > 1).map(([id, ds]) => ({ id, from: Math.min(...ds), to: Math.max(...ds) }))
+    .sort((a, b) => a.from - b.from || (b.to - b.from) - (a.to - a.from) || a.id.localeCompare(b.id));
+  for (const span of spans) {
+    let lane = 0;
+    while (!free(span.from, span.to, lane)) lane++;
+    for (let d = span.from; d <= span.to; d++) {
+      const item = perDay[d].find(entry => entry.id === span.id);
+      if (item) out[d][lane] = { item, start: d === span.from, span: span.to - span.from + 1 };
+    }
+  }
+  perDay.forEach((dayItems, d) => {
+    let lane = 0;
+    for (const item of sortDay(dayItems.filter(entry => (where.get(entry.id)?.length ?? 0) < 2))) {
+      while (out[d][lane]) lane++;
+      out[d][lane] = { item, start: true, span: 1 };
+    }
+  });
+  return out.map(dayLanes => Array.from({ length: dayLanes.length }, (_, k) => dayLanes[k] ?? null));
+}
+
 
 function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected: boolean; onSelect: () => void }) {
   return (
@@ -304,8 +467,12 @@ function monthAbbr(iso: string) { const m = ["Jan.", "Feb.", "Mar.", "Apr.", "Ma
 function formatDay(iso: string) { return fmt(iso, { weekday: "short", month: "short", day: "numeric" }); }
 function formatShort(iso: string) { return fmt(iso, { month: "short", day: "numeric" }); }
 
-function GoogleDetail({ event, date, time, canWrite, reconnectAction, onEdit }: { event: GoogleEvent; date: string; time?: string; canWrite: boolean; reconnectAction?: {href:string;label:string}; onEdit: () => void }) {
-  const reason = !event.organizerSelf ? "You’re not the organizer, so this event is view-only." : event.recurring ? "Edit recurring events in Google Calendar." : event.otherAttendeeCount > 0 ? "Edit events with guests in Google Calendar." : !canWrite ? "The current connection can’t save changes." : null;
+function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction, onEdit, onDelete }: { event: GoogleEvent; date: string; time?: string; canWrite: boolean; canDelete: boolean; reconnectAction?: {href:string;label:string}; onEdit: () => void; onDelete?: () => void }) {
+  // Edit and delete share the event-level limits (organizer, recurring, guests); the connection may allow one and not the other.
+  const blocked = !event.organizerSelf ? "You’re not the organizer, so this event is view-only." : event.recurring ? "Edit or delete recurring events in Google Calendar." : event.otherAttendeeCount > 0 ? "Edit or delete events with guests in Google Calendar." : null;
+  const reason = blocked ?? (!canWrite ? "The current connection can’t save changes." : null);
+  const deleteReason = blocked ?? (!canDelete ? "The current connection can’t delete events." : null);
+  const note = reason ?? (onDelete ? deleteReason : null);
   return (
     <>
       <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{event.title || "(No title)"}</h2>
@@ -314,16 +481,17 @@ function GoogleDetail({ event, date, time, canWrite, reconnectAction, onEdit }: 
       {event.description && <p className="v2-body v2-plain">{event.description}</p>}
       <div className="v2-cal-actions">
         <button type="button" className="v2-btn" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}><Pencil size={15} aria-hidden="true" />Edit</button>
+        {onDelete && <button type="button" className="v2-btn v2-cal-delete" onClick={onDelete} disabled={Boolean(deleteReason)} aria-describedby={deleteReason ? "gcal-edit-reason" : undefined}><Trash2 size={15} aria-hidden="true" />Delete</button>}
         {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer" aria-label="Open in Google Calendar (new tab)"><ExternalLink size={15} aria-hidden="true" />Google</a>}
       </div>
-      {reason && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{reason} {!canWrite && event.organizerSelf && !event.recurring && event.otherAttendeeCount===0 && reconnectAction && <a className="v2-btn v2-btn-soft" href={reconnectAction.href} target="_blank" rel="noopener noreferrer">{reconnectAction.label}</a>}</p>}
+      {note && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{note} {!blocked && (!canWrite || !canDelete) && reconnectAction && <a className="v2-btn v2-btn-soft" href={reconnectAction.href} target="_blank" rel="noopener noreferrer">{reconnectAction.label}</a>}</p>}
       <details className="v2-details">
         <summary>Details</summary>
         <dl className="v2-cal-facts">
           <div><dt>Guests</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : "None"}</dd></div>
           <div><dt>Time zone</dt><dd>Asia/Seoul (KST)</dd></div>
           <div><dt>Calendar</dt><dd>{event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
-          <div><dt>Note</dt><dd>Deleting, inviting guests and notifications aren’t done from this site.</dd></div>
+          <div><dt>Note</dt><dd>Deleting asks you to confirm first and removes the event from Google Calendar. Inviting guests and notifications aren’t done from this site.</dd></div>
         </dl>
       </details>
     </>

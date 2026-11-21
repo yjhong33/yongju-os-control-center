@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { diarySection } from "../lam/lesson-source";
 import CalendarView, { ALL_DAY, type AppDateItem, type CalendarActions, type CalendarConnection, type GoogleEvent, type Shown } from "./calendar-view";
 import EventEditor from "./event-editor";
+import HomeEventActions from "./home-event-actions";
+import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, calendarSource, addDays, createCalendarHttpSource, googleEventKey, buildAppDateItems, monthGrid } from "@/lib/integrations/calendar.mjs";
 import {usePrivateRead,PrivateReadState} from "../private-read";
@@ -89,7 +91,10 @@ export default function CalendarLive(props: Props) {
     createReason: status && connected ? permission.reason : null,
     ...(permission.canCreate ? { createEvent: true as const } : {}),
     ...(permission.canEdit ? { editEvent: true as const } : permission.action ? {editPermissionAction:permission.action} : {}),
-    renderEditor: (editor, close) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close}
+    // Delete (2026-11-21): the same confirmed, idempotent DELETE /api/calendar/events/:id flow as Home's event menu.
+    ...(permission.canEdit && status?.canDelete === true ? { deleteEvent: true as const } : {}),
+    renderDelete: (event, date, close, done) => <HomeEventActions key={event.eventId} event={event} mode="delete" day={date} source={source} onSaved={() => { setReload(n => n + 1); done(); }} onClose={close} />,
+    renderEditor: (editor, close, onLockChange) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close} onLockChange={onLockChange}
       permission={{ canSelectCalendar: status?.canSelectCalendar, needsSelectionAuthorization: status?.needsCalendarSelectionAuthorization, canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: permission.action }} />,
   };
   // Lam 복습 dates (from study records) open the lesson with the same Day when there is one; otherwise "자료 미연결".

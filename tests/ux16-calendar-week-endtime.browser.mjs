@@ -34,7 +34,8 @@ try{
   // Month: titles stay compact (UX-13).
   await p.goto(origin+`/calendar?date=${day}&view=month&show=google`);const cell=p.locator(`.v2-cal-cell[data-date="${day}"]`);await cell.locator('.v2-cal-pill').first().waitFor();
   const month=await cell.evaluate(e=>Math.max(...[...e.querySelectorAll('.v2-cal-pill')].filter(x=>getComputedStyle(x).display!=='none').map(x=>parseFloat(getComputedStyle(x).fontSize))));
-  assert.ok(month<=(w>=1024?11:10),`${w}: month titles ${month}px`);
+  // 2026-11-21 full-height month: one-line 11px titles on every width (the taller rows fit more of them).
+  assert.ok(month<=11,`${w}: month titles ${month}px`);
   // Week: phones show up to three short titles per day and "+N"; desktop keeps the week grid and hides strip titles.
   await p.goto(origin+`/calendar?date=${day}&view=week&show=google`);const strip=p.locator('.v2-cal-strip');await strip.waitFor();await p.locator('.v2-cal-strip-day').first().waitFor();
   await p.waitForFunction(d=>document.querySelectorAll('.v2-cal-strip .v2-cal-pill').length>0,day);
