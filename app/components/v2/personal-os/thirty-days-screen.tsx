@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, History, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
@@ -9,6 +9,7 @@ import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useTabSwipe } from "../tab-swipe";
+import { itemSuggestions, resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 
 type PageState = "loading" | "ready" | "missing" | "error";
 type SaveState = "idle" | "pending" | "saving" | "saved" | "failed";
@@ -48,6 +49,8 @@ export default function ThirtyDaysScreen() {
   const [todoPage, setTodoPage] = useState(0);
   const todoPager = useRef<HTMLDivElement | null>(null);
   const [newLabel, setNewLabel] = useState("");
+  // One habit, one item (2026-11-21): before a typed name is saved, a similar existing / earlier / common item is offered.
+  const [addPrompt, setAddPrompt] = useState<{ typed: string; kind: "active" | "earlier" | "preset"; label: string; id?: string } | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string>>(() => memo ? Object.fromEntries(memo.data.items.map(item => [item.id, item.label])) : {});
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [reflectionValue, setReflectionValue] = useState(memo?.data.reflection.body ?? "");
@@ -215,16 +218,33 @@ export default function ThirtyDaysScreen() {
       checkRefreshTimer.current = setTimeout(() => { if (checksInFlight.current === 0) void refreshDay(projectId, selected); }, 500);
     }
   };
+  // Items deleted earlier in this project (still in the record history). Choosing one turns it back on, so its days continue.
+  const earlierItems = view ? view.history.filter(row => !view.items.some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) : [];
+  const createItem = async (label: string) => {
+    if (!view || busy) return;
+    setBusy(true);
+    try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); setAddPrompt(null); await refreshDay(projectId, view.date); }
+    catch (error) { showNotice(error instanceof Error ? error.message : "저장하지 못했어요."); }
+    finally { setBusy(false); }
+  };
+  const restoreEarlier = async (id: string, label: string) => {
+    if (!view || busy) return;
+    setBusy(true);
+    try { await thirtyDaysApi.restoreItem(id); setNewLabel(""); setAddPrompt(null); await refreshDay(projectId, view.date); showNotice(`‘${label}’을 다시 켰어요. 지난 기록이 이어져요.`); }
+    catch (error) { showNotice(error instanceof Error ? error.message : "다시 켜지 못했어요."); }
+    finally { setBusy(false); }
+  };
   const addItem = async (event: FormEvent) => {
     event.preventDefault();
     // The field's own value: an Android Korean IME may still be composing when 추가 is tapped (2026-11-15).
     const field = document.getElementById("thirty-day-new-item") as HTMLInputElement | null;
     const label = (field?.value ?? newLabel).trim(); if (!label || !view || busy) return;
     if ([...label].length > 30) { showNotice("이름은 30자 이하로 입력해 주세요."); return; }
-    setBusy(true);
-    try { await thirtyDaysApi.addItem(projectId, label); setNewLabel(""); await refreshDay(projectId, view.date); }
-    catch (error) { showNotice(error instanceof Error ? error.message : "저장하지 못했어요."); }
-    finally { setBusy(false); }
+    const found = resolveNewItem(label, { active: view.items, earlier: earlierItems });
+    if (found.kind === "active") { setAddPrompt({ typed: label, kind: "active", label: found.item.label }); return; }
+    if (found.kind === "earlier") { setAddPrompt({ typed: label, kind: "earlier", label: found.item.label, id: found.item.id }); return; }
+    if (found.kind === "preset") { setAddPrompt({ typed: label, kind: "preset", label: found.label }); return; }
+    await createItem(label);
   };
   const saveLabel = async (item: ThirtyDayItem) => {
     const label = (editValues[item.id] ?? item.label).trim();
@@ -373,9 +393,30 @@ export default function ThirtyDaysScreen() {
           </li>)}</ul>
           <form className="v2-30d-add" onSubmit={addItem}>
             <label className="v2-sr-only" htmlFor="thirty-day-new-item">새 할 일</label>
-            <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => setNewLabel(event.target.value)} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="새 항목 (예: 독서 20분)" />
+            <input id="thirty-day-new-item" className="v2-control" lang="ko" value={newLabel} maxLength={30} enterKeyHint="done" onChange={event => { setNewLabel(event.target.value); setAddPrompt(null); }} onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} placeholder="고르거나 새로 쓰기" aria-describedby="thirty-day-pick-hint" />
             <button type="submit" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onPointerDown={event => event.preventDefault()}><Plus size={16} aria-hidden="true" />추가</button>
           </form>
+          {addPrompt && <div className="v2-30d-match" role="alert">
+            {addPrompt.kind === "active" ? <p>‘{addPrompt.label}’이(가) 이미 목록에 있어요. 같은 습관은 한 항목으로 기록해요.</p>
+              : addPrompt.kind === "earlier" ? <p>예전에 쓰던 ‘{addPrompt.label}’이(가) 있어요. 다시 켜면 지난 기록이 이어져요.</p>
+              : <p>‘{addPrompt.typed}’은(는) 보통 ‘{addPrompt.label}’(으)로 기록해요. 이름을 맞추면 기록이 한곳에 모여요.</p>}
+            <div className="v2-30d-match-actions">
+              {addPrompt.kind === "earlier" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void restoreEarlier(addPrompt.id!, addPrompt.label)}><History size={15} aria-hidden="true" />‘{addPrompt.label}’ 다시 켜기</button>}
+              {addPrompt.kind === "preset" && <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void createItem(addPrompt.label)}><Plus size={15} aria-hidden="true" />‘{addPrompt.label}’(으)로 추가</button>}
+              {addPrompt.kind !== "active" && <button type="button" className="v2-btn v2-30d-btn" disabled={busy || view.items.length >= 12} onClick={() => void createItem(addPrompt.typed)}>‘{addPrompt.typed}’ 그대로 추가</button>}
+              <button type="button" className="v2-btn v2-btn-ghost v2-30d-btn" onClick={() => setAddPrompt(null)}>취소</button>
+            </div>
+          </div>}
+          {(() => {
+            const choices = itemSuggestions(newLabel, { active: view.items, earlier: earlierItems });
+            return choices.length > 0 && <div className="v2-30d-picks" role="group" aria-label="골라서 추가">
+              {choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={busy || view.items.length >= 12}
+                aria-label={choice.kind === "earlier" ? `${choice.label} 다시 켜기, 지난 기록 이어짐` : `${choice.label} 추가`}
+                onClick={() => void (choice.kind === "earlier" ? restoreEarlier(choice.id!, choice.label) : createItem(choice.label))}>
+                {choice.kind === "earlier" ? <History size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}{choice.label}</button>)}
+            </div>;
+          })()}
+          <p id="thirty-day-pick-hint" className="v2-30d-hint">목록에서 고르면 같은 습관이 한 항목에 쌓여요. <History size={11} aria-hidden="true" /> 표시는 예전 항목이라 지난 기록이 이어져요. 목록에 없을 때만 새로 써 주세요.</p>
           <p className="v2-30d-hint">삭제해도 지난 기록은 인사이트에 남아요.</p>
         </div>}
       </section>

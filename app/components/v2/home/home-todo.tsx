@@ -5,9 +5,10 @@ import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@pho
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { thirtyDaysApi, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
+import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
-type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string };
+type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }> };
 
 // Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
 // after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
@@ -21,7 +22,9 @@ type DayView = Awaited<ReturnType<typeof thirtyDaysApi.day>>;
 function toData(active: Active, day: DayView): Data | null {
   const { startDate, endDate, id } = active.experiment;
   if (active.date < startDate || active.date > endDate) return null;
-  return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "" };
+  return { projectId: id, date: day.date, today: active.date, startDate, dayNumber: day.experiment.dayNumber, totalDays: day.experiment.totalDays, items: day.items, reflection: day.reflection?.body ?? "",
+    // Items deleted earlier (still in the record history): typing one of them again turns it back on (2026-11-21).
+    earlier: (day.history ?? []).filter(row => !day.items.some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
 async function fetchTodo(): Promise<Data | null> {
   try {
@@ -156,19 +159,39 @@ export default function HomeTodo() {
   const addInput = useRef<HTMLInputElement | null>(null);
   // Read the field itself, not React state: a Korean IME on Android can still be composing the last syllable when ✓ is
   // tapped, so state may lag the visible text (user report 2026-11-15: 추가하기 did nothing on the phone).
-  const addItem = async () => {
-    const value = (addInput.current?.value ?? label).trim();
-    if (!value) { addInput.current?.focus(); return; }
-    if (!today || !value || savingItem) return;
+  // One habit, one item (2026-11-21): a name that means an item already on the list is not added again; one that matches
+  // an earlier or common item is offered under that name first (✓ again keeps what was typed).
+  const [match, setMatch] = useState<{ typed: string; label: string; id?: string } | null>(null);
+  const finishAdd = () => { setLabel(""); setAdding(false); setMatch(null); notifyThirtyDaysChanged(); };
+  const failAdd = (e: unknown) => {
+    const code = (e as { code?: string }).code;
+    setError(code === "item_limit" ? "할 일은 최대 12개까지 둘 수 있어요." : code === "duplicate_label" ? "같은 이름의 할 일이 이미 있어요." : "추가하지 못했어요. 다시 시도해 주세요.");
+  };
+  const create = async (value: string) => {
+    if (!today || savingItem) return;
     setSavingItem(true); setError(null);
     try {
       const item = await thirtyDaysApi.addItem(today.projectId, value);
       setToday(d => d ? { ...d, items: [...d.items, { ...item, done: false }] } : d);
-      setLabel(""); setAdding(false); notifyThirtyDaysChanged();
-    } catch (e) {
-      const code = (e as { code?: string }).code;
-      setError(code === "item_limit" ? "할 일은 최대 12개까지 둘 수 있어요." : code === "duplicate_label" ? "같은 이름의 할 일이 이미 있어요." : "추가하지 못했어요. 다시 시도해 주세요.");
-    } finally { setSavingItem(false); }
+      finishAdd();
+    } catch (e) { failAdd(e); } finally { setSavingItem(false); }
+  };
+  const restore = async (id: string) => {
+    if (!today || savingItem) return;
+    setSavingItem(true); setError(null);
+    try { await thirtyDaysApi.restoreItem(id); finishAdd(); await load(); }
+    catch (e) { failAdd(e); } finally { setSavingItem(false); }
+  };
+  const addItem = async () => {
+    const value = (addInput.current?.value ?? label).trim();
+    if (!value) { addInput.current?.focus(); return; }
+    if (!today || !value || savingItem) return;
+    if (match && match.typed === value) { await create(value); return; } // ✓ again: keep the typed name
+    const found = resolveNewItem(value, { active: today.items, earlier: today.earlier ?? [] });
+    if (found.kind === "active") { setMatch(null); setError(`‘${found.item.label}’이(가) 이미 있어요.`); return; }
+    if (found.kind === "earlier") { setError(null); setMatch({ typed: value, label: found.item.label, id: found.item.id }); return; }
+    if (found.kind === "preset") { setError(null); setMatch({ typed: value, label: found.label }); return; }
+    await create(value);
   };
 
   // 회고 (user request 2026-11-13): a note per day after the last item page. Saves on pause and on leaving the field.
@@ -268,7 +291,7 @@ export default function HomeTodo() {
             ? <li key="add">{adding
                 ? <form className="v2-home-todo-add-form" onSubmit={event => { event.preventDefault(); void addItem(); }}>
                     <input ref={addInput} autoFocus className="v2-home-todo-add-input" lang="ko" maxLength={30} value={label} placeholder="새 할 일" aria-label="새 할 일 이름" enterKeyHint="done"
-                      onChange={event => setLabel(event.target.value)} onCompositionEnd={event => setLabel(event.currentTarget.value)}
+                      onChange={event => { setLabel(event.target.value); setMatch(null); }} onCompositionEnd={event => setLabel(event.currentTarget.value)}
                       onKeyDown={event => { if (event.key === "Escape") { setAdding(false); setLabel(""); } }}
                       // Close only when the field is really empty, and not while focus moves to ✓.
                       onBlur={event => { const next = event.relatedTarget as Element | null; if (next?.closest?.(".v2-home-todo-add-form")) return; window.setTimeout(() => { if (!addInput.current?.value.trim()) setAdding(false); }, 150); }}
@@ -289,5 +312,10 @@ export default function HomeTodo() {
       onClick={() => { setEnter(index > current ? "next" : "prev"); setPage(index); }}>{index === itemPages ? <NotePencil size={11} weight="bold" aria-hidden="true" /> : <span aria-hidden="true" />}</button>)}</div>}
     {!editable && shown && <p className="v2-home-todo-hint">지난 기록은 보기만 할 수 있어요. 오늘과 어제만 고칠 수 있어요.</p>}
     {error && <p className="v2-home-todo-hint" role="alert">{error}</p>}
+    {match && adding && <p className="v2-home-todo-hint v2-home-todo-match" role="alert">
+      {match.id ? <>예전 ‘{match.label}’을 다시 켜면 지난 기록이 이어져요. </> : <>보통 ‘{match.label}’(으)로 기록해요. </>}
+      <span className="v2-home-todo-match-actions"><button type="button" className="v2-link-btn" disabled={savingItem} onPointerDown={event => event.preventDefault()} onClick={() => void (match.id ? restore(match.id) : create(match.label))}>{match.id ? "다시 켜기" : `‘${match.label}’(으)로 추가`}</button>
+<button type="button" className="v2-link-btn" disabled={savingItem} onPointerDown={event => event.preventDefault()} onClick={() => void create(match.typed)}>‘{match.typed}’ 그대로 추가</button></span>
+    </p>}
   </section>;
 }
