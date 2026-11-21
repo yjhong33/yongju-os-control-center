@@ -1,5 +1,5 @@
 // 30 Days item weekdays (2026-11-21, docs/contracts/thirty-days-item-schedule.md): an item can count only on chosen
-// weekdays; a change applies from that day on, so earlier days keep their rate; off days are not counted, can't be
+// weekdays; a change applies from yesterday (still editable) on, so earlier days keep their rate; off days are not counted, can't be
 // checked, show as `na`, and don't break the streak. Migrated SQLite D1, real HTTP handler.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,12 +37,14 @@ test('weekday-only item: off days not listed for checking, not counted, na in hi
   const { call, binding, sqlite } = fixture(t); const { projectId } = await seed(binding);
   const before = (await call(MON, `30days/projects/${projectId}/day?historyDays=7`)).data;
   const wake = before.items[0];
-  const pastRates = before.calendar.filter(cell => cell.date < '2026-11-09').map(cell => cell.rate);
+  const pastRates = before.calendar.filter(cell => cell.date < '2026-11-08').map(cell => cell.rate);
   const changed = await call(MON, `30days/items/${wake.id}`, 'PATCH', mutation({ weekdays: WEEKDAYS }));
   assert.equal(changed.status, 200); assert.equal(changed.data.weekdays, WEEKDAYS);
-  // Past days keep their rule (and so their rate); the change applies from Monday 11-09.
+  // The change made on Monday 11-09 applies from Sunday 11-08 (yesterday, still editable); earlier days keep their rule.
   const after = (await call(MON, `30days/projects/${projectId}/day?historyDays=7`)).data;
-  assert.deepEqual(after.calendar.filter(cell => cell.date < '2026-11-09').map(cell => cell.rate), pastRates);
+  assert.deepEqual(after.calendar.filter(cell => cell.date < '2026-11-08').map(cell => cell.rate), pastRates);
+  assert.equal(after.history.find(row => row.itemId === wake.id).days[5], 'na', 'Sunday 11-08 (yesterday) follows the new Mon–Fri rule');
+  assert.equal(after.history.find(row => row.itemId === wake.id).days[4], 'missed', 'Saturday 11-07 keeps the old every-day rule');
   assert.ok(after.items.some(item => item.id === wake.id && item.weekdays === WEEKDAYS), 'still counted on Monday');
   // Saturday: not in items, in listItems (scheduled false), na in history, can't be checked, not in the rate.
   const sat = (await call(SAT, `30days/projects/${projectId}/day`)).data;
@@ -61,7 +63,7 @@ test('same-day changes keep the last value in one row; new items take weekdays; 
   const id = (await call(MON, `30days/projects/${projectId}/day`)).data.items[1].id;
   await call(MON, `30days/items/${id}`, 'PATCH', mutation({ weekdays: WEEKDAYS }));
   await call(MON, `30days/items/${id}`, 'PATCH', mutation({ weekdays: WEEKEND }));
-  assert.deepEqual(sqlite.prepare('SELECT effective_from AS f, weekdays AS w FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ?').all('alice', id).map(r => ({ ...r })), [{ f: '2026-11-09', w: WEEKEND }]);
+  assert.deepEqual(sqlite.prepare('SELECT effective_from AS f, weekdays AS w FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ?').all('alice', id).map(r => ({ ...r })), [{ f: '2026-11-08', w: WEEKEND }]);
   // Back to every day later: a new row from that day; the weekend rule stays for the days it covered.
   await call(THU, `30days/items/${id}`, 'PATCH', mutation({ weekdays: 127 }));
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ?').get('alice', id).n, 2);
@@ -79,7 +81,7 @@ test('same-day changes keep the last value in one row; new items take weekdays; 
   // Idempotent replay: same mutation id → same result, still one row for the day.
   const body = mutation({ weekdays: 3 });
   assert.deepEqual((await call(FRI, `30days/items/${id}`, 'PATCH', body)).data, (await call(FRI, `30days/items/${id}`, 'PATCH', body)).data);
-  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ? AND effective_from = '2026-11-13'").get('alice', id).n, 1);
+  assert.equal(sqlite.prepare("SELECT count(*) AS n FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ? AND effective_from = '2026-11-12'").get('alice', id).n, 1);
 });
 
 test('a weekend with nothing scheduled does not break the streak', async t => {
@@ -93,4 +95,19 @@ test('a weekend with nothing scheduled does not break the streak', async t => {
   const sun = (await call(SUN, `30days/projects/${projectId}/day`)).data;
   assert.equal(sun.items.length, 0); assert.equal(sun.listItems.length, items.length);
   assert.equal(sun.calendar.find(cell => cell.date === '2026-11-14').rate, null, 'no rate for a day with nothing scheduled');
+});
+
+test('Weekend set up on Sunday also covers Saturday; a rule saved only from today is moved to yesterday on re-save', async t => {
+  const { call, binding, sqlite } = fixture(t); const { projectId } = await seed(binding);
+  const items = (await call(SUN, `30days/projects/${projectId}/day`)).data.items;
+  await call(SUN, `30days/items/${items[0].id}`, 'PATCH', mutation({ weekdays: WEEKEND }));
+  const sat = (await call(SUN, `30days/projects/${projectId}/day?date=2026-11-14`)).data;
+  assert.equal(sat.listItems.find(item => item.id === items[0].id).weekdays, WEEKEND, 'Saturday (yesterday) follows Weekend');
+  // Data written by the earlier rule (a row only from today): sending the same rule again moves it to yesterday.
+  sqlite.prepare("INSERT INTO personal_os_day_item_schedules (user_id, item_id, effective_from, weekdays, created_at) VALUES ('alice', ?, '2026-11-15', ?, '2026-11-15T00:00:00Z')").run(items[1].id, WEEKEND);
+  assert.equal((await call(SUN, `30days/projects/${projectId}/day?date=2026-11-14`)).data.listItems.find(item => item.id === items[1].id).weekdays, 127, 'before: Saturday still every day');
+  const resaved = await call(SUN, `30days/items/${items[1].id}`, 'PATCH', mutation({ weekdays: WEEKEND }));
+  assert.equal(resaved.status, 200);
+  assert.equal((await call(SUN, `30days/projects/${projectId}/day?date=2026-11-14`)).data.listItems.find(item => item.id === items[1].id).weekdays, WEEKEND, 'after: Saturday follows Weekend');
+  assert.deepEqual(sqlite.prepare('SELECT effective_from AS f FROM personal_os_day_item_schedules WHERE user_id = ? AND item_id = ?').all('alice', items[1].id).map(r => r.f), ['2026-11-14']);
 });

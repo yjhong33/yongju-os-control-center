@@ -1,9 +1,10 @@
 "use client";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Check, ChevronRight, History, ListChecks, Plus, Trash2 } from "lucide-react";
 import CalendarSheet from "../calendar/calendar-sheet";
 import { EVERY_DAY, thirtyDaysApi, WEEKDAYS_ONLY, WEEKEND_ONLY, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import { itemSuggestions, resolveNewItem } from "@/lib/personal-os/item-match.mjs";
+import { addDays } from "@/lib/personal-os/model.mjs";
 
 /**
  * 30 Days › 할 일 관리 (usability redesign 2026-11-22).
@@ -50,6 +51,26 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
   const earlier = useMemo(() => view.history.filter(row => !listed.some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })), [view.history, listed]);
   const weekday = range([0, 1, 2, 3, 4].map(index => countOn(listed, 1 << index)));
   const weekend = range([5, 6].map(index => countOn(listed, 1 << index)));
+  // Yesterday is still editable, so it should follow the current sets. Rules saved before 2026-11-22 applied from the day
+  // of the change only (Weekend set on Sunday left Saturday on 매일): offer to bring yesterday in line, in one tap.
+  const yesterday = addDays(view.date, -1);
+  const [yesterdayDays, setYesterdayDays] = useState<Record<string, number> | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [checkedAt, setCheckedAt] = useState(0);
+  useEffect(() => {
+    if (yesterday < view.experiment.startDate) return;
+    let alive = true;
+    thirtyDaysApi.day(projectId, yesterday).then(data => { if (alive) setYesterdayDays(Object.fromEntries((data.listItems ?? []).map(item => [item.id, item.weekdays]))); }, () => undefined);
+    return () => { alive = false; };
+  }, [projectId, yesterday, view.experiment.startDate, checkedAt]);
+  const behind = yesterdayDays ? listed.filter(item => item.id in yesterdayDays && yesterdayDays[item.id] !== item.weekdays) : [];
+  const syncYesterday = async () => {
+    setSyncing(true);
+    let failed = 0;
+    for (const item of behind) { try { await thirtyDaysApi.updateItem(item.id, { weekdays: item.weekdays }); } catch { failed += 1; } }
+    await refresh().catch(() => undefined); setCheckedAt(n => n + 1); setSyncing(false);
+    notify(failed ? `${behind.length - failed}개를 어제 기록에도 적용했어요. ${failed}개는 실패했어요.` : `어제 기록에도 지금 요일 설정을 적용했어요.`);
+  };
   const heaviest = Math.max(...[0, 1, 2, 3, 4, 5, 6].map(index => countOn(listed, 1 << index)));
   const groups: Array<{ key: SetKey; name: string; days: string }> = [...SETS, { key: "custom", name: "직접 고른 요일", days: "항목마다 다름" }];
   const full = listed.length >= MAX_ITEMS;
@@ -64,7 +85,7 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
     for (const item of targets) { try { await thirtyDaysApi.updateItem(item.id, { weekdays: set.mask }); } catch { failed += 1; } }
     await refresh().catch(() => undefined);
     setMoving(false); stopSelecting();
-    notify(failed ? `${targets.length - failed}개를 ${set.name}(으)로 옮겼어요. ${failed}개는 옮기지 못했어요.` : `${targets.length}개를 ${set.name}(으)로 옮겼어요. 오늘부터 적용돼요.`);
+    notify(failed ? `${targets.length - failed}개를 ${set.name}(으)로 옮겼어요. ${failed}개는 옮기지 못했어요.` : `${targets.length}개를 ${set.name}(으)로 옮겼어요. 어제 기록부터 적용돼요.`);
   };
 
   return <div className="v2-30d-manage v2-30d-fade">
@@ -72,6 +93,11 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
       <p><span>평일</span><b className="v2-num">{weekday}개</b><span className="v2-30d-load-sep" aria-hidden="true" /><span>주말</span><b className="v2-num">{weekend}개</b></p>
       {heaviest > HEAVY_DAY && <p className="v2-30d-hint">하루 {heaviest}개는 많은 편이에요. 핵심만 매일에 두고 나머지는 Routine·Weekend로 나눠 보세요.</p>}
     </div>
+
+    {behind.length > 0 && <div className="v2-30d-match" role="status">
+      <p>어제({WEEKDAY_NAMES[(new Date(`${yesterday}T00:00:00Z`).getUTCDay() + 6) % 7]}) 기록은 바꾸기 전 요일 설정이에요 · {behind.map(item => `${item.label} ${weekdaySummary(item.weekdays)}`).join(", ")}</p>
+      <div className="v2-30d-match-actions"><button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={syncing} onClick={() => void syncYesterday()}>{syncing ? "적용 중…" : "어제 기록에도 적용"}</button></div>
+    </div>}
 
     {!selecting ? <div className="v2-30d-manage-actions">
       <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" disabled={full} onClick={() => setSheet({ kind: "add", set: "daily" })}><Plus size={16} aria-hidden="true" />새 항목</button>
@@ -104,7 +130,7 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
       <button type="button" className="v2-btn v2-btn-ghost v2-30d-btn" disabled={moving} onClick={stopSelecting}>{moving ? "옮기는 중…" : "취소"}</button>
     </div>}
 
-    <p className="v2-30d-hint">항목을 누르면 이름과 요일을 바꾸거나 삭제할 수 있어요. 요일을 바꾸면 오늘부터 적용되고, 지난 기록은 그대로예요.</p>
+    <p className="v2-30d-hint">항목을 누르면 이름과 요일을 바꾸거나 삭제할 수 있어요. 요일을 바꾸면 어제 기록부터 적용되고, 그 전 기록은 그대로예요.</p>
 
     {sheet?.kind === "item" && <ItemSheet key={sheet.item.id} item={sheet.item} canDelete={listed.length > 1} onClose={() => setSheet(null)} refresh={refresh} notify={notify}
       onDelete={async () => { const item = sheet.item; setSheet(null); await onArchive(item); }} />}
@@ -140,7 +166,7 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
     setSaving(true); setError(null);
     try {
       await thirtyDaysApi.updateItem(item.id, { ...(trimmed !== item.label ? { label: trimmed } : {}), ...(mask !== item.weekdays ? { weekdays: mask } : {}) });
-      await refresh(); onClose(); notify(mask !== item.weekdays ? `‘${trimmed}’ · ${weekdaySummary(mask)}. 오늘부터 적용돼요.` : `‘${trimmed}’ 이름을 바꿨어요.`);
+      await refresh(); onClose(); notify(mask !== item.weekdays ? `‘${trimmed}’ · ${weekdaySummary(mask)}. 어제 기록부터 적용돼요.` : `‘${trimmed}’ 이름을 바꿨어요.`);
     } catch (e) { setError(e instanceof Error ? e.message : "저장하지 못했어요."); }
     finally { setSaving(false); }
   };
@@ -149,7 +175,7 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
       <h2 className="v2-30d-sheet-title">항목 바꾸기</h2>
       <label className="v2-30d-field"><span>이름</span><input className="v2-control" lang="ko" maxLength={30} value={label} onChange={event => setLabel(event.target.value)} /></label>
       <ScheduleField mask={mask} onChange={setMask} />
-      {mask !== item.weekdays && <p className="v2-30d-hint">오늘부터 {weekdaySummary(mask)}에만 체크해요. 지난 기록과 달성률은 그대로예요.</p>}
+      {mask !== item.weekdays && <p className="v2-30d-hint">어제 기록부터 {weekdaySummary(mask)}에만 체크해요. 그 전 기록과 달성률은 그대로예요.</p>}
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
       <div className="v2-30d-sheet-actions"><button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={!changed || saving}>{saving ? "저장 중…" : "저장"}</button></div>
       <button type="button" className="v2-30d-sheet-delete" disabled={!canDelete || saving} onClick={() => void onDelete()}><Trash2 size={15} aria-hidden="true" />이 항목 삭제</button>
