@@ -322,7 +322,6 @@ export default function ThirtyDaysScreen() {
           <label className="v2-label">종료일<input className="v2-control" type="date" required value={periodDraft.end} min={periodDraft.start || undefined} onChange={event => setPeriodDraft(d => ({ ...d, end: event.target.value }))} /></label>
         </div>
         <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{[7, 14, 30, 66, 100].map(n => <button key={n} type="button" className="v2-30d-chip" aria-pressed={draftDays === n} disabled={!isIsoDate(periodDraft.start)} onClick={() => setPeriodDraft(d => ({ ...d, end: addDays(d.start, n - 1) }))}>{n}일</button>)}</div>
-        <p className="v2-30d-hint">기간을 바꿔도 체크와 회고는 그대로 남아요. 새 기간 밖의 날짜는 숨겨질 뿐 삭제되지 않아요.</p>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
         <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate)}>{periodSaving ? "저장 중…" : "기간 저장"}</button></div>
       </form>}

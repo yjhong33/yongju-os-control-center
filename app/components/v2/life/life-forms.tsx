@@ -2,7 +2,6 @@
 
 import { FormEvent, ReactNode, useState } from "react";
 import { Archive, LoaderCircle, Plus } from "lucide-react";
-import { StatusBadge } from "@/app/components/v2/ui";
 
 // Shared forms and rows for 목표·영역 (설정 › 추가 관리) and 프로젝트 추가. Moved from the old /life workspace (UX-02); behaviour unchanged.
 export type Domain = { id: string; name: string; archivedAt: string | null };
@@ -86,7 +85,7 @@ export function GoalRow({ goal, domains }: { goal: Goal; domains: Domain[] }) {
     finally { setPending(false); }
   }
   return <article className="v2-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-    <div className="v2-row-main"><p className="v2-text" style={{ fontWeight: 500 }}>{goal.title}{goal.archivedAt ? " · archived" : ""}</p><p className="v2-meta v2-num" style={{ margin: "2px 0 0" }}>{[goal.targetDate ? `by ${goal.targetDate}` : "No date", goalStatus[goal.status] ?? goal.status, domains.find(domain => domain.id === goal.domainId)?.name, goal.provenance === "user_authored" ? null : "Source unconfirmed"].filter(Boolean).join(" · ")}</p>{goal.description && <p className="v2-body" style={{ marginTop: 4 }}>{goal.description}</p>}</div>
+    <div className="v2-row-main"><p className="v2-text" style={{ fontWeight: 500 }}>{goal.title}{goal.archivedAt ? " · archived" : ""}</p><p className="v2-meta v2-num" style={{ margin: "2px 0 0" }}>{[goal.targetDate ? `by ${goal.targetDate}` : "No date", goalStatus[goal.status] ?? goal.status, domains.find(domain => domain.id === goal.domainId)?.name].filter(Boolean).join(" · ")}</p>{goal.description && <p className="v2-body" style={{ marginTop: 4 }}>{goal.description}</p>}</div>
     <div className="v2-form-actions">
       {!goal.archivedAt && <button className="v2-btn" type="button" onClick={() => setEditing(value => !value)}>{editing ? "Close edit" : "Edit goal"}</button>}
       <button className="v2-btn" type="button" disabled={pending} onClick={() => void update({ archived: !goal.archivedAt })}>{goal.archivedAt ? "Restore goal" : "Archive goal"}</button>
@@ -103,10 +102,12 @@ export function GoalRow({ goal, domains }: { goal: Goal; domains: Domain[] }) {
   </article>;
 }
 
-export function Empty({ title, detail }: { title: string; detail: string }) {
+export function Empty({ title, detail }: { title: string; detail?: string }) {
   return <p className="v2-empty"><strong>{title}</strong>{detail}</p>;
 }
 
-export function ProvenanceBadge({ value }: { value?: string }) {
-  return <StatusBadge tone={value === "user_authored" ? "done" : "unverified"}>{value === "user_authored" ? "Written by you" : "Source unconfirmed"}</StatusBadge>;
+// Provenance is internal bookkeeping; it is no longer shown as a badge (UI direction 2026-11-22: no explanatory labels).
+export function ProvenanceBadge(props: { value?: string }) {
+  void props;
+  return null;
 }

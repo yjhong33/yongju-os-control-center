@@ -51,7 +51,6 @@ const DIRECTION: Record<NotionMapping["direction"], { label: string; tone: Badge
 };
 const OBJECT_TYPE = { data_source: "DB", page: "Page" } as const;
 
-
 type ApiState = "loading" | "ready" | "route_missing" | "unauthenticated" | "forbidden" | "invalid_response" | "server_error" | "unavailable";
 const API_STATE_COPY: Record<Exclude<ApiState, "ready">, { label: string; detail: string }> = {
   loading: { label: "Checking connection", detail: "Checking the Notion API and registered targets. Until then the target count isn’t shown as 0." },
@@ -122,7 +121,7 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
           <button type="button" className="v2-btn" onClick={actions.readNow} {...(actions.readNow && model.approval && !model.approval.readApproved ? { disabled: true, "aria-describedby": pendingId } : pending(actions.readNow))}>Read now</button>
           <button type="button" className="v2-btn v2-btn-danger-text" onClick={actions.disconnect} {...pending(actions.disconnect)}>Disconnect…</button>
         </div>
-        <p className="v2-meta" style={{ margin: 0 }}>Never done: deleting pages or databases, moving to trash, overwriting whole page content, creating databases. Writes go only to targets and properties you confirmed.</p>
+        
       </section>
 
       {/* 2. Scheduled read */}
@@ -144,7 +143,7 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
             </select></dd></div>
           <div><dt>Status</dt><dd>{SCHEDULE_STATE[model.schedule.state].label}</dd><dd className="v2-meta">Read only; pending changes not sent</dd></div>
           <div><dt>Scheduled read</dt><dd className="v2-meta"><TimePair times={model.schedule} /></dd></div>
-          <div><dt>Free quota used today (UTC)</dt><dd>{model.schedule.usage ?? "No record"}</dd><dd className="v2-meta">50% doubles the interval · 70% 60 min · 85% pauses</dd></div>
+          <div><dt>Free quota used today (UTC)</dt><dd>{model.schedule.usage ?? "No record"}</dd></div>
         </dl>
       </section>
 
@@ -152,7 +151,6 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
       <section className="v2-panel" aria-labelledby="targets-h">
         <div className="v2-settings-card-head">
           <h2 id="targets-h" className="v2-h2">Targets</h2>
-          <span className="v2-meta">Only databases and pages you chose and shared in Notion are read.</span>
           <button type="button" className="v2-btn v2-settings-head-action" aria-expanded={pickerOpen} aria-controls="target-picker" onClick={() => setPickerOpen(open => !open)}>+ Add target</button>
         </div>
         {pickerOpen && (
@@ -167,7 +165,7 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
               </label>
               <button type="submit" className="v2-btn v2-btn-primary" {...pending(actions.addTarget)}>Register</button>
             </div>
-            <p className="v2-meta" style={{ margin: 0 }}>Registering alone doesn’t show a connection; it becomes &ldquo;Read OK&rdquo; only after a read check succeeds. First share it in Notion: ••• → Connections → add this connection. Copy the ID from database settings → Manage data sources → Copy data source ID. The app never changes Notion sharing or permissions.</p>
+            
           </form>
         )}
         {apiState && apiState !== "ready" ? <p className="v2-empty">Couldn’t load Notion targets. The list isn’t treated as empty until the API state is known.</p> : model.targets.length === 0 ? <p className="v2-empty">No targets registered. {actions.addTarget ? "Use \u201c+ Add target\u201d to register a database or page shared in Notion." : `Target registration is ${NOTION_BACKEND.pendingLabel}.`}</p> : (
@@ -209,7 +207,7 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
           {model.conflicts.length === 0 ? <p className="v2-empty">{model.outbox ? "No conflicts." : `Conflict comparison is ${NOTION_BACKEND.pendingLabel}.`}</p> : model.conflicts.map(conflict => (
             <div key={conflict.id} className="v2-settings-conflict">
               <p className="v2-text" style={{ fontWeight: 700 }}>{conflict.item} · {conflict.property}</p>
-              <p className="v2-meta" style={{ margin: 0 }}>Both sides changed since the last check. Nothing is overwritten automatically.</p>
+              <p className="v2-meta" style={{ margin: 0 }}>Changed on both sides.</p>
               <dl className="v2-settings-compare">
                 <div><dt>Base value {formatTime(conflict.base.at)}</dt><dd>{conflict.base.value}</dd></div>
                 <div><dt>App value {formatTime(conflict.app.at)}</dt><dd><strong>{conflict.app.value}</strong> · changed in app</dd></div>
@@ -306,7 +304,7 @@ function TargetDetail({ target, mappings, statusOptions, editor, readApproved, l
         <div className="v2-settings-picker">
           <p className="v2-section-label">Status option mapping</p>
           <ul className="v2-settings-options">{statusOptions.map(option => <li key={option.app}>App &ldquo;{option.app}&rdquo; ↔ {option.notion ? <strong>{option.notion}</strong> : <span style={{ color: "var(--v2-unverified)" }}>Needs review</span>}</li>)}</ul>
-          <p className="v2-meta" style={{ margin: 0 }}>Only options you mapped are written. Unmapped statuses aren’t written, and options are never guessed.</p>
+          
         </div>
       )}
       {live && !removed && <MappingEditor data={editor} readApproved={readApproved} onSave={actions.saveMapping ? input => actions.saveMapping!(target.id, input) : undefined} />}
@@ -317,7 +315,7 @@ function TargetDetail({ target, mappings, statusOptions, editor, readApproved, l
 
 function OutboxPanel({ outbox, actions, pending }: { outbox: NotionSettingsModel["outbox"]; actions: NotionSettingsActions; pending: (fn?: unknown) => object }) {
   const head = (badge?: ReactNode) => <div className="v2-settings-card-head"><h2 id="outbox-h" className="v2-h2">Pending changes for Notion</h2>{badge}</div>;
-  if (!outbox) return <>{head()}<p className="v2-meta" style={{ margin: 0 }}>Values changed in the app wait here instead of being sent (manual apply). The preview re-reads Notion’s current value and checks again just before applying.</p><p className="v2-empty">The pending list is {NOTION_BACKEND.pendingLabel}.</p></>;
+  if (!outbox) return <>{head()}<p className="v2-meta" style={{ margin: 0 }}>Nothing waiting.</p><p className="v2-empty">The pending list is {NOTION_BACKEND.pendingLabel}.</p></>;
   const counts = outbox.items.reduce<Record<string, number>>((acc, item) => ({ ...acc, [item.state]: (acc[item.state] ?? 0) + 1 }), {});
   const applicable = outbox.items.filter(item => item.state === "previewed").map(item => item.id);
   const failed = (counts.retry_wait ?? 0) + (counts.unknown ?? 0) + (counts.held ?? 0);
@@ -328,7 +326,6 @@ function OutboxPanel({ outbox, actions, pending }: { outbox: NotionSettingsModel
   return (
     <>
       {head(badge)}
-      <p className="v2-meta" style={{ margin: 0 }}>Values changed in the app wait here instead of being sent (manual apply). The preview re-reads Notion’s current value and checks again just before applying.</p>
       {outbox.items.length === 0 ? <p className="v2-empty">No pending changes.</p> : (
         <ul className="v2-settings-list">
           {outbox.items.map(item => {

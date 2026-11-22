@@ -496,6 +496,6 @@ function DaySummary({ date, items, emptyText = "Nothing on this day." }: { date:
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>{emptyText}</p>
-      : <p className="v2-meta" style={{ margin: 0 }}>{google === 1 ? "1 event" : `${google} events`} · Tap an item to see its material and links.</p>}
+      : <p className="v2-meta" style={{ margin: 0 }}>{google === 1 ? "1 event" : `${google} events`}</p>}
   </div>;
 }

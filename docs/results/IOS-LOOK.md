@@ -105,3 +105,23 @@ Start and End.
   themes, no glow.
 - Verification: `tests/ios-look.browser.mjs` (no Location/Notes/Calendar, Date and End date on one row, no sideways
   scroll, Light and Dark), `tests/ux16-calendar-week-endtime.browser.mjs`, calendar-fill-delete; test:all 715 pass.
+
+## Round 8 (2026-11-22) — UI direction as a skill, helper copy removed, compact rows
+
+User request: explanatory sentences aren't needed (dates are); a single control (All day) shouldn't take a row; set
+this as the app's design direction and review the whole app.
+
+- Direction recorded as the project skill `.claude/skills/ui-review/SKILL.md` (copy rules, compact layout rules,
+  palette, review checklist); `CLAUDE.md` and `docs/design/DESIGN_SYSTEM.md` point to it.
+- Helper copy removed or cut to a status word across Home, Mail, Calendar, Weekly, Projects (LAM, grants, mail,
+  forms), 30 Days, Personal OS, Library, Search and Settings (~70 places): consent/OAuth notes, sync and storage
+  explanations, "Saved in this browser", provenance badges ("Written by you"/"Source unconfirmed"), policy notes.
+  Kept: errors with their action, loading lines, one-line empty states, dates/counts/status, destructive confirms,
+  the Open-Meteo attribution (licence).
+- Compact rows: event editor All day on the Title label row; Weekly ‹ range › on one row (was three rows);
+  Settings › Connections icon · name · status on one row; duplicate section headings under Settings tabs hidden
+  visually (kept for screen readers).
+- Verification: test:all 715 pass; validate, typecheck, lint baseline; browser: ios-look (event editor All day on
+  the Title row), calendar-fill-delete, ux16 calendar end time, thirty-days-manage (updated copy), save-label-light,
+  dock-fixed-ios. `home-weekly-concept.browser.mjs` fails at its error-state step since the Home bootstrap
+  (2026-11-20) serves the weekly card — pre-existing, unrelated to this change.

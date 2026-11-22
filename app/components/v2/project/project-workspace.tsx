@@ -16,7 +16,7 @@ import { usePrivateRead } from "../private-read";
 import LibraryCapture from "../library/library-capture";
 import type { LamEntry, LibraryItem, Params, Project } from "@/app/projects/projects-screen";
 import { ONBOARDING_ITEMS } from "@/lib/projects/lam-onboarding-snapshot.mjs";
-import { PATENT_CASE, PATENT_DOCUMENTS, PATENT_NOTION, PATENT_SURVEY } from "@/lib/projects/patent-snapshot.mjs";
+import { PATENT_CASE, PATENT_DOCUMENTS, PATENT_NOTION } from "@/lib/projects/patent-snapshot.mjs";
 import { PROJECT_TAB_LABEL as L } from "./project-tab-labels";
 import { useTabSwipe } from "../tab-swipe";
 
@@ -203,7 +203,6 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
       </li>)}</ul>
     </Section>}
     {past.length > 0 && <details className="v2-details"><summary>Past · {past.length}</summary>{plain(past)}</details>}
-    <p className="v2-meta" style={{ margin: 0 }}>“Reviewed” means you’ve checked it. It doesn’t confirm the date or add it to Google Calendar.</p>
   </>;
 }
 
@@ -262,7 +261,6 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
           <span className="v2-row-main"><span className="v2-row-title">{d.title}</span><span className="v2-meta v2-num">{md(d.date)} · {d.version}</span></span>
           <ExternalLink size={14} aria-hidden="true" className="v2-row-chevron" />
         </a></li>)}</ul>
-        <p className="v2-meta" style={{ margin: 0 }}>Files stay in Gmail and aren’t copied here. Names, dates and versions come from the mail (surveyed {PATENT_SURVEY.surveyedAt}).</p>
       </Disclosure>
       {linked.length > 0 ? <Disclosure title="Saved materials" meta={`${linked.length}`}><LibraryList items={linked} empty="" /></Disclosure>
         : <p className="v2-meta" style={{ margin: 0 }}>No saved materials yet.</p>}

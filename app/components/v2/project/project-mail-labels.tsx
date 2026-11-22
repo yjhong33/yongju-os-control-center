@@ -77,8 +77,8 @@ export default function ProjectMailLabels({ projectId, module }: { projectId: st
   if (status.loading && !s) return <p className="v2-meta" role="status" style={{ margin: 0 }}>Checking Gmail…</p>;
   return <div className="v2-mail-labels" aria-label="Gmail labels for this project">
     {!s || status.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t check Gmail. Saved mail below is unchanged. <button type="button" className="v2-link-btn" onClick={status.retry}>Try again</button></p>
-      : !s.configured ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t set up on the server yet. Saved mail below stays readable.</p>
-      : s.state === "not_connected" ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t connected. <Link href="/settings#connections">Connect Gmail (read-only)</Link> to link a label here.</p>
+      : !s.configured ? <p className="v2-meta" style={{ margin: 0 }}>Gmail not available.</p>
+      : s.state === "not_connected" ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t connected. <Link href="/settings#connections">Connect</Link></p>
       : <>
         <div className="v2-mail-labels-head">
           <span className="v2-mail-labels-current">

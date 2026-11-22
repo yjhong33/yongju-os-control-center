@@ -30,7 +30,7 @@ export default function HomeEventActions({event,mode,day,source,onSaved,onClose}
  const verify=async()=>{setPhase("verifying");try{const result=await source.verify(opId);if(result.state==="succeeded"){finish();return;}setMessage("Deletion is not confirmed. Check again shortly; no deletion was resent.");}catch{setMessage("Couldn’t check the result. No deletion was resent.");}setPhase("unknown");};
  return <dialog ref={dialog} className="v2-home-event-dialog" aria-label={mode==="edit"?"Edit event":"Delete event"} onCancel={e=>{e.preventDefault();if(!locked)onClose();}} data-no-swipe>
   {mode==="edit"?<EventEditor editor={{mode:"edit",date:day,event}} source={source} onLockChange={setEditLocked} onSaved={onSaved} onClose={onClose} permission={{canSave:!reason,reason,action:permission.action,canSelectCalendar:status?.canSelectCalendar}}/>:<div className="v2-weekly-form">
-   <h2 className="v2-h2">Delete event?</h2><p className="v2-plain">{event.title||"(No title)"}</p><p className="v2-meta">This deletes the event from Google Calendar. You can’t undo this here.</p>
+   <h2 className="v2-h2">Delete event?</h2><p className="v2-plain">{event.title||"(No title)"}</p><p className="v2-meta">This can’t be undone.</p>
    {reason&&<p role="status" className="v2-meta">{reason}</p>}
    {message&&<p role="alert" className="v2-alert v2-alert-danger">{message}</p>}
    <div className="v2-form-actions"><button type="button" className="v2-btn v2-btn-danger" disabled={!!reason||locked} onClick={()=>void remove()}>{phase==="saving"?"Deleting…":"Delete event"}</button>

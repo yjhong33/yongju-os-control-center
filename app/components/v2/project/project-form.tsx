@@ -78,7 +78,7 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
   return <form className="v2-form v2-create-form v2-project-form" onSubmit={submit}>
     <h3 className="v2-section-label">{project ? "Edit project" : "New project"}</h3>
     <label className="v2-label">Project name<input className="v2-control" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Patent commercialization" autoFocus={!project} /></label>
-    <label className="v2-label">Short description <span className="v2-meta">(optional · shown under the name)</span>
+    <label className="v2-label">Short description
       <textarea className="v2-control" rows={2} maxLength={1500} value={description} onChange={e => setDescription(e.target.value)} placeholder="What this project covers, in a line or two" /></label>
     {!project && goals.length > 0 && <label className="v2-label">Goal (optional)<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">No goal</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
@@ -90,10 +90,8 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
       <legend className="v2-label">Colour</legend>
       <div className="v2-preset-row" role="radiogroup" aria-label="Colour">{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
         <input type="radio" name="color" value={key} checked={(color ?? (project ? current.color : null)) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLORS[key]}</span></label>)}</div>
-      {!project && color === null && canStyle && <p className="v2-meta" style={{ margin: 0 }}>Not chosen: a colour is picked for you and stays the same.</p>}
     </fieldset>
     {styleNote && <p className="v2-meta" role="note" style={{ margin: 0 }}>{styleNote}</p>}
-    <p className="v2-meta" style={{ margin: 0 }}>The icon only changes how the card looks. It doesn’t change which project screen is linked.</p>
     <div className="v2-form-actions">
       <button type="submit" className="v2-btn v2-btn-primary" disabled={saving || !title.trim()}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}{saving ? "Saving…" : project ? "Save changes" : "Save project"}</button>
       <button type="button" className="v2-btn" disabled={saving} onClick={onCancel}>Cancel</button>

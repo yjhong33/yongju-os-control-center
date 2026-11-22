@@ -384,3 +384,19 @@ html[data-theme] .v2-root .v2-weekly-form .v2-form-actions .v2-btn { width: auto
 html[data-theme] .v2-root .v2-weekly-form .v2-form-actions:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr) auto auto; }
 html[data-theme] .v2-root .v2-btn-primary { box-shadow: none; }
 html[data-theme] .v2-root .v2-weekly-form .v2-form-actions .v2-btn:not(.v2-btn-primary) { border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-text) !important; box-shadow: none; }
+/* Event editor: the Title label row also holds the All day switch-like checkbox (no row of its own). */
+.v2-ev-labelrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
+.v2-ev-allday { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: -11px 0; color: var(--v2-text-2); font-size: 14px; font-weight: 400; cursor: pointer; }
+.v2-ev-allday input { width: 18px; height: 18px; margin: 0; accent-color: var(--v2-primary); }
+/* Weekly: ‹ range › on one row. */
+html[data-theme] .v2-root .v2-weekly-nav { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+html[data-theme] .v2-root .v2-weekly-step { flex: none; width: 36px; height: 36px; font-size: 20px; line-height: 1; text-decoration: none !important; color: var(--v2-text-2) !important; }
+html[data-theme] .v2-root .v2-weekly-range { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: 15px; font-weight: 600; }
+html[data-theme] .v2-root .v2-weekly-today { flex: none; min-height: 36px; padding: 0 12px; font-size: 13px; }
+/* Settings › Connections: icon · name · status on one row (no description line, badge no longer wraps below). */
+html[data-theme] .v2-root .v2-conn-list li { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; }
+html[data-theme] .v2-root .v2-conn-list .v2-conn-icon { margin-top: 0; }
+html[data-theme] .v2-root .v2-conn-list .v2-row-main { flex: 1; min-width: 0; }
+html[data-theme] .v2-root .v2-conn-list .v2-badge { flex: none; margin-left: auto; grid-column: auto; }
+/* Settings: the tab already names the section; its heading stays for screen readers only. */
+html[data-theme] .v2-root .v2-settings-panels .v2-settings-section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; border: 0; }

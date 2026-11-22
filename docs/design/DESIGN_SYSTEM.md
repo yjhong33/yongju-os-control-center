@@ -1,3 +1,7 @@
+> **Current direction (2026-11-22):** the iOS look in `app/components/v2/theme-ios.css` (loaded last) overrides the
+> Midnight tokens below, and the UI rules in `.claude/skills/ui-review/SKILL.md` (no helper copy, compact rows, pastel
+> section hues, no pink) take precedence. History: `docs/results/IOS-LOOK.md`.
+
 # YONGJU OS design system — Midnight graphite (UX-10, UX-11)
 
 Source of truth for the app's look. Tokens live in `app/components/v2/v2.css`, scoped to `.v2-root`; every v2 screen uses

@@ -80,11 +80,10 @@ export default function LamProject({ projectId, lamEntries: initialEntries, libr
       <LessonSource read={libraryRead} lessons={lessons} coverage={learning.data?.coverage ?? null} />
       {view === "date" ? <ByDate lessons={lessons} entries={lamEntries} open={openDetail} scrollKey={`date:${params.lq ?? ""}`} />
         : <ByContent lessons={lessons} entries={lamEntries} query={params.lq ?? ""} setQuery={q => go({ lv: "content", lq: q }, true)} open={openDetail} scrollKey={`content:${params.lq ?? ""}`} />}
-      {view === "date" && lessons.some(l=>!l.lessonDate) && <section className="v2-section"><h3 className="v2-section-label">Class date not linked</h3><p className="v2-meta">These saved materials have no verified class date.</p><div className="v2-list">{lessons.filter(l=>!l.lessonDate).map(l=><button type="button" key={l.id} className="v2-row" onClick={()=>openDetail({lesson:l.id})}>{l.topic??l.title}</button>)}</div></section>}
+      {view === "date" && lessons.some(l=>!l.lessonDate) && <section className="v2-section"><h3 className="v2-section-label">Class date not linked</h3><div className="v2-list">{lessons.filter(l=>!l.lessonDate).map(l=><button type="button" key={l.id} className="v2-row" onClick={()=>openDetail({lesson:l.id})}>{l.topic??l.title}</button>)}</div></section>}
       <PrivateReadState read={learning}/>
       <details className="v2-details v2-inline-panel" id="new-entry">
         <summary>Log a study session</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>Study date, topic and your answer are required. Enter a Day to link it to that Day’s lesson. Receiving or opening a mail never creates a study record.</p>
         <LamJournalForm projectId={projectId} defaultDate={today()} />
       </details>
     </section>
@@ -240,7 +239,6 @@ function ByDate({ lessons, entries, open, scrollKey }: { lessons: Lesson[]; entr
   const groups = new Map<string, Row[]>();
   for (const row of rows) groups.set(row.date, [...(groups.get(row.date) ?? []), row]);
   return <div className="v2-lam-dates-list">
-    <p className="v2-meta" style={{ margin: 0 }}>Lessons sit on the lesson date in the mail; study records on the day you studied.</p>
     <nav className="v2-chips" aria-label="Jump to date">{[...groups.keys()].slice(0, 21).map(date => <a key={date} href={`#lam-date-${date}`} className="v2-chip v2-num">{md(date)}</a>)}</nav>
     {[...groups.entries()].map(([date, items]) => <div key={date} id={`lam-date-${date}`} className="v2-lam-day" style={{ scrollMarginTop: 16 }}>
       <h3 className="v2-dev-date v2-num">{longDay(date)}</h3>

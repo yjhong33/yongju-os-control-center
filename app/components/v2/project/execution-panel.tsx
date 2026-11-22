@@ -158,9 +158,9 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
           </label>
           <label className="v2-label">Next action
             <input className="v2-control" value={draft.nextAction} placeholder="No next action" maxLength={2000} disabled={site === "saving" || hasSteps} onChange={e => setDraft(d => ({ ...d, nextAction: e.target.value }))} />
-            {hasSteps && <span className="v2-hint">For projects with steps, pick the next action from the steps below.</span>}
+            
           </label>
-          <label className="v2-label">Planned date <span className="v2-hint">Separate from goal dates, due dates and events</span>
+          <label className="v2-label">Planned date
             <input type="date" className="v2-control" value={draft.plannedOn} disabled={site === "saving"} onChange={e => setDraft(d => ({ ...d, plannedOn: e.target.value }))} />
           </label>
           <div className="v2-form-actions">

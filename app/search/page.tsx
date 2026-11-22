@@ -69,8 +69,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               return <Link key={item.id} href={archivedNote ? "/archive" : item.href} className="v2-row" style={{ alignItems: "flex-start", flexDirection: "column", gap: 4, padding: "14px 2px" }}>
                 <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, width: "100%" }}>
                   <StatusBadge tone={typeTone[item.type] ?? "neutral"}>{item.typeLabel}</StatusBadge>
-                  {item.archived && <StatusBadge tone="neutral">Archived · restore from Archive</StatusBadge>}
-                  <StatusBadge tone={item.provenance === "user_authored" ? "done" : "unverified"}>{item.provenance === "user_authored" ? "Written by you" : "Source unconfirmed"}</StatusBadge>
+                  {item.archived && <StatusBadge tone="neutral">Archived</StatusBadge>}
+                  
                   <time className="v2-meta v2-num" style={{ marginLeft: "auto" }}>{formatDate(item.occurredAt)}</time>
                 </span>
                 <span className="v2-text" style={{ fontWeight: 700 }}>{item.title}</span>

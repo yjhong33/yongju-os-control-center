@@ -83,7 +83,7 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
         return <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
           <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>
             <span className="v2-meta">{confirmed ? `Date ${md(a.dueOn!)} · confirmed from the quote` : a.dueOn ? `Possible date ${md(a.dueOn)} · not confirmed` : "Date unclear in the mail"}{a.createdBy === "agent_assisted" ? " · found automatically" : ""}</span>
-            {a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
+            {a.relatedActionId && <span className="v2-meta">Follow-up</span>}{source(a)}</span>
           <span className="v2-row-actions">
             {!confirmed && dates.length === 1 && <button type="button" className="v2-btn" disabled={busy !== null} onClick={() => void confirmDate(a, dates[0])}>Confirm {md(dates[0])}</button>}
             <button type="button" className="v2-btn v2-btn-primary" disabled={busy !== null} onClick={() => void transition(a, "open", "Added as a task.", "cancelled")}>Add as task</button>
@@ -98,7 +98,7 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
       return <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
         <span className="v2-row-main"><span className="v2-row-title">{date && <span className="v2-num">{md(date)} · </span>}{step?.title ?? a.title}</span>
           <span className="v2-meta" style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>{badge(a)}{viewOf(a) === "done" ? "Done" : date && date < today ? "Past" : "Upcoming"}{changed ? ` · date changed by you (mail said ${md(a.dueOn!)})` : ""}</span>
-          {a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
+          {a.relatedActionId && <span className="v2-meta">Follow-up</span>}{source(a)}</span>
         {editing === a.id && step ? <span className="v2-row-actions">
           <label className="v2-field" style={{ margin: 0 }}><span className="v2-sr-only">New date for {a.title}</span><input type="date" value={draftDate} onChange={e => setDraftDate(e.target.value)} /></label>
           <button type="button" className="v2-btn v2-btn-primary" disabled={busy !== null || draftDate === (step.dueOn ?? "")} onClick={() => void changeDate(a, step)}>Save date</button>
@@ -112,10 +112,9 @@ export default function MailSchedule({ projectId, actions, steps, reload, today 
 
     {excluded.length > 0 && <details className="v2-details"><summary>Excluded · {excluded.length}</summary>
       <ul className="v2-list">{excluded.map(a => <li key={a.id} className="v2-row v2-row-stack" data-mail-action={a.id}>
-        <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>{a.relatedActionId && <span className="v2-meta">Related to an earlier schedule in this thread.</span>}{source(a)}</span>
+        <span className="v2-row-main"><span className="v2-row-title">{a.title}</span>{a.relatedActionId && <span className="v2-meta">Follow-up</span>}{source(a)}</span>
         {a.state === "cancelled" && <button type="button" className="v2-btn" disabled={busy !== null} onClick={() => void transition(a, a.projectStepId ? "open" : "candidate", "Restored.")}>Restore</button>}
       </li>)}</ul>
     </details>}
-    <p className="v2-meta" style={{ margin: 0 }}>Only a single date written like 2026-11-05 next to a deadline is added by itself. Times, changes and cancellations wait here for you. Nothing is added to Google Calendar.</p>
   </section>;
 }

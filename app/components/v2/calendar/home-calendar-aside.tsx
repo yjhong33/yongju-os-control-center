@@ -119,7 +119,7 @@ function ComingUp({ today }: { today: string }) {
     <h3 id="coming-h" className="v2-cal-coming-h"><ClockCountdown size={14} weight="duotone" aria-hidden="true" />Coming up · next 7 days</h3>
     {failed ? <p className="v2-meta">Couldn’t load upcoming events.</p>
       : !read ? <p className="v2-meta" role="status">Loading…</p>
-      : !read.connected ? <p className="v2-meta">Connect Google Calendar to see what’s ahead.</p>
+      : !read.connected ? <p className="v2-meta">Calendar not connected.</p>
       : groups.length === 0 ? <p className="v2-meta">Nothing scheduled for the next 7 days.</p>
       : <ol className="v2-cal-coming-days">{groups.map(([d, items]) => {
         return <li key={d}>

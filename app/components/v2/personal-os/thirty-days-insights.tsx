@@ -113,7 +113,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         <div><span>기록한 날</span><strong className="v2-num">{summary.recordedDays}<small>일</small></strong></div>
       </div>
       {summary.lowest ? <p className="v2-30d-callout"><Lightbulb size={16} aria-hidden="true" /><span>가장 낮았던 날은 <b>{short(summary.lowest.date)}</b> ({summary.lowest.rate}%){summary.lowest.missed.length > 0 && <> · 놓친 항목: <span lang="ko">{summary.lowest.missed.join(", ")}</span></>}</span></p>
-        : <p className="v2-30d-hint">이 기간에 끝난 날이 아직 없어요. 오늘은 하루가 끝나면 집계돼요.</p>}
+        : <p className="v2-30d-hint">아직 집계된 날이 없어요.</p>}
     </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
@@ -128,7 +128,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
           <span>{trend.delta >= 5 ? "최근 3일이 그 전보다 올랐어요. 잘 지켜가고 있어요!" : trend.delta <= -5 ? "최근 3일이 그 전보다 내려갔어요. 오늘 하나만 먼저 지켜볼까요?" : "최근 3일이 그 전과 비슷해요. 꾸준히 이어가고 있어요."}</span>
-        </p> : <p className="v2-30d-hint">4일 이상 기록되면 추세를 알려드려요.</p>}
+        </p> : <p className="v2-30d-hint">기록이 4일 이상 쌓이면 보여요.</p>}
         <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
           <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
           {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * 12}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
@@ -145,7 +145,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
           {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: [40, 65, 50, 80, 55, 35, 60][index], days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
         </div>
         <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
-        {!weekday ? <p className="v2-30d-hint">2주 기록이 쌓이면 어떤 요일에 무너지는지 보여드려요. ({Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일)</p>
+        {!weekday ? <p className="v2-30d-hint">2주 기록 후 표시 ({Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일)</p>
           : (() => { const ranked = weekday.filter(w => w.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0)); const best = ranked[0], worst = ranked.at(-1);
             return best && worst && best !== worst ? <p className="v2-30d-trend-note" data-dir="flat"><span>가장 잘 지킨 요일은 <b>{WEEKDAYS[best.weekday]}요일</b>({best.rate}%), 가장 약한 요일은 <b>{WEEKDAYS[worst.weekday]}요일</b>({worst.rate}%)이에요.</span></p> : null; })()}
       </>}
@@ -162,8 +162,8 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-recovery">
       <Head id="ins-recovery" title="회복력" icon={ArrowCounterClockwise} tone="rose" aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
-      <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b>이에요. 높을수록 무너져도 금방 돌아와요.</p>
-      {recovery.rate === null ? <p className="v2-30d-hint">아직 놓친 다음 날 기록이 없어요. 하루를 놓쳐도 다음 날 다시 지키면 여기에 쌓여요.</p> : <>
+      <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b></p>
+      {recovery.rate === null ? <p className="v2-30d-hint">아직 기록이 없어요.</p> : <>
         <div className="v2-30d-recovery">
           <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
           <span>{recovery.rate >= TARGET_RATE ? "놓쳐도 대부분 다음 날 돌아왔어요." : recovery.rate >= 50 ? "절반 정도는 다음 날 돌아왔어요." : "한 번 놓치면 연달아 놓치는 편이에요."}</span>
@@ -172,7 +172,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
           <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
           <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
         </li>)}</ul>
-        <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{recovery.lowConfidence ? `아직 ${recovery.cases}번뿐이라 참고만 하세요. ` : ""}회복률이 낮은 항목은 놓친 다음 날 가장 먼저 챙길 항목이에요.</span></p>
+        {recovery.lowConfidence && <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{`아직 ${recovery.cases}번뿐이라 참고만 하세요.`}</span></p>}
       </>}
     </section>
 

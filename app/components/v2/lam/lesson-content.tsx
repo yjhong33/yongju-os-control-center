@@ -46,10 +46,10 @@ export default function LessonContent({ lessonId }: { lessonId: string }) {
   return <>
     <Block tone="lesson" title="Lesson" empty="No lesson text was saved.">{[...pick("lesson")].map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
     {pick("resources").length > 0 && <Block tone="lesson" title="References">{pick("resources").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>}
-    <Block tone="quiz" title="Quiz" empty={parsed.structured ? "No quiz section found in this mail." : "Sections couldn’t be split; the full text is in the lesson above."}>{pick("quiz").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
+    <Block tone="quiz" title="Quiz" empty={parsed.structured ? "No quiz section found in this mail." : "See the full lesson above."}>{pick("quiz").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />)}</Block>
     <details className="v2-details v2-lam-answers">
-      <summary><CheckCircle2 size={16} aria-hidden="true" />Answers & explanations {pick("answers").length ? <span className="v2-meta v2-closed-hint">· tap to show</span> : <span className="v2-meta">· not in the mail</span>}</summary>
-      {pick("answers").length ? pick("answers").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />) : <p className="v2-meta" style={{ margin: 0 }}>No answer section found in the mail. Nothing is made up.</p>}
+      <summary><CheckCircle2 size={16} aria-hidden="true" />Answers & explanations {pick("answers").length ? null : <span className="v2-meta">· not in the mail</span>}</summary>
+      {pick("answers").length ? pick("answers").map((s, i) => <Text key={i} heading={s.heading} text={s.text} />) : <p className="v2-meta" style={{ margin: 0 }}>No answers in this mail.</p>}
     </details>
     <div className="v2-quick-row">
       <Link href={`/library/${encodeURIComponent(lessonId)}`} className="v2-btn">Material page</Link>

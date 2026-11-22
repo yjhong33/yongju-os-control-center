@@ -74,8 +74,7 @@ export default function MailThread({ thread, onBack, renderAttachments, renderCo
           {!state || state.phase === "loading" ? <p role="status" className="v2-meta" style={{ margin: 0 }}>Loading message…</p>
             : state.phase === "failed" ? <p role="alert" className="v2-alert v2-alert-danger" style={{ margin: 0 }}>{gmailErrorText(state.code)} <button type="button" className="v2-link-btn" onClick={() => load(m.messageId)}>Try again</button> <a href={m.originalUrl} target="_blank" rel="noopener noreferrer">Open in Gmail</a></p>
             : <>
-              <div className="v2-mail-body">{state.data.message.body?.trim() ? <RichText text={state.data.message.body} /> : <p className="v2-meta" style={{ margin: 0 }}>No saved text. Open the original in Gmail.</p>}</div>
-              {state.data.bodyMayBeTruncated && <p className="v2-meta">The saved text may be partial. See the full mail in Gmail below.</p>}
+              <div className="v2-mail-body">{state.data.message.body?.trim() ? <RichText text={state.data.message.body} /> : <p className="v2-meta" style={{ margin: 0 }}>No saved text.</p>}</div>
               <section className="v2-mail-attach" aria-label="Attachments">
                 {state.data.attachments.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}><Paperclip size={13} aria-hidden="true" /> No attachments</p>
                   : renderAttachments(m, state.data, () => load(m.messageId))}
@@ -84,7 +83,6 @@ export default function MailThread({ thread, onBack, renderAttachments, renderCo
                 <Link href={`/library/${encodeURIComponent(state.data.message.libraryId)}`} className="v2-btn v2-btn-ghost"><FileText size={15} aria-hidden="true" />Library copy</Link>
                 <a href={m.originalUrl} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-ghost" aria-label="Open in Gmail (new tab)"><ExternalLink size={15} aria-hidden="true" />Gmail</a>
               </div>
-              <p className="v2-meta" style={{ margin: 0 }}>This mail is also saved once in the Library with the same text (not a duplicate).</p>
               {renderCompose(m)}
             </>}
         </div>

@@ -66,7 +66,7 @@ export default function ProjectLinks({ target, links, linkedProjectIds, projects
   return (
     <div className="v2-settings-picker" aria-busy={saving || undefined}>
       <p className="v2-section-label">Project links <StatusBadge tone="primary">Site is source · choose on conflict</StatusBadge></p>
-      <p className="v2-meta" style={{ margin: 0 }}>The site is the source of truth for project status. A value changed in Notion never overwrites the site automatically; it shows as a conflict, and Notion’s value comes in only when you choose it. Matching titles never link automatically.</p>
+      
       {links === undefined ? <p className="v2-meta" style={{ margin: 0 }}>Couldn’t load links.</p>
         : links.length === 0 ? <p className="v2-empty">No projects linked to this target.</p> : (
           <ul className="v2-settings-list" aria-label="Current project links">
@@ -93,7 +93,7 @@ export default function ProjectLinks({ target, links, linkedProjectIds, projects
             {projects.map(p => <option key={p.id} value={p.id} disabled={linkedProjectIds.has(p.id)}>{p.title}{linkedProjectIds.has(p.id) ? " · already linked" : ""}</option>)}
           </select>
         </label>
-        {canList && <label className="v2-label">Notion item <span className="v2-hint">Titles are only suggestions; pick one to link</span>
+        {canList && <label className="v2-label">Notion item
           <select className="v2-control" value={items?.list.some(i => i.pageId === pageId) ? pageId : ""} onChange={event => setPageId(event.target.value)} disabled={saving || loadingItems}>
             <option value="">{!items ? "Loading…" : items.error ? "List failed" : items.list.length ? "Choose an item" : "No items"}</option>
             {(items?.list ?? []).map(i => <option key={i.pageId} value={i.pageId}>{i.questId ?? "Quest ID unchecked"} · {i.title || "(No title)"} · Status: {i.notionStatus?.name ?? "Unchecked"}</option>)}
@@ -111,7 +111,7 @@ export default function ProjectLinks({ target, links, linkedProjectIds, projects
         {!onLink ? "The save-link API isn’t connected to this screen." : reason ?? "On save, the server re-reads the page and links it only if it’s in the same database."}
         {projects.length === 0 && " No app projects. Create one in Projects, then link it."}
       </p>
-      <p className="v2-meta" style={{ margin: 0 }}>The server lists items only within read-checked databases. Changing or removing links isn’t in the contract, so it isn’t supported.</p>
+      
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function TestDataPage() {
   const read = usePrivateRead<Result>("/api/account/test-data");
   return <AppShell active="none" maxWidth={900}>
     <header className="v2-page-head">
-      <div><h1 className="v2-h1">Test data</h1><p className="v2-meta" style={{ margin: 0 }}>Read only. Nothing shown here, or its relations, is deleted or edited.</p></div>
+      <div><h1 className="v2-h1">Test data</h1></div>
       <Link href="/" className="v2-btn">Home</Link>
     </header>
     <PrivateReadState read={read} />

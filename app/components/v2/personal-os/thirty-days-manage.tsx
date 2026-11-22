@@ -102,7 +102,7 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
     {!selecting ? <div className="v2-30d-manage-actions">
       <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" disabled={full} onClick={() => setSheet({ kind: "add", set: "daily" })}><Plus size={16} aria-hidden="true" />새 항목</button>
       <button type="button" className="v2-btn v2-30d-btn" disabled={listed.length < 2} onClick={() => setSelecting(true)}><ListChecks size={16} aria-hidden="true" />여러 개 옮기기</button>
-    </div> : <p className="v2-30d-hint" role="status">옮길 항목을 고른 뒤 아래에서 어디로 옮길지 누르세요.</p>}
+    </div> : <p className="v2-30d-hint" role="status">옮길 항목을 고르세요.</p>}
 
     <div className="v2-30d-sets">{groups.map(group => {
       const members = listed.filter(item => setOf(item.weekdays) === group.key);
@@ -130,7 +130,6 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
       <button type="button" className="v2-btn v2-btn-ghost v2-30d-btn" disabled={moving} onClick={stopSelecting}>{moving ? "옮기는 중…" : "취소"}</button>
     </div>}
 
-    <p className="v2-30d-hint">항목을 누르면 이름과 요일을 바꾸거나 삭제할 수 있어요. 요일을 바꾸면 어제 기록부터 적용되고, 그 전 기록은 그대로예요.</p>
 
     {sheet?.kind === "item" && <ItemSheet key={sheet.item.id} item={sheet.item} canDelete={listed.length > 1} onClose={() => setSheet(null)} refresh={refresh} notify={notify}
       onDelete={async () => { const item = sheet.item; setSheet(null); await onArchive(item); }} />}
@@ -175,7 +174,7 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
       <h2 className="v2-30d-sheet-title">항목 바꾸기</h2>
       <label className="v2-30d-field"><span>이름</span><input className="v2-control" lang="ko" maxLength={30} value={label} onChange={event => setLabel(event.target.value)} /></label>
       <ScheduleField mask={mask} onChange={setMask} />
-      {mask !== item.weekdays && <p className="v2-30d-hint">어제 기록부터 {weekdaySummary(mask)}에만 체크해요. 그 전 기록과 달성률은 그대로예요.</p>}
+      {mask !== item.weekdays && <p className="v2-30d-hint">어제 기록부터 {weekdaySummary(mask)}에 적용돼요.</p>}
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
       <div className="v2-30d-sheet-actions"><button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={!changed || saving}>{saving ? "저장 중…" : "저장"}</button></div>
       <button type="button" className="v2-30d-sheet-delete" disabled={!canDelete || saving} onClick={() => void onDelete()}><Trash2 size={15} aria-hidden="true" />이 항목 삭제</button>
@@ -230,10 +229,9 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
       {choices.length > 0 && <div className="v2-30d-picks" role="group" aria-label="골라서 추가">{choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={saving}
         aria-label={choice.kind === "earlier" ? `${choice.label} 다시 켜기, 지난 기록 이어짐` : `${choice.label} 추가`} onClick={() => void (choice.kind === "earlier" ? restore(choice.id!, choice.label) : create(choice.label))}>
         {choice.kind === "earlier" ? <History size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}{choice.label}</button>)}</div>}
-      <p className="v2-30d-hint">고르면 같은 습관이 한 항목에 쌓여요. <History size={11} aria-hidden="true" /> 는 예전 항목이라 지난 기록이 이어져요.</p>
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
       <div className="v2-30d-sheet-actions"><button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={saving || full || !label.trim()}>{saving ? "추가 중…" : "추가"}</button></div>
-      {full && <p className="v2-30d-hint">항목은 최대 12개까지 둘 수 있어요.</p>}
+      {full && <p className="v2-30d-hint">최대 12개</p>}
     </form>
   </CalendarSheet>;
 }

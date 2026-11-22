@@ -50,7 +50,6 @@ export default function LibraryDetail({ id }: { id: string }) {
       <header className="v2-page-head">
         <h1 className="v2-h1">{item.title}</h1>
         <StatusBadge tone="learn">{KIND[item.kind] ?? item.kind}</StatusBadge>
-        <StatusBadge tone={item.provenance === "user_authored" ? "done" : "unverified"}>{item.provenance === "user_authored" ? "Written by you" : "Source unconfirmed"}</StatusBadge>
         {item.archivedAt && <StatusBadge tone="neutral">Archived</StatusBadge>}
       </header>
       <p className="v2-meta" style={{ margin: 0 }}>Source {SOURCE[item.sourceService] ?? item.sourceService}{item.receivedOn ? ` · ${item.receivedOn}` : ""}{item.topic ? ` · ${item.topic}` : ""}</p>
@@ -59,7 +58,6 @@ export default function LibraryDetail({ id }: { id: string }) {
         {lessonFacts && <p className="v2-meta" style={{ margin: 0 }}>{lessonFacts}</p>}
         {summary.text && <p className="v2-text v2-plain">{summary.text}</p>}
         {item.body ? <RichText text={item.body} variant="reading" /> : <p className="v2-meta" style={{ margin: 0 }}>No saved text.</p>}
-        <p className="v2-meta" style={{ margin: 0 }}>A copy saved on this site. The original isn’t re-fetched and Notion content isn’t copied.</p>
       </section>
       <section className="v2-panel" aria-labelledby="lib-links">
         <h2 id="lib-links" className="v2-h2">Original and links</h2>

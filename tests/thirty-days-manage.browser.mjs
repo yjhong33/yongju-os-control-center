@@ -47,7 +47,7 @@ try{
    await manage.getByRole('button',{name:/^06:35 기상, /}).click();
    const sheet=p.getByRole('dialog',{name:'06:35 기상 바꾸기'});await sheet.waitFor();
    await sheet.getByLabel('이름').fill('06:45 기상');await sheet.getByRole('button',{name:/^Routine/}).click();
-   await sheet.getByText('어제 기록부터 Routine에만 체크해요').waitFor();await p.screenshot({path:`${out}/item-sheet-${w}-${theme}.png`});
+   await sheet.getByText('어제 기록부터 Routine에 적용돼요.').waitFor();await p.screenshot({path:`${out}/item-sheet-${w}-${theme}.png`});
    await sheet.getByRole('button',{name:'저장',exact:true}).click();await sheet.waitFor({state:'detached'});
    await p.locator('.v2-30d-set[data-set="routine"]').getByRole('button',{name:/^06:45 기상, Routine/}).waitFor();
    const wake=(await day()).listItems.find(x=>x.label==='06:45 기상');assert.equal(wake.weekdays,31);

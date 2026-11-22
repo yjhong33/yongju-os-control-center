@@ -103,7 +103,7 @@ export default function SettingsScreen() {
 
     <section id="display" className="v2-settings-section" aria-labelledby="display-h" hidden={!shown("display")}>
       <h2 id="display-h" className="v2-settings-section-title">Display</h2>
-      <div className="v2-panel"><ThemeSetting /><p className="v2-meta" style={{ margin: 0 }}>Saved in this browser. Choose separately on other devices.</p></div>
+      <div className="v2-panel"><ThemeSetting /></div>
     </section>
 
     <section id="connections" className="v2-settings-section" aria-labelledby="connections-h" hidden={!shown("connections")}>
@@ -120,8 +120,6 @@ export default function SettingsScreen() {
       <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
       <section className="v2-panel" aria-labelledby="export-h">
         <h3 id="export-h" className="v2-h2">Export my records</h3>
-        <p className="v2-meta" style={{ margin: 0 }}>A JSON copy of your records. Credentials, connection tokens and server settings aren’t included.</p>
-        <details className="v2-details"><summary>What’s included</summary><p className="v2-meta" style={{ margin: 0 }}>Confirmed test data is included with its source label, relations and archive state; records with an unconfirmed source are included as unclassified. The file can’t be imported back into the app.</p></details>
         <a className="v2-btn" href="/api/account/export" style={{ alignSelf: "flex-start" }}><Download size={16} aria-hidden="true" />Download JSON</a>
       </section>
 
@@ -135,7 +133,7 @@ export default function SettingsScreen() {
         </div>
         <details className="v2-details">
           <summary>Data notes and roadmap</summary>
-          <p className="v2-meta" style={{ margin: "0 0 8px" }}>Confirmed test data is left out of lists, search and pickers; records with an unconfirmed source are kept, never deleted. Notion supports confirmed links and manual apply only.</p>
+          
           {groupRoadmapByPeriod(ROADMAP_ITEMS).map((group: { period: string; items: Array<{ id: string; title: string; status: string }> }) => <div key={group.period}><p className="v2-meta" style={{ margin: "6px 0 2px", fontWeight: 700 }}>{group.period}</p>{group.items.map(item => <p key={item.id} className="v2-meta" style={{ margin: 0 }}>{item.title} · {roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</p>)}</div>)}
         </details>
       </section>
@@ -164,11 +162,11 @@ function GoalsManager({ domains, goals }: { domains: Domain[]; goals: Goal[] }) 
     {open === "domain" && <CreateForm type="domain" label="New area" button="Save area" onDone={() => setOpen(null)}><Field name="name" label="Area name" placeholder="e.g. Learning and skills" required autoFocus /></CreateForm>}
     <details className="v2-details" open={goals.length > 0 && goals.length <= 6}>
       <summary>Goals · {goals.length}</summary>
-      <div className="v2-list">{goals.length === 0 ? <Empty title="No goals" detail="Add one with “Goal”." /> : goals.map(goal => <GoalRow key={goal.id} goal={goal} domains={domains} />)}</div>
+      <div className="v2-list">{goals.length === 0 ? <Empty title="No goals" /> : goals.map(goal => <GoalRow key={goal.id} goal={goal} domains={domains} />)}</div>
     </details>
     <details className="v2-details">
       <summary>Areas · {domains.length}</summary>
-      <div className="v2-list">{domains.length === 0 ? <Empty title="No areas" detail="For example career, learning or health." /> : domains.map(domain => <DomainRow key={domain.id} domain={domain} goals={goals.filter(goal => goal.domainId === domain.id)} />)}</div>
+      <div className="v2-list">{domains.length === 0 ? <Empty title="No areas" /> : domains.map(domain => <DomainRow key={domain.id} domain={domain} goals={goals.filter(goal => goal.domainId === domain.id)} />)}</div>
     </details>
   </section>;
 }
@@ -182,7 +180,7 @@ function NotionCard({ projects }: { projects: { data: { items: Array<{ id: strin
   return <section className="v2-panel" aria-labelledby="notion-h">
     <div className="v2-settings-card-head"><h3 id="notion-h" className="v2-h2">Notion</h3>{badge && <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>}{conn.data && <StatusBadge tone={writes ? "neutral" : "unverified"}>{writes ? `Manual apply · ${writes} fields` : "No writes"}</StatusBadge>}</div>
     <PrivateReadState read={conn} />
-    <p className="v2-meta" style={{ margin: 0 }}>Project task values go to Notion manually after a preview. Grant notices have a separate Notion → app feed in Patent commercialization → Grants; its connection and collection status are shown there.</p>
+    
     <details className="v2-details">
       <summary>Targets, mapping and queue</summary>
       {projects.data ? <NotionSettingsLive initialModel={initialModel} projects={projects.data.items} /> : <PrivateReadState read={projects} />}

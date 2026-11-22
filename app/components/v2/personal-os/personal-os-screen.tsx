@@ -500,7 +500,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
         <div className="v2-pos-sec-head"><span className="v2-section-label">{window_ === "evening" ? "Evening · 3 min" : window_ === "morning" ? "Morning · 1 min" : "During the day"}</span>
           <span className="v2-meta">{window_ === "evening" ? "Habits left → reflection" : "Priority → habits"}</span></div>
         {window_ === "evening"
-          ? <><p className="v2-body" style={{ margin: 0 }}>{unknownCount} habits not logged · reflection {reflFilled}/6</p><span className="v2-meta">Missed is a record too. Reasons are optional.</span>
+          ? <><p className="v2-body" style={{ margin: 0 }}>{unknownCount} habits not logged · reflection {reflFilled}/6</p>
             <button type="button" className="v2-btn v2-btn-primary" onClick={() => openReflection()}>Write reflection</button></>
           : <><p className="v2-body" lang="ko" style={{ margin: 0 }}>{priorityTask ? `★ ${priorityTask.title}` : "Pick one top priority (⋯ → Top priority)"}</p>
             <span className="v2-meta">{window_ === "morning" ? `Morning habits logged ${morningLogged}/${morningHabits.length}` : `${doneCount} of ${habits.length} habits done`}</span></>}
@@ -536,7 +536,6 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
       {taskQuickAdd}
       {listTasks.length ? <ul className="v2-panel v2-pos-list">{listTasks.map(t => <TaskRow key={t.id} task={t} today={today} status={rows[`task:${t.id}`]} onToggle={() => toggleTask(t)} onEdit={() => openTaskSheet(t)} />)}</ul>
         : <p className="v2-empty">No tasks in this filter.</p>}
-      <p className="v2-meta" style={{ margin: 0 }}>Overdue tasks stay open until you change them.</p>
       <RecurrencePanel rules={rules} loadFailed={rulesFailed} busy={ruleBusy} errors={ruleErrors} onToggle={toggleRule} onReload={loadRules} onAdd={openRepeatSheet} />
     </section>;
     if (key === "habits") return <div className="v2-pos-cols">

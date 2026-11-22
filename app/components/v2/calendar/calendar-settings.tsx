@@ -62,19 +62,13 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
         {status && <StatusBadge tone={(!status.configured ? "neutral" : !connected ? state!.tone : status.canCreate ? "done" : status.needsReauthorization ? "deadline" : "unverified") as BadgeTone}>
           {!status.configured ? "Not set up on server" : !connected ? state!.label : status.canCreate ? status.canEdit ? "Connected · can add and edit events" : "Connected · can add events" : status.needsReauthorization ? "Connected · reconnect to add events" : "Connected · read only"}</StatusBadge>}
       </div>
-{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Google Calendar isn’t set up on the server yet, so it can’t connect.</p>}
+{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Not available yet.</p>}
       {connected && <p className="v2-meta" style={{ margin: 0 }}>Last sync {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("en-US", { timeZone: "Asia/Seoul" }) : "never"}{status?.source === "local_fixture" ? " · sample data (not real Google)" : ""}</p>}
       {status?.needsReauthorization && <p className="v2-alert v2-alert-info" role="status">To add events, reconnect with the same Google account. This checks your email (for the account match) and your primary-calendar permission.</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
-      <details className="v2-details">
-        <summary>Permissions and auto-sync</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>{status?.readOnly ? "A read-only connection: it only reads your primary calendar and never creates, edits, deletes, invites or notifies." : "Your primary calendar is read automatically. With calendar selection access, a new event is created in the writable calendar you choose only when you press Save. An existing nonrecurring event you organize is edited only when you press Save. No event is deleted, and no guests are invited or notified."}</p>
-        <p className="v2-meta">While you’re signed in and viewing the app, changes are checked every 5 minutes. Auto-sync pauses when you switch to another app or tab.</p>
-      </details>
       <div className="v2-form-actions">
         <Link href="/calendar" className="v2-btn">Open Calendar</Link>
         {connected && status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">Choose calendars and grant access</a>}
-        {connected && status?.canSelectCalendar && <span className="v2-meta">Calendar choice granted · events can go to any calendar you can edit</span>}
         {status?.configured && (!connected || status.needsReauthorization) && <a href={source.connectUrl} className="v2-btn v2-btn-primary">{status?.needsReauthorization ? "Reconnect Google Calendar" : "Connect with Google"}</a>}
         {!status?.configured && <button type="button" className="v2-btn" disabled>Connect with Google</button>}
         {connected && <button type="button" className="v2-btn" disabled={busy} onClick={() => run(() => source.sync(addDays(todayIso, -7), addDays(todayIso, 60)), "Primary calendar re-read.")}>{busy ? "Syncing…" : "Sync now"}</button>}

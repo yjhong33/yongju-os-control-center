@@ -46,7 +46,7 @@ export default function LamInsightLinks({ lamId }: { lamId: string }) {
         <ul className="v2-settings-list">{links.map(l => (
           <li key={l.libraryId} className="v2-settings-candidate">
             <Link href={`/library/${encodeURIComponent(l.libraryId)}`}>{l.title}</Link>
-            {l.originalUrl ? <a href={l.originalUrl} target="_blank" rel="noopener noreferrer" className="v2-meta">Original ↗ (access not checked)</a> : <span className="v2-meta">No original</span>}
+            {l.originalUrl ? <a href={l.originalUrl} target="_blank" rel="noopener noreferrer" className="v2-meta">Original ↗</a> : <span className="v2-meta">No original</span>}
           </li>))}</ul>
       )}
       <div className="v2-form-actions">

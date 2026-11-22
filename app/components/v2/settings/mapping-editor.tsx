@@ -33,7 +33,7 @@ export default function MappingEditor({ data, readApproved, onSave }: { data: Ma
     <div className="v2-settings-picker">
       <p className="v2-section-label">Edit property mapping <span className="v2-meta v2-num">· target version {data.targetVersion} · mapping {data.mappingRevision}</span></p>
       {data.fields.map(field => <FieldEditor key={`${field.field}-${data.mappingRevision}-${data.targetVersion}`} field={field} onSave={onSave} />)}
-      <p className="v2-meta" style={{ margin: 0 }}>Only properties the server read can be chosen. After saving, it reloads to confirm. Saving doesn’t enable writes; writes open only within the server’s approved scope.</p>
+      
     </div>
   );
 }
@@ -79,7 +79,7 @@ function FieldEditor({ field, onSave }: { field: EditorField; onSave?: SaveMappi
               ))}
             </div>
           )}
-          {statusIncomplete && property && <p className="v2-meta" style={{ margin: 0, color: "var(--v2-unverified)" }}>Unmapped statuses aren’t written to Notion (items changed to them are held). Only mapped statuses are written.</p>}
+          {statusIncomplete && property && <p className="v2-meta" style={{ margin: 0, color: "var(--v2-unverified)" }}>Unmapped statuses aren’t written.</p>}
           <div className="v2-form-actions">
             <button type="button" className="v2-btn v2-btn-primary" onClick={save} disabled={!onSave || saving || !propertyId || !dirty || (field.field === "status" && Object.values(options).every(id => !id))}>
               {saving ? "Saving…" : `${field.label} Save mapping`}

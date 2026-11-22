@@ -227,7 +227,7 @@ export default function AttentionScreen() {
     <section className="v2-panel v2-na-done" aria-labelledby="triage-done">
       <span className="v2-na-done-ico" aria-hidden="true"><Check size={26} /></span>
       <h1 id="triage-done" className="v2-h2">Replies triaged</h1>
-      <p className="v2-meta" role="status">{triage.done === 1 ? "1 mail" : `${triage.done} mails`} sorted. Everything else is still in Attention.</p>
+      <p className="v2-meta" role="status">{triage.done === 1 ? "1 mail" : `${triage.done} mails`} sorted.</p>
       <button type="button" className="v2-btn v2-btn-primary" onClick={close}>Back to Attention</button>
     </section>
   </AppShell>;
@@ -329,8 +329,8 @@ export default function AttentionScreen() {
 
       {load.phase === "ready" && state !== "not_connected" && <div className="v2-na-end" ref={sentinel}>
         {hasMore ? <button type="button" className="v2-btn v2-btn-soft" disabled={more === "loading"} aria-busy={more === "loading" || undefined} onClick={() => void loadMore()}>{more === "loading" ? "Loading…" : more === "failed" ? "Couldn’t load more · Try again" : "Load more"}</button>
-          : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button><p className="v2-meta">That’s everything saved. Each tap fetches 20 more from Gmail.</p></>
-          : groups.length > 0 && <p className="v2-meta">You’ve reached the end.</p>}
+          : moreAvailable ? <><button type="button" className="v2-btn v2-btn-soft" disabled={sync.busy} onClick={() => void syncNow()}><ArrowDown size={16} aria-hidden="true" />Load older mail from Gmail</button></>
+          : null}
       </div>}
       </div>
     </div>

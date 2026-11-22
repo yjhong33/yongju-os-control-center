@@ -22,6 +22,6 @@ export default function HomeWeeklyConcept({today}:{today:string}) {
       <p className="v2-weekly-title">{item.title}</p>
       {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
-    {empty && <p className="v2-meta" style={{margin:0}}>Set a theme to keep in mind this week.</p>}
+    {empty && <p className="v2-meta" style={{margin:0}}>No theme yet.</p>}
   </section>;
 }

@@ -61,7 +61,6 @@ export default function DevHistory() {
 
       <div className="v2-dev-missing">
         <p className="v2-section-label">Not collected yet</p>
-        <p className="v2-meta" style={{ margin: 0 }}>Full ChatGPT, Codex and Claude conversations aren’t archived automatically, so they aren’t here. Only TASKs, result documents and commits in the repository are shown. Notion plans are linked to their originals.</p>
         <ul className="v2-dev-links">{NOTION.map(n => <li key={n.url}><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="v2-nowrap">{"\u00a0"}↗</span></a></li>)}</ul>
       </div>
     </section>

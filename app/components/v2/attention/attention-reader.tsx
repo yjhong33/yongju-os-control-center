@@ -144,7 +144,6 @@ export default function AttentionReader({ messageId, item, position, triage, onP
     {data && (srcDoc
       ? <div className="v2-na-paper" data-dark={darkMail || undefined}><iframe ref={frame} title={`Mail: ${subject}`} className="v2-na-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" srcDoc={srcDoc} onLoad={onFrameLoad} /></div>
       : <div className="v2-na-paper v2-na-paper-text">{data.text || "(No text in this mail.)"}</div>)}
-    {data?.bodyMayBeTruncated && <p className="v2-meta">This is a long mail; only the first part is shown. Open the original for the rest.</p>}
     {data && data.attachments.length > 0 && <ul className="v2-na-attach" aria-label="Attachments">{data.attachments.map((a, i) => <li key={i}><Paperclip size={14} aria-hidden="true" /><span>{a.filename}</span></li>)}</ul>}
     {/* The cleanup is reported, quietly, after the mail: it matters only when someone wonders what was removed. */}
     {data && data.cleaned.count > 0 && <div className="v2-na-cleaned">

@@ -188,7 +188,6 @@ export default function GrantsPanel({ projectId }: { projectId: string }) {
         {alerts.map(a => <li key={a.id}><RefreshCw size={14} aria-hidden="true" /><span>{a.eventType === "source_changed" ? "공식 페이지가 바뀌었어요 · 내용 확인 필요" : /^deadline_(\d+)d$/.test(a.eventType) ? `접수 마감 ${a.eventType.match(/^deadline_(\d+)d$/)![1]}일 전` : "사업 소식 · 확인 필요"}{a.evidenceUrl && <> · <a href={a.evidenceUrl} target="_blank" rel="noopener noreferrer">공식 페이지</a></>}</span><button type="button" className="v2-link-btn" onClick={() => void readAlert(a)}>확인함</button></li>)}
       </ul>}
       {t.detail && <p className="v2-meta" role={t.tone === "bad" ? "alert" : undefined} style={{ margin: 0 }}>{t.detail}</p>}
-      {legacy && <p className="v2-meta" style={{ margin: 0 }}>통합 목록이 준비되기 전이라, 같은 공식 주소의 자료만 한 카드로 묶었어요.</p>}
       {note && <p className="v2-meta" role={note.error ? "alert" : "status"} style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
     </section>
 
@@ -205,7 +204,6 @@ export default function GrantsPanel({ projectId }: { projectId: string }) {
         <p className="v2-meta" style={{ margin: 0 }}>지난 연도 공고와 {PATENT_SURVEY.surveyedAt} 조사 자료예요. 올해 일정이나 자격으로 보지 않아요.</p>
         <ul className="v2-grant-list">{reference.map(g => <GrantCard key={g.key} g={g} phase={phaseOf(g, today)} reference open={openKey === g.key} toggle={() => setOpenKey(k => k === g.key ? null : g.key)} onSaved={() => undefined} />)}</ul></details>}
       <details className="v2-details"><summary>자동 추적 상세</summary>
-        <p className="v2-meta" style={{ margin: 0 }}>공식 공고 → Notion → 이 목록 순서로 반영돼요. 수집은 매일 00:00(한국 시간)에 실행되고, 이 화면을 열거나 다시 돌아오면 Notion을 다시 읽어요. 신청·제출은 하지 않아요.</p>
         <dl className="v2-grant-facts">
           <div><dt>Notion 마지막 성공</dt><dd className="v2-num">{tracking?.lastSuccessAt ? stamp(tracking.lastSuccessAt) : "기록 없음"}</dd></div>
           <div><dt>마지막 수집 시도</dt><dd className="v2-num">{tracking?.lastCollectionAttemptAt ? stamp(tracking.lastCollectionAttemptAt) : "기록 없음"}</dd></div>
@@ -312,13 +310,11 @@ function SourceActions({ projectId, onChanged }: { projectId: string; onChanged:
   };
   const health = read.data?.sourceHealth;
   return <div className="v2-grant-tools">
-    <p className="v2-meta" style={{ margin: 0 }}>등록한 공식 출처는 매주 월요일 10:00에 변경을 확인하고, 저장한 마감일은 매일 자정에 확인해요. 페이지 변경은 날짜·자격 확정이 아니에요.
-      {health ? ` 등록된 출처 ${health.total}개${health.unhealthy ? ` · 확인 필요 ${health.unhealthy}개` : ""}.` : ""}</p>
+    {health && <p className="v2-meta" style={{ margin: 0 }}>{`출처 ${health.total}개${health.unhealthy ? ` · 확인 필요 ${health.unhealthy}개` : ""}`}</p>}
     <div className="v2-quick-row">
       <button type="button" className="v2-btn" disabled={state.busy} onClick={() => void run("register-references")}>기존 공식 출처 등록</button>
       <button type="button" className="v2-btn" disabled={state.busy || !configured} title={configured ? undefined : "새 공고 자동 수집이 아직 연결되지 않았어요"} onClick={() => void run("discover")}>새 공고 확인</button>
     </div>
-    {!configured && <p className="v2-meta" style={{ margin: 0 }}>새 공고 자동 수집은 아직 연결되지 않았어요. 등록한 페이지의 변경 확인은 따로 계속돼요.</p>}
     {state.text && <p className="v2-meta" role={state.error ? "alert" : "status"} style={{ margin: 0 }}>{state.text}</p>}
   </div>;
 }

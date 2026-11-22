@@ -39,7 +39,7 @@ export default function ConnectionsSummary() {
   return <section className="v2-panel v2-conn-summary" aria-label="Connections at a glance">
     <ul className="v2-conn-list">{rows.map(r => <li key={r.name}>
       <r.icon size={18} aria-hidden="true" className="v2-conn-icon" />
-      <span className="v2-row-main"><span className="v2-row-title">{r.href ? <a href={r.href}>{r.name}</a> : r.name}</span><span className="v2-meta">{r.what}</span></span>
+      <span className="v2-row-main"><span className="v2-row-title">{r.href ? <a href={r.href}>{r.name}</a> : r.name}</span></span>
       <StatusBadge tone={r.badge[0]}>{r.badge[1]}</StatusBadge>
     </li>)}</ul>
   </section>;

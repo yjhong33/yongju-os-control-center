@@ -52,7 +52,7 @@ export default function WeatherSettings() {
         <button type="button" className="v2-btn" onClick={save} disabled={busy || !choice || choice === current?.label}>{busy ? "Saving…" : "Save location"}</button>
       </div>
       <span aria-live="polite" className="v2-meta" style={{ color: status?.error ? "var(--v2-danger)" : undefined }}>{status?.text}</span>
-      <p className="v2-meta" style={{ margin: 0 }}>Uses only the location you choose — no location permission. Source: Open-Meteo (CC BY 4.0), a forecast-model estimate the server stores every 15 minutes.</p>
+      <p className="v2-meta" style={{ margin: 0 }}>Data: Open-Meteo (CC BY 4.0)</p>
     </section>
   );
 }

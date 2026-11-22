@@ -64,7 +64,6 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
   return <section className="v2-panel v2-home-editor" aria-labelledby="home-edit-h">
     <div className="v2-home-editor-head">
       <h2 id="home-edit-h" className="v2-h2">Edit Home</h2>
-      <p className="v2-meta" style={{ margin: 0 }}>Move sections and project cards, then save. Your order is saved to your account.</p>
     </div>
     {blocked && <p className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>{blocked}{settings.phase === "failed" && <> <button type="button" className="v2-link-btn" onClick={() => void refreshDisplaySettings()}>Try again</button></>}</p>}
 

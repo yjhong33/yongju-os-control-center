@@ -316,7 +316,6 @@ export default function HomeTodo() {
     </div>
     {<div className="v2-30d-page-dots v2-home-todo-dots" role="group" aria-label="할 일 쪽 이동">{Array.from({ length: pages }, (_, index) => <button key={index} type="button" aria-label={index === itemPages ? "회고" : `${index + 1}쪽`} aria-current={index === current || undefined} data-note={index === itemPages || undefined}
       onClick={() => { setEnter(index > current ? "next" : "prev"); setPage(index); }}>{index === itemPages ? <NotePencil size={11} weight="bold" aria-hidden="true" /> : <span aria-hidden="true" />}</button>)}</div>}
-    {!editable && shown && <p className="v2-home-todo-hint">지난 기록은 보기만 할 수 있어요. 오늘과 어제만 고칠 수 있어요.</p>}
     {error && <p className="v2-home-todo-hint" role="alert">{error}</p>}
     {match && adding && <p className="v2-home-todo-hint v2-home-todo-match" role="alert">
       {match.id ? <>예전 ‘{match.label}’을 다시 켜면 지난 기록이 이어져요. </> : <>보통 ‘{match.label}’(으)로 기록해요. </>}

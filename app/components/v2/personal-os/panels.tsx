@@ -63,7 +63,7 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, errorReason, sig
     <div className="v2-panel v2-pos-decision-head">
       <span className="v2-section-label">Decision journal</span>
       <b lang="ko">{DECISION_TITLE}</b>
-      <span className="v2-meta">Kept apart from daily feelings · {filled}/6 · <b className="v2-pos-tone" data-tone={state.tone}>{state.text}</b></span>
+      <span className="v2-meta">{filled}/6 · <b className="v2-pos-tone" data-tone={state.tone}>{state.text}</b></span>
     </div>
     {fields.map(field => <div key={field.key} className="v2-pos-q-plain">
       <label htmlFor={`${base}-${field.key}`} className="v2-label" lang="ko">{field.label}</label>
@@ -149,7 +149,7 @@ export function InsightsPanel({ habits, insights, range, onRange, onCreateAction
       <span className="v2-pos-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (insights.recordedDays / M.MIN_RECORDED_DAYS) * 100)}%` }} /></span>
     </section>}
     <section className="v2-panel" aria-labelledby="pos-rate-h">
-      <div className="v2-pos-sec-head"><h2 id="pos-rate-h" className="v2-h2">Habit success</h2><span className="v2-meta">Done ÷ (Done + Missed)</span></div>
+      <div className="v2-pos-sec-head"><h2 id="pos-rate-h" className="v2-h2">Habit success</h2></div>
       <ul className="v2-pos-plain">{insights.habits.map(h => <li key={h.habitId} className="v2-row v2-pos-rate">
         <span className="v2-row-main">
           <span className="v2-pos-rate-top"><span lang="ko">{h.name}</span><b className="v2-num">{h.rate === null ? "Not enough data" : `${Math.round(h.rate * 100)}%`}</b></span>
@@ -293,6 +293,5 @@ export function RecurrencePanel({ rules, loadFailed, busy, errors, onToggle, onR
         </div>
         {errors[rule.id] && <p role="alert" className="v2-meta v2-pos-danger-text" style={{ margin: "0 0 8px" }}>{errors[rule.id]}</p>}
       </li>)}</ul>}
-    <p className="v2-meta" style={{ margin: 0 }}>Pausing stops new tasks. Tasks already on earlier dates keep their own status.</p>
   </section>;
 }

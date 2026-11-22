@@ -125,7 +125,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
     {(note || undo) && <p className="v2-meta v2-todo-note" aria-live="polite" style={{ color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={() => { const u = undo; setUndo(null); setBusy("undo"); u.run().catch(() => setNote({ text: "Couldn’t undo. Please check the list.", error: true })).finally(() => setBusy(null)); }}><RotateCcw size={13} aria-hidden="true" />Undo</button></>}</p>}
 
     {pending.length > 0 && <div className="v2-todo-candidates">
-      <p className="v2-section-label">Requests found in mail and plans <span className="v2-meta">Candidates · not tasks until added</span></p>
+      <p className="v2-section-label">Requests found in mail and plans</p>
       <ul className="v2-list">{pending.map(c => <li key={c.key} className="v2-row v2-todo-candidate">
         <span className="v2-row-main">
           <span className="v2-row-title">{c.title}</span>
@@ -137,6 +137,5 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
     </div>}
 
     {done.length > 0 && <details className="v2-details"><summary>Done · {done.length}</summary><ul className="v2-list">{done.map(s => <li key={s.id} className="v2-row"><span className="v2-row-main"><span className="v2-row-title v2-todo-done">{s.title}</span>{s.doneAt && <span className="v2-meta v2-num">Done {md(s.doneAt.slice(0, 10))}</span>}</span><button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} onClick={() => void patch(s, { status: "todo" }, { text: `"${s.title}"” was reopened.` })}>Reopen</button></li>)}</ul></details>}
-    <p className="v2-meta" style={{ margin: 0 }}>Finishing every task doesn’t complete the project.</p>
   </div>;
 }

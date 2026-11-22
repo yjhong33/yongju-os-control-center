@@ -73,7 +73,7 @@ export function HabitRow({ habit, log, streak, expanded, status, onTap, onToggle
         </button>)}
       </div>
       {log.state === "failure" && <div className="v2-pos-causes">
-        <span className="v2-meta">Why? Optional — pick any.</span>
+        <span className="v2-meta">Why?</span>
         <div className="v2-chips">{(M.FAILURE_CAUSES as readonly string[]).map(cause => <button key={cause} type="button" lang="ko"
           className="v2-pos-cause" aria-pressed={log.causes.includes(cause)} onClick={() => onToggleCause(cause)}>{cause}</button>)}</div>
       </div>}
@@ -128,7 +128,7 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
   for (let i = 6; i >= 0; i -= 1) { const day = M.addDays(today, -i) as string; if (day >= minDate) days.push(day); }
   const weekday = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   return <section className="v2-panel v2-pos-week" aria-labelledby="pos-week-h">
-    <div className="v2-pos-sec-head"><h2 id="pos-week-h" className="v2-h2">Last 7 days</h2><span className="v2-meta">Tap a cell to edit that day</span></div>
+    <div className="v2-pos-sec-head"><h2 id="pos-week-h" className="v2-h2">Last 7 days</h2></div>
     <div className="v2-pos-week-scroll">
       {/* 42px day column + 47px (44px cell + 3px spacing) per habit; the page itself never scrolls sideways. */}
       <table className="v2-pos-week-table" style={{ minWidth: 48 + habits.length * 47 }}>
@@ -144,7 +144,7 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="v2-meta" style={{ margin: 0 }}>✓ Done · ✕ Missed · – N/A · ○ Not logged. Not logged is never counted as missed.</p>
+    <p className="v2-meta" style={{ margin: 0 }}>✓ Done · ✕ Missed · – N/A · ○ Not logged</p>
   </section>;
 }
 

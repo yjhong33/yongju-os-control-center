@@ -11,7 +11,6 @@ export default function PreservedRecords({projects,onNavigate}:{projects:Project
  const [pages,setPages]=useState<string[]>([]),cursor=pages.at(-1);
  const read=usePrivateRead<{items:RecordItem[];nextCursor:string|null}>('/api/tasks?view=records'+(cursor?'&cursor='+encodeURIComponent(cursor):''));
  return <section className="v2-section" aria-label="Preserved records">
-  <p className="v2-meta" style={{margin:0}}>Earlier independent records are kept here. Read the original or choose its project. This doesn’t create a task or change its text.</p>
   <PrivateReadState read={read}/>
   {read.data&&(!read.data.items.length?<p className="v2-empty">No earlier records.</p>:<div className="v2-list">{read.data.items.map(item=><RecordRow key={item.id+item.version} item={item} projects={projects} saved={read.retry} open={Boolean(opened[item.id])} toggled={value=>setOpened(old=>old[item.id]===value?old:{...old,[item.id]:value})} onNavigate={onNavigate}/>)}</div>)}
   <div className="v2-form-actions"><button type="button" className="v2-btn" disabled={!pages.length||read.loading} onClick={()=>setPages(p=>p.slice(0,-1))}>Previous</button><button type="button" className="v2-btn" disabled={!read.data?.nextCursor||read.loading} onClick={()=>{const next=read.data?.nextCursor;if(next)setPages(p=>[...p,next]);}}>Next</button></div>

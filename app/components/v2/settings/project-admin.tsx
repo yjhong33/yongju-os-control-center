@@ -19,7 +19,7 @@ export default function ProjectAdmin({ projects, goals }: { projects: { data: { 
   const links = usePrivateRead<{ ok: boolean; links: ModuleLink[] }>("/api/project-modules");
   return <section className="v2-panel" id="projects-admin" aria-labelledby="projects-admin-h">
     <h3 id="projects-admin-h" className="v2-h2">Advanced project settings</h3>
-    <p className="v2-meta" style={{ margin: 0 }}>Dedicated screens, status and planned dates. These don’t appear on the regular project screens.</p>
+    
     <PrivateReadState read={projects} />
     {links.error !== null && <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t load screen links. No new link will be saved. <button type="button" className="v2-link-btn" onClick={links.retry}>Try again</button></p>}
     {projects.data && (projects.data.items.length === 0 ? <p className="v2-empty">No projects.</p> : <ul className="v2-admin-list">

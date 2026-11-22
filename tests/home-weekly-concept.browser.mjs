@@ -20,7 +20,7 @@ try {
  const cookie=h.session().split(';')[0],i=cookie.indexOf('=');
  await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  const p=await c.newPage(),card=p.getByRole('region',{name:/This week/});
- await p.goto(origin);await card.getByText('Set a theme to keep in mind this week.').waitFor();
+ await p.goto(origin);await card.getByText('No theme yet.').waitFor();
  assert.ok(!(await card.innerText()).includes('지난 주 전용 컨셉'));
  const body='작은 행동을 매일 이어가기\n오늘 할 일 하나에 집중하기\n<script>텍스트 그대로</script>\n'+'긴문장'.repeat(180);
  await save(week,'하나씩 꾸준히',body);
@@ -38,7 +38,7 @@ try {
  assert.ok(!(await card.innerText()).includes('하나씩 꾸준히'));
  await p.route('**/api/weekly-concepts?*',r=>r.fulfill({status:503,json:{ok:false,code:'storage_unavailable'}}));
  await p.reload();await card.getByRole('button',{name:'Try again'}).waitFor();
- assert.ok(!(await card.innerText()).includes('Set a theme to keep in mind this week.'));
+ assert.ok(!(await card.innerText()).includes('No theme yet.'));
  await p.unroute('**/api/weekly-concepts?*');await card.getByRole('button',{name:'Try again'}).click();await card.getByText('새로 저장한 컨셉',{exact:true}).waitFor();
  console.log('PASS: empty current week, no prior-week fallback, real isolated save/read/update, full multiline body, escaped HTML, 390/1440 no overflow, failure and retry');
  await c.close();

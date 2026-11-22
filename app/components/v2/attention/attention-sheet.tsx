@@ -95,7 +95,6 @@ export function AllowDeleteSheet({ open, onClose, returnTo, busy, onHide }: { op
     <SheetRow icon={Trash2} title="Only mail you delete" detail="Nothing else in Gmail is touched." />
     <SheetRow icon={RotateCcw} title="Undo or restore" detail="Undo right away, or restore from Gmail Trash within 30 days." />
     <SheetRow icon={ToggleLeft} title="Turn it off anytime" detail="Settings › Gmail › Delete from Attention." />
-    <p className="v2-sheet-note">Google may say the app isn’t verified. It’s your own app: choose Advanced, then continue.</p>
   </AttentionSheet>;
 }
 

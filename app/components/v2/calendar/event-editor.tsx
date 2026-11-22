@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { CalendarApiError, calendarCreatePayload, describeCalendarError, eventTimes, newEventId, addDays } from "@/lib/integrations/calendar.mjs";
 import type { EditorState, GoogleEvent } from "./calendar-view";
@@ -38,6 +38,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   const [ids,setIds] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
+  const titleId = useId();
   // UX-16: for a new event, choosing a start time moves the end to one hour later (the next day after 23:00, when the event
   // ended on its start day). Editing an existing event never moves its end, and a later manual End stays until Start changes.
   const setStart = (startTime: string) => setForm(f => {
@@ -114,14 +115,17 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
           calendar chosen above; editing keeps the event's calendar, location and notes unchanged (they stay in the form). */}
       {!original&&permission.canSelectCalendar&&(targets.error||(!targets.loading&&!targetAllowed))&&<p role="alert" className="v2-meta">{targets.error?<>Couldn’t load calendar permissions. <button type="button" className="v2-link-btn" disabled={locked} onClick={()=>{setTargets(t=>({...t,loading:true,error:false}));setTargetRetry(n=>n+1);}}>Try again</button></>:"No writable Google calendar."}</p>}
       {original&&permission.canSelectCalendar&&!targetAllowed&&<p role="status" className="v2-meta">{targets.loading?"Checking calendar permission…":targets.error?"Couldn’t verify calendar access. Close and reopen the editor to retry.":"This calendar is read-only or no longer available."}</p>}
-      {!original&&permission.needsSelectionAuthorization&&<p className="v2-meta" style={{margin:0}}><a href={source.selectionConnectUrl} target="_blank" rel="noopener noreferrer">Choose calendars and grant access</a> · Opens a new tab; return here after consent.</p>}
-      <label className="v2-label">Title<input className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={locked} /></label>
+      {/* All day sits on the Title label row instead of taking a row of its own (user request 2026-11-22). */}
+      <div className="v2-label">
+        <span className="v2-ev-labelrow"><label htmlFor={titleId}>Title</label>
+          <label className="v2-ev-allday"><input type="checkbox" checked={form.allDay} onChange={e => set({ allDay: e.target.checked })} disabled={locked} />All day</label></span>
+        <input id={titleId} className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={locked} />
+      </div>
       {/* Date and End date on one row, like Start and End (user request 2026-11-22). */}
       <div className="v2-ev-pair">
         <label className="v2-label">Date<input type="date" className="v2-control" value={form.date} onChange={e => set({ date: e.target.value, ...(form.endDate===form.date?{endDate:e.target.value}:{}) })} disabled={locked} /></label>
         <label className="v2-label">End date<input type="date" className="v2-control" min={form.date} value={form.endDate} onChange={e=>set({endDate:e.target.value})} disabled={locked}/></label>
       </div>
-      <label className="v2-label" style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}><input type="checkbox" checked={form.allDay} onChange={e => set({ allDay: e.target.checked })} disabled={locked} style={{ width: 20, height: 20 }} />All day</label>
       {!form.allDay && <div className="v2-ev-pair">
         <label className="v2-label">Start<input type="time" className="v2-control" value={form.startTime} onChange={e => setStart(e.target.value)} disabled={locked} /></label>
         <label className="v2-label">End<input type="time" className="v2-control" value={form.endTime} onChange={e => set({ endTime: e.target.value })} disabled={locked} /></label>
