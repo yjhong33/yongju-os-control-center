@@ -23,6 +23,8 @@ const draftKey = (projectId: string, date: string) => `curlio-30days:reflection:
 const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤 상황에서 무너졌나?", "내일 하나만 바꾼다면?"];
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
+// 항목별 기록 column heads: a small weekday over each date (user request 2026-11-22), indexed by getUTCDay().
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const HISTORY_DAYS = 7;
@@ -366,7 +368,7 @@ export default function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
-        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-30d-dots-week v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date} data-before={col.before || undefined} data-today={col.date === today || undefined}>{Number(col.date.slice(8))}</span>)}</span>)}
+        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-30d-dots-week v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date} data-before={col.before || undefined} data-today={col.date === today || undefined}><small>{WEEKDAYS_EN[new Date(`${col.date}T00:00:00Z`).getUTCDay()]}</small>{Number(col.date.slice(8))}</span>)}</span>)}
         {view.date < view.experiment.startDate ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{historyRows.map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
           <span className="v2-30d-dots v2-30d-dots-week">{historyCols.map(({ date, index }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} role="img" aria-label={`${short(date)} ${STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>

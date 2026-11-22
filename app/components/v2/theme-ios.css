@@ -236,13 +236,14 @@ html[data-theme] .v2-root .v2-home-schedule { --v2-cal-event: var(--hue-sky-fill
 /* 30 Days screen: the same mint for 할 일 checks and progress. */
 html[data-theme] .v2-root .v2-30d-pill { background: var(--hue-mint-bg); color: var(--hue-mint); }
 
+/* The Calendar legend squares (.v2-30d-scale) share the cell rules so the legend never drifts from the cells. */
 /* Critic pass 1: "achievement" reads the same everywhere — mint (Home showed mint, 30 Days slate). Misses become a light
    peach mark instead of a row of solid brown boxes; reflection prompts take the butter of the notes section. */
 html[data-theme] .v2-root .v2-30d-check[aria-pressed="true"] { border-color: transparent; background: var(--hue-mint-bg); }
 html[data-theme] .v2-root .v2-30d-check[aria-pressed="true"] .v2-30d-box { border-color: var(--hue-mint-fill); background: var(--hue-mint-fill); color: var(--v2-on-check); }
-html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="high"] { background: var(--hue-mint-fill); color: var(--v2-on-check); }
-html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: color-mix(in srgb, var(--hue-mint-fill) 50%, var(--v2-surface)); color: var(--v2-text); }
-html[data-theme] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: color-mix(in srgb, var(--hue-mint-fill) 22%, var(--v2-surface)); color: var(--v2-text); }
+html[data-theme] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="high"] { background: var(--hue-mint-fill); color: var(--v2-on-check); }
+html[data-theme] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="medium"] { background: color-mix(in srgb, var(--hue-mint-fill) 50%, var(--v2-surface)); color: var(--v2-text); }
+html[data-theme] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="low"] { background: color-mix(in srgb, var(--hue-mint-fill) 22%, var(--v2-surface)); color: var(--v2-text); }
 html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="done"] { border-color: var(--hue-mint-fill); background: var(--hue-mint-fill); color: var(--v2-on-check); }
 html[data-theme] .v2-root :is(.v2-30d-dot, .v2-30d-legend i)[data-state="missed"] { border-color: transparent; background: var(--miss-bg); color: var(--miss-ink); }
 html[data-theme] .v2-root :is(.v2-30d-bar, .v2-30d-meter i, .v2-30d-weekday span)[data-level="high"] { background: var(--hue-mint-fill); }
@@ -256,8 +257,8 @@ html[data-theme] .v2-root .v2-home-sec-head { border-bottom: 0; padding-bottom: 
 /* Critic pass 2: in Dark the heat cells read muddy green and the miss mark disappeared; Confirm in Mail is "handled",
    so it takes the same mint as done (Delete stays terracotta, never red or pink). */
 html[data-theme="dark"] .v2-root { --hue-peach-bg: rgb(243 189 142 / .22); }
-html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="medium"] { background: rgb(108 199 162 / .42); }
-html[data-theme="dark"] .v2-root .v2-30d-calendar-day[data-rate="low"] { background: rgb(108 199 162 / .16); }
+html[data-theme="dark"] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="medium"] { background: rgb(108 199 162 / .42); }
+html[data-theme="dark"] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="low"] { background: rgb(108 199 162 / .16); }
 html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--hue-mint-bg); color: var(--hue-mint); }
 
 /* Round 4 (2026-11-22, user: "there's still a hazy whitish grey; avoid it — Claude's UI colours are a fine reference;

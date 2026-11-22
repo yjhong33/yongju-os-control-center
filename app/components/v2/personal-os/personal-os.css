@@ -556,6 +556,10 @@ html[data-theme="dark"] .v2-30d-legend .v2-30d-legend-line { background: #A9C6F5
 .v2-30d-dot[data-state="na"], .v2-30d-legend i[data-state="na"] { border: 1.5px dashed color-mix(in srgb, var(--v2-text-3) 55%, transparent); background: transparent; }
 .v2-30d-dots-week > span[data-before] { color: color-mix(in srgb, var(--v2-text-3) 55%, transparent); }
 .v2-30d-dots-week > span[data-today] { color: var(--v2-primary-ink); font-weight: 800; }
+/* Weekday over each date in the 항목별 기록 head (2026-11-22): tiny, muted, may overhang the 15px column into the gap. */
+.v2-30d-section-head .v2-30d-dots-week > span { display: inline-flex; flex-direction: column; align-items: center; overflow: visible; line-height: 1.15; }
+.v2-30d-dots-week > span > small { font-size: 8px; font-weight: 500; letter-spacing: -.3px; line-height: 1.1; color: var(--v2-text-3); opacity: .85; }
+.v2-30d-dots-week > span[data-today] > small { color: inherit; font-weight: 700; opacity: 1; }
 .v2-30d-legend { flex-wrap: wrap; row-gap: 6px; }
 /* 날씨 (WEATHER-DAILY-01, 2026-11-20): icons under the dates and a 날씨별 view. */
 .v2-30d-trend-seg { grid-template-columns: repeat(3, 1fr); }
