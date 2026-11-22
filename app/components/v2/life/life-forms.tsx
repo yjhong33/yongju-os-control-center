@@ -20,7 +20,7 @@ export function CreateForm({ type, label, button, children, onDone }: { type: st
       const result = await response.json() as { error?: string };
       if (!response.ok) { setMessage({ tone: "error", text: result.error ?? "Couldn’t save. Check what you entered." }); return; }
       form.reset(); setMessage({ tone: "ok", text: "Saved." }); window.dispatchEvent(new Event("yongju-private-refresh")); onDone?.();
-    } catch { setMessage({ tone: "error", text: "The connection dropped. What you typed is kept; please try again." }); }
+    } catch { setMessage({ tone: "error", text: "The connection dropped. Try again." }); }
     finally { setPending(false); }
   }
   return <form onSubmit={submit} className="v2-form v2-create-form"><h3 className="v2-section-label">{label}</h3>{children}<div className="v2-form-actions"><button type="submit" disabled={pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{button}</button>{message && <p role="status" aria-live="polite" className={`v2-status ${message.tone === "error" ? "v2-status-error" : "v2-status-ok"}`}>{message.text}</p>}</div></form>;
@@ -79,9 +79,9 @@ export function GoalRow({ goal, domains }: { goal: Goal; domains: Domain[] }) {
     try {
       const response = await fetch(`/api/goals/${encodeURIComponent(goal.id)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedVersion: goal.updatedAt, ...changes }) });
       const body = await response.json() as { code?: string };
-      if (!response.ok) { setMessage(body.code === "version_conflict" ? "It changed elsewhere. Check the latest and save again." : "Couldn’t save the goal. What you typed is kept."); return false; }
+      if (!response.ok) { setMessage(body.code === "version_conflict" ? "It changed elsewhere. Check the latest and save again." : "Couldn’t save the goal."); return false; }
       setEditing(false); window.dispatchEvent(new Event("yongju-private-refresh")); return true;
-    } catch { setMessage("The connection dropped. What you typed is kept; please try again."); return false; }
+    } catch { setMessage("The connection dropped. Try again."); return false; }
     finally { setPending(false); }
   }
   return <article className="v2-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>

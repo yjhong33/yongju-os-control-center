@@ -12,11 +12,11 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" })
 const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const isMail = (s: Step) => s.evidence?.kind === "url" && /^https:\/\/mail\.google\.com\//.test(s.evidence.ref ?? "");
 const ERR: Record<string, string> = {
-  version_conflict: "It changed elsewhere first. The latest list was reloaded and what you typed is kept.",
+  version_conflict: "It changed elsewhere first. The list was reloaded.",
   project_archived: "Tasks can’t change in an archived project.",
-  unauthenticated: "Your sign-in expired. Use “Sign in again” at the top; what you typed is kept, then save again.",
+  unauthenticated: "Your sign-in expired. Sign in again, then save.",
 };
-const errText = (code: string) => ERR[code] ?? "Couldn’t save. What you typed is kept; please try again.";
+const errText = (code: string) => ERR[code] ?? "Couldn’t save. Try again.";
 
 async function call(url: string, method: string, body?: unknown) {
   const r = await fetch(url, { method, cache: "no-store", credentials: "same-origin", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -79,7 +79,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
     finally { setBusy(null); }
   };
 
-  if (loadError && !items) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load tasks. Saved tasks are safe. <button type="button" className="v2-link-btn" onClick={() => void load()}>Try again</button></div>;
+  if (loadError && !items) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load tasks. <button type="button" className="v2-link-btn" onClick={() => void load()}>Try again</button></div>;
   if (!items) return <p role="status" className="v2-meta">Loading tasks…</p>;
   const open = items.filter(s => !s.archivedAt && s.status !== "done").sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"));
   const done = items.filter(s => !s.archivedAt && s.status === "done");

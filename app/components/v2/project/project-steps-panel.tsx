@@ -17,7 +17,7 @@ export default function ProjectStepsPanel({ projectId, onNextAction }: { project
   const [evidence, setEvidence] = useState<Record<string, { kind: "" | "note" | "url" | "text" | "library"; ref: string; note: string }>>({});
   const endpoint = `/api/projects/${encodeURIComponent(projectId)}/steps`;
   const activeItems = items.filter(step => !step.archivedAt).slice().sort((a, b) => a.position - b.position);
-  const load = () => fetch(endpoint, { cache: "no-store" }).then(async r => { const body = await r.json() as StepResponse & { code?: string }; if (!r.ok) throw new Error(body.code ?? "request_failed"); setItems(body.items); return body; }).catch(() => { setError("Couldn’t load steps. What you typed is kept."); return null; });
+  const load = () => fetch(endpoint, { cache: "no-store" }).then(async r => { const body = await r.json() as StepResponse & { code?: string }; if (!r.ok) throw new Error(body.code ?? "request_failed"); setItems(body.items); return body; }).catch(() => { setError("Couldn’t load steps."); return null; });
   useEffect(() => { void load(); }, [endpoint]);
 
   async function add(event: FormEvent) {

@@ -8,7 +8,7 @@ import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, monthGrid } from "@/lib/integrations/calendar.mjs";
 
-type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string };
+type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialNew?: boolean };
 /** A month opened here is synced again only after this long (same cadence as the background sync). */
 const MONTH_SYNC_MS = 5 * 60 * 1000;
 

@@ -114,6 +114,6 @@ export function PrivateReadState({read}:{read:{data:unknown;error:number|null;lo
  // UX-15: a refresh of data already on screen shows nothing extra (no "Loading…" line popping in and out).
  if (read.loading) return read.data ? null : <p role="status" data-private-shell-loading="">Loading…</p>;
  if (read.error === 401) return <p role="alert">Your session has ended. <a href={"/auth/login?returnTo="+encodeURIComponent(typeof window !== "undefined" ? window.location.pathname+window.location.search+window.location.hash : "/")}>Sign in again</a></p>;
- if (read.error) return <div role="alert"><p>Couldn’t load this. Your saved records are safe.</p><button type="button" className="v2-btn" onClick={read.retry}>Try again</button></div>;
+ if (read.error) return <div role="alert"><p>Couldn’t load this.</p><button type="button" className="v2-btn" onClick={read.retry}>Try again</button></div>;
  return null;
 }

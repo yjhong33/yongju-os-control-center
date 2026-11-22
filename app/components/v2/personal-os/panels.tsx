@@ -69,7 +69,6 @@ export function DecisionPanel({ draft, dirty, hasSaved, status, errorReason, sig
       <label htmlFor={`${base}-${field.key}`} className="v2-label" lang="ko">{field.label}</label>
       <textarea id={`${base}-${field.key}`} className="v2-control v2-pos-textarea" lang="ko" rows={3} placeholder={field.placeholder} value={draft[field.key] ?? ""} onChange={e => onEdit(field.key, e.target.value)} />
     </div>)}
-    <p className="v2-meta v2-pos-dashed">Analysis: none yet. Any interpretation is stored as a separate record linked to your sentences; your source text is never edited.</p>
     {status === "error" && dirty && <SaveFailure reason={errorReason} signInHref={signInHref} />}
     <button type="submit" className="v2-btn v2-btn-primary v2-pos-wide" disabled={!dirty || status === "saving"}>
       {status === "saving" ? "Saving…" : status === "error" && dirty ? "Save again" : dirty ? "Save decision journal" : hasSaved ? "Saved" : "Write to save"}
@@ -180,7 +179,7 @@ export function InsightsPanel({ habits, insights, range, onRange, onCreateAction
         <input id={actionId} className="v2-control" lang="ko" value={action} placeholder="e.g. a 10-minute walk after work" onChange={e => { setAction(e.target.value); if (actionState === "error") setActionState("idle"); }} />
         <button type="submit" className="v2-btn v2-btn-soft" disabled={!action.trim() || actionState === "saving"}>{actionState === "saving" ? "Adding…" : "Add to tasks"}</button>
       </div>
-      {actionState === "error" && <p role="alert" className="v2-meta v2-pos-danger-text" style={{ margin: 0 }}>Couldn’t add it. What you typed is kept — try again.</p>}
+      {actionState === "error" && <p role="alert" className="v2-meta v2-pos-danger-text" style={{ margin: 0 }}>Couldn’t add it. Try again.</p>}
     </form>
   </div>;
 }
@@ -223,7 +222,7 @@ export function TaskSheetBody({ draft, mode, rule, dueOptions, projectOptions, s
       {(repeating ? startOptions : dueOptions).map(o => <button key={o.value ?? "none"} type="button" role="radio" aria-checked={draft.dueDate === o.value} className="v2-pos-chip" onClick={() => onChange({ dueDate: o.value })}>{o.label}</button>)}
     </div>
     {repeating
-      ? <p className="v2-meta" style={{ margin: 0 }}>Each matching day gets its own task when you open that day. Earlier days aren’t filled in, and missed days stay as they are.</p>
+      ? <p className="v2-meta" style={{ margin: 0 }}>Repeats on the chosen days.</p>
       : <>
         <span id={`${id}-s`} className="v2-label">Status</span>
         <div role="radiogroup" onKeyDown={radioKeys} aria-labelledby={`${id}-s`} className="v2-seg v2-pos-seg">
@@ -233,12 +232,12 @@ export function TaskSheetBody({ draft, mode, rule, dueOptions, projectOptions, s
         <select id={`${id}-p`} className="v2-control" lang="ko" value={draft.source} aria-describedby={`${id}-pn`} onChange={e => onChange({ source: e.target.value })}>
           {[...new Set([draft.source, ...projectOptions].filter(Boolean))].map(o => <option key={o} value={o}>{o}</option>)}
         </select>
-        <span id={`${id}-pn`} className="v2-meta">Saved as a label on the task. It doesn’t link to that project yet.</span>
+        <span id={`${id}-pn`} className="v2-meta">Label only</span>
       </>}
     <button type="button" role="switch" aria-checked={draft.priority} className="v2-pos-switch-row" onClick={() => onChange({ priority: !draft.priority })}>
       <span>Top priority<span className="v2-meta v2-pos-block">{repeating ? "Every task this rule creates starts as top priority" : "Shown first in the day’s list and the Now card"}</span></span><span className="v2-pos-switch" aria-hidden="true" />
     </button>
-    {error && <p role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><TriangleAlert size={16} aria-hidden="true" /><span>{error} What you typed is kept.</span></p>}
+    {error && <p role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><TriangleAlert size={16} aria-hidden="true" /><span>{error} </span></p>}
     <div className="v2-pos-sheet-actions">
       {canDelete && <button type="button" className="v2-btn v2-btn-danger" onClick={onDelete} disabled={saving}>{rule ? "Delete this date" : "Delete"}</button>}
       <button type="submit" className="v2-btn v2-btn-primary v2-pos-grow" disabled={!draft.title.trim() || saving || weeklyEmpty}>{saving ? "Saving…" : error ? "Save again" : repeating ? "Save repeat rule" : "Save"}</button>
@@ -262,7 +261,7 @@ export function HabitSheetBody({ habits, editing, saving, error, onSave }: { hab
       {(["morning", "allday", "evening"] as HabitSlot[]).map(s => <button key={s} type="button" role="radio" aria-checked={slot === s} className="v2-seg-btn" onClick={() => setSlot(s)}>{SLOT_LABEL[s]}</button>)}
     </div>
     <p className="v2-meta" style={{ margin: 0 }}>{editing ? "Your records for every date stay with this habit." : "It starts as Not logged on every day. Earlier days are not filled in."}</p>
-    {error && <p role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><TriangleAlert size={16} aria-hidden="true" /><span>{error} What you typed is kept.</span></p>}
+    {error && <p role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><TriangleAlert size={16} aria-hidden="true" /><span>{error} </span></p>}
     <div className="v2-pos-sheet-actions"><button type="submit" className={cx("v2-btn v2-btn-primary v2-pos-grow")} disabled={!name.trim() || duplicate || unchanged || saving}>
       {saving ? (editing ? "Saving…" : "Adding…") : error ? "Try again" : editing ? "Save habit" : "Add habit"}</button></div>
   </form>;

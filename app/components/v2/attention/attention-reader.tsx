@@ -138,7 +138,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
         : <>Couldn’t load this mail. <button type="button" className="v2-link-btn" onClick={retry}>Try again</button></>}
     </p>}
 
-    {blockedImages && <p className="v2-na-inline-note"><ImageIcon size={15} aria-hidden="true" /><span>Images hidden to block tracking.</span><button type="button" className="v2-link-btn" onClick={() => setImages(true)}>Show images</button></p>}
+    {blockedImages && <p className="v2-na-inline-note"><ImageIcon size={15} aria-hidden="true" /><span>Images hidden</span><button type="button" className="v2-link-btn" onClick={() => setImages(true)}>Show images</button></p>}
 
     {data && srcDoc && darkApp && <div className="v2-na-paper-tools"><button type="button" className="v2-na-colors" aria-pressed={originalColors} onClick={() => setOriginalColors(v => !v)}>{originalColors ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}{originalColors ? "Dark view" : "Original colours"}</button></div>}
     {data && (srcDoc
@@ -176,7 +176,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
       footer={<><button type="button" className="v2-sheet-btn" data-kind="primary" data-autofocus="" disabled={Boolean(busy)} onClick={() => void act("hide")}><EyeOff size={18} aria-hidden="true" />{busy === "hide" ? "Hiding…" : "Hide from Attention"}</button>
         <button type="button" className="v2-sheet-btn" data-kind="quiet" onClick={closeMenu}>Cancel</button></>} />
     <AttentionSheet open={menu === "trash" && canDelete} onClose={closeMenu} icon={Trash2} tone="danger" labelledBy="sheet-delete" title="Delete this mail?"
-      description={<>It moves to Gmail’s Trash. You can undo right after, or restore it in Gmail for 30 days.</>}
+      description={<>It moves to Gmail’s Trash.</>}
       footer={<><button type="button" className="v2-sheet-btn" data-kind="danger" data-autofocus="" disabled={Boolean(busy)} aria-busy={busy === "trash" || undefined} onClick={() => void act("trash")}><Trash2 size={18} aria-hidden="true" />{busy === "trash" ? "Deleting…" : "Delete"}</button>
         <button type="button" className="v2-sheet-btn" data-kind="quiet" onClick={closeMenu}>Cancel</button></>}>
       <div className="v2-sheet-mail"><span className="v2-na-avatar" data-cat={category} aria-hidden="true">{(from?.name || from?.email || "?").trim().slice(0, 1).toUpperCase()}</span>

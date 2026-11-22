@@ -148,7 +148,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
     <details ref={detailsRef} className="v2-details v2-exec" onToggle={event => onToggle((event.currentTarget as HTMLDetailsElement).open)}>
       <summary>{summary}</summary>
       {phase === "loading" && <p className="v2-meta" style={{ margin: 0 }}>Loading…</p>}
-      {phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the status. Saved values are safe; close and reopen this section.</p>}
+      {phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the status. Close and reopen this section.</p>}
       {phase === "unavailable" && <p className="v2-meta" style={{ margin: 0 }}>{PROJECT_EXECUTION_BACKEND.reason}</p>}
       {ready && (
         <>

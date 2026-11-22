@@ -254,6 +254,14 @@ export default function ThirtyDaysScreen() {
     const timer = window.setTimeout(() => setInsightsMounted(true), 600);
     return () => window.clearTimeout(timer);
   }, [pageState, insightsMounted]);
+  // The top bar "+" › Daily reflection opens /projects/30days#reflection: once the day is on screen, go to the comment box.
+  const wantsReflection = useRef(typeof window !== "undefined" && window.location.hash === "#reflection");
+  useEffect(() => {
+    if (!wantsReflection.current || pageState !== "ready") return;
+    wantsReflection.current = false;
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    requestAnimationFrame(() => { const box = document.getElementById("thirty-day-reflection") as HTMLTextAreaElement | null; box?.scrollIntoView({ block: "center" }); box?.focus({ preventScroll: true }); });
+  }, [pageState]);
 
   // Back returns to where this screen was opened from (Home or Projects); a direct visit falls back to Projects.
   const goBack = (event: React.MouseEvent<HTMLAnchorElement>) => {

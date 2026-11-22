@@ -35,7 +35,7 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
  const ck=h.session().split(';')[0],ci=ck.indexOf('=');
  const screens=[
-  ['home','/'],['home-tasks','/',async p=>{await p.getByRole('button',{name:'New task'}).first().click();await p.locator('#tasks-title').waitFor();}],
+  ['home','/'],['home-tasks','/',async p=>{await p.locator('.v2-capture-btn').click();await p.locator('#tasks-title').waitFor();}],
   ['home-menu','/',async p=>{await p.locator('.v2-pj-card .v2-pj-more').first().click();await p.getByRole('menu').waitFor();}],
   ['calendar-month','/calendar?view=month'],['calendar-week','/calendar?view=week'],['calendar-day','/calendar?view=day'],
   ['projects','/projects'],['project-detail',`/projects?id=${s.pat.id}`],['settings','/settings'],['archive','/archive'],['search','/search?q=%ED%95%A9%EC%84%B1'],

@@ -148,7 +148,7 @@ export default function AttentionScreen() {
       announceAttentionChange(); await Promise.all([reload(), refreshSummary()]);
     } catch (e) {
       const code = e instanceof AttentionError ? e.code : "";
-      setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed. Saved mail is unchanged." });
+      setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed." });
     }
   };
 
@@ -295,8 +295,8 @@ export default function AttentionScreen() {
 
       <div className="v2-na-swipe">
       {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
-      {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. Nothing was changed. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
-      {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}>Connect Gmail (read-only) to see mail here.</EmptyState>}
+      {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
+      {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}></EmptyState>}
       {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Your Gmail inbox is empty." : "No mail with this label yet."}</EmptyState>}
 
       {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>

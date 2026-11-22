@@ -101,7 +101,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     source.verify(ids.opId).then((res: { state?: string;event?:GoogleEvent }) => {
       if (res.state === "succeeded") { if(!advanceEdit(res))return; setState({ phase: "idle", message: "Confirmed: it was saved." }); onSaved(); }
       else setState({ phase: "unknown", message: "The result isn’t known yet. Don’t save again; check again shortly.", error: true });
-    }, () => setState({ phase: "unknown", message: "The check failed. What you typed is kept.", error: true }));
+    }, () => setState({ phase: "unknown", message: "The check failed.", error: true }));
   };
 
   const busy = state.phase === "saving" || state.phase === "verifying";

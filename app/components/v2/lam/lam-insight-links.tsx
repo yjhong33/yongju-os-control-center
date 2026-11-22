@@ -32,7 +32,7 @@ export default function LamInsightLinks({ lamId }: { lamId: string }) {
     setBusy(true); setStatus(null);
     fetch(`/api/lam/${encodeURIComponent(lamId)}/insight-links`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ libraryId: choice, confirmed: true }) })
       .then(async r => { const b = (await r.json().catch(() => null)) as { ok?: boolean; code?: string } | null; if (!r.ok || !b?.ok) throw new Error(b?.code ?? "request_failed"); })
-      .then(() => { setStatus({ text: "Linked the material. Your answer and score are unchanged." }); setChoice(""); setAttempt(n => n + 1); })
+      .then(() => { setStatus({ text: "Linked the material." }); setChoice(""); setAttempt(n => n + 1); })
       .catch((e: Error) => setStatus({ text: e.message === "unverified_reference" ? "Materials without an original link can’t be linked." : "Couldn’t link it. Please try again.", error: true }))
       .finally(() => setBusy(false));
   };

@@ -100,7 +100,7 @@ export default function NotionSettingsView({ model, actions = {}, projects = [],
             : conn.state === "read_failed" ? "The last read failed. The last saved copy is shown; pending changes are kept, not sent."
               : "Each target’s state comes only from its last read or write. Without a success it shows “Unchecked”."}
         </p>
-        {conn.storeError && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load read history. Saved records are safe.</p>}
+        {conn.storeError && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load read history.</p>}
         <dl className="v2-settings-facts">
           <div><dt>Integration</dt><dd>{conn.capabilities}</dd>{conn.capabilitiesNote && <dd className="v2-meta">{conn.capabilitiesNote}</dd>}</div>
           <div><dt>Targets</dt><dd className="v2-num">{apiState && apiState !== "ready" ? "Unknown" : `${model.targets.length} · write requests ${writeCount}`}</dd></div>

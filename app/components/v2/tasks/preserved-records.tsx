@@ -20,10 +20,10 @@ function RecordRow({item,projects,saved,open,toggled,onNavigate}:{item:RecordIte
  const [projectId,setProjectId]=useState(item.projectId??''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const save=async()=>{if(busy||!projectId)return;setBusy(true);setError('');try{
   const r=await fetch('/api/tasks',{method:'PATCH',cache:'no-store',credentials:'same-origin',redirect:'error',headers:{'content-type':'application/json'},body:JSON.stringify({sourceNoteId:item.id,projectId,expectedVersion:item.version})});const data=await r.json() as {ok?:boolean;code?:string;item?:RecordItem};
-  if(!r.ok||data.ok!==true){const messages:Record<string,string>={version_conflict:'This record changed. Reload the records before linking it.',invalid_relation:'Choose a project that matches this record’s existing goal.',not_found:'The record or project is no longer available.',unauthenticated:'Sign in again to save this link.'};throw new Error(messages[data.code??"request_failed"]??'Couldn’t save the link. Your selection is kept.');}
+  if(!r.ok||data.ok!==true){const messages:Record<string,string>={version_conflict:'This record changed. Reload the records before linking it.',invalid_relation:'Choose a project that matches this record’s existing goal.',not_found:'The record or project is no longer available.',unauthenticated:'Sign in again to save this link.'};throw new Error(messages[data.code??"request_failed"]??'Couldn’t save the link.');}
   if(data.item?.projectId!==projectId)throw new Error('The saved link could not be confirmed. Reload the records.');
-  notify('Project link saved. The original text is unchanged.');saved();window.dispatchEvent(new Event('yongju-private-refresh'));
- }catch(e){setError(e instanceof Error?e.message:'Couldn’t save the link. Your selection is kept.');}finally{setBusy(false);}};
+  notify('Project link saved.');saved();window.dispatchEvent(new Event('yongju-private-refresh'));
+ }catch(e){setError(e instanceof Error?e.message:'Couldn’t save the link.');}finally{setBusy(false);}};
  return <section className="v2-details" data-preserved-record={item.id}>
   <button type="button" className="v2-btn v2-btn-ghost" aria-expanded={open} onClick={()=>toggled(!open)}><span style={{overflowWrap:'anywhere'}}>{item.title}</span><span className="v2-meta">{item.occurredAt} · {item.projectTitle??'Project unassigned'}{item.archivedAt?' · Archived':''}{item.provenance==='synthetic_confirmed'?' · Test data':''}</span></button><div hidden={!open}>
   <p className="v2-body" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxWidth:'100%'}}>{item.body}</p>

@@ -43,7 +43,7 @@ try{
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');
  const z=await p.evaluate(()=>{const v=e=>Number(getComputedStyle(document.querySelector(e)).zIndex);return {fade:v('.v2-top-fade'),bar:v('nav.v2-tabs'),notice:v('.v2-notice')};});
  assert.ok(z.fade<z.bar&&z.bar<z.notice,'fade < bar < notice '+JSON.stringify(z));
- await p.getByRole('button',{name:'More',exact:true}).click();const menu=p.getByRole('menu');await menu.waitFor();
+ await p.getByRole('button',{name:'Add',exact:true}).click();const menu=p.getByRole('menu');await menu.waitFor();
  assert.ok(Number(await menu.evaluate(e=>getComputedStyle(e).zIndex))>z.notice,'popover above notices and bar');await p.keyboard.press('Escape');
  await p.evaluate(()=>document.documentElement.setAttribute('data-keyboard','open'));await p.waitForTimeout(250);
  assert.ok(await p.evaluate(()=>{const r=document.querySelector('nav.v2-tabs').getBoundingClientRect();return r.top>=innerHeight;}),'keyboard open → bar moves out of the way');
@@ -74,7 +74,7 @@ try{
  await p.screenshot({path:`${out}/home-390x664.png`});await p.setViewportSize({width:390,height:844});
 
  // 4. Tasks: the top entry is Task; project choice, save with read-back, list with project + status, link to the project.
- await p.goto(origin+'/');await p.getByRole('button',{name:'New task'}).first().click();
+ await p.goto(origin+'/');await p.locator('.v2-capture-btn').click();
  const dlg=p.getByRole('dialog',{name:'Tasks'});await dlg.waitFor();
  const projSelect=dlg.getByRole('combobox',{name:'Project'});await p.waitForFunction(()=>[...document.querySelectorAll('.v2-tasks select option')].some(o=>o.value));
  await projSelect.selectOption(pat.id);
@@ -98,7 +98,7 @@ try{
  await dlg.getByRole('button',{name:'Close tasks'}).click();await ask.waitFor();await ask.getByRole('button',{name:'Discard'}).click();await dlg.waitFor({state:'hidden'});
  assert.equal((await api(`/api/projects/${pat.id}/steps`)).items.filter(s=>s.title==='[합성] 미저장 초안').length,0,'discarded draft never saved');
  // From a project page, ⋯ › New task preselects that project.
- await p.goto(origin+`/projects?id=${lam.id}&pt=todo`);await p.getByRole('button',{name:'More',exact:true}).click();await p.getByRole('menuitem',{name:'New task'}).click();
+ await p.goto(origin+`/projects?id=${lam.id}&pt=todo`);await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Task',exact:true}).click();
  await dlg.waitFor();await p.waitForFunction(id=>document.querySelector('.v2-tasks select')?.value===id,lam.id);
  await p.keyboard.press('Escape');await dlg.waitFor({state:'hidden'});
  // The project's own task list shows the new task.
@@ -106,7 +106,7 @@ try{
 
  // 5. Notes are kept (UX-12: inside Tasks › All tasks › Earlier notes, no separate Notes menu); an unlinked note can be
  // linked to a project and its text stays as written.
- await p.getByRole('button',{name:'More',exact:true}).click();assert.equal(await p.getByRole('menuitem',{name:'Notes'}).count(),0,'no separate Notes entry');await p.keyboard.press('Escape');
+ await p.getByRole('button',{name:'Add',exact:true}).click();assert.equal(await p.getByRole('menuitem',{name:'Notes'}).count(),0,'no separate Notes entry');await p.keyboard.press('Escape');
  await p.goto(origin+'/settings#memo-h');const en=p.getByRole('dialog',{name:'Tasks'});await en.getByRole('tab',{name:'Preserved records'}).waitFor();
  const nrow=en.locator('[data-preserved-record="'+note.id+'"]');await nrow.waitFor();await nrow.getByRole('button',{expanded:false}).click();assert.match(await nrow.innerText(),/Project unassigned/);
  await nrow.getByRole('combobox',{name:'Project',exact:true}).selectOption(pat.id);await nrow.getByRole('button',{name:'Link to project',exact:true}).click();
@@ -159,7 +159,7 @@ try{
  await p.goto(origin+'/');const vp=await p.locator('meta[name="viewport"]').getAttribute('content');
  assert.ok(/maximum-scale=1/i.test(vp)&&/user-scalable=(no|0)/i.test(vp),'zoom is locked: '+vp);
  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.v2-root')).touchAction),'pan-x pan-y');
- await p.getByRole('button',{name:'New task'}).first().click();await dlg.waitFor();
+ await p.locator('.v2-capture-btn').click();await dlg.waitFor();
  const fs=await p.evaluate(()=>[...document.querySelectorAll('.v2-tasks input, .v2-tasks select, .v2-tasks textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize)));assert.ok(fs.length>=3&&fs.every(v=>v>=16),'Tasks fields ≥16px '+fs);
  await p.keyboard.press('Escape');
 

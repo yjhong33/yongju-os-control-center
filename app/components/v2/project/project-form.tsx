@@ -48,13 +48,13 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
       if (!project) {
         const r = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "project", title: title.trim(), description: description.trim() || undefined, goalId: goalId || undefined }) });
         const body = await r.json().catch(() => null) as { item?: { id: string }; error?: string } | null;
-        if (!r.ok || !body?.item) throw new Error(body?.error ?? "Couldn’t save the project. What you typed is kept.");
+        if (!r.ok || !body?.item) throw new Error(body?.error ?? "Couldn’t save the project.");
         id = body.item.id;
       } else if (title.trim() !== project.title || (description.trim() || null) !== (project.description || null)) {
         const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" },
           body: JSON.stringify({ expectedVersion: project.updatedAt, title: title.trim(), description: description.trim() || null }) });
         const body = await r.json().catch(() => null) as { ok?: boolean; code?: string } | null;
-        if (!r.ok || !body?.ok) throw new Error(body?.code === "version_conflict" ? "This project changed elsewhere first. Close and open it again." : "Couldn’t save the project. What you typed is kept.");
+        if (!r.ok || !body?.ok) throw new Error(body?.code === "version_conflict" ? "This project changed elsewhere first. Close and open it again." : "Couldn’t save the project.");
       }
     } catch (error) { setState({ phase: "error", text: error instanceof Error ? error.message : "Couldn’t save." }); return; }
     window.dispatchEvent(new Event("yongju-private-refresh"));

@@ -74,7 +74,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
             <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>Next Actions</h2><Link href="/projects">All projects</Link></div>
-            {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress. Your projects are safe.</p>}
+            {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress.</p>}
             {tasksLoading && <p role="status" className="v2-meta">Loading tasks…</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
@@ -104,7 +104,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
         <div className="v2-home-head-main">
           <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
         </div>
-        <HomeCapture />
+        <HomeCapture open={tasks ? tasks.length : null} />
         <HomeWeather />
       </header>
 
@@ -120,7 +120,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
       {editing ? <HomeEditor sections={order} cards={activeProjects.map(p => ({ id: p.id, title: p.title }))} onClose={() => setEditing(false)} onReset={setResetFrom} />
         : <div className="v2-home-grid" data-today-first={order[0] === "today" || undefined}>{order.map(key => sections[key])}</div>}
       {!editing && <HomeEditEntry onEdit={() => { setResetFrom(null); setEditing(true); }} previous={resetFrom} clearPrevious={() => setResetFrom(null)} />}
-      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">Welcome</h2><p className="v2-body">Create a project, or jot down today in a note.</p><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">New project</Link></span></section>}
+      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">Welcome</h2><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">New project</Link></span></section>}
     </AppShell>
   );
 }

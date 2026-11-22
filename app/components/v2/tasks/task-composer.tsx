@@ -17,14 +17,14 @@ export const openTasks = (detail?: { projectId?: string; view?: "new" | "all" | 
 
 const STATUS: Record<string, [BadgeTone, string]> = { doing: ["primary", "In progress"], waiting: ["waiting", "Waiting"], blocked: ["waiting", "Blocked"] };
 const ERR: Record<string, string> = {
-  unauthenticated: "Your session ended. Sign in again; what you typed is kept.",
+  unauthenticated: "Your session ended. Sign in again.",
   project_archived: "That project is archived. Choose another project.",
   idempotency_conflict: "This was already saved with different content. Start a new task.",
   invalid_contract: "Check the title (up to 160 characters) and the details (up to 1,500).",
   not_found: "That project wasn’t found. Choose it again.",
   version_conflict: "It changed elsewhere first. The list is updated; try again.",
 };
-const errText = (code: string) => ERR[code] ?? "Couldn’t save. What you typed is kept — try again.";
+const errText = (code: string) => ERR[code] ?? "Couldn’t save. Try again.";
 const newClientId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const dueLabel = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
@@ -171,7 +171,6 @@ export default function TaskComposer() {
           {view === "records" && <button type="button" className="v2-icon-btn" aria-label="Back to tasks" onClick={() => setView("list")}><ArrowLeft size={20} aria-hidden="true" /></button>}
           <div className="v2-tasks-titles">
             <h2 id="tasks-title" className="v2-h2">{view === "records" ? "Preserved records" : "Tasks"}</h2>
-            <p className="v2-meta">{view === "records" ? "Earlier notes, read-only. Link one to a project." : "To-dos across your projects"}</p>
           </div>
           <button type="button" className="v2-icon-btn v2-tasks-close" aria-label="Close tasks" onClick={requestClose}><X size={20} aria-hidden="true" /></button>
         </div>
@@ -194,7 +193,7 @@ export default function TaskComposer() {
               </label>
               {!withNote && <button type="button" className="v2-link-btn v2-tasks-note-toggle" onClick={() => setWithNote(true)}>+ Details</button>}
             </div>
-            {withNote && <textarea className="v2-control v2-tasks-note-field" value={note} maxLength={1500} rows={3} placeholder="Details (optional)" readOnly={saving} onChange={e => setNote(e.target.value)} />}
+            {withNote && <textarea className="v2-control v2-tasks-note-field" value={note} maxLength={1500} rows={3} placeholder="Details" readOnly={saving} onChange={e => setNote(e.target.value)} />}
             {projects.state === "error" && <p role="alert" className="v2-meta v2-tasks-error">Couldn’t load your projects. <button type="button" className="v2-link-btn" onClick={() => void loadProjects()}>Try again</button></p>}
             {projects.state === "ready" && active.length === 0 && <p className="v2-meta">No project yet. <Link href="/projects?new=1" onClick={reallyClose}>Create a project</Link> first; every task belongs to one.</p>}
           </form>
@@ -212,7 +211,7 @@ export default function TaskComposer() {
           {list.state === "error" && <p role="alert" className="v2-meta">Couldn’t load your tasks. <button type="button" className="v2-link-btn" onClick={() => void loadAll()}>Try again</button></p>}
           {list.state === "ready" && groups.length === 0 && <div className="v2-tasks-empty">
             <span className="v2-tasks-empty-ico" aria-hidden="true"><Check size={20} /></span>
-            <p>{show === "open" ? "Nothing open. Add a task above." : "No finished tasks yet."}</p>
+            <p>{show === "open" ? "Nothing open" : "Nothing done yet"}</p>
           </div>}
           {groups.map(g => <section key={g.id} className="v2-tasks-group" aria-labelledby={`tg-${g.id}`}>
             <div className="v2-tasks-group-head">

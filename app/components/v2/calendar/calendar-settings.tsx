@@ -73,7 +73,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
       {confirm && (
         <div className="v2-alert v2-alert-info" role="alertdialog" aria-labelledby="gcal-disc">
           <strong id="gcal-disc">Disconnect Google Calendar?</strong> Saved records stay.
-          <div className="v2-settings-choices"><button type="button" className="v2-btn" autoFocus onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" onClick={() => { setConfirm(false); run(() => source.disconnect(), "Disconnected. Records are kept."); }}>Disconnect</button></div>
+          <div className="v2-settings-choices"><button type="button" className="v2-btn" autoFocus onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" onClick={() => { setConfirm(false); run(() => source.disconnect(), "Disconnected."); }}>Disconnect</button></div>
         </div>
       )}
       <span aria-live="polite" className="v2-meta" style={{ color: shownNote?.error ? "var(--v2-danger)" : undefined }}>{shownNote?.text}</span>

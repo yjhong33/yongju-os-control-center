@@ -54,7 +54,7 @@ try{
  await p.setViewportSize({width:844,height:390});await p.waitForTimeout(400);const bl=await barAt();assert.ok(bl.onTop&&bl.gap>=7&&bl.h<=60,'landscape '+JSON.stringify(bl));
  await p.setViewportSize({width:390,height:844});
  // Layering: popover above the bar, Tasks dialog in the top layer, keyboard state moves the bar away.
- await p.getByRole('button',{name:'More',exact:true}).click();const menu=p.getByRole('menu');await menu.waitFor();
+ await p.getByRole('button',{name:'Add',exact:true}).click();const menu=p.getByRole('menu');await menu.waitFor();
  assert.ok(Number(await menu.evaluate(e=>getComputedStyle(e).zIndex))>Number(await p.evaluate(()=>getComputedStyle(document.querySelector('nav.v2-tabs')).zIndex)));
  // My Note entries are gone from ⋯; New task stays.
  const items=(await menu.getByRole('menuitem').allInnerTexts()).map(t=>t.trim());assert.ok(items.includes('New task')&&!items.some(t=>/note/i.test(t)),'⋯ has no Notes / Note archive: '+items.join('|'));
@@ -141,7 +141,7 @@ try{
 
  // 10. My Note removed: no separate entry anywhere; earlier notes live in Tasks; old links land there; data untouched.
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');assert.equal(await p.getByRole('button',{name:/Write a note|^Note$/}).count(),0);
- assert.equal((await p.locator('.v2-capture-btn').innerText()).trim(),'Tasks');
+ assert.match((await p.locator('.v2-capture-btn').innerText()).trim(),/^Tasks\d*$/);
  await p.goto(origin+'/settings');await p.getByRole('link',{name:/Export my records/}).waitFor();assert.equal(await p.getByRole('heading',{name:'Notes',exact:true}).count(),0,'no Notes panel in Settings');
  for(const old of ['/#capture','/settings#memo-h','/settings#records','/life#footsteps']){await p.goto(origin+old);const notes=p.getByRole('tab',{name:'Preserved records'});await notes.waitFor();assert.ok(await notes.isVisible(),old+' opens Earlier notes');await p.keyboard.press('Escape');}
  await p.goto(origin+'/');await p.getByRole('button',{name:'New task'}).click();const dlg=p.getByRole('dialog',{name:'Tasks'});await dlg.waitFor();

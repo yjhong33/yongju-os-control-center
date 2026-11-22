@@ -57,7 +57,15 @@ try{
  await p.goto(origin+'/settings#gcal-h');await p.getByRole('heading',{name:'Calendar',exact:true}).waitFor();
  await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'Areas and goals'}).first().waitFor();
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0);
+ // Top bar "+" (2026-11-22): Task · Event · Daily reflection · This week's theme; no Sign out / Test data there.
+ await p.goto(origin+'/settings');await p.getByRole('button',{name:'Add',exact:true}).click();
+ assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Task','Event','Daily reflection','This week’s theme']);
+ await p.getByRole('menuitem',{name:'Event'}).click();await p.getByRole('heading',{name:'New event'}).waitFor({timeout:20000});assert.ok(!p.url().includes('new=event'),'?new=event is dropped');
+ await p.goto(origin+'/');await p.locator('.v2-capture-btn').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
+ await p.waitForFunction(()=>document.activeElement?.id==='thirty-day-reflection',null,{timeout:20000});
+ // Search with no term offers places without a tab.
+ await p.goto(origin+'/search');await p.getByRole('navigation',{name:'Go to'}).getByRole('link',{name:'30 Days'}).waitFor();
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts');
 }finally{await browser?.close();await h.close();}
 

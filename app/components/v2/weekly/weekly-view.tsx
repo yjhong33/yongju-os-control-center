@@ -53,8 +53,8 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
       setStatus({ tone: "ok", text: "Saved. It stays after refresh. Nothing is entered in Notion." });
     }, (error: { code?: string }) => {
       setStatus(error?.code === "version_conflict"
-        ? { tone: "conflict", text: "It changed elsewhere first. What you typed is kept — load the latest and compare." }
-        : { tone: "error", text: error?.code === "unauthenticated" ? "Your sign-in expired. Use “Sign in again” at the top; what you typed is kept, then save again." : "Couldn’t save. What you typed is kept; please try again." });
+        ? { tone: "conflict", text: "It changed elsewhere first. Load the latest and compare." }
+        : { tone: "error", text: error?.code === "unauthenticated" ? "Your sign-in expired. Sign in again, then save." : "Couldn’t save. Try again." });
     });
   };
 
@@ -78,7 +78,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
         {!isThisWeek && <Link href={nav(thisWeek)} className="v2-btn v2-btn-soft v2-weekly-today">This week</Link>}
       </nav>
       {!live && <p className="v2-alert v2-alert-info" role="note" style={{ margin: 0 }}><strong>Review only</strong> · {WEEKLY_BACKEND.reason} Input disappears on refresh.</p>}
-      {loaded.state === "failed" && <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the weekly theme. Saved records are safe. <button type="button" className="v2-btn" onClick={reload}>Try again</button></div>}
+      {loaded.state === "failed" && <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the weekly theme. <button type="button" className="v2-btn" onClick={reload}>Try again</button></div>}
 
       <section className="v2-panel" aria-labelledby="weekly-form-h" aria-busy={loaded.state === "loading" || busy || undefined}>
         <h2 id="weekly-form-h" className="v2-h2">{isThisWeek ? "Focus for this week" : `${weekRangeLabel(weekStart)} Theme`}</h2>

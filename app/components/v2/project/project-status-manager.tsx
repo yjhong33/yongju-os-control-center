@@ -48,7 +48,7 @@ export async function changeProjectState(project: ManagedProject, next: ProjectS
   const result = await response.json().catch(() => ({})) as { ok?: boolean; code?: string; item?: { status: string; archivedAt: string | null; version: string } };
   if (!response.ok || !result.ok || !result.item?.version) {
     window.dispatchEvent(new Event("yongju-private-refresh"));
-    throw new Error(ERRORS[result.code ?? ""] ?? "Couldn’t change the project. Nothing was changed.");
+    throw new Error(ERRORS[result.code ?? ""] ?? "Couldn’t change the project.");
   }
   overrides.set(project.id, { status: result.item.status, archivedAt: result.item.archivedAt, updatedAt: result.item.version });
   emit();

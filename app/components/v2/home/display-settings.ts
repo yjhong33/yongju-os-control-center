@@ -76,8 +76,8 @@ export const SAVE_ERROR: Record<string, string> = {
   version_conflict: "This changed on another device first. Reload to see the latest order, then edit again.",
   invalid_contract: "The project list changed while you were editing. Reload and try again.",
   unauthenticated: "Your session ended. Sign in again, then save.",
-  route_missing: "Saving your layout isn’t available yet. Nothing was changed.",
-  schema_required: "Saving your layout isn’t available yet. Nothing was changed.",
+  route_missing: "Saving your layout isn’t available yet.",
+  schema_required: "Saving your layout isn’t available yet.",
   storage_unavailable: "Couldn’t save. Your edit is still here — try again.",
 };
 export const unavailableReason = (phase: Phase) => phase === "missing" || phase === "schema_required" ? "Saving your layout isn’t available yet, so Home uses the default order."

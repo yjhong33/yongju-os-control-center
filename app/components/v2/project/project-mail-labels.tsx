@@ -76,7 +76,7 @@ export default function ProjectMailLabels({ projectId, module }: { projectId: st
 
   if (status.loading && !s) return <p className="v2-meta" role="status" style={{ margin: 0 }}>Checking Gmail…</p>;
   return <div className="v2-mail-labels" aria-label="Gmail labels for this project">
-    {!s || status.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t check Gmail. Saved mail below is unchanged. <button type="button" className="v2-link-btn" onClick={status.retry}>Try again</button></p>
+    {!s || status.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>Couldn’t check Gmail. <button type="button" className="v2-link-btn" onClick={status.retry}>Try again</button></p>
       : !s.configured ? <p className="v2-meta" style={{ margin: 0 }}>Gmail not available.</p>
       : s.state === "not_connected" ? <p className="v2-meta" style={{ margin: 0 }}>Gmail isn’t connected. <Link href="/settings#connections">Connect</Link></p>
       : <>
@@ -105,7 +105,7 @@ export default function ProjectMailLabels({ projectId, module }: { projectId: st
         {picking && <div className="v2-mail-label-picker">
           {labelsRead.error ? <p className="v2-meta" role="alert" style={{ margin: 0 }}>{gmailErrorText(labelsRead.error === 401 ? "unauthenticated" : "gmail_unavailable")} <button type="button" className="v2-link-btn" onClick={labelsRead.retry}>Try again</button></p>
             : labelsRead.loading && !labelsRead.data ? <p className="v2-meta" role="status" style={{ margin: 0 }}>Loading your Gmail labels…</p>
-            : labels.length === 0 ? <p className="v2-empty">No labels in this Gmail account yet. Create one in Gmail, then come back.</p>
+            : labels.length === 0 ? <p className="v2-empty">No Gmail labels yet.</p>
             : <>
               <label className="v2-input"><Search size={16} aria-hidden="true" /><span className="v2-sr-only">Search Gmail labels</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search labels" /></label>
               {module === "lam" && <label className="v2-field"><span>Kind of mail</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="lam_onboarding">LAM Onboarding</option><option value="lam_study">LAM Research (lessons)</option></select></label>}

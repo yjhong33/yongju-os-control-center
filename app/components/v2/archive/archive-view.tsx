@@ -46,7 +46,7 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [source, query, kind]);
 
-  const LOAD_ERROR = "Couldn’t load the archive. Your notes are safe; check the connection and try again.";
+  const LOAD_ERROR = "Couldn’t load the archive. Try again.";
 
   // State is only set in promise callbacks, never synchronously inside the effect.
   function fetchPage(next: string | null, signal?: AbortSignal) {
@@ -167,7 +167,6 @@ export default function ArchiveView({ source = "http", mockScenario = "normal", 
       </section>
 
       {cursor && !loadError && <button type="button" className="v2-btn" style={{ alignSelf: "center" }} onClick={() => load(cursor)} disabled={loading}>{loading ? "Loading…" : "Load more"}</button>}
-      <p className="v2-meta" style={{ margin: 0 }}>Archiving isn’t deleting. It only hides the note from Home and lists; restoring brings it back to its original date.</p>
 
       {toast && <Toast message={toast.message} actions={toast.actions} onDismiss={() => setToast(null)} />}
     </div>

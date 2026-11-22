@@ -148,7 +148,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
 }
 
 function MissingProject({ navigate }: { navigate: (p: Params) => void }) {
-  return <><NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink><p className="v2-empty"><strong>Project not found</strong> It may be archived or marked as test data. Pick it again from the list.</p></>;
+  return <><NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink><p className="v2-empty"><strong>Project not found</strong></p></>;
 }
 
 /** Project detail (UX-08): name (editable) and its tabs. The 전용 화면 연결 and 상태·실행 예정일 panels moved to 설정 › 추가 관리. */

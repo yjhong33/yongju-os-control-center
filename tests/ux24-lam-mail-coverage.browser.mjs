@@ -62,7 +62,7 @@ try{
  for(const [width,theme] of [[390,'dark'],[1440,'dark'],[390,'light']]){const [c,p]=await page(width,theme);await p.goto(list);const d=await source(p);
   await d.getByText('Last check failed').first().waitFor();assert.equal(await d.getAttribute('open'),'');
   const t=await d.innerText();
-  for(const s of ['27 saved lessons · 27 from Gmail.','Latest saved: Day 28 (10/23)','Not among saved materials (Day 1–27): Day 2, 9.','Later Days saved: 28.','can’t tell whether a mail exists in Gmail','1 saved material has no Day number.','failed:','Daily label · daily import: last done','more queued for the next run','counts as studied only after you log a session'])assert.ok(t.includes(s),`${width} ${theme}: "${s}" in ${t}`);
+  for(const s of ['27 saved lessons · 27 from Gmail.','Latest saved: Day 28 (10/23)','Not among saved materials (Day 1–27): Day 2, 9.','Later Days saved: 28.','can’t tell whether a mail exists in Gmail','1 saved material has no Day number.','failed:','Daily label · daily import: last done','more queued for the next run'])assert.ok(t.includes(s),`${width} ${theme}: "${s}" in ${t}`);
   assert.ok(!/Gmail connected|all lessons|up to date|complete/i.test(t),'no completeness claim: '+t);
   assert.ok(await noOverflow(p),`${width} ${theme}: no overflow`);
   await d.scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/source-failed-${theme}-${width}.png`,fullPage:width<600});

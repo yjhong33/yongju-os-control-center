@@ -196,7 +196,7 @@ function Schedule({ projectId, module, refreshKey }: { projectId: string; module
         <button type="button" className="v2-btn v2-sched-check" disabled={!r.review || busy !== null} title={blocked ?? undefined} aria-label={`${r.title} — needs review. Mark as reviewed`} onClick={() => toggle(r, true)}>Needs Review</button>
       </li>)}</ul>
     </Section>}
-    <Section title="Upcoming" extra={<Link href="/calendar">Calendar</Link>}>{upcoming.length ? plain(upcoming) : <p className="v2-empty">No upcoming dates. Task due dates show up here.</p>}</Section>
+    <Section title="Upcoming" extra={<Link href="/calendar">Calendar</Link>}>{upcoming.length ? plain(upcoming) : <p className="v2-empty">No upcoming dates.</p>}</Section>
     {checked.length > 0 && <Section title="Reviewed" extra={<span className="v2-meta v2-num">{checked.length}</span>}>
       <ul className="v2-list">{checked.map(r => <li key={r.key} className="v2-row v2-onb-row" data-row={r.key} data-checked="">{date(r)}{main(r)}
         <span className="v2-sched-done"><StatusBadge tone="done">Reviewed</StatusBadge><button type="button" className="v2-link-btn" disabled={busy !== null} aria-label={`Undo review of ${r.title}`} onClick={() => toggle(r, false)}>Undo</button></span>

@@ -40,7 +40,7 @@ try{
   assert.ok(order.findIndex(t=>t.startsWith('This week'))<order.indexOf('Today'));
   await p.getByText('종일 합성 일정').waitFor();
   // UX-10: on phones/tablets Sign out sits in the header ⋯ menu; on desktop in the sidebar.
-  if(width<1024){await p.getByRole('button',{name:'More',exact:true}).click();assert.ok(await p.getByRole('menuitem',{name:'Sign out'}).isVisible(),'logout reachable '+width);await p.keyboard.press('Escape');}
+  if(width<1024){await p.goto(origin+'/settings');assert.ok(await p.getByRole('button',{name:'Sign out'}).isVisible(),'logout reachable in Settings '+width);await p.goBack();}
   else assert.ok(await p.getByRole('button',{name:'Sign out',exact:true}).isVisible(),'logout reachable '+width);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow home '+width);
   const small=await p.evaluate(()=>[...document.querySelectorAll('.v2-pj-card button, .v2-pj-card summary, .v2-icon-btn, .v2-tab-btn, .v2-tab')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length);

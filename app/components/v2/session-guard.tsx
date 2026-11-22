@@ -60,7 +60,7 @@ export default function SessionGuard() {
   }, []);
   if (!expired) return null;
   return <div className="v2-session-bar" role="alert">
-    <span>Your sign-in expired. What’s on screen is kept.</span>
+    <span>Your sign-in expired.</span>
     <a className="v2-session-bar-btn" href={loginUrl()} onClick={event => { event.preventDefault(); window.location.assign(loginUrl()); }}>Sign in again</a>
   </div>;
 }

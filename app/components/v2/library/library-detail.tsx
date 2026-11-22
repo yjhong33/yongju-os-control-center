@@ -37,7 +37,7 @@ export default function LibraryDetail({ id }: { id: string }) {
       <div className="v2-form-actions"><Link href="/search" className="v2-btn">Search</Link><Link href="/projects" className="v2-btn">Projects</Link></div>
     </section>
   );
-  if (state.phase === "failed" || !state.data) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the material. It is safe. <button type="button" className="v2-btn" onClick={() => { setState({ phase: "loading" }); setAttempt(n => n + 1); }}>Try again</button></div>;
+  if (state.phase === "failed" || !state.data) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load the material. <button type="button" className="v2-btn" onClick={() => { setState({ phase: "loading" }); setAttempt(n => n + 1); }}>Try again</button></div>;
 
   const { item, original, project, projectReference, lamLinks } = state.data;
   // Diary-section lessons: the API returns summary null plus `lesson` facts; splitStoredSummary still guards the raw record.

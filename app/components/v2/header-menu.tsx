@@ -1,20 +1,18 @@
 "use client";
-import { useRef } from "react";
-import { FlaskConical, ListTodo, LogOut, MoreHorizontal } from "lucide-react";
+import { CalendarPlus, Compass, ListTodo, NotebookPen, Plus } from "lucide-react";
 import { openTasks } from "./tasks/task-composer";
 import PopoverMenu from "./popover-menu";
 
-/** Mobile header ⋯ (UX-10): secondary destinations and Sign out in a popover. Sign out still posts the existing form.
- * UX-11: New task (opens Tasks; on a project page that project is preselected). UX-12: no separate Notes or Note archive
- * entries — earlier notes are inside Tasks (All tasks › Earlier notes). */
+/**
+ * Top bar "+" (2026-11-22, user: "make the top-right give something more useful"): one place to start what you add most —
+ * a task (Tasks sheet; on a project page that project is preselected), an event (Calendar's editor), today's 30 Days
+ * reflection and this week's theme. Sign out and Test data moved to Settings (bottom row / Advanced).
+ */
 export default function HeaderMenu() {
-  const form = useRef<HTMLFormElement>(null);
-  return <>
-    <PopoverMenu label="More" triggerClassName="v2-icon-link v2-icon-plain" items={[
-      { key: "task", label: "New task", icon: ListTodo, onSelect: () => openTasks() },
-      { key: "test", label: "Test data", icon: FlaskConical, href: "/test-data", separatorBefore: true },
-      { key: "out", label: "Sign out", icon: LogOut, separatorBefore: true, onSelect: () => form.current?.requestSubmit() },
-    ]}><MoreHorizontal size={20} aria-hidden="true" /></PopoverMenu>
-    <form ref={form} action="/auth/logout" method="post" hidden />
-  </>;
+  return <PopoverMenu label="Add" triggerClassName="v2-icon-link v2-icon-plain" items={[
+    { key: "task", label: "Task", icon: ListTodo, onSelect: () => openTasks() },
+    { key: "event", label: "Event", icon: CalendarPlus, href: "/calendar?new=event" },
+    { key: "reflection", label: "Daily reflection", icon: NotebookPen, href: "/projects/30days#reflection", separatorBefore: true },
+    { key: "week", label: "This week’s theme", icon: Compass, href: "/weekly" },
+  ]}><Plus size={21} aria-hidden="true" /></PopoverMenu>;
 }

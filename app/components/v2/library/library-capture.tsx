@@ -25,9 +25,9 @@ export default function LibraryCapture({ projectId }: { projectId?: string }) {
       const response = await fetch("/api/library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...fields, ...(projectId ? { projectId } : {}), topic: fields.topic || null, sourceRef: fields.sourceRef || null, summary: fields.summary || null, body: fields.body || null }) });
       const result = await response.json().catch(() => null) as { item?: { id: string }; duplicateId?: string; error?: string } | null;
       if (response.status === 409 && result?.duplicateId) { router.push(`/library/${encodeURIComponent(result.duplicateId)}`); return; }
-      if (!response.ok || !result?.item?.id) throw new Error(result?.error ?? "Couldn’t save. What you typed is kept.");
+      if (!response.ok || !result?.item?.id) throw new Error(result?.error ?? "Couldn’t save.");
       router.push(`/library/${encodeURIComponent(result.item.id)}`); router.refresh();
-    } catch (error) { setStatus({ message: error instanceof Error ? error.message : "Couldn’t save. What you typed is kept.", error: true }); }
+    } catch (error) { setStatus({ message: error instanceof Error ? error.message : "Couldn’t save.", error: true }); }
     finally { setSaving(false); }
   }
 

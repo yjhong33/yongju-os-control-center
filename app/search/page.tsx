@@ -6,6 +6,8 @@ import { createSearchStore } from "@/lib/search/search-store.mjs";
 import AppShell from "@/app/components/v2/app-shell";
 import { StatusBadge, type BadgeTone } from "@/app/components/v2/ui";
 
+const JUMPS = [["/projects/30days", "30 Days"], ["/weekly", "Weekly themes"], ["/lam-journal", "LAM journal"], ["/archive", "Archive"], ["/settings#goals", "Goals"]] as const;
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -44,23 +46,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <AppShell active="none" maxWidth={900}>
       <header className="v2-page-head">
         <h1 className="v2-h1">Search</h1>
-        <p className="v2-meta" style={{ margin: 0 }}>Searches only your own goals, projects, notes, LAM Research log, library and past AI requests.</p>
       </header>
 
       <form action="/search" method="GET" role="search" className="v2-search-form">
         <label className="v2-input v2-search-input">
           <Search size={18} aria-hidden="true" />
           <span className="v2-sr-only">Search terms</span>
-          <input type="search" name="q" defaultValue={query} placeholder="e.g. CVD, packaging, postdoc" maxLength={200} autoFocus />
+          <input type="search" name="q" defaultValue={query} placeholder="Projects, notes, lessons…" maxLength={200} autoFocus />
         </label>
         <button type="submit" className="v2-btn v2-btn-primary"><Search size={16} aria-hidden="true" />Search</button>
       </form>
-      <p className="v2-meta" style={{ margin: "-8px 0 0" }}>Only records saved on this site are searched; imported Gmail appears only if it’s in the Library.</p>
 
       <section aria-live="polite" className="v2-section">
         {!storageAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load search. Try again shortly.</p>}
-        {storageAvailable && !query.trim() && <p className="v2-empty">Enter a search term to find records.</p>}
-        {storageAvailable && query.trim() && results.length === 0 && <p className="v2-empty"><strong>&ldquo;{query}&rdquo; — no results.</strong>Try another term, or write a <Link href="/life#projects">project</Link>, <Link href="/life#footsteps">note</Link>, <Link href="/weekly">weekly theme</Link>.</p>}
+        {/* No term yet: shortcuts to the places that have no tab of their own (2026-11-22). */}
+        {storageAvailable && !query.trim() && <nav className="v2-search-jump" aria-label="Go to">{JUMPS.map(([href, label]) => <Link key={href} href={href} className="v2-chip">{label}</Link>)}</nav>}
+        {storageAvailable && query.trim() && results.length === 0 && <p className="v2-empty">No results for &ldquo;{query}&rdquo;</p>}
         {results.length > 0 && <>
           <p className="v2-meta" style={{ margin: 0 }}>{results.length} · &ldquo;{query}&rdquo;</p>
           <div className="v2-panel" style={{ padding: "4px 16px", gap: 0 }}>

@@ -332,6 +332,8 @@ textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-search-form { display: flex; gap: 8px; align-items: stretch; }
 .v2-search-input { flex: 1; min-width: 0; min-height: 48px; border-width: 2px; border-color: var(--v2-primary); }
 .v2-search-form .v2-btn { flex: 0 0 auto; min-height: 48px; }
+.v2-search-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.v2-root .v2-search-jump a.v2-chip { color: var(--v2-text); }
 .v2-search-snippet { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 /* Inputs wrapped in .v2-input show one focus ring on the wrapper. */
 .v2-root .v2-input input:focus-visible { outline: none; }
@@ -1897,3 +1899,5 @@ html[data-theme="light"] .v2-root .v2-mobile-top > .v2-icon-link, html[data-them
 /* iOS draws date/time fields at their own intrinsic width, wider than a phone form (user report 2026-11-22). */
 .v2-root input[type="date"], .v2-root input[type="time"], .v2-root input[type="datetime-local"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
 .v2-root input[type="date"]::-webkit-date-and-time-value, .v2-root input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+/* Home Tasks button: open-task count (2026-11-22). */
+.v2-capture-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; padding: 0 6px; border-radius: 10px; background: var(--hue-sky-bg, var(--v2-seg-bg)); color: var(--hue-sky, var(--v2-text-2)); font-size: 12px; font-weight: 700; line-height: 1; }

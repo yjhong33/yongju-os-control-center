@@ -366,16 +366,15 @@ function LessonSource({ read, lessons, coverage }: { read: { data: { items: Libr
       <li>{lessons.length === 0 ? "No saved lessons yet." : `${lessons.length} saved lessons${fromGmail ? ` · ${fromGmail} from Gmail` : ""}.`}{latest !== null && <> Latest saved: <strong className="v2-num">Day {latest}</strong>{latestLesson?.lessonDate ? <span className="v2-num"> ({md(latestLesson.lessonDate)})</span> : null}.</>}</li>
       {coverage && <li>{gaps.length ? <>Not among saved materials (Day 1–{coverage.throughDay}): <span className="v2-num">Day {dayRanges(gaps)}</span>.</> : <>Day 1–{coverage.throughDay}: each has a saved material.</>}{coverage.beyondRequestedRange.length > 0 && <> Later Days saved: <span className="v2-num">{dayRanges(coverage.beyondRequestedRange)}</span>.</>} This lists what is saved here; it can’t tell whether a mail exists in Gmail.</li>}
       {coverage && coverage.unclearCount > 0 && <li>{coverage.unclearCount} saved {coverage.unclearCount === 1 ? "material has" : "materials have"} no Day number.</li>}
-      {gmail.error ? <li role="alert">Couldn’t read the Gmail status. Saved lessons are unchanged.</li>
+      {gmail.error ? <li role="alert">Couldn’t read the Gmail status.</li>
         : s && connected && <li>{s.lastSuccessAt ? <>Gmail last read <span className="v2-num">{when(s.lastSuccessAt)}</span>.</> : "Gmail hasn’t been read yet."}
           {failedAttempt && <> Last check <span className="v2-num">{when(failedAttempt)}</span> failed: {gmailErrorText(s.syncFailure!)}</>}
           {!failedAttempt && s.syncFailure && <> Last check failed: {gmailErrorText(s.syncFailure)}</>}
           {s.syncInProgress && " Checking now."}{s.moreAvailable && " Some labels still have older mail to check."}</li>}
       {connected && bindingsRead.error && <li>Couldn’t read the Gmail label links.</li>}
-      {connected && learning && learning.length === 0 && <li>No Gmail label named Daily or Study is linked, so learning mail isn’t imported each day. Link one in <Link href="/settings#connections">Settings › Connections</Link>.</li>}
+      {connected && learning && learning.length === 0 && <li>No Daily or Study label linked · <Link href="/settings#advanced">Settings</Link></li>}
       {connected && learning?.map(b => { const x = b.scheduledSync; return <li key={b.labelId}><strong>{b.labelName}</strong> label · daily import: {!x ? "not run yet." : <>{x.lastSuccessAt ? <>last done <span className="v2-num">{when(x.lastSuccessAt)}</span>, {x.imported ?? 0} new</> : "not completed yet"}{x.pending ? " · more queued for the next run" : ""}{x.failureCode ? ` · last run failed: ${gmailErrorText(x.failureCode)}` : ""}{x.warningCode ? ` · attachment needs review: ${gmailErrorText(x.warningCode)}` : ""}.</>}</li>; })}
       {!connected && state && <li>Connect Gmail in <Link href="/settings#connections">Settings › Connections</Link>.</li>}
-      <li>A received or saved lesson isn’t studied: it counts as studied only after you log a session with its Day.</li>
     </ul>
   </details>;
 }

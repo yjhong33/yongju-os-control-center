@@ -50,8 +50,8 @@ const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLay
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shiftYm = (ym: string, by: number) => { const total = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + by; return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`; };
 
-export default function CalendarView({ todayIso, initialDate, initialView, initialEventId, initialCalendarId = "primary", sourceState = "ready", syncing = false, items, connection, actions = {} }: {
-  todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; sourceState?: "ready"|"loading"|"error"; syncing?: boolean; items: AppDateItem[]; connection: CalendarConnection; actions?: CalendarActions;
+export default function CalendarView({ todayIso, initialDate, initialView, initialNew = false, initialEventId, initialCalendarId = "primary", sourceState = "ready", syncing = false, items, connection, actions = {} }: {
+  todayIso: string; initialDate?: string; initialView?: View; initialNew?: boolean; initialEventId?: string; initialCalendarId?: string; sourceState?: "ready"|"loading"|"error"; syncing?: boolean; items: AppDateItem[]; connection: CalendarConnection; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const narrow = useNarrow();
@@ -64,7 +64,8 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   const detailRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
-  const [editor, setEditor] = useState<EditorState | null>(null);
+  // The top bar "+" › Event opens /calendar?new=event: the new-event editor is open from the first render.
+  const [editor, setEditor] = useState<EditorState | null>(() => initialNew ? { mode: "new", date: initialDate ?? todayIso } : null);
   const [editorLocked, setEditorLocked] = useState(false);
   const [deleting, setDeleting] = useState<{ event: GoogleEvent; date: string } | null>(null);
   // The month chooser under the title (2026-11-21): a row of month chips, like a phone calendar's month drop-down.
@@ -76,8 +77,9 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   // Keep the shown date/view in the URL (replace, not push) so refresh and back from another page return here.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view && !url.searchParams.has("show") && !url.searchParams.has("event")) return;
+    if (url.searchParams.get("date") === date && url.searchParams.get("view") === view && !url.searchParams.has("show") && !url.searchParams.has("event") && !url.searchParams.has("new")) return;
     url.searchParams.delete("event");
+    url.searchParams.delete("new");
     url.searchParams.set("date", date);
     url.searchParams.set("view", view);
     url.searchParams.delete("show"); // old ?show=lam / google links
@@ -487,7 +489,6 @@ function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction,
           <div><dt>Guests</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : "None"}</dd></div>
           <div><dt>Time zone</dt><dd>Asia/Seoul (KST)</dd></div>
           <div><dt>Calendar</dt><dd>{event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
-          <div><dt>Note</dt><dd>Deleting asks you to confirm first and removes the event from Google Calendar. Inviting guests and notifications aren’t done from this site.</dd></div>
         </dl>
       </details>
     </>

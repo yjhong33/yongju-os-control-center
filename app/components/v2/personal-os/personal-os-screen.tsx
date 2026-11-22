@@ -439,7 +439,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   if (loadState === "loading" && !snapshot) return <AppShell active="projects" newTask={false}>{head}<p role="status" className="v2-meta">Loading the experiment…</p></AppShell>;
   if (!snapshot) return <AppShell active="projects" newTask={false}>{head}
     <div role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><span>
-      Couldn’t load the experiment{loadError ? ` (${loadError.reason})` : ""}. {loadError?.signIn ? "Sign in again and your records will be there." : "Saved records are safe."}
+      Couldn’t load the experiment{loadError ? ` (${loadError.reason})` : ""}. {loadError?.signIn ? "Sign in again." : ""}
     </span></div>
     <div className="v2-quick-row">{loadError?.signIn ? <a className="v2-btn v2-btn-primary" href={signInHref}>Sign in again</a> : <button type="button" className="v2-btn v2-btn-primary" onClick={reload}>Try again</button>}</div>
   </AppShell>;
