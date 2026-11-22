@@ -107,3 +107,53 @@
 .v2-admin-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; }
 .v2-admin-title { font-size: 15px; font-weight: 600; color: var(--v2-text); }
 .v2-admin-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
+
+/* Settings rebuilt as an iOS grouped list (2026-11-22). Small grey group title, one card of 48px rows with inset
+   hairlines, icon tile + label left, control right. Pages (#calendar, #mail, #goals, #advanced) have a back row. */
+.v2-st-stack { display: flex; flex-direction: column; gap: 22px; }
+.v2-st-group { display: flex; flex-direction: column; gap: 7px; margin: 0; }
+.v2-st-group-title { margin: 0 0 0 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--v2-text-3); }
+.v2-st-list { list-style: none; margin: 0; padding: 0; border-radius: 14px; background: var(--v2-surface); box-shadow: var(--card-shadow, none); overflow: hidden; }
+.v2-st-list > li { position: relative; }
+.v2-st-list > li + li::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--v2-line-soft); transform: scaleY(.6); transform-origin: top; pointer-events: none; }
+.v2-st-row { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 8px 14px; border: 0; background: transparent; color: var(--v2-text); font: inherit; font-size: 15px; line-height: 20px; text-align: left; text-decoration: none !important; -webkit-tap-highlight-color: transparent; }
+:is(button, a, label).v2-st-row { cursor: pointer; }
+:is(button, a, label).v2-st-row:active:not(:disabled) { background: var(--v2-seg-bg); }
+.v2-st-row:focus-visible, .v2-st-pick:has(select:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: -2px; border-radius: 14px; }
+.v2-st-row:disabled { cursor: default; opacity: .55; }
+.v2-root a.v2-st-row, .v2-root a.v2-st-row:visited { color: var(--v2-text); }
+.v2-root .v2-st-row[data-danger] { color: var(--v2-danger); }
+.v2-st-tile { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px; background: var(--tile, var(--v2-seg-bg)); color: var(--tone, var(--v2-text-2)); }
+.v2-st-tile[data-tone="mint"] { --tile: var(--hue-mint-bg); --tone: var(--hue-mint); }
+.v2-st-tile[data-tone="sky"] { --tile: var(--hue-sky-bg); --tone: var(--hue-sky); }
+.v2-st-tile[data-tone="lav"] { --tile: var(--hue-lav-bg); --tone: var(--hue-lav); }
+.v2-st-tile[data-tone="butter"] { --tile: var(--hue-butter-bg); --tone: var(--hue-butter); }
+.v2-st-tile[data-tone="grey"] { --tile: var(--v2-seg-bg); --tone: var(--v2-text-2); }
+.v2-st-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.v2-st-value { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--v2-text-3); white-space: nowrap; text-overflow: ellipsis; }
+.v2-st-chev { flex: none; margin-left: -4px; color: var(--v2-text-3); opacity: .75; }
+/* Picker: the native select covers the whole row (iOS shows its wheel), the row shows the current value. */
+.v2-st-pick select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; appearance: none; }
+.v2-st-pick[data-disabled] { cursor: default; }
+.v2-st-pick[data-disabled] .v2-st-value { opacity: .6; }
+/* Switch: same track as Dark mode (theme-ios.css), on in mint. */
+.v2-st-switch { margin-left: auto; }
+.v2-st-row[aria-checked="true"] .v2-theme-switch-track { background: var(--hue-mint-fill); box-shadow: none; }
+.v2-st-row[aria-checked="true"] .v2-theme-switch-thumb { transform: translateX(20px); }
+/* Segmented choice (Text size). */
+.v2-st-seg { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 9px; background: var(--v2-seg-bg); }
+.v2-st-seg > button { display: grid; place-items: center; min-width: 42px; height: 32px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: var(--v2-text-2); font: inherit; cursor: pointer; }
+.v2-st-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-text); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+html[data-theme="dark"] .v2-st-seg > button[aria-pressed="true"] { background: #4A4844; }
+.v2-st-seg > button:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 1px; }
+.v2-st-aa { font-size: 15px; line-height: 1; font-weight: 600; }
+.v2-st-aa[data-size="small"] { font-size: 12px; }
+.v2-st-aa[data-size="large"] { font-size: 19px; }
+.v2-st-inline { flex: none; margin: 0; }
+.v2-st-btn { min-height: 34px !important; padding: 0 14px !important; font-size: 14px !important; }
+.v2-st-note { margin: -14px 16px 0; font-size: 13px; line-height: 18px; color: var(--v2-text-3); }
+/* Page header: back row, then the page title. */
+.v2-st-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.v2-st-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -6px; padding: 0 6px; border: 0; background: transparent; color: var(--hue-sky, var(--v2-primary)); font: inherit; font-size: 16px; cursor: pointer; }
+.v2-st-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.3px; color: var(--v2-text); }
+@media (prefers-reduced-motion: reduce) { .v2-st-row .v2-theme-switch-track, .v2-st-row .v2-theme-switch-thumb { transition: none; } }

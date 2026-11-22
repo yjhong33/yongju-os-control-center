@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CalendarApiError, addDays, createCalendarHttpSource, describeCalendarError } from "@/lib/integrations/calendar.mjs";
@@ -60,23 +59,20 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
         <h2 id="gcal-h" className="v2-h2">Google Calendar</h2>
         {/* One access badge (UX-12): not set up / not connected (or error) / reconnect needed / read only / can add events. */}
         {status && <StatusBadge tone={(!status.configured ? "neutral" : !connected ? state!.tone : status.canCreate ? "done" : status.needsReauthorization ? "deadline" : "unverified") as BadgeTone}>
-          {!status.configured ? "Not set up on server" : !connected ? state!.label : status.canCreate ? status.canEdit ? "Connected · can add and edit events" : "Connected · can add events" : status.needsReauthorization ? "Connected · reconnect to add events" : "Connected · read only"}</StatusBadge>}
+          {!status.configured ? "Unavailable" : !connected ? state!.label : status.canCreate ? status.canEdit ? "Connected · can add and edit events" : "Connected · can add events" : status.needsReauthorization ? "Connected · reconnect to add events" : "Connected · read only"}</StatusBadge>}
       </div>
-{status && !status.configured && <p className="v2-meta" style={{ margin: 0 }}>Not available yet.</p>}
-      {connected && <p className="v2-meta" style={{ margin: 0 }}>Last sync {status?.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString("en-US", { timeZone: "Asia/Seoul" }) : "never"}{status?.source === "local_fixture" ? " · sample data (not real Google)" : ""}</p>}
-      {status?.needsReauthorization && <p className="v2-alert v2-alert-info" role="status">To add events, reconnect with the same Google account. This checks your email (for the account match) and your primary-calendar permission.</p>}
+      {connected && <p className="v2-meta" style={{ margin: 0 }}>Last sync {status?.lastSuccessAt ? new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(status.lastSuccessAt)) : "never"}{status?.source === "local_fixture" ? " · sample data (not real Google)" : ""}</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
       <div className="v2-form-actions">
-        <Link href="/calendar" className="v2-btn">Open Calendar</Link>
         {connected && status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">Choose calendars and grant access</a>}
         {status?.configured && (!connected || status.needsReauthorization) && <a href={source.connectUrl} className="v2-btn v2-btn-primary">{status?.needsReauthorization ? "Reconnect Google Calendar" : "Connect with Google"}</a>}
         {!status?.configured && <button type="button" className="v2-btn" disabled>Connect with Google</button>}
-        {connected && <button type="button" className="v2-btn" disabled={busy} onClick={() => run(() => source.sync(addDays(todayIso, -7), addDays(todayIso, 60)), "Primary calendar re-read.")}>{busy ? "Syncing…" : "Sync now"}</button>}
+        {connected && <button type="button" className="v2-btn" disabled={busy} onClick={() => run(() => source.sync(addDays(todayIso, -7), addDays(todayIso, 60)), "Synced.")}>{busy ? "Syncing…" : "Sync now"}</button>}
         {connected && !confirm && <button type="button" className="v2-btn v2-btn-danger-text" disabled={busy} onClick={() => setConfirm(true)}>Disconnect…</button>}
       </div>
       {confirm && (
         <div className="v2-alert v2-alert-info" role="alertdialog" aria-labelledby="gcal-disc">
-          <strong id="gcal-disc">Disconnect Google Calendar?</strong> Cached events and records are kept, and Google is asked to revoke access. If that fails, remove it in your Google account security settings.
+          <strong id="gcal-disc">Disconnect Google Calendar?</strong> Saved records stay.
           <div className="v2-settings-choices"><button type="button" className="v2-btn" autoFocus onClick={() => setConfirm(false)}>Cancel</button><button type="button" className="v2-btn v2-btn-danger" onClick={() => { setConfirm(false); run(() => source.disconnect(), "Disconnected. Records are kept."); }}>Disconnect</button></div>
         </div>
       )}

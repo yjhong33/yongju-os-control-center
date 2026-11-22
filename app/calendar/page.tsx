@@ -23,7 +23,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return (
     <AppShell active="calendar" maxWidth={1200}>
-      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view) ?? "month"} initialEventId={typeof event === "string" && /^[a-zA-Z0-9_-]{1,1024}$/.test(event) ? event : undefined} initialCalendarId={typeof calendar==="string"&&calendar.length<=1024?calendar:undefined} />
+      <CalendarLive todayIso={todayIso} initialDate={isIsoDate(date) ? date : undefined} initialView={VIEWS.find(v => v === view)} initialEventId={typeof event === "string" && /^[a-zA-Z0-9_-]{1,1024}$/.test(event) ? event : undefined} initialCalendarId={typeof calendar==="string"&&calendar.length<=1024?calendar:undefined} />
     </AppShell>
   );
 }

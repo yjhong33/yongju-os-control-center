@@ -7,12 +7,16 @@ import { refreshProjects } from "./components/v2/project/project-store";
 import { refreshDisplaySettings } from "./components/v2/home/display-settings";
 import { HOME_URLS, kstToday, setHomeBootThirtyDays } from "./home-reads";
 import { primeHomeTodo } from "./components/v2/home/home-todo";
+import { takeStartTarget } from "./components/v2/settings/preferences";
+import StartRedirect from "./components/v2/settings/start-redirect";
 
 // UX-15: start Home's first reads while the screen's code downloads (they used to wait for it, then for the first
 // render). Browser only; each primed read is used once by the screen and nothing settled is kept.
 // Home bootstrap (2026-11-20, HOME-BOOTSTRAP-01): life, tasks, Attention, the week theme and 30 Days come from one
 // request; Calendar (it may contact Google) is read on its own. A failed section falls back to its own read.
-if (typeof window !== "undefined") {
+// Settings › Open app to (2026-11-22): a cold open of "/" goes to the chosen screen instead; Home's reads are not started.
+const startTarget = takeStartTarget();
+if (typeof window !== "undefined" && !startTarget) {
   const today = kstToday();
   type Boot = { life?: unknown; tasks?: unknown; attention?: unknown; week?: unknown; thirtyDays?: unknown; errors?: Record<string, string> };
   const boot: Promise<Boot> = fetch(`/api/home/bootstrap?date=${today}`, { cache: "no-store", credentials: "same-origin", redirect: "error" })
@@ -32,4 +36,4 @@ const Screen = dynamic(() => import("./home-screen"), {
   // UX-26: a cold start shows the Curlio start screen; later in-app loads (and errors) show the shell skeleton.
   loading: ({error, retry}) => error || launch.done ? <ShellSkeleton active="home" error={error} retry={retry} /> : <LaunchScreen />,
 });
-export default function Deferred({refreshKey}:{refreshKey:number}) { return <Screen refreshKey={refreshKey} />; }
+export default function Deferred({refreshKey}:{refreshKey:number}) { return startTarget ? <StartRedirect href={startTarget} /> : <Screen refreshKey={refreshKey} />; }

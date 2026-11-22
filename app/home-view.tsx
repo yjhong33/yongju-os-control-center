@@ -12,7 +12,7 @@ import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeCapture from "./home-capture";
@@ -53,7 +53,15 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   const byUrgency = projects.filter(project => project.status === "active").sort((a, b) => (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
   const activeProjects = layout ? applyOrder(byUrgency, layout.projectOrder) : byUrgency;
   const order = sectionOrder(layout);
-  const [editing, setEditing] = useState(false);
+  // Settings › Home layout links here with ?edit=layout: the editor opens once and the parameter is dropped. Home is
+  // client-only (home-deferred.tsx, ssr: false), so the URL can be read for the first state.
+  const [editing, setEditing] = useState(() => new URL(window.location.href).searchParams.get("edit") === "layout");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("edit") !== "layout") return;
+    url.searchParams.delete("edit"); window.history.replaceState(window.history.state, "", url);
+    requestAnimationFrame(() => document.querySelector(".v2-home-editor")?.scrollIntoView({ block: "start" }));
+  }, []);
   // The order before "Restore default order", kept here so the Undo below survives the editor closing.
   const [resetFrom, setResetFrom] = useState<DisplaySettings | null>(null);
   const heldProjects = projects.filter(project => project.status === "paused");

@@ -106,12 +106,10 @@ try{
  const rm=await ctx({reducedMotion:'reduce'});const rp=await rm.newPage();const rc=await rm.newCDPSession(rp);await rp.goto(origin+`/projects?id=${pat.id}&pt=todo`);await rp.getByRole('tab',{selected:true}).waitFor();
  await rc.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:300,y:460,id:1}]});for(const x of [280,250,220])await rc.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:462,id:1}]});
  assert.equal(await rp.evaluate(()=>getComputedStyle(document.querySelector('[role=tabpanel]:not([hidden])')).transform),'none','reduced motion: nothing moves');await rc.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await rm.close();
- // Settings uses the same pager: three tabs, both directions, no wrap.
- await p.goto(origin+'/settings');await p.locator('#display').waitFor();const cur=async()=>(await p.getByRole('navigation',{name:'Settings sections'}).locator('[aria-current="page"]').innerText()).trim();
- await swipe(310,460,90,470);assert.equal(await cur(),'Connections');await swipe(310,460,90,470);assert.equal(await cur(),'More');await swipe(310,460,90,470);assert.equal(await cur(),'More');await swipe(90,460,310,470);assert.equal(await cur(),'Connections');
+ // Settings is an iOS grouped list since 2026-11-22 (no tab pager); its pages are #calendar, #mail, #goals, #advanced.
 
  // 6. LAM Onboarding label (app-owned) — the stored project name stays as written.
- await p.goto(origin+'/settings#more');await p.locator('#more').waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('#more *')].some(e=>e.childElementCount===0&&e.textContent.trim()==='LAM Onboarding'&&e.offsetParent!==null),null,{timeout:10000});
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-st-advanced').waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('.v2-st-advanced *')].some(e=>e.childElementCount===0&&e.textContent.trim()==='LAM Onboarding'&&e.offsetParent!==null),null,{timeout:10000});
  assert.equal(await p.getByText(/\bLam Onboarding\b/).count(),0,'no "Lam Onboarding" label left (the project name "Lam Research Onboarding" is data)');
 
  // 7–8. Calendar: one source at a time; LAM date detail with the same lesson content as the project.
@@ -144,7 +142,7 @@ try{
  // 10. My Note removed: no separate entry anywhere; earlier notes live in Tasks; old links land there; data untouched.
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');assert.equal(await p.getByRole('button',{name:/Write a note|^Note$/}).count(),0);
  assert.equal((await p.locator('.v2-capture-btn').innerText()).trim(),'Tasks');
- await p.goto(origin+'/settings#more');await p.locator('#more').waitFor();assert.equal(await p.getByRole('heading',{name:'Notes',exact:true}).count(),0,'no Notes panel in Settings');await p.getByRole('heading',{name:'Export my records'}).waitFor();
+ await p.goto(origin+'/settings');await p.getByRole('link',{name:/Export my records/}).waitFor();assert.equal(await p.getByRole('heading',{name:'Notes',exact:true}).count(),0,'no Notes panel in Settings');
  for(const old of ['/#capture','/settings#memo-h','/settings#records','/life#footsteps']){await p.goto(origin+old);const notes=p.getByRole('tab',{name:'Preserved records'});await notes.waitFor();assert.ok(await notes.isVisible(),old+' opens Earlier notes');await p.keyboard.press('Escape');}
  await p.goto(origin+'/');await p.getByRole('button',{name:'New task'}).click();const dlg=p.getByRole('dialog',{name:'Tasks'});await dlg.waitFor();
  await dlg.getByRole('tab',{name:'Preserved records'}).click();

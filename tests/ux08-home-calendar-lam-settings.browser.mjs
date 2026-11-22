@@ -167,34 +167,26 @@ try{
  await p.getByRole('tab',{name:'메모'}).click();await p.getByRole('heading',{name:'Notes',exact:true}).waitFor();
  assert.ok(!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('전용 화면')&&!(await p.locator('[role=tabpanel]:not([hidden])').innerText()).includes('Screen link'),'Notes has no internal settings');
 
- // 5. Settings: only the chosen area; hash link, refresh, back; old anchors; typed input survives a switch.
+ // 5. Settings (iOS grouped list since 2026-11-22): rows open pages (#calendar, #mail, #goals, #advanced) with a back row;
+ // old anchors open the page that holds them; project screen links are under Advanced.
  await p.goto(origin+'/settings');
- const tab=n=>p.getByRole('navigation',{name:'Settings sections'}).getByRole('link',{name:n,exact:true});
- assert.equal(await tab('Display').getAttribute('aria-current'),'page');assert.ok(!(await p.locator('#connections').isVisible()));
- await tab('More').click();await p.waitForURL(/#more$/);assert.ok(await p.locator('#more').isVisible());assert.ok(!(await p.locator('#display').isVisible()));
- await p.getByRole('heading',{name:'Advanced project settings'}).waitFor();
+ await p.getByRole('switch',{name:'Dark mode'}).waitFor();assert.equal(await p.getByRole('navigation',{name:'Settings sections'}).count(),0,'no tab row');
+ await p.getByRole('button',{name:/^Advanced/}).click();await p.waitForURL(/#advanced$/);await p.getByRole('heading',{name:'Project screens'}).waitFor();
  await p.locator('.v2-admin-row').filter({hasText:'[합성 테스트] Lam Research Onboarding'}).locator(':scope > summary').click();
  assert.equal(await p.locator('.v2-admin-row[open] .v2-admin-body > label select').inputValue(),'lam','link kept, now managed here');
- // UX-11: no Records tab; Export is in More. UX-12: no Notes panel either — old #records / #memo-h links open Tasks › Earlier notes.
- assert.equal(await tab('Records').count(),0,'Records tab removed');
- assert.deepEqual((await p.getByRole('navigation',{name:'Settings sections'}).getByRole('link').allInnerTexts()).map(t=>t.trim()),['Display','Connections','More']);
- await p.goto(origin+'/settings?new=goal#goals');await tab('More').waitFor();const memoTitle=p.locator('#more input').first();await memoTitle.waitFor();await memoTitle.fill('[합성] 전환해도 남는 입력');
- await p.getByRole('heading',{name:'Export my records'}).waitFor();
- await tab('Connections').click();await tab('More').click();assert.equal(await memoTitle.inputValue(),'[합성] 전환해도 남는 입력','input kept across tabs');
- await p.goBack();await p.waitForURL(/#connections$/);assert.ok(await p.locator('#connections').isVisible(),'back → previous area');
- await p.reload();await p.locator('#connections').waitFor({state:'visible'});assert.equal(await tab('Connections').getAttribute('aria-current'),'page','refresh keeps area');
- await p.goto(origin+'/settings#gcal-h');assert.equal(await tab('Connections').getAttribute('aria-current'),'page','old anchor opens its area');
- await p.goto(origin+'/settings?new=goal#goals');assert.equal(await tab('More').getAttribute('aria-current'),'page');
- await p.goto(origin+'/settings#records');assert.equal(await tab('More').getAttribute('aria-current'),'page','old #records link opens More');await p.getByRole('dialog',{name:'Tasks'}).getByRole('tab',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');
- // The long Connections area scrolls inside the page; the tab row stays at the top.
- await p.goto(origin+'/settings#connections');await p.locator('#connections').waitFor({state:'visible'});await p.waitForTimeout(400);
- await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(200);
- const nav=await p.locator('#settings-tabs').boundingBox();assert.ok(await p.evaluate(()=>scrollY)>300&&nav.y>=-1&&nav.y<=4,'tab row sticks at the top: '+nav.y);
+ await p.goBack();await p.getByRole('switch',{name:'Dark mode'}).waitFor();assert.equal(new URL(p.url()).hash,'','back → list');
+ await p.getByRole('link',{name:/Export my records/}).waitFor();
+ await p.goto(origin+'/settings?new=goal#goals');const memoTitle=p.locator('.v2-st-stack input').first();await memoTitle.waitFor();
+ await p.reload();await p.getByRole('heading',{name:'Areas and goals',exact:true}).first().waitFor();
+ await p.goto(origin+'/settings#gcal-h');await p.getByRole('heading',{name:'Calendar',exact:true}).waitFor();
+ await p.goto(origin+'/settings#connections');await p.getByRole('heading',{name:'Advanced',exact:true}).waitFor();
+ await p.goto(origin+'/settings#records');await p.getByRole('dialog',{name:'Tasks'}).getByRole('tab',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');
+ await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Dark mode'}).waitFor();await p.waitForTimeout(400);
  await p.screenshot({path:`${out}/settings-390.png`});
  await c.close();
 
  // 6. Widths × themes on the changed screens: no sideways scroll, no letter-stacked buttons, no clipped headings, no white in dark.
- const pages=[['home','/','Needs Attention'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'Needs Review'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#more','Advanced project settings'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
+ const pages=[['home','/','Needs Attention'],['calendar',`/calendar?date=${today}&view=week&show=google,lam`,null],['project',`/projects?id=${lam.id}&pt=onboarding`,'Needs Review'],['todo',`/projects?id=${pat.id}&pt=todo`,null],['settings','/settings#advanced','Project screens'],['lesson',`/projects?id=${lam.id}&pt=learning&lesson=${d5.id}`,'합성 플라즈마 식각']];
  for(const theme of ['light','dark']){const v=await ctx({viewport:{width:390,height:900}},theme);const vp=await v.newPage();vp.on('pageerror',e=>errors.push(e.message));
   for(const width of [390,834,1440])for(const [name,path,wait] of pages){await vp.setViewportSize({width,height:900});await vp.goto(origin+path);if(wait)await vp.getByRole('heading',{name:wait}).first().waitFor();await vp.waitForTimeout(500);
    const r=await vp.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,

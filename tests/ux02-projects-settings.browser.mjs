@@ -25,7 +25,7 @@ try{
  await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  const p=await c.newPage();const external=[];p.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('https://fonts.'))external.push(r.url());});
  // Settings › More: choose a project's dedicated screen (real PUT /api/project-modules/:id), then confirm on the server.
- const linkModule=async(id,title,module)=>{await p.goto(origin+'/settings#more');const row=p.locator('.v2-admin-row').filter({has:p.locator(':scope > summary').filter({hasText:title??/./})}).filter({has:p.locator(`a[href="/projects?id=${id}"]`)});
+ const linkModule=async(id,title,module)=>{await p.goto(origin+'/settings#advanced');const row=p.locator('.v2-admin-row').filter({has:p.locator(':scope > summary').filter({hasText:title??/./})}).filter({has:p.locator(`a[href="/projects?id=${id}"]`)});
   await row.locator(':scope > summary').click();await row.locator('.v2-admin-body > label select').selectOption(module);
   await p.waitForFunction(async([pid,m])=>(await (await fetch('/api/project-modules')).json()).links.some(l=>l.projectId===pid&&l.module===m),[id,module]);};
 

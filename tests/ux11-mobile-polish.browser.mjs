@@ -115,13 +115,7 @@ try{
  assert.equal((await api('/api/life?view=life')).life.journal.find(j=>j.id===note.id).body,'연결 전 메모','note text unchanged by linking');
  await p.keyboard.press('Escape');
 
- // 6. Settings: three tabs, swipe left/right moves between them in order; vertical drags and text fields don't.
- await p.goto(origin+'/settings');await p.locator('#display').waitFor();
- const cur=async()=>(await p.getByRole('navigation',{name:'Settings sections'}).locator('[aria-current="page"]').innerText()).trim();
- assert.equal(await cur(),'Display');await swipe(320,420,100,425);assert.equal(await cur(),'Connections','swipe left → next');assert.ok(await p.locator('#connections').isVisible());
- await swipe(320,420,100,425);assert.equal(await cur(),'More');await swipe(320,420,100,425);assert.equal(await cur(),'More','no empty page after the last tab');
- await swipe(100,420,320,425);assert.equal(await cur(),'Connections','swipe right → previous');await swipe(200,600,220,300);assert.equal(await cur(),'Connections','vertical drag ignored');
- assert.match(p.url(),/#connections$/,'URL follows the tab');
+ // 6. Settings is an iOS grouped list since 2026-11-22: no tab pager to swipe (tests/settings-preferences.browser.mjs).
 
  // 7. Korean project tabs; the rest of the app stays English.
  await p.goto(origin+`/projects?id=${pat.id}&pt=todo`);const tl=p.getByRole('tablist',{name:'Project sections'});await tl.waitFor();

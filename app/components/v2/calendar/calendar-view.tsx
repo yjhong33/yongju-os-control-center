@@ -2,6 +2,7 @@
 
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
+import { usePrefs } from "../settings/preferences";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
@@ -49,13 +50,16 @@ const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLay
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const shiftYm = (ym: string, by: number) => { const total = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + by; return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`; };
 
-export default function CalendarView({ todayIso, initialDate, initialView = "month", initialEventId, initialCalendarId = "primary", sourceState = "ready", syncing = false, items, connection, actions = {} }: {
+export default function CalendarView({ todayIso, initialDate, initialView, initialEventId, initialCalendarId = "primary", sourceState = "ready", syncing = false, items, connection, actions = {} }: {
   todayIso: string; initialDate?: string; initialView?: View; initialEventId?: string; initialCalendarId?: string; sourceState?: "ready"|"loading"|"error"; syncing?: boolean; items: AppDateItem[]; connection: CalendarConnection; actions?: CalendarActions;
 }) {
   const pendingId = "calendar-pending-note";
   const narrow = useNarrow();
   const phone = usePhone();
-  const [view, setView] = useState<View>(initialView);
+  // Settings › Calendar › Default view (2026-11-22): a Calendar opened without ?view= starts in the chosen view.
+  const preferredView = usePrefs().calendarView;
+  const [chosenView, setView] = useState<View | null>(initialView ?? null);
+  const view = chosenView ?? preferredView;
   const [date, setDate] = useState(initialDate ?? todayIso);
   const [selectedId, setSelectedId] = useState<string | null>(initialEventId ? googleEventKey(initialEventId,initialCalendarId) : null);
   const detailRef = useRef<HTMLElement>(null);

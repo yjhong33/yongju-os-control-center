@@ -36,6 +36,7 @@
     "db:generate": "drizzle-kit generate",
     "test:ui:workroom": "node tests/workroom-readonly-ui.browser.mjs",
     "test:ui:settings-calendar": "node tests/v2-settings-calendar-ui.browser.mjs",
+    "test:ui:settings": "node tests/settings-preferences.browser.mjs",
     "test:all": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:personal-os:e2e": "node tests/personal-os-production.browser.mjs",

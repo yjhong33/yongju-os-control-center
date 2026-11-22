@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 import { ATTENTION_CHANGED, loadSummary, peekSummary, subscribeSummary } from "./attention-api";
+import { usePrefs } from "../settings/preferences";
 
 const count = () => { const s = peekSummary(); return !s || s.state === "not_connected" ? 0 : s.badge; };
 
@@ -19,7 +20,9 @@ export default function AttentionTabBadge({ variant }: { variant: "tab" | "side"
     document.addEventListener("visibilitychange", visible);
     return () => { window.removeEventListener(ATTENTION_CHANGED, changed); document.removeEventListener("visibilitychange", visible); };
   }, []);
-  if (value <= 0) return null;
+  // Settings › Badge on Attention tab (2026-11-22): off hides the count; the Attention list is unchanged.
+  const { tabBadge } = usePrefs();
+  if (value <= 0 || !tabBadge) return null;
   const text = value > 99 ? "99+" : String(value);
   return <span className={variant === "tab" ? "v2-tab-badge v2-num" : "v2-side-badge v2-num"}><span aria-hidden="true">{text}</span><span className="v2-sr-only">, {value} to confirm</span></span>;
 }

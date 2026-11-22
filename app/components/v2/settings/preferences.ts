@@ -1,0 +1,90 @@
+"use client";
+import { useSyncExternalStore } from "react";
+
+/**
+ * Settings preferences (2026-11-22, user: "Settings should hold things a user actually sets, not developer status").
+ * Kept on this device (localStorage "yj-prefs"), like Dark mode ("yj-theme"): text size and motion are per-device on iOS
+ * too. Account-wide storage is proposed in docs/contracts/settings-preferences.md (Codex).
+ * Text size and motion are applied to <html> before first paint by app/layout.tsx (THEME_BOOT) and again on change here.
+ */
+export type TextSize = "small" | "default" | "large";
+export type StartScreen = "home" | "calendar" | "attention" | "projects" | "30days";
+export type CalendarDefault = "month" | "week" | "day";
+export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean };
+
+export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true };
+const KEY = "yj-prefs";
+const CHANGED = "yj-prefs-changed";
+
+export const START_SCREENS: Array<{ id: StartScreen; label: string; href: string }> = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "calendar", label: "Calendar", href: "/calendar" },
+  { id: "attention", label: "Attention", href: "/attention" },
+  { id: "projects", label: "Projects", href: "/projects" },
+  { id: "30days", label: "30 Days", href: "/projects/30days" },
+];
+const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T) => (allowed as readonly unknown[]).includes(value) ? value as T : fallback;
+
+function parse(raw: string | null): Prefs {
+  let v: Record<string, unknown> = {};
+  try { const parsed = JSON.parse(raw ?? "{}"); if (parsed && typeof parsed === "object") v = parsed as Record<string, unknown>; } catch { /* defaults */ }
+  return {
+    textSize: pick(v.textSize, ["small", "default", "large"] as const, DEFAULT_PREFS.textSize),
+    reduceMotion: v.reduceMotion === true,
+    startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),
+    calendarView: pick(v.calendarView, ["month", "week", "day"] as const, DEFAULT_PREFS.calendarView),
+    tabBadge: v.tabBadge !== false,
+  };
+}
+
+let cache: Prefs | null = null;
+let cacheRaw: string | null = null;
+/** Current preferences (defaults on the server, in private mode or with nothing saved). */
+export function readPrefs(): Prefs {
+  if (typeof window === "undefined") return DEFAULT_PREFS;
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(KEY); } catch { /* defaults */ }
+  if (!cache || raw !== cacheRaw) { cache = parse(raw); cacheRaw = raw; }
+  return cache;
+}
+
+export function applyPrefs(p: Prefs) {
+  const root = document.documentElement;
+  if (p.textSize === "default") delete root.dataset.text; else root.dataset.text = p.textSize;
+  if (p.reduceMotion) root.dataset.motion = "reduce"; else delete root.dataset.motion;
+}
+
+export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
+  const next = { ...readPrefs(), [key]: value };
+  const raw = JSON.stringify(next);
+  try { localStorage.setItem(KEY, raw); } catch { /* private mode: this visit only */ }
+  cache = next; cacheRaw = raw;
+  applyPrefs(next);
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+function subscribe(listener: () => void) {
+  const onStorage = (event: StorageEvent) => { if (event.key === KEY) { applyPrefs(readPrefs()); listener(); } };
+  window.addEventListener(CHANGED, listener); window.addEventListener("storage", onStorage);
+  return () => { window.removeEventListener(CHANGED, listener); window.removeEventListener("storage", onStorage); };
+}
+export function usePrefs(): Prefs { return useSyncExternalStore(subscribe, readPrefs, () => DEFAULT_PREFS); }
+
+const STARTED = "yj-started";
+/** Marks this app session as started (any first page). The start-screen choice applies only to a cold open of "/". */
+export function markStarted() { try { sessionStorage.setItem(STARTED, "1"); } catch { /* ignore */ } }
+/**
+ * Where a cold open of "/" should go instead of Home, or null. Consumed once per session: tapping Home later, a reload or
+ * a link to "/" with a query or hash always shows Home.
+ */
+export function takeStartTarget(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (sessionStorage.getItem(STARTED)) return null;
+    sessionStorage.setItem(STARTED, "1");
+  } catch { return null; }
+  const { pathname, search, hash } = window.location;
+  if (pathname !== "/" || search || hash) return null;
+  const target = START_SCREENS.find(s => s.id === readPrefs().startScreen);
+  return target && target.href !== "/" ? target.href : null;
+}

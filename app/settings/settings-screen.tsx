@@ -1,71 +1,81 @@
 "use client";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { useTabSwipe } from "@/app/components/v2/tab-swipe";
+import { useCallback, useEffect, useState } from "react";
 import { openTasks } from "@/app/components/v2/tasks/task-composer";
-import { Download, FlaskConical, History, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
+import {
+  AppWindow, Bell, CalendarBlank, CalendarDots, CaretLeft, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
+  Sparkle, SquaresFour, Target, TextAa, Wind, Wrench,
+} from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
-import WeatherSettings from "@/app/components/v2/weather/weather-settings";
 import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
-import ThemeSetting from "@/app/components/v2/settings/theme-setting";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
+import { Group, NavRow, SegmentRow, SelectRow, SwitchRow } from "@/app/components/v2/settings/settings-list";
+import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
+import { START_SCREENS, setPref, usePrefs, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
 import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
 import type { NotionSettingsModel } from "@/app/components/v2/settings/notion-settings-view";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
+import "@/app/components/v2/settings/settings.css";
 
 const initialModel = buildNotionSettingsModel({ configured: false, observed: null }) as NotionSettingsModel;
 const roadmapStatusLabels = { in_progress: "In progress", planned: "Planned", done: "Done" } as const;
 type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id: string; occurredAt: string; title: string; body: string; projectId?: string | null; goalId?: string | null }> } };
-// UX-11: the Records tab is gone; Export sits in More. UX-12: the Notes panel is gone too — earlier notes live in Tasks
-// (All tasks › Earlier notes); old #records / #memo-h links open them there.
-const SECTIONS = [["display", "Display"], ["connections", "Connections"], ["more", "More"]] as const;
-type SectionId = (typeof SECTIONS)[number][0];
-const isSection = (id: string): id is SectionId => SECTIONS.some(([key]) => key === id);
-/** Older in-page anchors (OAuth callbacks, guide links such as /settings#gcal-h) open the area that holds them. */
-const ANCHOR_SECTION: Record<string, SectionId> = {
-  "display-h": "display", "gcal-h": "connections", "gcal-disc": "connections", "gmail-projects-h": "connections", "notion-h": "connections", "targets-h": "connections", "mapping-h": "connections",
-  "outbox-h": "connections", "conflict-h": "connections", "schedule-h": "connections", "weather-h": "connections", "records": "more", "memo-h": "more", "tasks-notes": "more", "export-h": "more", "goals": "more", "goals-h": "more", "projects-admin": "more", "extra-h": "more",
-};
-function readLocation(): { section: SectionId; anchor: string | null } {
-  const url = new URL(window.location.href);
-  const hash = decodeURIComponent(url.hash.slice(1));
-  if (isSection(hash)) return { section: hash, anchor: null };
-  if (hash === "records" || hash === "memo-h") return { section: "more", anchor: null };
-  if (ANCHOR_SECTION[hash]) return { section: ANCHOR_SECTION[hash], anchor: hash };
-  if (url.searchParams.has("calendar") || url.searchParams.has("gmail") || url.searchParams.has("notion")) return { section: "connections", anchor: null };
-  if (url.searchParams.get("new") === "goal") return { section: "more", anchor: "goals" };
-  return { section: "display", anchor: null };
-}
 
 /**
- * Settings (UX-08, UX-11): Display · Connections · More are tabs that show only the chosen area; swipe left/right on the
- * content moves between them (same rules as the project tabs). The area is the URL hash
- * (#connections …), so a direct link, refresh and back all land on it; old anchors (#gcal-h, #goals) open their area and
- * scroll to the item. Every area stays mounted and is only hidden, so switching never drops typed input or loaded state.
- * 미연결·오류·읽기 전용 are always shown as badges/alerts, never folded away.
+ * Settings (rebuilt 2026-11-22, user: "too developer-like; fill it with things a user actually sets").
+ * iOS Settings pattern: one grouped list (Display · General · Calendar · Mail · Planning · Data), and a few rows open a
+ * page of their own (#calendar, #mail, #goals, #advanced) with a back row. Connection plumbing, Notion, mail-label
+ * links, project screen links, test data and the roadmap live together under Advanced, unchanged.
+ * Older links (#gcal-h, #connections, #goals, ?calendar=connected …) open the page that now holds them.
  */
+const PAGES = { calendar: "Calendar", mail: "Mail", goals: "Areas and goals", advanced: "Advanced" } as const;
+type Page = keyof typeof PAGES | null;
+const ANCHOR_PAGE: Record<string, Page> = {
+  calendar: "calendar", "gcal-h": "calendar", "gcal-disc": "calendar",
+  mail: "mail",
+  goals: "goals", "goals-h": "goals",
+  advanced: "advanced", connections: "advanced", "gmail-projects-h": "advanced", "notion-h": "advanced", "targets-h": "advanced", "mapping-h": "advanced",
+  "outbox-h": "advanced", "conflict-h": "advanced", "schedule-h": "advanced", "projects-admin": "advanced", "projects-admin-h": "advanced", "extra-h": "advanced",
+};
+function readLocation(): { page: Page; anchor: string | null } {
+  const url = new URL(window.location.href);
+  const hash = decodeURIComponent(url.hash.slice(1));
+  if (hash in PAGES) return { page: hash as Page, anchor: null };
+  if (ANCHOR_PAGE[hash]) return { page: ANCHOR_PAGE[hash], anchor: hash };
+  if (url.searchParams.has("calendar")) return { page: "calendar", anchor: null };
+  if (url.searchParams.has("gmail")) return { page: "mail", anchor: null };
+  if (url.searchParams.has("notion")) return { page: "advanced", anchor: null };
+  if (url.searchParams.get("new") === "goal") return { page: "goals", anchor: null };
+  return { page: null, anchor: null };
+}
+
+const TEXT_SIZES: Array<{ id: TextSize; label: React.ReactNode; name: string }> = [
+  { id: "small", label: <span className="v2-st-aa" data-size="small">A</span>, name: "Small text" },
+  { id: "default", label: <span className="v2-st-aa">A</span>, name: "Default text" },
+  { id: "large", label: <span className="v2-st-aa" data-size="large">A</span>, name: "Large text" },
+];
+const CALENDAR_VIEWS: Array<{ id: CalendarDefault; label: string }> = [{ id: "month", label: "Month" }, { id: "week", label: "Week" }, { id: "day", label: "Day" }];
+
 export default function SettingsScreen() {
-  const [view, setView] = useState<{ section: SectionId; anchor: string | null }>(() => readLocation());
+  const [view, setView] = useState<{ page: Page; anchor: string | null }>(() => readLocation());
   useEffect(() => {
     const sync = () => setView(readLocation());
     window.addEventListener("popstate", sync); window.addEventListener("hashchange", sync);
     return () => { window.removeEventListener("popstate", sync); window.removeEventListener("hashchange", sync); };
   }, []);
-  // After the area is shown, bring an old anchor's target into view (it was hidden until now).
-  useEffect(() => { if (view.anchor) requestAnimationFrame(() => document.getElementById(view.anchor!)?.scrollIntoView({ block: "start" })); }, [view]);
-  // UX-12: old note links (#records, #memo-h) open Tasks › Earlier notes; Settings stays on More underneath. Checked on load
-  // and on in-page hash changes.
+  // A page opens at its top; an old anchor scrolls to the item it named.
+  useEffect(() => { requestAnimationFrame(() => { const el = view.anchor && document.getElementById(view.anchor); if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0 }); }); }, [view]);
+  // UX-12: old note links (#records, #memo-h) open Tasks › Earlier notes.
   useEffect(() => {
     const redirect = () => {
       const hash = window.location.hash;
       if (hash !== "#records" && hash !== "#memo-h") return;
-      // The hash is read by the Tasks dialog when it mounts; the event covers the case where it is already listening.
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#tasks-notes`);
       openTasks({ view: "records" });
     };
@@ -73,73 +83,99 @@ export default function SettingsScreen() {
     window.addEventListener("hashchange", redirect);
     return () => window.removeEventListener("hashchange", redirect);
   }, []);
-  const choose = useCallback((event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    if (id !== view.section || view.anchor) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${id}`);
-    setView({ section: id, anchor: null });
-    const tabs = document.getElementById("settings-tabs");
-    if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
-  }, [view]);
-  const shown = (id: SectionId) => view.section === id;
-  const area = useRef<HTMLDivElement>(null);
-  const [said, setSaid] = useState("");
-  const swipe = useTabSwipe(area, true, dir => {
-    const i = SECTIONS.findIndex(([id]) => id === view.section), next = SECTIONS[i + dir];
-    if (!next) return;
-    window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${next[0]}`);
-    setView({ section: next[0], anchor: null }); setSaid(`${next[1]} tab`);
-    const tabs = document.getElementById("settings-tabs");
-    if (tabs && tabs.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + tabs.getBoundingClientRect().top });
-  }, dir => Boolean(SECTIONS[SECTIONS.findIndex(([id]) => id === view.section) + dir]));
+  // Back returns to the list (the previous entry when the page was opened from it).
+  const back = useCallback(() => {
+    if (window.history.state?.fromList) window.history.back();
+    else { window.history.replaceState(null, "", window.location.pathname); setView({ page: null, anchor: null }); }
+  }, []);
+  const openPage = useCallback((page: Page) => { window.history.pushState({ fromList: true }, "", `${window.location.pathname}#${page}`); setView({ page, anchor: null }); }, []);
+
+  const prefs = usePrefs();
+  const calendarValue = useCalendarValue();
+  const gmailValue = useGmailValue();
+  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme !== "light");
+  const chooseDark = (next: boolean) => {
+    setDark(next);
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#1F1E1C" : "#FAF9F5");
+    try { localStorage.setItem("yj-theme", next ? "dark" : "light"); } catch { /* this visit only */ }
+  };
+
+  const page = view.page;
+  return <AppShell active="settings" maxWidth={640}>
+    {page ? <header className="v2-st-head">
+      <button type="button" className="v2-st-back" onClick={back}><CaretLeft size={18} weight="bold" aria-hidden="true" />Settings</button>
+      <h1 className="v2-st-title">{PAGES[page]}</h1>
+    </header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
+
+    {!page && <div className="v2-st-stack">
+      <Group title="Display" id="display-h">
+        <SwitchRow icon={Moon} tone="lav" label="Dark mode" checked={dark} onChange={chooseDark} />
+        <SegmentRow icon={TextAa} tone="lav" label="Text size" value={prefs.textSize} options={TEXT_SIZES} onChange={v => setPref("textSize", v)} />
+        <SwitchRow icon={Wind} tone="grey" label="Reduce motion" checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
+      </Group>
+
+      <Group title="General" id="general-h">
+        <SelectRow<StartScreen> icon={AppWindow} tone="mint" label="Open app to" value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: s.label }))} onChange={v => setPref("startScreen", v)} />
+        <NavRow icon={SquaresFour} tone="mint" label="Home layout" href="/?edit=layout" />
+        <WeatherRow />
+      </Group>
+
+      <Group title="Calendar" id="calendar-group-h">
+        <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />
+        <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label="Default view" value={prefs.calendarView} options={CALENDAR_VIEWS} onChange={v => setPref("calendarView", v)} />
+      </Group>
+
+      <Group title="Mail" id="mail-group-h">
+        <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={gmailValue} onClick={() => openPage("mail")} />
+        <SwitchRow icon={Bell} tone="butter" label="Badge on Attention tab" checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
+      </Group>
+
+      <Group title="Planning" id="planning-h">
+        <NavRow icon={Target} tone="lav" label="Areas and goals" onClick={() => openPage("goals")} />
+        <NavRow icon={Sparkle} tone="lav" label="Weekly themes" href="/weekly" />
+      </Group>
+
+      <Group title="Data" id="data-h">
+        <NavRow icon={DownloadSimple} tone="grey" label="Export my records" value="JSON" href="/api/account/export" download />
+        <NavRow icon={Wrench} tone="grey" label="Advanced" onClick={() => openPage("advanced")} />
+      </Group>
+
+      <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
+        <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">Sign out</span></button>
+      </li></ul></form>
+    </div>}
+
+    {page === "calendar" && <div className="v2-st-stack"><CalendarSettings todayIso={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} /></div>}
+    {page === "mail" && <div className="v2-st-stack"><MailAccount /></div>}
+    {page === "goals" && <GoalsPage />}
+    {page === "advanced" && <AdvancedPage />}
+  </AppShell>;
+}
+
+function GoalsPage() {
+  const life = usePrivateRead<LifeRead>("/api/life?view=life");
+  return <div className="v2-st-stack">{life.data ? <GoalsManager domains={life.data.life.domains} goals={life.data.life.goals} /> : <PrivateReadState read={life} />}</div>;
+}
+
+/** Everything that is about how the app is wired rather than how it behaves for you. Same components as before. */
+function AdvancedPage() {
   const projects = usePrivateRead<{ items: Array<{ id: string; title: string; status: string }> }>("/api/projects");
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-  return <AppShell active="settings" maxWidth={960}>
-    <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>
-    <nav id="settings-tabs" className="v2-tabbar v2-settings-tabs" aria-label="Settings sections">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="v2-tab-btn" aria-current={shown(id) ? "page" : undefined} onClick={event => choose(event, id)}>{label}</a>)}</nav>
-    <span className="v2-sr-only" aria-live="polite">{said}</span>
-    <div ref={area} className="v2-settings-panels" {...swipe}>
-
-    <section id="display" className="v2-settings-section" aria-labelledby="display-h" hidden={!shown("display")}>
-      <h2 id="display-h" className="v2-settings-section-title">Display</h2>
-      <div className="v2-panel"><ThemeSetting /></div>
-    </section>
-
-    <section id="connections" className="v2-settings-section" aria-labelledby="connections-h" hidden={!shown("connections")}>
-      <h2 id="connections-h" className="v2-settings-section-title">Connections</h2>
-      <ConnectionsSummary />
-      <CalendarSettings todayIso={today} />
-      <GmailSettings projects={projects.data?.items??[]} />
-      <NotionCard projects={projects} />
-      <WeatherSettings />
-    </section>
-
-    <section id="more" className="v2-settings-section" aria-labelledby="more-h" hidden={!shown("more")}>
-      <h2 id="more-h" className="v2-settings-section-title">More</h2>
-      <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
-      <section className="v2-panel" aria-labelledby="export-h">
-        <h3 id="export-h" className="v2-h2">Export my records</h3>
-        <a className="v2-btn" href="/api/account/export" style={{ alignSelf: "flex-start" }}><Download size={16} aria-hidden="true" />Download JSON</a>
-      </section>
-
-      {life.data ? <GoalsManager domains={life.data.life.domains} goals={life.data.life.goals} /> : <PrivateReadState read={life} />}
-      <section className="v2-panel" aria-labelledby="extra-h">
-        <h3 id="extra-h" className="v2-h2">Other tools</h3>
-        <div className="v2-settings-links">
-          <Link href="/test-data" className="v2-btn"><FlaskConical size={16} aria-hidden="true" />Test data</Link>
-          <Link href="/workroom" className="v2-btn"><History size={16} aria-hidden="true" />Past AI requests</Link>
-          <Link href="/weekly" className="v2-btn">Weekly themes</Link>
-        </div>
-        <details className="v2-details">
-          <summary>Data notes and roadmap</summary>
-          
-          {groupRoadmapByPeriod(ROADMAP_ITEMS).map((group: { period: string; items: Array<{ id: string; title: string; status: string }> }) => <div key={group.period}><p className="v2-meta" style={{ margin: "6px 0 2px", fontWeight: 700 }}>{group.period}</p>{group.items.map(item => <p key={item.id} className="v2-meta" style={{ margin: 0 }}>{item.title} · {roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</p>)}</div>)}
-        </details>
-      </section>
-    </section>
-    </div>
-  </AppShell>;
+  return <div className="v2-st-stack v2-st-advanced">
+    <ConnectionsSummary />
+    <GmailSettings projects={projects.data?.items ?? []} />
+    <NotionCard projects={projects} />
+    <ProjectAdmin projects={projects} goals={life.data?.life.goals ?? []} />
+    <Group title="Tools" id="extra-h">
+      <NavRow icon={Flask} tone="grey" label="Test data" href="/test-data" />
+      <NavRow icon={ClockCounterClockwise} tone="grey" label="Past AI requests" href="/workroom" />
+    </Group>
+    <details className="v2-details v2-panel">
+      <summary>Roadmap</summary>
+      {groupRoadmapByPeriod(ROADMAP_ITEMS).map((group: { period: string; items: Array<{ id: string; title: string; status: string }> }) => <div key={group.period}><p className="v2-meta" style={{ margin: "6px 0 2px", fontWeight: 700 }}>{group.period}</p>{group.items.map(item => <p key={item.id} className="v2-meta" style={{ margin: 0 }}>{item.title} · {roadmapStatusLabels[item.status as keyof typeof roadmapStatusLabels]}</p>)}</div>)}
+    </details>
+  </div>;
 }
 
 /** 영역·목표 (moved from the old 프로젝트 › 영역·목표 tab). Same API and rows; nothing deleted. */
@@ -156,8 +192,8 @@ function GoalsManager({ domains, goals }: { domains: Domain[]; goals: Goal[] }) 
     </div>
     {open === "goal" && <CreateForm type="goal" label="New goal" button="Save goal" onDone={() => setOpen(null)}>
       <Field name="title" label="Goal" placeholder="The result you want" required autoFocus />
-      <Field name="targetDate" label="Target date (optional)" type="date" />
-      <SelectField name="domainId" label="Area (optional)" options={domains.filter(item => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder="Choose an area" />
+      <Field name="targetDate" label="Target date" type="date" />
+      <SelectField name="domainId" label="Area" options={domains.filter(item => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder="Choose an area" />
     </CreateForm>}
     {open === "domain" && <CreateForm type="domain" label="New area" button="Save area" onDone={() => setOpen(null)}><Field name="name" label="Area name" placeholder="e.g. Learning and skills" required autoFocus /></CreateForm>}
     <details className="v2-details" open={goals.length > 0 && goals.length <= 6}>

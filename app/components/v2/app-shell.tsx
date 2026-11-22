@@ -10,6 +10,7 @@ import KeyboardAwareTabs from "./keyboard-tabs";
 import TabBarSwipe from "./tab-bar-swipe";
 import ScrollState from "./scroll-state";
 import Notice from "./notice";
+import { StartMarkInner as StartMark } from "./settings/start-redirect";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import IntentLink from "./intent-link";
@@ -40,7 +41,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
+      {!skeleton && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
       {!skeleton && <GmailReturnNotice />}

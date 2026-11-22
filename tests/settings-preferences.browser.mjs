@@ -1,0 +1,63 @@
+// Settings (2026-11-22): iOS grouped list whose rows really change the app — Badge on Attention tab, Text size, Reduce
+// motion, Default calendar view, Open app to (cold open of "/" only, once per session), Home layout, pages with a back
+// row and old anchors. Built Worker, isolated D1, synthetic owner; the Attention summary is a Playwright mock.
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
+const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
+const port=5423,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port});let browser;const out=process.env.OUT??'.sites-runtime/settings-preferences';mkdirSync(out,{recursive:true});
+try{
+ await h.login();
+ await h.fetch('/api/life/personal-os/bootstrap',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
+ browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
+ const ck=h.session().split(';')[0],i=ck.indexOf('=');
+ const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
+ // Attention badge: a mocked summary with 7 unconfirmed.
+ await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ // badge visible, then off
+ await p.locator('.v2-tab-badge').first().waitFor({timeout:15000});
+ await p.getByRole('switch',{name:'Badge on Attention tab'}).click();
+ assert.equal(await p.locator('.v2-tab-badge').count(),0,'badge hidden');
+ // text size large → html data-text
+ await p.getByRole('button',{name:'Large text'}).click();
+ assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large');
+ // reduce motion
+ await p.getByRole('switch',{name:'Reduce motion'}).click();
+ assert.equal(await p.evaluate(()=>document.documentElement.dataset.motion),'reduce');
+ // default view week, open app to calendar
+ await p.getByLabel('Default view').selectOption('week');
+ await p.getByLabel('Open app to').selectOption('30days');
+ assert.equal(await p.locator('.v2-st-pick',{hasText:'Open app to'}).locator('.v2-st-value').innerText(),'30 Days');
+ // persisted across reload, applied before paint
+ await p.reload();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
+ assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
+ // calendar default view
+ await p.goto(origin+'/calendar');await p.locator('[aria-pressed="true"]',{hasText:'Week'}).waitFor({timeout:15000});
+ assert.match(p.url(),/view=week/);
+ await p.goto(origin+'/calendar?view=day');await p.locator('[aria-pressed="true"]',{hasText:'Day'}).waitFor();
+ // Home layout editor via ?edit=layout
+ await p.goto(origin+'/?edit=layout');
+ await p.locator('.v2-home-editor').waitFor();assert.equal(new URL(p.url()).search,'','?edit=layout is dropped');
+ await p.screenshot({path:out+'/home-large.png',fullPage:false});
+ // Start screen: new session (new page in a fresh context sharing storage) → '/' goes to 30 Days
+ const state=await c.storageState();
+ const c2=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,storageState:state});
+ const p2=await c2.newPage();await p2.goto(origin+'/');await p2.waitForURL(/\/projects\/30days/,{timeout:20000});
+ await p2.locator('.v2-30d-items').first().waitFor({timeout:20000});await p2.screenshot({path:out+'/start-30d-large.png'});
+ // Home tab later shows Home
+ await p2.goto(origin+'/');await p2.waitForTimeout(2500);assert.equal(new URL(p2.url()).pathname,'/','later Home stays Home');
+ // Settings sub pages + back
+ await p.goto(origin+'/settings');await p.getByRole('button',{name:/Advanced/}).click();await p.getByRole('heading',{name:'Advanced',exact:true}).waitFor();
+ await p.getByRole('button',{name:'Settings'}).click();await p.getByRole('heading',{name:'Settings'}).waitFor();assert.equal(new URL(p.url()).hash,'');
+ await p.goto(origin+'/settings#gcal-h');await p.getByRole('heading',{name:'Calendar',exact:true}).waitFor();
+ await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'Areas and goals'}).first().waitFor();
+ const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0);
+ assert.deepEqual(errs,[]);
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors');
+}finally{await browser?.close();await h.close();}
+
