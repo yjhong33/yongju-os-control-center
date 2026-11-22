@@ -10,7 +10,7 @@ type Goal = { id: string; domainId: string | null; title: string; description: s
 type Project = { id: string; goalId: string | null; title: string; description: string | null; status: string };
 type Entry = { id: string; occurredAt: string; title: string; body: string; goalId: string | null; projectId: string | null; sourceType: string; createdAt: string };
 
-export default function LifeWorkspace({ data, footprint }: { data: { domains: Domain[]; goals: Goal[]; projects: Project[]; journal: Entry[] }; footprint: Entry[] }) {
+export default function LifeWorkspace({ data, footprint, today }: { data: { domains: Domain[]; goals: Goal[]; projects: Project[]; journal: Entry[] }; footprint: Entry[]; today: string }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
       <div className="space-y-6">
@@ -49,7 +49,7 @@ export default function LifeWorkspace({ data, footprint }: { data: { domains: Do
           <SectionHeading icon={<History className="h-4 w-4" />} eyebrow="기록" title="나의 발자취" detail="한 일과 배운 점을 날짜순으로 남깁니다." />
           <div className="mt-5"><CreateForm type="journal" label="오늘 기록하기" button="발자취 저장">
             <Field name="title" label="오늘 남길 제목" placeholder="예: 장비 교육에서 알게 된 점" required />
-            <Field name="occurredAt" label="날짜" type="date" defaultValue={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} required />
+            <Field name="occurredAt" label="날짜" type="date" defaultValue={today} required />
             <SelectField name="goalId" label="연결할 목표 (선택)" options={data.goals.map(({ id, title }) => ({ id, name: title }))} placeholder="목표 선택" />
             <SelectField name="projectId" label="연결할 프로젝트 (선택)" options={data.projects.map(({ id, title }) => ({ id, name: title }))} placeholder="프로젝트 선택" />
             <TextAreaField name="body" label="무엇을 했고, 무엇을 배웠나요?" placeholder="사실과 느낀 점, 다음 행동을 적어 보세요." required />

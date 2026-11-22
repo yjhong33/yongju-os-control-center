@@ -1,12 +1,14 @@
 import { env } from "cloudflare:workers";
 import { NextResponse } from "next/server";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { getAppConfig } from "@/lib/app/config";
 import { createAiRequestStore } from "@/lib/ai/ai-request-store.mjs";
 import { generateAiDraft } from "@/lib/ai/gemini-runtime.mjs";
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getChatGPTUser();
+  const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
+  if (!getAppConfig().features.workroom) return NextResponse.json({ error: "이 기능은 제공하지 않습니다." }, { status: 404 });
   if (!env.DB) return NextResponse.json({ error: "실행 저장소를 사용할 수 없습니다." }, { status: 503 });
   const apiKey = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Gemini 연결 대기 중입니다. API 키가 연결되면 AI 생성을 시작할 수 있습니다." }, { status: 503 });

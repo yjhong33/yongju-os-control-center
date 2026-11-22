@@ -63,3 +63,7 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 ## D-016 생성형 AI의 실행 위치
 
 2026-10-05 사용자 결정으로 YONGJU OS 사이트 내부의 OpenAI·Gemini·Anthropic 등 생성형 모델 API 호출을 현재 제품 범위에서 제외한다. 용주는 ChatGPT 또는 Claude 프로젝트에서 지침과 자료를 사용해 AI 작업을 직접 실행하고, 사이트는 일정·프로젝트·자료·저장된 결과와 이력을 관리한다. D-014의 Gemini provider 선택은 이전 실행안으로 보존하되 현재 제품 방향에서는 superseded다. 기존 Gemini runtime 및 secret은 별도 Ready TASK에서 사용처·데이터·배포 영향을 확인하고 정리하며, 본 결정만으로 production secret이나 데이터를 삭제하지 않는다. Calendar·Notion 등 업무 데이터 연결은 LLM 호출과 별개로 각기 검토한다.
+
+## D-020 지인 배포판(service edition) 분리
+
+2026-11-22 사용자 요청에 따라 같은 코드베이스에 `APP_EDITION` 설정을 두고, 기본값 `personal`은 기존 ChatGPT Sites 배포를 그대로 유지한다. `service`는 사용자의 별도 Cloudflare 계정(Workers + D1)에 배포하며 Google 로그인(OIDC 코드 흐름 + PKCE, 기본 scope만), 사용자별 시간대 설정, 앱 내 계정 삭제, PWA 설치를 제공하고 AI 작업실·로드맵·Notion 진단은 숨긴다. 첫 목표는 Play 내부 테스트 트랙으로 지인 몇 명에게 배포하는 것이며 정식 출시·결제·Calendar 연동은 범위 밖이다. 인증·스키마·배포 설정은 원래 Codex 소유이지만 사용자가 "코드 작업을 전부 진행"하도록 지시해 Claude Code가 구현했고, 병합 전 Codex 검토를 권장한다. 번호 D-018·D-019는 미병합 Task 29용으로 비워 둔다(`docs/redesign/00-audit.md` A6).

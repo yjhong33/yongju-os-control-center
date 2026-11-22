@@ -2,7 +2,9 @@ import Link from "next/link";
 import { env } from "cloudflare:workers";
 import { ArrowLeft, Bot, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { requireChatGPTUser } from "@/app/chatgpt-auth";
+import { requireUser } from "@/lib/auth/current-user";
+import { redirect } from "next/navigation";
+import { getAppConfig } from "@/lib/app/config";
 import { createAiRequestStore } from "@/lib/ai/ai-request-store.mjs";
 import { createLifeDataStore } from "@/lib/life/life-data-store.mjs";
 import WorkroomWorkspace from "./workroom-workspace";
@@ -14,7 +16,8 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function WorkroomPage() {
-  const user = await requireChatGPTUser("/workroom");
+  if (!getAppConfig().features.workroom) redirect("/");
+  const user = await requireUser("/workroom");
   let requests: Array<{ id: string; requestText: string; desiredOutput: string | null; requestedRole: string; goalId: string | null; projectId: string | null; status: string; createdAt: string; runId: string | null; runStatus: string | null; executionMode: string | null; outputText: string | null; runCreatedAt: string | null; reviewDecision: string | null; reviewNote: string | null; reviewCreatedAt: string | null }> = [];
   let goals: Array<{ id: string; title: string }> = [];
   let projects: Array<{ id: string; title: string; goalId: string | null }> = [];

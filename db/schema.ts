@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const notionSnapshot = sqliteTable("notion_snapshot", {
   scope: text("scope").primaryKey(),
@@ -149,3 +149,38 @@ export const aiReviews = sqliteTable(
   },
   (table) => [index("ai_reviews_user_run_created_idx").on(table.userId, table.runId, table.createdAt)],
 );
+
+// Service edition: accounts signed in with Google, their sessions, and per-user settings.
+export const authUsers = sqliteTable(
+  "auth_users",
+  {
+    id: text("id").primaryKey(),
+    provider: text("provider").notNull(),
+    providerSubject: text("provider_subject").notNull(),
+    email: text("email").notNull(),
+    name: text("name"),
+    createdAt: text("created_at").notNull(),
+    lastLoginAt: text("last_login_at").notNull(),
+  },
+  (table) => [uniqueIndex("auth_users_provider_subject_idx").on(table.provider, table.providerSubject)],
+);
+
+export const authSessions = sqliteTable(
+  "auth_sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: text("user_id").notNull(),
+    createdAt: text("created_at").notNull(),
+    expiresAt: text("expires_at").notNull(),
+  },
+  (table) => [index("auth_sessions_user_idx").on(table.userId)],
+);
+
+export const userSettings = sqliteTable("user_settings", {
+  userId: text("user_id").primaryKey(),
+  displayName: text("display_name"),
+  timeZone: text("time_zone").notNull(),
+  onboardedAt: text("onboarded_at"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

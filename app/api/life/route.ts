@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
 import { NextResponse } from "next/server";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { createLifeDataStore, validateLifeInput } from "@/lib/life/life-data-store.mjs";
 
 export async function POST(request: Request) {
-  const user = await getChatGPTUser();
+  const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
   if (!env.DB) return NextResponse.json({ error: "기록 저장소를 사용할 수 없습니다." }, { status: 503 });
 

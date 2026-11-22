@@ -1,7 +1,10 @@
 import { env } from "cloudflare:workers";
 import Link from "next/link";
-import { BookOpenCheck, CalendarCheck2, ChevronLeft, ChevronRight, Clock3, History, LockKeyhole, NotebookPen, Sparkles, Target } from "lucide-react";
-import { requireChatGPTUser } from "@/app/chatgpt-auth";
+import { BookOpenCheck, CalendarCheck2, ChevronLeft, ChevronRight, Clock3, History, NotebookPen, Target } from "lucide-react";
+import { requireUser } from "@/lib/auth/current-user";
+import { getAppConfig } from "@/lib/app/config";
+import { dateInZone, formatCalendarDate } from "@/lib/time/zoned-date.mjs";
+import { AccessCard, BrandBlock } from "@/app/components/brand-block";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createLamJournalStore } from "@/lib/lam/lam-journal-store.mjs";
@@ -33,8 +36,9 @@ type JournalEntry = {
 const depthLabels = { lighter: "조금 더 쉽게", same: "같은 깊이로", deeper: "더 깊게" } as const;
 
 export default async function LamJournalPage() {
-  const user = await requireChatGPTUser("/lam-journal");
-  const today = kstDate(new Date());
+  const user = await requireUser("/lam-journal");
+  const config = getAppConfig();
+  const today = dateInZone(new Date(), user.timeZone);
   let entries: JournalEntry[] = [];
   let storageAvailable = Boolean(env.DB);
 
@@ -54,33 +58,27 @@ export default async function LamJournalPage() {
     <main className="min-h-screen bg-[#07101f] pb-24 text-slate-100 lg:pb-0">
       <div className="grid min-h-screen lg:grid-cols-[258px_minmax(0,1fr)]">
         <aside className="hidden border-r border-white/8 bg-[#091426] px-5 py-6 lg:flex lg:flex-col">
-          <Link href="/" className="flex items-center gap-3 px-2">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f] shadow-[0_0_30px_rgba(34,211,238,.24)]"><Sparkles className="h-5 w-5" /></span>
-            <span><span className="block font-semibold tracking-tight">YONGJU OS</span><span className="block text-xs text-slate-500">CONTROL CENTER</span></span>
-          </Link>
+          <Link href="/"><BrandBlock subtitle={config.edition === "service" ? undefined : "CONTROL CENTER"} /></Link>
           <SidebarNav active="lam" />
-          <div className="mt-auto rounded-2xl border border-white/8 bg-white/[.03] p-4">
-            <div className="flex items-center gap-2 text-sm text-slate-300"><LockKeyhole className="h-4 w-4 text-emerald-400" />Owner-only</div>
-            <p className="mt-2 text-xs leading-5 text-slate-500">학습 기록은 개인 D1 원장에만 보존됩니다.</p>
-          </div>
+          <AccessCard name={user.displayName} />
         </aside>
 
         <section className="min-w-0">
           <header className="flex min-h-16 items-center justify-between gap-3 border-b border-white/8 px-4 py-3 sm:px-7">
             <div className="flex min-w-0 items-center gap-3">
-              <Button asChild variant="ghost" size="icon" className="shrink-0 text-slate-400 lg:hidden"><Link href="/" aria-label="Mission Control로 돌아가기"><ChevronLeft /></Link></Button>
-              <div className="min-w-0"><h1 className="truncate text-base font-semibold sm:text-lg">Lam 학습일지</h1><p className="hidden text-xs text-slate-500 sm:block">답하고 · 틀리고 · 다시 이해한 기록</p></div>
+              <Button asChild variant="ghost" size="icon" className="shrink-0 text-slate-400 lg:hidden"><Link href="/" aria-label="홈으로 돌아가기"><ChevronLeft /></Link></Button>
+              <div className="min-w-0"><h1 className="truncate text-base font-semibold sm:text-lg">{config.learningLabel}</h1><p className="hidden text-xs text-slate-500 sm:block">답하고 · 틀리고 · 다시 이해한 기록</p></div>
             </div>
             <div className="flex items-center gap-2"><SearchLink /><Badge className={storageAvailable ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300" : "border-rose-400/20 bg-rose-400/10 text-rose-300"}>{storageAvailable ? "저장소 연결" : "저장소 확인 필요"}</Badge></div>
           </header>
 
-          <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow="현재 위치 · Lam 학습일지" title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>
+          <div className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-7 sm:pt-6"><MobilePageHeader icon={<NotebookPen className="h-5 w-5" />} eyebrow={`현재 위치 · ${config.learningLabel}`} title="오늘 배운 것을 남기는 곳" description="답변·오답·막힌 지점과 다음 복습을 한 번에 기록해 학습 흐름을 이어갑니다." action={{ href: "#new-entry-title", label: "오늘 학습 기록 시작" }} /></div>
 
           <div className="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-7">
             <section className="overflow-hidden rounded-3xl border border-cyan-400/15 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.14),transparent_45%),linear-gradient(145deg,#0d1c33,#0a1629)] p-5 sm:p-7">
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-[.18em] text-cyan-300/70">Lam Learning Log</p>
+                  <p className="text-xs font-medium uppercase tracking-[.18em] text-cyan-300/70">{config.edition === "service" ? "Learning Log" : "Lam Learning Log"}</p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">지금까지의 학습 현황</h2>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">정해진 커리큘럼 총량이 없어 진행률(%)은 계산하지 않습니다. 실제 기록된 횟수와 시간만 보여줍니다.</p>
                 </div>
@@ -174,10 +172,6 @@ function Note({ title, body, tone }: { title: string; body: string; tone: "rose"
   return <div className={`rounded-2xl border p-4 ${classes}`}><p className="text-xs font-medium">{title}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-400">{body}</p></div>;
 }
 
-function kstDate(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-}
-
 function formatStudyDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(new Date(`${value}T12:00:00+09:00`));
+  return formatCalendarDate(value, { year: "numeric", month: "long", day: "numeric", weekday: "short" });
 }

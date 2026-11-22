@@ -188,6 +188,7 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0002_robust_colossus",
     "0003_freezing_black_panther",
     "0004_free_madame_masque",
+    "0005_service_accounts",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4]);
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), [0, 1, 2, 3, 4, 5]);
 });

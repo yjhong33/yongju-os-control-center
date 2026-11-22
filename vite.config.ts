@@ -13,15 +13,35 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
+// Service edition self-hosting (own Cloudflare account). Only active when these
+// build-time variables are set; the ChatGPT Sites build ignores them. Secrets such as
+// GOOGLE_CLIENT_SECRET are never read here: set them with `wrangler secret put`.
+const serviceDeploy = process.env.SERVICE_D1_DATABASE_ID
+  ? {
+      workerName: process.env.SERVICE_WORKER_NAME || "yongju-os-service",
+      databaseName: process.env.SERVICE_D1_DATABASE_NAME || "yongju-os-service",
+      databaseId: process.env.SERVICE_D1_DATABASE_ID,
+      vars: Object.fromEntries(
+        [
+          ["APP_EDITION", "service"],
+          ...["APP_NAME", "APP_BASE_URL", "GOOGLE_CLIENT_ID", "ALLOWED_EMAILS", "SUPPORT_EMAIL", "ANDROID_PACKAGE_NAME", "ANDROID_CERT_SHA256"].map(
+            (key) => [key, process.env[key]] as const,
+          ),
+        ].filter((entry): entry is readonly [string, string] => Boolean(entry[1])),
+      ),
+    }
+  : null;
+
 const localBindingConfig = {
+  ...(serviceDeploy ? { name: serviceDeploy.workerName, vars: serviceDeploy.vars } : {}),
   main: "vinext/server/fetch-handler",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: serviceDeploy?.databaseName ?? "site-creator-d1",
+          database_id: serviceDeploy?.databaseId ?? SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
         },
       ]
     : [],

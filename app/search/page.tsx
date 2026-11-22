@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { env } from "cloudflare:workers";
 import { ArrowLeft, Search, Sparkles } from "lucide-react";
-import { requireChatGPTUser } from "@/app/chatgpt-auth";
+import { requireUser } from "@/lib/auth/current-user";
+import { getAppConfig } from "@/lib/app/config";
+import { formatCalendarDate, formatInstant } from "@/lib/time/zoned-date.mjs";
 import { createSearchStore } from "@/lib/search/search-store.mjs";
 import MobileNav from "@/app/components/mobile-nav";
 
@@ -19,7 +21,8 @@ type SearchResult = {
 };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const user = await requireChatGPTUser("/search");
+  const user = await requireUser("/search");
+  const config = getAppConfig();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
   let results: SearchResult[] = [];
@@ -39,20 +42,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <div className="mx-auto max-w-[900px] px-4 py-5 sm:px-7 lg:px-10">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-5">
           <div className="flex items-center gap-3">
-            <Link href="/" aria-label="Mission Control로 돌아가기" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/5"><ArrowLeft className="h-4 w-4" /></Link>
+            <Link href="/" aria-label="홈으로 돌아가기" className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/5"><ArrowLeft className="h-4 w-4" /></Link>
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-[#07101f]"><Search className="h-5 w-5" /></div>
-            <div><p className="text-xs font-medium tracking-[.18em] text-cyan-300">YONGJU OS · SEARCH</p><h1 className="text-xl font-semibold">통합 검색</h1></div>
+            <div><p className="text-xs font-medium tracking-[.18em] text-cyan-300">{config.appName} · SEARCH</p><h1 className="text-xl font-semibold">통합 검색</h1></div>
           </div>
         </header>
 
-        <p className="mt-5 text-sm leading-6 text-slate-400">목표·프로젝트·발자취·Lam 학습일지·AI 요청을 한 번에 찾습니다. 내 계정으로 저장된 기록만 검색됩니다.</p>
+        <p className="mt-5 text-sm leading-6 text-slate-400">{config.features.workroom ? "목표·프로젝트·발자취·Lam 학습일지·AI 요청을 한 번에 찾습니다." : `목표·프로젝트·발자취·${config.learningLabel}를 한 번에 찾습니다.`} 내 계정으로 저장된 기록만 검색됩니다.</p>
 
         <form action="/search" method="GET" className="mt-5 flex items-center gap-2">
           <input
             type="search"
             name="q"
             defaultValue={query}
-            placeholder="예: CVD, 포장재, 포닥"
+            placeholder={config.edition === "service" ? "예: 운동, 회의, 독서" : "예: CVD, 포장재, 포닥"}
             maxLength={200}
             autoFocus
             className="h-12 flex-1 rounded-xl border border-white/10 bg-[#0b1729] px-4 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
@@ -82,8 +85,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {results.map((item) => (
                 <Link key={item.id} href={item.href} className="block rounded-2xl border border-white/8 bg-[#0b1729] p-4 transition hover:border-cyan-300/30 hover:bg-[#0d1c33] sm:p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-cyan-400/15 bg-cyan-400/[.06] px-2.5 py-0.5 text-xs text-cyan-300">{item.typeLabel}</span>
-                    <time className="text-xs text-slate-500">{formatDate(item.occurredAt)}</time>
+                    <span className="rounded-full border border-cyan-400/15 bg-cyan-400/[.06] px-2.5 py-0.5 text-xs text-cyan-300">{item.type === "lam" ? config.learningLabel : item.typeLabel}</span>
+                    <time className="text-xs text-slate-500">{formatDate(item.occurredAt, user.timeZone)}</time>
                   </div>
                   <h2 className="mt-2 font-semibold text-slate-100">{item.title}</h2>
                   {item.snippet && <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-400">{item.snippet}</p>}
@@ -100,8 +103,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
 }
 
-function formatDate(value: string) {
-  const parsed = new Date(value.length === 10 ? `${value}T00:00:00+09:00` : value);
-  if (Number.isNaN(parsed.getTime())) return "날짜 확인 필요";
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "numeric" }).format(parsed);
+function formatDate(value: string, timeZone: string) {
+  const options = { year: "numeric", month: "short", day: "numeric" } as const;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatCalendarDate(value, options);
+  if (Number.isNaN(new Date(value).getTime())) return "날짜 확인 필요";
+  return formatInstant(value, timeZone, options);
 }

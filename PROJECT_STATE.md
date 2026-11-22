@@ -2,6 +2,7 @@
 
 ## 현재
 
+- 2026-11-22 지인 배포판(D-020): `APP_EDITION=service`로 Google 로그인·사용자별 시간대·계정 삭제·설치형 앱을 구현했다. 개인용 Sites 배포는 기본값 `personal`로 변경 없음. 실제 Google·Cloudflare·Play 연결과 배포는 아직 하지 않았다 — `TASKS/2026-11-22-service-edition-friends-release.md`, `docs/deploy/service-edition.md`
 - Phase: 2 진행 — Task 20 AI 라이프 운영체제 제품 설계, Task 21 Life Data Core, Task 22 AI Workroom Shell, Task 25 내부 Run·Review 완료, Task 27·28 Partial(구현·검증 완료, 배포 대기)
 - 사이트: Mission Control v33 owner-only 배포 완료(코드 기준 최신은 Task 28, 배포 전). AI 작업실 내부 실행·결과·검토 흐름 반영
 - AI 실행 원칙: 2026-10-05 최신 결정 D-016에 따라 사이트 내 생성형 모델 API는 현재 목표 범위에서 제외. ChatGPT·Claude 프로젝트에서 직접 실행하고 사이트는 결과·이력을 관리한다. `main`에는 Task 28의 Gemini 호출 코드가 남아 있어 별도 정리 TASK가 필요하며, Gemini key 연결은 현재 blocker가 아니다.
@@ -151,6 +152,7 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 
 ## 다음 행동
 
+0. 지인 배포판: Google OAuth 클라이언트 생성 → 본인 Cloudflare D1 생성·`pnpm service:migrate` → `pnpm service:deploy` → 실제 로그인 1회 확인 → Android 앱(PWABuilder) → Play 내부 테스트.
 1. `GEMINI_API_KEY`를 Site secret으로 연결하고 실제 호출 1회·D1 저장을 검증한다(모델 id `gemini-2.5-flash`가 현재도 유효한지 먼저 확인).
 2. Task 27·28 변경을 PR로 올리고, Sites 배포 자격 증명을 가진 세션/사용자가 owner-only 배포와 실제 모바일·데스크톱 화면 확인을 수행한다.
 3. Google Calendar 실제 OAuth 연동(로드맵 rm-3)과 `/life`·`/workroom` 비주얼 통일(로드맵 rm-5)을 다음 TASK로 설계한다.

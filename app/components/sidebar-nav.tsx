@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { NAV_ITEMS, type NavKey } from "./nav-items";
+import { getAppConfig } from "@/lib/app/config";
+import { sidebarItems, type NavKey } from "./nav-items";
 
 export default function SidebarNav({ active }: { active: NavKey | "search" }) {
   return (
     <nav className="mt-9 space-y-1" aria-label="주요 메뉴">
-      {NAV_ITEMS.map(({ key, href, sidebarLabel, icon: Icon }) => {
+      {sidebarItems(getAppConfig()).map(({ key, href, sidebarLabel, icon: Icon }) => {
         const isActive = active === key;
         return (
           <Link
