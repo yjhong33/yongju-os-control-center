@@ -92,3 +92,16 @@ User feedback: peach still reads pink; make Light like Claude's light mode with 
   destructive. Boot and status-bar colours match.
 - Verification: `tests/ios-look.browser.mjs` light background rgb(250, 249, 245); test:all; validate; typecheck; lint
   baseline unchanged.
+
+## Event editor (2026-11-22)
+
+User request: remove the e-mail (Calendar account), Location and Notes fields; put Date and End date on one row like
+Start and End.
+
+- `event-editor.tsx`: no Calendar select or "Google · Primary" line, no Location or Notes. New events go to the default
+  writable calendar (as before when only one exists); editing keeps the event's calendar, location and notes unchanged
+  (still carried in the form, so saving never wipes them). Permission errors still show.
+- Date | End date and Start | End are two-column rows (`.v2-ev-pair`); Save (wide) and Close sit side by side in both
+  themes, no glow.
+- Verification: `tests/ios-look.browser.mjs` (no Location/Notes/Calendar, Date and End date on one row, no sideways
+  scroll, Light and Dark), `tests/ux16-calendar-week-endtime.browser.mjs`, calendar-fill-delete; test:all 715 pass.

@@ -35,7 +35,7 @@ try{
    // Like Gmail's labels.list: no message counts (the transport reports 0). Daily has no mail stored yet (its filter skips the Inbox).
    if(u.pathname==='/api/gmail/labels')return r.fulfill({json:{state:'connected',source:'gmail',labels:[{id:'Label_1',name:'LAM',messagesTotal:0},{id:'Label_2',name:'특허',messagesTotal:0},{id:'Label_9',name:'Daily',messagesTotal:0}]}});
    if(u.pathname==='/api/gmail/attention/label-sync'){labelSyncs.push(r.request().postDataJSON().labelId);dailyStored=true;return r.fulfill({json:{ok:true,labelId:'Label_9',listed:1,stored:1}});}
-   if(u.pathname==='/api/gmail/attention'){lastLabel=u.searchParams.get('label');assert.equal(u.searchParams.get('scope'),'inbox');const items=lastLabel==='Label_9'?(dailyStored?[daily]:[]):lastLabel?mails.filter(x=>x.labels.includes(lastLabel)):mails;return r.fulfill({json:{ok:true,state:'connected',items,pinned:[],summary:{total:items.length,unconfirmed:items.length,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});}
+   if(u.pathname==='/api/gmail/attention'){if(u.searchParams.get('scope')!=='inbox')return r.fulfill({json:{ok:true,state:'connected',items:mails,pinned:[],summary:{total:3,unconfirmed:3,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});lastLabel=u.searchParams.get('label');const items=lastLabel==='Label_9'?(dailyStored?[daily]:[]):lastLabel?mails.filter(x=>x.labels.includes(lastLabel)):mails;return r.fulfill({json:{ok:true,state:'connected',items,pinned:[],summary:{total:items.length,unconfirmed:items.length,confirmed:0},page:{limit:50,hasMore:false,nextCursor:null},sync:{moreAvailable:false}}});}
    if(u.pathname==='/api/gmail/attention/recheck')return r.fulfill({json:{ok:true,checked:0,removed:[]}});
    return r.fulfill({json:{ok:true,state:'connected'}});});
   await p.route('**/api/calendar/**',r=>{const u=new URL(r.request().url());
@@ -65,6 +65,14 @@ try{
   // Two checked items show the pressed (mint) state in the screenshot.
   for(const n of [0,2]){const it=p.locator('.v2-home-todo-item').nth(n);if(await it.getAttribute('aria-pressed')!=='true')await it.click();}await p.waitForTimeout(400);
   await p.screenshot({path:`${out}/home-${theme}.png`,fullPage:true});
+  // New event (2026-11-22): no Calendar/Location/Notes fields; Date | End date and Start | End share a row each.
+  await p.getByRole('button',{name:'Add event',exact:true}).click();const ev=p.locator('.v2-home-add form');await ev.getByLabel('Title').waitFor();
+  for(const gone of ['Location','Notes'])assert.equal(await ev.getByLabel(gone).count(),0,`no ${gone}`);
+  assert.equal(await ev.getByRole('combobox',{name:'Calendar'}).count(),0,'no Calendar (account) field');assert.equal(await ev.getByText('@').count(),0);
+  const rows=await ev.evaluate(f=>{const box=l=>[...f.querySelectorAll('label')].find(x=>x.textContent.trim().startsWith(l)).getBoundingClientRect();const d=box('Date'),e=box('End date');return {d:d.top,e:e.top,dR:d.right,eL:e.left,w:f.getBoundingClientRect().width,sw:document.documentElement.scrollWidth-innerWidth};});
+  assert.equal(Math.round(rows.d),Math.round(rows.e),'Date and End date on one row');assert.ok(rows.dR<=rows.eL+1,'side by side');assert.equal(rows.sw,0,'no sideways scroll');
+  await ev.scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/event-${theme}.png`,fullPage:true});
+  await p.getByRole('button',{name:'Close new event'}).click();
   // Mail: All + label tabs; a label narrows the list.
   await p.goto(origin+'/attention');const tabs=p.getByRole('group',{name:'Gmail labels'});await tabs.getByRole('button',{name:/^LAM/}).waitFor();
   assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','LAM 1','특허 1','Daily'],'every Gmail label is a tab, even with no mail stored yet');

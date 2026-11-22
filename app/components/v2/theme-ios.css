@@ -371,3 +371,16 @@ html[data-theme="dark"] .v2-root {
 }
 html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: var(--hue-butter); --day-fill: var(--hue-butter-fill); --day-bg: var(--hue-butter-bg); }
 html[data-theme="light"] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: #EFE3D3; }
+
+/* Event editor: two fields per row (Date | End date, Start | End); date inputs fit half the width on phones. */
+.v2-ev-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.v2-ev-pair .v2-label { min-width: 0; }
+.v2-ev-pair .v2-control { min-width: 0; width: 100%; box-sizing: border-box; }
+.v2-ev-pair input[type="date"], .v2-ev-pair input[type="time"] { -webkit-appearance: none; appearance: none; text-align: left; }
+.v2-ev-pair input::-webkit-date-and-time-value { text-align: left; }
+/* Event editor actions: Save (wide) and Close side by side in both themes; no glow on the primary button. */
+html[data-theme] .v2-root .v2-weekly-form .v2-form-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+html[data-theme] .v2-root .v2-weekly-form .v2-form-actions .v2-btn { width: auto; min-height: 44px; margin: 0; }
+html[data-theme] .v2-root .v2-weekly-form .v2-form-actions:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr) auto auto; }
+html[data-theme] .v2-root .v2-btn-primary { box-shadow: none; }
+html[data-theme] .v2-root .v2-weekly-form .v2-form-actions .v2-btn:not(.v2-btn-primary) { border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-text) !important; box-shadow: none; }

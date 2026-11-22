@@ -110,25 +110,22 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     <form className="v2-weekly-form" aria-busy={busy || undefined} onSubmit={e => { e.preventDefault(); save(); }} noValidate>
       <h2 className="v2-h2">{original ? "Edit event" : "New event"}</h2>
       {!permission.canSave && <p id="event-save-blocked" className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>{permission.reason ?? "Saving isn’t available right now."} {permission.action ? <a href={permission.action.href} target="_blank" rel="noopener noreferrer" className="v2-btn v2-btn-soft v2-perm-action">{permission.action.label}</a> : <Link href="/settings#gcal-h">Manage Google Calendar</Link>}</p>}
-      {!original&&permission.canSelectCalendar?<>
-        <label className="v2-label">Calendar<select className="v2-control" value={calendarId} disabled={locked||targets.loading} onChange={e=>setCalendarId(e.target.value)}>
-          {!targets.items.length&&<option value="">{targets.loading?"Loading calendars…":"No writable calendar"}</option>}
-          {targets.items.map(c=><option key={c.id} value={c.id} disabled={!c.canCreate}>{c.title}{c.canCreate?"":" · Read only"}</option>)}
-        </select></label>
-        {targets.error&&<p role="alert" className="v2-meta">Couldn’t load calendar permissions. <button type="button" className="v2-link-btn" disabled={locked} onClick={()=>{setTargets(t=>({...t,loading:true,error:false}));setTargetRetry(n=>n+1);}}>Try again</button></p>}
-      </>:<p className="v2-cal-target"><span className="v2-meta">Calendar</span><b>Google · {calendarId==="primary"?"Primary":calendarId}</b></p>}
+      {/* 2026-11-22 (user): no Calendar (account e-mail) field, Location or Notes. New events go to the default writable
+          calendar chosen above; editing keeps the event's calendar, location and notes unchanged (they stay in the form). */}
+      {!original&&permission.canSelectCalendar&&(targets.error||(!targets.loading&&!targetAllowed))&&<p role="alert" className="v2-meta">{targets.error?<>Couldn’t load calendar permissions. <button type="button" className="v2-link-btn" disabled={locked} onClick={()=>{setTargets(t=>({...t,loading:true,error:false}));setTargetRetry(n=>n+1);}}>Try again</button></>:"No writable Google calendar."}</p>}
       {original&&permission.canSelectCalendar&&!targetAllowed&&<p role="status" className="v2-meta">{targets.loading?"Checking calendar permission…":targets.error?"Couldn’t verify calendar access. Close and reopen the editor to retry.":"This calendar is read-only or no longer available."}</p>}
       {!original&&permission.needsSelectionAuthorization&&<p className="v2-meta" style={{margin:0}}><a href={source.selectionConnectUrl} target="_blank" rel="noopener noreferrer">Choose calendars and grant access</a> · Opens a new tab; return here after consent.</p>}
       <label className="v2-label">Title<input className="v2-control" value={form.title} maxLength={300} required aria-required="true" autoFocus={editor.mode === "new"} onChange={e => set({ title: e.target.value })} disabled={locked} /></label>
-      <label className="v2-label">Date<input type="date" className="v2-control" value={form.date} onChange={e => set({ date: e.target.value, ...(form.endDate===form.date?{endDate:e.target.value}:{}) })} disabled={locked} /></label>
-      <label className="v2-label">End date<input type="date" className="v2-control" min={form.date} value={form.endDate} onChange={e=>set({endDate:e.target.value})} disabled={locked}/></label>
+      {/* Date and End date on one row, like Start and End (user request 2026-11-22). */}
+      <div className="v2-ev-pair">
+        <label className="v2-label">Date<input type="date" className="v2-control" value={form.date} onChange={e => set({ date: e.target.value, ...(form.endDate===form.date?{endDate:e.target.value}:{}) })} disabled={locked} /></label>
+        <label className="v2-label">End date<input type="date" className="v2-control" min={form.date} value={form.endDate} onChange={e=>set({endDate:e.target.value})} disabled={locked}/></label>
+      </div>
       <label className="v2-label" style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}><input type="checkbox" checked={form.allDay} onChange={e => set({ allDay: e.target.checked })} disabled={locked} style={{ width: 20, height: 20 }} />All day</label>
-      {!form.allDay && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+      {!form.allDay && <div className="v2-ev-pair">
         <label className="v2-label">Start<input type="time" className="v2-control" value={form.startTime} onChange={e => setStart(e.target.value)} disabled={locked} /></label>
         <label className="v2-label">End<input type="time" className="v2-control" value={form.endTime} onChange={e => set({ endTime: e.target.value })} disabled={locked} /></label>
       </div>}
-      <label className="v2-label">Location<input className="v2-control" value={form.location} onChange={e => set({ location: e.target.value })} disabled={locked} /></label>
-      <label className="v2-label">Notes<textarea className="v2-control" rows={3} value={form.description} onChange={e => set({ description: e.target.value })} disabled={locked} /></label>
       <div className="v2-form-actions">
         <button type="submit" className="v2-btn v2-btn-primary" disabled={busy || state.phase === "unknown" || !permission.canSave || !targetAllowed} aria-describedby={permission.canSave ? undefined : "event-save-blocked"}>{state.phase === "saving" ? "Saving…" : "Save"}</button>
         {state.phase === "unknown" || state.phase === "verifying" ? <button type="button" className="v2-btn" onClick={verify} disabled={state.phase === "verifying"}>{state.phase === "verifying" ? "Checking…" : "Check result"}</button> : null}
