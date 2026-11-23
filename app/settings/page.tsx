@@ -8,6 +8,7 @@ import SidebarNav from "@/app/components/sidebar-nav";
 import { getAppConfig } from "@/lib/app/config";
 import { requireUser } from "@/lib/auth/current-user";
 import DeleteAccount from "./delete-account";
+import InstallApp from "@/app/components/install-app";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -51,6 +52,14 @@ export default async function SettingsPage() {
                 </form>
               )}
             </section>
+
+            {config.features.offlineApp && (
+              <section className="rounded-3xl border border-white/8 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="install-title">
+                <h2 id="install-title" className="font-semibold">앱으로 설치</h2>
+                <p className="mt-1 text-sm leading-6 text-slate-400">홈 화면 아이콘으로 바로 열 수 있습니다. 앱 스토어를 거치지 않습니다.</p>
+                <div className="mt-4"><InstallApp /></div>
+              </section>
+            )}
 
             {config.features.accountDeletion && (
               <section className="rounded-3xl border border-rose-300/15 bg-[#0b1729] p-5 sm:p-6" aria-labelledby="delete-title">

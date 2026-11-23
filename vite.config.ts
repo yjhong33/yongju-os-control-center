@@ -14,8 +14,9 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 // Service edition self-hosting (own Cloudflare account). Only active when these
-// build-time variables are set; the ChatGPT Sites build ignores them. Secrets such as
-// GOOGLE_CLIENT_SECRET are never read here: set them with `wrangler secret put`.
+// build-time variables are set; the ChatGPT Sites build ignores them. Google sign-in
+// values and the invite list are Worker secrets (dashboard or `wrangler secret put`),
+// so they never appear in the build output and change without a redeploy.
 const serviceDeploy = process.env.SERVICE_D1_DATABASE_ID
   ? {
       workerName: process.env.SERVICE_WORKER_NAME || "yongju-os-service",
@@ -24,7 +25,7 @@ const serviceDeploy = process.env.SERVICE_D1_DATABASE_ID
       vars: Object.fromEntries(
         [
           ["APP_EDITION", "service"],
-          ...["APP_NAME", "APP_BASE_URL", "GOOGLE_CLIENT_ID", "ALLOWED_EMAILS", "SUPPORT_EMAIL", "ANDROID_PACKAGE_NAME", "ANDROID_CERT_SHA256"].map(
+          ...["APP_NAME", "APP_BASE_URL", "SUPPORT_EMAIL"].map(
             (key) => [key, process.env[key]] as const,
           ),
         ].filter((entry): entry is readonly [string, string] => Boolean(entry[1])),

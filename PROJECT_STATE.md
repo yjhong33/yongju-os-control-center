@@ -152,7 +152,7 @@ Gemini 실제 연결과 Google Calendar/Gmail Site runtime OAuth 경로 확정�
 
 ## 다음 행동
 
-0. 지인 배포판: Google OAuth 클라이언트 생성 → 본인 Cloudflare D1 생성·`pnpm service:migrate` → `pnpm service:deploy` → 실제 로그인 1회 확인 → Android 앱(PWABuilder) → Play 내부 테스트.
+0. 지인 배포판: Cloudflare 가입·로그인 → `pnpm service:setup` → Google OAuth 클라이언트 → 대시보드 비밀값 3개 → `/api/health` 확인 → 본인 로그인 → 지인에게 주소 전달(홈 화면 설치). Play 스토어는 선택.
 1. `GEMINI_API_KEY`를 Site secret으로 연결하고 실제 호출 1회·D1 저장을 검증한다(모델 id `gemini-2.5-flash`가 현재도 유효한지 먼저 확인).
 2. Task 27·28 변경을 PR로 올리고, Sites 배포 자격 증명을 가진 세션/사용자가 owner-only 배포와 실제 모바일·데스크톱 화면 확인을 수행한다.
 3. Google Calendar 실제 OAuth 연동(로드맵 rm-3)과 `/life`·`/workroom` 비주얼 통일(로드맵 rm-5)을 다음 TASK로 설계한다.

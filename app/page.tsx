@@ -13,6 +13,7 @@ import { getMissionControlSnapshot } from "@/lib/notion/mission-control-data";
 import { buildDailyBriefing } from "@/lib/home/daily-briefing.mjs";
 import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
 import HomeBriefing from "./home-briefing";
+import InstallApp from "@/app/components/install-app";
 import NotesPanel from "@/app/components/notes-panel";
 import MobileNav from "@/app/components/mobile-nav";
 import MobilePageHeader from "@/app/components/mobile-page-header";
@@ -130,6 +131,8 @@ export default async function Home() {
 
           <div className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-7">
             <HomeBriefing todayLabel={formatDayLabel(today)} today={briefing.today} tomorrow={briefing.tomorrow} days={briefing.days} />
+
+            {config.features.offlineApp && <InstallApp variant="banner" />}
 
             {isFirstRun && (
               <section className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[.05] p-5 sm:p-6">

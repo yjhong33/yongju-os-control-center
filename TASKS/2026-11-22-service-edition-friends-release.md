@@ -75,10 +75,13 @@
 - [x] personal 에디션 회귀 없음
 - [x] `pnpm validate:project`, `pnpm test`, `pnpm lint`, `pnpm build`, `pnpm service:build` 통과, 신규 타입 오류 0
 - [ ] 실제 Google OAuth 로그인 1회 (사용자 Google Cloud 설정 후)
-- [ ] 본인 Cloudflare 배포와 원격 D1 migration
-- [ ] Android 앱 빌드와 Play 내부 테스트 설치
+- [ ] 본인 Cloudflare 배포와 원격 D1 migration (`pnpm service:setup`)
+- [ ] 지인 1명이 홈 화면에 설치해 로그인·저장 확인
+- [ ] (선택) Android 앱 빌드와 Play 내부 테스트 설치
 
 ## 13. 범위 밖 항목
+
+- 2026-11-23 재검토: 몇 명 규모에서는 Play 스토어 없이 웹앱 설치(PWA)로 충분하다고 판단해 Play 경로를 선택 사항으로 내렸다. 앱 안 설치 안내, `pnpm service:setup` 한 번 배포, 비밀값 기반 설정, `/api/health`를 추가했다.
 
 - Play 정식 출시, iOS TestFlight, Calendar·Gmail·Notion 연동, 결제, 재설계 IMPL-01~05, 기존 개인 기록 이전
 
