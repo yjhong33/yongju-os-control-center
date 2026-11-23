@@ -83,3 +83,12 @@ test('invite flow guides people out of in-app browsers and explains refusals in 
   h.env.OIDC_SESSION_IDLE_TTL='60';await h.reopen();assert.equal((await h.fetch('/api/projects')).status,503,'out-of-range lifetime fails closed');
  }finally{await h.close();}
 });
+test('friends build serves its home page, privacy policy and terms without sign-in; the owner build does not',async()=>{
+ const h=await oidcWorkerFixture({bindings:{OIDC_INVITE_CODE:'friends-invite-code-0123456789'}});
+ try{
+  for(const path of ['/about','/privacy','/terms']){const r=await h.fetch(path);assert.equal(r.status,200,path);const t=await r.text();assert.match(t,/Curlio/);assert.doesNotMatch(t,/<script/i);}
+  assert.match(await(await h.fetch('/privacy')).text(),/Limited Use/);
+ }finally{await h.close();}
+ const owner=await oidcWorkerFixture();
+ try{assert.equal((await owner.fetch('/privacy')).status,303,'owner build: sign-in as before');}finally{await owner.close();}
+});
