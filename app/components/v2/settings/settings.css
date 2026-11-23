@@ -157,3 +157,9 @@ html[data-theme="dark"] .v2-st-seg > button[aria-pressed="true"] { background: #
 .v2-st-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -6px; padding: 0 6px; border: 0; background: transparent; color: var(--hue-sky, var(--v2-primary)); font: inherit; font-size: 16px; cursor: pointer; }
 .v2-st-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.3px; color: var(--v2-text); }
 @media (prefers-reduced-motion: reduce) { .v2-st-row .v2-theme-switch-track, .v2-st-row .v2-theme-switch-thumb { transition: none; } }
+/* Text row (Profile › Name): the value is an input aligned right, like iOS "Name" fields. */
+.v2-st-text { cursor: text; }
+.v2-root .v2-st-text input { flex: 1 1 50%; min-width: 0; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent !important; box-shadow: none; color: var(--v2-text-3); font: inherit; font-size: 16px; text-align: right; outline: none; }
+.v2-root .v2-st-text input:focus { color: var(--v2-text); }
+.v2-root .v2-st-text input::placeholder { color: var(--v2-text-3); opacity: .7; }
+.v2-st-text:focus-within { outline: 2px solid var(--v2-primary); outline-offset: -2px; border-radius: 14px; }

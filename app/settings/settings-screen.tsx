@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
-  AppWindow, Bell, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
+  AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
   Sparkle, SquaresFour, Target, TextAa, Wind, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
@@ -12,9 +12,9 @@ import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import { Group, NavRow, SegmentRow, SelectRow, SwitchRow } from "@/app/components/v2/settings/settings-list";
+import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
-import { START_SCREENS, setPref, usePrefs, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
+import { DEFAULT_NAME, NAME_MAX, START_SCREENS, setPref, shownName, usePrefs, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -106,6 +106,12 @@ export default function SettingsScreen() {
     {page ? <header className="v2-st-head"><h1 className="v2-st-title">{PAGES[page]}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
 
     {!page && <div className="v2-st-stack">
+      {/* Profile (2026-11-23): the name shown next to the app icon at the top of Home and every screen. Empty = default. */}
+      <Group title="Profile" id="profile-h">
+        <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label="Name" value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={NAME_MAX}
+          onSave={next => setPref("displayName", next && next !== DEFAULT_NAME ? next : null)} />
+      </Group>
+
       <Group title="Display" id="display-h">
         <SwitchRow icon={Moon} tone="lav" label="Dark mode" checked={dark} onChange={chooseDark} />
         <SegmentRow icon={TextAa} tone="lav" label="Text size" value={prefs.textSize} options={TEXT_SIZES} onChange={v => setPref("textSize", v)} />

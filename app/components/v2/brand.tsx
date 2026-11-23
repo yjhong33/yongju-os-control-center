@@ -33,11 +33,11 @@ export function CurlioMark({ fontSize }: { fontSize: number }) {
   return <svg className="yh-mark" width={Math.round(fontSize * 5485 / 2000)} height={Math.round(fontSize * 1517 / 2000)} viewBox="81 -1481 5485 1517" aria-hidden="true" focusable="false"><path d={CURLIO} fill="currentColor" /></svg>;
 }
 
-/** Header brand: icon + "Yongju Hong". Height follows the parent's font size, so large-text settings scale it. */
-export default function BrandLockup({ className }: { className?: string }) {
+/** Header brand: icon + the name. Height follows the parent's font size, so large-text settings scale it. */
+export default function BrandLockup({ className, name = "Yongju Hong" }: { className?: string; name?: string }) {
   return <span className={`yh-brand${className ? ` ${className}` : ""}`}>
     <YIcon />
     {/* System font (2026-11-22, user request: less "designed", more iPhone): the name as text, not serif glyph paths. */}
-    <span className="yh-wordmark-text">Yongju Hong</span>
+    {name && <span className="yh-wordmark-text">{name}</span>}
   </span>;
 }

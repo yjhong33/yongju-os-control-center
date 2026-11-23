@@ -17,14 +17,15 @@ web match.
 | `startScreen` | `home` · `calendar` · `attention` · `projects` · `30days` | `home` | account |
 | `calendarView` | `month` · `week` · `day` | `month` | account |
 | `tabBadge` | boolean | `true` | account |
+| `displayName` | string ≤ 24 chars, or null (= "Yongju Hong") | `null` | account |
 
 ## Proposed API
 
 Follow `/api/display-settings` (UX-18): one document per owner, whole-document PUT with compare-and-swap.
 
-- `GET /api/preferences` → `200 { ok: true, item: { version, startScreen, calendarView, tabBadge } }`.
+- `GET /api/preferences` → `200 { ok: true, item: { version, startScreen, calendarView, tabBadge, displayName } }`.
   No stored row → defaults with `version: 0`.
-- `PUT /api/preferences` body `{ expectedVersion, startScreen?, calendarView?, tabBadge? }` →
+- `PUT /api/preferences` body `{ expectedVersion, startScreen?, calendarView?, tabBadge?, displayName? }` →
   `200 { ok: true, item }` · `409 { code: "version_conflict" }` · `400 { code: "invalid_contract" }` (unknown key or value)
   · `401` · `503 { code: "schema_required" }` before migration.
 - Same auth gate and owner scoping as `/api/display-settings`. No other user's data, no secrets.
