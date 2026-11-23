@@ -119,10 +119,10 @@ export default function SettingsScreen() {
         <WeatherRow />
       </Group>
 
-      {!IS_FRIENDS && <Group title="Calendar" id="calendar-group-h">
-        {!IS_FRIENDS && <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />}
+      <Group title="Calendar" id="calendar-group-h">
+        <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />
         <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label="Default view" value={prefs.calendarView} options={CALENDAR_VIEWS} onChange={v => setPref("calendarView", v)} />
-      </Group>}
+      </Group>
 
       {!IS_FRIENDS && <Group title="Mail" id="mail-group-h">
         <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={gmailValue} onClick={() => openPage("mail")} />

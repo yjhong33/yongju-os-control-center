@@ -33,4 +33,8 @@
 
 ## 13. 범위 밖
 
-- 친구별 Google Calendar 연결(민감 scope, 테스트 모드 7일 재연결), Gmail 연결, 계정 삭제 화면, 앱 스토어 배포
+- Gmail 연결(2단계), 계정 삭제 화면, 앱 스토어 배포(홈 화면 설치로 대체)
+
+## 변경 이력
+
+- 2026-11-23: 사용자 결정으로 친구별 Google Calendar 연결을 켬(Calendar 탭·Today·설정·빠른 추가). `TRIAL_EXTERNAL_MODE=read_only`, `GOOGLE_CALENDAR_REDIRECT_URI`는 배포 설정에 포함, 클라이언트 값과 `CALENDAR_TOKEN_KEY`는 비밀값.

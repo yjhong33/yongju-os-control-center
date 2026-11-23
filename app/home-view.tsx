@@ -52,8 +52,8 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   const { item: layout } = useDisplaySettings();
   const byUrgency = projects.filter(project => project.status === "active").sort((a, b) => (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
   const activeProjects = layout ? applyOrder(byUrgency, layout.projectOrder) : byUrgency;
-  // Friends' build: no Needs Attention (owner's Gmail) or Today (Google Calendar) section. The saved order keeps both keys.
-  const order = sectionOrder(layout).filter(key => !(IS_FRIENDS && (key === "needs-attention" || key === "today")));
+  // Friends' build: no Needs Attention section (Gmail is not offered there). The saved order keeps the key.
+  const order = sectionOrder(layout).filter(key => !(IS_FRIENDS && key === "needs-attention"));
   // Settings › Home layout links here with ?edit=layout: the editor opens once and the parameter is dropped. Home is
   // client-only (home-deferred.tsx, ssr: false), so the URL can be read for the first state.
   const [editing, setEditing] = useState(() => new URL(window.location.href).searchParams.get("edit") === "layout");

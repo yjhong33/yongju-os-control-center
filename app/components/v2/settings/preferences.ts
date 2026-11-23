@@ -23,7 +23,7 @@ export const START_SCREENS: Array<{ id: StartScreen; label: string; href: string
   { id: "attention", label: "Attention", href: "/attention" },
   { id: "projects", label: "Projects", href: "/projects" },
   { id: "30days", label: "30 Days", href: "/projects/30days" },
-] as Array<{ id: StartScreen; label: string; href: string }>).filter(screen => !(IS_FRIENDS && (screen.id === "attention" || screen.id === "calendar")));
+] as Array<{ id: StartScreen; label: string; href: string }>).filter(screen => !(IS_FRIENDS && screen.id === "attention"));
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T) => (allowed as readonly unknown[]).includes(value) ? value as T : fallback;
 
 function parse(raw: string | null): Prefs {

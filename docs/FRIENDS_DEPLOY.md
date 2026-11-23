@@ -8,9 +8,9 @@ D-018. 운영 앱과 같은 소스를 `APP_EDITION=friends`로 빌드해 별도 
 |---|---|---|
 | 로그인 | 소유자 Gmail 1개 | 소유자 + `OIDC_ALLOWED_EMAILS`의 Gmail |
 | 상단 이름 | Yongju Hong | Curlio |
-| 탭 | Home · Calendar · Attention · Projects · Settings | Home · Projects · Settings |
-| 홈 | Today(캘린더), Next Actions, Needs Attention | Next Actions |
-| 설정 | Calendar, Mail, Advanced 포함 | Display, General, Planning, Data, Sign out |
+| 탭 | Home · Calendar · Attention · Projects · Settings | Home · Calendar · Projects · Settings |
+| 홈 | Today(캘린더), Next Actions, Needs Attention | Today(각자 연결한 캘린더), Next Actions |
+| 설정 | Calendar, Mail, Advanced 포함 | Display, General, Calendar, Planning, Data, Sign out |
 | 프로젝트 모듈(개발기록·LAM·특허) | 연결 가능 | 제공 안 함(API 404) |
 | Cron(Gmail·Notion·공고) | 실행 | 없음 |
 | 소유자 데이터가 든 모듈 | 원본 | 빌드 시 빈 대체 모듈(`lib/editions/friends/`) |
@@ -34,9 +34,17 @@ node scripts/friends-deploy.mjs deploy    # 친구 빌드 + 번들 검사 + 업�
 | `OIDC_SESSION_KEY` | 운영과 다른 무작위 32바이트(base64url) — 배포 때 생성 |
 | `OIDC_OWNER_EMAIL` | 소유자 Gmail |
 | `OIDC_ALLOWED_EMAILS` | 친구 Gmail, 쉼표로 구분. 빼면 그 사람의 기존 로그인도 즉시 끊김 |
+| `GOOGLE_CALENDAR_CLIENT_ID` | 운영과 같은 캘린더용 Google OAuth 클라이언트 ID |
+| `GOOGLE_CALENDAR_CLIENT_SECRET` | 같은 클라이언트의 보안 비밀 |
+| `CALENDAR_TOKEN_KEY` | 운영과 다른 무작위 32바이트(base64url) — 배포 때 생성 |
 
-Google Cloud Console의 같은 OAuth 클라이언트에 승인된 리디렉션 URI `https://curlio.yongju5138.workers.dev/auth/google/callback`을 추가한다.
+Google Cloud Console의 OAuth 클라이언트에 승인된 리디렉션 URI를 추가한다.
+
+- 로그인: `https://curlio.yongju5138.workers.dev/auth/google/callback`
+- 캘린더 연결: `https://curlio.yongju5138.workers.dev/api/calendar/callback` (`GOOGLE_CALENDAR_REDIRECT_URI`, 배포 설정에 포함)
+
+캘린더 권한(`calendar.events.owned`)은 민감 등급이다. 검증 전에는 연결할 때 “확인되지 않은 앱” 경고가 뜨고 프로젝트 평생 100명 제한이 있다. OAuth 동의 화면이 “테스트” 상태면 연결이 7일마다 만료된다. Gmail 연결은 2단계(사용자 결정, 2026-11-23)이며 친구 빌드에서 숨긴다.
 
 ## 설치
 
-친구는 주소를 열어 로그인한 뒤 Android Chrome의 “앱 설치” 또는 iPhone Safari의 공유 → “홈 화면에 추가”로 설치한다. 앱 이름은 manifest의 Curlio다.
+앱 스토어는 쓰지 않는다(사용자 결정, 2026-11-23). 친구는 주소를 열어 로그인한 뒤 Android Chrome의 “앱 설치” 또는 iPhone Safari의 공유 → “홈 화면에 추가”로 설치한다. 앱 이름은 manifest의 Curlio다.

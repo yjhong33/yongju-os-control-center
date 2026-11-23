@@ -7,7 +7,8 @@
 //
 // Requires CLOUDFLARE_API_TOKEN (and CLOUDFLARE_ACCOUNT_ID when the token sees several accounts).
 // Secrets are set separately and never read here: GOOGLE_OIDC_CLIENT_ID, GOOGLE_OIDC_CLIENT_SECRET,
-// OIDC_SESSION_KEY, OIDC_OWNER_EMAIL, OIDC_ALLOWED_EMAILS.
+// OIDC_SESSION_KEY, OIDC_OWNER_EMAIL, OIDC_ALLOWED_EMAILS, and for each friend's own Google Calendar
+// GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET, CALENDAR_TOKEN_KEY.
 import {spawnSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -44,7 +45,8 @@ async function writeConfig(id){
  config.d1_databases=[{binding:'DB',database_name:DATABASE,database_id:id,migrations_dir:path.join(root,'drizzle')}];
  config.triggers={crons:[]}; // no owner Gmail/Notion/notice jobs on the friends' Worker
  config.workers_dev=true;config.preview_urls=false;
- config.vars={BE8_NOTION_ENABLED:'disabled',TRIAL_EXTERNAL_MODE:'disabled',TRIAL_CALENDAR_MODE:'disabled',PUBLIC_ORIGIN:ORIGIN};
+ // read_only: Google Calendar may be configured (per-user connections, explicit manual writes only); Notion stays off.
+ config.vars={BE8_NOTION_ENABLED:'disabled',TRIAL_EXTERNAL_MODE:'read_only',PUBLIC_ORIGIN:ORIGIN,GOOGLE_CALENDAR_REDIRECT_URI:`${ORIGIN}/api/calendar/callback`};
  config.keep_vars=false;
  delete config.previews;delete config.env;delete config.routes;delete config.route;
  const dir=path.join(root,'.sites-runtime/friends-deploy');await mkdir(dir,{recursive:true});

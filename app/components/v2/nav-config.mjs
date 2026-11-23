@@ -5,7 +5,7 @@
 
 import { IS_FRIENDS } from "../../../lib/app-edition.mjs";
 
-// Friends' build: no Attention tab (owner's Gmail) and no Calendar tab (Google Calendar is not connected there).
+// Friends' build: no Attention tab (it reads Gmail, not offered there). Each friend connects their own Google Calendar.
 export const V2_PRIMARY_NAV = Object.freeze([
   Object.freeze({ key: "home", label: "Home", href: "/", available: true }),
   Object.freeze({ key: "calendar", label: "Calendar", href: "/calendar", available: true }),
@@ -13,7 +13,7 @@ export const V2_PRIMARY_NAV = Object.freeze([
   Object.freeze({ key: "attention", label: "Attention", href: "/attention", available: true }),
   Object.freeze({ key: "projects", label: "Projects", href: "/projects", available: true }),
   Object.freeze({ key: "settings", label: "Settings", href: "/settings", available: true }),
-].filter(item => !(IS_FRIENDS && (item.key === "attention" || item.key === "calendar"))));
+].filter(item => !(IS_FRIENDS && item.key === "attention")));
 
 export const V2_NAV_KEYS = Object.freeze(V2_PRIMARY_NAV.map(item => item.key));
 

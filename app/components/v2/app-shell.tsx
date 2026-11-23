@@ -41,7 +41,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><StartMark />{!IS_FRIENDS && <><CalendarAutoSync /><GmailAutoSync /></>}<DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
+      {!skeleton && <><StartMark /><CalendarAutoSync />{!IS_FRIENDS && <GmailAutoSync />}<DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
       {!skeleton && !IS_FRIENDS && <GmailReturnNotice />}
