@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireChatGPTUser } from "@/app/chatgpt-auth";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -8,5 +9,5 @@ export const revalidate = 0;
 export default async function LamJournalPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   await searchParams;
   await requireChatGPTUser("/projects?module=lam");
-  redirect("/projects?module=lam");
+  redirect(IS_FRIENDS ? "/projects" : "/projects?module=lam");
 }

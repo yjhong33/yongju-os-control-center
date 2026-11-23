@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import ShellSkeleton from "@/app/components/v2/shell-skeleton";
 import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
 import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
 
@@ -77,7 +78,8 @@ export default function ProjectsScreen() {
   const project = params.id ? projects.find(item => item.id === params.id) : undefined;
   const projectLink=project?moduleLinks?.find(link=>link.projectId===project.id)??null:null;
   const linkedProject=moduleLinks?.find(link=>link.module===params.module)??null;
-  const moduleId = params.module && params.module in PROJECT_MODULES ? params.module : project ? projectLink?.module??null : null;
+  // Friends' build: owner project modules (dev log, LAM, patent) are not offered.
+  const moduleId = IS_FRIENDS ? null : params.module && params.module in PROJECT_MODULES ? params.module : project ? projectLink?.module??null : null;
 
   // Top-left back (2026-11-23): a project → Projects; a module screen → its project (or Projects).
   const moduleProject = params.module && moduleId && !project ? projects.find(p => p.id === linkedProject?.projectId) : undefined;

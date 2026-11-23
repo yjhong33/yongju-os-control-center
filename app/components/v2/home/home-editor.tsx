@@ -6,7 +6,7 @@ import ConfirmDialog from "../confirm-dialog";
 import { notify } from "../notice";
 import ProjectSwatch from "../project/project-swatch";
 import {
-  SAVE_ERROR, SECTION_LABEL, DisplaySettingsError, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
+  SAVE_ERROR, SECTION_KEYS, SECTION_LABEL, DisplaySettingsError, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
   type DisplaySettings, type SectionKey,
 } from "./display-settings";
 
@@ -45,7 +45,7 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
     if (!item) return;
     setState({ phase: "saving" });
     try {
-      await saveDisplaySettings({ expectedVersion: item.version, sectionOrder: sectionDraft as SectionKey[], projectOrder: fullOrder(item), projectAppearance: item.projectAppearance });
+      await saveDisplaySettings({ expectedVersion: item.version, sectionOrder: [...sectionDraft, ...SECTION_KEYS.filter(key => !sectionDraft.includes(key))] as SectionKey[], projectOrder: fullOrder(item), projectAppearance: item.projectAppearance });
       notify("Home layout saved. It shows the same on your other devices.");
       onClose();
     } catch (error) { fail(error); }

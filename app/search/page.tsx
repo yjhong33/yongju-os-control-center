@@ -5,8 +5,9 @@ import { requireChatGPTUser } from "@/app/chatgpt-auth";
 import { createSearchStore } from "@/lib/search/search-store.mjs";
 import AppShell from "@/app/components/v2/app-shell";
 import { StatusBadge, type BadgeTone } from "@/app/components/v2/ui";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 
-const JUMPS = [["/projects/30days", "30 Days"], ["/weekly", "Weekly themes"], ["/lam-journal", "LAM journal"], ["/archive", "Archive"], ["/settings#goals", "Goals"]] as const;
+const JUMPS = ([["/projects/30days", "30 Days"], ["/weekly", "Weekly themes"], ["/lam-journal", "LAM journal"], ["/archive", "Archive"], ["/settings#goals", "Goals"]] as const).filter(([href]) => !(IS_FRIENDS && href === "/lam-journal"));
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

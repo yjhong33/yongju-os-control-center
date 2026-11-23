@@ -10,6 +10,7 @@ import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
 import CalendarSettings from "@/app/components/v2/calendar/calendar-settings";
 import GmailSettings from "@/app/components/v2/settings/gmail-settings";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
 import { Group, NavRow, SegmentRow, SelectRow, SwitchRow } from "@/app/components/v2/settings/settings-list";
@@ -118,15 +119,15 @@ export default function SettingsScreen() {
         <WeatherRow />
       </Group>
 
-      <Group title="Calendar" id="calendar-group-h">
-        <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />
+      {!IS_FRIENDS && <Group title="Calendar" id="calendar-group-h">
+        {!IS_FRIENDS && <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />}
         <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label="Default view" value={prefs.calendarView} options={CALENDAR_VIEWS} onChange={v => setPref("calendarView", v)} />
-      </Group>
+      </Group>}
 
-      <Group title="Mail" id="mail-group-h">
+      {!IS_FRIENDS && <Group title="Mail" id="mail-group-h">
         <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={gmailValue} onClick={() => openPage("mail")} />
         <SwitchRow icon={Bell} tone="butter" label="Badge on Attention tab" checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
-      </Group>
+      </Group>}
 
       <Group title="Planning" id="planning-h">
         <NavRow icon={Target} tone="lav" label="Areas and goals" onClick={() => openPage("goals")} />
@@ -135,7 +136,7 @@ export default function SettingsScreen() {
 
       <Group title="Data" id="data-h">
         <NavRow icon={DownloadSimple} tone="grey" label="Export my records" value="JSON" href="/api/account/export" download />
-        <NavRow icon={Wrench} tone="grey" label="Advanced" onClick={() => openPage("advanced")} />
+        {!IS_FRIENDS && <NavRow icon={Wrench} tone="grey" label="Advanced" onClick={() => openPage("advanced")} />}
       </Group>
 
       <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
@@ -146,7 +147,7 @@ export default function SettingsScreen() {
     {page === "calendar" && <div className="v2-st-stack"><CalendarSettings todayIso={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} /></div>}
     {page === "mail" && <div className="v2-st-stack"><MailAccount /></div>}
     {page === "goals" && <GoalsPage />}
-    {page === "advanced" && <AdvancedPage />}
+    {page === "advanced" && !IS_FRIENDS && <AdvancedPage />}
   </AppShell>;
 }
 

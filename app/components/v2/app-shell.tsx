@@ -22,6 +22,7 @@ import HeaderMenu from "./header-menu";
 import { TopBarLead, type BackTarget } from "./top-back";
 import BrandLockup from "./brand";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
+import { BRAND_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
 
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
 type NavItem = { key: string; label: string; href: string; available: boolean; interimHref?: string; pendingReason?: string };
@@ -40,17 +41,17 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
+      {!skeleton && <><StartMark />{!IS_FRIENDS && <><CalendarAutoSync /><GmailAutoSync /></>}<DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
-      {!skeleton && <GmailReturnNotice />}
+      {!skeleton && !IS_FRIENDS && <GmailReturnNotice />}
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-bottom-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
-          <IntentLink href="/" className="v2-brand" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>
+          <IntentLink href="/" className="v2-brand" aria-label={`${BRAND_NAME}, Home`}><BrandLockup /></IntentLink>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
@@ -58,7 +59,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <TopBarLead back={back}><IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink></TopBarLead>
+            <TopBarLead back={back}><IntentLink href="/" className="v2-brand v2-brand-compact" aria-label={`${BRAND_NAME}, Home`}><BrandLockup /></IntentLink></TopBarLead>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
             {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}

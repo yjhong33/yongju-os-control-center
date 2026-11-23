@@ -67,3 +67,7 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 ## D-017 개인 데이터 읽기의 세션 메모리 보관 (반응성)
 
 2026-11-17 사용자 결정(선택지 A)으로, 화면을 다시 열 때 즉시 보이도록 마지막으로 읽은 개인 데이터를 **현재 탭의 메모리에만 5분간** 보관한다(`app/components/v2/private-read.tsx`, 30 Days 오늘 기록). 화면은 보관된 값을 먼저 보여 주고 새로 읽은 값으로 바로 교체한다. 기기 저장소(localStorage 등)에는 쓰지 않으며, 새로고침·앱 종료·로그아웃 시 사라지고, 어떤 읽기든 401을 받으면 즉시 전부 지운다. 저장·수정 후의 기존 새로고침 신호는 그대로 다시 읽는다. UX-15의 "읽기 결과를 보관하지 않는다" 규칙은 이 범위에서 대체된다.
+
+## D-018 지인용 Worker(friends edition) 분리
+
+2026-11-23 사용자 결정(B안). 같은 소스를 `APP_EDITION=friends`로 빌드해 같은 Cloudflare 계정의 **별도 Worker `curlio`와 별도 D1 `curlio-friends`**에 배포한다. 운영 Worker `yongju-os-private-trial`, 운영 D1, `codex/mobile-deploy` 자동 배포는 건드리지 않는다. 로그인은 기존 Google OIDC를 그대로 쓰고, 선택 변수 `OIDC_ALLOWED_EMAILS`(Gmail 목록, 비밀값)로 초대한 계정만 추가 허용한다. 변수가 없으면 지금처럼 소유자 한 명만 들어온다. 친구 빌드는 Gmail·Attention, Google Calendar, LAM·특허·개발기록 모듈, Notion·고급 설정, Cron 작업을 숨기거나 끄고, 소유자 설문·결정 제목·개발 이력은 빌드 단계에서 빈 대체 모듈로 바꿔 어떤 번들에도 남기지 않는다(`scripts/friends-bundle-check.mjs`로 매 배포 전 검사). 새 리소스 생성과 새 D1의 원격 migration은 이 결정에 한해 사용자가 승인했다(Mobile deployment exception의 리소스 생성 금지에 대한 명시적 예외).
