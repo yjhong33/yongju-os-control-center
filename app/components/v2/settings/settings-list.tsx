@@ -1,7 +1,7 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { CaretRight, CaretUpDown } from "@phosphor-icons/react/ssr";
+import { CaretRight, CaretUpDown, XCircle } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 /**
@@ -57,4 +57,19 @@ export function SegmentRow<T extends string>({ icon, tone, label, value, options
     <Tile icon={icon} tone={tone} /><span className="v2-st-label" aria-hidden="true">{label}</span>
     <span className="v2-st-seg">{options.map(o => <button key={o.id} type="button" aria-pressed={value === o.id} aria-label={o.name} onClick={() => onChange(o.id)}>{o.label}</button>)}</span>
   </div></li>;
+}
+
+/** A text value edited in place (iOS style): saved on Done/Enter or when the field loses focus. Remount with a new
+ *  `key` to show a value changed elsewhere. */
+export function TextRow({ icon, tone, label, value, placeholder, maxLength, onSave }: Base & { value: string; placeholder?: string; maxLength?: number; onSave: (next: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  const commit = () => { const next = draft.trim(); if (next !== value) onSave(next); if (next !== draft) setDraft(next); };
+  // iOS style (2026-11-23, user: "two boxes around the name"): no field box or focus ring; while editing the row tints,
+  // the value turns full colour and a clear button (ⓧ) appears at the end.
+  return <li><label className="v2-st-row v2-st-text">
+    <Tile icon={icon} tone={tone} /><span className="v2-st-label">{label}</span>
+    <input type="text" value={draft} placeholder={placeholder} maxLength={maxLength} enterKeyHint="done" autoComplete="name" spellCheck={false}
+      onChange={event => setDraft(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
+    {draft && <button type="button" className="v2-st-clear" aria-label={`Clear ${label}`} tabIndex={-1} onPointerDown={event => event.preventDefault()} onClick={() => setDraft("")}><XCircle size={18} weight="fill" aria-hidden="true" /></button>}
+  </label></li>;
 }

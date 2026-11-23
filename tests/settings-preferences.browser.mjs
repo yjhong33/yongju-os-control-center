@@ -119,7 +119,14 @@ try{
  await p.getByRole('button',{name:'Save'}).click();await p.getByRole('button',{name:'Reorder projects'}).waitFor();
  const cards=await p.locator('.v2-project-grid > *:not(.v2-project-add)').evaluateAll(es=>es.map(e=>e.textContent));
  assert.ok(cards[0].includes(pBefore[1])&&cards[1].includes(pBefore[0]),'saved order shows on Projects: '+cards.slice(0,2).join(' | '));
+ // Settings › Profile › Name (2026-11-23): the header name follows it; clearing it restores the default.
+ await p.goto(origin+'/settings');const nameField=p.getByLabel('Name',{exact:true});await nameField.waitFor();
+ assert.equal(await nameField.inputValue(),'Yongju Hong');
+ await nameField.fill('용주');await nameField.press('Enter');
+ await p.goto(origin+'/');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
+ await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();
+ await p.goto(origin+'/projects');await p.getByRole('link',{name:'Yongju Hong, Home'}).first().waitFor();
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name');
 }finally{await browser?.close();await h.close();}
 

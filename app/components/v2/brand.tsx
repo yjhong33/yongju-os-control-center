@@ -35,11 +35,11 @@ export function CurlioMark({ fontSize }: { fontSize: number }) {
 
 import { BRAND_NAME } from "@/lib/app-edition.mjs";
 
-/** Header brand: icon + "Yongju Hong" (friends' build: "Curlio"). Height follows the parent's font size, so large-text settings scale it. */
-export default function BrandLockup({ className }: { className?: string }) {
+/** Header brand: icon + the name. Height follows the parent's font size, so large-text settings scale it. */
+export default function BrandLockup({ className, name = BRAND_NAME }: { className?: string; name?: string }) {
   return <span className={`yh-brand${className ? ` ${className}` : ""}`}>
     <YIcon />
     {/* System font (2026-11-22, user request: less "designed", more iPhone): the name as text, not serif glyph paths. */}
-    <span className="yh-wordmark-text">{BRAND_NAME}</span>
+    {name && <span className="yh-wordmark-text">{name}</span>}
   </span>;
 }

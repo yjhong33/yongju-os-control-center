@@ -10,9 +10,14 @@ import { useSyncExternalStore } from "react";
 export type TextSize = "small" | "default" | "large";
 export type StartScreen = "home" | "calendar" | "attention" | "projects" | "30days";
 export type CalendarDefault = "month" | "week" | "day";
-export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean };
+/** displayName: the name in the header next to the app icon (null = the default "Yongju Hong", "" = icon only). */
+export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null };
 
-export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true };
+export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null };
+export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "Curlio" : "Yongju Hong";
+export const NAME_MAX = 24;
+/** The header name to show ("" hides it). */
+export const shownName = (p: Prefs) => p.displayName ?? DEFAULT_NAME;
 const KEY = "yj-prefs";
 const CHANGED = "yj-prefs-changed";
 
@@ -34,6 +39,7 @@ function parse(raw: string | null): Prefs {
     startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),
     calendarView: pick(v.calendarView, ["month", "week", "day"] as const, DEFAULT_PREFS.calendarView),
     tabBadge: v.tabBadge !== false,
+    displayName: typeof v.displayName === "string" ? v.displayName.trim().slice(0, NAME_MAX) : null,
   };
 }
 
