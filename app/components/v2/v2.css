@@ -1901,3 +1901,21 @@ html[data-theme="light"] .v2-root .v2-mobile-top > .v2-icon-link, html[data-them
 .v2-root input[type="date"]::-webkit-date-and-time-value, .v2-root input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 /* Home Tasks button: open-task count (2026-11-22). */
 .v2-capture-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; padding: 0 6px; border-radius: 10px; background: var(--hue-sky-bg, var(--v2-seg-bg)); color: var(--hue-sky, var(--v2-text-2)); font-size: 12px; font-weight: 700; line-height: 1; }
+/* Tasks by when (2026-11-23). Add row: project chip left, Today · Tomorrow · pick · details right. A task's date is a
+   small button; tapping it shows the same choices under the task. Overdue reads in the miss colour. */
+.v2-tasks-add-meta .v2-tasks-project { flex: 0 1 auto; min-width: 0; max-width: 52%; }
+.v2-tasks-add-meta .v2-tasks-when { flex: none; flex-wrap: nowrap; }
+.v2-root .v2-tasks-note-btn { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--v2-text-3); cursor: pointer; }
+.v2-tasks-when { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+.v2-root .v2-tasks-when-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 9px; border: 1px solid var(--v2-line); border-radius: 999px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.v2-root .v2-tasks-when-chip[aria-pressed="true"], .v2-root .v2-tasks-when-pick[data-on] { border-color: transparent; background: var(--hue-sky-bg, var(--v2-primary-soft)); color: var(--hue-sky, var(--v2-primary-ink)); font-weight: 600; }
+.v2-tasks-when-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.v2-tasks-move { justify-content: flex-start; margin-top: 6px; }
+.v2-root .v2-tasks-row-project { color: var(--v2-text-3) !important; text-decoration: none !important; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.v2-root .v2-tasks-due { display: inline-flex; align-items: center; gap: 3px; min-height: 26px; margin: -4px 0; padding: 0 8px; border: 0; border-radius: 999px; background: var(--v2-seg-bg); color: var(--v2-text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.v2-root .v2-tasks-due[data-bucket="none"] { background: transparent; color: var(--v2-text-3); font-weight: 500; padding: 0 2px; }
+.v2-root .v2-tasks-due[data-bucket="today"] { background: var(--hue-sky-bg, var(--v2-seg-bg)); color: var(--hue-sky, var(--v2-text)); }
+.v2-root .v2-tasks-due[data-bucket="overdue"] { background: var(--miss-bg, var(--v2-seg-bg)); color: var(--miss-ink, var(--v2-danger)); }
+.v2-tasks-group[data-bucket="overdue"] .v2-tasks-group-head h3 { color: var(--miss-ink, var(--v2-danger)); }
+/* Inputs that sit inside a styled wrapper take the wrapper's colour (Dark gives every bare input a fill). */
+html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2-input > input) { background-color: transparent !important; }

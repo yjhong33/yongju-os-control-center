@@ -65,7 +65,17 @@ try{
  await p.waitForFunction(()=>document.activeElement?.id==='thirty-day-reflection',null,{timeout:20000});
  // Search with no term offers places without a tab.
  await p.goto(origin+'/search');await p.getByRole('navigation',{name:'Go to'}).getByRole('link',{name:'30 Days'}).waitFor();
+ // Tasks by when (2026-11-23): add with Today, then move it to Tomorrow from its date button.
+ await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title:'[합성] 일정 프로젝트'})});
+ await p.goto(origin+'/');await p.locator('.v2-capture-btn').click();const sheet=p.locator('dialog.v2-tasks');await sheet.locator('.v2-tasks-project select').selectOption({label:'[합성] 일정 프로젝트'});
+ await sheet.locator('#tasks-new-title').fill('[합성] 오늘 할 일');await sheet.locator('.v2-tasks-add-meta').getByRole('button',{name:'Today'}).click();await sheet.getByRole('button',{name:'Add task'}).click();
+ await sheet.locator('.v2-tasks-group[data-bucket="today"]').getByText('[합성] 오늘 할 일').waitFor();
+ assert.equal(await sheet.locator('.v2-tasks-add-meta').getByRole('button',{name:'Today'}).getAttribute('aria-pressed'),'false','date choice resets after adding');
+ await sheet.getByRole('button',{name:/^Today, change date/}).click();await sheet.locator('.v2-tasks-move').getByRole('button',{name:'Tomorrow'}).click();
+ await sheet.locator('.v2-tasks-group[data-bucket="tomorrow"]').getByText('[합성] 오늘 할 일').waitFor();
+ const bg=await sheet.locator('#tasks-new-title').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgba(0, 0, 0, 0)','add field has no fill of its own');
+ await p.keyboard.press('Escape');
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; tasks by when');
 }finally{await browser?.close();await h.close();}
 
