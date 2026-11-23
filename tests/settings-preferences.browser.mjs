@@ -99,7 +99,27 @@ try{
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
  await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
  await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
+ // Navigation review (2026-11-23, docs/design/navigation-map.md).
+ // Calendar: a day view offers ‹ <Month> back to the month.
+ await p.goto(origin+'/calendar?view=day');const calBack=p.locator('.v2-mobile-top .v2-top-back');await calBack.waitFor({timeout:20000});
+ assert.match(await calBack.getAttribute('aria-label'),/^Back to (January|February|March|April|May|June|July|August|September|October|November|December)$/);
+ await calBack.click();await p.locator('.v2-cal[data-view="month"]').waitFor();assert.equal(await p.locator('.v2-mobile-top .v2-top-back').count(),0,'month view is the root');
+ // 30 Days: top-left back instead of the header arrow.
+ await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor({timeout:30000});assert.equal(await p.locator('.v2-mobile-top .v2-top-back').count(),1);
+ // 30 Days › 인사이트 › 달성률 추이: swipe left moves 날짜별 → 요일별.
+ await p.getByRole('tab',{name:'인사이트'}).click();const body=p.locator('.v2-30d-trend-body');await body.waitFor({timeout:20000});const bb=await body.boundingBox();
+ await p.mouse.move(bb.x+bb.width*0.8,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width*0.3,bb.y+bb.height/2,{steps:6});await p.mouse.up();
+ assert.equal(await p.getByRole('tab',{name:'요일별'}).getAttribute('aria-selected'),'true','swipe moves to 요일별');
+ assert.equal(await p.getByRole('tab',{name:'인사이트'}).getAttribute('aria-selected'),'true','the screen tab stays on 인사이트');
+ // Projects › Reorder projects (bottom): drag the first card's row below the second and save.
+ for(const t of ['가','나'])await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title:'[합성] 순서 '+t})});
+ await p.goto(origin+'/projects');await p.getByRole('button',{name:'Reorder projects'}).click();const plist=p.getByRole('list',{name:'Projects'});await plist.waitFor();
+ const pBefore=await plist.locator('.v2-reorder-label').allInnerTexts();const pg=await plist.locator('.v2-reorder-grip').first().boundingBox(),prow=await plist.locator('.v2-reorder-row').nth(1).boundingBox();
+ await p.mouse.move(pg.x+pg.width/2,pg.y+pg.height/2);await p.mouse.down();for(let k=1;k<=8;k++)await p.mouse.move(pg.x+pg.width/2,pg.y+pg.height/2+(prow.height+12)*k/8);await p.mouse.up();await p.waitForTimeout(300);
+ await p.getByRole('button',{name:'Save'}).click();await p.getByRole('button',{name:'Reorder projects'}).waitFor();
+ const cards=await p.locator('.v2-project-grid > *:not(.v2-project-add)').evaluateAll(es=>es.map(e=>e.textContent));
+ assert.ok(cards[0].includes(pBefore[1])&&cards[1].includes(pBefore[0]),'saved order shows on Projects: '+cards.slice(0,2).join(' | '));
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder');
 }finally{await browser?.close();await h.close();}
 

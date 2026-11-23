@@ -53,6 +53,13 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [period, setPeriod] = useState<Period>("all");
   const [trendView, setTrendView] = useState<"date" | "weekday" | "weather">("date");
+  // Swipe left/right on the chart moves between 날짜별 · 요일별 · 날씨별 (2026-11-23). The area is data-no-swipe so the
+  // screen's 기록/인사이트 swipe leaves it alone; vertical drags still scroll the page (touch-action: pan-y).
+  const TREND_ORDER = ["date", "weekday", "weather"] as const;
+  const [trendDir, setTrendDir] = useState<-1 | 0 | 1>(0);
+  const trendStart = useRef<{ x: number; y: number } | null>(null);
+  const moveTrend = (dir: -1 | 1) => { const next = TREND_ORDER[TREND_ORDER.indexOf(trendView) + dir]; if (next) { setTrendDir(dir); setTrendView(next); } };
+  const pickTrend = (next: typeof trendView) => { setTrendDir(TREND_ORDER.indexOf(next) > TREND_ORDER.indexOf(trendView) ? 1 : -1); setTrendView(next); };
   const [weather, setWeather] = useState<Weather>({ kind: "loading" });
   // One read of the closed days' weather for the experiment (today is never included; days are cached server-side).
   useEffect(() => {
@@ -120,10 +127,14 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-trend">
       <Head id="ins-trend" title="달성률 추이" icon={ChartBar} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
-        <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => setTrendView("date")}>날짜별</button>
-        <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => setTrendView("weekday")}>요일별</button>
-        <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => setTrendView("weather")}>날씨별</button>
+        <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => pickTrend("date")}>날짜별</button>
+        <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별</button>
+        <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => pickTrend("weather")}>날씨별</button>
       </div>
+      <div key={trendView} className="v2-30d-trend-body" data-no-swipe="" data-dir={trendDir || undefined}
+        onPointerDown={e => { if (e.pointerType !== "mouse" || e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
+        onPointerUp={e => { const s0 = trendStart.current; trendStart.current = null; if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTrend(dx < 0 ? 1 : -1); }}
+        onPointerCancel={() => { trendStart.current = null; }}>
       {trendView === "weather" ? <WeatherPattern weather={weather} daily={daily} /> : trendView === "date" ? <>
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
@@ -149,6 +160,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
           : (() => { const ranked = weekday.filter(w => w.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0)); const best = ranked[0], worst = ranked.at(-1);
             return best && worst && best !== worst ? <p className="v2-30d-trend-note" data-dir="flat"><span>가장 잘 지킨 요일은 <b>{WEEKDAYS[best.weekday]}요일</b>({best.rate}%), 가장 약한 요일은 <b>{WEEKDAYS[worst.weekday]}요일</b>({worst.rate}%)이에요.</span></p> : null; })()}
       </>}
+      </div>
     </section>
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">

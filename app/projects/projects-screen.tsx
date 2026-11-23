@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
+import ProjectOrderEditor from "@/app/components/v2/project/project-order-editor";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
 import { useProjects } from "@/app/components/v2/project/project-store";
 import { StatusBadge } from "@/app/components/v2/ui";
@@ -134,6 +135,8 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>On hold, complete or archived<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
       <InactiveProjects projects={rest} href={p => href({ id: p.id })} onChanged={stateChanged} onOpen={(p, event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate({ id: p.id }); }} />
     </details>}
+    {/* Reorder (2026-11-23): at the very bottom, like Edit Home at the bottom of Home. */}
+    {!adding && <ProjectOrderEditor projects={ordered.map(p => ({ id: p.id, title: projectDisplayTitle(p.title) }))} />}
   </>;
 }
 

@@ -3,6 +3,7 @@
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { usePrefs } from "../settings/preferences";
+import { useTopBack } from "../top-back";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "../ui";
@@ -126,6 +127,9 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const go = (iso: string, dir: -1 | 0 | 1) => { setMotionDir(dir); select(iso); };
   const step = (dir: -1 | 1) => go(stepDate(date, view, dir), dir);
   const switchView = (next: View) => { if (next === view) return; setMotionDir(0); setView(next); };
+  // Top-left back (2026-11-23): on phones the view switch sits inside the title menu, so a day or week opened from the
+  // month (or from Home) offers "‹ November" back to that month, like iOS Calendar.
+  useTopBack(view !== "month" ? { label: MONTH_NAMES[Number(date.slice(5, 7)) - 1], onBack: () => switchView("month") } : null);
   // Open a detail: remember the row so closing returns focus (and scroll) to it. Phones show it as a bottom sheet.
   const openItem = (id: string, iso?: string) => {
     if (iso) setDate(iso);

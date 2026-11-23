@@ -223,7 +223,7 @@ export default function AttentionScreen() {
     return out;
   }, [pinned, items]);
 
-  if (openId === "__done__" && triage) return <AppShell active="attention" maxWidth={760} newTask={false}>
+  if (openId === "__done__" && triage) return <AppShell active="attention" maxWidth={760} newTask={false} back={{ label: "Attention", href: "/attention", onBack: close }}>
     <section className="v2-panel v2-na-done" aria-labelledby="triage-done">
       <span className="v2-na-done-ico" aria-hidden="true"><Check size={26} /></span>
       <h1 id="triage-done" className="v2-h2">Replies triaged</h1>
