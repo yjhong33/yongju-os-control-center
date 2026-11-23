@@ -108,7 +108,7 @@ export default function SettingsScreen() {
   };
 
   const page = view.page;
-  return <AppShell active="settings" maxWidth={640} back={page ? { label: "Settings", href: "/settings", onBack: back } : undefined}>
+  return <AppShell active="settings" maxWidth={640} back={page ? { label: "Settings", href: "/settings", onBack: back } : IS_FRIENDS ? { label: "Me", href: "/profile" } : undefined}>
     {page ? <header className="v2-st-head"><h1 className="v2-st-title">{PAGES[page]}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
 
     {!page && <div className="v2-st-stack">

@@ -14,6 +14,7 @@ const SCREENS: Record<string, () => Promise<unknown>> = {
   "/attention": () => import("./attention/attention-screen"),
   "/projects": () => import("@/app/projects/projects-screen"),
   "/settings": () => import("@/app/settings/settings-screen"),
+  "/profile": () => import("@/app/profile/profile-screen"),
 };
 
 export default function DockWarmup({ hrefs }: { hrefs: string[] }) {

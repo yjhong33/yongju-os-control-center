@@ -1,3 +1,4 @@
+import "../../../lib/app-edition.mjs";
 // v2 navigation (REDESIGN-002 D-2, D-3; UX-02). Five primary menus (NA-01 added Attention third), labelled in English since UX-09: Home·Calendar·Projects·Settings.
 // Retired independent archive bookmarks redirect to preserved records inside Tasks.
 // `available: false` items render as non-links with "준비 중" until their screen exists.
@@ -9,7 +10,8 @@ export const V2_PRIMARY_NAV = Object.freeze([
   // NA-01 (2026-11-11): Needs Attention is its own tab, third in the bar. The badge counts mail to confirm (no Promotions).
   Object.freeze({ key: "attention", label: "Attention", href: "/attention", available: true }),
   Object.freeze({ key: "projects", label: "Projects", href: "/projects", available: true }),
-  Object.freeze({ key: "settings", label: "Settings", href: "/settings", available: true }),
+  // Friends' build (2026-11-23): the last tab is My page (/profile); Settings opens from there.
+  Object.freeze(__APP_EDITION__ === "friends" ? { key: "settings", label: "Me", href: "/profile", available: true } : { key: "settings", label: "Settings", href: "/settings", available: true }),
 ]);
 
 export const V2_NAV_KEYS = Object.freeze(V2_PRIMARY_NAV.map(item => item.key));

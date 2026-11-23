@@ -99,3 +99,17 @@
   .cf-btn, .cf-field, .cf-link { transition: none; }
   .cf-main[data-leaving] .cf-center, .cf-main[data-leaving] .cf-actions { transition: none; }
 }
+
+/* Basic set-up steps (2026-11-23): habit chips, a small add field, this week's theme. Same tokens as the design. */
+.cf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cf-name-wide { width: 280px; }
+.cf-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; max-width: 340px; }
+.cf-chip { min-height: 40px; padding: 0 15px; border-radius: 20px; border: 1px solid rgba(239, 235, 225, 0.22); background: rgba(11, 17, 14, 0.35); color: var(--cf-ink); font: inherit; font-size: 14px; font-weight: 300; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out; }
+.cf-chip[aria-pressed="true"] { background: var(--cf-ink); border-color: var(--cf-ink); color: var(--cf-bg); font-weight: 500; }
+.cf-chip:focus-visible, .cf-mini:focus-visible { outline: 2px solid var(--cf-gold); outline-offset: 3px; }
+.cf-add { display: flex; align-items: flex-end; gap: 10px; width: 260px; max-width: 100%; margin-top: 14px; }
+.cf-field-sm { height: 44px; font-size: 16px; flex: 1 1 auto; min-width: 0; }
+.cf-mini { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid rgba(239, 235, 225, 0.3); background: transparent; color: var(--cf-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.cf-mini:disabled { opacity: 0.38; cursor: not-allowed; }
+@media (max-height: 700px) { .cf-center { padding-top: min(120px, 14dvh); } }
+@media (prefers-reduced-motion: reduce) { .cf-chip { transition: none; } }

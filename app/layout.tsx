@@ -24,14 +24,15 @@ export const metadata: Metadata = {
 
 /** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). The app does not zoom (user request, 2026-10-26):
  * maximum-scale=1 + user-scalable=no, plus touch-action and the gesturestart guard below for iOS, which ignores the meta. */
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#1F1E1C", colorScheme: "dark light" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: __APP_EDITION__ === "friends" ? "#FAF9F5" : "#1F1E1C", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
 // Settings (2026-11-22): text size and reduce motion (yj-prefs, settings/preferences.ts) are applied before first paint too.
 // Save feedback (2026-11-17): announce same-origin /api writes as "yj-api-write" events. It must run before any module,
 // because data sources keep their own reference to fetch from load time; save-feedback.tsx listens and shows "Saved".
 const WRITE_BOOT = "(function(){var f=window.fetch;if(!f||f.__yj)return;var n=0;function e(d){try{window.dispatchEvent(new CustomEvent('yj-api-write',{detail:d}))}catch(x){}}var w=function(i,o){var m=String((o&&o.method)||(i&&typeof i==='object'&&i.method)||'GET').toUpperCase();var u=typeof i==='string'?i:(i&&i.url)||String(i);var p='';try{var q=new URL(u,location.href);if(q.origin===location.origin)p=q.pathname}catch(x){}if(m==='GET'||m==='HEAD'||m==='OPTIONS'||p.indexOf('/api/')!==0)return f.apply(window,arguments);var id=++n;e({id:id,phase:'start',path:p});return f.apply(window,arguments).then(function(r){e({id:id,phase:'end',ok:r.ok,status:r.status,path:p});return r},function(x){e({id:id,phase:'end',ok:false,path:p});throw x})};w.__yj=1;window.fetch=w})();";
-const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')==='light';document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#FAF9F5')}}catch(e){document.documentElement.dataset.theme='dark'}try{var q=JSON.parse(localStorage.getItem('yj-prefs')||'{}')||{},r=document.documentElement;if(q.textSize==='small'||q.textSize==='large')r.dataset.text=q.textSize;if(q.reduceMotion===true)r.dataset.motion='reduce'}catch(e){}";
+// Friends' build (2026-11-23): Light is the default; a stored "dark" choice is respected.
+const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});try{var l=localStorage.getItem('yj-theme')"+(__APP_EDITION__ === "friends" ? "!=='dark'" : "==='light'")+";document.documentElement.dataset.theme=l?'light':'dark';if(l){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#FAF9F5')}}catch(e){document.documentElement.dataset.theme='"+(__APP_EDITION__ === "friends" ? "light" : "dark")+"'}try{var q=JSON.parse(localStorage.getItem('yj-prefs')||'{}')||{},r=document.documentElement;if(q.textSize==='small'||q.textSize==='large')r.dataset.text=q.textSize;if(q.reduceMotion===true)r.dataset.motion='reduce'}catch(e){}";
 // UX-15: the page colour is known before any stylesheet arrives, so the first painted frame is never white.
 // UX-26: the Curlio start screen (launch-screen.tsx) is inline-styled dark; a Light browser tab repaints it Light before
 // first paint. An installed app (standalone) keeps it dark to continue Android's dark system splash, then fades into Light.
@@ -58,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang={__APP_EDITION__ === "friends" ? "ko" : "en"} data-theme={__APP_EDITION__ === "friends" ? "light" : "dark"} suppressHydrationWarning>
       {/* Apply the per-browser theme before first paint so the page never flashes the other theme. Default: Midnight. */}
       <head><link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" /><style dangerouslySetInnerHTML={{ __html: PAINT_BOOT }} /><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /><script dangerouslySetInnerHTML={{ __html: WRITE_BOOT }} /></head>
       <body className="antialiased">{children}

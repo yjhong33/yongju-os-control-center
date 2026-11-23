@@ -47,7 +47,11 @@ async function writeConfig(id){
  config.triggers={crons:[]}; // no owner Gmail/Notion/notice jobs on the friends' Worker
  config.workers_dev=true;config.preview_urls=false;
  // read_only: Google Calendar may be configured (per-user connections, explicit manual writes only); Notion stays off.
- config.vars={BE8_NOTION_ENABLED:'disabled',TRIAL_EXTERNAL_MODE:'read_only',PUBLIC_ORIGIN:ORIGIN,GOOGLE_CALENDAR_REDIRECT_URI:`${ORIGIN}/api/calendar/callback`,GMAIL_REDIRECT_URI:`${ORIGIN}/api/gmail/callback`};
+ config.vars={BE8_NOTION_ENABLED:'disabled',TRIAL_EXTERNAL_MODE:'read_only',PUBLIC_ORIGIN:ORIGIN,GOOGLE_CALENDAR_REDIRECT_URI:`${ORIGIN}/api/calendar/callback`,GMAIL_REDIRECT_URI:`${ORIGIN}/api/gmail/callback`,
+  // Friends stay signed in for 14 idle days (60 days at most); the installed app is not asked to log in every 30 minutes.
+  OIDC_SESSION_IDLE_TTL:'1209600',OIDC_SESSION_ABSOLUTE_TTL:'5184000',
+  // New people land on /onboarding before any screen is drawn (no Home flash).
+  ONBOARDING_GATE:'on'};
  config.keep_vars=false;
  delete config.previews;delete config.env;delete config.routes;delete config.route;
  const dir=path.join(root,'.sites-runtime/friends-deploy');await mkdir(dir,{recursive:true});

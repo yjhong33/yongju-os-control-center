@@ -1,0 +1,236 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowCounterClockwise, CalendarDots, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, UserPlus } from "@phosphor-icons/react/ssr";
+import AppShell from "../components/v2/app-shell";
+import { Group, NavRow, SegmentRow } from "../components/v2/settings/settings-list";
+import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
+import { setPref } from "../components/v2/settings/preferences";
+import { notify } from "../components/v2/notice";
+import { saveCurrentLocation } from "../components/v2/weather/current-location";
+import { thirtyDaysApi, type ThirtyDayView } from "../components/v2/personal-os/thirty-days-data";
+import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
+import { kstToday } from "@/lib/personal-os/model.mjs";
+import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
+import "../components/v2/settings/settings.css";
+import "./profile.css";
+
+/**
+ * My page (friends' build, user request 2026-11-23 with a reference screenshot): two tabs, "내 정보" and "배지·스탬프".
+ * 내 정보 = avatar, name, 30-day numbers, one-line introduction, Edit profile, then the person's own settings (theme,
+ * weather location, Google connections, invite a friend, onboarding again, all settings, sign out).
+ * 배지·스탬프 = one stamp per fully kept day of the 30 days, and milestone badges. Everything comes from existing APIs
+ * (profile, 30 Days, weekly theme, weather); nothing is invented or shown as connected when it is not.
+ */
+type Profile = { displayName: string | null; bio: string | null; avatarColor: string; joinedAt: number | null };
+type Progress = { view: ThirtyDayView; reflections: number } | null;
+const COLORS: Array<{ id: string; name: string }> = [
+  { id: "sage", name: "세이지" }, { id: "clay", name: "테라코타" }, { id: "sky", name: "하늘" },
+  { id: "plum", name: "자두" }, { id: "sand", name: "모래" }, { id: "ink", name: "먹" },
+];
+const NAME_MAX = 12, BIO_MAX = 80;
+
+async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
+  if (!response.ok) throw Object.assign(new Error(String(response.status)), { status: response.status });
+  return response.json() as Promise<T>;
+}
+const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
+
+function useTheme() {
+  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
+  const choose = (next: "light" | "dark") => {
+    setDark(next === "dark");
+    document.documentElement.setAttribute("data-theme", next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#1F1E1C" : "#FAF9F5");
+    try { localStorage.setItem("yj-theme", next); } catch { /* this visit only */ }
+  };
+  return [dark ? "dark" : "light", choose] as const;
+}
+
+export default function ProfileScreen() {
+  const [tab, setTab] = useState<"me" | "badges">("me");
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [progress, setProgress] = useState<Progress | undefined>(undefined);
+  const [weekTitle, setWeekTitle] = useState<string | null | undefined>(undefined);
+  const [place, setPlace] = useState<string | null | undefined>(undefined);
+  const [placeBusy, setPlaceBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [theme, chooseTheme] = useTheme();
+  const calendarValue = useCalendarValue();
+  const gmailValue = useGmailValue();
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    readJson<{ profile: Profile }>("/api/profile").then(data => setProfile(data.profile)).catch(() => setFailed(true));
+    readJson<{ location?: { label?: string } | null }>("/api/weather/location").then(data => setPlace(data.location?.label ?? null)).catch(() => setPlace(null));
+    readJson<{ item?: { title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStartOf(kstToday()))}`).then(data => setWeekTitle(data.item?.title ?? null)).catch(() => setWeekTitle(null));
+    try {
+      const active = await thirtyDaysApi.active();
+      const [view, notes] = await Promise.all([thirtyDaysApi.day(active.experiment.id, undefined, 4), thirtyDaysApi.reflections(active.experiment.id).catch(() => ({ reflections: [] }))]);
+      setProgress({ view, reflections: notes.reflections.length });
+    } catch { setProgress(null); }
+  }, []);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
+
+  const choosePlace = async () => {
+    if (placeBusy) return;
+    setPlaceBusy(true);
+    const result = await saveCurrentLocation();
+    setPlaceBusy(false);
+    if (result === "saved") { setPlace("현재 위치"); notify("날씨 위치를 저장했어요"); }
+    else notify(result === "denied" ? "위치 권한이 꺼져 있어요. 휴대폰 설정에서 브라우저 위치를 허용해 주세요." : "위치를 확인하지 못했어요. 다시 시도해 주세요.");
+  };
+  const invite = async () => {
+    try {
+      const { link } = await readJson<{ link: string | null }>("/api/profile/invite");
+      if (!link) { notify("지금은 초대 링크가 닫혀 있어요"); return; }
+      const data = { title: "Curlio", text: "Curlio에 초대할게요. 링크를 눌러 Safari나 Chrome에서 열어 주세요.", url: link };
+      if (navigator.share) { await navigator.share(data).catch(() => undefined); return; }
+      await navigator.clipboard.writeText(link);
+      notify("초대 링크를 복사했어요");
+    } catch { notify("초대 링크를 가져오지 못했어요"); }
+  };
+
+  const name = profile?.displayName ?? null;
+  const exp = progress?.view.experiment;
+  const day = exp ? Math.max(0, Math.min(exp.totalDays, exp.dayNumber)) : null;
+
+  return <AppShell active="settings" maxWidth={640}>
+    <div className="pf-root" lang="ko">
+      <header className="v2-page-head"><h1 className="v2-h1">내 정보</h1></header>
+      <div className="pf-tabs" role="tablist" aria-label="내 정보 보기">
+        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>내 정보</button>
+        <button type="button" role="tab" id="pf-tab-badges" aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>배지·스탬프</button>
+      </div>
+
+      {tab === "me" ? <div role="tabpanel" id="pf-panel-me" aria-labelledby="pf-tab-me" className="pf-stack">
+        <section className="pf-card" aria-label="프로필">
+          {failed ? <div className="pf-error" role="alert"><p>프로필을 불러오지 못했어요.</p><button type="button" className="v2-btn" onClick={() => void load()}>다시 시도</button></div>
+          : !profile ? <div className="pf-loading" aria-busy="true"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel v2-skel-line" /><span className="v2-skel v2-skel-line" /></span></div>
+          : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify("프로필을 저장했어요"); }} />
+          : <>
+            <div className="pf-head">
+              <span className="pf-avatar" data-color={profile.avatarColor} aria-hidden="true">{name ? [...name][0] : "🌱"}</span>
+              <div className="pf-who">
+                <p className="pf-name">{name ?? "이름을 정해 주세요"}</p>
+                {joined(profile.joinedAt) && <p className="pf-since">{joined(profile.joinedAt)}부터 함께해요</p>}
+                <dl className="pf-stats">
+                  <div><dt>30일 습관</dt><dd>{progress === undefined ? "…" : day ? <><b>{day}</b>일차</> : "시작 전"}</dd></div>
+                  <div><dt>최장 연속</dt><dd>{progress ? <><b>{progress.view.summary.longestStreak}</b>일</> : "-"}</dd></div>
+                  <div><dt>달성률</dt><dd>{progress ? <><b>{progress.view.summary.cumulativeRate}</b>%</> : "-"}</dd></div>
+                </dl>
+              </div>
+            </div>
+            <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? "아직 자기소개가 없어요 🙂"}</p>
+            {weekTitle && <p className="pf-week"><span>이번 주</span>{weekTitle}</p>}
+            <button type="button" className="pf-edit" onClick={() => setEditing(true)}>프로필 편집</button>
+          </>}
+        </section>
+
+        <Group title="화면">
+          <SegmentRow icon={theme === "dark" ? Moon : Sun} tone="lav" label="화면 모드" value={theme} onChange={chooseTheme}
+            options={[{ id: "light", label: "라이트", name: "라이트 모드" }, { id: "dark", label: "다크", name: "다크 모드" }]} />
+          <NavRow icon={CloudSun} tone="sky" label={placeBusy ? "위치 확인 중…" : "날씨 위치"} value={place === undefined ? "" : place ?? "꺼짐"} onClick={() => void choosePlace()} />
+        </Group>
+        <Group title="연결">
+          <NavRow icon={CalendarDots} tone="mint" label="Google 캘린더" value={koValue(calendarValue)} href="/settings#calendar" />
+          <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={koValue(gmailValue)} href="/settings#mail" />
+        </Group>
+        <Group>
+          <NavRow icon={UserPlus} tone="mint" label="친구 초대하기" onClick={() => void invite()} />
+          <NavRow icon={ArrowCounterClockwise} tone="grey" label="처음 설정 다시 하기" href="/onboarding?again=1" />
+          <NavRow icon={GearSix} tone="grey" label="전체 설정" href="/settings" />
+        </Group>
+        <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
+          <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">로그아웃</span></button>
+        </li></ul></form>
+      </div>
+      : <div role="tabpanel" id="pf-panel-badges" aria-labelledby="pf-tab-badges" className="pf-stack">
+        <Badges progress={progress} weekTitle={weekTitle} calendarOn={calendarValue === "On"} />
+      </div>}
+    </div>
+  </AppShell>;
+}
+
+const koValue = (value: string) => ({ On: "켜짐", Off: "꺼짐", Reconnect: "다시 연결", Unavailable: "사용 불가", "—": "—", "": "" } as Record<string, string>)[value] ?? value;
+
+function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCancel: () => void; onSaved: (next: Profile) => void }) {
+  const [name, setName] = useState(profile.displayName ?? "");
+  const [bio, setBio] = useState(profile.bio ?? "");
+  const [color, setColor] = useState(profile.avatarColor);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError("");
+    try {
+      const displayName = name.replace(/\s+/g, " ").trim() || null;
+      const data = await readJson<{ profile: Profile }>("/api/profile", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, bio: bio.trim() || null, avatarColor: color }) });
+      if (displayName) setPref("displayName", displayName); // the header shows the same name (Settings › Name)
+      onSaved(data.profile);
+    } catch (problem) {
+      const status = (problem as { status?: number }).status;
+      setError(status === 422 ? "이름은 12자, 소개는 80자까지 쓸 수 있어요." : "저장하지 못했어요. 다시 시도해 주세요.");
+    } finally { setBusy(false); }
+  };
+  return <form className="pf-editor" onSubmit={event => void submit(event)}>
+    <div className="pf-editor-head">
+      <span className="pf-avatar" data-color={color} aria-hidden="true">{name.trim() ? [...name.trim()][0] : "🌱"}</span>
+      <fieldset className="pf-colors"><legend>프로필 색</legend>
+        {COLORS.map(c => <label key={c.id} className="pf-swatch" data-color={c.id}><input type="radio" name="pf-color" value={c.id} checked={color === c.id} onChange={() => setColor(c.id)} /><span className="v2-sr-only">{c.name}</span></label>)}
+      </fieldset>
+    </div>
+    <label className="pf-field"><span>이름</span><input type="text" value={name} maxLength={NAME_MAX} autoComplete="nickname" enterKeyHint="next" onChange={event => setName(event.target.value)} placeholder="어떻게 불러드릴까요?" /></label>
+    <label className="pf-field"><span>자기소개 <small>{[...bio].length}/{BIO_MAX}</small></span><textarea value={bio} maxLength={BIO_MAX} rows={2} onChange={event => setBio(event.target.value)} placeholder="한 줄로 나를 소개해 보세요" /></label>
+    {error && <p className="pf-form-error" role="alert">{error}</p>}
+    <div className="pf-editor-actions">
+      <button type="button" className="v2-btn" onClick={onCancel} disabled={busy}>취소</button>
+      <button type="submit" className="v2-btn v2-btn-primary" disabled={busy} aria-busy={busy || undefined}>{busy ? "저장 중…" : "저장"}</button>
+    </div>
+  </form>;
+}
+
+function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | undefined; weekTitle: string | null | undefined; calendarOn: boolean }) {
+  if (progress === undefined) return <div className="pf-card" aria-busy="true"><span className="v2-skel v2-skel-card" /></div>;
+  if (progress === null) return <section className="pf-card pf-empty">
+    <p className="pf-empty-title">아직 {THIRTY_DAYS_NAME}를 시작하지 않았어요</p>
+    <p>습관을 정하고 시작하면, 다 지킨 날마다 스탬프가 하나씩 찍혀요.</p>
+    <Link className="v2-btn v2-btn-primary" href="/projects/30days">시작하러 가기</Link>
+  </section>;
+  const { view, reflections } = progress;
+  const cells = view.calendar;
+  const stamps = cells.filter(cell => cell.rate === 100).length;
+  const streak = view.summary.longestStreak;
+  const badges = [
+    { id: "start", label: "첫 걸음", hint: `${THIRTY_DAYS_NAME} 시작`, on: true, mark: "🌱" },
+    { id: "s3", label: "3일 연속", hint: "3일 내리 다 지키기", on: streak >= 3, mark: "🔥" },
+    { id: "s7", label: "일주일", hint: "7일 내리 다 지키기", on: streak >= 7, mark: "🌿" },
+    { id: "s14", label: "보름", hint: "14일 내리 다 지키기", on: streak >= 14, mark: "🌳" },
+    { id: "done", label: "30일 완주", hint: "30일 모두 다 지키기", on: stamps >= view.experiment.totalDays, mark: "🏅" },
+    { id: "note", label: "첫 회고", hint: "하루 회고 한 줄 쓰기", on: reflections > 0, mark: "✍️" },
+    { id: "week", label: "이번 주 컨셉", hint: "이번 주 컨셉 정하기", on: Boolean(weekTitle), mark: "🧭" },
+    { id: "cal", label: "캘린더 연결", hint: "Google 캘린더 잇기", on: calendarOn, mark: "📅" },
+  ];
+  return <>
+    <section className="pf-card" aria-labelledby="pf-stamps-h">
+      <div className="pf-section-head"><h2 id="pf-stamps-h">스탬프</h2><p><b>{stamps}</b> / {view.experiment.totalDays}</p></div>
+      <ol className="pf-stamps" aria-label="날짜별 스탬프">
+        {cells.map((cell, index) => {
+          const state = cell.isFuture ? "future" : cell.rate === 100 ? "full" : cell.rate && cell.rate > 0 ? "part" : "none";
+          const text = state === "full" ? "다 지킴" : state === "part" ? `${cell.rate ?? 0}% 지킴` : state === "future" ? "아직" : "기록 없음";
+          return <li key={cell.date} data-state={state} data-today={cell.isToday || undefined} aria-label={`Day ${index + 1}, ${text}`}>{state === "full" ? "✓" : index + 1}</li>;
+        })}
+      </ol>
+      <p className="pf-note">그날의 습관을 모두 지키면 스탬프가 찍혀요.</p>
+    </section>
+    <section className="pf-card" aria-labelledby="pf-badges-h">
+      <div className="pf-section-head"><h2 id="pf-badges-h">배지</h2><p><b>{badges.filter(b => b.on).length}</b> / {badges.length}</p></div>
+      <ul className="pf-badges">
+        {badges.map(b => <li key={b.id} data-on={b.on || undefined}><span className="pf-badge-mark" aria-hidden="true">{b.mark}</span><b>{b.label}</b><small>{b.on ? "받았어요" : b.hint}</small></li>)}
+      </ul>
+    </section>
+  </>;
+}

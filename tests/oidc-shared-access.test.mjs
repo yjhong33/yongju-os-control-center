@@ -61,3 +61,25 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
   assert.equal((await h.fetch('/api/projects')).status,503,'malformed invite code fails closed');
  }finally{await h.close();}
 });
+test('invite flow guides people out of in-app browsers and explains refusals in Korean',async()=>{
+ const {inAppBrowser}=await import('../lib/oidc/auth.mjs');
+ assert.equal(inAppBrowser('Mozilla/5.0 (iPhone) AppleWebKit KAKAOTALK 10.4.5'),'kakao');
+ assert.equal(inAppBrowser('Mozilla/5.0 (Linux; Android 14) Line/14.1.0'),'line');
+ assert.equal(inAppBrowser('Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) Chrome/120'),'other');
+ assert.equal(inAppBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1'),null);
+ const code='friends-invite-code-0123456789';
+ const h=await oidcWorkerFixture({bindings:{OIDC_INVITE_CODE:code,OIDC_SESSION_IDLE_TTL:'1209600',OIDC_SESSION_ABSOLUTE_TTL:'5184000'}});
+ try{
+  const kakao=await h.fetch('/join?code='+code,{headers:{'user-agent':'Mozilla/5.0 (iPhone) KAKAOTALK 10.4.5'}});
+  assert.equal(kakao.status,200);const body=await kakao.text();
+  assert.match(body,/kakaotalk:\/\/web\/openExternal\?url=/);assert.ok(!kakao.headers.getSetCookie().length,'no invite cookie inside the web view');
+  const line=await h.fetch('/join?code='+code,{headers:{'user-agent':'Line/14.1.0'}});assert.match(line.headers.get('location'),/openExternalBrowser=1/);
+  const refused=await h.login({claims:friend});assert.equal(refused.status,403);assert.match(await refused.text(),/초대 링크로 먼저/);
+  const cancelled=await h.fetch('/auth/google/callback?error=access_denied&state=x');assert.equal(cancelled.status,403);assert.match(await cancelled.text(),/구글 로그인이 완료되지 않았어요/);
+  const join=await h.fetch('/join?code='+code);const {responseCookies}=await import('./oidc-fixture.mjs');const invite=responseCookies(join);
+  const start=await h.fetch('/auth/login?returnTo=%2Fonboarding',{headers:{cookie:invite}});
+  const done=await h.fetch(await h.issue(start.headers.get('location'),{claims:friend}),{headers:{cookie:responseCookies(start)+'; '+invite}});
+  assert.ok(done.headers.getSetCookie().some(c=>c.startsWith('__Host-yj_oidc_session=')&&c.includes('Max-Age=1209600')),'friends stay signed in for two weeks');
+  h.env.OIDC_SESSION_IDLE_TTL='60';await h.reopen();assert.equal((await h.fetch('/api/projects')).status,503,'out-of-range lifetime fails closed');
+ }finally{await h.close();}
+});
