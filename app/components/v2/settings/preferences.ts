@@ -1,6 +1,5 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 
 /**
  * Settings preferences (2026-11-22, user: "Settings should hold things a user actually sets, not developer status").
@@ -17,13 +16,13 @@ export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, 
 const KEY = "yj-prefs";
 const CHANGED = "yj-prefs-changed";
 
-export const START_SCREENS: Array<{ id: StartScreen; label: string; href: string }> = ([
+export const START_SCREENS: Array<{ id: StartScreen; label: string; href: string }> = [
   { id: "home", label: "Home", href: "/" },
   { id: "calendar", label: "Calendar", href: "/calendar" },
   { id: "attention", label: "Attention", href: "/attention" },
   { id: "projects", label: "Projects", href: "/projects" },
   { id: "30days", label: "30 Days", href: "/projects/30days" },
-] as Array<{ id: StartScreen; label: string; href: string }>).filter(screen => !(IS_FRIENDS && screen.id === "attention"));
+];
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T) => (allowed as readonly unknown[]).includes(value) ? value as T : fallback;
 
 function parse(raw: string | null): Prefs {

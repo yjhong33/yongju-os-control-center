@@ -26,6 +26,7 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/item-icon.tsx', 'Korean keywords that pick a to-do icon from the item name (matching data, not UI text)'],
   ['app/components/v2/personal-os/thirty-days-insights.tsx', 'intended Korean (user request 2026-11-12): the 30 Days insights tab is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-reflections.tsx', 'intended Korean (user request 2026-11-15): the reflections list in the 30 Days insights tab is written in Korean'],
+  ['app/onboarding/onboarding-flow.tsx', 'intended Korean (user design 2026-11-23, docs/onboarding/design): the friends\' onboarding is written in Korean'],
   ['app/components/v2/save-feedback.tsx', 'intended Korean (user request 2026-11-17): a Korean save button (저장) answers in Korean (저장됨)'],
   ['app/components/v2/home/thirty-days-home-card.tsx', 'intended Korean (user request 2026-11-12): the 30 Days project card matches its Korean record screen'],
   ['app/components/v2/home/home-todo.tsx', 'intended Korean (user request 2026-11-12): Home 오늘 할 일 matches the Korean 30 Days screens'],

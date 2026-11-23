@@ -23,6 +23,7 @@ import { TopBarLead, type BackTarget } from "./top-back";
 import BrandLockup from "./brand";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 import { BRAND_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
+import OnboardingGate from "./onboarding-gate";
 
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
 type NavItem = { key: string; label: string; href: string; available: boolean; interimHref?: string; pendingReason?: string };
@@ -41,10 +42,10 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root">
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><StartMark /><CalendarAutoSync />{!IS_FRIENDS && <GmailAutoSync />}<DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
+      {!skeleton && <><StartMark /><CalendarAutoSync /><GmailAutoSync />{IS_FRIENDS && <OnboardingGate />}<DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
-      {!skeleton && !IS_FRIENDS && <GmailReturnNotice />}
+      {!skeleton && <GmailReturnNotice />}
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />

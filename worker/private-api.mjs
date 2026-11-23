@@ -28,8 +28,14 @@ import {runtimeGmail} from '../lib/gmail/transport.mjs';
 import {createProjectModuleApi} from '../lib/projects/project-module-api.mjs';
 import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-api.mjs';
 import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
+import {createOnboardingApi} from '../lib/onboarding/onboarding-api.mjs';
+import {IS_FRIENDS} from '../lib/app-edition.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
+ if(path==='/api/onboarding')return createOnboardingApi({getUser:async()=>user,getDb:()=>env.DB})(request);
+ // Friends' build: the owner's project modules (dev log, LAM, patent) are not offered there.
+ if(IS_FRIENDS&&path==='/api/project-modules'&&['GET','HEAD'].includes(request.method))return Response.json({ok:true,links:[]},{headers:{'Cache-Control':'private, no-store'}});
+ if(IS_FRIENDS&&/^\/api\/(?:project-modules|lam-onboarding|patent-schedule)(?:\/|$)/.test(path))return Response.json({ok:false,code:'not_available'},{status:404,headers:{'Cache-Control':'private, no-store'}});
  if(path==='/api/weather/daily')return createWeatherDailyApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/calendar/checks')return createCalendarChecksApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/home/bootstrap')return createHomeBootstrapApi({getUser:async()=>user,getDb:()=>env.DB})(request);

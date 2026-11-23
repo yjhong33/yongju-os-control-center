@@ -64,6 +64,11 @@ const TEXT_SIZES: Array<{ id: TextSize; label: React.ReactNode; name: string }> 
 const CALENDAR_VIEWS: Array<{ id: CalendarDefault; label: string }> = [{ id: "month", label: "Month" }, { id: "week", label: "Week" }, { id: "day", label: "Day" }];
 
 export default function SettingsScreen() {
+  // Friends' build: Google sends people back here after Calendar/Gmail consent; mid-onboarding they continue there.
+  useEffect(() => {
+    if (!IS_FRIENDS) return;
+    try { const saved = JSON.parse(sessionStorage.getItem("curlio-onboarding") ?? "null"); if (saved?.pending) window.location.replace("/onboarding" + window.location.search); } catch { /* stay in Settings */ }
+  }, []);
   const [view, setView] = useState<{ page: Page; anchor: string | null }>(() => readLocation());
   useEffect(() => {
     const sync = () => setView(readLocation());
@@ -116,6 +121,7 @@ export default function SettingsScreen() {
       <Group title="General" id="general-h">
         <SelectRow<StartScreen> icon={AppWindow} tone="mint" label="Open app to" value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: s.label }))} onChange={v => setPref("startScreen", v)} />
         <NavRow icon={SquaresFour} tone="mint" label="Home layout" href="/?edit=layout" />
+        {IS_FRIENDS && <NavRow icon={Sparkle} tone="mint" label="Getting started" href="/onboarding?again=1" />}
         <WeatherRow />
       </Group>
 
@@ -124,10 +130,10 @@ export default function SettingsScreen() {
         <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label="Default view" value={prefs.calendarView} options={CALENDAR_VIEWS} onChange={v => setPref("calendarView", v)} />
       </Group>
 
-      {!IS_FRIENDS && <Group title="Mail" id="mail-group-h">
+      <Group title="Mail" id="mail-group-h">
         <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={gmailValue} onClick={() => openPage("mail")} />
         <SwitchRow icon={Bell} tone="butter" label="Badge on Attention tab" checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
-      </Group>}
+      </Group>
 
       <Group title="Planning" id="planning-h">
         <NavRow icon={Target} tone="lav" label="Areas and goals" onClick={() => openPage("goals")} />

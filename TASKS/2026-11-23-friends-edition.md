@@ -33,8 +33,9 @@
 
 ## 13. 범위 밖
 
-- Gmail 연결(2단계), 계정 삭제 화면, 앱 스토어 배포(홈 화면 설치로 대체)
+- 계정 삭제 화면, 앱 스토어 배포(홈 화면 설치로 대체)
 
 ## 변경 이력
 
+- 2026-11-23: 초대 링크 가입(`OIDC_INVITE_CODE`, `/join`, `friends_members`), Gmail 연결 재개, 사용자 디자인 기반 온보딩 `/onboarding`(docs/onboarding, Account 단계는 로그인 선행으로 생략·진행 3칸, 연결 버튼 아래 Google 경고 안내). 테스트: 초대·차단·초대 중단, 온보딩 프로필 저장·재방문 생략·계정 분리, 375/430px 화면 순회.
 - 2026-11-23: 사용자 결정으로 친구별 Google Calendar 연결을 켬(Calendar 탭·Today·설정·빠른 추가). `TRIAL_EXTERNAL_MODE=read_only`, `GOOGLE_CALENDAR_REDIRECT_URI`는 배포 설정에 포함, 클라이언트 값과 `CALENDAR_TOKEN_KEY`는 비밀값.
