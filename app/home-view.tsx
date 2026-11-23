@@ -15,7 +15,6 @@ import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-
 import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
-import HomeCapture from "./home-capture";
 import HomeEditor from "./components/v2/home/home-editor";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
@@ -104,7 +103,6 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
         <div className="v2-home-head-main">
           <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
         </div>
-        <HomeCapture open={tasks ? tasks.length : null} />
         <HomeWeather />
       </header>
 

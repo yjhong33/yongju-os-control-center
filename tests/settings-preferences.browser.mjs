@@ -57,30 +57,35 @@ try{
  await p.goto(origin+'/settings#gcal-h');await p.getByRole('heading',{name:'Calendar',exact:true}).waitFor();
  await p.goto(origin+'/settings?new=goal#goals');await p.getByRole('heading',{name:'Areas and goals'}).first().waitFor();
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0);
- // Top bar "+" (2026-11-22): Task · Event · Daily reflection · This week's theme; no Sign out / Test data there.
+ // Top bar "+": Event · Daily reflection · This week's theme (Task went with the Tasks sheet, 2026-11-23).
  await p.goto(origin+'/settings');await p.getByRole('button',{name:'Add',exact:true}).click();
- assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Task','Event','Daily reflection','This week’s theme']);
+ assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Event','Daily reflection','This week’s theme']);
  await p.getByRole('menuitem',{name:'Event'}).click();await p.getByRole('heading',{name:'New event'}).waitFor({timeout:20000});assert.ok(!p.url().includes('new=event'),'?new=event is dropped');
- await p.goto(origin+'/');await p.locator('.v2-capture-btn').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
+ await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
  await p.waitForFunction(()=>document.activeElement?.id==='thirty-day-reflection',null,{timeout:20000});
  // Search with no term offers places without a tab.
  await p.goto(origin+'/search');await p.getByRole('navigation',{name:'Go to'}).getByRole('link',{name:'30 Days'}).waitFor();
- // Tasks by when (2026-11-23): add with Today, then move it to Tomorrow from its date button.
- await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title:'[합성] 일정 프로젝트'})});
- await p.goto(origin+'/');await p.locator('.v2-capture-btn').click();const sheet=p.locator('dialog.v2-tasks');await sheet.locator('.v2-tasks-project select').selectOption({label:'[합성] 일정 프로젝트'});
- await sheet.locator('#tasks-new-title').fill('[합성] 오늘 할 일');await sheet.locator('.v2-tasks-add-meta').getByRole('button',{name:'Today'}).click();await sheet.getByRole('button',{name:'Add task'}).click();
- await sheet.locator('.v2-tasks-group[data-bucket="today"]').getByText('[합성] 오늘 할 일').waitFor();
- assert.equal(await sheet.locator('.v2-tasks-add-meta').getByRole('button',{name:'Today'}).getAttribute('aria-pressed'),'false','date choice resets after adding');
- await sheet.getByRole('button',{name:/^Today, change date/}).click();await sheet.locator('.v2-tasks-move').getByRole('button',{name:'Tomorrow'}).click();
- await sheet.locator('.v2-tasks-group[data-bucket="tomorrow"]').getByText('[합성] 오늘 할 일').waitFor();
- const bg=await sheet.locator('#tasks-new-title').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgba(0, 0, 0, 0)','add field has no fill of its own');
- await p.keyboard.press('Escape');
+ // Tasks sheet removed (2026-11-23): no Tasks button on Home; old note links still open Preserved records.
+ await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor({timeout:30000});assert.equal(await p.locator('.v2-capture-btn').count(),0,'no Tasks button');
+ await p.goto(origin+'/#tasks-notes');await p.getByRole('heading',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');
+ // Edit Home: drag a section by its handle below the next one; the row follows the pointer and lands there.
+ await p.goto(origin+'/?edit=layout');const sections=p.getByRole('list',{name:'Home sections'});await sections.waitFor();
+ const before=await sections.locator('.v2-reorder-label').allInnerTexts();
+ const grip=sections.locator('.v2-reorder-grip').first(),gb=await grip.boundingBox(),second=await sections.locator('.v2-reorder-row').nth(1).boundingBox();
+ await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await p.mouse.down();
+ for(let k=1;k<=8;k++)await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2+(second.height+12)*k/8);
+ assert.equal(await sections.locator('.v2-reorder-row[data-active]').count(),1,'row lifted while dragging');
+ assert.match(await sections.locator('.v2-reorder-row[data-active]').evaluate(e=>e.style.transform),/translateY/);
+ await p.mouse.up();await p.waitForTimeout(300);
+ const after=await sections.locator('.v2-reorder-label').allInnerTexts();
+ assert.deepEqual(after,[before[1],before[0],...before.slice(2)],'dragged below the next section');
+ assert.equal(await sections.locator('.v2-reorder-btns').count(),0,'no up/down buttons');
  // 30 Days › 항목별 기록 (2026-11-23): Mon–Sun of the selected day, the selected day marked.
  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-history li').first().waitFor({timeout:30000});
  const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^Mon/);assert.match(heads[6],/^Sun/);
  assert.equal(await p.locator('.v2-30d-section-head .v2-30d-dots-week > span[data-selected]').count(),1,'selected day marked in the head');
  assert.equal(await p.locator('.v2-30d-history li').first().locator('.v2-30d-dot[data-selected]').count(),1,'and in each row');
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; tasks by when; 30 Days week');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week');
 }finally{await browser?.close();await h.close();}
 

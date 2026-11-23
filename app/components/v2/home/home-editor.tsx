@@ -87,7 +87,7 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
       </span>
     </div>
     <ConfirmDialog open={confirmReset} title="Restore the default order?" confirmLabel="Restore default" busy={saving} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()}>
-      Home sections go back to Today, Next Actions, Needs Attention, and project cards to their default order. Colours and icons stay. You can undo right after.
+      Sections and project cards go back to the default order.
     </ConfirmDialog>
   </section>;
 }

@@ -20,7 +20,6 @@ import AttentionTabBadge from "./attention/attention-tab-badge";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
 import BrandLockup from "./brand";
-import SidebarTaskButton from "./tasks/sidebar-task-button";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
@@ -52,7 +51,6 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         <nav className="v2-sidebar" aria-label="Main">
           <IntentLink href="/" className="v2-brand" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>
           <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
-          {!skeleton && <SidebarTaskButton />}
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
           <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" />Sign out</button></form>
