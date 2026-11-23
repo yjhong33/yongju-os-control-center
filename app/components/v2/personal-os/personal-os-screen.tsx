@@ -429,15 +429,13 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
   // ---- render ----
   const title = `${M.EXPERIMENT.goalTitle} · ${M.EXPERIMENT.title}`;
   const head = <header className="v2-page-head v2-pos-head">
-    {/* In-place back: this screen shares the /projects shell, so a plain router link would keep it mounted. */}
-    <a href="/projects" className="v2-back" onClick={e => { if (!onBack || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); onBack(); }}><ChevronLeft size={18} aria-hidden="true" />Projects</a>
     <div className="v2-pos-title-row">
       <h1 className="v2-h1" lang="ko">{title}</h1>
     </div>
   </header>;
 
-  if (loadState === "loading" && !snapshot) return <AppShell active="projects" newTask={false}>{head}<p role="status" className="v2-meta">Loading the experiment…</p></AppShell>;
-  if (!snapshot) return <AppShell active="projects" newTask={false}>{head}
+  if (loadState === "loading" && !snapshot) return <AppShell active="projects" newTask={false} back={{ label: "Projects", href: "/projects", onBack }}>{head}<p role="status" className="v2-meta">Loading the experiment…</p></AppShell>;
+  if (!snapshot) return <AppShell active="projects" newTask={false} back={{ label: "Projects", href: "/projects", onBack }}>{head}
     <div role="alert" className="v2-alert v2-alert-danger v2-pos-alert"><span>
       Couldn’t load the experiment{loadError ? ` (${loadError.reason})` : ""}. {loadError?.signIn ? "Sign in again." : ""}
     </span></div>
@@ -571,7 +569,7 @@ export default function PersonalOsScreen({ onBack, projectTitles = [] }: { onBac
       <WeeklyReflectionCard key={weekStart} adapter={adapter} weekStart={weekStart} summary={reviewSummary} /></div>;
   };
 
-  return <AppShell active="projects" newTask={false}>
+  return <AppShell active="projects" newTask={false} back={{ label: "Projects", href: "/projects", onBack }}>
     {head}
     <div className="v2-pos-sticky">
       <div className="v2-pos-date">

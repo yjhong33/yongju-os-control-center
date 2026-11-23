@@ -9,6 +9,7 @@ import { LamJournalForm } from "@/app/lam-journal/lam-journal-form";
 import LamJournalEditor from "./lam-journal-editor";
 import LamInsightLinks from "./lam-insight-links";
 import ProjectMailWorkspace from "../project/project-mail-workspace";
+import { useTopBack } from "../top-back";
 import { LESSON_FROM_CALENDAR } from "../calendar/lesson-link";
 import LessonContent, { Block, Text } from "./lesson-content";
 import { keepDots } from "../text";
@@ -271,13 +272,14 @@ function ByContent({ lessons, entries, query, setQuery, open, scrollKey }: { les
 
 function LamDetail({ projectId, lesson, entry, records, lessons, back, backLabel, open, logOpen = false }: { lesson: Lesson | null; entry: LamEntry | null; records: LamEntry[]; lessons: Lesson[]; back: () => void; backLabel: string; open: (p: Params) => void; logOpen?: boolean;projectId:string|null }) {
   const relatedLessons = entry && entry.dayNumber !== null ? lessons.filter(l => l.day === entry.dayNumber) : [];
-  if (!lesson && !entry) return <section className="v2-section"><button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button><p className="v2-empty">This lesson or record wasn’t found.</p></section>;
+  // Top-left back (2026-11-23) instead of the "‹ Lessons" text button.
+  useTopBack({ label: backLabel.replace(/^‹\s*/, ""), onBack: back });
+  if (!lesson && !entry) return <section className="v2-section"><p className="v2-empty">This lesson or record wasn’t found.</p></section>;
   const title = lesson ? (lesson.topic ?? lesson.title) : entry!.topic;
   const day = lesson?.day ?? entry?.dayNumber ?? null;
   const section = lesson ? diarySection(lesson) : null;
   return (
     <section className="v2-section v2-lam-detail" aria-labelledby="lam-detail-h">
-      <button type="button" className="v2-back v2-link-btn" onClick={back}>{backLabel}</button>
       <header>
         <p className="v2-meta v2-num" style={{ margin: 0 }}>{day !== null ? `Day ${day}` : "Day not stated"}{section ? " · from the morning diary" : lesson?.relation === "supplement" ? " · supplement mail" : ""}</p>
         <h2 id="lam-detail-h" className="v2-h1" style={{ fontSize: 22 }}>{title}</h2>

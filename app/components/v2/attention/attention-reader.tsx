@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import AttentionSheet, { AllowDeleteSheet, SheetRow, TopLayer } from "./attention-sheet";
+import { useTopBack } from "../top-back";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Moon, Paperclip, Sun, Sunrise, Sunset, Trash2 } from "lucide-react";
 import {
   AttentionError, attentionApi, CATEGORY_LABEL, markOpened, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
@@ -109,9 +110,10 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   const category = data?.category ?? item?.category ?? "general";
   const blockedImages = Boolean(data && data.images.remote > 0 && !images);
 
+  // Top-left back (2026-11-23) instead of the "‹ Attention" text button in the reader bar.
+  useTopBack({ label: triage ? "Done" : "Attention", onBack: onClose });
   return <article className="v2-na-reader" aria-labelledby="na-subject" data-triage={triage || undefined}>
     <div className="v2-na-reader-bar">
-      <button type="button" className="v2-link-btn v2-na-back" onClick={onClose}><ChevronLeft size={20} aria-hidden="true" />{triage ? "Done" : "Attention"}</button>
       {position && <span className="v2-meta v2-num v2-na-pos" aria-label={`${position.index + 1} of ${position.total}`}>{position.index + 1} / {position.total}</span>}
       <span className="v2-na-reader-nav">
         <button type="button" className="v2-icon-btn" aria-label="Previous mail" disabled={!onPrev} onClick={() => onPrev?.()}><ChevronUp size={18} aria-hidden="true" /></button>

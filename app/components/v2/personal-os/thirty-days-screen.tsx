@@ -287,15 +287,11 @@ export default function ThirtyDaysScreen() {
     requestAnimationFrame(() => { const box = document.getElementById("thirty-day-reflection") as HTMLTextAreaElement | null; box?.scrollIntoView({ block: "center" }); box?.focus({ preventScroll: true }); });
   }, [pageState]);
 
-  // Back returns to where this screen was opened from (Home or Projects); a direct visit falls back to Projects.
-  const goBack = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    try { if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) { event.preventDefault(); window.history.back(); } } catch { /* use the link */ }
-  };
-  const backLink = <Link href="/projects" className="v2-icon-btn v2-30d-back" aria-label="뒤로" onClick={goBack}><ArrowLeft size={20} aria-hidden="true" /></Link>;
-  if (pageState === "loading") return <AppShell active="projects" maxWidth={720} newTask={false}><div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">30 Days Project 불러오는 중…</p><span className="v2-skel v2-30d-skel-line" /><span className="v2-skel v2-30d-skel-tabs" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div></AppShell>;
-  if (pageState === "missing") return <AppShell active="projects" maxWidth={720} newTask={false}>{backLink}<section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-body">첫 30일 실험 기록을 시작해 보세요.</p><button type="button" className="v2-btn v2-btn-primary" disabled={busy} onClick={() => void start()}>{busy ? "준비 중…" : "30 Days Project 시작"}</button>{pageError && <p className="v2-meta" role="alert">{pageError}</p>}</section></AppShell>;
-  if (pageState === "error" || !view) return <AppShell active="projects" maxWidth={720} newTask={false}>{backLink}<section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-meta" role="alert">프로젝트를 불러오지 못했어요 · {pageError}</p><button type="button" className="v2-btn" onClick={() => { setPageState("loading"); setPageError(""); void loadDay(date || undefined); }}>다시 시도</button></section></AppShell>;
+  // Top-left back (2026-11-23): returns to where this screen was opened from (Home or Projects), named after it.
+  const back = { href: "/projects" };
+  if (pageState === "loading") return <AppShell active="projects" maxWidth={720} newTask={false} back={back}><div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">30 Days Project 불러오는 중…</p><span className="v2-skel v2-30d-skel-line" /><span className="v2-skel v2-30d-skel-tabs" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div></AppShell>;
+  if (pageState === "missing") return <AppShell active="projects" maxWidth={720} newTask={false} back={back}><section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-body">첫 30일 실험 기록을 시작해 보세요.</p><button type="button" className="v2-btn v2-btn-primary" disabled={busy} onClick={() => void start()}>{busy ? "준비 중…" : "30 Days Project 시작"}</button>{pageError && <p className="v2-meta" role="alert">{pageError}</p>}</section></AppShell>;
+  if (pageState === "error" || !view) return <AppShell active="projects" maxWidth={720} newTask={false} back={back}><section className="v2-panel v2-30d-panel"><h1 className="v2-h1">30 Days Project</h1><p className="v2-meta" role="alert">프로젝트를 불러오지 못했어요 · {pageError}</p><button type="button" className="v2-btn" onClick={() => { setPageState("loading"); setPageError(""); void loadDay(date || undefined); }}>다시 시도</button></section></AppShell>;
 
   const today = todayOf(view);
   const totalDays = view.experiment.totalDays;
@@ -347,10 +343,10 @@ export default function ThirtyDaysScreen() {
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
-  return <AppShell active="projects" maxWidth={720} newTask={false}>
+  return <AppShell active="projects" maxWidth={720} newTask={false} back={back}>
     <div className="v2-30d-stack">
       <header className="v2-30d-header">
-        {backLink}
+        <span aria-hidden="true" />
         <div className="v2-30d-title"><h1>30 Days Project</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
         <button type="button" className="v2-icon-btn v2-30d-back" aria-label="기간 변경" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
       </header>

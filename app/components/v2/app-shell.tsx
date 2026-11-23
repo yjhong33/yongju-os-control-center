@@ -19,7 +19,7 @@ import { CalendarDots, GearSix, House, Kanban, Tray } from "@phosphor-icons/reac
 import AttentionTabBadge from "./attention/attention-tab-badge";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
-import TopBack, { type BackTarget } from "./top-back";
+import { TopBarLead, type BackTarget } from "./top-back";
 import BrandLockup from "./brand";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
@@ -58,12 +58,12 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            {back ? <TopBack {...back} /> : <IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>}
+            <TopBarLead back={back}><IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink></TopBarLead>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
             {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
           </div>
-          <div className="v2-content" style={{ maxWidth }}>{back && <TopBack {...back} className="v2-desk-back" />}{children}</div>
+          <div className="v2-content" style={{ maxWidth }}><TopBarLead back={back} desktop />{children}</div>
         </main>
         <Notice />
         <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>

@@ -5,6 +5,7 @@ import { ExternalLink, FileText, Paperclip } from "lucide-react";
 import RichText from "../rich-text";
 import { StatusBadge } from "../ui";
 import { gmailErrorText } from "../settings/gmail-errors";
+import { useTopBack } from "../top-back";
 
 /**
  * Stored project mail (GET /api/gmail/project-messages). Optional metadata is supplied by the backend;
@@ -54,8 +55,8 @@ export default function MailThread({ thread, onBack, renderAttachments, renderCo
   // The newest mail starts in "loading" (initial state); fetching it here only sets state when the response arrives.
   useEffect(() => { fetchDetail(latest.messageId); }, [latest.messageId]);
   const toggle = (id: string) => setOpen(c => { const n = new Set(c); if (n.has(id)) n.delete(id); else { n.add(id); if (!loads[id]) load(id); } return n; });
+  useTopBack({ label: "Mail list", onBack });
   return <div className="v2-mail-thread" aria-labelledby="mail-thread-h">
-    <button type="button" className="v2-back v2-link-btn" onClick={onBack}>‹ Mail list</button>
     <header className="v2-mail-thread-head">
       <h3 id="mail-thread-h" className="v2-h2 v2-break-any">{thread.subject || "(No subject)"}</h3>
       <p className="v2-meta v2-num" style={{ margin: 0 }}>{thread.messages.length > 1 ? `${thread.messages.length} messages · ` : ""}{CATEGORY_LABEL[latest.category] ?? latest.category} · latest {fullWhen(thread.latestAt)}</p>
