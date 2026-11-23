@@ -78,10 +78,15 @@ export default function ProjectsScreen() {
   const linkedProject=moduleLinks?.find(link=>link.module===params.module)??null;
   const moduleId = params.module && params.module in PROJECT_MODULES ? params.module : project ? projectLink?.module??null : null;
 
+  // Top-left back (2026-11-23): a project → Projects; a module screen → its project (or Projects).
+  const moduleProject = params.module && moduleId && !project ? projects.find(p => p.id === linkedProject?.projectId) : undefined;
+  const back = params.id ? { label: "Projects", href: "/projects", onBack: () => navigate({}) }
+    : params.module && moduleId ? (moduleProject ? { label: moduleProject.title, href: `/projects?id=${encodeURIComponent(moduleProject.id)}`, onBack: () => navigate({ id: moduleProject.id }) } : { label: "Projects", href: "/projects", onBack: () => navigate({}) })
+    : undefined;
   return (
-    <AppShell active="projects" maxWidth={1000}>
+    <AppShell active="projects" maxWidth={1000} back={back}>
       <PrivateReadState read={library} />
-      {params.id && !project ? <MissingProject navigate={navigate} />
+      {params.id && !project ? <MissingProject />
         : project ? <ProjectDetail key={project.id} project={project} journal={journal} library={libraryItems} lamEntries={life.data.lamEntries} moduleId={moduleId} params={params} navigate={navigate} />
         : params.module && moduleId ? <ModulePage moduleId={moduleId} linkedProjectId={linkedProject?.projectId??null} projects={projects} journal={journal} lamEntries={life.data.lamEntries} library={libraryItems} params={params} navigate={navigate} />
         : <ProjectsList projects={projects} goals={goals} journal={journal} library={libraryItems} moduleLinks={moduleLinks??[]} openNew={params.new === "1"} navigate={navigate} />}
@@ -147,8 +152,8 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   </NavLink>;
 }
 
-function MissingProject({ navigate }: { navigate: (p: Params) => void }) {
-  return <><NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink><p className="v2-empty"><strong>Project not found</strong></p></>;
+function MissingProject() {
+  return <p className="v2-empty"><strong>Project not found</strong></p>;
 }
 
 /** Project detail (UX-08): name (editable) and its tabs. The 전용 화면 연결 and 상태·실행 예정일 panels moved to 설정 › 추가 관리. */
@@ -170,7 +175,6 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
   // UX-18: one "Edit project" form for name, short description, icon and colour (was an inline rename only).
   return <>
     <div>
-      <NavLink to={{}} navigate={navigate} className="v2-back">‹ Projects</NavLink>
       <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
         <ProjectSwatch projectId={project.id} size={16} />
         <ProjectTitle title={projectDisplayTitle(project.title)} />
@@ -195,7 +199,6 @@ function ModulePage({ moduleId, linkedProjectId, projects, journal, lamEntries, 
   const meta = PROJECT_MODULES[moduleId as keyof typeof PROJECT_MODULES];
   return <>
     <div>
-      <NavLink to={project ? { id: project.id } : {}} navigate={navigate} className="v2-back v2-back-title" label={project ? `Back to ${project.title}` : undefined}>‹ {project ? project.title : "Projects"}</NavLink>
       <h1 className="v2-h1" style={{ marginTop: 2 }}>{meta.label}</h1>
       {!project && <p className="v2-meta" style={{ margin: "4px 0 0" }}>Not linked to a project yet. Link it in <a href="/settings#projects-admin">Settings › More</a>.</p>}
     </div>

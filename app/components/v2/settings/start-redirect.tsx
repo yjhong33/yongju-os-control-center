@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import LaunchScreen from "../launch-screen";
 import { markStarted } from "./preferences";
+import { countPage } from "../top-back";
 
 /** Settings › Open app to: the start screen stays up while the app moves to the chosen screen (home-deferred.tsx). */
 export default function StartRedirect({ href }: { href: string }) {
@@ -12,4 +13,4 @@ export default function StartRedirect({ href }: { href: string }) {
 }
 
 /** In every app shell: a session that started on any other page never redirects a later tap on Home. */
-export function StartMarkInner() { useEffect(() => { markStarted(); }, []); return null; }
+export function StartMarkInner() { useEffect(() => { markStarted(); countPage(); }, []); return null; }

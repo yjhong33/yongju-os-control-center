@@ -73,7 +73,7 @@ try{
  await panel.locator('summary',{hasText:'지난 공고·참고 자료'}).click();await panel.locator('.v2-badge').filter({hasText:'공고 미발표'}).first().waitFor();
  {const found=await p.getByRole('button',{name:/신청|제출|결제|^(Apply|Submit|Pay)\b/}).evaluateAll(es=>es.filter(e=>!e.hasAttribute('aria-expanded')).map(e=>e.getAttribute('aria-label')||e.textContent));assert.deepEqual(found,[],'no submit/pay action buttons (card toggles may quote the source text)');}
  await p.screenshot({path:`${out}/patent-grants-390.png`,fullPage:true});
- await p.getByRole('link',{name:'‹ Projects'}).click();await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
+ await p.getByRole('button',{name:'Back to Projects'}).first().click();await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
 
  // 3. Lam: Learning → by date → lesson → save my answer (Day prefilled) → back to the same tab.
  await p.goto(origin+'/projects?id='+lam.id+'&pt=learning');await p.getByRole('tab',{name:'By date'}).waitFor();

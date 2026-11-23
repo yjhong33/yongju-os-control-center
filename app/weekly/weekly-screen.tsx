@@ -13,7 +13,7 @@ export default function WeeklyScreen(){
  const weekParam=query.get("week")??(typeof window!=="undefined"?new URLSearchParams(window.location.search).get("week"):null);
  const week=resolveWeek(weekParam,today);
  const read=usePrivateRead<{items:Array<{id:string;title:string;status:string}>}>("/api/projects");
- return <AppShell active="home" maxWidth={900}>{read.data?
+ return <AppShell active="home" maxWidth={900} back={{ label: "Home", href: "/" }}>{read.data?
   <WeeklyLive key={week} weekStart={week} thisWeek={weekStartOf(today)} projects={read.data.items.filter(p=>p.status!=="completed")}/>:
   <PrivateReadState read={read}/>}</AppShell>;
 }

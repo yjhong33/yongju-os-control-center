@@ -39,8 +39,7 @@ export default async function WorkroomPage() {
   }
 
   return (
-    <AppShell active="archive" maxWidth={900}>
-      <Link href="/settings#more" className="v2-back">‹ Settings</Link>
+    <AppShell active="archive" maxWidth={900} back={{ label: "Settings", href: "/settings#advanced" }}>
       <header className="v2-page-head" style={{ marginTop: 2 }}>
         <h1 className="v2-h1">Past AI requests</h1>
         <StatusBadge tone="neutral">Read only</StatusBadge>

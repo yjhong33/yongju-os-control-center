@@ -85,7 +85,13 @@ try{
  const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^Mon/);assert.match(heads[6],/^Sun/);
  assert.equal(await p.locator('.v2-30d-section-head .v2-30d-dots-week > span[data-selected]').count(),1,'selected day marked in the head');
  assert.equal(await p.locator('.v2-30d-history li').first().locator('.v2-30d-dot[data-selected]').count(),1,'and in each row');
+ // Top-left back (2026-11-23): below-tab screens show it in place of the brand; Search opened from Home goes back there.
+ await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
+ await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
+ await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back');
 }finally{await browser?.close();await h.close();}
 

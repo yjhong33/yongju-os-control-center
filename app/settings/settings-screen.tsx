@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
-  AppWindow, Bell, CalendarBlank, CalendarDots, CaretLeft, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
+  AppWindow, Bell, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
   Sparkle, SquaresFour, Target, TextAa, Wind, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
@@ -102,11 +102,8 @@ export default function SettingsScreen() {
   };
 
   const page = view.page;
-  return <AppShell active="settings" maxWidth={640}>
-    {page ? <header className="v2-st-head">
-      <button type="button" className="v2-st-back" onClick={back}><CaretLeft size={18} weight="bold" aria-hidden="true" />Settings</button>
-      <h1 className="v2-st-title">{PAGES[page]}</h1>
-    </header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
+  return <AppShell active="settings" maxWidth={640} back={page ? { label: "Settings", href: "/settings", onBack: back } : undefined}>
+    {page ? <header className="v2-st-head"><h1 className="v2-st-title">{PAGES[page]}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
 
     {!page && <div className="v2-st-stack">
       <Group title="Display" id="display-h">

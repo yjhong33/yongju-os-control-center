@@ -19,6 +19,7 @@ import { CalendarDots, GearSix, House, Kanban, Tray } from "@phosphor-icons/reac
 import AttentionTabBadge from "./attention/attention-tab-badge";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
+import TopBack, { type BackTarget } from "./top-back";
 import BrandLockup from "./brand";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
@@ -31,7 +32,7 @@ const ICONS: Record<string, PhosphorIcon> = { home: House, calendar: CalendarDot
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
  * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled.
  * UX-15: the brand slot is the YH manager lockup (Y icon + serif wordmark), and the same shell is the loading frame. */
-export default function AppShell({ active, children, maxWidth = 1100, skeleton = false }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean; /** Kept for callers; the top bar "+" now offers Task on every screen. */ newTask?: boolean }) {
+export default function AppShell({ active, children, maxWidth = 1100, skeleton = false, back }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean; /** A screen below a tab: top-left back (top-back.tsx). */ back?: BackTarget; /** Kept for callers; the top bar "+" now offers Task on every screen. */ newTask?: boolean }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
   // Tabs that have a page, in bar order, so a swipe moves to the neighbouring tab.
@@ -57,12 +58,12 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>
+            {back ? <TopBack {...back} /> : <IntentLink href="/" className="v2-brand v2-brand-compact" aria-label="Yongju Hong, Home"><BrandLockup /></IntentLink>}
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
             {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
           </div>
-          <div className="v2-content" style={{ maxWidth }}>{children}</div>
+          <div className="v2-content" style={{ maxWidth }}>{back && <TopBack {...back} className="v2-desk-back" />}{children}</div>
         </main>
         <Notice />
         <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>

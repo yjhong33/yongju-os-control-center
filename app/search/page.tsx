@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <AppShell active="none" maxWidth={900}>
+    <AppShell active="none" maxWidth={900} back={{ label: "Home", href: "/" }}>
       <header className="v2-page-head">
         <h1 className="v2-h1">Search</h1>
       </header>

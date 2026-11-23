@@ -46,7 +46,6 @@ export default function LibraryDetail({ id }: { id: string }) {
   const lessonFacts = lesson ? [lesson.dayNumber ? `Day ${lesson.dayNumber}` : null, lesson.lessonDate ? `Lesson date ${lesson.lessonDate}` : null].filter(Boolean).join(" · ") : "";
   return (
     <div className="v2-settings">
-      <Link href="/search" className="v2-back">‹ Search</Link>
       <header className="v2-page-head">
         <h1 className="v2-h1">{item.title}</h1>
         <StatusBadge tone="learn">{KIND[item.kind] ?? item.kind}</StatusBadge>

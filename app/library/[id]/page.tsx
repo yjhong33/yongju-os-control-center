@@ -10,7 +10,7 @@ export default async function LibraryDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
   await requireChatGPTUser(`/library/${encodeURIComponent(id)}`);
   return (
-    <AppShell active="archive" maxWidth={900}>
+    <AppShell active="archive" maxWidth={900} back={{ label: "Search", href: "/search" }}>
       <LibraryDetail id={id} />
     </AppShell>
   );

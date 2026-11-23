@@ -1906,3 +1906,11 @@ html[data-theme="light"] .v2-root .v2-mobile-top > .v2-icon-link, html[data-them
 .v2-root input[type="date"]::-webkit-date-and-time-value, .v2-root input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 /* Inputs that sit inside a styled wrapper take the wrapper's colour (Dark gives every bare input a fill). */
 html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2-input > input) { background-color: transparent !important; }
+/* Top-left back (2026-11-23): a glass pill (chevron + parent name) in the brand's place on screens below a tab; on
+   desktop (no top bar) the same pill sits above the content. */
+.v2-root .v2-mobile-top .v2-icon-link.v2-top-back { width: auto; max-width: 60%; margin-right: auto; padding: 0 14px 0 8px; gap: 2px; display: inline-flex; align-items: center; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.v2-top-back > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.v2-root .v2-desk-back { display: none; }
+@media (min-width: 1024px) {
+  .v2-root .v2-desk-back { display: inline-flex; align-items: center; gap: 2px; align-self: flex-start; width: auto; height: 36px; margin: 0 0 -6px -6px; padding: 0 10px 0 4px; border: 0; border-radius: 18px; background: transparent; color: var(--v2-text-2) !important; font: inherit; font-size: 14px; cursor: pointer; }
+}

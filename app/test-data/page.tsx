@@ -9,7 +9,7 @@ const labels: Record<string, string> = { project: "Project", goal: "Goal", journ
 
 export default function TestDataPage() {
   const read = usePrivateRead<Result>("/api/account/test-data");
-  return <AppShell active="none" maxWidth={900}>
+  return <AppShell active="none" maxWidth={900} back={{ label: "Settings", href: "/settings#advanced" }}>
     <header className="v2-page-head">
       <div><h1 className="v2-h1">Test data</h1></div>
       <Link href="/" className="v2-btn">Home</Link>
