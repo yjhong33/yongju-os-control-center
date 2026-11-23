@@ -1,0 +1,61 @@
+name: Friends Worker deployment (curlio)
+# D-018: separate Worker `curlio` + D1 `curlio-friends`. Never targets the private trial Worker
+# (scripts/friends-deploy.mjs refuses its name and database). Runs only on claude/friends-edition.
+on:
+  push:
+    branches: [claude/friends-edition]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: friends-worker-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'yjhong33/yongju-os-control-center' && github.ref == 'refs/heads/claude/friends-edition'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+    steps:
+      - name: Require the friends deployment token
+        env:
+          TOKEN: ${{ secrets.CURLIO_CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add the repository secret CURLIO_CLOUDFLARE_API_TOKEN, then re-run this job."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Validate source
+        run: |
+          pnpm validate:project
+          pnpm exec tsc --noEmit
+      - name: Test owner-only gate and invited accounts on the built Worker
+        run: |
+          pnpm build
+          node --test tests/oidc-shared-access.test.mjs tests/oidc-worker.test.mjs
+      - name: Apply pending migrations to the friends D1 only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CURLIO_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CI: '1'
+        run: node scripts/friends-deploy.mjs migrate
+      - name: Build friends edition, check bundles, deploy curlio
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CURLIO_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/friends-deploy.mjs deploy
