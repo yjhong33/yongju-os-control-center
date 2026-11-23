@@ -75,7 +75,12 @@ try{
  await sheet.locator('.v2-tasks-group[data-bucket="tomorrow"]').getByText('[합성] 오늘 할 일').waitFor();
  const bg=await sheet.locator('#tasks-new-title').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(bg,'rgba(0, 0, 0, 0)','add field has no fill of its own');
  await p.keyboard.press('Escape');
+ // 30 Days › 항목별 기록 (2026-11-23): Mon–Sun of the selected day, the selected day marked.
+ await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-history li').first().waitFor({timeout:30000});
+ const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^Mon/);assert.match(heads[6],/^Sun/);
+ assert.equal(await p.locator('.v2-30d-section-head .v2-30d-dots-week > span[data-selected]').count(),1,'selected day marked in the head');
+ assert.equal(await p.locator('.v2-30d-history li').first().locator('.v2-30d-dot[data-selected]').count(),1,'and in each row');
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; tasks by when');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; tasks by when; 30 Days week');
 }finally{await browser?.close();await h.close();}
 

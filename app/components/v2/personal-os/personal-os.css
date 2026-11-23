@@ -677,3 +677,9 @@ html[data-theme="dark"] .v2-30d-daykind { color: var(--v2-primary); }
    gesture to the page sideways; the tab bar scrolls away with the page (no sticky, no blur). */
 .v2-30d-pages { overflow-y: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
 .v2-30d-tabs { position: relative; top: auto; z-index: auto; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 항목별 기록 = Mon–Sun of the selected day (2026-11-23): the selected day's head is a pill and its boxes get a ring;
+   days after today are plain faint boxes (not the dashed "no record"). */
+.v2-30d-dots-week > span[data-selected] { border-radius: 5px; background: var(--hue-sky-bg, var(--v2-primary-soft)); box-shadow: 0 0 0 2px var(--hue-sky-bg, var(--v2-primary-soft)); color: var(--hue-sky, var(--v2-primary-ink)); font-weight: 700; }
+.v2-30d-dots-week > span[data-selected] > small { color: inherit; opacity: 1; }
+.v2-30d-dot[data-selected] { box-shadow: 0 0 0 2px var(--hue-sky-bg, var(--v2-primary-soft)); }
+.v2-30d-dot[data-future] { border: 1.5px solid color-mix(in srgb, var(--v2-text-3) 28%, transparent); background: transparent; }
