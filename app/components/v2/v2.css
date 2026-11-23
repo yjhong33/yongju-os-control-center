@@ -1155,6 +1155,9 @@ html[data-theme="dark"] .v2-reorder-row + .v2-reorder-row::before { background: 
 .v2-reorder-row[data-active] { z-index: 3; box-shadow: 0 10px 28px rgb(0 0 0 / .28), 0 2px 6px rgb(0 0 0 / .14); }
 .v2-reorder-row[data-active]::before, .v2-reorder-row[data-active] + .v2-reorder-row::before { opacity: 0; }
 .v2-reorder-grip { flex: 0 0 44px; height: 44px; display: grid; place-items: center; margin-left: auto; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-3); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+/* theme-ios.css gives every button touch-action: manipulation (more specific); the handle must stay "none" or iOS
+   scrolls the page instead of dragging (2026-11-23). */
+.v2-root button.v2-reorder-grip { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .v2-reorder-grip:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: -2px; }
 .v2-reorder-row[data-active] .v2-reorder-grip { color: var(--v2-text); }
 .v2-reorder[data-dragging] .v2-reorder-grip { cursor: grabbing; }

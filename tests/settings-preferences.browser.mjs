@@ -80,6 +80,14 @@ try{
  const after=await sections.locator('.v2-reorder-label').allInnerTexts();
  assert.deepEqual(after,[before[1],before[0],...before.slice(2)],'dragged below the next section');
  assert.equal(await sections.locator('.v2-reorder-btns').count(),0,'no up/down buttons');
+ // Touch (iOS, 2026-11-23): dragging the handle must move the row, not scroll the page.
+ assert.equal(await sections.locator('.v2-reorder-grip').first().evaluate(e=>getComputedStyle(e).touchAction),'none','handle keeps touch-action none');
+ const cdp=await p.context().newCDPSession(p);const tb=await sections.locator('.v2-reorder-grip').first().boundingBox(),y0=await p.evaluate(()=>scrollY),order0=await sections.locator('.v2-reorder-label').allInnerTexts();
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tb.x+tb.width/2,y:tb.y+tb.height/2}]});
+ for(let k=1;k<=8;k++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tb.x+tb.width/2,y:tb.y+tb.height/2+k*9}]});await p.waitForTimeout(16);}
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(300);
+ assert.equal(await p.evaluate(()=>scrollY),y0,'page did not scroll during a touch drag');
+ assert.deepEqual(await sections.locator('.v2-reorder-label').allInnerTexts(),[order0[1],order0[0],...order0.slice(2)],'touch drag reorders');
  // 30 Days › 항목별 기록 (2026-11-23): Mon–Sun of the selected day, the selected day marked.
  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-history li').first().waitFor({timeout:30000});
  const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^Mon/);assert.match(heads[6],/^Sun/);

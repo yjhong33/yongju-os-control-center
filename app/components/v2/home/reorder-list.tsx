@@ -110,11 +110,14 @@ export default function ReorderList({ items, onChange, label, disabled = false }
       requestAnimationFrame(() => { const row = rowOf(id); if (!row) return; row.style.transition = `transform ${SETTLE_MS}ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms ease`; row.style.transform = ""; });
     };
     const onMove = (e: globalThis.PointerEvent) => { if (!drag.current) return; e.preventDefault(); drag.current.y = e.clientY; reorder(); };
+    // iOS: block page scrolling for the whole drag even if a touch-action rule is lost (touchmove must be non-passive).
+    const holdScroll = (e: TouchEvent) => { if (drag.current && e.cancelable) e.preventDefault(); };
+    document.addEventListener("touchmove", holdScroll, { passive: false });
     const onUp = () => finish(false), onCancel = () => finish(true);
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") finish(true); };
     window.addEventListener("pointermove", onMove, { passive: false });
     window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onCancel); window.addEventListener("keydown", onKey);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel); window.removeEventListener("keydown", onKey); };
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("touchmove", holdScroll); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel); window.removeEventListener("keydown", onKey); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one listener set per drag; the latest order is read from refs
   }, [dragging]);
 
