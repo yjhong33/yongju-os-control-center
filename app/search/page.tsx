@@ -6,6 +6,7 @@ import { createSearchStore } from "@/lib/search/search-store.mjs";
 import AppShell from "@/app/components/v2/app-shell";
 import { StatusBadge, type BadgeTone } from "@/app/components/v2/ui";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+import { dateLocale } from "../../lib/ui-locale.mjs";
 
 const JUMPS = ([["/projects/30days", "30 Days"], ["/weekly", "Weekly themes"], ["/lam-journal", "LAM journal"], ["/archive", "Archive"], ["/settings#goals", "Goals"]] as const).filter(([href]) => !(IS_FRIENDS && href === "/lam-journal"));
 
@@ -90,5 +91,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 function formatDate(value: string) {
   const parsed = new Date(value.length === 10 ? `${value}T00:00:00+09:00` : value);
   if (Number.isNaN(parsed.getTime())) return "Date unknown";
-  return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "numeric" }).format(parsed);
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "numeric" }).format(parsed);
 }

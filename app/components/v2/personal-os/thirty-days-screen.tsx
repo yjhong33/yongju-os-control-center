@@ -336,7 +336,7 @@ export default function ThirtyDaysScreen() {
   </li> : <li key={item.id} className="v2-30d-item">
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
-      <ItemIcon label={item.label} size={15} />
+      <ItemIcon label={item.label} id={item.id} size={15} />
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
   </li>;
@@ -377,7 +377,9 @@ export default function ThirtyDaysScreen() {
         {head("todo-title", "할 일", ListChecks, "teal", <><span className="v2-30d-pill v2-num" aria-label={`${view.items.length}개 중 ${done}개 완료`}><b>{done}</b>/{view.items.length}</span>{listed.some(item => item.weekdays !== EVERY_DAY) && <span className="v2-30d-daykind">{[0, 6].includes(new Date(`${view.date}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</span>}</>,
           <button type="button" className="v2-icon-btn v2-30d-edit-btn" aria-label={editMode ? "편집 완료" : "할 일 편집"} aria-pressed={editMode} onClick={() => { setStartAdding(false); if (!editMode && !isToday && todayInWindow) changeDate(today); setEditMode(value => !value); }}>{editMode ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>)}
         {!editMode ? <div className="v2-30d-fade" key="check">
-          {!view.items.length ? <p className="v2-30d-hint">{resting.length ? "이날은 지킬 항목이 없는 요일이에요." : "아직 항목이 없어요. 연필 버튼으로 추가해 보세요."}</p>
+          {!view.items.length ? (resting.length ? <p className="v2-30d-hint">이날은 지킬 항목이 없는 요일이에요.</p>
+            // No items yet (2026-11-23): one tap opens the add sheet; the person writes their first to-do right here.
+            : <div className="v2-30d-empty-add"><p className="v2-30d-hint">아직 할 일이 없어요. 30일 동안 지킬 첫 할 일을 적어 보세요.</p><button type="button" className="v2-btn v2-btn-primary v2-30d-btn" disabled={readOnly} onClick={openAdd}><Plus size={16} aria-hidden="true" />할 일 추가</button></div>)
             : todoPages.length <= 1 ? <ul className="v2-30d-items">{todoCells.map(checkItem)}</ul>
             : <>
               {/* Up to 6 per page; more slide sideways (its own scroller, so the tab swipe leaves it alone). */}

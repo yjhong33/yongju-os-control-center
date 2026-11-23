@@ -19,12 +19,13 @@ import HomeEditor from "./components/v2/home/home-editor";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
+import { dateLocale } from "../lib/ui-locale.mjs";
 
 const isExperiment = (id: string) => /^experiment-[a-f0-9]{64}$/.test(id);
 type NowItem = ReturnType<typeof buildNowList>[number];
 
 function formatKoreanDate(isoDate: string) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${isoDate}T12:00:00+09:00`));
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${isoDate}T12:00:00+09:00`));
 }
 const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
 

@@ -22,6 +22,7 @@ import ShellSkeleton from "@/app/components/v2/shell-skeleton";
 import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
 import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
 
@@ -68,6 +69,15 @@ export default function ProjectsScreen() {
   const moduleLinksRead=usePrivateRead<{ok:boolean;links:ModuleLink[]}>('/api/project-modules');
   const moduleLinks=moduleLinksRead.data?.links??null;
   useProjectOverrides();
+  // Friends' build (2026-11-23): everyone has the 30 Days project. Someone who skipped it in onboarding (or joined
+  // before it was a step) gets it here; Day 1 is the day it is created.
+  const loadedProjects = life.data?.life.projects;
+  useEffect(() => {
+    if (!IS_FRIENDS || !loadedProjects || loadedProjects.some(p => /^experiment-[a-f0-9]{64}$/.test(p.id))) return;
+    let alive = true;
+    void thirtyDaysApi.bootstrap().then(() => { if (alive) window.dispatchEvent(new Event("yongju-private-refresh")); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [loadedProjects]);
 
   // Active Curlio project names, offered as the experiment task's project label (it stays a label until the API links ids).
   if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} projectTitles={(life.data?.life.projects ?? []).filter(p => !p.archivedAt && p.status === "active").map(p => p.title)} />;
@@ -120,7 +130,9 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   // UX-18: one grid in the account's saved order (the same order as Home's cards); no "Other projects" group, so a
   // project never hides behind a category. Dev log and work projects say what they are on the card instead.
   const { item: layout } = useDisplaySettings();
-  const ordered = applyOrder(live, layout?.projectOrder);
+  const saved = applyOrder(live, layout?.projectOrder);
+  // Friends' build: the 30 Days project is the default first project unless the person has placed it themselves.
+  const ordered = IS_FRIENDS && !saved.some(p => isExperiment(p) && layout?.projectOrder?.includes(p.id)) ? [...saved.filter(isExperiment), ...saved.filter(p => !isExperiment(p))] : saved;
   const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
   return <>
     <header className="v2-page-head v2-page-head-split">

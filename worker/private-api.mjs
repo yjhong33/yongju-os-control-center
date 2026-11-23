@@ -30,10 +30,12 @@ import {createProjectMailActionsApi} from '../lib/projects/project-mail-actions-
 import {createProjectProgramApi} from '../lib/projects/program-api.mjs';
 import {createOnboardingApi} from '../lib/onboarding/onboarding-api.mjs';
 import {createProfileApi} from '../lib/profile/profile-api.mjs';
+import {createItemIconsApi} from '../lib/personal-os/item-icons-api.mjs';
 import {IS_FRIENDS} from '../lib/app-edition.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  if(path==='/api/onboarding')return createOnboardingApi({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if(path==='/api/life/item-icons')return createItemIconsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/profile'||path==='/api/profile/invite')return createProfileApi({getUser:async()=>user,getDb:()=>env.DB,env})(request);
  // Friends' build: the owner's project modules (dev log, LAM, patent) are not offered there.
  if(IS_FRIENDS&&path==='/api/project-modules'&&['GET','HEAD'].includes(request.method))return Response.json({ok:true,links:[]},{headers:{'Cache-Control':'private, no-store'}});

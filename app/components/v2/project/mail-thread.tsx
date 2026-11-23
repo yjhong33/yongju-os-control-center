@@ -6,6 +6,7 @@ import RichText from "../rich-text";
 import { StatusBadge } from "../ui";
 import { gmailErrorText } from "../settings/gmail-errors";
 import { useTopBack } from "../top-back";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 /**
  * Stored project mail (GET /api/gmail/project-messages). Optional metadata is supplied by the backend;
@@ -26,7 +27,7 @@ export function shortWhen(ms: number) {
   const ymd = (x: Date) => new Intl.DateTimeFormat("en-CA", KST).format(x);
   if (ymd(d) === ymd(now)) return new Intl.DateTimeFormat("en-GB", { ...KST, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
   if (ymd(d).slice(0, 4) === ymd(now).slice(0, 4)) return `${Number(ymd(d).slice(5, 7))}/${Number(ymd(d).slice(8, 10))}`;
-  return new Intl.DateTimeFormat("en-US", { ...KST, dateStyle: "medium" }).format(d);
+  return new Intl.DateTimeFormat(dateLocale(), { ...KST, dateStyle: "medium" }).format(d);
 }
 const fullWhen = (ms: number) => new Intl.DateTimeFormat("en-GB", { ...KST, dateStyle: "medium", timeStyle: "short" }).format(ms);
 export const person = (p?: { name?: string | null; email?: string | null } | null) => p ? (p.name?.trim() || p.email || null) : null;

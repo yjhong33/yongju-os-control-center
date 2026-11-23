@@ -4,7 +4,7 @@ import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
   AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
-  Sparkle, SquaresFour, Target, TextAa, Wind, Wrench,
+  Sparkle, SquaresFour, Target, TextAa, Translate, Wind, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -15,7 +15,7 @@ import ConnectionsSummary from "@/app/components/v2/settings/connections-summary
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
 import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
-import { DEFAULT_NAME, NAME_MAX, START_SCREENS, setPref, shownName, usePrefs, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
+import { DEFAULT_NAME, NAME_MAX, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -36,6 +36,9 @@ type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id:
  * Older links (#gcal-h, #connections, #goals, ?calendar=connected …) open the page that now holds them.
  */
 const PAGES = { calendar: "Calendar", mail: "Mail", goals: "Areas and goals", advanced: "Advanced" } as const;
+// Korean page titles (2026-11-23): Settings reads in Korean unless English dominant is on.
+const PAGES_KO: Record<keyof typeof PAGES, string> = { calendar: "캘린더", mail: "메일", goals: "영역과 목표", advanced: "고급" };
+const START_KO: Record<string, string> = { home: "홈", calendar: "캘린더", attention: "Attention", projects: "프로젝트", "30days": "30 Days" };
 type Page = keyof typeof PAGES | null;
 const ANCHOR_PAGE: Record<string, Page> = {
   calendar: "calendar", "gcal-h": "calendar", "gcal-disc": "calendar",
@@ -62,6 +65,8 @@ const TEXT_SIZES: Array<{ id: TextSize; label: React.ReactNode; name: string }> 
   { id: "large", label: <span className="v2-st-aa" data-size="large">A</span>, name: "Large text" },
 ];
 const CALENDAR_VIEWS: Array<{ id: CalendarDefault; label: string }> = [{ id: "month", label: "Month" }, { id: "week", label: "Week" }, { id: "day", label: "Day" }];
+const CALENDAR_VIEW_KO: Record<CalendarDefault, string> = { month: "월", week: "주", day: "일" };
+const TEXT_SIZE_KO: Record<TextSize, string> = { small: "작은 글자", default: "기본 글자", large: "큰 글자" };
 
 export default function SettingsScreen() {
   // Friends' build: Google sends people back here after Calendar/Gmail consent; mid-onboarding they continue there.
@@ -108,51 +113,54 @@ export default function SettingsScreen() {
   };
 
   const page = view.page;
-  return <AppShell active="settings" maxWidth={640} back={page ? { label: "Settings", href: "/settings", onBack: back } : IS_FRIENDS ? { label: "Me", href: "/profile" } : undefined}>
-    {page ? <header className="v2-st-head"><h1 className="v2-st-title">{PAGES[page]}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">Settings</h1></header>}
+  const t = useT();
+  return <AppShell active="settings" maxWidth={640} back={page ? { label: t("Settings", "설정"), href: "/settings", onBack: back } : IS_FRIENDS ? { label: t("Me", "내 정보"), href: "/profile" } : undefined}>
+    {page ? <header className="v2-st-head"><h1 className="v2-st-title">{t(PAGES[page], PAGES_KO[page])}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">{t("Settings", "설정")}</h1></header>}
 
     {!page && <div className="v2-st-stack">
       {/* Profile (2026-11-23): the name shown next to the app icon at the top of Home and every screen. Empty = default. */}
-      <Group title="Profile" id="profile-h">
-        <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label="Name" value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={NAME_MAX}
+      <Group title={t("Profile", "프로필")} id="profile-h">
+        <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label={t("Name", "이름")} value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={NAME_MAX}
           onSave={next => setPref("displayName", next && next !== DEFAULT_NAME ? next : null)} />
       </Group>
 
-      <Group title="Display" id="display-h">
-        <SwitchRow icon={Moon} tone="lav" label="Dark mode" checked={dark} onChange={chooseDark} />
-        <SegmentRow icon={TextAa} tone="lav" label="Text size" value={prefs.textSize} options={TEXT_SIZES} onChange={v => setPref("textSize", v)} />
-        <SwitchRow icon={Wind} tone="grey" label="Reduce motion" checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
+      <Group title={t("Display", "화면")} id="display-h">
+        <SwitchRow icon={Moon} tone="lav" label={t("Dark mode", "다크 모드")} checked={dark} onChange={chooseDark} />
+        <SegmentRow icon={TextAa} tone="lav" label={t("Text size", "글자 크기")} value={prefs.textSize} options={TEXT_SIZES.map(o => ({ ...o, name: t(o.name, TEXT_SIZE_KO[o.id]) }))} onChange={v => setPref("textSize", v)} />
+        <SwitchRow icon={Wind} tone="grey" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
+        {/* Friends' build (2026-11-23): off = Settings and dates in Korean (default); on = English, as before. */}
+        {IS_FRIENDS && <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />}
       </Group>
 
-      <Group title="General" id="general-h">
-        <SelectRow<StartScreen> icon={AppWindow} tone="mint" label="Open app to" value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: s.label }))} onChange={v => setPref("startScreen", v)} />
-        <NavRow icon={SquaresFour} tone="mint" label="Home layout" href="/?edit=layout" />
-        {IS_FRIENDS && <NavRow icon={Sparkle} tone="mint" label="Getting started" href="/onboarding?again=1" />}
+      <Group title={t("General", "일반")} id="general-h">
+        <SelectRow<StartScreen> icon={AppWindow} tone="mint" label={t("Open app to", "시작 화면")} value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: t(s.label, START_KO[s.id]) }))} onChange={v => setPref("startScreen", v)} />
+        <NavRow icon={SquaresFour} tone="mint" label={t("Home layout", "홈 화면 편집")} href="/?edit=layout" />
+        {IS_FRIENDS && <NavRow icon={Sparkle} tone="mint" label={t("Getting started", "처음 설정 다시 하기")} href="/onboarding?again=1" />}
         <WeatherRow />
       </Group>
 
-      <Group title="Calendar" id="calendar-group-h">
-        <NavRow icon={CalendarDots} tone="sky" label="Google Calendar" value={calendarValue} onClick={() => openPage("calendar")} />
-        <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label="Default view" value={prefs.calendarView} options={CALENDAR_VIEWS} onChange={v => setPref("calendarView", v)} />
+      <Group title={t("Calendar", "캘린더")} id="calendar-group-h">
+        <NavRow icon={CalendarDots} tone="sky" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} onClick={() => openPage("calendar")} />
+        <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label={t("Default view", "기본 보기")} value={prefs.calendarView} options={CALENDAR_VIEWS.map(v => ({ ...v, label: t(v.label, CALENDAR_VIEW_KO[v.id]) }))} onChange={v => setPref("calendarView", v)} />
       </Group>
 
-      <Group title="Mail" id="mail-group-h">
-        <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={gmailValue} onClick={() => openPage("mail")} />
-        <SwitchRow icon={Bell} tone="butter" label="Badge on Attention tab" checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
+      <Group title={t("Mail", "메일")} id="mail-group-h">
+        <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} onClick={() => openPage("mail")} />
+        <SwitchRow icon={Bell} tone="butter" label={t("Badge on Attention tab", "Attention 탭에 숫자 표시")} checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
       </Group>
 
-      <Group title="Planning" id="planning-h">
-        <NavRow icon={Target} tone="lav" label="Areas and goals" onClick={() => openPage("goals")} />
-        <NavRow icon={Sparkle} tone="lav" label="Weekly themes" href="/weekly" />
+      <Group title={t("Planning", "계획")} id="planning-h">
+        <NavRow icon={Target} tone="lav" label={t("Areas and goals", "영역과 목표")} onClick={() => openPage("goals")} />
+        <NavRow icon={Sparkle} tone="lav" label={t("Weekly themes", "주간 컨셉")} href="/weekly" />
       </Group>
 
-      <Group title="Data" id="data-h">
-        <NavRow icon={DownloadSimple} tone="grey" label="Export my records" value="JSON" href="/api/account/export" download />
+      <Group title={t("Data", "데이터")} id="data-h">
+        <NavRow icon={DownloadSimple} tone="grey" label={t("Export my records", "내 기록 내보내기")} value="JSON" href="/api/account/export" download />
         {!IS_FRIENDS && <NavRow icon={Wrench} tone="grey" label="Advanced" onClick={() => openPage("advanced")} />}
       </Group>
 
       <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
-        <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">Sign out</span></button>
+        <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">{t("Sign out", "로그아웃")}</span></button>
       </li></ul></form>
     </div>}
 
@@ -190,29 +198,30 @@ function AdvancedPage() {
 
 /** 영역·목표 (moved from the old 프로젝트 › 영역·목표 tab). Same API and rows; nothing deleted. */
 function GoalsManager({ domains, goals }: { domains: Domain[]; goals: Goal[] }) {
+  const t = useT();
   // ?new=goal (from the home empty state) opens the goal form directly.
   const [open, setOpen] = useState<"goal" | "domain" | null>(() => typeof window !== "undefined" && new URL(window.location.href).searchParams.get("new") === "goal" ? "goal" : null);
   return <section className="v2-panel" id="goals" aria-labelledby="goals-h">
     <div className="v2-settings-card-head">
-      <h3 id="goals-h" className="v2-h2">Areas and goals</h3>
+      <h3 id="goals-h" className="v2-h2">{t("Areas and goals", "영역과 목표")}</h3>
       <span className="v2-quick-row v2-settings-head-action">
-        <button type="button" className="v2-btn" aria-expanded={open === "goal"} onClick={() => setOpen(v => v === "goal" ? null : "goal")}>{open === "goal" ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}Goal</button>
-        <button type="button" className="v2-btn" aria-expanded={open === "domain"} onClick={() => setOpen(v => v === "domain" ? null : "domain")}>{open === "domain" ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}Area</button>
+        <button type="button" className="v2-btn" aria-expanded={open === "goal"} onClick={() => setOpen(v => v === "goal" ? null : "goal")}>{open === "goal" ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{t("Goal", "목표")}</button>
+        <button type="button" className="v2-btn" aria-expanded={open === "domain"} onClick={() => setOpen(v => v === "domain" ? null : "domain")}>{open === "domain" ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{t("Area", "영역")}</button>
       </span>
     </div>
-    {open === "goal" && <CreateForm type="goal" label="New goal" button="Save goal" onDone={() => setOpen(null)}>
-      <Field name="title" label="Goal" placeholder="The result you want" required autoFocus />
-      <Field name="targetDate" label="Target date" type="date" />
-      <SelectField name="domainId" label="Area" options={domains.filter(item => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder="Choose an area" />
+    {open === "goal" && <CreateForm type="goal" label={t("New goal", "새 목표")} button={t("Save goal", "목표 저장")} onDone={() => setOpen(null)}>
+      <Field name="title" label={t("Goal", "목표")} placeholder={t("The result you want", "이루고 싶은 결과")} required autoFocus />
+      <Field name="targetDate" label={t("Target date", "목표 날짜")} type="date" />
+      <SelectField name="domainId" label={t("Area", "영역")} options={domains.filter(item => !item.archivedAt).map(({ id, name }) => ({ id, name }))} placeholder={t("Choose an area", "영역 고르기")} />
     </CreateForm>}
-    {open === "domain" && <CreateForm type="domain" label="New area" button="Save area" onDone={() => setOpen(null)}><Field name="name" label="Area name" placeholder="e.g. Learning and skills" required autoFocus /></CreateForm>}
+    {open === "domain" && <CreateForm type="domain" label={t("New area", "새 영역")} button={t("Save area", "영역 저장")} onDone={() => setOpen(null)}><Field name="name" label={t("Area name", "영역 이름")} placeholder={t("e.g. Learning and skills", "예: 배움과 성장")} required autoFocus /></CreateForm>}
     <details className="v2-details" open={goals.length > 0 && goals.length <= 6}>
-      <summary>Goals · {goals.length}</summary>
-      <div className="v2-list">{goals.length === 0 ? <Empty title="No goals" /> : goals.map(goal => <GoalRow key={goal.id} goal={goal} domains={domains} />)}</div>
+      <summary>{t("Goals", "목표")} · {goals.length}</summary>
+      <div className="v2-list">{goals.length === 0 ? <Empty title={t("No goals", "목표 없음")} /> : goals.map(goal => <GoalRow key={goal.id} goal={goal} domains={domains} />)}</div>
     </details>
     <details className="v2-details">
-      <summary>Areas · {domains.length}</summary>
-      <div className="v2-list">{domains.length === 0 ? <Empty title="No areas" /> : domains.map(domain => <DomainRow key={domain.id} domain={domain} goals={goals.filter(goal => goal.domainId === domain.id)} />)}</div>
+      <summary>{t("Areas", "영역")} · {domains.length}</summary>
+      <div className="v2-list">{domains.length === 0 ? <Empty title={t("No areas", "영역 없음")} /> : domains.map(domain => <DomainRow key={domain.id} domain={domain} goals={goals.filter(goal => goal.domainId === domain.id)} />)}</div>
     </details>
   </section>;
 }

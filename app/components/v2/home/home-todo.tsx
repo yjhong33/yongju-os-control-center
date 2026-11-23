@@ -308,7 +308,7 @@ export default function HomeTodo() {
             : <li key={cell.id}>
             <button type="button" className="v2-home-todo-item" aria-pressed={cell.done} aria-busy={pending.has(cell.id) || undefined} disabled={!editable} onClick={() => void toggle(cell)}>
               <span className="v2-home-todo-box" aria-hidden="true">{cell.done && <Check size={11} weight="bold" />}</span>
-              <ItemIcon label={cell.label} size={15} />
+              <ItemIcon label={cell.label} id={cell.id} size={15} />
               <span className="v2-home-todo-label" lang="ko">{cell.label}</span>
             </button>
           </li>)}

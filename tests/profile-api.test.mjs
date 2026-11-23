@@ -34,3 +34,23 @@ test('profile saves per account and the onboarding gate redirects until onboardi
   assert.equal((await(await h.fetch('/api/profile')).json()).profile.displayName,null,'owner has their own profile');
  }finally{await h.close();}
 });
+test('30 Days item icons: chosen per item, only for the owner of the item, from the fixed list',async()=>{
+ const h=await oidcWorkerFixture({bindings:{OIDC_ALLOWED_EMAILS:'friend@gmail.com'}});
+ const put=body=>h.fetch('/api/life/item-icons',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ try{
+  assert.equal((await h.fetch('/api/life/item-icons')).status,401);
+  assert.equal((await h.login({claims:{sub:'friend-sub',email:'friend@gmail.com'}})).status,303);
+  assert.deepEqual((await(await h.fetch('/api/life/item-icons')).json()).icons,{});
+  const boot=await(await h.fetch('/api/life/personal-os/bootstrap',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})})).json();
+  const item=await(await h.fetch(`/api/life/30days/projects/${boot.projectId}/items`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:'수영 30분',clientMutationId:crypto.randomUUID()})})).json();
+  const id=item.id??item.result?.id;assert.ok(id,'item created');
+  assert.equal((await put({itemId:id,icon:'rocket'})).status,422,'unknown icon refused');
+  assert.equal((await put({itemId:'someone-else',icon:'swim'})).status,404,'not your item');
+  assert.equal((await put({itemId:id,icon:'swim'})).status,200);
+  assert.deepEqual((await(await h.fetch('/api/life/item-icons')).json()).icons,{[id]:'swim'});
+  assert.equal((await put({itemId:id,icon:null})).status,200);
+  assert.deepEqual((await(await h.fetch('/api/life/item-icons')).json()).icons,{},'back to automatic');
+  assert.equal((await h.login()).status,303);
+  assert.equal((await put({itemId:id,icon:'swim'})).status,404,'owner cannot set a friend\'s item');
+ }finally{await h.close();}
+});

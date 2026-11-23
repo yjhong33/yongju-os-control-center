@@ -10,6 +10,7 @@ import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
 import CalendarSheet from "./calendar-sheet";
 import "./calendar.css";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 export type GoogleEvent = { calendarId?: string; eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
 /** `lesson`: a Lam class placed on its 수업 날짜 (never its arrival or study date), with Day·topic for the short detail. */
@@ -27,7 +28,9 @@ type Category = keyof typeof CATEGORIES;
  */
 const SHOWN: Category = "personal";
 
-const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// Weekday names follow the date language (2026-11-23): Korean unless English dominant is on.
+const WD_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WD_KO = ["월", "화", "수", "목", "금", "토", "일"];
+const weekdayNames = () => dateLocale() === "ko-KR" ? WD_KO : WD_EN;
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
@@ -315,7 +318,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
           {view === "month" && (
             <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey} data-fill={fit ? "" : undefined}
               style={fit ? { "--cal-row-h": `${fit.rowH}px` } as CSSProperties : undefined}>
-              <div role="row" className="v2-cal-month-row v2-cal-wd">{WD.map(name => <span key={name} role="columnheader">{name}</span>)}</div>
+              <div role="row" className="v2-cal-month-row v2-cal-wd">{weekdayNames().map(name => <span key={name} role="columnheader">{name}</span>)}</div>
               {grid.map((weekRow, r) => (
                 <div key={weekRow[0]} role="row" className="v2-cal-month-row">
                   {weekRow.map((iso, c) => {
@@ -353,7 +356,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                   const dayItems = sortDay(byDate.get(iso) ?? []);
                   return (
                     <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} aria-label={`${formatDay(iso)}${dayItems.length ? ` · ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}: ${dayItems.map(i => i.title).join(", ")}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
-                      <span>{WD[weekdayIndex(iso)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
+                      <span>{weekdayNames()[weekdayIndex(iso)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
                       {/* UX-16: on phones each day shows up to three short titles like the month cells, plus "+N". Full titles are
                           in the button's accessible name and the list below; desktop shows the full week grid instead. */}
                       {dayItems.slice(0, 3).map((item, k) => <span key={`${item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${item.category}`} data-n={k + 1}
@@ -462,7 +465,7 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
 
 // English dates (UX-10). Event times stay in Asia/Seoul; app dates are calendar dates (no time zone shift).
 const hhmm = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
-const fmt = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
+const fmt = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
 function formatMonth(iso: string) { return fmt(iso, { year: "numeric", month: "long" }); }
 /** "Oct."-style abbreviation for the month watermark; May has nothing to shorten. */
 function monthAbbr(iso: string) { const m = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."]; return m[Number(iso.slice(5, 7)) - 1]; }

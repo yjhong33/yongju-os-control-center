@@ -1,17 +1,18 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowCounterClockwise, CalendarDots, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, UserPlus } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, CalendarDots, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
-import { Group, NavRow, SegmentRow } from "../components/v2/settings/settings-list";
+import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
-import { setPref } from "../components/v2/settings/preferences";
+import { connectionWord, setPref, usePrefs, useT } from "../components/v2/settings/preferences";
 import { notify } from "../components/v2/notice";
 import { saveCurrentLocation } from "../components/v2/weather/current-location";
 import { thirtyDaysApi, type ThirtyDayView } from "../components/v2/personal-os/thirty-days-data";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { kstToday } from "@/lib/personal-os/model.mjs";
 import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
+import { dateLocale } from "@/lib/ui-locale.mjs";
 import "../components/v2/settings/settings.css";
 import "./profile.css";
 
@@ -35,7 +36,7 @@ async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
   if (!response.ok) throw Object.assign(new Error(String(response.status)), { status: response.status });
   return response.json() as Promise<T>;
 }
-const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
+const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
 
 function useTheme() {
   const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
@@ -60,6 +61,8 @@ export default function ProfileScreen() {
   const [theme, chooseTheme] = useTheme();
   const calendarValue = useCalendarValue();
   const gmailValue = useGmailValue();
+  const t = useT(); // My page follows the Settings language (2026-11-23)
+  const prefs = usePrefs();
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -98,53 +101,54 @@ export default function ProfileScreen() {
   const day = exp ? Math.max(0, Math.min(exp.totalDays, exp.dayNumber)) : null;
 
   return <AppShell active="settings" maxWidth={640}>
-    <div className="pf-root" lang="ko">
-      <header className="v2-page-head"><h1 className="v2-h1">내 정보</h1></header>
-      <div className="pf-tabs" role="tablist" aria-label="내 정보 보기">
-        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>내 정보</button>
-        <button type="button" role="tab" id="pf-tab-badges" aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>배지·스탬프</button>
+    <div className="pf-root" lang={t("en", "ko")}>
+      <header className="v2-page-head"><h1 className="v2-h1">{t("Me", "내 정보")}</h1></header>
+      <div className="pf-tabs" role="tablist" aria-label={t("My page views", "내 정보 보기")}>
+        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>{t("Profile", "내 정보")}</button>
+        <button type="button" role="tab" id="pf-tab-badges" aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>{t("Badges & stamps", "배지·스탬프")}</button>
       </div>
 
       {tab === "me" ? <div role="tabpanel" id="pf-panel-me" aria-labelledby="pf-tab-me" className="pf-stack">
-        <section className="pf-card" aria-label="프로필">
-          {failed ? <div className="pf-error" role="alert"><p>프로필을 불러오지 못했어요.</p><button type="button" className="v2-btn" onClick={() => void load()}>다시 시도</button></div>
+        <section className="pf-card" aria-label={t("Profile", "프로필")}>
+          {failed ? <div className="pf-error" role="alert"><p>{t("Couldn’t load your profile.", "프로필을 불러오지 못했어요.")}</p><button type="button" className="v2-btn" onClick={() => void load()}>{t("Try again", "다시 시도")}</button></div>
           : !profile ? <div className="pf-loading" aria-busy="true"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel v2-skel-line" /><span className="v2-skel v2-skel-line" /></span></div>
-          : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify("프로필을 저장했어요"); }} />
+          : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
           : <>
             <div className="pf-head">
               <span className="pf-avatar" data-color={profile.avatarColor} aria-hidden="true">{name ? [...name][0] : "🌱"}</span>
               <div className="pf-who">
-                <p className="pf-name">{name ?? "이름을 정해 주세요"}</p>
-                {joined(profile.joinedAt) && <p className="pf-since">{joined(profile.joinedAt)}부터 함께해요</p>}
+                <p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
+                {joined(profile.joinedAt) && <p className="pf-since">{t(`Since ${joined(profile.joinedAt)}`, `${joined(profile.joinedAt)}부터 함께해요`)}</p>}
                 <dl className="pf-stats">
-                  <div><dt>30일 습관</dt><dd>{progress === undefined ? "…" : day ? <><b>{day}</b>일차</> : "시작 전"}</dd></div>
-                  <div><dt>최장 연속</dt><dd>{progress ? <><b>{progress.view.summary.longestStreak}</b>일</> : "-"}</dd></div>
-                  <div><dt>달성률</dt><dd>{progress ? <><b>{progress.view.summary.cumulativeRate}</b>%</> : "-"}</dd></div>
+                  <div><dt>{t("30 Days", "30일 습관")}</dt><dd>{progress === undefined ? "…" : day ? prefs.englishFirst ? <>Day <b>{day}</b></> : <><b>{day}</b>일차</> : t("Not started", "시작 전")}</dd></div>
+                  <div><dt>{t("Best streak", "최장 연속")}</dt><dd>{progress ? <><b>{progress.view.summary.longestStreak}</b>{t(" d", "일")}</> : "-"}</dd></div>
+                  <div><dt>{t("Kept", "달성률")}</dt><dd>{progress ? <><b>{progress.view.summary.cumulativeRate}</b>%</> : "-"}</dd></div>
                 </dl>
               </div>
             </div>
-            <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? "아직 자기소개가 없어요 🙂"}</p>
-            {weekTitle && <p className="pf-week"><span>이번 주</span>{weekTitle}</p>}
-            <button type="button" className="pf-edit" onClick={() => setEditing(true)}>프로필 편집</button>
+            <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("No introduction yet 🙂", "아직 자기소개가 없어요 🙂")}</p>
+            {weekTitle && <p className="pf-week"><span>{t("This week", "이번 주")}</span>{weekTitle}</p>}
+            <button type="button" className="pf-edit" onClick={() => setEditing(true)}>{t("Edit profile", "프로필 편집")}</button>
           </>}
         </section>
 
-        <Group title="화면">
-          <SegmentRow icon={theme === "dark" ? Moon : Sun} tone="lav" label="화면 모드" value={theme} onChange={chooseTheme}
-            options={[{ id: "light", label: "라이트", name: "라이트 모드" }, { id: "dark", label: "다크", name: "다크 모드" }]} />
-          <NavRow icon={CloudSun} tone="sky" label={placeBusy ? "위치 확인 중…" : "날씨 위치"} value={place === undefined ? "" : place ?? "꺼짐"} onClick={() => void choosePlace()} />
+        <Group title={t("Display", "화면")}>
+          <SegmentRow icon={theme === "dark" ? Moon : Sun} tone="lav" label={t("Appearance", "화면 모드")} value={theme} onChange={chooseTheme}
+            options={[{ id: "light", label: t("Light", "라이트"), name: t("Light mode", "라이트 모드") }, { id: "dark", label: t("Dark", "다크"), name: t("Dark mode", "다크 모드") }]} />
+          <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />
+          <NavRow icon={CloudSun} tone="sky" label={placeBusy ? t("Finding you…", "위치 확인 중…") : t("Weather location", "날씨 위치")} value={place === undefined ? "" : place ?? t("Off", "꺼짐")} onClick={() => void choosePlace()} />
         </Group>
-        <Group title="연결">
-          <NavRow icon={CalendarDots} tone="mint" label="Google 캘린더" value={koValue(calendarValue)} href="/settings#calendar" />
-          <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={koValue(gmailValue)} href="/settings#mail" />
+        <Group title={t("Connections", "연결")}>
+          <NavRow icon={CalendarDots} tone="mint" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} href="/settings#calendar" />
+          <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} href="/settings#mail" />
         </Group>
         <Group>
-          <NavRow icon={UserPlus} tone="mint" label="친구 초대하기" onClick={() => void invite()} />
-          <NavRow icon={ArrowCounterClockwise} tone="grey" label="처음 설정 다시 하기" href="/onboarding?again=1" />
-          <NavRow icon={GearSix} tone="grey" label="전체 설정" href="/settings" />
+          <NavRow icon={UserPlus} tone="mint" label={t("Invite a friend", "친구 초대하기")} onClick={() => void invite()} />
+          <NavRow icon={ArrowCounterClockwise} tone="grey" label={t("Set-up again", "처음 설정 다시 하기")} href="/onboarding?again=1" />
+          <NavRow icon={GearSix} tone="grey" label={t("All settings", "전체 설정")} href="/settings" />
         </Group>
         <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
-          <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">로그아웃</span></button>
+          <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">{t("Sign out", "로그아웃")}</span></button>
         </li></ul></form>
       </div>
       : <div role="tabpanel" id="pf-panel-badges" aria-labelledby="pf-tab-badges" className="pf-stack">
@@ -154,7 +158,6 @@ export default function ProfileScreen() {
   </AppShell>;
 }
 
-const koValue = (value: string) => ({ On: "켜짐", Off: "꺼짐", Reconnect: "다시 연결", Unavailable: "사용 불가", "—": "—", "": "" } as Record<string, string>)[value] ?? value;
 
 function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCancel: () => void; onSaved: (next: Profile) => void }) {
   const [name, setName] = useState(profile.displayName ?? "");

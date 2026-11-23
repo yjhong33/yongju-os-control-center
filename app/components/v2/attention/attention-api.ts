@@ -1,5 +1,6 @@
 /** Client side of docs/contracts/needs-attention-mailbox.md (NA-01). Read-only Gmail; no model calls. */
 export type AttentionCategory = "action_required" | "important_information" | "research_insights" | "daily_briefing" | "general" | "promotions";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 export type AttentionStatus = "open" | "all" | "confirmed";
 export type MailItem = {
   id: string; messageId: string; threadId: string; sender: string; senderEmail: string; subject: string; snippet: string;
@@ -98,16 +99,16 @@ export function groupLabel(ms: number, now = Date.now()) {
   if (day === yesterday) return "Yesterday";
   if (now - ms < 7 * 86_400_000) return "This week";
   const sameYear = day.slice(0, 4) === today.slice(0, 4);
-  return new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "long", ...(sameYear ? {} : { year: "numeric" }) }).format(ms);
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, month: "long", ...(sameYear ? {} : { year: "numeric" }) }).format(ms);
 }
 export function rowTime(ms: number, now = Date.now()) {
   const day = ymd(ms);
   if (day === ymd(now)) return new Intl.DateTimeFormat("en-GB", { timeZone: KST, hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
-  if (now - ms < 7 * 86_400_000) return new Intl.DateTimeFormat("en-US", { timeZone: KST, weekday: "short" }).format(ms);
-  return new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "short", day: "numeric", ...(day.slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }) }).format(ms);
+  if (now - ms < 7 * 86_400_000) return new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, weekday: "short" }).format(ms);
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, month: "short", day: "numeric", ...(day.slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }) }).format(ms);
 }
 /** "Nov 12, 08:08"; the year only when it is not this year. */
-export const fullTime = (ms: number, now = Date.now()) => new Intl.DateTimeFormat("en-US", { timeZone: KST, month: "short", day: "numeric", ...(ymd(ms).slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
+export const fullTime = (ms: number, now = Date.now()) => new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, month: "short", day: "numeric", ...(ymd(ms).slice(0, 4) === ymd(now).slice(0, 4) ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
 
 /** Snooze presets in KST: this evening 19:00 (or +3h when it is already late), tomorrow 08:00, next Monday 08:00. */
 export function snoozePresets(now = Date.now()) {
@@ -115,7 +116,7 @@ export function snoozePresets(now = Date.now()) {
   const at = (days: number, hour: number) => Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate() + days, hour - 9, 0, 0);
   const evening = kstNow.getUTCHours() < 17 ? at(0, 19) : now + 3 * 3_600_000;
   const toMonday = ((8 - kstNow.getUTCDay()) % 7) || 7;
-  const when = (ms: number, withDay: boolean) => new Intl.DateTimeFormat("en-US", { timeZone: KST, ...(withDay ? { weekday: "short", month: "short", day: "numeric" } : {}), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
+  const when = (ms: number, withDay: boolean) => new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, ...(withDay ? { weekday: "short", month: "short", day: "numeric" } : {}), hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
   return [
     { key: "evening", label: kstNow.getUTCHours() < 17 ? "This evening" : "In 3 hours", detail: `Today · ${when(evening, false)}`, until: evening },
     { key: "morning", label: "Tomorrow morning", detail: when(at(1, 8), true), until: at(1, 8) },

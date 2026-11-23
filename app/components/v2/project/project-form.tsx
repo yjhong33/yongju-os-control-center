@@ -83,7 +83,7 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
     {!project && goals.length > 0 && <label className="v2-label">Goal (optional)<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">No goal</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
       <legend className="v2-label">Icon</legend>
-      <div className="v2-preset-row" role="radiogroup" aria-label="Icon">{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={color ?? current.color}>
+      <div className="v2-preset-row v2-preset-scroll" role="radiogroup" aria-label="Icon">{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={color ?? current.color}>
         <input type="radio" name="icon" value={key} checked={icon === key} onChange={() => setIcon(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{ICONS[key].label}</span></label>; })}</div>
     </fieldset>
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>

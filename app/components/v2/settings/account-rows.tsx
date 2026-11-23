@@ -5,6 +5,8 @@ import { usePrivateRead } from "../private-read";
 import { notify } from "../notice";
 import { gmailErrorText } from "./gmail-errors";
 import { Group, SelectRow, SwitchRow, Tile } from "./settings-list";
+import { useT } from "./preferences";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 /* Rows of the Settings main list and the Mail page that read or save account data through the existing APIs. */
 
@@ -32,10 +34,11 @@ export function useGmailValue() {
   return ["connected", "cached", "authorized_read_pending"].includes(s.state) ? "On" : "Off";
 }
 
-const kst = (ms: number) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+const kst = (ms: number) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 /** Settings › Mail: the Gmail account, whether Delete in Attention moves mail to Gmail's Trash, and the last check. */
 export function MailAccount() {
+  const t = useT();
   const read = usePrivateRead<GmailStatus>("/api/gmail/status");
   const s = read.data;
   const form = useRef<HTMLFormElement>(null);
@@ -47,15 +50,15 @@ export function MailAccount() {
   useEffect(() => { if (modify !== null) form.current?.requestSubmit(); }, [modify]);
   return <>
     <Group title="Gmail" id="gmail-account-h">
-      <li><div className="v2-st-row"><Tile icon={EnvelopeSimple} tone="butter" /><span className="v2-st-label">Account</span>
-        <span className="v2-st-value">{read.error ? "—" : !s ? "" : !s.configured ? "Unavailable" : reconnect ? "Reconnect" : s.state === "not_connected" ? "Not connected" : "Connected"}</span>
-        {s?.configured && (s.state === "not_connected" || reconnect) && <form action="/api/gmail/connect" method="get" className="v2-st-inline"><button type="submit" className="v2-btn v2-btn-primary v2-st-btn">{reconnect ? "Reconnect" : "Connect"}</button></form>}
+      <li><div className="v2-st-row"><Tile icon={EnvelopeSimple} tone="butter" /><span className="v2-st-label">{t("Account", "계정")}</span>
+        <span className="v2-st-value">{read.error ? "—" : !s ? "" : !s.configured ? t("Unavailable", "사용 불가") : reconnect ? t("Reconnect", "다시 연결") : s.state === "not_connected" ? t("Not connected", "연결 안 됨") : t("Connected", "연결됨")}</span>
+        {s?.configured && (s.state === "not_connected" || reconnect) && <form action="/api/gmail/connect" method="get" className="v2-st-inline"><button type="submit" className="v2-btn v2-btn-primary v2-st-btn">{reconnect ? t("Reconnect", "다시 연결") : t("Connect", "연결")}</button></form>}
       </div></li>
-      {s?.configured && linked && <SwitchRow icon={Trash} tone="grey" label="Delete moves to Gmail Trash" checked={modify ?? deleteOn} onChange={setModify} />}
-      {s?.lastSuccessAt ? <li><div className="v2-st-row"><Tile icon={ClockCounterClockwise} tone="grey" /><span className="v2-st-label">Last checked</span><span className="v2-st-value v2-num">{kst(s.lastSuccessAt)}</span></div></li> : null}
+      {s?.configured && linked && <SwitchRow icon={Trash} tone="grey" label={t("Delete moves to Gmail Trash", "삭제하면 Gmail 휴지통으로")} checked={modify ?? deleteOn} onChange={setModify} />}
+      {s?.lastSuccessAt ? <li><div className="v2-st-row"><Tile icon={ClockCounterClockwise} tone="grey" /><span className="v2-st-label">{t("Last checked", "마지막 확인")}</span><span className="v2-st-value v2-num">{kst(s.lastSuccessAt)}</span></div></li> : null}
     </Group>
     {reconnect && <p className="v2-st-note v2-danger-text" role="alert">{gmailErrorText(reconnect)}</p>}
-    {read.error && <p className="v2-st-note v2-danger-text" role="alert">Couldn’t load Gmail. <button type="button" className="v2-link-btn" onClick={read.retry}>Try again</button></p>}
+    {read.error && <p className="v2-st-note v2-danger-text" role="alert">{t("Couldn’t load Gmail.", "Gmail을 불러오지 못했어요.")} <button type="button" className="v2-link-btn" onClick={read.retry}>{t("Try again", "다시 시도")}</button></p>}
     <form ref={form} action="/api/gmail/connect" method="get" hidden>
       {modify && <input type="hidden" name="access" value="modify" />}
       <input type="hidden" name="returnTo" value="/settings" />
@@ -66,6 +69,7 @@ export function MailAccount() {
 type Loc = { label: string; latitude: number; longitude: number; version?: number };
 /** Weather location for Home, saved to the account as soon as it is picked (PUT /api/weather/location, CAS). */
 export function WeatherRow() {
+  const t = useT();
   const [locations, setLocations] = useState<Loc[] | null>(null);
   const [current, setCurrent] = useState<Loc | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,9 +88,10 @@ export function WeatherRow() {
     setBusy(true);
     fetch("/api/weather/location", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: picked.label, latitude: picked.latitude, longitude: picked.longitude, expectedVersion: current?.version ?? 0 }) })
       .then(async r => { const b = await r.json().catch(() => null) as { ok?: boolean } | null; if (!r.ok || !b?.ok) throw new Error(); })
-      .catch(() => notify("Couldn’t save the weather location."))
+      .catch(() => notify(t("Couldn’t save the weather location.", "날씨 위치를 저장하지 못했어요.")))
       .finally(() => { setBusy(false); setAttempt(n => n + 1); });
   };
-  return <SelectRow icon={CloudSun} tone="sky" label="Weather" value={current?.label ?? ""} placeholder={locations === null ? "" : "Off"} disabled={busy || !locations?.length}
-    options={(locations ?? []).map(l => ({ id: l.label, label: l.label }))} onChange={save} />;
+  return <SelectRow icon={CloudSun} tone="sky" label={t("Weather", "날씨")} value={current?.label ?? ""} placeholder={locations === null ? "" : t("Off", "꺼짐")} disabled={busy || !locations?.length}
+    // A place saved from "use my location" (onboarding, My page) is not in the city list; it still shows as chosen.
+    options={[...(current && !(locations ?? []).some(l => l.label === current.label) ? [{ id: current.label, label: current.label }] : []), ...(locations ?? []).map(l => ({ id: l.label, label: l.label }))]} onChange={save} />;
 }

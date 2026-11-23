@@ -1,47 +1,123 @@
 "use client";
-import { createElement } from "react";
-import { Alarm, Barbell, Bed, BookOpen, Brain, Broom, Code, Coffee, CurrencyKrw, DeviceMobile, Drop, FilmStrip, Footprints, ForkKnife,
-  HandPalm, Leaf, Moon, MusicNotes, NotePencil, Pill, Shower, Sparkle, Sun, Tooth, Translate } from "@phosphor-icons/react/ssr";
+import { createElement, useState, useSyncExternalStore } from "react";
+import { Alarm, Barbell, Bed, Bicycle, BookOpen, Brain, Broom, Camera, CaretDown, Carrot, CigaretteSlash, Code, Coffee, CurrencyKrw, DeviceMobile, Drop,
+  FilmStrip, Flower, Footprints, ForkKnife, HandPalm, Headphones, Heart, Laptop, Leaf, Lightbulb, Moon, MusicNotes, NotePencil, PaintBrush, PersonSimpleRun,
+  Pill, Plant, Shower, Smiley, Sparkle, Sun, SwimmingPool, Target, Tooth, Translate } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
 
 /**
- * A small icon per to-do item, picked from its words (2026-11-22, user: "use more varied icons; icons work as labels").
- * Display only: nothing is stored, and an item with no matching word gets a neutral sparkle so the rows stay aligned.
+ * A small icon per to-do item (2026-11-22, user: "use more varied icons; icons work as labels"). By default it is picked
+ * from the item's words; since 2026-11-23 a person can choose one in the item sheet (stored by /api/life/item-icons).
+ * An item with no chosen icon and no matching word gets a neutral sparkle so the rows stay aligned.
  */
-const RULES: Array<[RegExp, Icon]> = [
+export const ITEM_ICONS: Record<string, { icon: Icon; name: string }> = {
+  drop: { icon: Drop, name: "물" }, alarm: { icon: Alarm, name: "기상" }, barbell: { icon: Barbell, name: "운동" }, footprints: { icon: Footprints, name: "걷기" },
+  bed: { icon: Bed, name: "잠" }, note: { icon: NotePencil, name: "기록" }, code: { icon: Code, name: "코딩" }, film: { icon: FilmStrip, name: "영상" },
+  book: { icon: BookOpen, name: "독서" }, brain: { icon: Brain, name: "공부" }, broom: { icon: Broom, name: "청소" }, pill: { icon: Pill, name: "영양제" },
+  fork: { icon: ForkKnife, name: "식사" }, translate: { icon: Translate, name: "외국어" }, leaf: { icon: Leaf, name: "명상" }, shower: { icon: Shower, name: "샤워" },
+  tooth: { icon: Tooth, name: "양치" }, coffee: { icon: Coffee, name: "커피" }, phone: { icon: DeviceMobile, name: "휴대폰" }, music: { icon: MusicNotes, name: "음악" },
+  money: { icon: CurrencyKrw, name: "돈" }, sun: { icon: Sun, name: "아침" }, moon: { icon: Moon, name: "밤" }, hand: { icon: HandPalm, name: "손" },
+  // 2026-11-23: fifteen more in the same Phosphor duotone style.
+  heart: { icon: Heart, name: "마음" }, bicycle: { icon: Bicycle, name: "자전거" }, run: { icon: PersonSimpleRun, name: "달리기" }, swim: { icon: SwimmingPool, name: "수영" },
+  plant: { icon: Plant, name: "식물" }, flower: { icon: Flower, name: "꽃" }, carrot: { icon: Carrot, name: "채소" }, nosmoking: { icon: CigaretteSlash, name: "금연" },
+  headphones: { icon: Headphones, name: "듣기" }, camera: { icon: Camera, name: "사진" }, paint: { icon: PaintBrush, name: "그리기" }, laptop: { icon: Laptop, name: "업무" },
+  idea: { icon: Lightbulb, name: "아이디어" }, target: { icon: Target, name: "목표" }, smile: { icon: Smiley, name: "웃기" },
+};
+
+const RULES: Array<[RegExp, string]> = [
   // Order matters: "손톱 물어뜯지" contains 물, and "기상 직후 물 마시기" is about water, not waking.
-  [/손톱|nail/i, HandPalm],
-  [/물\s*마시|물\s*\d|물\s*한|(^|\s)물$|water|drink/i, Drop],
-  [/기상|일어나|wake|alarm/i, Alarm],
-  [/운동|헬스|스쿼트|푸시업|gym|workout|exercise/i, Barbell],
-  [/산책|걷기|러닝|달리기|walk|run/i, Footprints],
-  [/눕|잠|수면|취침|sleep|bed/i, Bed],
-  [/회고|일기|기록|저널|reflect|journal|diary/i, NotePencil],
-  [/코딩|개발|프로그래밍|code|coding/i, Code],
-  [/릴스|쇼츠|숏츠|영상|유튜브|video|reels|shorts/i, FilmStrip],
-  [/독서|책|읽기|read|book/i, BookOpen],
-  [/공부|학습|강의|study|learn/i, Brain],
-  [/청소|정리|빨래|clean|tidy/i, Broom],
-  [/약|영양제|vitamin|pill/i, Pill],
-  [/식사|아침밥|점심|저녁|요리|meal|cook|eat/i, ForkKnife],
-  [/영어|외국어|english|language/i, Translate],
-  [/명상|호흡|meditat|breath/i, Leaf],
-  [/샤워|씻기|shower/i, Shower],
-  [/양치|치실|tooth|floss/i, Tooth],
-  [/커피|카페인|coffee/i, Coffee],
-  [/폰|휴대폰|스마트폰|sns|phone/i, DeviceMobile],
-  [/음악|악기|기타|피아노|music/i, MusicNotes],
-  [/가계부|저축|지출|돈|budget|money/i, CurrencyKrw],
-  [/아침|햇빛|morning|sun/i, Sun],
-  [/밤|야식|night/i, Moon],
+  [/손톱|nail/i, "hand"],
+  [/물\s*마시|물\s*\d|물\s*한|(^|\s)물$|water|drink/i, "drop"],
+  [/기상|일어나|wake|alarm/i, "alarm"],
+  [/운동|헬스|스쿼트|푸시업|gym|workout|exercise/i, "barbell"],
+  [/러닝|달리기|조깅|\brun/i, "run"],
+  [/산책|걷기|walk/i, "footprints"],
+  [/자전거|bike|cycl/i, "bicycle"],
+  [/수영|swim/i, "swim"],
+  [/눕|잠|수면|취침|sleep|bed/i, "bed"],
+  [/회고|일기|기록|저널|reflect|journal|diary/i, "note"],
+  [/코딩|개발|프로그래밍|code|coding/i, "code"],
+  [/릴스|쇼츠|숏츠|영상|유튜브|video|reels|shorts/i, "film"],
+  [/독서|책|읽기|read|book/i, "book"],
+  [/공부|학습|강의|study|learn/i, "brain"],
+  [/청소|정리|빨래|clean|tidy/i, "broom"],
+  [/약|영양제|vitamin|pill/i, "pill"],
+  [/채소|샐러드|야채|salad|veg/i, "carrot"],
+  [/식사|아침밥|점심|저녁|요리|meal|cook|eat/i, "fork"],
+  [/영어|외국어|english|language/i, "translate"],
+  [/명상|호흡|meditat|breath/i, "leaf"],
+  [/샤워|씻기|shower/i, "shower"],
+  [/양치|치실|tooth|floss/i, "tooth"],
+  [/커피|카페인|coffee/i, "coffee"],
+  [/담배|금연|smok/i, "nosmoking"],
+  [/폰|휴대폰|스마트폰|sns|phone/i, "phone"],
+  [/음악|악기|기타|피아노|music/i, "music"],
+  [/가계부|저축|지출|돈|budget|money/i, "money"],
+  [/사진|camera|photo/i, "camera"],
+  [/그림|드로잉|draw|paint/i, "paint"],
+  [/감사|칭찬|웃|smile|grat/i, "smile"],
+  [/아침|햇빛|morning|sun/i, "sun"],
+  [/밤|야식|night/i, "moon"],
 ];
 
-export function itemIcon(label: string): Icon {
-  for (const [rule, icon] of RULES) if (rule.test(label)) return icon;
-  return Sparkle;
+/* Chosen icons: one read per page load, shared by Home and the 30 Days screen; a choice updates every row at once. */
+type IconMap = Record<string, string>;
+let chosen: IconMap = {};
+let loaded: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach(l => l());
+function load() {
+  if (!loaded) loaded = fetch("/api/life/item-icons", { credentials: "same-origin", cache: "no-store" })
+    .then(r => r.ok ? r.json() as Promise<{ icons?: IconMap }> : null).then(data => { chosen = { ...(data?.icons ?? {}), ...chosen }; emit(); }).catch(() => undefined);
+  return loaded;
+}
+function subscribe(listener: () => void) { listeners.add(listener); void load(); return () => { listeners.delete(listener); }; }
+const EMPTY: IconMap = {};
+export function useChosenIcons(): IconMap { return useSyncExternalStore(subscribe, () => chosen, () => EMPTY); }
+export const chosenIconFor = (itemId: string): string | null => chosen[itemId] ?? null;
+
+/** Save a person's choice (null = back to automatic). Optimistic; rolls back and throws if the server refuses. */
+export async function setItemIcon(itemId: string, icon: string | null) {
+  const before = chosen;
+  const next = { ...chosen };
+  if (icon) next[itemId] = icon; else delete next[itemId];
+  chosen = next; emit();
+  const response = await fetch("/api/life/item-icons", { method: "PUT", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ itemId, icon }) }).catch(() => null);
+  if (!response?.ok) { chosen = before; emit(); throw new Error("아이콘을 저장하지 못했어요."); }
 }
 
-export function ItemIcon({ label, size = 15 }: { label: string; size?: number }) {
+export function autoIconKey(label: string): string | null {
+  for (const [rule, key] of RULES) if (rule.test(label)) return key;
+  return null;
+}
+export function itemIcon(label: string, choice?: string | null): Icon {
+  const key = choice && ITEM_ICONS[choice] ? choice : autoIconKey(label);
+  return key ? ITEM_ICONS[key].icon : Sparkle;
+}
+
+export function ItemIcon({ label, id, size = 15 }: { label: string; id?: string; size?: number }) {
+  const icons = useChosenIcons();
   // Rendered through createElement so the icon type is looked up, not declared, during render.
-  return createElement(itemIcon(label), { className: "v2-item-icon", size, weight: "duotone", "aria-hidden": true });
+  return createElement(itemIcon(label, id ? icons[id] : null), { className: "v2-item-icon", size, weight: "duotone", "aria-hidden": true });
+}
+
+/**
+ * Icon choice in the item sheets (2026-11-23, user: "the icons aren't all laid out; tapping the icon opens the list").
+ * Closed it is one row showing the current icon; open it shows "자동" (from the name) and every icon in a grid.
+ */
+export function IconPicker({ label, value, onChange }: { label: string; value: string | null; onChange: (next: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  return <div className="v2-30d-field v2-icon-pick">
+    <span id="v2-icon-pick-label">아이콘</span>
+    <button type="button" className="v2-icon-pick-toggle" aria-expanded={open} aria-controls="v2-icon-pick-grid" onClick={() => setOpen(v => !v)}>
+      <span className="v2-icon-pick-face">{createElement(itemIcon(label, value), { size: 20, weight: "duotone", "aria-hidden": true })}</span>
+      <span className="v2-icon-pick-name">{value ? ITEM_ICONS[value]?.name : "자동 (이름으로 고름)"}</span>
+      <CaretDown size={14} weight="bold" aria-hidden="true" className="v2-icon-pick-caret" />
+    </button>
+    {open && <div id="v2-icon-pick-grid" className="v2-icon-pick-grid" role="radiogroup" aria-labelledby="v2-icon-pick-label">
+      <button type="button" role="radio" aria-checked={value === null} className="v2-icon-pick-auto" onClick={() => { onChange(null); setOpen(false); }}>자동</button>
+      {Object.entries(ITEM_ICONS).map(([key, { icon: I, name }]) => <button key={key} type="button" role="radio" aria-checked={value === key} aria-label={name} title={name}
+        onClick={() => { onChange(key); setOpen(false); }}><I size={20} weight="duotone" aria-hidden="true" /></button>)}
+    </div>}
+  </div>;
 }

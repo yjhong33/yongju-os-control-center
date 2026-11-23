@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CaretLeft, CaretRight, ClockCountdown } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/integrations/calendar.mjs";
 import type { GoogleEvent } from "./calendar-view";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 /**
  * Desktop Home, right column under Today (user request 2026-11-12: the column was mostly empty).
@@ -11,12 +12,12 @@ import type { GoogleEvent } from "./calendar-view";
  * (GET /api/calendar/events?from&to, `to` exclusive, at most 92 days). Mounted only at ≥1024px so phones don't fetch it.
  */
 type Read = { events: GoogleEvent[]; connected: boolean } | null;
-const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEK_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"];
 const dow = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
 const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 const shiftMonth = (first: string, by: number) => { const d = new Date(`${first}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 10); };
-const monthName = (first: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${first}T00:00:00Z`));
-const dayLabel = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(new Date(`${iso}T00:00:00Z`));
+const monthName = (first: string) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${first}T00:00:00Z`));
+const dayLabel = (iso: string) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(new Date(`${iso}T00:00:00Z`));
 const hhmm = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 const kstDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(iso));
 /** Days (YYYY-MM-DD, Asia/Seoul) an event covers; all-day ends are exclusive. */
@@ -86,7 +87,7 @@ function MonthGlance({ today }: { today: string }) {
       </span>
     </div>
     <div className="v2-cal-month-grid" role="grid" aria-readonly="true">
-      {WEEK.map(d => <span key={d} className="v2-cal-month-dow" aria-hidden="true">{d.slice(0, 2)}</span>)}
+      {(dateLocale() === "ko-KR" ? WEEK_KO : WEEK_EN).map(d => <span key={d} className="v2-cal-month-dow" aria-hidden="true">{d.slice(0, 2)}</span>)}
       {days.slice(0, rows * 7).map(d => {
         const n = counts.get(d) ?? 0, outside = d.slice(0, 7) !== first.slice(0, 7);
         return <Link key={d} href={`/calendar?date=${d}&view=day`} className="v2-cal-month-day v2-num" data-today={d === today || undefined} data-outside={outside || undefined} data-weekend={dow(d) >= 5 || undefined} aria-label={`${dayLabel(d)}${n ? `, ${n} ${n === 1 ? "event" : "events"}` : ""}${d === today ? ", today" : ""}`}>

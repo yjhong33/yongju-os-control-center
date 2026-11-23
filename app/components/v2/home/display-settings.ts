@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { BookOpen, Briefcase, FlaskConical, Folder, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, Briefcase, Dumbbell, FlaskConical, Folder, Heart, Lightbulb, Plane, Sprout, Target, type LucideIcon } from "lucide-react";
 
 /**
  * Account display settings (UX-18, Codex contract docs/contracts/ux-18-home-projects.md): Home section order, the order
@@ -15,7 +15,8 @@ import { BookOpen, Briefcase, FlaskConical, Folder, Target, type LucideIcon } fr
 export const SECTION_KEYS = ["today", "next-actions", "needs-attention"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 export const SECTION_LABEL: Record<SectionKey, string> = { today: "Today", "next-actions": "Next Actions", "needs-attention": "Needs Attention" };
-export const ICON_PRESETS = ["folder", "briefcase", "book", "flask", "target"] as const;
+// Ten icons (2026-11-23, user request): the project form shows them in a row that scrolls sideways.
+export const ICON_PRESETS = ["folder", "briefcase", "book", "flask", "target", "sprout", "heart", "dumbbell", "lightbulb", "plane"] as const;
 export const COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
 export type IconPreset = (typeof ICON_PRESETS)[number];
 export type ColorPreset = (typeof COLOR_PRESETS)[number];
@@ -25,6 +26,8 @@ export type DisplaySettings = { version: number; sectionOrder: SectionKey[]; pro
 export const ICONS: Record<IconPreset, { icon: LucideIcon; label: string }> = {
   folder: { icon: Folder, label: "Folder" }, briefcase: { icon: Briefcase, label: "Briefcase" }, book: { icon: BookOpen, label: "Book" },
   flask: { icon: FlaskConical, label: "Flask" }, target: { icon: Target, label: "Target" },
+  sprout: { icon: Sprout, label: "Sprout" }, heart: { icon: Heart, label: "Health" }, dumbbell: { icon: Dumbbell, label: "Fitness" },
+  lightbulb: { icon: Lightbulb, label: "Idea" }, plane: { icon: Plane, label: "Travel" },
 };
 /** Colour names as shown to people (the stored enum stays the contract's). */
 export const COLORS: Record<ColorPreset, string> = { blue: "Sky", green: "Teal", amber: "Amber", violet: "Violet", rose: "Rose" };

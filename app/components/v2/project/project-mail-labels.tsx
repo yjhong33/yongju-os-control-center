@@ -6,12 +6,13 @@ import { usePrivateRead } from "../private-read";
 import { gmailErrorText } from "../settings/gmail-errors";
 import ConfirmDialog from "../confirm-dialog";
 import { useProjects } from "./project-store";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 type Label = { id: string; name: string; messagesTotal: number };
 type Binding = { labelId: string; labelName: string; projectId: string; category: string; active: boolean; version: number; historyState?: "unstarted" | "more_available" | "complete" };
 type Status = { state: string; configured: boolean; failure: string | null; lastSuccessAt?: number | null; lastAttemptAt?: number | null; syncInProgress?: boolean; syncFailure?: string | null };
 const CATEGORY: Record<string, string> = { lam_onboarding: "LAM Onboarding", lam_study: "LAM Research", patent: "Patent commercialization", general_requests: "Requests" };
-const when = (ms: number) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+const when = (ms: number) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 /**
  * Mail Library › Gmail labels for THIS project (UX-18). Uses the existing read-only Gmail APIs only:

@@ -5,6 +5,7 @@ import CalendarSheet from "../calendar/calendar-sheet";
 import { EVERY_DAY, thirtyDaysApi, WEEKDAYS_ONLY, WEEKEND_ONLY, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import { itemSuggestions, resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 import { addDays } from "@/lib/personal-os/model.mjs";
+import { chosenIconFor, IconPicker, setItemIcon } from "./item-icon";
 
 /**
  * 30 Days › 할 일 관리 (usability redesign 2026-11-22).
@@ -155,17 +156,20 @@ function ScheduleField({ mask, onChange }: { mask: number; onChange: (mask: numb
 function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { item: ThirtyDayListItem; canDelete: boolean; onClose: () => void; onDelete: () => Promise<void>; refresh: () => Promise<void>; notify: (text: string) => void }) {
   const [label, setLabel] = useState(item.label);
   const [mask, setMask] = useState(item.weekdays);
+  const [icon, setIcon] = useState<string | null>(() => chosenIconFor(item.id));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const trimmed = label.trim(), changed = trimmed !== item.label || mask !== item.weekdays;
+  const iconChanged = icon !== chosenIconFor(item.id);
+  const trimmed = label.trim(), changed = trimmed !== item.label || mask !== item.weekdays || iconChanged;
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (!changed || saving) return;
     if (!trimmed || [...trimmed].length > 30) { setError("이름은 1–30자로 입력해 주세요."); return; }
     setSaving(true); setError(null);
     try {
-      await thirtyDaysApi.updateItem(item.id, { ...(trimmed !== item.label ? { label: trimmed } : {}), ...(mask !== item.weekdays ? { weekdays: mask } : {}) });
-      await refresh(); onClose(); notify(mask !== item.weekdays ? `‘${trimmed}’ · ${weekdaySummary(mask)}. 어제 기록부터 적용돼요.` : `‘${trimmed}’ 이름을 바꿨어요.`);
+      if (trimmed !== item.label || mask !== item.weekdays) await thirtyDaysApi.updateItem(item.id, { ...(trimmed !== item.label ? { label: trimmed } : {}), ...(mask !== item.weekdays ? { weekdays: mask } : {}) });
+      if (iconChanged) await setItemIcon(item.id, icon);
+      await refresh(); onClose(); notify(mask !== item.weekdays ? `‘${trimmed}’ · ${weekdaySummary(mask)}. 어제 기록부터 적용돼요.` : trimmed !== item.label ? `‘${trimmed}’ 이름을 바꿨어요.` : `‘${trimmed}’ 아이콘을 바꿨어요.`);
     } catch (e) { setError(e instanceof Error ? e.message : "저장하지 못했어요."); }
     finally { setSaving(false); }
   };
@@ -173,6 +177,7 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
     <form className="v2-30d-sheet-form" onSubmit={save}>
       <h2 className="v2-30d-sheet-title">항목 바꾸기</h2>
       <label className="v2-30d-field"><span>이름</span><input className="v2-control" lang="ko" maxLength={30} value={label} onChange={event => setLabel(event.target.value)} /></label>
+      <IconPicker label={trimmed || item.label} value={icon} onChange={setIcon} />
       <ScheduleField mask={mask} onChange={setMask} />
       {mask !== item.weekdays && <p className="v2-30d-hint">어제 기록부터 {weekdaySummary(mask)}에 적용돼요.</p>}
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
@@ -186,6 +191,7 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
 function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refresh, notify }: { initialSet: SetName; listed: ThirtyDayListItem[]; earlier: Array<{ id: string; label: string }>; projectId: string; full: boolean; onClose: () => void; refresh: () => Promise<void>; notify: (text: string) => void }) {
   const [mask, setMask] = useState<number>(SETS.find(set => set.key === initialSet)!.mask);
   const [label, setLabel] = useState("");
+  const [icon, setIcon] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<{ typed: string; kind: "active" | "earlier" | "preset"; label: string; id?: string } | null>(null);
@@ -196,7 +202,10 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
     catch (e) { setError(e instanceof Error ? e.message : "저장하지 못했어요."); }
     finally { setSaving(false); }
   };
-  const create = (name: string) => run(() => thirtyDaysApi.addItem(projectId, name, undefined, mask), `‘${name}’ 추가 · ${weekdaySummary(mask)}`);
+  const create = (name: string) => run(async () => {
+    const added = await thirtyDaysApi.addItem(projectId, name, undefined, mask);
+    if (icon) await setItemIcon(added.id, icon).catch(() => undefined); // the item is saved either way; the icon falls back to automatic
+  }, `‘${name}’ 추가 · ${weekdaySummary(mask)}`);
   // An earlier item comes back with its record; it then takes the schedule chosen here.
   const restore = (id: string, name: string) => run(async () => { await thirtyDaysApi.restoreItem(id); await thirtyDaysApi.updateItem(id, { weekdays: mask }); }, `‘${name}’을 다시 켰어요. 지난 기록이 이어져요.`);
   const submit = async (event: FormEvent) => {
@@ -218,6 +227,7 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
       <ScheduleField mask={mask} onChange={setMask} />
       <label className="v2-30d-field"><span>이름</span><input name="label" className="v2-control" lang="ko" maxLength={30} value={label} enterKeyHint="done" placeholder="고르거나 새로 쓰기" data-autofocus=""
         onChange={event => { setLabel(event.target.value); setPrompt(null); }} onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} /></label>
+      <IconPicker label={label.trim()} value={icon} onChange={setIcon} />
       {prompt && <div className="v2-30d-match" role="alert">
         <p>{prompt.kind === "active" ? `‘${prompt.label}’이(가) 이미 목록에 있어요. 같은 습관은 한 항목으로 기록해요.` : prompt.kind === "earlier" ? `예전에 쓰던 ‘${prompt.label}’이(가) 있어요. 다시 켜면 지난 기록이 이어져요.` : `‘${prompt.typed}’은(는) 보통 ‘${prompt.label}’(으)로 기록해요.`}</p>
         <div className="v2-30d-match-actions">

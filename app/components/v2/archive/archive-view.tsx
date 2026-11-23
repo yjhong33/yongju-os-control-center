@@ -7,6 +7,7 @@ import { ArchiveError, createArchiveHttpSource, createArchiveMockSource } from "
 import { Toast, type ToastAction } from "../feedback";
 import { Skeleton, StatusBadge } from "../ui";
 import "./archive.css";
+import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 type ArchivedNote = { id: string; occurredAt: string; title: string; snippet: string; projectId: string | null; archivedAt: string };
 type MockScenario = "normal" | "empty" | "load-error" | "restore-error" | "restore-stale";
@@ -184,7 +185,7 @@ function sortByArchived(list: ArchivedNote[]) {
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unknown";
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(date);
   const pick = (type: string) => parts.find(part => part.type === type)?.value ?? "";
   return `${pick("month")}/${pick("day")}`;
 }

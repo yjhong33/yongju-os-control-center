@@ -129,6 +129,8 @@ export default function OnboardingFlow() {
 
   const finish = useCallback(async () => {
     const displayName = name.trim() || null;
+    // The 30 Days project is everyone's default project: create it now if the habits step was skipped (no-op otherwise).
+    await thirtyDaysApi.bootstrap().catch(() => undefined);
     try {
       await readJson("/api/onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, complete: true }) });
       if (displayName) setPref("displayName", displayName); // the header shows the person's name, like the owner's app

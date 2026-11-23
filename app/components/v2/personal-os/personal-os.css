@@ -690,3 +690,18 @@ html[data-theme="dark"] .v2-30d-daykind { color: var(--v2-primary); }
 @keyframes v2-30d-trend-in-l { from { opacity: 0; transform: translateX(24px); } }
 @keyframes v2-30d-trend-in-r { from { opacity: 0; transform: translateX(-24px); } }
 @media (prefers-reduced-motion: reduce) { .v2-30d-trend-body { animation: none !important; } }
+
+/* Item icon picker (2026-11-23): one row while closed; tapping it opens every icon in a grid. */
+.v2-icon-pick-toggle { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid var(--v2-input-line); border-radius: var(--v2-r-md); background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
+.v2-icon-pick-face { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+.v2-icon-pick-name { flex: 1 1 auto; }
+.v2-icon-pick-caret { color: var(--v2-text-3); transition: transform var(--v2-dur-fast) var(--v2-ease); }
+.v2-icon-pick-toggle[aria-expanded="true"] .v2-icon-pick-caret { transform: rotate(180deg); }
+.v2-icon-pick-toggle:focus-visible, .v2-icon-pick-grid button:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-icon-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 8px; border-radius: var(--v2-r-md); background: var(--v2-surface-2); border: 1px solid var(--v2-line-soft); max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.v2-icon-pick-grid button { display: grid; place-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 12px; background: var(--v2-surface); color: var(--v2-text-2); cursor: pointer; font: inherit; }
+.v2-icon-pick-grid button[aria-checked="true"] { border-color: var(--v2-primary); background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+.v2-icon-pick-auto { grid-column: span 2; font-size: 13px !important; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .v2-icon-pick-caret { transition: none; } }
+
+.v2-30d-empty-add { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
