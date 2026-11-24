@@ -33,5 +33,5 @@ test('private Worker exposes owner-only JSON export and rejects missing identity
  const denied=await privateApi(new Request(path),{DB},null);assert.equal(denied.status,401);assert.equal(dbReads,0);
  const response=await privateApi(new Request(path),{DB},{userId:'google:owner'});assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/no-store/);assert.match(response.headers.get('content-disposition'),/attachment/);
  const archive=await response.json();assert.equal(archive.records.projects.length,1);assert.equal(archive.records.projects[0].id,'own');assert.equal('user_id' in archive.records.projects[0],false);
- assert.equal(queries.length,16);assert.ok(queries.some(q=>q.sql.includes('gmail_message_metadata')));assert.ok(queries.every(q=>q.args[0]==='google:owner'&&q.sql.includes('WHERE user_id = ?')));assert.ok(!queries.some(q=>/notion|calendar|weather|token|secret/i.test(q.sql)));
+ assert.equal(queries.length,30); /* 27 record tables + 3 created-on-first-use tables (2026-11-24) */assert.ok(queries.some(q=>q.sql.includes('gmail_message_metadata')));assert.ok(queries.every(q=>q.args[0]==='google:owner'&&q.sql.includes('WHERE user_id = ?')));assert.ok(!queries.some(q=>/notion|calendar|weather|token|secret/i.test(q.sql)));
 });

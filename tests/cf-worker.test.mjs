@@ -52,7 +52,7 @@ test('test-data route stays private and serves its owner-scoped read-only APIs',
     assert.match(exportResponse.headers.get('content-disposition') ?? '', /attachment/);
     assert.match(exportResponse.headers.get('cache-control') ?? '', /private, no-store/);
     const archive = await exportResponse.json();
-    assert.equal(archive.format, 'yongju-os-personal-records/v1');
+    assert.equal(archive.format, 'yongju-os-personal-records/v2'); // v2 (2026-11-24): adds 30 Days, profile and an account marker
     assert.deepEqual(archive.records.projects, []);
     assert.ok(!JSON.stringify(archive).includes('OIDC_SESSION_KEY'));
   } finally {

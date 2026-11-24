@@ -166,3 +166,11 @@ html[data-theme="dark"] .v2-st-seg > button[aria-pressed="true"] { background: #
 .v2-root .v2-st-text input::placeholder { color: var(--v2-text-3); opacity: .7; }
 .v2-root .v2-st-clear { display: none; flex: none; place-items: center; width: 28px; height: 28px; margin: 0 -6px 0 -4px; padding: 0; border: 0; background: transparent; color: var(--v2-text-3); cursor: pointer; }
 .v2-st-text:focus-within .v2-st-clear { display: grid; }
+
+/* Settings › 내 기록 (2026-11-24): the "kept with your Google account" note, then backup rows. */
+.v2-records-card { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: var(--v2-r-lg); background: var(--v2-surface); border: 1px solid var(--v2-line-soft); }
+.v2-records-card h2 { margin: 2px 0 6px; font-size: var(--v2-fs-md); line-height: 1.4; color: var(--v2-text); }
+.v2-records-card p { margin: 0; font-size: var(--v2-fs-sm); line-height: 1.6; color: var(--v2-text-2); word-break: keep-all; }
+.v2-records-card .v2-records-sub { margin-top: 8px; color: var(--v2-text-3); }
+.v2-records-confirm { display: flex; flex-direction: column; gap: 8px; }
+.v2-records-confirm .v2-h2, .v2-records-confirm p { margin: 0; }

@@ -22,6 +22,7 @@ import {createJournalApi} from '../lib/life/journal-api.mjs';
 import {createCalendarApi} from '../lib/calendar/api.mjs';
 import {runtimeGoogle} from '../lib/calendar/transport.mjs';
 import {createPersonalExportHandler} from '../lib/records/personal-export.mjs';
+import {createPersonalImportHandler} from '../lib/records/personal-import.mjs';
 import {createTestDataApi} from '../lib/records/provenance.mjs';
 import {createGmailApi} from '../lib/gmail/api.mjs';
 import {runtimeGmail} from '../lib/gmail/transport.mjs';
@@ -59,6 +60,7 @@ export async function privateApi(request,env,user) {
  if(manualCalendarEdit&&/^\/api\/calendar\/events\/[^/]+$/.test(path)&&request.method==='PATCH'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_update';}catch{/* Invalid input stays closed. */}}
  if(manualCalendarEdit&&/^\/api\/calendar\/events\/[^/]+$/.test(path)&&request.method==='DELETE'){try{manualRequest=(await readNotionHttpBody(request.clone())).intent==='manual_delete';}catch{/* Invalid input stays closed. */}}
  if(path==='/api/account/export') return createPersonalExportHandler({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if(path==='/api/account/import') return createPersonalImportHandler({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/account/test-data') return createTestDataApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if((notionReadOnly&&path==='/api/notion/outbox/apply')||(!syntheticCalendarWrites&&!manualRequest&&path.startsWith('/api/calendar/events')&&!['GET','HEAD'].includes(request.method))) return Response.json({ok:false,code:'read_only_connection'},{status:403});
  const deps={getUser:async()=>user,getDb:()=>env.DB,getTransport:({ownerId})=>{const t=runtimeTransport(env,ownerId);return notionReadOnly?{...t,writeFields:[],patchProperties:async()=>{throw new Error('permission_error');}}:t;}};

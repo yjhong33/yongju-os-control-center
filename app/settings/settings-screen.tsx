@@ -15,6 +15,7 @@ import ConnectionsSummary from "@/app/components/v2/settings/connections-summary
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
 import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
+import MyRecords from "@/app/components/v2/settings/my-records";
 import { DEFAULT_NAME, NAME_MAX, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
@@ -35,15 +36,16 @@ type LifeRead = { life: { domains: Domain[]; goals: Goal[]; journal: Array<{ id:
  * links, project screen links, test data and the roadmap live together under Advanced, unchanged.
  * Older links (#gcal-h, #connections, #goals, ?calendar=connected …) open the page that now holds them.
  */
-const PAGES = { calendar: "Calendar", mail: "Mail", goals: "Areas and goals", advanced: "Advanced" } as const;
+const PAGES = { calendar: "Calendar", mail: "Mail", goals: "Areas and goals", backup: "My records", advanced: "Advanced" } as const;
 // Korean page titles (2026-11-23): Settings reads in Korean unless English dominant is on.
-const PAGES_KO: Record<keyof typeof PAGES, string> = { calendar: "캘린더", mail: "메일", goals: "영역과 목표", advanced: "고급" };
+const PAGES_KO: Record<keyof typeof PAGES, string> = { calendar: "캘린더", mail: "메일", goals: "영역과 목표", backup: "내 기록", advanced: "고급" };
 const START_KO: Record<string, string> = { home: "홈", calendar: "캘린더", attention: "Attention", projects: "프로젝트", "30days": "30 Days" };
 type Page = keyof typeof PAGES | null;
 const ANCHOR_PAGE: Record<string, Page> = {
   calendar: "calendar", "gcal-h": "calendar", "gcal-disc": "calendar",
   mail: "mail",
   goals: "goals", "goals-h": "goals",
+  backup: "backup",
   advanced: "advanced", connections: "advanced", "gmail-projects-h": "advanced", "notion-h": "advanced", "targets-h": "advanced", "mapping-h": "advanced",
   "outbox-h": "advanced", "conflict-h": "advanced", "schedule-h": "advanced", "projects-admin": "advanced", "projects-admin-h": "advanced", "extra-h": "advanced",
 };
@@ -153,7 +155,7 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title={t("Data", "데이터")} id="data-h">
-        <NavRow icon={DownloadSimple} tone="grey" label={t("Export my records", "내 기록 내보내기")} value="JSON" href="/api/account/export" download />
+        <NavRow icon={DownloadSimple} tone="grey" label={t("My records", "내 기록")} value={t("Backup", "백업")} onClick={() => openPage("backup")} />
         {!IS_FRIENDS && <NavRow icon={Wrench} tone="grey" label={t("Advanced", "고급")} onClick={() => openPage("advanced")} />}
       </Group>
 
@@ -165,6 +167,7 @@ export default function SettingsScreen() {
     {page === "calendar" && <div className="v2-st-stack"><CalendarSettings todayIso={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} /></div>}
     {page === "mail" && <div className="v2-st-stack"><MailAccount /></div>}
     {page === "goals" && <GoalsPage />}
+    {page === "backup" && <MyRecords />}
     {page === "advanced" && !IS_FRIENDS && <AdvancedPage />}
   </AppShell>;
 }
