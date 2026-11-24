@@ -3,7 +3,7 @@ import { createElement, useState, useSyncExternalStore } from "react";
 import { Alarm, Barbell, Bed, Bicycle, BookOpen, Brain, Broom, Camera, CaretDown, Carrot, CigaretteSlash, Code, Coffee, CurrencyKrw, DeviceMobile, Drop,
   FilmStrip, Flower, Footprints, ForkKnife, HandPalm, Headphones, Heart, Laptop, Leaf, Lightbulb, Moon, MusicNotes, NotePencil, PaintBrush, PersonSimpleRun,
   Pill, Plant, Shower, Smiley, Sparkle, Sun, SwimmingPool, Target, Tooth, Translate } from "@phosphor-icons/react/ssr";
-import type { Icon } from "@phosphor-icons/react";
+import type { Icon, IconProps } from "@phosphor-icons/react";
 
 /**
  * A small icon per to-do item (2026-11-22, user: "use more varied icons; icons work as labels"). By default it is picked
@@ -113,7 +113,8 @@ export function ItemIcon({ label, id, size = 15 }: { label: string; id?: string;
   const choice = id ? icons[id] : null;
   const key = choice && ITEM_ICONS[choice] ? choice : autoIconKey(label);
   // Rendered through createElement so the icon type is looked up, not declared, during render.
-  return createElement(itemIcon(label, choice), { className: "v2-item-icon", "data-hue": (key && HUES[key]) || "violet", size, weight: "duotone", "aria-hidden": true });
+  const props = { className: "v2-item-icon", "data-hue": (key && HUES[key]) || "violet", size, weight: "duotone", "aria-hidden": true } as IconProps; // data-* passes through to the <svg>
+  return createElement(itemIcon(label, choice), props);
 }
 
 /**
