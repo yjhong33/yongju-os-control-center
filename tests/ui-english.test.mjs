@@ -40,6 +40,8 @@ const NOT_UI = new Map([
   ['app/components/v2/home/thirty-days-home-card.tsx', 'intended Korean (user request 2026-11-12): the 30 Days project card matches its Korean record screen'],
   ['app/components/v2/home/home-todo.tsx', 'intended Korean (user request 2026-11-12): Home 오늘 할 일 matches the Korean 30 Days screens'],
   ['app/home-view.tsx', 'intended Korean (UX-18; 2026-11-24 first-run review): Home section titles and empty states in t(English, Korean) pairs'],
+  ['app/components/v2/header-menu.tsx', 'intended Korean (2026-11-24): the top bar "+" menu in t(English, Korean) pairs'],
+  ['app/projects/projects-screen.tsx', 'intended Korean (2026-11-24): the Projects add tile in t(English, Korean) pairs'],
   ['app/components/v2/home/start-guide.tsx', 'intended Korean (user request 2026-11-24): the first-run start guide in t(English, Korean) pairs'],
   ['app/components/v2/home/home-editor.tsx', 'intended Korean (2026-11-24): Edit Home in t(English, Korean) pairs, matching its 홈 화면 편집 entry'],
   ['app/components/v2/home/display-settings.ts', 'intended Korean (2026-11-24): Korean names of the Home sections beside the English ones'],

@@ -61,7 +61,7 @@ try{
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0);
  // Top bar "+": Event · Daily reflection · This week's theme (Task went with the Tasks sheet, 2026-11-23).
  await p.goto(origin+'/settings');await p.getByRole('button',{name:'Add',exact:true}).click();
- assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Event','Daily reflection','This week’s theme']);
+ assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Event','New project','Daily reflection','This week’s theme']);
  await p.getByRole('menuitem',{name:'Event'}).click();await p.getByRole('heading',{name:'New event'}).waitFor({timeout:20000});assert.ok(!p.url().includes('new=event'),'?new=event is dropped');
  await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
  await p.waitForFunction(()=>document.activeElement?.id==='thirty-day-reflection',null,{timeout:20000});
@@ -135,7 +135,12 @@ try{
  await p.goto(origin+'/');await guide.waitFor();assert.equal(await guide.locator('.v2-guide-count').innerText(),'2/3','Calendar and Projects visits tick their steps');
  await guide.getByRole('button',{name:'Close the guide'}).click();assert.equal(await p.locator('.v2-guide').count(),0);
  await p.reload();await p.locator('.v2-home-head').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
+ // Projects gallery (2026-11-24): the title row clears the top bar; two cards per row; "+" › New project opens the form.
+ await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
+ const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid > .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});
+ assert.ok(geo.gap>=0,'title does not overlap the top bar: '+geo.gap);assert.ok(geo.row,'two cards share a row');assert.equal(geo.sw,0);
+ await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'New project'}).click();await p.getByLabel('Project name').waitFor();
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name; start guide');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name; start guide; projects gallery');
 }finally{await browser?.close();await h.close();}
 

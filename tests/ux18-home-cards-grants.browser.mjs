@@ -215,7 +215,7 @@ try{
  // 5. Projects: one grid, no "Other projects"; create with icon/colour/description; edit description; module untouched.
  {const c=await ctx(390),p=await c.newPage();await p.goto(origin+'/projects',{waitUntil:'networkidle'});
   assert.equal(await p.getByText('Other projects').count(),0);
-  await p.getByRole('button',{name:'New project'}).click();await p.getByLabel('Project name').fill('[합성] 아이콘 프로젝트');await p.getByLabel(/Short description/).fill('[합성] 짧은 설명');
+  await p.locator('.v2-project-add').click();await p.getByLabel('Project name').fill('[합성] 아이콘 프로젝트');await p.getByLabel(/Short description/).fill('[합성] 짧은 설명');
   await p.getByRole('radio',{name:'Target'}).check({force:true});await p.getByRole('radio',{name:'Rose'}).check({force:true});
   await p.screenshot({path:`${out}/project-form-390.png`,fullPage:true});
   const before=puts.length;await p.getByRole('button',{name:'Save project'}).click();await p.waitForFunction(()=>location.search.includes('id='),null,{timeout:15000}).catch(async()=>{throw new Error('create did not open the project: '+await p.locator('.v2-project-form').innerText().catch(()=>''));});

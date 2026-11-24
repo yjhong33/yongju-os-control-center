@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
@@ -117,6 +118,13 @@ export function NavLink({ to, navigate, className, children, label, pc }: { to: 
 
 function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
+  const t = useT();
+  // The top bar's "+" › New project, while Projects is already open.
+  useEffect(() => {
+    const open = () => { setAdding(true); window.scrollTo({ top: 0 }); };
+    window.addEventListener("yj-new-project", open);
+    return () => window.removeEventListener("yj-new-project", open);
+  }, []);
   const { items: execution } = useProjects();
   // UX-15: the list keeps showing while it re-reads, so a project archived a moment ago is moved out right away.
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
@@ -135,15 +143,14 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   const ordered = IS_FRIENDS && !saved.some(p => isExperiment(p) && layout?.projectOrder?.includes(p.id)) ? [...saved.filter(isExperiment), ...saved.filter(p => !isExperiment(p))] : saved;
   const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
   return <>
-    <header className="v2-page-head v2-page-head-split">
-      <h1 className="v2-h1">Projects</h1>
-      <button type="button" className="v2-btn v2-btn-soft" aria-expanded={adding} onClick={() => setAdding(v => !v)}>{adding ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{adding ? "Close" : "New project"}</button>
-    </header>
+    {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
+        grid's last tile or the top bar's "+" menu (yj-new-project). */}
+    <header className="v2-page-head"><h1 className="v2-h1">Projects</h1></header>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
-        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>New project</button>}
+        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
       </div></section>
     </>}
     {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>On hold, complete or archived<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
