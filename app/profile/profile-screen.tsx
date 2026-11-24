@@ -129,7 +129,7 @@ export default function ProfileScreen() {
     <div className="pf-root" lang={t("en", "ko")}>
       <header className="v2-page-head"><h1 className="v2-h1">{t("Me", "내 정보")}</h1></header>
       <div className="pf-tabs" role="tablist" aria-label={t("My page views", "내 정보 보기")}>
-        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>{t("Profile", "내 정보")}</button>
+        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>{t("Profile", "프로필")}</button>
         <button type="button" role="tab" id="pf-tab-badges" aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>{t("Badges & stamps", "배지·스탬프")}</button>
       </div>
 

@@ -284,9 +284,10 @@
   .v2-cal-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 6px; }
   .v2-cal-head { display: contents; }
   .v2-cal-title { grid-column: 1; grid-row: 1; }
-  .v2-root .v2-cal-head .v2-cal-title.v2-h1 { font-size: 19px; line-height: 26px; letter-spacing: -.01em; white-space: nowrap; }
+  /* Same title size as every other tab (22px, 2026-11-24); only very narrow phones step down below. */
+  .v2-root .v2-cal-head .v2-cal-title.v2-h1 { white-space: nowrap; }
   .v2-cal-title-btn { gap: 2px; padding: 0 4px; }
-  .v2-cal-title { margin-left: -4px; }
+  .v2-cal-title { margin-left: 0; } /* title text starts at the same 16px edge as the other tabs (2026-11-24) */
   .v2-cal-nav { grid-column: 2; grid-row: 1; gap: 4px; }
   .v2-cal-today { padding: 0 10px; }
   .v2-cal-add { grid-column: 3; grid-row: 1; width: 44px; min-width: 44px; margin-left: 0; padding: 0; }

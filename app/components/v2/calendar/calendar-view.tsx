@@ -33,6 +33,9 @@ const WD_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WD_KO = ["월",
 const weekdayNames = () => dateLocale() === "ko-KR" ? WD_KO : WD_EN;
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Month names follow the date language (2026-11-24): 11월 in Korean, November / Nov in English.
+const monthName = (i: number) => dateLocale() === "ko-KR" ? `${i + 1}월` : MONTH_NAMES[i];
+const monthShort = (i: number) => dateLocale() === "ko-KR" ? `${i + 1}월` : MONTHS[i];
 /** Display text that also marks an all-day Google event (set in calendar-live.tsx). */
 export const ALL_DAY = "All day";
 
@@ -132,7 +135,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const switchView = (next: View) => { if (next === view) return; setMotionDir(0); setView(next); };
   // Top-left back (2026-11-23): on phones the view switch sits inside the title menu, so a day or week opened from the
   // month (or from Home) offers "‹ November" back to that month, like iOS Calendar.
-  useTopBack(view !== "month" ? { label: MONTH_NAMES[Number(date.slice(5, 7)) - 1], onBack: () => switchView("month") } : null);
+  useTopBack(view !== "month" ? { label: monthName(Number(date.slice(5, 7)) - 1), onBack: () => switchView("month") } : null);
   // Open a detail: remember the row so closing returns focus (and scroll) to it. Phones show it as a bottom sheet.
   const openItem = (id: string, iso?: string) => {
     if (iso) setDate(iso);
@@ -149,7 +152,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   // Phones: a shorter title so the period, ‹ Today › and + share one row. Like a phone calendar, this year's months drop the
   // year (the month chooser shows it); the full period stays in the button's accessible name.
   const sameYear = month.slice(0, 4) === todayIso.slice(0, 4);
-  const shortLabel = view === "month" ? (sameYear ? MONTH_NAMES[Number(month.slice(5)) - 1] : `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`) : view === "day" ? formatShort(date)
+  const shortLabel = view === "month" ? (sameYear ? monthName(Number(month.slice(5)) - 1) : (dateLocale() === "ko-KR" ? `${month.slice(0, 4)}년 ${Number(month.slice(5))}월` : `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`)) : view === "day" ? formatShort(date)
     : week[0].slice(0, 7) === week[6].slice(0, 7) ? `${formatShort(week[0])}–${Number(week[6].slice(8))}` : `${formatShort(week[0])}–${formatShort(week[6])}`;
 
   // Month chooser: the shown month in the middle of a year either side; years are marked where they change.
@@ -277,7 +280,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
         <header className="v2-cal-head">
           <h1 className="v2-h1 v2-num v2-cal-title" aria-live="polite">
             <button type="button" className="v2-cal-title-btn" aria-expanded={monthsOpen} aria-controls="v2-cal-months" aria-label={`${rangeLabel}, choose a month${phone ? " or view" : ""}`} onClick={() => setMonthsOpen(open => !open)}>
-              <span className="v2-cal-title-text">{narrow ? shortLabel : rangeLabel}</span>{narrow && view === "month" && sameYear && <span className="v2-cal-title-text v2-cal-title-abbr">{MONTHS[Number(month.slice(5)) - 1]}</span>}<ChevronDown className="v2-cal-caret" size={18} aria-hidden="true" />
+              <span className="v2-cal-title-text">{narrow ? shortLabel : rangeLabel}</span>{narrow && view === "month" && sameYear && <span className="v2-cal-title-text v2-cal-title-abbr">{monthShort(Number(month.slice(5)) - 1)}</span>}<ChevronDown className="v2-cal-caret" size={18} aria-hidden="true" />
             </button>
           </h1>
           <div className="v2-cal-nav" role="group" aria-label="Move period">
@@ -296,7 +299,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
             <div ref={chipsRef} className="v2-cal-months-scroll" role="group" aria-label="Choose a month">
               {chooserMonths.map((ym, k) => <Fragment key={ym}>
                 {(k === 0 || ym.endsWith("-01")) && <span className="v2-cal-year v2-num" aria-hidden="true">{ym.slice(0, 4)}</span>}
-                <button type="button" className="v2-cal-month-chip" aria-pressed={ym === month} aria-label={formatMonth(`${ym}-01`)} data-today={ym === todayIso.slice(0, 7) || undefined} onClick={() => jumpToMonth(ym)}>{MONTHS[Number(ym.slice(5)) - 1]}</button>
+                <button type="button" className="v2-cal-month-chip" aria-pressed={ym === month} aria-label={formatMonth(`${ym}-01`)} data-today={ym === todayIso.slice(0, 7) || undefined} onClick={() => jumpToMonth(ym)}>{monthShort(Number(ym.slice(5)) - 1)}</button>
               </Fragment>)}
             </div>
             {googleShown && <p className="v2-meta v2-num v2-cal-months-sync">Google Calendar · {syncText}{connection.state === "cached" ? " · out of date" : ""}</p>}
