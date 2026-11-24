@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowCounterClockwise, CalendarDots, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
+import { CalendarDots, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
 import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
@@ -145,7 +145,6 @@ export default function ProfileScreen() {
         </Group>
         <Group>
           <NavRow icon={UserPlus} tone="mint" label={t("Invite a friend", "친구 초대하기")} onClick={() => void invite()} />
-          <NavRow icon={ArrowCounterClockwise} tone="grey" label={t("Set-up again", "처음 설정 다시 하기")} href="/onboarding?again=1" />
           <NavRow icon={GearSix} tone="grey" label={t("All settings", "전체 설정")} href="/settings" />
         </Group>
         <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>

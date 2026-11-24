@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FOREST_SVG, FOREST_VIEWBOX } from "./forest-art";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { setPref } from "@/app/components/v2/settings/preferences";
 import { saveCurrentLocation } from "@/app/components/v2/weather/current-location";
 import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
@@ -85,6 +86,8 @@ export default function OnboardingFlow() {
 
   // Restore after a reload or a round trip through Google; skip for people who already finished (HANDOFF §1).
   useEffect(() => {
+    // Onboarding is for friends signing up; the personal app has no entry to it (re-run removed 2026-11-24).
+    if (!IS_FRIENDS) { window.location.replace("/"); return; }
     let alive = true;
     const url = new URL(window.location.href);
     const saved = readSaved();

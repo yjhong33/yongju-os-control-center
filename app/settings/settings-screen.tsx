@@ -134,7 +134,6 @@ export default function SettingsScreen() {
       <Group title={t("General", "일반")} id="general-h">
         <SelectRow<StartScreen> icon={AppWindow} tone="mint" label={t("Open app to", "시작 화면")} value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: t(s.label, START_KO[s.id]) }))} onChange={v => setPref("startScreen", v)} />
         <NavRow icon={SquaresFour} tone="mint" label={t("Home layout", "홈 화면 편집")} href="/?edit=layout" />
-        {<NavRow icon={Sparkle} tone="mint" label={t("Getting started", "처음 설정 다시 하기")} href="/onboarding?again=1" />}
         <WeatherRow />
       </Group>
 
