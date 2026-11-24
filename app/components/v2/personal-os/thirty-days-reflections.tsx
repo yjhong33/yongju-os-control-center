@@ -24,7 +24,10 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
 
   useEffect(() => {
     const el = section.current; if (!el) return;
-    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    if (typeof IntersectionObserver === "undefined") {
+      const timer = window.setTimeout(() => setVisible(true), 0);
+      return () => window.clearTimeout(timer);
+    }
     const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { setVisible(true); io.disconnect(); } }, { rootMargin: "200px" });
     io.observe(el);
     return () => io.disconnect();
