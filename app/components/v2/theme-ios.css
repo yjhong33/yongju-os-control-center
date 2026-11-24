@@ -467,7 +467,7 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #15141E; }
 /* Today's tab and the current day read in the accent violet. */
 html[data-theme] .v2-root .v2-tab[aria-current="page"] { color: var(--v2-primary); }
 /* 오늘 지킨 일: the title is a link to the 30 Days project (2026-11-24). */
-.v2-root .v2-home-todo-title-link { color: inherit !important; text-decoration: none !important; font: inherit; font-weight: 700; letter-spacing: inherit; min-height: 44px; display: inline-flex; align-items: center; margin: -10px 0; }
+html[data-theme] .v2-root .v2-home-sec-head a.v2-home-todo-title-link { color: inherit !important; justify-content: flex-start; min-width: 0; text-decoration: none !important; font: inherit; font-weight: 700; letter-spacing: inherit; min-height: 44px; display: inline-flex; align-items: center; margin: -10px 0; }
 .v2-root .v2-home-todo-title-link:active { opacity: .6; }
 
 /* Round 8 — points of colour (2026-11-24, user: "the tone is good but it reads monotone; add accents and icons").

@@ -10,6 +10,7 @@ import { WEEKLY_PROJECT_LIMIT } from "../weekly/weekly-limits";
 import HomeProfilePhoto from "./home-profile-photo";
 import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
@@ -58,7 +59,7 @@ export function greetingFor(hour: number, day: string): [string, string] {
 }
 /** How the greeting calls someone: a 3-syllable Korean name by its given name (홍용주 → 용주); others as written. */
 export function callName(name: string) {
-  if (name === DEFAULT_NAME) return "용주"; // the personal app's owner
+  if (name === DEFAULT_NAME) return IS_FRIENDS ? "" : "용주"; // the personal app's owner; a friend with no name yet gets no name
   const n = name.trim();
   return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n;
 }
@@ -120,6 +121,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       <span className="hh-glow" /><span className="hh-stars" />
       <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
       <Scenery className="hh-scenery" animated /><span className="hh-mist" />
+      <span className="fx-bokeh hh-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
       <span className="hh-rain" /><span className="hh-rain hh-rain2" /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
     </div>
     <div className="home-hero-top">

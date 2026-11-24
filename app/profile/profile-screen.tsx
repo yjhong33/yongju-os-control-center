@@ -102,7 +102,7 @@ export default function ProfileScreen() {
     try {
       const { link } = await readJson<{ link: string | null }>("/api/profile/invite");
       if (!link) { notify("지금은 초대 링크가 닫혀 있어요"); return; }
-      const data = { title: "Curlio", text: "Curlio에 초대할게요. 링크를 눌러 Safari나 Chrome에서 열어 주세요.", url: link };
+      const data = { title: "30 Days", text: "30 Days에 초대할게요. 링크를 눌러 Safari나 Chrome에서 열어 주세요.", url: link };
       if (navigator.share) { await navigator.share(data).catch(() => undefined); return; }
       await navigator.clipboard.writeText(link);
       notify("초대 링크를 복사했어요");

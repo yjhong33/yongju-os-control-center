@@ -149,3 +149,5 @@ html[data-theme="dark"] .cf-error { color: #F2A98E; }
 .cf-conn-btn { min-width: 64px; }
 .cf-conn-done { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--cf-violet); }
 html[data-motion="reduce"] :is(.cf-sun, .cf-cloud, .cf-s1, .cf-s2, .cf-s3, .cf-s4) { animation: none; }
+/* Floating lights over the foothills, above the floor fade (scenery.css › .fx-bokeh). */
+.cf-sky > .cf-bokeh { z-index: 2; top: auto; height: 46dvh; }

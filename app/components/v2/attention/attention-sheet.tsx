@@ -87,7 +87,7 @@ export function SheetRow({ icon: Icon, title, detail, onClick, disabled }: { ico
 
 /** Shown when Delete is tapped but Gmail edit access is off: explains it, then Google consent and back to `returnTo`. */
 export function AllowDeleteSheet({ open, onClose, returnTo, busy, onHide }: { open: boolean; onClose: () => void; returnTo: string; busy?: boolean; onHide: () => void }) {
-  return <AttentionSheet open={open} onClose={onClose} icon={ShieldCheck} tone="primary" labelledBy="sheet-allow" title="Delete mail right from Curlio"
+  return <AttentionSheet open={open} onClose={onClose} icon={ShieldCheck} tone="primary" labelledBy="sheet-allow" title="Delete mail right from 30 Days"
     description="Allow it once with Google, and Delete will move mail to your Gmail Trash."
     footer={<><a className="v2-sheet-btn" data-kind="primary" data-autofocus="" href={allowDeleteUrl(returnTo)}><GoogleMark />Continue with Google</a>
       <button type="button" className="v2-sheet-btn" data-kind="secondary" disabled={busy} onClick={onHide}><EyeOff size={18} aria-hidden="true" />Just hide it here</button>

@@ -17,7 +17,7 @@ export type CalendarDefault = "month" | "week" | "day";
 export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; english: boolean };
 
 export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, english: false };
-export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "Curlio" : "Yongju Hong";
+export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "30 Days" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
 export const shownName = (p: Prefs) => p.displayName ?? DEFAULT_NAME;

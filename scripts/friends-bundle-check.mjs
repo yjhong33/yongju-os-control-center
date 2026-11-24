@@ -14,7 +14,7 @@ export async function checkFriendsBundle(dir=path.join(root,'dist')){
   for(const m of MARKERS)if(text.includes(m))hits.push(`${path.relative(root,file)}: ${m}`);
  }
  const app=await readFile(path.join(dir,'client/_private_shell/home.shell'),'utf8').catch(()=>'');
- if(!app.includes('Curlio'))hits.push('home shell does not carry the friends brand (was it built with APP_EDITION=friends?)');
+ if(!app.includes('30 Days'))hits.push('home shell does not carry the friends brand (was it built with APP_EDITION=friends?)');
  return hits;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

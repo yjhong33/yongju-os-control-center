@@ -7,7 +7,7 @@ const port=5344,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 const api=async(path,body,method='POST')=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.status<300,JSON.stringify(value));return value;};
 try {
  await h.login();
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'Curlio');assert.equal(manifest.background_color,'#141A2E'); // UX-15: same colour as the Midnight page
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'30 Days');assert.equal(manifest.background_color,'#141A2E'); // UX-15: same colour as the Midnight page
  const {item:project}=await api('/api/life',{type:'project',title:'특허 사업화',status:'active'});
  await api('/api/project-modules/'+project.id,{module:'patent',expectedVersion:null},'PUT');
  const {item:step}=await api(`/api/projects/${project.id}/steps`,{clientId:'ux14-reopen',title:'UX14 reopened patent action',makeNext:true});
@@ -20,10 +20,10 @@ try {
  if(width===360){
  let release;const gate=new Promise(resolve=>{release=resolve;});
  await page.route('**/api/life?view=home',async route=>{await gate;await route.continue();});
- await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Opening Curlio'}).waitFor(); // UX-20: cold start shows the Moment mark + Curlio start screen
+ await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.getByRole('status',{name:'Opening 30 Days'}).waitFor(); // UX-20: cold start shows the Moment mark + Curlio start screen
  assert.ok(await page.locator('.yh-launch .yh-mark').isVisible());
  mkdirSync('.sites-runtime/ux14',{recursive:true});await page.screenshot({path:'.sites-runtime/ux14/yh-launch.png'});
- release();await page.locator('.v2-tabs').waitFor();await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'Curlio');
+ release();await page.locator('.v2-tabs').waitFor();await page.unroute('**/api/life?view=home');assert.equal(await page.title(),'30 Days');
  }
 
  await page.goto(origin+`/projects?id=${project.id}&pt=todo`);await page.locator('[data-swipe]').waitFor();

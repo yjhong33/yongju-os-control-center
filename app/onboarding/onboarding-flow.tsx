@@ -247,7 +247,7 @@ export default function OnboardingFlow() {
   let body: React.ReactNode;
   if (step === "welcome") {
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">Curlio</span></div>, "Welcome", "만나서 반가워요", "작은 루틴이 하루를 바꿔요")}</div></div>
+      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">30 Days</span></div>, "Welcome", "만나서 반가워요", "작은 루틴이 하루를 바꿔요")}</div></div>
       <div className="cf-actions cf-s4"><button type="button" className="cf-btn" disabled={!ready} onClick={() => go("name")}>시작하기</button><div className="cf-spacer" /></div>
     </>;
   } else if (step === "name") {
@@ -333,6 +333,7 @@ export default function OnboardingFlow() {
         <span className="cf-sun" /><span className="cf-cloud cf-cloud1" /><span className="cf-cloud cf-cloud2" />
         <Scenery className="cf-land" animated view="330 0 560 200" />
         <span className="cf-floor" />
+        <span className="fx-bokeh cf-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
       </div>
       <main className="cf-main" data-leaving={leaving ? "" : undefined} key={step}>
         {top}

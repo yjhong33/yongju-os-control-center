@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { CurlioMark, MomentMark } from "./brand";
+import { MomentMark } from "./brand";
 
 /**
  * Start screen (UX-26, design "Moment Lab Splash": 첫 화면 · Launch → 대기화면 · Loading): the Moment mark + "Curlio" centred,
@@ -48,12 +48,12 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     const timer = setTimeout(() => onGone?.(), reduce ? 0 : 200);
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
-  return <div ref={ref} className="yh-launch" role="status" aria-label="Opening Curlio" data-private-shell-loading="" data-leaving={leaving || undefined}
+  return <div ref={ref} className="yh-launch" role="status" aria-label="Opening 30 Days" data-private-shell-loading="" data-leaving={leaving || undefined}
     style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: GROUND, color: "#F5F2EC", colorScheme: "dark", ["--curlio-accent" as string]: "#E39A5B" }}>
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
     <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 14 }}>
       <MomentMark size={44} />
-      <span className="yh-launch-word" style={{ display: "inline-flex" }}><CurlioMark fontSize={40} /></span>
+      <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 38, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>30 Days</span>
       <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 28px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 14, lineHeight: "20px", fontWeight: 500, color: "var(--curlio-quiet, #9C9890)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
     </span>
     <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(72px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 14, lineHeight: "20px", fontWeight: 600, letterSpacing: "0.22em", textIndent: "0.22em", color: "var(--curlio-quiet, #9C9890)" }}>Moment Lab</span>

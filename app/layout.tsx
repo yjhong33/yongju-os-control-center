@@ -8,9 +8,9 @@ import "./components/v2/theme-ios.css";
 import TaskComposer from "./components/v2/tasks/task-composer";
 
 export const metadata: Metadata = {
-  title: "Curlio",
-  applicationName: "Curlio",
-  appleWebApp: { capable: true, title: "Curlio", statusBarStyle: "black-translucent" },
+  title: "30 Days",
+  applicationName: "30 Days",
+  appleWebApp: { capable: true, title: "30 Days", statusBarStyle: "black-translucent" },
   description: "A private personal operating system for projects, schedules, learning and records.",
   other: {
     "codex-preview": "development",
@@ -54,8 +54,9 @@ const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#
 // First load on a slow connection (2026-11-24): until the stylesheet arrives the page hardly renders new frames, so the
 // launch motion sat on its first frame for seconds — a faint ring left of centre, the wordmark still faded out. The
 // first frame is now the whole lockup (no fade-ins, only the small rise/turn), and the lockup stays hidden until its
-// wordmark <path> exists, so a half-streamed logo never shows.
-const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word path)){visibility:hidden}";
+// wordmark exists, so a half-streamed logo never shows. Since the 30 Days rename (2026-11-24) the wordmark is text in
+// the system font, so it is there as soon as its element is.
+const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word)){visibility:hidden}";
 const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#F5F4F9!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
 
 export default function RootLayout({

@@ -18,3 +18,29 @@
 @keyframes sc-fly { from { transform: translate(360px, 74px); } to { transform: translate(840px, 34px); } }
 @media (prefers-reduced-motion: reduce) { .sc-scenery * { animation: none !important; } }
 html[data-motion="reduce"] .sc-scenery * { animation: none !important; }
+
+/* Floating lights (2026-11-24, user: "the little lights down there should float"): soft bokeh that rises from the
+   foothills and fades, each on its own slow cycle. Used on onboarding and on Home's evening and night sky. */
+.fx-bokeh { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fx-bokeh > i { position: absolute; bottom: var(--b, 20%); left: var(--x, 50%); width: calc(var(--s, 10px) * 1.7); height: calc(var(--s, 10px) * 1.7); border-radius: 50%; opacity: 0; filter: blur(.6px);
+  background: radial-gradient(circle, var(--c, #FFE6B0) 0 30%, color-mix(in srgb, var(--c, #FFE6B0) 45%, transparent) 55%, transparent 72%);
+  animation: fx-rise var(--d, 12s) ease-in-out var(--w, 0s) infinite; }
+.fx-bokeh > i:nth-child(1) { --x: 8%;  --b: 14%; --s: 9px;  --d: 11s; --w: -2s; }
+.fx-bokeh > i:nth-child(2) { --x: 21%; --b: 22%; --s: 6px;  --d: 14s; --w: -7s; --c: #FFFFFF; }
+.fx-bokeh > i:nth-child(3) { --x: 33%; --b: 10%; --s: 12px; --d: 13s; --w: -4s; }
+.fx-bokeh > i:nth-child(4) { --x: 46%; --b: 26%; --s: 7px;  --d: 16s; --w: -11s; --c: #E9DFFF; }
+.fx-bokeh > i:nth-child(5) { --x: 58%; --b: 16%; --s: 10px; --d: 12s; --w: -6s; }
+.fx-bokeh > i:nth-child(6) { --x: 69%; --b: 24%; --s: 6px;  --d: 15s; --w: -1s; --c: #FFFFFF; }
+.fx-bokeh > i:nth-child(7) { --x: 79%; --b: 12%; --s: 11px; --d: 14s; --w: -9s; }
+.fx-bokeh > i:nth-child(8) { --x: 90%; --b: 20%; --s: 8px;  --d: 13s; --w: -3s; --c: #E9DFFF; }
+.fx-bokeh > i:nth-child(9) { --x: 15%; --b: 30%; --s: 5px;  --d: 17s; --w: -12s; --c: #FFFFFF; }
+.fx-bokeh > i:nth-child(10) { --x: 52%; --b: 8%; --s: 9px;  --d: 12s; --w: -8s; }
+@keyframes fx-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.8); }
+  18% { opacity: .95; }
+  50% { transform: translate(10px, -46px) scale(1); }
+  80% { opacity: .7; }
+  100% { opacity: 0; transform: translate(-6px, -96px) scale(.85); }
+}
+@media (prefers-reduced-motion: reduce) { .fx-bokeh > i { animation: none; opacity: .6; } }
+html[data-motion="reduce"] .fx-bokeh > i { animation: none; opacity: .6; }

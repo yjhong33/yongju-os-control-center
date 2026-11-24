@@ -149,3 +149,6 @@ html[data-theme="dark"] .hh-fog { background: rgb(200 206 220 / .14); }
 @media (prefers-reduced-motion: reduce) { .home-hero-sky > span, .home-hero-sky::after { animation: none !important; } }
 html[data-motion="reduce"] :is(.home-hero-sky > span, .home-hero-sky::after) { animation: none !important; }
 @media (prefers-reduced-transparency: reduce) { .home-hero :is(.hh-chip, .home-hero-week) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--v2-surface); } }
+/* Floating lights rise from the city on fair evenings and nights (scenery.css › .fx-bokeh). */
+.home-hero-sky > .hh-bokeh { z-index: 3; display: none; top: auto; bottom: 40px; height: 260px; }
+.home-hero:is([data-period="evening"], [data-period="night"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .home-hero-sky > .hh-bokeh { display: block; }

@@ -90,10 +90,10 @@ try{
  const noOverflow=async(p,label)=>{const o=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,bar:getComputedStyle(document.querySelector('.v2-tabs')).position}));
   assert.ok(o.sw<=o.cw,`${label}: horizontal overflow ${o.sw}>${o.cw}`);assert.equal(o.bar,'fixed',label+': bottom bar fixed');};
 
- // 1. Brand positions + start screen. Manifest/title say "Curlio" (UX-20); header says "Yongju Hong"; the cold start shows
+ // 1. Brand positions + start screen. Manifest/title say "30 Days" (renamed 2026-11-24); header says "Yongju Hong"; the cold start shows
  //    the Moment mark + Curlio centred, painted dark first and repainted Light before paint in a Light browser tab.
- const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'Curlio');
- const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('<title>Curlio</title>'),'document title');
+ const manifest=await (await h.fetch('/manifest.webmanifest')).json();assert.equal(manifest.name,'30 Days');
+ const shell=await (await h.fetch('/')).text();assert.ok(shell.includes('<title>30 Days</title>'),'document title');
  assert.ok(shell.includes('yh-launch')&&shell.includes('yh-mark'),'static shell starts with the start screen');assert.ok(!/[가-힣]{2,}|합성/.test(shell),'no user data in the shell');
  for(const theme of ['dark','light']){
   const c=await ctx(390,theme),p=await c.newPage();let release;const gate=new Promise(r=>{release=r;});

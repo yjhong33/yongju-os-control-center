@@ -8,7 +8,7 @@ const port=Number(process.env.YONGJU_UI_TEST_PORT??5398),origin=`http://127.0.0.
 const h=await oidcWorkerFixture({origin,port});let browser;const evidence=[];
 try{
  const m=await(await h.fetch('/manifest.webmanifest')).json();
- assert.equal(m.id,'/');assert.equal(m.name,'Curlio');assert.equal(m.background_color,'#161616');
+ assert.equal(m.id,'/');assert.equal(m.name,'30 Days');assert.equal(m.background_color,'#161616');
  assert.equal((await h.fetch('/manifest.webmanifest')).headers.get('cache-control'),'public, no-cache');
  for(const icon of m.icons){assert.ok(icon.src.endsWith('?v=curlio-20261029'));const r=await h.fetch(icon.src);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(new URL('../public'+icon.src.split('?')[0],import.meta.url)));}
  assert.equal((await h.fetch('/api/life?view=home')).status,401);assert.equal((await h.login()).status,303);
@@ -28,7 +28,7 @@ try{
   await p.route('**/api/tasks?status=open',async r=>{await auxGate;await r.continue();});
   await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
   // UX-26: a cold start shows the Curlio start screen (design: Launch → Loading) until Home's first data is in.
-  await p.getByRole('status',{name:'Opening Curlio'}).waitFor();
+  await p.getByRole('status',{name:'Opening 30 Days'}).waitFor();
   const look=()=>p.evaluate(()=>{const l=document.querySelector('.yh-launch'),k=l.querySelector('.yh-launch-lockup').getBoundingClientRect(),f=l.querySelector('.yh-launch-foot').getBoundingClientRect(),st=s=>getComputedStyle(l.querySelector(s));
    return {bg:getComputedStyle(l).backgroundColor,accent:st('.yh-moment-ring').stroke,cx:Math.abs((k.left+k.right)/2-innerWidth/2),cy:Math.abs((k.top+k.bottom)/2-innerHeight/2),footGap:innerHeight-f.bottom,
     word:+st('.yh-launch-word').opacity,foot:+st('.yh-launch-foot').opacity,wait:+st('.yh-launch-wait').opacity,waitText:l.querySelector('.yh-launch-wait').textContent,orbit:st('.yh-moment-orbit').animationName,bar:document.querySelector('meta[name=theme-color]').content};});
