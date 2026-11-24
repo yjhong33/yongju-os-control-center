@@ -65,10 +65,10 @@ test("schedule context never creates to-dos: current event, next within 3h, else
 });
 
 test("compact weather keeps the value honest and the source for attribution", () => {
-  assert.equal(summarizeWeather(null).text, "Weather off");
+  assert.equal(summarizeWeather(null).text, "날씨 꺼짐");
   const w = summarizeWeather({ state: "current", location: { label: "화성시" }, data: { temperature: 18.4, feelsLike: 17, precipitation: 0, weatherCode: 0, basisAt: "2026-10-20T03:15:00Z", attribution: { name: "Open-Meteo", url: "https://open-meteo.com/" } } });
-  assert.equal(w.text, "화성시 18° · Clear", "the saved place name stays as written");
-  assert.match(w.detail, /Feels like 17° · Rain 0 mm · as of 12:15/);
+  assert.equal(w.text, "화성시 18° · 맑음", "the saved place name stays as written");
+  assert.match(w.detail, /체감 17° · 강수 0 mm · 12:15 기준/);
   assert.equal(w.attribution.name, "Open-Meteo");
   assert.equal(summarizeWeather({ state: "unavailable", code: "upstream", location: { label: "화성시" } }).tone, "danger");
 });
