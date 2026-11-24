@@ -1,4 +1,5 @@
 // Built Worker, synthetic owner and isolated D1 only. No real Google/production data.
+// Home hero › This week: empty → written in place; saved → shown as a link to Weekly; read failure → retry.
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
@@ -19,27 +20,29 @@ try {
  const c=await browser.newContext({viewport:{width:390,height:844}});
  const cookie=h.session().split(';')[0],i=cookie.indexOf('=');
  await c.addCookies([{name:cookie.slice(0,i),value:cookie.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
- const p=await c.newPage(),card=p.getByRole('region',{name:/This week/});
- await p.goto(origin);await card.getByText('No theme yet.').waitFor();
- assert.ok(!(await card.innerText()).includes('지난 주 전용 컨셉'));
- const body='작은 행동을 매일 이어가기\n오늘 할 일 하나에 집중하기\n<script>텍스트 그대로</script>\n'+'긴문장'.repeat(180);
- await save(week,'하나씩 꾸준히',body);
+ const p=await c.newPage(),row=p.locator('.home-hero-week');
+ await p.goto(origin);await p.locator('#hh-week-input').waitFor({timeout:30000});
+ assert.ok(!(await row.innerText()).includes('지난 주 전용 컨셉'),'no prior-week fallback');
+ assert.equal(await row.getByRole('button',{name:'저장'}).count(),0,'no save button while empty');
+ await p.locator('#hh-week-input').fill('  하나씩   꾸준히 ');
+ await row.getByRole('button',{name:'저장'}).click();
+ const link=row.locator('a.hh-week-title');await link.filter({hasText:'하나씩 꾸준히'}).waitFor();
+ assert.equal(await link.getAttribute('href'),'/weekly?week='+week);
+ const stored=await (await h.fetch('/api/weekly-concepts?weekStart='+week)).json();assert.equal(stored.item.title,'하나씩 꾸준히');
  mkdirSync('.sites-runtime/home-weekly',{recursive:true});
  for(const width of [390,1440]) {
-  await p.setViewportSize({width,height:900});await p.goto(origin);
-  await card.getByText('하나씩 꾸준히',{exact:true}).waitFor();
-  assert.equal(await card.locator('p').filter({hasText:'작은 행동을 매일 이어가기'}).innerText(),body);
-  assert.equal(await card.getByRole('link',{name:'Open this week’s theme'}).getAttribute('href'),'/weekly?week='+week);
+  await p.setViewportSize({width,height:900});await p.goto(origin);await link.waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow');
-  await p.screenshot({path:'.sites-runtime/home-weekly/'+width+'.png',fullPage:true});
+  await p.screenshot({path:'.sites-runtime/home-weekly/'+width+'.png'});
  }
- const changed=await save(week,'천천히, 끝까지','새로 저장한 컨셉',1);assert.equal(changed.item.version,2);
- await p.reload();await card.getByText('새로 저장한 컨셉',{exact:true}).waitFor();
- assert.ok(!(await card.innerText()).includes('하나씩 꾸준히'));
+ assert.equal((await save(week,'천천히, 끝까지','',stored.item.version)).item.version,stored.item.version+1);
+ await p.reload();await link.filter({hasText:'천천히, 끝까지'}).waitFor();
+ // Home reads through one bootstrap; it fails too, so the hero's own read is what answers.
+ await p.route('**/api/home/bootstrap?*',r=>r.fulfill({status:503,json:{ok:false,code:'storage_unavailable'}}));
  await p.route('**/api/weekly-concepts?*',r=>r.fulfill({status:503,json:{ok:false,code:'storage_unavailable'}}));
- await p.reload();await card.getByRole('button',{name:'Try again'}).waitFor();
- assert.ok(!(await card.innerText()).includes('No theme yet.'));
- await p.unroute('**/api/weekly-concepts?*');await card.getByRole('button',{name:'Try again'}).click();await card.getByText('새로 저장한 컨셉',{exact:true}).waitFor();
- console.log('PASS: empty current week, no prior-week fallback, real isolated save/read/update, full multiline body, escaped HTML, 390/1440 no overflow, failure and retry');
+ await p.reload();const retry=row.locator('.hh-week-retry');await retry.waitFor();
+ assert.equal(await p.locator('#hh-week-input').count(),0,'a failed read never offers to overwrite');
+ await p.unroute('**/api/weekly-concepts?*');await retry.click();await link.filter({hasText:'천천히, 끝까지'}).waitFor();
+ console.log('PASS: empty week written in place, no prior-week fallback, isolated save/read/update, link to Weekly, 390/1440 no overflow, failure and retry');
  await c.close();
 }finally{await browser?.close();await h.close();}

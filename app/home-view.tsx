@@ -11,12 +11,10 @@ import { Kanban } from "@phosphor-icons/react/ssr";
 import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
-import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
-import HomeProfilePhoto from "./components/v2/home/home-profile-photo";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
 import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
-import HomeWeather from "./components/v2/weather/home-weather";
+import HomeHero from "./components/v2/home/home-hero";
 import HomeEditor from "./components/v2/home/home-editor";
 import StartGuide from "./components/v2/home/start-guide";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
@@ -104,18 +102,12 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
 
   return (
     <AppShell active="home" maxWidth={1160}>
-      <header className="v2-home-head">
-        <div className="v2-home-head-main">
-          <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
-        </div>
-        <HomeWeather />
-        <HomeProfilePhoto />
-      </header>
+      {/* Hero (2026-11-24): date, greeting with the name, real weather and this week's theme on a sky that follows the
+          time of day and the weather (home-hero.tsx). */}
+      <HomeHero today={today} dateLabel={formatKoreanDate(today)} projects={projects.map(({ id, title }) => ({ id, title }))} />
 
       {/* First Home after onboarding: three things to try (start-guide.tsx). */}
       <StartGuide />
-
-      <HomeWeeklyConcept today={today} projects={projects.map(({ id, title }) => ({ id, title }))} />
 
       <HomeTodo />
 

@@ -110,7 +110,7 @@ try{
  const cdp=await c.newCDPSession(p);const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
  const geo=()=>p.evaluate(()=>({x:scrollX,w:document.documentElement.scrollWidth,vv:visualViewport.offsetLeft,bar:document.querySelector('.v2-tabs').getBoundingClientRect().left}));
  const start=await geo();
- for(const sel of ['.v2-home-head','#agenda','.v2-pj-stack','.v2-role-attention']){const el=p.locator(sel).first();await el.scrollIntoViewIfNeeded();const b=await el.boundingBox();const y=Math.round(b.y+Math.min(30,b.height/2));
+ for(const sel of ['.home-hero','#agenda','.v2-pj-stack','.v2-role-attention']){const el=p.locator(sel).first();await el.scrollIntoViewIfNeeded();const b=await el.boundingBox();const y=Math.round(b.y+Math.min(30,b.height/2));
   for(const dir of [-1,1]){const x0=dir<0?330:60;await touch('touchStart',x0,y);for(let n=1;n<=8;n++){await touch('touchMove',x0+dir*n*32,y);const g=await geo();assert.deepEqual([g.x,g.w,g.vv,g.bar],[0,390,0,start.bar],`${sel} drag`);}await touch('touchEnd');}}
  assert.deepEqual(errors,[]);await c.close();
 

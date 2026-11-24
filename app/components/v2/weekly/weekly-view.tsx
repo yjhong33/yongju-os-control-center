@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { WEEKLY_PROJECT_LIMIT } from "./home-weekly-concept";
+import { WEEKLY_PROJECT_LIMIT } from "./weekly-limits";
 import { useEffect, useState } from "react";
 import { StatusBadge } from "../ui";
 import { LIMITS, WEEKLY_BACKEND, validateConcept, weekRangeLabel } from "@/lib/integrations/weekly-concept.mjs";

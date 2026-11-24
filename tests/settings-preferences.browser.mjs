@@ -63,12 +63,12 @@ try{
  await p.goto(origin+'/settings');await p.getByRole('button',{name:'Add',exact:true}).click();
  assert.deepEqual((await p.getByRole('menuitem').allInnerTexts()).map(t=>t.trim()),['Event','New project','Daily reflection','This week’s theme']);
  await p.getByRole('menuitem',{name:'Event'}).click();await p.getByRole('heading',{name:'New event'}).waitFor({timeout:20000});assert.ok(!p.url().includes('new=event'),'?new=event is dropped');
- await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
+ await p.goto(origin+'/');await p.locator('.home-hero').waitFor({timeout:30000});await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'Daily reflection'}).click();
  await p.waitForFunction(()=>document.activeElement?.id==='thirty-day-reflection',null,{timeout:20000});
  // Search with no term offers places without a tab.
  await p.goto(origin+'/search');await p.getByRole('navigation',{name:'Go to'}).getByRole('link',{name:'30 Days'}).waitFor();
  // Tasks sheet removed (2026-11-23): no Tasks button on Home; old note links still open Preserved records.
- await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor({timeout:30000});assert.equal(await p.locator('.v2-capture-btn').count(),0,'no Tasks button');
+ await p.goto(origin+'/');await p.locator('.home-hero').waitFor({timeout:30000});assert.equal(await p.locator('.v2-capture-btn').count(),0,'no Tasks button');
  await p.goto(origin+'/#tasks-notes');await p.getByRole('heading',{name:'Preserved records'}).waitFor();await p.keyboard.press('Escape');
  // Edit Home: drag a section by its handle below the next one; the row follows the pointer and lands there.
  await p.goto(origin+'/?edit=layout');const sections=p.getByRole('list',{name:'Home sections'});await sections.waitFor();
@@ -96,7 +96,7 @@ try{
  assert.equal(await p.locator('.v2-30d-section-head .v2-30d-dots-week > span[data-selected]').count(),1,'selected day marked in the head');
  assert.equal(await p.locator('.v2-30d-history li').first().locator('.v2-30d-dot[data-selected]').count(),1,'and in each row');
  // Top-left back (2026-11-23): below-tab screens show it in place of the brand; Search opened from Home goes back there.
- await p.goto(origin+'/');await p.locator('.v2-home-head').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
+ await p.goto(origin+'/');await p.locator('.home-hero').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
  await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
  await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
@@ -134,7 +134,7 @@ try{
  await p.goto(origin+'/calendar');await p.locator('.v2-cal').waitFor({timeout:20000});await p.goto(origin+'/projects');await p.getByRole('button',{name:'Reorder projects'}).waitFor({timeout:20000});
  await p.goto(origin+'/');await guide.waitFor();assert.equal(await guide.locator('.v2-guide-count').innerText(),'2/3','Calendar and Projects visits tick their steps');
  await guide.getByRole('button',{name:'Close the guide'}).click();assert.equal(await p.locator('.v2-guide').count(),0);
- await p.reload();await p.locator('.v2-home-head').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
+ await p.reload();await p.locator('.home-hero').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
  // Projects gallery (2026-11-24): the title row clears the top bar; two cards per row; "+" › New project opens the form.
  await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
  const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});

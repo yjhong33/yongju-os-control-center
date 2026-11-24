@@ -12,7 +12,7 @@ const port=5361,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({ori
 // Records each visible state change of the start sequence, once per animation frame, from the first script on the page.
 const probe=`(()=>{const log=[];window.__ux15={log,longtasks:[],shifts:[]};let last='';
  const state=()=>{const d=document,h=d.documentElement,b=d.body;const bg=getComputedStyle(h).backgroundColor;
-  const s=[bg,b&&getComputedStyle(b).backgroundColor,d.querySelector('.yh-launch')?'launch':'',d.querySelector('.v2-tabs')?'shell':'',d.querySelector('.v2-home-head')?'home':'',d.querySelector('[data-private-shell-loading]')?'loading':'',d.querySelectorAll('.yh-brand-mark,.yh-launch-mark,.v2-brand-mark').length+'marks'].join('|');
+  const s=[bg,b&&getComputedStyle(b).backgroundColor,d.querySelector('.yh-launch')?'launch':'',d.querySelector('.v2-tabs')?'shell':'',d.querySelector('.home-hero')?'home':'',d.querySelector('[data-private-shell-loading]')?'loading':'',d.querySelectorAll('.yh-brand-mark,.yh-launch-mark,.v2-brand-mark').length+'marks'].join('|');
   if(s!==last){last=s;log.push({t:Math.round(performance.now()),s});}requestAnimationFrame(state);};requestAnimationFrame(state);
  try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__ux15.longtasks.push({t:Math.round(e.startTime),d:Math.round(e.duration)});}).observe({type:'longtask',buffered:true});}catch{}
  try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__ux15.shifts.push({t:Math.round(e.startTime),v:+e.value.toFixed(4)});}).observe({type:'layout-shift',buffered:true});}catch{}
@@ -35,7 +35,7 @@ try{
   await cdp.send('Page.startScreencast',{format:'jpeg',quality:50,everyNthFrame:1});
   const t0=Date.now();
   await page.goto(origin+'/',{waitUntil:'commit'});
-  await page.locator('.v2-home-head').waitFor({timeout:60000});
+  await page.locator('.home-hero').waitFor({timeout:60000});
   const homeVisibleWall=Date.now()-t0;
   await page.waitForTimeout(1500);
   await cdp.send('Page.stopScreencast');
@@ -65,7 +65,7 @@ try{
    return {scrollX,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,bodyScrollWidth:document.body.scrollWidth,vvLeft:Math.round(vv.offsetLeft),scale:+vv.scale.toFixed(3),barLeft:Math.round(bar.left),barRight:Math.round(bar.right),sticking:out};});
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
   const drags={};
-  for(const [name,sel] of [['header','.v2-home-head'],['attention','.v2-role-attention'],['projects','.v2-role-project']]){
+  for(const [name,sel] of [['header','.home-hero'],['attention','.v2-role-attention'],['projects','.v2-role-project']]){
    const el=page.locator(sel).first();await el.scrollIntoViewIfNeeded();const b=await el.boundingBox();if(!b){drags[name]=null;continue;}
    const y=Math.round(b.y+Math.min(b.height-10,40)),during=[];
    for(const dir of [-1,1]){const x0=dir<0?320:70;await touch('touchStart',x0,y);for(let n=1;n<=8;n++){await touch('touchMove',x0+dir*n*30,y);during.push(await geo());}await touch('touchEnd');}
@@ -74,7 +74,7 @@ try{
   }
   // Tab switch: Home → Projects → Home, time from tap to the next screen's content.
   const tabTime=async(name,ready)=>{const s=Date.now();await page.locator('.v2-tabs').getByRole('link',{name,exact:true}).click();await page.locator(ready).first().waitFor();return Date.now()-s;};
-  const tabs={toProjects:await tabTime('Projects','.v2-pj-card, [role="tablist"], .v2-project-list, main h1'),toHome:await tabTime('Home','.v2-home-head')};
+  const tabs={toProjects:await tabTime('Projects','.v2-pj-card, [role="tablist"], .v2-project-list, main h1'),toHome:await tabTime('Home','.home-hero')};
   await page.screenshot({path:`${out}/home-${label}-${theme}.png`});
   result.runs.push({...launch,scroll,drags,tabs});await context.close();
   console.log(theme,JSON.stringify({homeVisibleWall,fcp:launch.fcp,homeAt:launch.homeAt,interactiveAt:launch.interactiveAt,tbt,cls:launch.cls,api:nav.api.length,dup:dup.length,scroll,tabs}));

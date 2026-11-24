@@ -44,26 +44,27 @@ try{
    if(u.pathname==='/api/calendar/status')return r.fulfill({json:{ok:true,state:'connected',configured:true,canCreate:true,canEdit:true,canDelete:true,manualCreateEnabled:true,lastSuccessAt:new Date().toISOString()}});
    if(u.pathname==='/api/calendar/events')return r.fulfill({json:{ok:true,connection:{state:'connected'},events}});
    return r.fulfill({json:{ok:true,state:'connected',changed:0}});});
-  const look=()=>p.evaluate(()=>{const root=document.querySelector('.v2-root'),cs=getComputedStyle(root),panel=document.querySelector('.v2-panel'),ps=panel&&getComputedStyle(panel);
-   return {bg:cs.backgroundImage==='none'?cs.backgroundColor:cs.backgroundImage,font:cs.fontFamily.split(',')[0],panelBg:ps?.backgroundColor,blur:ps?.backdropFilter,sw:document.documentElement.scrollWidth-innerWidth};});
+  const look=()=>p.evaluate(()=>{const root=document.querySelector('.v2-root'),cs=getComputedStyle(root),panel=document.querySelector('.v2-home-todo, .v2-panel'),ps=panel&&getComputedStyle(panel);
+   return {bg:cs.backgroundImage==='none'?cs.backgroundColor:cs.backgroundImage,font:cs.fontFamily.split(',')[0],panelBg:ps?.backgroundImage&&ps.backgroundImage!=='none'?'glass':ps?.backgroundColor,blur:ps?.backdropFilter,sw:document.documentElement.scrollWidth-innerWidth};});
   // Home
-  await p.goto(origin+'/');await p.locator('.v2-home-todo, .v2-weekly-card').first().waitFor({timeout:30000});await p.waitForTimeout(800);
+  await p.goto(origin+'/');await p.locator('.v2-home-todo').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
   assert.equal(home.bg,theme==='light'?'rgb(250, 249, 245)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
-  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(41, 40, 38)',`${theme}: solid card (${home.panelBg})`);
+  // Light Home: cards are a soft white glass over the hero's sky fade (2026-11-24); dark stays solid graphite.
+  assert.equal(home.panelBg,theme==='light'?'glass':'rgb(41, 40, 38)',`${theme}: home card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
   // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
   await p.locator('.v2-today-allday li').nth(1).waitFor();await p.locator('.v2-today-list li').nth(1).waitFor();
   const today=await p.evaluate(()=>{const s=e=>getComputedStyle(e);const a=document.querySelectorAll('.v2-today-allday li'),t=document.querySelectorAll('.v2-today-list > li');
    return {allSep:parseFloat(s(a[1]).borderTopWidth),listSep:parseFloat(s(t[1]).borderTopWidth),allFont:s(a[0].querySelector('a')).fontSize,allWeight:s(a[0].querySelector('a')).fontWeight,titleFont:s(document.querySelector('.v2-today-title')).fontSize,
-    tint:s(document.querySelector('.v2-today-allday')).backgroundColor,todo:s(document.querySelector('.v2-home-todo')).backgroundColor,card:s(document.querySelector('.v2-weekly-card')).backgroundColor};});
+    tint:s(document.querySelector('.v2-today-allday')).backgroundColor,todo:s(document.querySelector('.v2-home-todo')).backgroundColor};});
   assert.ok(today.allSep>0&&today.listSep>0,`${theme}: Today rows separated ${JSON.stringify(today)}`);
   assert.equal(today.allFont,'14px');assert.equal(today.titleFont,'14px');assert.equal(today.allWeight,'400');
   // Round 3: neutral cards (no hazy tints) with depth in Light; colour comes from pastel section tiles, each different.
-  assert.equal(today.tint,today.card,'schedule card is a plain card');assert.equal(today.todo,today.card,'오늘 지킨 일 is a plain card');
+  if(theme==='dark')assert.equal(today.tint,today.todo,'schedule card is a plain card like 오늘 지킨 일');else assert.ok(['rgb(255, 255, 255)','rgba(0, 0, 0, 0)'].includes(today.tint),`light schedule has no hazy tint (${today.tint})`);
   const tiles=await p.evaluate(()=>[...document.querySelectorAll('.v2-home-sec-head .v2-sec-glyph')].map(e=>getComputedStyle(e).backgroundColor));
   assert.ok(tiles.length>=3&&new Set(tiles).size===tiles.length,`${theme}: each section has its own pastel tile ${tiles}`);
-  if(theme==='light')assert.notEqual(await p.locator('.v2-weekly-card').evaluate(e=>getComputedStyle(e).boxShadow),'none','light cards have depth');
+  if(theme==='light')assert.notEqual(await p.locator('.v2-home-todo').evaluate(e=>getComputedStyle(e).boxShadow),'none','light cards have depth');
   // Two checked items show the pressed (mint) state in the screenshot.
   for(const n of [0,2]){const it=p.locator('.v2-home-todo-item').nth(n);if(await it.getAttribute('aria-pressed')!=='true')await it.click();}await p.waitForTimeout(400);
   await p.screenshot({path:`${out}/home-${theme}.png`,fullPage:true});
