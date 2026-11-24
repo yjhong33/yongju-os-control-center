@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Moon, PencilSimple, Plant, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
+import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Moon, Plant, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
 import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
@@ -139,8 +139,8 @@ export default function ProfileScreen() {
           : !profile ? <div className="pf-loading" aria-busy="true"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel v2-skel-line" /><span className="v2-skel v2-skel-line" /></span></div>
           : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
           : <>
-            {/* Edit as a small label in the card's top-right corner (2026-11-24, user sketch). */}
-            <button type="button" className="pf-edit" aria-label={t("Edit profile", "프로필 편집")} onClick={() => setEditing(true)}><PencilSimple size={13} weight="bold" aria-hidden="true" />{t("Edit", "편집")}</button>
+            {/* Edit profile: a round gear button in the card's top-right corner (2026-11-24, user choice). */}
+            <button type="button" className="pf-edit" aria-label={t("Edit profile", "프로필 편집")} onClick={() => setEditing(true)}><GearSix size={18} weight="duotone" aria-hidden="true" /></button>
             <div className="pf-head">
               <Avatar style={profile.avatarStyle ?? "initial"} color={profile.avatarColor} name={name} photo={photoUrl(profile)} />
               <div className="pf-who">

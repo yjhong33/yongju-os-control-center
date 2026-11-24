@@ -84,8 +84,8 @@
 .pf-style button:focus-visible, .pf-photo-pick:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
 .pf-photo-pick { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--v2-r-pill); border: 1px solid var(--v2-input-line); background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: var(--v2-fs-sm); font-weight: 600; cursor: pointer; }
 
-/* Edit: a small label in the profile card's top-right corner (2026-11-24); the hit area stays 44 px. */
-.pf-edit { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px; border-radius: var(--v2-r-pill); border: 1px solid var(--v2-line); background: var(--v2-surface-2); color: var(--v2-text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pf-edit::before { content: ""; position: absolute; inset: -7px; }
+/* Edit profile: a round gear button in the card's top-right corner (2026-11-24); the hit area stays 44 px. */
+.pf-edit { position: absolute; top: 14px; right: 14px; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--v2-line); background: var(--v2-surface-2); color: var(--v2-text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-edit::before { content: ""; position: absolute; inset: -5px; }
 .pf-edit:active { background: var(--v2-hover); }
-.pf-head .pf-name { padding-right: 60px; } /* room for the Edit label; the numbers below keep the full width */
+.pf-head .pf-name { padding-right: 40px; } /* room for the Edit label; the numbers below keep the full width */
