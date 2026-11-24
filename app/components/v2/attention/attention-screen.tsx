@@ -182,26 +182,26 @@ export default function AttentionScreen() {
   };
 
   // Reader changes keep the list honest without a reload: confirmed rows move out of "To confirm", hidden/snoozed rows leave.
-  const applyChange = (item: MailItem, action: "acknowledge" | "hide" | "snooze" | "trash") => {
+  const applyChange = useCallback((item: MailItem, action: "acknowledge" | "hide" | "snooze" | "trash") => {
     const leaves = action !== "acknowledge"; // confirmed mail stays in the list (shown as confirmed)
     const update = (list: MailItem[]) => leaves ? list.filter(x => x.messageId !== item.messageId) : list.map(x => x.messageId === item.messageId ? item : x);
     setItems(update); setPinned(update);
     announceAttentionChange();
-  };
+  }, []);
 
-  const rowConfirm = async (item: MailItem) => {
+  const rowConfirm = useCallback(async (item: MailItem) => {
     setSwipeOpen(null);
     applyChange({ ...item, confirmed: true }, "acknowledge");
     try { const r = await attentionApi.acknowledge(item.messageId); applyChange(r.item, "acknowledge"); setFlash("Confirmed"); setUndoId(null); }
     catch { await fetchList(label); setFlash("Couldn’t save. Nothing changed."); setUndoId(null); }
-  };
-  const rowDelete = async (item: MailItem) => {
+  }, [applyChange, fetchList, label]);
+  const rowDelete = useCallback(async (item: MailItem) => {
     setSwipeOpen(null);
     if (!summary?.canDelete) { setAllowFor(item.messageId); return; }
     applyChange(item, "trash");
     try { await attentionApi.trash(item.messageId); setFlash("Moved to Gmail Trash"); setUndoId(item.messageId); }
     catch { await fetchList(label); setFlash("Couldn’t delete. Nothing changed."); setUndoId(null); }
-  };
+  }, [applyChange, fetchList, label, summary?.canDelete]);
   const hideHere = async (id: string) => {
     setAllowFor(null);
     const item = [...pinned, ...items].find(x => x.messageId === id);
