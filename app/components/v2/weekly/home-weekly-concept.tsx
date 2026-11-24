@@ -4,14 +4,19 @@ import { Compass } from "@phosphor-icons/react/ssr";
 import {Pencil} from 'lucide-react';
 import {usePrivateRead, PrivateReadState} from '../private-read';
 import {weekRangeLabel, weekStartOf} from '@/lib/integrations/weekly-concept.mjs';
+import ProjectSwatch from '../project/project-swatch';
 
-type Concept = {title:string;body:string};
+/** Related projects shown beside the theme (2026-11-24): at most two, small labels that open the project. */
+export const WEEKLY_PROJECT_LIMIT = 2;
+
+type Concept = {title:string;body:string;projectIds?:string[]};
 /** 이번 주 컨셉: the saved title and body are the content; editing lives on /weekly behind a small icon (44px target). */
-export default function HomeWeeklyConcept({today}:{today:string}) {
+export default function HomeWeeklyConcept({today, projects = []}:{today:string; projects?: Array<{id:string;title:string}>}) {
   const week = weekStartOf(today);
   const read = usePrivateRead<{item:Concept|null}>(`/api/weekly-concepts?weekStart=${week}`);
   const item = read.data?.item;
   const empty = !read.error && read.data && !item;
+  const linked = (item?.projectIds ?? []).map(id => projects.find(p => p.id === id)).filter((p): p is {id:string;title:string} => Boolean(p)).slice(0, WEEKLY_PROJECT_LIMIT);
   return <section className="v2-panel v2-weekly-card v2-tinted v2-role-week" aria-labelledby="home-weekly-heading">
     <div className="v2-weekly-card-head">
       <h2 id="home-weekly-heading" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="peach" aria-hidden="true"><Compass size={15} weight="duotone" /></span>This week <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
@@ -19,7 +24,10 @@ export default function HomeWeeklyConcept({today}:{today:string}) {
     </div>
     <PrivateReadState read={read} />
     {item && <>
-      <p className="v2-weekly-title">{item.title}</p>
+      <div className="v2-weekly-title-row">
+        <p className="v2-weekly-title">{item.title}</p>
+        {linked.map(p => <Link key={p.id} href={`/projects?id=${encodeURIComponent(p.id)}`} className="v2-weekly-project" aria-label={`Related project: ${p.title}`}><ProjectSwatch projectId={p.id} size={11} /><span>{p.title}</span></Link>)}
+      </div>
       {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
     {empty && <p className="v2-meta" style={{margin:0}}>No theme yet.</p>}

@@ -107,7 +107,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
         <HomeWeather />
       </header>
 
-      <HomeWeeklyConcept today={today} />
+      <HomeWeeklyConcept today={today} projects={projects.map(({ id, title }) => ({ id, title }))} />
 
       <HomeTodo />
 

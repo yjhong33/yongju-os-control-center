@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WEEKLY_PROJECT_LIMIT } from "./home-weekly-concept";
 import { useEffect, useState } from "react";
 import { StatusBadge } from "../ui";
 import { LIMITS, WEEKLY_BACKEND, validateConcept, weekRangeLabel } from "@/lib/integrations/weekly-concept.mjs";
@@ -60,7 +61,8 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
 
   const isThisWeek = weekStart === thisWeek;
   const busy = status?.tone === "busy";
-  const toggleProject = (id: string) => setDraft(current => ({ ...current, projectIds: current.projectIds.includes(id) ? current.projectIds.filter(p => p !== id) : [...current.projectIds, id] }));
+  // At most two related projects (2026-11-24): Home shows them as small labels beside the theme.
+  const toggleProject = (id: string) => setDraft(current => ({ ...current, projectIds: current.projectIds.includes(id) ? current.projectIds.filter(p => p !== id) : current.projectIds.length >= WEEKLY_PROJECT_LIMIT ? current.projectIds : [...current.projectIds, id] }));
   const nav = (iso: string) => `${basePath}${basePath.includes("?") ? "" : "?"}week=${iso}`;
   const reload = () => { setStatus(null); setLoaded(c => ({ ...c, state: "loading" })); setAttempt(n => n + 1); };
 
@@ -92,9 +94,9 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
               <textarea className="v2-control" rows={5} value={draft.body} maxLength={LIMITS.body} onChange={e => setDraft(d => ({ ...d, body: e.target.value }))} placeholder="What you’ll do this week, and why." disabled={busy} />
             </label>
             <fieldset className="v2-weekly-projects" disabled={busy || !caps.projects}>
-              <legend className="v2-label">Related projects</legend>
+              <legend className="v2-label">Related projects <span className="v2-meta" style={{ fontWeight: 400 }}>· up to {WEEKLY_PROJECT_LIMIT}</span></legend>
               {projects.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>No projects. <Link href="/projects">Create a project</Link></p> : (
-                <div className="v2-chips" role="group" aria-label="Related projects">{projects.map(p => <button key={p.id} type="button" className="v2-chip" aria-pressed={draft.projectIds.includes(p.id)} onClick={() => toggleProject(p.id)}>{p.title}</button>)}</div>
+                <div className="v2-chips" role="group" aria-label="Related projects">{projects.map(p => <button key={p.id} type="button" className="v2-chip" aria-pressed={draft.projectIds.includes(p.id)} disabled={!draft.projectIds.includes(p.id) && draft.projectIds.length >= WEEKLY_PROJECT_LIMIT} onClick={() => toggleProject(p.id)}>{p.title}</button>)}</div>
               )}
               {errors.projectIds && <span className="v2-meta" style={{ color: "var(--v2-danger)" }}>{errors.projectIds}</span>}
             </fieldset>

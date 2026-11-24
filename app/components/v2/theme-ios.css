@@ -407,3 +407,7 @@ html[data-theme] .v2-root .v2-settings-panels .v2-settings-section-title { posit
 html[data-text="small"] .v2-root .v2-content { zoom: .92; }
 html[data-text="large"] .v2-root .v2-content { zoom: 1.12; }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+
+/* The title row sits where the title used to, so it takes the same indent under the heading glyph (2026-11-24). */
+html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row { padding-left: 35px; }
+html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row > .v2-weekly-title { padding-left: 0; }
