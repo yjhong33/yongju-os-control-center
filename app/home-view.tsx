@@ -11,6 +11,7 @@ import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeWeeklyConcept from "./components/v2/weekly/home-weekly-concept";
+import HomeProfilePhoto from "./components/v2/home/home-profile-photo";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
 import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
@@ -105,6 +106,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
           <h1 className="v2-h1 v2-home-date">{formatKoreanDate(today)}</h1>
         </div>
         <HomeWeather />
+        <HomeProfilePhoto />
       </header>
 
       <HomeWeeklyConcept today={today} projects={projects.map(({ id, title }) => ({ id, title }))} />
