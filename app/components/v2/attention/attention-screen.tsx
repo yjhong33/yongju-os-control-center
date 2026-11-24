@@ -58,15 +58,19 @@ export default function AttentionScreen() {
   const [sync, setSync] = useState<{ busy: boolean; note: string | null }>({ busy: false, note: null });
   const [openId, setOpenId] = useState<string | null>(() => typeof window === "undefined" ? null : readUrl().open);
   const [triage, setTriage] = useState<{ queue: MailItem[]; done: number } | null>(null);
-  const generation = useRef(0);
+  // Request ordering is imperative, never a render value. Keep the counter private to stable functions.
+  const [requestGeneration] = useState(() => {
+    let current = 0;
+    return { next: () => ++current, read: () => current };
+  });
 
   const refreshSummary = useCallback(() => loadSummary(5_000).catch(() => null), []);
   // Network only; callers that change filters or retry set the loading state first (no setState inside the effect body).
   const fetchList = useCallback(async (l: LabelView) => {
-    const gen = ++generation.current;
+    const gen = requestGeneration.next();
     try {
       const page = await attentionApi.list("all", "all", null, { label: l === ALL ? null : l });
-      if (gen !== generation.current) return;
+      if (gen !== requestGeneration.read()) return;
       setItems(page.items); setPinned(page.pinned ?? []); setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore);
       setMoreAvailable(page.sync?.moreAvailable ?? false); setState(page.state); setLoad({ phase: "ready" });
       // Mail deleted or archived in Gmail leaves now, not at the next background re-check (2026-11-22).
@@ -74,13 +78,13 @@ export default function AttentionScreen() {
       if (shown.length) void attentionApi.recheck(shown).then(r => {
         // The Inbox drops archived mail too; a label tab keeps it (Gmail labels list archived mail) and drops only deleted.
         const leave = (l === ALL ? r.removed : r.gone ?? []) ?? [];
-        if (gen !== generation.current || !leave.length) return;
+        if (gen !== requestGeneration.read() || !leave.length) return;
         const drop = (rows: MailItem[]) => rows.filter(x => !leave.includes(x.messageId));
         setItems(drop); setPinned(drop); announceAttentionChange();
       }, () => undefined);
       listCache.set(`inbox|${l}`, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
-    } catch (e) { if (gen === generation.current) setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0 }); }
-  }, []);
+    } catch (e) { if (gen === requestGeneration.read()) setLoad({ phase: "failed", status: e instanceof AttentionError ? e.status : 0 }); }
+  }, [requestGeneration]);
   const reload = useCallback(async (l = label) => { setLoad({ phase: "loading" }); setMore("idle"); await fetchList(l); }, [label, fetchList]);
   // Switching views shows that view's last page at once when there is one; otherwise the skeleton.
   const showView = (l: LabelView) => {
@@ -121,15 +125,15 @@ export default function AttentionScreen() {
 
   const loadMore = useCallback(async () => {
     if (!cursor || more === "loading") return;
-    const gen = generation.current;
+    const gen = requestGeneration.read();
     setMore("loading");
     try {
       const page = await attentionApi.list("all", "all", cursor, { label: label === ALL ? null : label });
-      if (gen !== generation.current) return;
+      if (gen !== requestGeneration.read()) return;
       setItems(list => [...list, ...page.items.filter(item => !list.some(x => x.messageId === item.messageId))]);
       setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore); setMore("idle");
-    } catch { if (gen === generation.current) setMore("failed"); }
-  }, [cursor, more, label]);
+    } catch { if (gen === requestGeneration.read()) setMore("failed"); }
+  }, [cursor, more, label, requestGeneration]);
 
   // Load the next page as the end of the list comes into view.
   const sentinel = useRef<HTMLDivElement | null>(null);
