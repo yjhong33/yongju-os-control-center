@@ -27,6 +27,32 @@ export default function MyRecords() {
     file_too_large: t("The file is too large (8 MB at most).", "파일이 너무 커요 (최대 8MB)."),
   };
 
+  // Export without leaving the app (2026-11-24): an installed iPhone app opened the JSON as a page with no way back.
+  // The file goes to the phone's share sheet (Save to Files, AirDrop …) or, where that is not available, downloads.
+  const [exporting, setExporting] = useState(false);
+  const exportRecords = async () => {
+    if (exporting) return;
+    setExporting(true); setError(null);
+    try {
+      const response = await fetch("/api/account/export", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) throw new Error(String(response.status));
+      const name = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "records.json";
+      const file = new File([await response.blob()], name, { type: "application/json" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); notify(t("Records exported", "기록을 내보냈어요")); }
+        catch (e) { if ((e as Error)?.name !== "AbortError") throw e; } // closing the share sheet is not an error
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const link = Object.assign(document.createElement("a"), { href: url, download: name });
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      notify(t("Records exported", "기록을 내보냈어요"));
+    } catch {
+      setError(t("Couldn’t export the records. Try again.", "내보내지 못했어요. 다시 시도해 주세요."));
+    } finally { setExporting(false); }
+  };
+
   const choose = async (file: File | undefined) => {
     setError(null); setResult(null); setPreview(null);
     if (!file) return;
@@ -71,7 +97,7 @@ export default function MyRecords() {
     </section>
 
     <Group title={t("Backup", "백업")} id="records-backup-h">
-      <NavRow icon={DownloadSimple} tone="grey" label={t("Export my records", "내 기록 내보내기")} value="JSON" href="/api/account/export" download />
+      <NavRow icon={DownloadSimple} tone="grey" label={exporting ? t("Preparing…", "준비 중…") : t("Export my records", "내 기록 내보내기")} value="JSON" onClick={() => void exportRecords()} />
       <NavRow icon={UploadSimple} tone="grey" label={t("Restore from a file", "파일에서 불러오기")} onClick={() => input.current?.click()} />
     </Group>
     <input ref={input} type="file" accept="application/json,.json" hidden onChange={event => void choose(event.target.files?.[0])} />
