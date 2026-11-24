@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: existing-private-trial-deployment
   cancel-in-progress: false
@@ -38,14 +39,22 @@ jobs:
           corepack enable
           corepack prepare pnpm@11.25.0 --activate
           pnpm install --frozen-lockfile
+      - name: Restore verified artifact for identical source tree
+        id: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/restore-verified-worker.mjs
       - name: Validate source
+        if: steps.verified.outputs.reused != 'true'
         run: |
           pnpm validate:project
           pnpm exec tsc --noEmit
           git diff --exit-code
       - name: Build without service secrets
+        if: steps.verified.outputs.reused != 'true'
         run: pnpm build
       - name: Test source and built Worker
+        if: steps.verified.outputs.reused != 'true'
         run: node --test tests/*.test.mjs
       - name: Prepare existing Worker only
         env:

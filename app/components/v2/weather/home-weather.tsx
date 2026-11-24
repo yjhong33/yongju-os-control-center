@@ -35,7 +35,7 @@ export default function HomeWeather() {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
       .then(r => (r.status === 404 ? null : r.json()))
-      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "Weather unavailable", detail: "Please check again in a moment.", code: null, attribution: null, tone: "danger" }); });
+      .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "날씨 확인 불가", detail: "잠시 후 다시 확인해 주세요.", code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
   }, []);
   const [hour, setHour] = useState<number | null>(null);
@@ -43,7 +43,7 @@ export default function HomeWeather() {
     const tick = () => setHour(Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date())));
     tick(); const id = window.setInterval(tick, 60000); return () => window.clearInterval(id);
   }, []);
-  const period = hour === null ? "day" : hour < 6 || hour >= 20 ? "night" : hour >= 16 ? "evening" : "day";
+  const period = hour === null ? "day" : hour < 6 || hour >= 20 ? "night" : hour >= 16 ? "evening" : hour < 10 ? "morning" : "day";
   const code = view?.code ?? null;
   const kind = code === null ? "unknown" : code === 45 || code === 48 ? "fog" : (code >= 71 && code <= 77) || code === 85 || code === 86 ? "snow" : code >= 51 || code >= 80 ? "rain" : code >= 2 ? "cloud" : "clear";
   const greeting = kind === "rain" ? t("A rainy sky", "비 내리는 하늘이에요") : kind === "snow" ? t("A snowy sky", "눈 내리는 하늘이에요") : kind === "fog" ? t("A misty sky", "안개 낀 하늘이에요") : period === "night" ? t("Good night", "편안한 밤이에요") : period === "evening" ? t("Good evening", "좋은 저녁이에요") : hour !== null && hour >= 12 ? t("Good afternoon", "좋은 오후예요") : t("Good morning", "좋은 아침이에요");

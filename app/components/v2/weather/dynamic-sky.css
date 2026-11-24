@@ -1,16 +1,38 @@
-/* Isolated Home bright-mode sky; no external assets or extra weather requests. */
+/* Home atmosphere is one fixed, non-animated canvas; the dock remains above it. */
 .curlio-sky,.curlio-sky-greeting{display:none}
-html[data-theme="light"] .v2-root .v2-home-head{position:relative;isolation:isolate;min-height:170px;padding-top:22px;padding-bottom:24px;align-content:center}
-html[data-theme="light"] .v2-home-head .curlio-sky{display:block;position:absolute;inset:0 -12px;z-index:-1;overflow:hidden;pointer-events:none;border-radius:20px;background:linear-gradient(180deg,#b8d2ed,#e5eaf4 55%,var(--v2-bg));mask-image:linear-gradient(#000 65%,transparent)}
-html[data-theme="light"] .v2-home-head .curlio-sky-greeting{display:block;margin:4px 0 8px;font-size:clamp(22px,5vw,32px);font-weight:600;letter-spacing:-.045em;color:var(--v2-text)}
-.curlio-sky[data-period="evening"]{background:linear-gradient(180deg,#b9b4d8,#e9c9c3 55%,var(--v2-bg))!important}
-.curlio-sky[data-period="night"]{background:linear-gradient(180deg,#a3a7c9,#d5d6e5 55%,var(--v2-bg))!important}
-.curlio-sky[data-weather="cloud"],.curlio-sky[data-weather="fog"],.curlio-sky[data-weather="rain"],.curlio-sky[data-weather="snow"]{filter:saturate(.55)}
-.curlio-sky i{position:absolute;width:95%;height:65%;left:-25%;top:-8%;background:radial-gradient(ellipse at 25% 50%,#fff9 0%,transparent 58%),radial-gradient(ellipse at 58% 42%,#fff9 0%,transparent 55%);filter:blur(12px);animation:curlio-drift 36s ease-in-out infinite alternate}
-.curlio-sky i:nth-child(2){left:35%;top:12%;animation-duration:51s;animation-direction:alternate-reverse}
-.curlio-sky i:nth-child(3){left:0;top:35%;opacity:.45;animation-duration:60s}
-.curlio-sky[data-weather="rain"] b,.curlio-sky[data-weather="snow"] b{position:absolute;inset:0;opacity:.45;background-image:repeating-linear-gradient(105deg,transparent 0 24px,#fff8 25px,transparent 27px 45px);background-size:110px 150px;animation:curlio-fall 1.8s linear infinite}
-.curlio-sky[data-weather="snow"] b{background-image:radial-gradient(circle,#fff 1.4px,transparent 2px),radial-gradient(circle,#fff 1px,transparent 2px);background-size:37px 49px,61px 73px;animation-duration:12s}
-@keyframes curlio-drift{to{transform:translateX(18%)}}
-@keyframes curlio-fall{to{background-position:0 150px}}
-@media(prefers-reduced-motion:reduce){.curlio-sky *{animation:none!important}}
+html[data-theme="light"] .v2-root[data-home]{isolation:isolate;background:transparent;--home-sky:#bcd7ed;--home-horizon:#eaf1f8}
+html[data-theme="light"] .v2-root[data-home]:has(.curlio-sky[data-period="morning"]){--home-sky:#bed7e7;--home-horizon:#f5e7dc}
+html[data-theme="light"] .v2-root[data-home]:has(.curlio-sky[data-period="evening"]){--home-sky:#c6bedb;--home-horizon:#f3d8cf}
+html[data-theme="light"] .v2-root[data-home]:has(.curlio-sky[data-period="night"]){--home-sky:#a6b4d3;--home-horizon:#d9dfef}
+html[data-theme="light"] .v2-root[data-home]:has(.curlio-sky[data-weather="rain"],.curlio-sky[data-weather="fog"],.curlio-sky[data-weather="cloud"]){--home-sky:#bfcdd9;--home-horizon:#e2e8ed}
+html[data-theme="light"] .v2-root[data-home]:has(.curlio-sky[data-weather="snow"]){--home-sky:#cbdce9;--home-horizon:#f1f6fc}
+html[data-theme="light"] .v2-root[data-home]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 80% 5%,#fff9,transparent 43%),radial-gradient(ellipse at 5% 30%,#ffffff80,transparent 45%),linear-gradient(180deg,var(--home-sky),var(--home-horizon) 55%,#edf3f7);}
+html[data-theme="light"] .v2-root[data-home] :is(.v2-main,.v2-content,.v2-mobile-top){background:transparent}
+html[data-theme="light"] .v2-root[data-home] .v2-home-head{position:relative;min-height:0;padding:12px 2px 18px;gap:6px 14px;align-items:center}
+html[data-theme="light"] .v2-root[data-home] .v2-home-date{font-size:14px;font-weight:500;letter-spacing:0;color:#40566b}
+html[data-theme="light"] .v2-root[data-home] .curlio-sky-greeting{display:block;margin:0 0 10px;font-size:clamp(24px,6vw,34px);font-weight:650;letter-spacing:-.045em;line-height:1.25;color:#182f45;min-height:1.25em}
+html[data-theme="light"] .v2-root[data-home] .v2-home-avatar{width:52px;height:52px;margin:0;box-shadow:0 0 0 3px #ffffffb0,0 5px 20px #31486420}
+html[data-theme="light"] .v2-root[data-home] :is(.v2-panel,.v2-home-todo,.v2-event-card,.v2-cal-all-day){background:linear-gradient(135deg,#ffffffb8,#ffffff80);border:1px solid #ffffffcf;border-radius:22px;box-shadow:0 8px 28px #2948640b,inset 0 1px #fff9}
+html[data-theme="light"] .v2-root[data-home] :is(.v2-weekly-card,.v2-home-todo){padding:14px 16px;margin-bottom:14px}
+html[data-theme="light"] .v2-root[data-home] .v2-weekly-card{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html[data-theme="light"] .v2-root[data-home] .v2-weekly-card-head{gap:4px}
+html[data-theme="light"] .v2-root[data-home] .v2-weekly-card-head h2{flex-wrap:wrap;gap:6px;font-size:15px}
+html[data-theme="light"] .v2-root[data-home] .v2-weekly-title{font-size:16px;line-height:1.45}
+html[data-theme="light"] .v2-root[data-home] .v2-weather-pill{background:#ffffff70;border:1px solid #ffffffbf;box-shadow:none;min-height:32px;font-size:14px;color:#304b61}
+html[data-theme="light"] .v2-root[data-home] .v2-home-todo-item{background:#ffffff70;border:1px solid #ffffff80;border-radius:14px;min-height:44px;padding:9px 10px}
+html[data-theme="light"] .v2-root[data-home] .v2-home-todo-item[aria-pressed="true"]{background:#dce9dc;color:#304f3d}
+html[data-theme="light"] .v2-root[data-home] .v2-home-todo-stage{min-height:0}
+html[data-theme="light"] .v2-root[data-home] .v2-home-todo-label{font-size:14px;overflow-wrap:anywhere}
+html[data-theme="light"] .v2-root[data-home] .v2-home-todo-dots{margin-top:10px}
+html[data-theme="light"] .v2-root[data-home] .v2-home-sec-head{margin-bottom:10px}
+html[data-theme="light"] .v2-root[data-home] .v2-sec-glyph{background:#e4edf380;color:#3d6179;border-radius:10px}
+.home-week-dial{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;list-style:none;margin:6px 0 12px;padding:0}
+.home-week-dial a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;border-radius:28px;color:var(--v2-text-2);text-decoration:none;font-size:12px}
+.home-week-dial b{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--v2-line);border-radius:50%;font-size:15px;font-weight:500}
+.home-week-dial a[aria-current="date"]{color:var(--v2-primary);background:var(--v2-surface-2)}
+.home-week-dial a[aria-current="date"] b{background:var(--v2-primary);color:var(--v2-on-primary,#fff);border-color:transparent}
+.home-week-dial a:focus-visible{outline:2px solid var(--v2-primary);outline-offset:2px}
+@media(prefers-reduced-transparency:reduce){html[data-theme="light"] .v2-root[data-home] :is(.v2-panel,.v2-home-todo,.v2-event-card,.v2-cal-all-day){background:#f7fafc;backdrop-filter:none}}
+html[data-theme="light"] .v2-root[data-home] .v2-weather{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+html[data-theme="light"] .v2-root[data-home] .curlio-sky-greeting{flex-basis:100%}
+html[data-theme="light"] .v2-root[data-home] :is(.v2-pj-card,.v2-home-event){background:#ffffffa0;border:1px solid #ffffffb0;border-radius:18px}

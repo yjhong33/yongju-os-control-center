@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/app/components/v2/settings/preferences";
+import { addDays } from "@/lib/personal-os/model.mjs";
 import Link from 'next/link';
 import { Compass } from "@phosphor-icons/react/ssr";
 import {Pencil} from 'lucide-react';
@@ -26,6 +27,12 @@ export default function HomeWeeklyConcept({today, projects = []}:{today:string; 
       <h2 id="home-weekly-heading" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="peach" aria-hidden="true"><Compass size={15} weight="duotone" /></span>{t("This week", "이번 주")} <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
       <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="Open this week’s theme" title={item?'Edit theme':'Write a theme'}><Pencil size={16} aria-hidden="true" /></Link>
     </div>
+    <ol className="home-week-dial" aria-label={t("This week, today highlighted", "이번 주 · 오늘 강조")}>
+      {["월", "화", "수", "목", "금", "토", "일"].map((label, index) => {
+        const date = addDays(week, index);
+        return <li key={date}><Link href={`/calendar?date=${date}`} aria-current={date === today ? "date" : undefined} aria-label={`${date}${date === today ? " · 오늘" : ""}`}><span>{label}</span><b>{Number(date.slice(8))}</b></Link></li>;
+      })}
+    </ol>
     <PrivateReadState read={read} />
     {item && <>
       {/* One project sits beside the title; two get their own row below, side by side and filling it (2026-11-24). */}

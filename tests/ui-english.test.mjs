@@ -47,6 +47,7 @@ const NOT_UI = new Map([
   ['app/components/v2/home/display-settings.ts', 'intended Korean (2026-11-24): Korean names of the Home sections beside the English ones'],
   ['app/components/v2/project/project-order-editor.tsx', 'intended Korean (2026-11-24): Reorder projects in t(English, Korean) pairs'],
   ['app/components/v2/weekly/home-weekly-concept.tsx', 'intended Korean (2026-11-24 first-run review): Home 이번 주 card in t(English, Korean) pairs'],
+  ['lib/integrations/weather.mjs', 'intended Korean (user handoff 2026-11-24): Home weather summary, WMO labels, stale and unavailable states must be Korean; settings describeWeather remains English'],
   ['app/components/v2/weather/home-weather.tsx', 'intended Korean (2026-11-24 first-run review): Home weather chip in t(English, Korean) pairs'],
   ['app/components/v2/calendar/home-calendar.tsx', 'intended Korean (2026-11-24 first-run review): Home 오늘 일정 in t(English, Korean) pairs'],
   ['app/components/v2/attention/home-attention.tsx', 'intended Korean (2026-11-24 first-run review): Home 확인할 메일 in t(English, Korean) pairs'],
