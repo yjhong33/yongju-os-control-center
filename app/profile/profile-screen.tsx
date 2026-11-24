@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Moon, Plant, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
+import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
-import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
+import { Group, NavRow } from "../components/v2/settings/settings-list";
+import DisplayRows from "../components/v2/settings/display-settings";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
 import { connectionWord, setPref, shownName, usePrefs, useT } from "../components/v2/settings/preferences";
 import { notify } from "../components/v2/notice";
@@ -62,17 +63,6 @@ async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
 
-function useTheme() {
-  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
-  const choose = (next: "light" | "dark") => {
-    setDark(next === "dark");
-    document.documentElement.setAttribute("data-theme", next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#15141E" : "#F5F4F9");
-    try { localStorage.setItem("yj-theme", next); } catch { /* this visit only */ }
-  };
-  return [dark ? "dark" : "light", choose] as const;
-}
-
 export default function ProfileScreen() {
   const [tab, setTab] = useState<"me" | "badges">("me");
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -82,7 +72,6 @@ export default function ProfileScreen() {
   const [place, setPlace] = useState<string | null | undefined>(undefined);
   const [placeBusy, setPlaceBusy] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [theme, chooseTheme] = useTheme();
   const calendarValue = useCalendarValue();
   const gmailValue = useGmailValue();
   const t = useT(); // My page follows the Settings language (2026-11-23)
@@ -159,9 +148,7 @@ export default function ProfileScreen() {
         </section>
 
         <Group title={t("Display", "화면")}>
-          <SegmentRow icon={theme === "dark" ? Moon : Sun} tone="lav" label={t("Appearance", "화면 모드")} value={theme} onChange={chooseTheme}
-            options={[{ id: "light", label: t("Light", "라이트"), name: t("Light mode", "라이트 모드") }, { id: "dark", label: t("Dark", "다크"), name: t("Dark mode", "다크 모드") }]} />
-          <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.english} onChange={v => setPref("english", v)} />
+          <DisplayRows />
           <NavRow icon={CloudSun} tone="sky" label={placeBusy ? t("Finding you…", "위치 확인 중…") : t("Weather location", "날씨 위치")} value={place === undefined ? "" : place ?? t("Off", "꺼짐")} onClick={() => void choosePlace()} />
         </Group>
         <Group title={t("Connections", "연결")}>

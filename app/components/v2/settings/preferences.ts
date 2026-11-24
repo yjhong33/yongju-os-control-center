@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
  * too. Account-wide storage is proposed in docs/contracts/settings-preferences.md (Codex).
  * Text size and motion are applied to <html> before first paint by app/layout.tsx (THEME_BOOT) and again on change here.
  */
-export type TextSize = "small" | "default" | "large";
+export type TextSize = "default" | "large"; // "small" retired 2026-11-24 (not tuned); a saved "small" reads as default
 export type StartScreen = "home" | "calendar" | "attention" | "projects" | "30days";
 export type CalendarDefault = "month" | "week" | "day";
 /** displayName: the name in the header next to the app icon (null = the default "Yongju Hong", "" = icon only).
@@ -37,7 +37,7 @@ function parse(raw: string | null): Prefs {
   let v: Record<string, unknown> = {};
   try { const parsed = JSON.parse(raw ?? "{}"); if (parsed && typeof parsed === "object") v = parsed as Record<string, unknown>; } catch { /* defaults */ }
   return {
-    textSize: pick(v.textSize, ["small", "default", "large"] as const, DEFAULT_PREFS.textSize),
+    textSize: pick(v.textSize, ["default", "large"] as const, DEFAULT_PREFS.textSize),
     reduceMotion: v.reduceMotion === true,
     startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),
     calendarView: pick(v.calendarView, ["month", "week", "day"] as const, DEFAULT_PREFS.calendarView),

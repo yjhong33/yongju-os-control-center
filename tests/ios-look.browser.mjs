@@ -94,8 +94,8 @@ try{
   const sw=await p.evaluate(()=>[...document.querySelectorAll('.v2-swipe[data-open] .v2-swipe-btn')].map(b=>getComputedStyle(b).backgroundColor));
   assert.equal(sw.length,2);assert.ok(sw.every(c=>!/rgb\((0, 113, 227|215, 0, 21|10, 132, 255|255, 69, 58)\)/.test(c)),`soft swipe fills ${sw}`);
   await p.screenshot({path:`${out}/mail-swipe-${theme}.png`,clip:{x:0,y:0,width:390,height:420}});
-  // Settings › Display: Appearance is Day | Night (2026-11-24); choosing one flips the theme and back.
-  await p.goto(origin+'/settings');const ap=p.getByRole('group',{name:'Appearance'});await ap.waitFor();
+  // 내 정보 › Display: Appearance is Day | Night (2026-11-24); choosing one flips the theme and back.
+  await p.goto(origin+'/profile');const ap=p.getByRole('group',{name:'Appearance'});await ap.waitFor();
   const day=ap.getByRole('button',{name:'Day'}),night=ap.getByRole('button',{name:'Night'});
   assert.equal(await night.getAttribute('aria-pressed'),String(theme==='dark'));assert.equal(await p.locator('.v2-theme-swatch').count(),0);
   await p.screenshot({path:`${out}/settings-${theme}.png`,clip:{x:0,y:0,width:390,height:520}});

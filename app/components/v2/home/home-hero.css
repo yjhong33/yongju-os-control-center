@@ -46,24 +46,32 @@ html[data-theme="dark"] .home-hero[data-weather="snow"] { --sc-near: #4A4D6E; --
 .home-hero-week { margin-top: 112px; }
 @media (min-width: 1024px) {
   .home-hero { padding: 22px 24px 20px; }
+  .home-hero-top { flex-direction: row; align-items: center; gap: 12px; min-height: 24px; margin-top: 0; padding-right: 0; }
   .home-hero-sky { inset: 0; border-radius: 28px; -webkit-mask-image: none; mask-image: none; }
   .home-hero-sky > .hh-scenery { height: 210px; }
   .home-hero-week { margin-top: 96px; }
 }
-.home-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; min-height: 32px; }
-.home-hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: -4px; }
-.home-hero-date { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hh-sub); }
+/* Date and weather: two small lines in the top bar's left slot (no app name on Home, 2026-11-24), so the greeting
+   moves up. On desktop (no top bar) they sit on one line above the greeting. */
+.home-hero-top { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 44px; margin-top: -56px; padding-right: 112px; }
+.v2-root[data-home] .v2-mobile-top .v2-brand-compact { display: none; }
+.v2-root[data-home] .v2-mobile-top { pointer-events: none; }
+.v2-root[data-home] .v2-mobile-top > * { pointer-events: auto; }
+.home-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; }
+.home-hero-date { margin: 0; font-size: 13px !important; line-height: 18px !important; letter-spacing: -.01em; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hh-sub); }
 .home-hero-greeting { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1.22; font-weight: 700; letter-spacing: -.03em; color: var(--hh-ink); overflow-wrap: anywhere; text-wrap: balance; }
-.home-hero .v2-home-avatar { flex: none; width: 52px; height: 52px; margin: 2px 0 0; }
+/* Profile photo: round, beside the greeting, with a soft ring so it reads on any sky. */
+.home-hero .v2-home-avatar { flex: none; display: block; width: 60px; height: 60px; margin: 0; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 3px var(--hh-line), 0 6px 18px rgb(30 24 60 / .18); }
+.home-hero .v2-home-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-hero .v2-home-avatar:focus-visible { outline: 2px solid var(--hh-ink); outline-offset: 3px; }
 .home-hero-weather { display: flex; }
-.home-hero .hh-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--hh-line); border-radius: 16px; background: var(--hh-glass);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--hh-ink); font-size: 14px; font-weight: 500; list-style: none; cursor: default; }
+.home-hero .hh-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 0; border: 0; background: none; color: var(--hh-sub); font-size: 12.5px; line-height: 18px; font-weight: 500; list-style: none; cursor: default; }
 .home-hero summary.hh-chip { cursor: pointer; }
 .home-hero summary.hh-chip::-webkit-details-marker { display: none; }
 .home-hero .hh-chip[data-tone="danger"] { color: var(--v2-danger); }
 .home-hero a.hh-chip-link { color: var(--hh-ink) !important; text-decoration: none !important; cursor: pointer; }
 .home-hero .hh-more { position: relative; }
-.home-hero .hh-detail { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 80vw); padding: 8px 12px; border: 1px solid var(--hh-line); border-radius: 14px; background: var(--hh-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: block; margin: 0; font-size: 12.5px; line-height: 18px; color: var(--hh-sub); }
+.home-hero .hh-detail { position: absolute; z-index: 5; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 80vw); padding: 8px 12px; border: 1px solid var(--hh-line); border-radius: 14px; background: var(--hh-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: block; margin: 0; font-size: 12.5px; line-height: 18px; color: var(--hh-sub); }
 .home-hero .hh-detail a { color: inherit; }
 .home-hero-week { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 52px; padding: 8px 8px 8px 12px; border: 1px solid var(--hh-line); border-radius: 18px;
   background: var(--hh-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }

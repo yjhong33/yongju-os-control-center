@@ -19,23 +19,29 @@ try{
  // Attention badge: a mocked summary with 7 unconfirmed.
  await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(origin+'/settings');await p.getByRole('group',{name:'Appearance'}).waitFor();
+ await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ // Display rows live on 내 정보 since 2026-11-24, not in All settings.
+ assert.equal(await p.getByRole('group',{name:'Appearance'}).count(),0,'no display rows in All settings');
  // badge visible, then off
  await p.locator('.v2-tab-badge').first().waitFor({timeout:15000});
  await p.getByRole('switch',{name:'Badge on Attention tab'}).click();
  assert.equal(await p.locator('.v2-tab-badge').count(),0,'badge hidden');
+ await p.goto(origin+'/profile');await p.getByRole('group',{name:'Appearance'}).waitFor();
+ assert.equal(await p.getByRole('group',{name:'Text size'}).getByRole('button').count(),2,'two text sizes');
+ assert.ok(await p.getByRole('switch',{name:'Language (Korean)'}).isVisible());
  // text size large → html data-text
  await p.getByRole('button',{name:'Large text'}).click();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large');
  // reduce motion
  await p.getByRole('switch',{name:'Reduce motion'}).click();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.motion),'reduce');
+ await p.goto(origin+'/settings');await p.getByLabel('Default view').waitFor();
  // default view week, open app to calendar
  await p.getByLabel('Default view').selectOption('week');
  await p.getByLabel('Open app to').selectOption('30days');
  assert.equal(await p.locator('.v2-st-pick',{hasText:'Open app to'}).locator('.v2-st-value').innerText(),'30 Days');
  // persisted across reload, applied before paint
- await p.reload();await p.getByRole('group',{name:'Appearance'}).waitFor();
+ await p.reload();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
  assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
  // calendar default view
@@ -99,7 +105,7 @@ try{
  await p.goto(origin+'/');await p.locator('.home-hero').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
  await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
- await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('group',{name:'Appearance'}).waitFor();
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
  await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
  // Navigation review (2026-11-23, docs/design/navigation-map.md).
  // Calendar: a day view offers ‹ <Month> back to the month.
@@ -109,7 +115,7 @@ try{
  // 30 Days: top-left back instead of the header arrow.
  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor({timeout:30000});assert.equal(await p.locator('.v2-mobile-top .v2-top-back').count(),1);
  // 30 Days › 인사이트 › 달성률 추이: swipe left moves 날짜별 → 요일별.
- await p.getByRole('tab',{name:'인사이트'}).click();const body=p.locator('.v2-30d-trend-body');await body.waitFor({timeout:20000});const bb=await body.boundingBox();
+ await p.getByRole('tab',{name:'인사이트'}).click();const body=p.locator('.v2-30d-trend-body');await body.waitFor({timeout:20000});await body.scrollIntoViewIfNeeded();const bb=await body.boundingBox();
  await p.mouse.move(bb.x+bb.width*0.8,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width*0.3,bb.y+bb.height/2,{steps:6});await p.mouse.up();
  assert.equal(await p.getByRole('tab',{name:'요일별'}).getAttribute('aria-selected'),'true','swipe moves to 요일별');
  assert.equal(await p.getByRole('tab',{name:'인사이트'}).getAttribute('aria-selected'),'true','the screen tab stays on 인사이트');
@@ -125,7 +131,8 @@ try{
  await p.goto(origin+'/settings');const nameField=p.getByLabel('Name',{exact:true});await nameField.waitFor();
  assert.equal(await nameField.inputValue(),'Yongju Hong');
  await nameField.fill('용주');await nameField.press('Enter');
- await p.goto(origin+'/');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
+ await p.goto(origin+'/');await p.locator('#home-hero-greeting').filter({hasText:'용주'}).waitFor({timeout:30000});assert.equal(await p.locator('.v2-mobile-top .v2-brand-compact').isVisible(),false,'no app name on Home');
+ await p.goto(origin+'/projects');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
  await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();
  await p.goto(origin+'/projects');await p.getByRole('link',{name:'Yongju Hong, Home'}).first().waitFor();
  // Start guide (2026-11-24): after onboarding, Home shows three steps that tick themselves; closing hides it.

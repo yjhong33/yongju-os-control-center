@@ -213,7 +213,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
   // UX-18: one "Edit project" form for name, short description, icon and colour (was an inline rename only).
   return <>
     <div>
-      <ProjectCover projectId={project.id}>
+      <ProjectCover seed={project.id}>
         <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
           <ProjectSwatch projectId={project.id} size={16} />
           <ProjectTitle title={projectDisplayTitle(project.title)} />

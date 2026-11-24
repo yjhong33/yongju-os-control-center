@@ -705,3 +705,11 @@ html[data-theme="dark"] .v2-30d-daykind { color: var(--v2-primary); }
 @media (prefers-reduced-motion: reduce) { .v2-icon-pick-caret { transition: none; } }
 
 .v2-30d-empty-add { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* 30 Days on its cover (2026-11-24): title bottom-left in white, the period button as a glass corner button. */
+.v2-30d-cover { min-height: 168px; margin: 0 0 4px; }
+.v2-30d-cover .v2-30d-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0; }
+.v2-30d-cover .v2-30d-title { text-align: left; }
+html[data-theme] .v2-30d-cover .v2-30d-title h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; color: #FFFFFF; text-shadow: 0 1px 8px rgb(18 14 40 / .35); }
+html[data-theme] .v2-30d-cover .v2-30d-title p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: rgb(255 255 255 / .88); }
+html[data-theme] .v2-30d-cover .v2-30d-title p b { color: #FFE3B0; }
+.v2-30d-cover .v2-30d-back { position: absolute; top: 10px; right: 10px; }

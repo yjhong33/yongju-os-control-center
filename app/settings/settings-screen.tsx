@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
-  AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
-  Sparkle, SquaresFour, Sun, Target, TextAa, Translate, Wind, Wrench,
+  AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, SignOut,
+  Sparkle, SquaresFour, Target, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -13,10 +13,10 @@ import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
+import { Group, NavRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
 import MyRecords from "@/app/components/v2/settings/my-records";
-import { DEFAULT_NAME, NAME_MAX, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type TextSize } from "@/app/components/v2/settings/preferences";
+import { DEFAULT_NAME, NAME_MAX, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -61,14 +61,8 @@ function readLocation(): { page: Page; anchor: string | null } {
   return { page: null, anchor: null };
 }
 
-const TEXT_SIZES: Array<{ id: TextSize; label: React.ReactNode; name: string }> = [
-  { id: "small", label: <span className="v2-st-aa" data-size="small">A</span>, name: "Small text" },
-  { id: "default", label: <span className="v2-st-aa">A</span>, name: "Default text" },
-  { id: "large", label: <span className="v2-st-aa" data-size="large">A</span>, name: "Large text" },
-];
 const CALENDAR_VIEWS: Array<{ id: CalendarDefault; label: string }> = [{ id: "month", label: "Month" }, { id: "week", label: "Week" }, { id: "day", label: "Day" }];
 const CALENDAR_VIEW_KO: Record<CalendarDefault, string> = { month: "월", week: "주", day: "일" };
-const TEXT_SIZE_KO: Record<TextSize, string> = { small: "작은 글자", default: "기본 글자", large: "큰 글자" };
 
 export default function SettingsScreen() {
   // Friends' build: Google sends people back here after Calendar/Gmail consent; mid-onboarding they continue there.
@@ -105,13 +99,7 @@ export default function SettingsScreen() {
   const prefs = usePrefs();
   const calendarValue = useCalendarValue();
   const gmailValue = useGmailValue();
-  const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme !== "light");
-  const chooseDark = (next: boolean) => {
-    setDark(next);
-    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#15141E" : "#F5F4F9");
-    try { localStorage.setItem("yj-theme", next ? "dark" : "light"); } catch { /* this visit only */ }
-  };
+
 
   const page = view.page;
   const t = useT();
@@ -123,18 +111,6 @@ export default function SettingsScreen() {
       <Group title={t("Profile", "프로필")} id="profile-h">
         <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label={t("Name", "이름")} value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={NAME_MAX}
           onSave={next => setPref("displayName", next && next !== DEFAULT_NAME ? next : null)} />
-      </Group>
-
-      <Group title={t("Display", "화면")} id="display-h">
-        {/* 2026-11-24 (user): 화면 모드 낮 · 밤; the language switch reads 언어 (영어) / Language (Korean). */}
-        <SegmentRow<"light" | "dark"> icon={dark ? Moon : Sun} tone="lav" label={t("Appearance", "화면 모드")} value={dark ? "dark" : "light"}
-          options={[{ id: "light", label: t("Day", "낮"), name: t("Day", "낮") }, { id: "dark", label: t("Night", "밤"), name: t("Night", "밤") }]} onChange={v => chooseDark(v === "dark")} />
-        <SegmentRow icon={TextAa} tone="lav" label={t("Text size", "글자 크기")} value={prefs.textSize} options={TEXT_SIZES.map(o => ({ ...o, name: t(o.name, TEXT_SIZE_KO[o.id]) }))} onChange={v => setPref("textSize", v)} />
-        <SwitchRow icon={Translate} tone="lav" label={t("Language (Korean)", "언어 (영어)")} checked={prefs.english} onChange={v => setPref("english", v)} />
-      </Group>
-
-      <Group title={t("Motion", "움직임")} id="motion-h">
-        <SwitchRow icon={Wind} tone="sky" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
       </Group>
 
       <Group title={t("General", "일반")} id="general-h">

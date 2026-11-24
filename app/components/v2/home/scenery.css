@@ -5,7 +5,7 @@
 .sc-mid { fill: var(--sc-mid, #A3B1D9); transition: fill 600ms ease; }
 .sc-near { fill: var(--sc-near, #8090C2); transition: fill 600ms ease; }
 .sc-city { fill: var(--sc-city, var(--sc-mid, #97A5D0)); opacity: .9; transition: fill 600ms ease; }
-.sc-caps { fill: var(--sc-snow, #FFFFFF); opacity: var(--sc-caps, 0); }
+.sc-caps { fill: var(--sc-snow, #F1F2FA); opacity: calc(var(--sc-caps, 0) * .75); }
 .sc-win { fill: var(--sc-light, #FFE2A6); opacity: var(--sc-lit, 0); transition: opacity 600ms ease; }
 .sc-beacon { fill: #FFC57A; opacity: var(--sc-lit, 0); }
 .sc-birds { display: none; }

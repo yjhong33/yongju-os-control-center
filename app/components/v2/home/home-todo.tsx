@@ -261,12 +261,13 @@ export default function HomeTodo() {
   const panelStyle = leaving ? { transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
     : drag ? { transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
 
+  // The title opens the 30 Days project (2026-11-24, user: "tapping 오늘 지킨 일 should go straight to its project").
   // Each day has its own colour (user request 2026-11-18): today teal, yesterday amber, earlier days slate.
   const dayKind = isToday ? "today" : viewDate === addDays(today.today, -1) ? "yesterday" : "past";
   return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
-        <span aria-live="polite">{dayTitle(viewDate, today.today)}</span>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={`${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
+        <Link href="/projects/30days" className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today)}</span></Link>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={`${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
         {/* ‹ › move by day only (swipe also pages); › is also the way back to today, so there is no separate 오늘 button. */}
         <button type="button" className="v2-home-todo-arrow" aria-label="이전 날" disabled={!canPrevDay} onClick={() => goDay(-1)}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>

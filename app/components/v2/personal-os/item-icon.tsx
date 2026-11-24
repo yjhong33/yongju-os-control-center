@@ -95,10 +95,25 @@ export function itemIcon(label: string, choice?: string | null): Icon {
   return key ? ITEM_ICONS[key].icon : Sparkle;
 }
 
+/**
+ * Each icon carries a small colour of its own (2026-11-24, user: "too monotone; it needs points of colour"): water
+ * sky, waking and mornings sunrise gold, movement apricot, rest and study violet, care and nature sage, making and
+ * notes honey. The colours stay in the app's dusk family (theme-ios.css › Round 8).
+ */
+const HUES: Record<string, string> = {
+  drop: "sky", shower: "sky", swim: "sky", tooth: "sky",
+  alarm: "gold", sun: "gold", coffee: "gold", idea: "gold", money: "gold", target: "gold",
+  barbell: "apricot", run: "apricot", bicycle: "apricot", footprints: "apricot", heart: "apricot", fork: "apricot",
+  bed: "violet", moon: "violet", brain: "violet", book: "violet", translate: "violet", code: "violet", laptop: "violet", phone: "violet",
+  hand: "sage", leaf: "sage", plant: "sage", flower: "sage", carrot: "sage", nosmoking: "sage", pill: "sage", broom: "sage",
+  note: "honey", paint: "honey", camera: "honey", music: "honey", film: "honey", smile: "honey", headphones: "honey",
+};
 export function ItemIcon({ label, id, size = 15 }: { label: string; id?: string; size?: number }) {
   const icons = useChosenIcons();
+  const choice = id ? icons[id] : null;
+  const key = choice && ITEM_ICONS[choice] ? choice : autoIconKey(label);
   // Rendered through createElement so the icon type is looked up, not declared, during render.
-  return createElement(itemIcon(label, id ? icons[id] : null), { className: "v2-item-icon", size, weight: "duotone", "aria-hidden": true });
+  return createElement(itemIcon(label, choice), { className: "v2-item-icon", "data-hue": (key && HUES[key]) || "violet", size, weight: "duotone", "aria-hidden": true });
 }
 
 /**

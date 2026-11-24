@@ -7,6 +7,7 @@ import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, X } from "luc
 import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
+import ProjectCover from "../project/project-cover";
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, EVERY_DAY, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysManage from "./thirty-days-manage";
@@ -345,11 +346,13 @@ export default function ThirtyDaysScreen() {
 
   return <AppShell active="projects" maxWidth={720} newTask={false} back={back}>
     <div className="v2-30d-stack">
-      <header className="v2-30d-header">
-        <span aria-hidden="true" />
-        <div className="v2-30d-title"><h1>{THIRTY_DAYS_NAME}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
-        <button type="button" className="v2-icon-btn v2-30d-back" aria-label="기간 변경" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
-      </header>
+      {/* 2026-11-24 (user reference): the title sits on a still landscape cover, like Home's sky for the hour. */}
+      <ProjectCover seed="thirty-days" className="v2-30d-cover">
+        <header className="v2-30d-header">
+          <div className="v2-30d-title"><h1>{THIRTY_DAYS_NAME}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+          <button type="button" className="v2-icon-btn v2-30d-back" aria-label="기간 변경" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
+        </header>
+      </ProjectCover>
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
         {head("period-title", "실험 기간", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}

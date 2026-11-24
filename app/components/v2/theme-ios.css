@@ -404,7 +404,6 @@ html[data-theme] .v2-root .v2-settings-panels .v2-settings-section-title { posit
 
 /* Settings › Text size and Reduce motion (2026-11-22, settings/preferences.ts; set on <html> before first paint).
    Text size scales the page content (not the tab bar or header), like iOS Dynamic Type at a coarse step. */
-html[data-text="small"] .v2-root .v2-content { zoom: .92; }
 html[data-text="large"] .v2-root .v2-content { zoom: 1.12; }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 
@@ -467,3 +466,38 @@ html[data-theme="light"], html[data-theme="light"] body { background: #F5F4F9; }
 html[data-theme="dark"], html[data-theme="dark"] body { background: #15141E; }
 /* Today's tab and the current day read in the accent violet. */
 html[data-theme] .v2-root .v2-tab[aria-current="page"] { color: var(--v2-primary); }
+/* 오늘 지킨 일: the title is a link to the 30 Days project (2026-11-24). */
+.v2-root .v2-home-todo-title-link { color: inherit !important; text-decoration: none !important; font: inherit; font-weight: 700; letter-spacing: inherit; min-height: 44px; display: inline-flex; align-items: center; margin: -10px 0; }
+.v2-root .v2-home-todo-title-link:active { opacity: .6; }
+
+/* Round 8 — points of colour (2026-11-24, user: "the tone is good but it reads monotone; add accents and icons").
+   The dusk family stays; warmth comes from the sunset in the covers: a sunrise gold for numbers that matter (Day N,
+   streaks), a violet → apricot progress, livelier section tiles, and a colour per to-do icon by what it is about. */
+html[data-theme="light"] .v2-root {
+  --v2-warm: #C9741F; --v2-warm-bg: #FBEBD8;
+  --ih-sky: #3E78C2; --ih-gold: #C98A1C; --ih-apricot: #D96C3F; --ih-violet: #6A58C0; --ih-sage: #4A8A62; --ih-honey: #A8782C;
+  --hue-mint-bg: #E7E1FA; --hue-mint: #5444A8; --hue-sky-bg: #DEE8FB; --hue-sky: #3A62AE; --hue-lav-bg: #F1E5F6; --hue-lav: #7A4E92;
+  --hue-butter-bg: #F8E9D0; --hue-butter: #8E6218; --hue-peach-bg: #DCEFE7; --hue-peach: #2F7259;
+  --v2-progress: linear-gradient(90deg, #7B6FBF, #C38BB7 60%, #EBA170);
+}
+html[data-theme="dark"] .v2-root {
+  --v2-warm: #F2B46C; --v2-warm-bg: rgb(242 180 108 / .16);
+  --ih-sky: #8DB7F0; --ih-gold: #F0C46A; --ih-apricot: #F29E78; --ih-violet: #B9AAF5; --ih-sage: #8FD0A8; --ih-honey: #E6C08A;
+  --v2-progress: linear-gradient(90deg, #9D90E0, #C9A0CF 60%, #F2B07E);
+}
+html[data-theme] .v2-root .v2-item-icon[data-hue="sky"] { color: var(--ih-sky); }
+html[data-theme] .v2-root .v2-item-icon[data-hue="gold"] { color: var(--ih-gold); }
+html[data-theme] .v2-root .v2-item-icon[data-hue="apricot"] { color: var(--ih-apricot); }
+html[data-theme] .v2-root .v2-item-icon[data-hue="violet"] { color: var(--ih-violet); }
+html[data-theme] .v2-root .v2-item-icon[data-hue="sage"] { color: var(--ih-sage); }
+html[data-theme] .v2-root .v2-item-icon[data-hue="honey"] { color: var(--ih-honey); }
+/* A checked item keeps its icon colour, a little softer. */
+html[data-theme] .v2-root :is(.v2-home-todo-item, .v2-30d-check)[aria-pressed="true"] .v2-item-icon { opacity: .75; }
+/* Day N and the streak numbers in sunrise gold. */
+html[data-theme] .v2-root .v2-home-todo-link .v2-num { color: var(--v2-warm); font-weight: 700; }
+html[data-theme] .v2-30d-title p b, html[data-theme] .v2-root .pf-stats b { color: var(--v2-warm); }
+/* Progress: violet into apricot, like the sky in the covers. */
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar i, html[data-theme] .v2-root .v2-30d-progress i { background: var(--v2-progress) !important; }
+/* This week's label on Home: a warm tag. */
+.home-hero .hh-week-label { background: var(--v2-warm-bg, rgb(255 255 255 / .7)); color: var(--v2-warm, #C9741F); }
+.home-hero[data-period="night"] .hh-week-label, html[data-theme="dark"] .home-hero .hh-week-label { background: rgb(242 180 108 / .2); color: #F6C68E; }

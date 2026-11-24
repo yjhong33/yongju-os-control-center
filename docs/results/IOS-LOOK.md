@@ -139,3 +139,12 @@ mountains and a city; scenic project headers; Korean tabs; Settings › 화면 �
 | Projects | Still landscape cover behind the title row, mood per project (`project/project-cover.tsx`). |
 
 Verification: `tests/ios-look.browser.mjs`, `tests/home-redesign.browser.mjs`, `tests/home-weekly-concept.browser.mjs`, `tests/settings-preferences.browser.mjs`.
+
+## Round 8 — points of colour, covers, Home top (2026-11-24)
+
+| Area | Change |
+| --- | --- |
+| Accents | Sunrise gold for Day N and streaks; violet → apricot progress; livelier section tiles; a colour per to-do icon by topic. |
+| Home | No app name; date and weather as two small lines in the top bar; round profile photo beside the greeting; greetings by hour (6 slots × 3, Korean/English). 오늘 지킨 일 title opens 30 Days. |
+| Covers | Painted still landscape (morning, day, sunset, night by the hour; framing per project) on projects and 30 Days. |
+| 내 정보 | 화면 모드 낮/밤, 글자 크기 기본/크게, 언어 (영어), 동작 줄이기 — out of 전체 설정. |

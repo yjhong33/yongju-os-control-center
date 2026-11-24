@@ -37,6 +37,25 @@ export function weatherKind(code: number | null): Kind {
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
   return code >= 2 ? "cloud" : "clear";
 }
+/**
+ * Greetings by the hour (2026-11-24, user: "several greetings, Korean and English, matched to the time; Good night only
+ * at night"). One line per slot is picked from the date, so it stays the same all day and changes the next.
+ */
+type Slot = "dawn" | "morning" | "lunch" | "afternoon" | "evening" | "night";
+export const slotOf = (hour: number): Slot => hour < 5 ? "dawn" : hour < 11 ? "morning" : hour < 14 ? "lunch" : hour < 17 ? "afternoon" : hour < 21 ? "evening" : "night";
+export const GREETINGS: Record<Slot, Array<[string, string]>> = {
+  dawn: [["Still up", "고요한 새벽이에요"], ["Quiet hours", "아직 깨어 있네요"], ["Late night", "늦은 밤이에요"]],
+  morning: [["Good morning", "좋은 아침이에요"], ["Rise and shine", "상쾌한 아침이에요"], ["Fresh start", "오늘도 힘차게 시작해요"]],
+  lunch: [["Enjoy your lunch", "점심 맛있게 드세요"], ["Midday break", "든든한 점심 챙기세요"], ["Good afternoon", "좋은 점심이에요"]],
+  afternoon: [["Good afternoon", "좋은 오후예요"], ["Keep it going", "오후도 힘내요"], ["Tea time", "차 한잔 어때요"]],
+  evening: [["Good evening", "좋은 저녁이에요"], ["Nice work today", "오늘도 수고했어요"], ["Easy evening", "편안한 저녁 보내세요"]],
+  night: [["Good night", "편안한 밤이에요"], ["Rest well", "오늘 하루 고생했어요"], ["Sleep well", "푹 쉬어요"]],
+};
+export function greetingFor(hour: number, day: string): [string, string] {
+  const pool = GREETINGS[slotOf(hour)];
+  let h = 0; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length];
+}
 /** How the greeting calls someone: a 3-syllable Korean name by its given name (홍용주 → 용주); others as written. */
 export function callName(name: string) {
   if (name === DEFAULT_NAME) return "용주"; // the personal app's owner
@@ -45,7 +64,7 @@ export function callName(name: string) {
 }
 
 function WeatherIcon({ code, night }: { code: number | null; night: boolean }) {
-  const props = { size: 15, "aria-hidden": true, strokeWidth: 2 } as const;
+  const props = { size: 14, "aria-hidden": true, strokeWidth: 2 } as const;
   if (code === null) return <CloudOff {...props} />;
   if (code === 0) return night ? <Moon {...props} /> : <Sun {...props} />;
   if (code <= 2) return <CloudSun {...props} />;
@@ -73,7 +92,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   }, []);
   const period: Period = hour === null ? "day" : periodOf(hour);
   const kind = weatherKind(weather?.code ?? null);
-  const greeting = period === "morning" ? t("Good morning", "좋은 아침이에요") : period === "day" ? t("Good afternoon", "좋은 오후예요") : period === "evening" ? t("Good evening", "좋은 저녁이에요") : t("Good night", "편안한 밤이에요");
+  const greeting = hour === null ? "" : t(...greetingFor(hour, today));
 
   // This week's theme: shown, or written right here when there is none yet.
   const week = weekStartOf(today);
@@ -106,15 +125,15 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     <div className="home-hero-top">
       <p className="home-hero-date v2-num">{dateLabel}</p>
       <div className="home-hero-weather">
-        {!weather ? <span className="hh-chip"><Cloud size={15} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
-          : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={15} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
+        {!weather ? <span className="hh-chip"><Cloud size={14} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
+          : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={14} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
           : weather.detail ? <details className="hh-more"><summary className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</summary>
               <span className="hh-detail">{weather.detail}{weather.attribution && <> · <a href={weather.attribution.url} target="_blank" rel="noopener noreferrer">{weather.attribution.name}</a> (CC BY 4.0)</>}</span></details>
           : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
       </div>
     </div>
     <div className="home-hero-head">
-      <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{greeting}{name && <>,<br />{t(`${name}`, `${name}님`)}</>}</>}</h1>
+      <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{greeting}{name && <>,<br />{t(name, `${name}님`)}</>}</>}</h1>
       <HomeProfilePhoto />
     </div>
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
