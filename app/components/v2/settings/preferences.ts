@@ -11,10 +11,12 @@ export type TextSize = "small" | "default" | "large";
 export type StartScreen = "home" | "calendar" | "attention" | "projects" | "30days";
 export type CalendarDefault = "month" | "week" | "day";
 /** displayName: the name in the header next to the app icon (null = the default "Yongju Hong", "" = icon only).
- *  englishFirst (2026-11-23, friends' build): off = Settings and dates in Korean (the friends' default); on = English as before. */
-export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; englishFirst: boolean };
+ *  english (2026-11-24): off = Settings and dates in Korean (default in both apps); on = English as before. Stored under
+ *  "english", only when the person flips the switch: an earlier build saved "englishFirst" with every other setting, so that
+ *  old key is ignored. */
+export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; english: boolean };
 
-export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, englishFirst: false };
+export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, english: false };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "Curlio" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
@@ -41,7 +43,7 @@ function parse(raw: string | null): Prefs {
     calendarView: pick(v.calendarView, ["month", "week", "day"] as const, DEFAULT_PREFS.calendarView),
     tabBadge: v.tabBadge !== false,
     displayName: typeof v.displayName === "string" ? v.displayName.trim().slice(0, NAME_MAX) : null,
-    englishFirst: typeof v.englishFirst === "boolean" ? v.englishFirst : DEFAULT_PREFS.englishFirst,
+    english: typeof v.english === "boolean" ? v.english : DEFAULT_PREFS.english,
   };
 }
 
@@ -80,7 +82,7 @@ export function usePrefs(): Prefs { return useSyncExternalStore(subscribe, readP
 
 /** Settings language (2026-11-23): `t("English", "한국어")` picks by the English-dominant switch. */
 export type Translate = (en: string, ko: string) => string;
-export function useT(): Translate { const english = usePrefs().englishFirst; return (en, ko) => english ? en : ko; }
+export function useT(): Translate { const english = usePrefs().english; return (en, ko) => english ? en : ko; }
 /** One word for a connection value (useCalendarValue / useGmailValue) in the chosen language. */
 export const connectionWord = (value: string, t: Translate) => ({ On: t("On", "켜짐"), Off: t("Off", "꺼짐"), Reconnect: t("Reconnect", "다시 연결"), Unavailable: t("Unavailable", "사용 불가") } as Record<string, string>)[value] ?? value;
 

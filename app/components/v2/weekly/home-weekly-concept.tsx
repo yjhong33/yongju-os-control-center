@@ -11,6 +11,8 @@ export const WEEKLY_PROJECT_LIMIT = 2;
 
 type Concept = {title:string;body:string;projectIds?:string[]};
 /** 이번 주 컨셉: the saved title and body are the content; editing lives on /weekly behind a small icon (44px target). */
+const projectLabel = (p: {id:string;title:string}) => <Link key={p.id} href={`/projects?id=${encodeURIComponent(p.id)}`} className="v2-weekly-project" aria-label={`Related project: ${p.title}`}><ProjectSwatch projectId={p.id} size={11} /><span>{p.title}</span></Link>;
+
 export default function HomeWeeklyConcept({today, projects = []}:{today:string; projects?: Array<{id:string;title:string}>}) {
   const week = weekStartOf(today);
   const read = usePrivateRead<{item:Concept|null}>(`/api/weekly-concepts?weekStart=${week}`);
@@ -24,10 +26,12 @@ export default function HomeWeeklyConcept({today, projects = []}:{today:string; 
     </div>
     <PrivateReadState read={read} />
     {item && <>
+      {/* One project sits beside the title; two get their own row below, side by side and filling it (2026-11-24). */}
       <div className="v2-weekly-title-row">
         <p className="v2-weekly-title">{item.title}</p>
-        {linked.map(p => <Link key={p.id} href={`/projects?id=${encodeURIComponent(p.id)}`} className="v2-weekly-project" aria-label={`Related project: ${p.title}`}><ProjectSwatch projectId={p.id} size={11} /><span>{p.title}</span></Link>)}
+        {linked.length === 1 && projectLabel(linked[0])}
       </div>
+      {linked.length > 1 && <div className="v2-weekly-projects-row">{linked.map(projectLabel)}</div>}
       {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
     {empty && <p className="v2-meta" style={{margin:0}}>No theme yet.</p>}

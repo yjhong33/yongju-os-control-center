@@ -411,3 +411,4 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 /* The title row sits where the title used to, so it takes the same indent under the heading glyph (2026-11-24). */
 html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row { padding-left: 35px; }
 html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row > .v2-weekly-title { padding-left: 0; }
+html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-projects-row { padding-left: 35px; }

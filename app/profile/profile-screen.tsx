@@ -121,7 +121,7 @@ export default function ProfileScreen() {
                 <p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
                 {joined(profile.joinedAt) && <p className="pf-since">{t(`Since ${joined(profile.joinedAt)}`, `${joined(profile.joinedAt)}부터 함께해요`)}</p>}
                 <dl className="pf-stats">
-                  <div><dt>{t("30 Days", "30일 습관")}</dt><dd>{progress === undefined ? "…" : day ? prefs.englishFirst ? <>Day <b>{day}</b></> : <><b>{day}</b>일차</> : t("Not started", "시작 전")}</dd></div>
+                  <div><dt>{t("30 Days", "30일 습관")}</dt><dd>{progress === undefined ? "…" : day ? prefs.english ? <>Day <b>{day}</b></> : <><b>{day}</b>일차</> : t("Not started", "시작 전")}</dd></div>
                   <div><dt>{t("Best streak", "최장 연속")}</dt><dd>{progress ? <><b>{progress.view.summary.longestStreak}</b>{t(" d", "일")}</> : "-"}</dd></div>
                   <div><dt>{t("Kept", "달성률")}</dt><dd>{progress ? <><b>{progress.view.summary.cumulativeRate}</b>%</> : "-"}</dd></div>
                 </dl>
@@ -136,7 +136,7 @@ export default function ProfileScreen() {
         <Group title={t("Display", "화면")}>
           <SegmentRow icon={theme === "dark" ? Moon : Sun} tone="lav" label={t("Appearance", "화면 모드")} value={theme} onChange={chooseTheme}
             options={[{ id: "light", label: t("Light", "라이트"), name: t("Light mode", "라이트 모드") }, { id: "dark", label: t("Dark", "다크"), name: t("Dark mode", "다크 모드") }]} />
-          <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />
+          <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.english} onChange={v => setPref("english", v)} />
           <NavRow icon={CloudSun} tone="sky" label={placeBusy ? t("Finding you…", "위치 확인 중…") : t("Weather location", "날씨 위치")} value={place === undefined ? "" : place ?? t("Off", "꺼짐")} onClick={() => void choosePlace()} />
         </Group>
         <Group title={t("Connections", "연결")}>

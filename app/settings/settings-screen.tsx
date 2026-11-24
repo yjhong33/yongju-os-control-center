@@ -130,7 +130,7 @@ export default function SettingsScreen() {
         <SegmentRow icon={TextAa} tone="lav" label={t("Text size", "글자 크기")} value={prefs.textSize} options={TEXT_SIZES.map(o => ({ ...o, name: t(o.name, TEXT_SIZE_KO[o.id]) }))} onChange={v => setPref("textSize", v)} />
         <SwitchRow icon={Wind} tone="grey" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
         {/* Both apps (2026-11-24): off = Settings and dates in Korean (default); on = English, as before. */}
-        {<SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />}
+        {<SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.english} onChange={v => setPref("english", v)} />}
       </Group>
 
       <Group title={t("General", "일반")} id="general-h">
