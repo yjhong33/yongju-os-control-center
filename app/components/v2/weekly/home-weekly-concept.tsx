@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/app/components/v2/settings/preferences";
 import Link from 'next/link';
 import { Compass } from "@phosphor-icons/react/ssr";
 import {Pencil} from 'lucide-react';
@@ -14,6 +15,7 @@ type Concept = {title:string;body:string;projectIds?:string[]};
 const projectLabel = (p: {id:string;title:string}) => <Link key={p.id} href={`/projects?id=${encodeURIComponent(p.id)}`} className="v2-weekly-project" aria-label={`Related project: ${p.title}`}><ProjectSwatch projectId={p.id} size={11} /><span>{p.title}</span></Link>;
 
 export default function HomeWeeklyConcept({today, projects = []}:{today:string; projects?: Array<{id:string;title:string}>}) {
+  const t = useT();
   const week = weekStartOf(today);
   const read = usePrivateRead<{item:Concept|null}>(`/api/weekly-concepts?weekStart=${week}`);
   const item = read.data?.item;
@@ -21,7 +23,7 @@ export default function HomeWeeklyConcept({today, projects = []}:{today:string; 
   const linked = (item?.projectIds ?? []).map(id => projects.find(p => p.id === id)).filter((p): p is {id:string;title:string} => Boolean(p)).slice(0, WEEKLY_PROJECT_LIMIT);
   return <section className="v2-panel v2-weekly-card v2-tinted v2-role-week" aria-labelledby="home-weekly-heading">
     <div className="v2-weekly-card-head">
-      <h2 id="home-weekly-heading" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="peach" aria-hidden="true"><Compass size={15} weight="duotone" /></span>This week <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
+      <h2 id="home-weekly-heading" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="peach" aria-hidden="true"><Compass size={15} weight="duotone" /></span>{t("This week", "이번 주")} <span className="v2-meta v2-num" style={{fontWeight:400}}>{weekRangeLabel(week)}</span></h2>
       <Link href={`/weekly?week=${week}`} className="v2-icon-btn" aria-label="Open this week’s theme" title={item?'Edit theme':'Write a theme'}><Pencil size={16} aria-hidden="true" /></Link>
     </div>
     <PrivateReadState read={read} />
@@ -34,6 +36,6 @@ export default function HomeWeeklyConcept({today, projects = []}:{today:string; 
       {linked.length > 1 && <div className="v2-weekly-projects-row">{linked.map(projectLabel)}</div>}
       {item.body && <p className="v2-weekly-body">{item.body}</p>}
     </>}
-    {empty && <p className="v2-meta" style={{margin:0}}>No theme yet.</p>}
+    {empty && <p className="v2-meta" style={{margin:0}}>{t("No theme yet.", "아직 이번 주 테마가 없어요")}</p>}
   </section>;
 }

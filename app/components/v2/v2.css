@@ -1942,3 +1942,16 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
    title line instead of pushing the title down. */
 .v2-page-head-split { align-items: start; }
 .v2-page-head-split > :not(.v2-h1) { align-self: start; margin-top: -8px; }
+/* Start guide on the first Home (2026-11-24): one calm card, three rows that tick themselves; mint when done. */
+.v2-guide { gap: 8px; padding: 14px 14px 10px; }
+.v2-guide-head { display: flex; align-items: center; gap: 8px; }
+.v2-guide-title { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--v2-text); }
+.v2-guide-count { padding: 2px 8px; border-radius: 10px; background: var(--hue-mint-bg, var(--v2-seg-bg)); color: var(--hue-mint, var(--v2-text-2)); font-size: 12px; font-weight: 700; }
+.v2-root .v2-guide-close { width: 32px; height: 32px; min-height: 32px; margin: -4px -6px -4px 0; color: var(--v2-text-3); }
+.v2-guide-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-guide-list > li + li { border-top: 1px solid var(--v2-line-soft); }
+.v2-root .v2-guide-row { display: flex; align-items: center; gap: 12px; min-height: 46px; color: var(--v2-text) !important; text-decoration: none !important; font-size: 14.5px; }
+.v2-guide-check { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: var(--hue-sky-bg, var(--v2-seg-bg)); color: var(--hue-sky, var(--v2-text-2)); }
+.v2-guide-list > li[data-done] .v2-guide-check { background: var(--hue-mint-fill, var(--v2-primary)); color: var(--v2-on-check, #fff); }
+.v2-guide-list > li[data-done] .v2-guide-label { color: var(--v2-text-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--v2-text-3) 50%, transparent); }
+.v2-guide[data-all] .v2-guide-title { color: var(--hue-mint, var(--v2-text)); }

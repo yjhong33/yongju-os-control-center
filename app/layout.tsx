@@ -41,7 +41,7 @@ const THEME_BOOT = "document.addEventListener('gesturestart',function(e){e.preve
 // later loading step continues instead of restarting.
 const D = (s: number) => `calc(${s}s - var(--launch-e,0s))`;
 const EASE = "cubic-bezier(.2,.8,.2,1)", ORBIT = "cubic-bezier(.45,.05,.55,.95)";
-const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg);opacity:0}}@keyframes curlio-dot{0%,40%{transform:scale(0)}70%{transform:scale(1.35)}}@keyframes curlio-rise{from{opacity:0;transform:translateY(8px)}}"
+const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg)}}@keyframes curlio-dot{0%,40%{transform:scale(0)}70%{transform:scale(1.35)}}@keyframes curlio-rise{from{transform:translateY(8px)}}"
   + "@keyframes curlio-spin{to{transform:rotate(360deg)}}@keyframes curlio-pulse{50%{transform:scale(1.3)}}@keyframes curlio-show{from{opacity:0}to{opacity:1}}@keyframes curlio-breathe{0%,100%{opacity:.55}50%{opacity:1}}"
   + ".yh-launch .yh-moment-orbit,.yh-launch .yh-moment-ring{transform-origin:24px 24px}.yh-launch .yh-moment-dot{transform-origin:24px 6px}"
   + `.yh-launch .yh-moment-ring{animation:curlio-ring .9s ${D(0)} ${EASE} both}.yh-launch .yh-moment-dot{animation:curlio-dot .9s ${D(0)} ${EASE} both,curlio-pulse 1.6s ${D(1.4)} ease-in-out infinite}`
@@ -51,7 +51,12 @@ const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg);opac
 // Start screen edge to edge (2026-11-21): iOS paints the status-bar strip and the home-indicator strip with the page
 // background, not with the fixed start screen, so the root takes the start screen's colour while it is mounted.
 const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#161616!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#FAF9F5!important}@media (display-mode:standalone){html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#161616!important}}";
-const PAINT_BOOT = LAUNCH_ROOT + "html{background:#1F1E1C;color-scheme:dark}html[data-theme=light]{background:#FAF9F5;color-scheme:light}html[data-theme=light] .yh-launch{background:#FAF9F5!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
+// First load on a slow connection (2026-11-24): until the stylesheet arrives the page hardly renders new frames, so the
+// launch motion sat on its first frame for seconds — a faint ring left of centre, the wordmark still faded out. The
+// first frame is now the whole lockup (no fade-ins, only the small rise/turn), and the lockup stays hidden until its
+// wordmark <path> exists, so a half-streamed logo never shows.
+const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word path)){visibility:hidden}";
+const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#1F1E1C;color-scheme:dark}html[data-theme=light]{background:#FAF9F5;color-scheme:light}html[data-theme=light] .yh-launch{background:#FAF9F5!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

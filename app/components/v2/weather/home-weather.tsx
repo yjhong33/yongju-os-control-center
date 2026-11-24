@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/app/components/v2/settings/preferences";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -27,6 +28,7 @@ function WeatherIcon({ code }: { code: number | null }) {
  * Settings › Weather. Never a sample value. UX-10: every state has an icon, so the capsule keeps one shape.
  */
 export default function HomeWeather() {
+  const t = useT();
   const [view, setView] = useState<Summary | null>(null);
   useEffect(() => {
     let alive = true;
@@ -35,17 +37,17 @@ export default function HomeWeather() {
       .then(res => { if (alive) setView(summarizeWeather(res) as Summary); }, () => { if (alive) setView({ state: "error", text: "Weather unavailable", detail: "Please check again in a moment.", code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
   }, []);
-  if (!view) return <div className="v2-weather"><span className="v2-weather-pill v2-weather-now"><Cloud size={16} aria-hidden="true" /><span>Checking weather…</span></span></div>;
+  if (!view) return <div className="v2-weather"><span className="v2-weather-pill v2-weather-now"><Cloud size={16} aria-hidden="true" /><span>{t("Checking weather…", "날씨 확인 중…")}</span></span></div>;
   const color = view.tone === "danger" ? "var(--v2-danger)" : view.tone === "unverified" ? "var(--v2-unverified)" : undefined;
   return (
     <div className="v2-weather">
       {view.detail ? (
         <details className="v2-weather-more">
-          <summary><span className="v2-weather-pill" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span></span><span className="v2-sr-only"> · details</span></summary>
+          <summary><span className="v2-weather-pill" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text === "Weather off" ? t("Weather off", "날씨 꺼짐") : view.text}</span></span><span className="v2-sr-only"> · details</span></summary>
           <span className="v2-meta">{view.detail}{view.attribution && <> · Source <a href={view.attribution.url} target="_blank" rel="noopener noreferrer">{view.attribution.name}</a> (CC BY 4.0)</>}</span>
         </details>
-      ) : <span className="v2-weather-pill v2-weather-now" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text}</span></span>}
-      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">Choose a location</Link> : null}
+      ) : <span className="v2-weather-pill v2-weather-now" style={{ color }}><WeatherIcon code={view.code} /><span>{view.text === "Weather off" ? t("Weather off", "날씨 꺼짐") : view.text}</span></span>}
+      {view.state === "not_connected" ? <Link className="v2-weather-src" href="/settings#weather-h">{t("Choose a location", "위치 정하기")}</Link> : null}
     </div>
   );
 }

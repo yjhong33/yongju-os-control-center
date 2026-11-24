@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/app/components/v2/settings/preferences";
 import type { HomeData } from "./home-screen";
 import type { MailboxPage } from "./components/v2/attention/attention-api";
 import HomeAttention from "./components/v2/attention/home-attention";
@@ -17,6 +18,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeWeather from "./components/v2/weather/home-weather";
 import HomeEditor from "./components/v2/home/home-editor";
+import StartGuide from "./components/v2/home/start-guide";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
@@ -41,6 +43,7 @@ const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
  * left Home (materials are still saved from a project's mail/material tabs and the library).
  */
 export default function HomeView({ life, lamEntries, mail, mailError = null, retryMail, tasks = null, tasksFailed = false, retryTasks, tasksLoading = false }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; mail: MailboxPage | null; mailError?: number | null; retryMail?: () => void; tasks?: HomeTask[] | null; tasksFailed?: boolean; tasksLoading?: boolean; retryTasks?: () => void }) {
+  const t = useT();
   const today = kstToday();
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
@@ -74,12 +77,12 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && mail !== null && mail.summary.total === 0;
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>Next Actions</h2><Link href="/projects">All projects</Link></div>
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>{t("Next Actions", "다음 할 일")}</h2><Link href="/projects">{t("All projects", "전체 프로젝트")}</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress.</p>}
             {tasksLoading && <p role="status" className="v2-meta">Loading tasks…</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}
             {activeProjects.length === 0 ? (
-              <EmptyState icon={FolderKanban} title="No active projects" action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />New project</Link>} />
+              <EmptyState icon={FolderKanban} title={t("No active projects", "진행 중인 프로젝트가 없어요")} action={<Link href="/projects?new=1" className="v2-btn v2-btn-primary"><Plus size={16} aria-hidden="true" />{t("New project", "새 프로젝트")}</Link>} />
             ) : (
               <div className="v2-pj-stack" data-count={Math.min(activeProjects.length, 6)}>{activeProjects.slice(0, 6).map(project => {
                 // Card = project · its open tasks in order · one small menu. No dates (user request 2026-10-24).
@@ -108,6 +111,9 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
         <HomeWeather />
         <HomeProfilePhoto />
       </header>
+
+      {/* First Home after onboarding: three things to try (start-guide.tsx). */}
+      <StartGuide />
 
       <HomeWeeklyConcept today={today} projects={projects.map(({ id, title }) => ({ id, title }))} />
 

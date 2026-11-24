@@ -113,3 +113,14 @@
 .cf-mini:disabled { opacity: 0.38; cursor: not-allowed; }
 @media (max-height: 700px) { .cf-center { padding-top: min(120px, 14dvh); } }
 @media (prefers-reduced-motion: reduce) { .cf-chip { transition: none; } }
+/* Connect (2026-11-24): Calendar and Gmail on one screen, one row each, in the forest palette. */
+.cf-conn { list-style: none; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 334px; margin: 26px 0 0; padding: 0; text-align: left; }
+.cf-conn-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 14px; border: 1px solid var(--cf-hairline, rgba(239, 235, 225, 0.16)); border-radius: 18px; background: rgba(11, 17, 14, 0.35); }
+.cf-conn-row[data-done] { border-color: rgba(205, 183, 143, 0.45); }
+.cf-conn-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
+.cf-conn-ico svg { width: 24px; height: 24px; }
+.cf-conn-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cf-conn-text b { font-size: 15px; font-weight: 500; color: var(--cf-ink); }
+.cf-conn-text span { font-size: 12.5px; line-height: 18px; color: var(--cf-muted); }
+.cf-conn-btn { min-width: 64px; }
+.cf-conn-done { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--cf-gold); }

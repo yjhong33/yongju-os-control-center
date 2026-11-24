@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FOREST_SVG, FOREST_VIEWBOX } from "./forest-art";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { setPref } from "@/app/components/v2/settings/preferences";
+import { startGuide } from "@/app/components/v2/home/start-guide";
 import { saveCurrentLocation } from "@/app/components/v2/weather/current-location";
 import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
@@ -17,14 +18,17 @@ import { kstToday } from "@/lib/personal-os/model.mjs";
  * Calendar and Gmail use the app's existing per-user OAuth routes; Google sends the person back to Settings,
  * which returns here while an onboarding is in progress (settings-screen.tsx).
  */
-type Step = "welcome" | "name" | "habits" | "week" | "place" | "calendar" | "mail" | "ready";
+// Calendar and Gmail share one Connect step (2026-11-24, user: "not too long"): five steps instead of six.
+type Step = "welcome" | "name" | "habits" | "week" | "place" | "connect" | "ready";
 type Phase = "idle" | "busy" | "done";
 type Saved = { step: Step; name: string; pending?: "calendar" | "mail" | null };
+/** A flow saved before the merge (step "calendar" / "mail") resumes on Connect. */
+const normalizeStep = (step: string): Step | null => step === "calendar" || step === "mail" ? "connect" : (ORDER as string[]).includes(step) ? step as Step : null;
 
 const ONBOARDING_KEY = "curlio-onboarding"; // also read by settings-screen.tsx after Google returns
-const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, place: 4, calendar: 5, mail: 6 };
-const STEPS = 6;
-const ORDER: Step[] = ["welcome", "name", "habits", "week", "place", "calendar", "mail", "ready"];
+const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, place: 4, connect: 5 };
+const STEPS = 5;
+const ORDER: Step[] = ["welcome", "name", "habits", "week", "place", "connect", "ready"];
 const HABIT_IDEAS = ["물 한 잔 마시기", "10분 걷기", "스트레칭", "책 10쪽 읽기", "일찍 일어나기", "일기 한 줄"];
 const HABIT_MAX = 5, HABIT_LEN = 40, WEEK_LEN = 40;
 const CONNECTED = new Set(["configured", "connected", "cached", "authorized_read_pending"]);
@@ -34,7 +38,8 @@ function readSaved(): Saved | null {
   try {
     const raw = sessionStorage.getItem(ONBOARDING_KEY);
     const value = raw ? (JSON.parse(raw) as Saved) : null;
-    return value && ORDER.includes(value.step) ? value : null;
+    const step = value ? normalizeStep(value.step) : null;
+    return value && step ? { ...value, step } : null;
   } catch {
     return null;
   }
@@ -59,8 +64,9 @@ const Back = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 2
 const Spinner = () => <svg aria-hidden="true" className="cf-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B110E" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>;
 const Check = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CDB78F" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const Line = ({ children }: { children: React.ReactNode }) => <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#CDB78F" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
-const ICONS: Record<Exclude<Step, "welcome">, React.ReactNode> = {
+const ICONS: Record<Exclude<Step, "welcome"> | "calendar" | "mail", React.ReactNode> = {
   name: <Line><path d="M5.5 18.5c0-7.5 4.8-12.4 13-13-.6 8.2-5.5 13-13 13z" /><path d="M5.5 18.5l7.5-7.5" /></Line>,
+  connect: <Line><path d="M9.5 14.5l5-5" /><path d="M11 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5L16 12.5" /><path d="M13 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5L8 11.5" /></Line>,
   calendar: <Line><rect x="4" y="5.5" width="16" height="14" rx="2" /><path d="M4 9.5h16" /><path d="M8.5 3.5v3.5" /><path d="M15.5 3.5v3.5" /></Line>,
   mail: <Line><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M4 7.5l8 5.5 8-5.5" /></Line>,
   habits: <Line><path d="M12 20v-6" /><path d="M12 14c-4 0-6.5-2.4-6.5-6.5 4 0 6.5 2.4 6.5 6.5z" /><path d="M12 14c0-3.4 2-5.5 5.5-5.5 0 3.4-2 5.5-5.5 5.5z" /></Line>,
@@ -107,7 +113,7 @@ export default function OnboardingFlow() {
       setName(restoredName);
       if (saved) {
         setStep(saved.step);
-        if (saved.pending && returnedError) setError({ step: saved.step, text: "연결하지 못했어요. 다시 시도해 주세요." });
+        if (saved.pending && returnedError) setError({ step: saved.step, text: `${saved.pending === "mail" ? "Gmail을" : "캘린더를"} 연결하지 못했어요. 다시 시도해 주세요.` });
         writeSaved({ ...saved, pending: null });
       }
       if (url.search) window.history.replaceState(null, "", "/onboarding");
@@ -135,6 +141,7 @@ export default function OnboardingFlow() {
     try {
       await readJson("/api/onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, complete: true }) });
       if (displayName) setPref("displayName", displayName); // the header shows the person's name, like the owner's app
+      startGuide(); // the first Home shows three things to try (start-guide.tsx)
     } catch {
       // The welcome stays reachable from Settings; the person still gets into the app.
     }
@@ -150,7 +157,7 @@ export default function OnboardingFlow() {
 
   const connect = (kind: "calendar" | "mail") => {
     (kind === "calendar" ? setCalendar : setMail)("busy");
-    writeSaved({ step: kind, name, pending: kind });
+    writeSaved({ step: "connect", name, pending: kind });
     window.location.assign(kind === "calendar" ? "/api/calendar/connect" : "/api/gmail/connect?returnTo=%2Fsettings");
   };
 
@@ -214,7 +221,7 @@ export default function OnboardingFlow() {
     <div className="cf-top">
       <button type="button" className="cf-back" aria-label="이전" onClick={back}><Back /></button>
       <div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({ length: STEPS }, (_, i) => i + 1).map(n => <span key={n} data-on={n <= progress ? "" : undefined} />)}</div>
-      <button type="button" className="cf-skip" onClick={() => step === "mail" ? finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
+      <button type="button" className="cf-skip" onClick={() => step === "connect" ? void finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
     </div>
   ) : <div className="cf-top" aria-hidden="true" />;
 
@@ -226,16 +233,14 @@ export default function OnboardingFlow() {
     </>
   );
 
-  const connectActions = (kind: "calendar" | "mail", phase: Phase, label: string, doneText: string, next: () => void) => (
-    <div className="cf-actions cf-s4">
-      {phase === "idle" && <>
-        <button type="button" className="cf-btn" onClick={() => connect(kind)}>{label}</button>
-        {error?.step === kind ? <p className="cf-error" role="alert">{error.text}</p> : <p className="cf-hint cf-kr">Google 확인 화면이 나오면 ‘고급’ → ‘이동’을 눌러 주세요</p>}
-        <button type="button" className="cf-link" onClick={next}>나중에 하기</button>
-      </>}
-      {phase === "busy" && <><button type="button" className="cf-btn" disabled aria-busy="true"><Spinner />연결하는 중</button><div className="cf-spacer" /></>}
-      {phase === "done" && <><button type="button" className="cf-btn" onClick={next}>계속</button><p className="cf-status" role="status"><Check />{doneText}</p></>}
-    </div>
+  // One row per Google service: its own button, then "연결됨" once Google has granted it.
+  const connectRow = (kind: "calendar" | "mail", phase: Phase, label: string, detail: string) => (
+    <li className="cf-conn-row" data-done={phase === "done" || undefined}>
+      <span className="cf-conn-ico" aria-hidden="true">{ICONS[kind]}</span>
+      <span className="cf-conn-text"><b>{label}</b><span>{detail}</span></span>
+      {phase === "done" ? <span className="cf-conn-done" role="status"><Check />연결됨</span>
+        : <button type="button" className="cf-mini cf-conn-btn" disabled={phase === "busy" || calendar === "busy" || mail === "busy"} aria-busy={phase === "busy" || undefined} onClick={() => connect(kind)}>{phase === "busy" ? "연결 중…" : "연결"}</button>}
+    </li>
   );
 
   let body: React.ReactNode;
@@ -291,20 +296,25 @@ export default function OnboardingFlow() {
     body = <>
       <div className="cf-center"><div className="cf-stack">{heading(ICONS.place, "Weather", "오늘 날씨도 알려드릴까요?", "지금 있는 곳의 날씨를 홈에 보여드려요. 위치는 약 1km 단위로만 저장해요")}</div></div>
       <div className="cf-actions cf-s4">
-        {place === "idle" && <><button type="button" className="cf-btn" onClick={() => void askPlace()}>위치 허용하기</button>{error?.step === "place" ? <p className="cf-error" role="alert">{error.text}</p> : <p className="cf-hint cf-kr">다음 화면에서 ‘허용’을 눌러 주세요</p>}<button type="button" className="cf-link" onClick={() => go("calendar")}>나중에 하기</button></>}
+        {place === "idle" && <><button type="button" className="cf-btn" onClick={() => void askPlace()}>위치 허용하기</button>{error?.step === "place" ? <p className="cf-error" role="alert">{error.text}</p> : <p className="cf-hint cf-kr">다음 화면에서 ‘허용’을 눌러 주세요</p>}<button type="button" className="cf-link" onClick={() => go("connect")}>나중에 하기</button></>}
         {place === "busy" && <><button type="button" className="cf-btn" disabled aria-busy="true"><Spinner />위치 확인 중</button><div className="cf-spacer" /></>}
-        {place === "done" && <><button type="button" className="cf-btn" onClick={() => go("calendar")}>계속</button><p className="cf-status" role="status"><Check />날씨를 보여드릴게요</p></>}
+        {place === "done" && <><button type="button" className="cf-btn" onClick={() => go("connect")}>계속</button><p className="cf-status" role="status"><Check />날씨를 보여드릴게요</p></>}
       </div>
     </>;
-  } else if (step === "calendar") {
+  } else if (step === "connect") {
+    const any = calendar === "done" || mail === "done";
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(ICONS.calendar, "Calendar", "캘린더를 이어둘까요?", "일정을 놓치지 않게, 살며시 알려드릴게요")}</div></div>
-      {connectActions("calendar", calendar, "Google 캘린더 연결", "Google 캘린더와 연결되었어요", () => go("mail"))}
-    </>;
-  } else if (step === "mail") {
-    body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(ICONS.mail, "Mail", "메일도 함께 살펴볼게요", "할 일이 담긴 메일만, 조용히 건넬게요")}</div></div>
-      {connectActions("mail", mail, "Gmail 연결", "Gmail과 연결되었어요", () => { void finish(); })}
+      <div className="cf-center"><div className="cf-stack">
+        {heading(ICONS.connect, "Connect", "Google과 이어둘까요?", "일정과 할 일 메일을 홈에서 함께 봐요")}
+        <ul className="cf-conn cf-s3">
+          {connectRow("calendar", calendar, "Google 캘린더", "오늘 일정이 홈에 보여요")}
+          {connectRow("mail", mail, "Gmail", "확인할 메일만 모아 보여요")}
+        </ul>
+      </div></div>
+      <div className="cf-actions cf-s4">
+        <button type="button" className="cf-btn" onClick={() => void finish()}>{any ? "시작하기" : "나중에 할게요"}</button>
+        {error?.step === "connect" ? <p className="cf-error" role="alert">{error.text}</p> : <p className="cf-hint cf-kr">Google 확인 화면이 나오면 ‘고급’ → ‘이동’을 눌러 주세요</p>}
+      </div>
     </>;
   } else {
     // The design has no button here: the app opens by itself, and a tap anywhere opens it sooner.

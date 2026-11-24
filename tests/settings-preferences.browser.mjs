@@ -13,6 +13,8 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
  const ck=h.session().split(';')[0],i=ck.indexOf('=');
  const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ // Settings reads in Korean by default since 2026-11-24; these checks use the English labels (English dominant on).
+  await c.addInitScript(()=>{try{if(!localStorage.getItem('yj-prefs'))localStorage.setItem('yj-prefs','{"english":true}');}catch{}});
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  // Attention badge: a mocked summary with 7 unconfirmed.
  await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
@@ -126,7 +128,14 @@ try{
  await p.goto(origin+'/');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
  await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();
  await p.goto(origin+'/projects');await p.getByRole('link',{name:'Yongju Hong, Home'}).first().waitFor();
+ // Start guide (2026-11-24): after onboarding, Home shows three steps that tick themselves; closing hides it.
+ await p.evaluate(()=>localStorage.setItem('curlio-guide',JSON.stringify({on:true,done:[]})));
+ await p.goto(origin+'/');const guide=p.locator('.v2-guide');await guide.waitFor({timeout:30000});assert.equal(await guide.locator('.v2-guide-count').innerText(),'0/3');
+ await p.goto(origin+'/calendar');await p.locator('.v2-cal').waitFor({timeout:20000});await p.goto(origin+'/projects');await p.getByRole('button',{name:'Reorder projects'}).waitFor({timeout:20000});
+ await p.goto(origin+'/');await guide.waitFor();assert.equal(await guide.locator('.v2-guide-count').innerText(),'2/3','Calendar and Projects visits tick their steps');
+ await guide.getByRole('button',{name:'Close the guide'}).click();assert.equal(await p.locator('.v2-guide').count(),0);
+ await p.reload();await p.locator('.v2-home-head').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name; start guide');
 }finally{await browser?.close();await h.close();}
 

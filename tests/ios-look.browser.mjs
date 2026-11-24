@@ -28,6 +28,8 @@ try{
   const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);
+  // Settings reads in Korean by default since 2026-11-24; these checks use the English labels (English dominant on).
+  await c.addInitScript(()=>{try{if(!localStorage.getItem('yj-prefs'))localStorage.setItem('yj-prefs','{"english":true}');}catch{}});
   const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let lastLabel=null,dailyStored=false;const labelSyncs=[];
   await p.route('**/api/gmail/**',r=>{const u=new URL(r.request().url());

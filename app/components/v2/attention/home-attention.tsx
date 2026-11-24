@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/app/components/v2/settings/preferences";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CaretDown, CaretRight, CaretUp, Tray } from "@phosphor-icons/react/ssr";
@@ -19,6 +20,7 @@ const SHOWN = 3;
  * The same actions exist in the reader as buttons, so nothing depends on the gesture.
  */
 export default function HomeAttention({ read, retry, error }: { read: MailboxPage | null; retry?: () => void; error: number | null }) {
+  const t = useT();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [openId, setOpenId] = useState<string | null>(null);
   const [gone, setGone] = useState<Set<string>>(() => new Set());
@@ -67,7 +69,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
   const rows = read ? [...(read.pinned ?? []), ...read.items].filter(item => !gone.has(item.messageId)).slice(0, SHOWN) : [];
   const head = <div className="v2-home-sec-head v2-home-na-head">
     <Link href="/attention" className="v2-home-na-title">
-      <h2 id="na-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="amber" aria-hidden="true"><Tray size={16} weight="duotone" /></span>Needs Attention</h2>
+      <h2 id="na-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="amber" aria-hidden="true"><Tray size={16} weight="duotone" /></span>{t("Needs Attention", "확인할 메일")}</h2>
       {count > 0 && <span className="v2-home-na-count v2-num" aria-label={`${count} to confirm`}>{count > 99 ? "99+" : count}</span>}
       <CaretRight size={13} weight="bold" aria-hidden="true" className="v2-home-na-caret" />
     </Link>
@@ -86,9 +88,9 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
     <div id="home-na-list">
       {error === 401 ? <p className="v2-home-na-empty" role="alert">Your session has ended. <a href="/auth/login?returnTo=%2F">Sign in again</a></p>
         : error ? <p className="v2-home-na-empty" role="alert">Couldn’t load mail. {retry && <button type="button" className="v2-link-btn" onClick={retry}>Try again</button>}</p>
-        : !read ? <p className="v2-home-na-empty" role="status">Loading…</p>
-        : read.state === "not_connected" ? <p className="v2-home-na-empty">Gmail isn’t connected. <Link href="/api/gmail/connect" prefetch={false}>Connect</Link></p>
-        : rows.length === 0 ? <p className="v2-home-na-empty">All caught up.</p>
+        : !read ? <p className="v2-home-na-empty" role="status">{t("Loading…", "불러오는 중…")}</p>
+        : read.state === "not_connected" ? <p className="v2-home-na-empty">{t("Gmail isn’t connected.", "Gmail을 연결하면 확인할 메일이 여기 모여요.")} <Link href="/api/gmail/connect" prefetch={false}>{t("Connect", "연결하기")}</Link></p>
+        : rows.length === 0 ? <p className="v2-home-na-empty">{t("All caught up.", "확인할 메일이 없어요")}</p>
         : <ul className="v2-home-na-list">{rows.map(item => <SwipeRow key={item.messageId} id={item.messageId} open={openId === item.messageId}
             onOpen={() => setOpenId(item.messageId)} onClose={() => setOpenId(id => id === item.messageId ? null : id)}
             onConfirm={() => void confirm(item)} onDelete={() => void remove(item)}>

@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "../settings/preferences";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import ReorderList from "./reorder-list";
@@ -6,7 +7,7 @@ import ConfirmDialog from "../confirm-dialog";
 import { notify } from "../notice";
 import ProjectSwatch from "../project/project-swatch";
 import {
-  SAVE_ERROR, SECTION_KEYS, SECTION_LABEL, DisplaySettingsError, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
+  SAVE_ERROR, SECTION_KEYS, SECTION_LABEL, SECTION_LABEL_KO, DisplaySettingsError, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
   type DisplaySettings, type SectionKey,
 } from "./display-settings";
 
@@ -20,6 +21,7 @@ type Card = { id: string; title: string };
  * Only active projects shown on Home are listed; the saved order of on-hold/complete projects is kept as it was.
  */
 export default function HomeEditor({ sections, cards, onClose, onReset }: { sections: SectionKey[]; cards: Card[]; onClose: () => void; onReset: (previous: DisplaySettings) => void }) {
+  const t = useT();
   const settings = useDisplaySettings();
   const [sectionDraft, setSectionDraft] = useState<string[]>(sections);
   const [cardDraft, setCardDraft] = useState<string[]>(cards.map(c => c.id));
@@ -63,16 +65,16 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
 
   return <section className="v2-panel v2-home-editor" aria-labelledby="home-edit-h">
     <div className="v2-home-editor-head">
-      <h2 id="home-edit-h" className="v2-h2">Edit Home</h2>
+      <h2 id="home-edit-h" className="v2-h2">{t("Edit Home", "홈 화면 편집")}</h2>
     </div>
     {blocked && <p className="v2-alert v2-alert-info" role="status" style={{ margin: 0 }}>{blocked}{settings.phase === "failed" && <> <button type="button" className="v2-link-btn" onClick={() => void refreshDisplaySettings()}>Try again</button></>}</p>}
 
-    <h3 className="v2-section-label">Sections</h3>
+    <h3 className="v2-section-label">{t("Sections", "섹션 순서")}</h3>
     <ReorderList label="Home sections" disabled={saving} onChange={setSectionDraft}
-      items={sectionDraft.map(k => ({ id: k, label: SECTION_LABEL[k as SectionKey] }))} />
+      items={sectionDraft.map(k => ({ id: k, label: t(SECTION_LABEL[k as SectionKey], SECTION_LABEL_KO[k as SectionKey]) }))} />
 
-    <h3 className="v2-section-label">Next Actions cards</h3>
-    {cards.length === 0 ? <p className="v2-empty">No active projects to arrange.</p>
+    <h3 className="v2-section-label">{t("Next Actions cards", "다음 할 일 카드 순서")}</h3>
+    {cards.length === 0 ? <p className="v2-empty">{t("No active projects to arrange.", "정렬할 프로젝트가 없어요")}</p>
       : <ReorderList label="Next Actions project cards" disabled={saving} onChange={setCardDraft}
         items={cardDraft.map(id => ({ id, label: titles.get(id) ?? "", lead: <ProjectSwatch projectId={id} /> }))} />}
 
@@ -80,10 +82,10 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
       {state.text === SAVE_ERROR.version_conflict && <> <button type="button" className="v2-link-btn" onClick={() => { void refreshDisplaySettings(); onClose(); }}>Reload</button></>}</p>}
     {saving && <p className="v2-meta" role="status" style={{ margin: 0 }}>Saving…</p>}
     <div className="v2-home-editor-actions">
-      <button type="button" className="v2-btn v2-btn-ghost v2-home-editor-reset" disabled={!ready || saving} onClick={() => setConfirmReset(true)}><RotateCcw size={16} aria-hidden="true" />Restore default order</button>
+      <button type="button" className="v2-btn v2-btn-ghost v2-home-editor-reset" disabled={!ready || saving} onClick={() => setConfirmReset(true)}><RotateCcw size={16} aria-hidden="true" />{t("Restore default order", "기본 순서로")}</button>
       <span className="v2-quick-row">
-        <button type="button" className="v2-btn" disabled={saving} onClick={onClose}>Cancel</button>
-        <button type="button" className="v2-btn v2-btn-primary" disabled={!ready || saving || !changed} title={blocked ?? undefined} onClick={() => void save()}>{saving ? "Saving…" : "Save"}</button>
+        <button type="button" className="v2-btn" disabled={saving} onClick={onClose}>{t("Cancel", "취소")}</button>
+        <button type="button" className="v2-btn v2-btn-primary" disabled={!ready || saving || !changed} title={blocked ?? undefined} onClick={() => void save()}>{saving ? t("Saving…", "저장 중…") : t("Save", "저장")}</button>
       </span>
     </div>
     <ConfirmDialog open={confirmReset} title="Restore the default order?" confirmLabel="Restore default" busy={saving} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()}>

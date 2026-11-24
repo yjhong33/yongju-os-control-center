@@ -15,6 +15,7 @@ import { BookOpen, Briefcase, Dumbbell, FlaskConical, Folder, Heart, Lightbulb, 
 export const SECTION_KEYS = ["today", "next-actions", "needs-attention"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 export const SECTION_LABEL: Record<SectionKey, string> = { today: "Today", "next-actions": "Next Actions", "needs-attention": "Needs Attention" };
+export const SECTION_LABEL_KO: Record<SectionKey, string> = { today: "오늘 일정", "next-actions": "다음 할 일", "needs-attention": "확인할 메일" };
 // Ten icons (2026-11-23, user request): the project form shows them in a row that scrolls sideways.
 export const ICON_PRESETS = ["folder", "briefcase", "book", "flask", "target", "sprout", "heart", "dumbbell", "lightbulb", "plane"] as const;
 export const COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
