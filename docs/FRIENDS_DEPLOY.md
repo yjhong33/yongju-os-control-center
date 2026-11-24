@@ -2,6 +2,25 @@
 
 D-018. 운영 앱과 같은 소스를 `APP_EDITION=friends`로 빌드해 별도 Worker `curlio`(https://curlio.yongju5138.workers.dev)와 별도 D1 `curlio-friends`에 배포한다. 운영 Worker·D1·`codex/mobile-deploy` 자동 배포와는 완전히 분리된다.
 
+## 작업 흐름: 개인용에서 베타 → curlio 배포 (2026-11-24, 사용자 결정)
+
+한 코드베이스에서 두 앱을 만든다. 차이는 빌드 때의 `APP_EDITION`(개인용 `personal`, 친구용 `friends`)뿐이다.
+
+| 단계 | 브랜치 | 자동 배포 대상 |
+|---|---|---|
+| 1. 수정 | `codex/mobile-deploy` (개인용 = 베타) | 개인 앱 `yongju-os-private-trial` |
+| 2. 베타 테스트 | — | 사용자가 휴대폰에서 개인 앱으로 확인 |
+| 3. 배포 ("curlio에 배포해줘") | `claude/friends-edition` ← 테스트한 커밋 그대로 | 친구 앱 `curlio` |
+
+규칙
+- 모든 수정은 개인용 브랜치에 먼저 한다. `claude/friends-edition`에는 직접 커밋하지 않는다.
+- 배포는 테스트한 커밋으로 맞추는 것뿐이다(fast-forward): `git push origin <테스트한 커밋>:claude/friends-edition`.
+  fast-forward가 안 되면(친구 브랜치에 다른 커밋이 있으면) 멈추고 사용자에게 알린다.
+- 친구용에서만 켜지는 화면(온보딩, Me 탭, 한글 설정 기본값, 라이트 기본값, 초대 로그인)은 개인 앱에서 보이지 않는다.
+  배포 전에 친구용 빌드(`node scripts/friends-deploy.mjs build`)로 화면을 찍어 사용자에게 보여 준다.
+- 친구용 전용 동작은 `IS_FRIENDS` / `__APP_EDITION__` 분기 안에만 둔다. 개인 앱의 기존 동작은 바꾸지 않는다.
+- D1 스키마가 바뀌는 수정은 두 DB(개인 `e04c7fec-…`, 친구 `curlio-friends`) 모두에 적용되는지 확인한다.
+
 ## 친구 빌드에서 달라지는 것
 
 | 항목 | 운영(personal) | 친구(friends) |
