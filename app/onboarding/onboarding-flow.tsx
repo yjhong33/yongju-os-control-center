@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { FOREST_SVG, FOREST_VIEWBOX } from "./forest-art";
+import Scenery from "../components/v2/home/scenery";
+import "../components/v2/home/scenery.css";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { setPref } from "@/app/components/v2/settings/preferences";
 import { startGuide } from "@/app/components/v2/home/start-guide";
@@ -60,10 +61,10 @@ async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-const Back = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9CFC6" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>;
-const Spinner = () => <svg aria-hidden="true" className="cf-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B110E" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>;
-const Check = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CDB78F" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
-const Line = ({ children }: { children: React.ReactNode }) => <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#CDB78F" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
+const Back = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>;
+const Spinner = () => <svg aria-hidden="true" className="cf-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>;
+const Check = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const Line = ({ children }: { children: React.ReactNode }) => <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
 const ICONS: Record<Exclude<Step, "welcome"> | "calendar" | "mail", React.ReactNode> = {
   name: <Line><path d="M5.5 18.5c0-7.5 4.8-12.4 13-13-.6 8.2-5.5 13-13 13z" /><path d="M5.5 18.5l7.5-7.5" /></Line>,
   connect: <Line><path d="M9.5 14.5l5-5" /><path d="M11 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5L16 12.5" /><path d="M13 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5L8 11.5" /></Line>,
@@ -246,7 +247,7 @@ export default function OnboardingFlow() {
   let body: React.ReactNode;
   if (step === "welcome") {
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">Curlio</span></div>, "Welcome", "숲에 오신 걸 환영해요", "루틴이 자라는 곳")}</div></div>
+      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">Curlio</span></div>, "Welcome", "만나서 반가워요", "작은 루틴이 하루를 바꿔요")}</div></div>
       <div className="cf-actions cf-s4"><button type="button" className="cf-btn" disabled={!ready} onClick={() => go("name")}>시작하기</button><div className="cf-spacer" /></div>
     </>;
   } else if (step === "name") {
@@ -319,7 +320,7 @@ export default function OnboardingFlow() {
   } else {
     // The design has no button here: the app opens by itself, and a tap anywhere opens it sooner.
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(ICONS.ready, "Ready", `이제, ${owner} 숲이에요`, "작은 루틴 하나부터 시작해요")}</div></div>
+      <div className="cf-center"><div className="cf-stack">{heading(ICONS.ready, "Ready", `이제, ${owner} 하루예요`, "작은 루틴 하나부터 시작해요")}</div></div>
       <div className="cf-actions cf-s4" />
       <button type="button" className="cf-cover" aria-label="홈으로 이동" onClick={() => window.location.assign("/")} />
     </>;
@@ -327,7 +328,12 @@ export default function OnboardingFlow() {
 
   return (
     <div className="cf-root" lang="ko" data-private-shell-loading={ready ? undefined : ""}>
-      <svg className="cf-forest" aria-hidden="true" viewBox={FOREST_VIEWBOX} preserveAspectRatio="xMidYMax slice" dangerouslySetInnerHTML={{ __html: FOREST_SVG }} />
+      {/* 2026-11-24 (user: "onboarding in the same mood"): Home's dusk sky and landscape behind every step. */}
+      <div className="cf-sky" aria-hidden="true">
+        <span className="cf-sun" /><span className="cf-cloud cf-cloud1" /><span className="cf-cloud cf-cloud2" />
+        <Scenery className="cf-land" animated view="330 0 560 200" />
+        <span className="cf-floor" />
+      </div>
       <main className="cf-main" data-leaving={leaving ? "" : undefined} key={step}>
         {top}
         {body}
