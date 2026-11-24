@@ -1,7 +1,7 @@
 "use client";
 import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus, X } from "lucide-react";
+import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus } from "lucide-react";
 import AppShell from "@/app/components/v2/app-shell";
 import ProjectOrderEditor from "@/app/components/v2/project/project-order-editor";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
@@ -10,7 +10,9 @@ import { StatusBadge } from "@/app/components/v2/ui";
 import ProjectForm from "@/app/components/v2/project/project-form";
 import ProjectSwatch from "@/app/components/v2/project/project-swatch";
 import ClampTitle from "@/app/components/v2/home/clamp-title";
-import { applyOrder, appearanceFor, useDisplaySettings } from "@/app/components/v2/home/display-settings";
+import { applyOrder, appearanceFor, readDisplaySettings, saveDisplaySettings, useDisplaySettings } from "@/app/components/v2/home/display-settings";
+import { useGridDrag } from "@/app/components/v2/project/project-grid-drag";
+import { notify } from "@/app/components/v2/notice";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
 import { keepDots } from "@/app/components/v2/text";
 import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
@@ -141,6 +143,17 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   const saved = applyOrder(live, layout?.projectOrder);
   // Friends' build: the 30 Days project is the default first project unless the person has placed it themselves.
   const ordered = IS_FRIENDS && !saved.some(p => isExperiment(p) && layout?.projectOrder?.includes(p.id)) ? [...saved.filter(isExperiment), ...saved.filter(p => !isExperiment(p))] : saved;
+  // Long-press a card and drag it (2026-11-24): the new order is the same saved projectOrder as Home's cards.
+  const commitOrder = async (next: string[]) => {
+    const item = readDisplaySettings().item;
+    if (!item) { notify(t("Couldn’t save the order.", "순서를 저장하지 못했어요.")); return false; }
+    const shownIds = new Set(next), queue = [...next];
+    const merged = item.projectOrder.map(id => shownIds.has(id) ? queue.shift()! : id);
+    try { await saveDisplaySettings({ expectedVersion: item.version, sectionOrder: item.sectionOrder, projectOrder: [...merged, ...queue], projectAppearance: item.projectAppearance }); return true; }
+    catch { notify(t("Couldn’t save the order. It’s back as it was.", "순서를 저장하지 못해 원래대로 돌렸어요.")); return false; }
+  };
+  const { gridRef, shown: dragShown, lifted, pressing, onPointerDown } = useGridDrag(ordered.map(p => p.id), commitOrder);
+  const byId = new Map(ordered.map(p => [p.id, p]));
   const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
   return <>
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
@@ -148,7 +161,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     <header className="v2-page-head"><h1 className="v2-h1">Projects</h1></header>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
-      <section className="v2-section" aria-label="Active projects"><div className="v2-project-grid">{ordered.map(card)}
+      <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
         {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
       </div></section>

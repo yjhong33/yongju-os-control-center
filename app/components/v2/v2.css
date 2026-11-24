@@ -1961,7 +1961,7 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
 .v2-root .v2-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
 @media (max-width: 339px) { .v2-root .v2-project-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 900px) { .v2-root .v2-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.v2-root .v2-project-grid > .v2-project-card { min-height: 164px; padding: 14px 14px 13px; gap: 6px; border-radius: 20px; }
+.v2-root .v2-project-grid .v2-project-card { min-height: 164px; padding: 14px 14px 13px; gap: 6px; border-radius: 20px; }
 .v2-root .v2-project-grid .v2-project-card-top { flex-wrap: wrap; align-items: flex-start; gap: 10px 8px; }
 .v2-root .v2-project-grid .v2-project-card-top > .v2-pc-swatch { width: 34px; height: 34px; border-radius: 10px; }
 .v2-root .v2-project-grid .v2-project-card-top > .v2-pc-swatch svg { width: 18px; height: 18px; }
@@ -1980,6 +1980,19 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-row { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-day { flex: 1 0 100%; }
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-day b { font-size: 24px; line-height: 28px; }
-.v2-root .v2-project-grid .v2-30d-pj .v2-30d-home-progress { margin-top: auto; gap: 1.5px; height: 5px; }
+/* 30 Days in the grid: the day boxes as three rows of ten (user 2026-11-24), not one long row. */
+.v2-root .v2-project-grid .v2-30d-pj .v2-30d-home-progress { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; grid-auto-rows: 7px; gap: 3px; height: auto; margin-top: auto; }
+.v2-root .v2-project-grid .v2-30d-pj .v2-30d-home-progress i { height: 7px; border-radius: 2px; }
 /* The add tile matches a card's size. */
 .v2-root .v2-project-grid > .v2-project-add { min-height: 164px; flex-direction: column; gap: 8px; border-radius: 20px; font-size: 14px; }
+
+/* Long-press drag in the Projects gallery (project-grid-drag.ts): each card sits in a cell that moves; a pressed card
+   shrinks a little while the hold runs, a lifted one floats above the rest with a shadow. No text selection, iOS
+   callout or link preview on the long press. */
+.v2-root .v2-pj-cell { display: flex; min-width: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; will-change: transform; }
+.v2-root .v2-pj-cell > * { flex: 1; min-width: 0; -webkit-touch-callout: none; }
+.v2-root .v2-pj-cell[data-pressing] > * { transform: scale(.97); transition: transform 380ms ease; }
+.v2-root .v2-pj-cell[data-lifted] { position: relative; z-index: 5; }
+.v2-root .v2-pj-cell[data-lifted] > * { box-shadow: 0 16px 36px rgb(0 0 0 / .32), 0 3px 10px rgb(0 0 0 / .16); }
+.v2-root .v2-project-grid[data-dragging] { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .v2-root .v2-pj-cell[data-pressing] > * { transition: none; } }

@@ -137,10 +137,23 @@ try{
  await p.reload();await p.locator('.v2-home-head').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
  // Projects gallery (2026-11-24): the title row clears the top bar; two cards per row; "+" › New project opens the form.
  await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
- const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid > .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});
+ const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});
  assert.ok(geo.gap>=0,'title does not overlap the top bar: '+geo.gap);assert.ok(geo.row,'two cards share a row');assert.equal(geo.sw,0);
  await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'New project'}).click();await p.getByLabel('Project name').waitFor();
+ // Projects gallery: long-press a card and drag it (touch); the order is saved. 30 Days shows its days as rows of ten.
+ await p.goto(origin+'/projects');await p.locator('.v2-pj-cell').nth(2).waitFor();
+ assert.equal(await p.locator('.v2-project-grid .v2-30d-home-progress').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),10,'30 Days days in rows of ten');
+ const pNames=async()=>p.locator('.v2-project-grid .v2-project-card-title').allInnerTexts();const g0=await pNames();
+ const dc0=await p.locator('.v2-pj-cell').nth(0).boundingBox(),dc2=await p.locator('.v2-pj-cell').nth(2).boundingBox();
+ const tcdp=await p.context().newCDPSession(p);const sy=await p.evaluate(()=>scrollY);
+ await tcdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:dc0.x+dc0.width/2,y:dc0.y+dc0.height/2}]});await p.waitForTimeout(650);
+ assert.equal(await p.locator('.v2-pj-cell[data-lifted]').count(),1,'held card lifts');
+ for(let k=1;k<=10;k++){await tcdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:dc0.x+dc0.width/2+(dc2.x-dc0.x)*k/10,y:dc0.y+dc0.height/2+(dc2.y-dc0.y)*k/10}]});await p.waitForTimeout(20);}
+ await tcdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(1200);
+ assert.equal(new URL(p.url()).searchParams.has('id'),false,'a drag does not open the card');assert.equal(await p.evaluate(()=>scrollY),sy,'no scroll while dragging');
+ const g1=await pNames();assert.deepEqual(g1,[g0[1],g0[2],g0[0],...g0.slice(3)],'moved to the third place');
+ await p.reload();await p.locator('.v2-pj-cell').nth(2).waitFor();await p.waitForTimeout(800);assert.deepEqual(await pNames(),g1,'order saved');
  assert.deepEqual(errs,[]);
- console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name; start guide; projects gallery');
+ console.log('PASS settings: badge, text size, reduce motion, default view, open app to, home layout, pages and anchors; top bar + menu; search shortcuts; Tasks removed; drag reorder; 30 Days week; top-left back; nav review, insights swipe, project reorder; profile name; start guide; projects gallery, long-press drag');
 }finally{await browser?.close();await h.close();}
 
