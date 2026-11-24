@@ -37,7 +37,7 @@ export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  if(path==='/api/onboarding')return createOnboardingApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/life/item-icons')return createItemIconsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
- if(path==='/api/profile'||path==='/api/profile/invite')return createProfileApi({getUser:async()=>user,getDb:()=>env.DB,env})(request);
+ if(path==='/api/profile'||path==='/api/profile/invite'||path==='/api/profile/photo')return createProfileApi({getUser:async()=>user,getDb:()=>env.DB,env})(request);
  // Friends' build: the owner's project modules (dev log, LAM, patent) are not offered there.
  if(IS_FRIENDS&&path==='/api/project-modules'&&['GET','HEAD'].includes(request.method))return Response.json({ok:true,links:[]},{headers:{'Cache-Control':'private, no-store'}});
  if(IS_FRIENDS&&/^\/api\/(?:project-modules|lam-onboarding|patent-schedule)(?:\/|$)/.test(path))return Response.json({ok:false,code:'not_available'},{status:404,headers:{'Cache-Control':'private, no-store'}});

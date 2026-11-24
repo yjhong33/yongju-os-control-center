@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarDots, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Moon, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
+import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Moon, Plant, SignOut, Sun, Translate, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
 import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
@@ -23,7 +23,31 @@ import "./profile.css";
  * 배지·스탬프 = one stamp per fully kept day of the 30 days, and milestone badges. Everything comes from existing APIs
  * (profile, 30 Days, weekly theme, weather); nothing is invented or shown as connected when it is not.
  */
-type Profile = { displayName: string | null; bio: string | null; avatarColor: string; joinedAt: number | null };
+type AvatarStyle = "initial" | "sprout" | "photo";
+type Profile = { displayName: string | null; bio: string | null; avatarColor: string; joinedAt: number | null; avatarStyle?: AvatarStyle; photoVersion?: number | null };
+
+/** Profile image (2026-11-24): the name's first letter, a sprout, or a photo the person chose. */
+function Avatar({ style, color, name, photo }: { style: AvatarStyle; color: string; name: string | null; photo: string | null }) {
+  if (style === "photo" && photo) return <span className="pf-avatar pf-avatar-photo" aria-hidden="true"><img src={photo} alt="" /></span>;
+  return <span className="pf-avatar" data-color={color} aria-hidden="true">{style === "sprout" || !name ? <Plant size={38} weight="fill" /> : [...name][0]}</span>;
+}
+const photoUrl = (p: Profile) => p.photoVersion ? `/api/profile/photo?v=${p.photoVersion}` : null;
+
+/** A square, 256 px JPEG from the chosen picture (centre crop), small enough to keep with the profile. */
+async function squarePhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height), size = 256;
+  const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("canvas");
+  context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+  bitmap.close?.();
+  for (const quality of [0.86, 0.72, 0.6]) {
+    const url = canvas.toDataURL("image/jpeg", quality);
+    if (url.length < 260_000) return url;
+  }
+  throw new Error("too_large");
+}
 type Progress = { view: ThirtyDayView; reflections: number } | null;
 const COLORS: Array<{ id: string; name: string }> = [
   { id: "sage", name: "세이지" }, { id: "clay", name: "테라코타" }, { id: "sky", name: "하늘" },
@@ -116,7 +140,7 @@ export default function ProfileScreen() {
           : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
           : <>
             <div className="pf-head">
-              <span className="pf-avatar" data-color={profile.avatarColor} aria-hidden="true">{name ? [...name][0] : "🌱"}</span>
+              <Avatar style={profile.avatarStyle ?? "initial"} color={profile.avatarColor} name={name} photo={photoUrl(profile)} />
               <div className="pf-who">
                 <p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
                 {joined(profile.joinedAt) && <p className="pf-since">{t(`Since ${joined(profile.joinedAt)}`, `${joined(profile.joinedAt)}부터 함께해요`)}</p>}
@@ -164,6 +188,9 @@ function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCan
   const [name, setName] = useState(profile.displayName ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
   const [color, setColor] = useState(profile.avatarColor);
+  const [style, setStyle] = useState<AvatarStyle>(profile.avatarStyle ?? "initial");
+  const [photo, setPhoto] = useState<string | null>(null); // a newly chosen picture, not saved yet
+  const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: FormEvent) => {
@@ -172,20 +199,36 @@ function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCan
     setBusy(true); setError("");
     try {
       const displayName = name.replace(/\s+/g, " ").trim() || null;
-      const data = await readJson<{ profile: Profile }>("/api/profile", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, bio: bio.trim() || null, avatarColor: color }) });
+      if (style === "photo" && !photo && !profile.photoVersion) { setError("사진을 골라 주세요."); return; }
+      if (style === "photo" && photo) await readJson("/api/profile/photo", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: photo }) });
+      const data = await readJson<{ profile: Profile }>("/api/profile", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, bio: bio.trim() || null, avatarColor: color, avatarStyle: style }) });
       if (displayName) setPref("displayName", displayName); // the header shows the same name (Settings › Name)
       onSaved(data.profile);
     } catch (problem) {
       const status = (problem as { status?: number }).status;
-      setError(status === 422 ? "이름은 12자, 소개는 80자까지 쓸 수 있어요." : "저장하지 못했어요. 다시 시도해 주세요.");
+      setError(status === 413 ? "사진이 너무 커요. 다른 사진을 골라 주세요." : status === 422 ? "이름은 12자, 소개는 80자까지 쓸 수 있어요." : "저장하지 못했어요. 다시 시도해 주세요.");
     } finally { setBusy(false); }
   };
   return <form className="pf-editor" onSubmit={event => void submit(event)}>
     <div className="pf-editor-head">
-      <span className="pf-avatar" data-color={color} aria-hidden="true">{name.trim() ? [...name.trim()][0] : "🌱"}</span>
+      <Avatar style={style} color={color} name={name.trim() || null} photo={photo ?? photoUrl(profile)} />
       <fieldset className="pf-colors"><legend>프로필 색</legend>
         {COLORS.map(c => <label key={c.id} className="pf-swatch" data-color={c.id}><input type="radio" name="pf-color" value={c.id} checked={color === c.id} onChange={() => setColor(c.id)} /><span className="v2-sr-only">{c.name}</span></label>)}
       </fieldset>
+    </div>
+    <div className="pf-field" role="group" aria-labelledby="pf-style-label">
+      <span id="pf-style-label">프로필 이미지</span>
+      <div className="pf-style">
+        {([["initial", "이니셜"], ["sprout", "새싹"], ["photo", "사진"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={style === id}
+          onClick={() => { if (id === "photo" && !photo && !profile.photoVersion) fileInput.current?.click(); else setStyle(id); }}>{label}</button>)}
+      </div>
+      {style === "photo" && <button type="button" className="pf-photo-pick" onClick={() => fileInput.current?.click()}><Camera size={16} aria-hidden="true" />{photo || profile.photoVersion ? "다른 사진 고르기" : "사진 고르기"}</button>}
+      <input ref={fileInput} type="file" accept="image/*" hidden onChange={async event => {
+        const file = event.target.files?.[0]; event.target.value = "";
+        if (!file) return;
+        try { setPhoto(await squarePhoto(file)); setStyle("photo"); setError(""); }
+        catch { setError("이 사진은 쓸 수 없어요. 다른 사진을 골라 주세요."); }
+      }} />
     </div>
     <label className="pf-field"><span>이름</span><input type="text" value={name} maxLength={NAME_MAX} autoComplete="nickname" enterKeyHint="next" onChange={event => setName(event.target.value)} placeholder="어떻게 불러드릴까요?" /></label>
     <label className="pf-field"><span>자기소개 <small>{[...bio].length}/{BIO_MAX}</small></span><textarea value={bio} maxLength={BIO_MAX} rows={2} onChange={event => setBio(event.target.value)} placeholder="한 줄로 나를 소개해 보세요" /></label>

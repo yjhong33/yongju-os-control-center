@@ -19,12 +19,12 @@ test('profile saves per account and the onboarding gate redirects until onboardi
   const home=await h.fetch('/');assert.equal(home.status,303);assert.equal(home.headers.get('location'),'/onboarding','new person goes to onboarding first');
   assert.equal((await h.fetch('/onboarding')).status,200,'onboarding itself is never redirected');
   const fresh=await(await h.fetch('/api/profile')).json();
-  assert.deepEqual(fresh.profile,{displayName:null,joinedAt:null,bio:null,avatarColor:'sage'});
+  assert.deepEqual(fresh.profile,{avatarStyle:'initial',photoVersion:null,displayName:null,joinedAt:null,bio:null,avatarColor:'sage'});
   assert.equal((await patch({bio:'가'.repeat(81)})).status,422);
   assert.equal((await patch({avatarColor:'neon'})).status,422);
   assert.equal((await patch({other:1})).status,400);
   const saved=await(await patch({displayName:' 민지 ',bio:'매일 조금씩',avatarColor:'clay'})).json();
-  assert.deepEqual({...saved.profile,joinedAt:null},{displayName:'민지',joinedAt:null,bio:'매일 조금씩',avatarColor:'clay'});
+  assert.deepEqual({...saved.profile,joinedAt:null},{avatarStyle:'initial',photoVersion:null,displayName:'민지',joinedAt:null,bio:'매일 조금씩',avatarColor:'clay'});
   const colourOnly=await(await patch({avatarColor:'sky'})).json();assert.equal(colourOnly.profile.bio,'매일 조금씩','other fields kept');
   assert.equal((await h.fetch('/api/onboarding',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({displayName:'민지',complete:true})})).status,200);
   const opened=await h.fetch('/');assert.equal(opened.status,200,'onboarded person sees Home');
@@ -52,5 +52,31 @@ test('30 Days item icons: chosen per item, only for the owner of the item, from 
   assert.deepEqual((await(await h.fetch('/api/life/item-icons')).json()).icons,{},'back to automatic');
   assert.equal((await h.login()).status,303);
   assert.equal((await put({itemId:id,icon:'swim'})).status,404,'owner cannot set a friend\'s item');
+ }finally{await h.close();}
+});
+test('profile image: initial, sprout or a JPEG photo kept per account and served only to its owner',async()=>{
+ const {photoPayload}=await import('../lib/profile/profile-api.mjs');
+ const jpeg='data:image/jpeg;base64,'+Buffer.from([0xff,0xd8,0xff,0xe0,0,16,74,70,73,70,0,1,1,0,0,1]).toString('base64');
+ assert.ok(photoPayload(jpeg));
+ assert.equal(photoPayload('data:image/png;base64,iVBORw0KGgo='),null,'JPEG only');
+ assert.equal(photoPayload('data:image/jpeg;base64,'+Buffer.from('<svg/>').toString('base64')),null,'checked by its bytes');
+ const h=await oidcWorkerFixture({bindings:{OIDC_ALLOWED_EMAILS:'friend@gmail.com'}});
+ const send=(path,method,body)=>h.fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ try{
+  assert.equal((await h.login({claims:{sub:'friend-sub',email:'friend@gmail.com'}})).status,303);
+  assert.equal((await(await h.fetch('/api/profile')).json()).profile.avatarStyle,'initial');
+  assert.equal((await send('/api/profile','PATCH',{avatarStyle:'photo'})).status,422,'no photo yet');
+  assert.equal((await send('/api/profile','PATCH',{avatarStyle:'sprout'})).status,200);
+  assert.equal((await(await h.fetch('/api/profile')).json()).profile.avatarStyle,'sprout');
+  assert.equal((await send('/api/profile/photo','PUT',{image:'data:image/png;base64,iVBORw0KGgo='})).status,422);
+  const put=await send('/api/profile/photo','PUT',{image:jpeg});assert.equal(put.status,200);
+  const profile=(await(await h.fetch('/api/profile')).json()).profile;assert.equal(profile.avatarStyle,'photo');assert.equal(typeof profile.photoVersion,'number');
+  const photo=await h.fetch('/api/profile/photo');assert.equal(photo.status,200);assert.equal(photo.headers.get('content-type'),'image/jpeg');assert.equal(photo.headers.get('x-content-type-options'),'nosniff');
+  assert.deepEqual([...new Uint8Array(await photo.arrayBuffer())].slice(0,3),[0xff,0xd8,0xff]);
+  assert.equal((await h.login()).status,303);
+  assert.equal((await h.fetch('/api/profile/photo')).status,404,'another account sees no photo');
+  assert.equal((await h.login({claims:{sub:'friend-sub',email:'friend@gmail.com'}})).status,303);
+  assert.equal((await h.fetch('/api/profile/photo',{method:'DELETE',headers:{'content-type':'application/json'}})).status,200);
+  const after=(await(await h.fetch('/api/profile')).json()).profile;assert.equal(after.avatarStyle,'initial');assert.equal(after.photoVersion,null);
  }finally{await h.close();}
 });
