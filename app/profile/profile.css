@@ -7,7 +7,7 @@
 .pf-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: -1px; height: 3px; border-radius: 3px; background: var(--v2-primary); }
 .pf-tabs button:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: -4px; border-radius: var(--v2-r-sm); }
 
-.pf-card { background: var(--v2-surface); border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-lg); padding: var(--v2-space-5); display: flex; flex-direction: column; gap: var(--v2-space-3); }
+.pf-card { position: relative; background: var(--v2-surface); border: 1px solid var(--v2-line-soft); border-radius: var(--v2-r-lg); padding: var(--v2-space-5); display: flex; flex-direction: column; gap: var(--v2-space-3); }
 .pf-head { display: flex; align-items: center; gap: var(--v2-space-4); }
 .pf-avatar { flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; font-weight: 600; color: #fff; background: #5E8C6A; }
 .pf-avatar[data-color="clay"], .pf-swatch[data-color="clay"] { background: #C4633A; }
@@ -30,8 +30,6 @@
 .pf-bio[data-empty] { color: var(--v2-text-3); }
 .pf-week { margin: 0; display: flex; align-items: center; gap: var(--v2-space-2); font-size: var(--v2-fs-sm); color: var(--v2-text-2); }
 .pf-week span { padding: 2px 8px; border-radius: var(--v2-r-pill); background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 11px; font-weight: 600; }
-.pf-edit { margin-top: var(--v2-space-2); min-height: 48px; border-radius: var(--v2-r-md); border: 1px solid var(--v2-input-line); background: transparent; color: var(--v2-text); font: inherit; font-size: var(--v2-fs-md); font-weight: 600; cursor: pointer; }
-.pf-edit:active { background: var(--v2-hover); }
 .pf-edit:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
 .pf-loading { display: flex; align-items: center; gap: var(--v2-space-4); }
 .pf-skel-avatar { width: 76px; height: 76px; border-radius: 50%; flex: none; }
@@ -85,3 +83,9 @@
 .pf-style button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-text); box-shadow: 0 1px 3px var(--v2-shadow); }
 .pf-style button:focus-visible, .pf-photo-pick:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
 .pf-photo-pick { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--v2-r-pill); border: 1px solid var(--v2-input-line); background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: var(--v2-fs-sm); font-weight: 600; cursor: pointer; }
+
+/* Edit: a small label in the profile card's top-right corner (2026-11-24); the hit area stays 44 px. */
+.pf-edit { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px; border-radius: var(--v2-r-pill); border: 1px solid var(--v2-line); background: var(--v2-surface-2); color: var(--v2-text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pf-edit::before { content: ""; position: absolute; inset: -7px; }
+.pf-edit:active { background: var(--v2-hover); }
+.pf-head .pf-name { padding-right: 60px; } /* room for the Edit label; the numbers below keep the full width */
