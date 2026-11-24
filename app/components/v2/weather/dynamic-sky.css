@@ -1,0 +1,16 @@
+/* Isolated Home bright-mode sky; no external assets or extra weather requests. */
+.curlio-sky,.curlio-sky-greeting{display:none}
+html[data-theme="light"] .v2-root .v2-home-head{position:relative;isolation:isolate;min-height:170px;padding-top:22px;padding-bottom:24px;align-content:center}
+html[data-theme="light"] .v2-home-head .curlio-sky{display:block;position:absolute;inset:0 -12px;z-index:-1;overflow:hidden;pointer-events:none;border-radius:20px;background:linear-gradient(180deg,#b8d2ed,#e5eaf4 55%,var(--v2-bg));mask-image:linear-gradient(#000 65%,transparent)}
+html[data-theme="light"] .v2-home-head .curlio-sky-greeting{display:block;margin:4px 0 8px;font-size:clamp(22px,5vw,32px);font-weight:600;letter-spacing:-.045em;color:var(--v2-text)}
+.curlio-sky[data-period="evening"]{background:linear-gradient(180deg,#b9b4d8,#e9c9c3 55%,var(--v2-bg))!important}
+.curlio-sky[data-period="night"]{background:linear-gradient(180deg,#a3a7c9,#d5d6e5 55%,var(--v2-bg))!important}
+.curlio-sky[data-weather="cloud"],.curlio-sky[data-weather="fog"],.curlio-sky[data-weather="rain"],.curlio-sky[data-weather="snow"]{filter:saturate(.55)}
+.curlio-sky i{position:absolute;width:95%;height:65%;left:-25%;top:-8%;background:radial-gradient(ellipse at 25% 50%,#fff9 0%,transparent 58%),radial-gradient(ellipse at 58% 42%,#fff9 0%,transparent 55%);filter:blur(12px);animation:curlio-drift 36s ease-in-out infinite alternate}
+.curlio-sky i:nth-child(2){left:35%;top:12%;animation-duration:51s;animation-direction:alternate-reverse}
+.curlio-sky i:nth-child(3){left:0;top:35%;opacity:.45;animation-duration:60s}
+.curlio-sky[data-weather="rain"] b,.curlio-sky[data-weather="snow"] b{position:absolute;inset:0;opacity:.45;background-image:repeating-linear-gradient(105deg,transparent 0 24px,#fff8 25px,transparent 27px 45px);background-size:110px 150px;animation:curlio-fall 1.8s linear infinite}
+.curlio-sky[data-weather="snow"] b{background-image:radial-gradient(circle,#fff 1.4px,transparent 2px),radial-gradient(circle,#fff 1px,transparent 2px);background-size:37px 49px,61px 73px;animation-duration:12s}
+@keyframes curlio-drift{to{transform:translateX(18%)}}
+@keyframes curlio-fall{to{background-position:0 150px}}
+@media(prefers-reduced-motion:reduce){.curlio-sky *{animation:none!important}}

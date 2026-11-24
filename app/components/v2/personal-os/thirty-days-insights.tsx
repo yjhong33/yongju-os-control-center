@@ -64,7 +64,10 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   // One read of the closed days' weather for the experiment (today is never included; days are cached server-side).
   useEffect(() => {
     const to = addDaysIso(today, -1) < experiment.endDate ? addDaysIso(today, -1) : experiment.endDate;
-    if (to < experiment.startDate) { setWeather({ kind: "ready", byDate: {} }); return; }
+    if (to < experiment.startDate) {
+      const timer = window.setTimeout(() => setWeather({ kind: "ready", byDate: {} }), 0);
+      return () => window.clearTimeout(timer);
+    }
     let alive = true;
     fetch(`/api/weather/daily?from=${experiment.startDate}&to=${to}`, { cache: "no-store", credentials: "same-origin" })
       .then(async r => {
@@ -72,6 +75,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         if (r.status === 404) { setWeather({ kind: "off", reason: "no_location" }); return; }
         if (!r.ok) { setWeather({ kind: "off", reason: "failed" }); return; }
         const body = await r.json() as { days?: Array<DayWeather & { date: string }> };
+        if (!alive) return;
         setWeather({ kind: "ready", byDate: Object.fromEntries((body.days ?? []).map(d => [d.date, { code: d.code, tempMax: d.tempMax, tempMin: d.tempMin, precipitationMm: Number(d.precipitationMm) || 0,
           sunshineHours: typeof d.sunshineHours === "number" ? d.sunshineHours : null, daylightHours: typeof d.daylightHours === "number" ? d.daylightHours : null,
           cloudCoverMean: typeof d.cloudCoverMean === "number" ? d.cloudCoverMean : null }])) });
