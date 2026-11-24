@@ -8,10 +8,10 @@
   --cf-gold: #CDB78F;
   --cf-hairline: rgba(239, 235, 225, 0.16);
   --cf-accent: #E39A5B;
-  --cf-serif-kr: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
-  --cf-sans-kr: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --cf-eyebrow: 'Cormorant Garamond', Georgia, serif;
-  --cf-wordmark: Fraunces, Georgia, serif;
+  --cf-serif-kr: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --cf-sans-kr: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --cf-eyebrow: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --cf-wordmark: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -53,9 +53,9 @@
 .cf-mark { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 22px; }
 .cf-icon { height: 32px; display: flex; align-items: center; justify-content: center; }
 .cf-brand { display: flex; align-items: center; gap: 10px; }
-.cf-wordmark { font-family: var(--cf-wordmark); font-weight: 400; font-size: 26px; letter-spacing: -0.02em; color: #F3EFE6; }
-.cf-eyebrow { display: block; height: 24px; line-height: 24px; font-family: var(--cf-eyebrow); font-style: italic; font-weight: 400; font-size: 17px; letter-spacing: 0.06em; color: var(--cf-gold); }
-.cf-title { margin: 0 0 12px; min-height: 36px; font-family: var(--cf-serif-kr); font-weight: 300; font-size: 24px; line-height: 36px; letter-spacing: -0.015em; color: var(--cf-ink); }
+.cf-wordmark { font-family: var(--cf-wordmark); font-weight: 600; font-size: 26px; letter-spacing: -0.02em; color: #F3EFE6; }
+.cf-eyebrow { display: block; height: 24px; line-height: 24px; font-family: var(--cf-eyebrow); font-style: normal; font-weight: 400; font-size: 17px; letter-spacing: 0.06em; color: var(--cf-gold); }
+.cf-title { margin: 0 0 12px; min-height: 36px; font-family: var(--cf-serif-kr); font-weight: 600; font-size: 24px; line-height: 36px; letter-spacing: -0.015em; color: var(--cf-ink); }
 .cf-sub { margin: 0; font-size: 14px; font-weight: 300; line-height: 24px; letter-spacing: 0.01em; color: var(--cf-muted); }
 .cf-kr { word-break: keep-all; text-wrap: balance; }
 

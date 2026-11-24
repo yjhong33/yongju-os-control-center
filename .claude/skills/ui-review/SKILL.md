@@ -17,7 +17,7 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
   state, dates/times/counts/status ("Synced 12:17", "Day 17/30", "2/5"), and confirmation text inside a destructive
   dialog.
 - Empty states: one short line, no tutorial. Labels: one or two words. No "(optional)" notes; placeholders instead.
-- Language: English app UI; the 30 Days screens are Korean (as written). Never mix in internal terms (API, contract,
+- Language: Korean by default (Settings › 언어 (영어) switches to English); every string in a t(English, Korean) pair. Never mix in internal terms (API, contract,
   server, scope, lease, OAuth) on everyday screens; Settings › Connections may name a service, nothing more.
 
 ## 2. Layout: no control alone on a row
@@ -31,9 +31,14 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
 
 ## 3. Visual
 
-- Neutral cards (Light: white on ivory with a hairline ring + faint shadow; Dark: warm charcoal), one pastel hue per
-  section on the icon tile, chips, checks and progress: olive/mint = done, sky = schedule/actions, heather/lavender =
-  projects, manilla/butter = mail/notes, cactus = this week. **No pink, rose, clay or peach.** No vivid blue/red.
+- Colour mood (user, 2026-11-24, reference "컬리오 홈 화면 리디자인 컨셉"): one dusk family — deep violet (actions, checks,
+  today), lavender, cream and a cool mist page; Dark is night indigo, never black. Tokens: Round 7 in `theme-ios.css`.
+  Cards are solid on every screen (Light: white on mist with a violet-tinted hairline; Dark: indigo surface). Section
+  tiles stay inside the family: violet (habits · done), periwinkle (schedule), heather (projects), cream (mail · notes),
+  sage (this week). No pink/rose, no vivid blue/red.
+- Home hero: sky + vector landscape (`home/scenery.tsx`) that follows time of day and weather, animated; project
+  covers reuse the landscape still. Motion only on Home.
+- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone), including onboarding; no web fonts.
 - Type: section titles 15/600, rows 14/400, meta 12–13. One weight step between levels, never two bold items side by side.
 - Icons label things (Phosphor duotone in tiles; to-do items get one from their words via `item-icon.tsx`).
 

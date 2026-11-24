@@ -1,21 +1,5 @@
-/* Home in Light: glass cards. The sky itself is the Home hero (home/home-hero.css, 2026-11-24); the page behind stays plain. */
-
-html[data-theme="light"] .v2-root[data-home] :is(.v2-main,.v2-content,.v2-mobile-top){background:transparent}
-html[data-theme="light"] .v2-root[data-home] .v2-home-avatar{width:52px;height:52px;margin:0;box-shadow:0 0 0 3px #ffffffb0,0 5px 20px #31486420}
-html[data-theme="light"] .v2-root[data-home] :is(.v2-panel,.v2-home-todo,.v2-event-card,.v2-cal-all-day){background:linear-gradient(135deg,#ffffffb8,#ffffff80);border:1px solid #ffffffcf;border-radius:22px;box-shadow:0 8px 28px #2948640b,inset 0 1px #fff9}
-html[data-theme="light"] .v2-root[data-home] :is(.v2-weekly-card,.v2-home-todo){padding:14px 16px;margin-bottom:14px}
-html[data-theme="light"] .v2-root[data-home] .v2-weekly-card{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-html[data-theme="light"] .v2-root[data-home] .v2-weekly-card-head{gap:4px}
-html[data-theme="light"] .v2-root[data-home] .v2-weekly-card-head h2{flex-wrap:wrap;gap:6px;font-size:15px}
-html[data-theme="light"] .v2-root[data-home] .v2-weekly-title{font-size:16px;line-height:1.45}
-html[data-theme="light"] .v2-root[data-home] .v2-weather-pill{background:#ffffff70;border:1px solid #ffffffbf;box-shadow:none;min-height:32px;font-size:14px;color:#304b61}
-html[data-theme="light"] .v2-root[data-home] .v2-home-todo-item{background:#ffffff70;border:1px solid #ffffff80;border-radius:14px;min-height:44px;padding:9px 10px}
-html[data-theme="light"] .v2-root[data-home] .v2-home-todo-item[aria-pressed="true"]{background:#dce9dc;color:#304f3d}
-html[data-theme="light"] .v2-root[data-home] .v2-home-todo-stage{min-height:0}
-html[data-theme="light"] .v2-root[data-home] .v2-home-todo-label{font-size:14px;overflow-wrap:anywhere}
-html[data-theme="light"] .v2-root[data-home] .v2-home-todo-dots{margin-top:10px}
-html[data-theme="light"] .v2-root[data-home] .v2-home-sec-head{margin-bottom:10px}
-html[data-theme="light"] .v2-root[data-home] .v2-sec-glyph{background:#e4edf380;color:#3d6179;border-radius:10px}
-@media(prefers-reduced-transparency:reduce){html[data-theme="light"] .v2-root[data-home] :is(.v2-panel,.v2-home-todo,.v2-event-card,.v2-cal-all-day){background:#f7fafc;backdrop-filter:none}}
-html[data-theme="light"] .v2-root[data-home] .v2-weather{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-html[data-theme="light"] .v2-root[data-home] :is(.v2-pj-card,.v2-home-event){background:#ffffffa0;border:1px solid #ffffffb0;border-radius:18px}
+/* Home: the sky is the hero (home/home-hero.css); the top bar and content stay transparent so it can run under the bar.
+   Cards are the same solid cards as every other screen (Round 7 tokens in theme-ios.css), so Home and the rest of the
+   app read as one family (2026-11-24, user: "colours and type don't hang together"). */
+.v2-root[data-home] :is(.v2-main, .v2-content, .v2-mobile-top) { background: transparent; }
+.v2-root[data-home] .v2-home-todo-label { overflow-wrap: anywhere; }

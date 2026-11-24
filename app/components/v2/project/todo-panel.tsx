@@ -4,6 +4,7 @@ import { Check, ExternalLink, Mail, Pencil, Plus, RotateCcw, X } from "lucide-re
 import { StatusBadge } from "../ui";
 import { refreshProjects } from "./project-store";
 import DateChip from "../date-chip";
+import { useT } from "../settings/preferences";
 
 type Step = { id: string; title: string; note: string | null; status: string; dueOn: string | null; evidence: { kind: string; ref: string | null; note: string | null } | null; archivedAt: string | null; doneAt: string | null; version: string };
 export type TodoCandidate = { key: string; title: string; due: string | null; basis: string; url: string; certainty: string };
@@ -31,6 +32,7 @@ async function call(url: string, method: string, body?: unknown) {
  * the original mail link as its evidence. Every change has undo; failures keep what was typed.
  */
 export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }: { projectId: string; candidates?: TodoCandidate[]; refreshKey?: number }) {
+  const tr = useT();
   const endpoint = `/api/projects/${encodeURIComponent(projectId)}/steps`;
   const [items, setItems] = useState<Step[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -80,7 +82,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
   };
 
   if (loadError && !items) return <div className="v2-alert v2-alert-danger" role="alert">Couldn’t load tasks. <button type="button" className="v2-link-btn" onClick={() => void load()}>Try again</button></div>;
-  if (!items) return <p role="status" className="v2-meta">Loading tasks…</p>;
+  if (!items) return <p role="status" className="v2-meta">{tr("Loading tasks…", "할 일을 불러오는 중…")}</p>;
   const open = items.filter(s => !s.archivedAt && s.status !== "done").sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"));
   const done = items.filter(s => !s.archivedAt && s.status === "done");
   const registered = (c: TodoCandidate) => items.some(s => s.title === c.title && s.evidence?.ref === c.url);
@@ -88,7 +90,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
   const t = today();
 
   return <div className="v2-todo">
-    {open.length === 0 ? <p className="v2-empty">No open tasks.</p> : <ul className="v2-todo-list">{open.map(s => {
+    {open.length === 0 ? <p className="v2-empty">{tr("No open tasks.", "남은 할 일이 없어요.")}</p> : <ul className="v2-todo-list">{open.map(s => {
       const e = editing[s.id];
       const overdue = s.dueOn && s.dueOn < t;
       return <li key={s.id} className="v2-todo-item" aria-busy={busy === s.id || undefined}>
@@ -117,9 +119,9 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
     })}</ul>}
 
     <form className="v2-todo-add" onSubmit={add}>
-      <label className="v2-todo-field"><span className="v2-sr-only">New task</span><input className="v2-control" value={draft.title} maxLength={160} placeholder="New task" onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
+      <label className="v2-todo-field"><span className="v2-sr-only">{tr("New task", "새 할 일")}</span><input className="v2-control" value={draft.title} maxLength={160} placeholder={tr("New task", "새 할 일")} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
       <DateChip label="Due date" value={draft.dueOn} onChange={dueOn => setDraft(d => ({ ...d, dueOn }))} />
-      <button type="submit" className="v2-btn v2-btn-primary v2-todo-add-btn" disabled={busy !== null || !draft.title.trim()}><Plus size={16} aria-hidden="true" />{busy === "new" ? "Saving…" : "Add"}</button>
+      <button type="submit" className="v2-btn v2-btn-primary v2-todo-add-btn" disabled={busy !== null || !draft.title.trim()}><Plus size={16} aria-hidden="true" />{busy === "new" ? tr("Saving…", "저장 중…") : tr("Add", "추가")}</button>
     </form>
 
     {(note || undo) && <p className="v2-meta v2-todo-note" aria-live="polite" style={{ color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={() => { const u = undo; setUndo(null); setBusy("undo"); u.run().catch(() => setNote({ text: "Couldn’t undo. Please check the list.", error: true })).finally(() => setBusy(null)); }}><RotateCcw size={13} aria-hidden="true" />Undo</button></>}</p>}
@@ -136,6 +138,6 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
       </li>)}</ul>
     </div>}
 
-    {done.length > 0 && <details className="v2-details"><summary>Done · {done.length}</summary><ul className="v2-list">{done.map(s => <li key={s.id} className="v2-row"><span className="v2-row-main"><span className="v2-row-title v2-todo-done">{s.title}</span>{s.doneAt && <span className="v2-meta v2-num">Done {md(s.doneAt.slice(0, 10))}</span>}</span><button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} onClick={() => void patch(s, { status: "todo" }, { text: `"${s.title}"” was reopened.` })}>Reopen</button></li>)}</ul></details>}
+    {done.length > 0 && <details className="v2-details"><summary>{tr("Done", "완료")} · {done.length}</summary><ul className="v2-list">{done.map(s => <li key={s.id} className="v2-row"><span className="v2-row-main"><span className="v2-row-title v2-todo-done">{s.title}</span>{s.doneAt && <span className="v2-meta v2-num">Done {md(s.doneAt.slice(0, 10))}</span>}</span><button type="button" className="v2-btn v2-btn-ghost" disabled={busy !== null} onClick={() => void patch(s, { status: "todo" }, { text: `"${s.title}"” was reopened.` })}>Reopen</button></li>)}</ul></details>}
   </div>;
 }

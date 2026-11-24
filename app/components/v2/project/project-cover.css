@@ -1,0 +1,21 @@
+/* Project cover (project-cover.tsx): sky + still landscape behind the project's title row. */
+.v2-pj-cover { --pc-top: #AFC6EA; --pc-bottom: #EEF1FA; --pc-ink: #1E1C2B; --pc-glass: rgb(255 255 255 / .6); --pc-line: rgb(255 255 255 / .85);
+  --sc-far: #C3CDE8; --sc-mid: #A3B1D9; --sc-near: #8090C2; --sc-city: #97A5D0; --sc-lit: 0;
+  position: relative; isolation: isolate; overflow: hidden; min-height: 148px; margin: 2px 0 12px; border-radius: 20px;
+  background: linear-gradient(180deg, var(--pc-top), var(--pc-bottom) 82%); box-shadow: var(--card-shadow); }
+.v2-pj-cover[data-mood="dawn"] { --pc-top: #C9D6F0; --pc-bottom: #F7EADF; --sc-far: #CBC8E2; --sc-mid: #ABAAD2; --sc-near: #8A88B8; --sc-city: #A3A2CC; }
+.v2-pj-cover[data-mood="dusk"] { --pc-top: #A69BCF; --pc-bottom: #F2DCD2; --sc-far: #B3A6D1; --sc-mid: #9183BA; --sc-near: #66598F; --sc-city: #7E70A8; --sc-lit: .9; }
+.v2-pj-cover[data-mood="night"] { --pc-top: #2E3060; --pc-bottom: #6B6AA0; --pc-ink: #F6F5FB; --pc-glass: rgb(255 255 255 / .16); --pc-line: rgb(255 255 255 / .26);
+  --sc-far: #4D4D82; --sc-mid: #3B3B6C; --sc-near: #28284F; --sc-city: #34345F; --sc-lit: 1; }
+html[data-theme="dark"] .v2-pj-cover { --pc-top: #24365A; --pc-bottom: #2A2F45; --pc-ink: #F3F1F8; --pc-glass: rgb(255 255 255 / .1); --pc-line: rgb(255 255 255 / .16);
+  --sc-far: #3A4870; --sc-mid: #2F3B5E; --sc-near: #222B47; --sc-city: #2B3656; --sc-lit: .25; }
+html[data-theme="dark"] .v2-pj-cover[data-mood="dawn"] { --pc-top: #2C3556; --pc-bottom: #45394F; --sc-far: #4A4568; --sc-mid: #3B3657; --sc-near: #2A2742; --sc-city: #36314F; --sc-lit: .3; }
+html[data-theme="dark"] .v2-pj-cover[data-mood="dusk"] { --pc-top: #2B2652; --pc-bottom: #4A3954; --sc-far: #463C66; --sc-mid: #372E56; --sc-near: #251F3E; --sc-city: #2F284B; --sc-lit: .9; }
+html[data-theme="dark"] .v2-pj-cover[data-mood="night"] { --pc-top: #101333; --pc-bottom: #1F2247; --sc-far: #262A55; --sc-mid: #1C1F46; --sc-near: #121434; --sc-city: #191C3E; --sc-lit: 1; }
+.v2-pj-cover-land { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: 150px; }
+.v2-pj-cover-body { position: relative; padding: 12px 10px 96px 14px; color: var(--pc-ink); }
+/* The title row reads on the sky: ink per mood, glass buttons. */
+html[data-theme] .v2-root .v2-pj-cover .v2-project-head { margin: 0 !important; color: var(--pc-ink); }
+html[data-theme] .v2-root .v2-pj-cover .v2-project-head :is(h1, .v2-h1) { color: var(--pc-ink); }
+html[data-theme] .v2-root .v2-pj-cover .v2-icon-btn { background: var(--pc-glass); border: 1px solid var(--pc-line); color: var(--pc-ink); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+@media (min-width: 1024px) { .v2-pj-cover { min-height: 176px; } .v2-pj-cover-land { height: 170px; } .v2-pj-cover-body { padding-bottom: 112px; } }

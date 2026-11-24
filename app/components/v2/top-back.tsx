@@ -2,6 +2,10 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { useT } from "./settings/preferences";
+
+/** Screen names in Korean when English is off (2026-11-24). */
+const KO: Record<string, string> = { Home: "홈", Calendar: "일정", Attention: "메일", Projects: "프로젝트", Settings: "설정", Search: "검색", "This week": "이번 주", Back: "뒤로", Me: "내 정보" };
 
 /** `label` omitted: the previous app screen's name ("Home", "Projects", …), or "Back". */
 export type BackTarget = { label?: string; href?: string; onBack?: () => void };
@@ -55,9 +59,11 @@ export function useTopBack(target: BackTarget | null) {
 export default function TopBack({ label, href = "/", onBack, className = "" }: BackTarget & { className?: string }) {
   const router = useRouter();
   const auto = useSyncExternalStore(noop, previousName, () => "Back");
-  const name = label ?? auto;
+  const t = useT();
+  const raw = label ?? auto;
+  const name = KO[raw] ? t(raw, KO[raw]) : raw;
   const go = () => { if (onBack) onBack(); else if (openedInApp() && window.history.length > 1) router.back(); else router.push(href); };
-  return <button type="button" className={`v2-icon-link v2-icon-plain v2-top-back ${className}`} aria-label={name === "Back" ? "Back" : `Back to ${name}`} onClick={go}>
+  return <button type="button" className={`v2-icon-link v2-icon-plain v2-top-back ${className}`} aria-label={raw === "Back" ? name : t(`Back to ${name}`, `${name}(으)로 돌아가기`)} onClick={go}>
     <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" /><span aria-hidden="true">{name}</span>
   </button>;
 }

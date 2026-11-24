@@ -23,6 +23,7 @@ try {
  const p=await c.newPage(),row=p.locator('.home-hero-week');
  await p.goto(origin);await p.locator('#hh-week-input').waitFor({timeout:30000});
  assert.ok(!(await row.innerText()).includes('지난 주 전용 컨셉'),'no prior-week fallback');
+ assert.deepEqual(await p.locator('.v2-tabs .v2-tab').allInnerTexts(),['홈','일정','메일','프로젝트','내 정보'],'Korean tab labels');
  assert.equal(await row.getByRole('button',{name:'저장'}).count(),0,'no save button while empty');
  await p.locator('#hh-week-input').fill('  하나씩   꾸준히 ');
  await row.getByRole('button',{name:'저장'}).click();

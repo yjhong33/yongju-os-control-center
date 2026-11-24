@@ -28,6 +28,7 @@ try {
   assert.ok(['morning','day','evening','night'].includes(await page.locator('.home-hero').getAttribute('data-period')));
   await page.locator('.home-hero-weather .hh-chip').first().waitFor();
   await page.locator('.home-hero-week').waitFor();
+  assert.ok(await page.locator('.home-hero .sc-scenery').isVisible(),'landscape on the horizon');
   const heroBottom=await page.locator('.home-hero').evaluate(el=>el.getBoundingClientRect().bottom),firstCard=await page.locator('.v2-home-todo-list').evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(heroBottom<=firstCard,'hero sits above the cards');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow');

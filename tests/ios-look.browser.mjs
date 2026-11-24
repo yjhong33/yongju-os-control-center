@@ -45,13 +45,13 @@ try{
    if(u.pathname==='/api/calendar/events')return r.fulfill({json:{ok:true,connection:{state:'connected'},events}});
    return r.fulfill({json:{ok:true,state:'connected',changed:0}});});
   const look=()=>p.evaluate(()=>{const root=document.querySelector('.v2-root'),cs=getComputedStyle(root),panel=document.querySelector('.v2-home-todo, .v2-panel'),ps=panel&&getComputedStyle(panel);
-   return {bg:cs.backgroundImage==='none'?cs.backgroundColor:cs.backgroundImage,font:cs.fontFamily.split(',')[0],panelBg:ps?.backgroundImage&&ps.backgroundImage!=='none'?'glass':ps?.backgroundColor,blur:ps?.backdropFilter,sw:document.documentElement.scrollWidth-innerWidth};});
+   return {bg:cs.backgroundImage==='none'?cs.backgroundColor:cs.backgroundImage,font:cs.fontFamily.split(',')[0],panelBg:ps?.backgroundColor,blur:ps?.backdropFilter,sw:document.documentElement.scrollWidth-innerWidth};});
   // Home
   await p.goto(origin+'/');await p.locator('.v2-home-todo').first().waitFor({timeout:30000});await p.waitForTimeout(800);
   const home=await look();assert.equal(home.sw,0,'home: no sideways scroll');
-  assert.equal(home.bg,theme==='light'?'rgb(250, 249, 245)':'rgb(31, 30, 28)',`${theme}: plain background, dark is graphite not black (${home.bg})`);
-  // Light Home: cards are a soft white glass over the hero's sky fade (2026-11-24); dark stays solid graphite.
-  assert.equal(home.panelBg,theme==='light'?'glass':'rgb(41, 40, 38)',`${theme}: home card (${home.panelBg})`);
+  assert.equal(home.bg,theme==='light'?'rgb(245, 244, 249)':'rgb(21, 20, 30)',`${theme}: plain background, dark is night indigo not black (${home.bg})`);
+  // Home cards are the same solid cards as every screen (Round 7, 2026-11-24).
+  assert.equal(home.panelBg,theme==='light'?'rgb(255, 255, 255)':'rgb(31, 30, 43)',`${theme}: home card (${home.panelBg})`);
   assert.ok(!home.blur||home.blur==='none','no glass on cards');assert.match(home.font,/-apple-system/);
   // Today: rows are 14px regular, and consecutive rows have a hairline between them; the schedule carries a soft tint.
   await p.locator('.v2-today-allday li').nth(1).waitFor();await p.locator('.v2-today-list li').nth(1).waitFor();
@@ -61,7 +61,7 @@ try{
   assert.ok(today.allSep>0&&today.listSep>0,`${theme}: Today rows separated ${JSON.stringify(today)}`);
   assert.equal(today.allFont,'14px');assert.equal(today.titleFont,'14px');assert.equal(today.allWeight,'400');
   // Round 3: neutral cards (no hazy tints) with depth in Light; colour comes from pastel section tiles, each different.
-  if(theme==='dark')assert.equal(today.tint,today.todo,'schedule card is a plain card like 오늘 지킨 일');else assert.ok(['rgb(255, 255, 255)','rgba(0, 0, 0, 0)'].includes(today.tint),`light schedule has no hazy tint (${today.tint})`);
+  assert.equal(today.tint,today.todo,'schedule card is a plain card like 오늘 지킨 일');
   const tiles=await p.evaluate(()=>[...document.querySelectorAll('.v2-home-sec-head .v2-sec-glyph')].map(e=>getComputedStyle(e).backgroundColor));
   assert.ok(tiles.length>=3&&new Set(tiles).size===tiles.length,`${theme}: each section has its own pastel tile ${tiles}`);
   if(theme==='light')assert.notEqual(await p.locator('.v2-home-todo').evaluate(e=>getComputedStyle(e).boxShadow),'none','light cards have depth');
@@ -94,12 +94,13 @@ try{
   const sw=await p.evaluate(()=>[...document.querySelectorAll('.v2-swipe[data-open] .v2-swipe-btn')].map(b=>getComputedStyle(b).backgroundColor));
   assert.equal(sw.length,2);assert.ok(sw.every(c=>!/rgb\((0, 113, 227|215, 0, 21|10, 132, 255|255, 69, 58)\)/.test(c)),`soft swipe fills ${sw}`);
   await p.screenshot({path:`${out}/mail-swipe-${theme}.png`,clip:{x:0,y:0,width:390,height:420}});
-  // Settings › Display: one Dark mode switch (no Midnight/Light swatches); it flips the theme and back.
-  await p.goto(origin+'/settings');const dm=p.getByRole('switch',{name:'Dark mode'});await dm.waitFor();
-  assert.equal(await dm.getAttribute('aria-checked'),String(theme==='dark'));assert.equal(await p.locator('.v2-theme-swatch').count(),0);
+  // Settings › Display: Appearance is Day | Night (2026-11-24); choosing one flips the theme and back.
+  await p.goto(origin+'/settings');const ap=p.getByRole('group',{name:'Appearance'});await ap.waitFor();
+  const day=ap.getByRole('button',{name:'Day'}),night=ap.getByRole('button',{name:'Night'});
+  assert.equal(await night.getAttribute('aria-pressed'),String(theme==='dark'));assert.equal(await p.locator('.v2-theme-swatch').count(),0);
   await p.screenshot({path:`${out}/settings-${theme}.png`,clip:{x:0,y:0,width:390,height:520}});
-  await dm.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme==='dark'?'light':'dark');
-  await dm.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme);
+  await (theme==='dark'?day:night).click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme==='dark'?'light':'dark');
+  await (theme==='dark'?night:day).click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme);
   // 30 Days
   await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-items').first().waitFor();
   const tabsPos=await p.locator('.v2-30d-tabs').evaluate(e=>getComputedStyle(e).position);assert.notEqual(tabsPos,'sticky','기록/인사이트 bar scrolls with the page');await p.screenshot({path:`${out}/30days-${theme}.png`,fullPage:true});

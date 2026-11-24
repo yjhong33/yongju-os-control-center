@@ -8,7 +8,9 @@ import { usePrivateRead } from "../private-read";
 import ProjectSwatch from "../project/project-swatch";
 import { WEEKLY_PROJECT_LIMIT } from "../weekly/weekly-limits";
 import HomeProfilePhoto from "./home-profile-photo";
+import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
+import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
 
@@ -17,7 +19,8 @@ import "../weather/dynamic-sky.css";
  * person's name (onboarding / Settings › Name), the real weather, and this week's theme (written in place when empty).
  * Behind it a sky that follows the time of day (morning · day · evening · night) and the weather (clear · cloud · rain
  * · snow · fog) with slow CSS-only motion; still under Reduce motion. It reaches under the top bar and fades into the
- * page. The weather never shows a sample value: off or unavailable is said as such, with the place to set it.
+ * page. A vector landscape (mountains, a tower and a city; scenery.tsx) sits on the horizon and changes with both.
+ * The weather never shows a sample value: off or unavailable is said as such, with the place to set it.
  */
 type Summary = { state: string; text: string; detail: string | null; code: number | null; attribution: { name: string; url: string } | null; tone: string };
 type Concept = { title: string; body: string; projectIds?: string[]; version?: number };
@@ -97,21 +100,22 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     <div className="home-hero-sky" aria-hidden="true">
       <span className="hh-glow" /><span className="hh-stars" />
       <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
+      <Scenery className="hh-scenery" animated /><span className="hh-mist" />
       <span className="hh-rain" /><span className="hh-rain hh-rain2" /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
     </div>
-    <div className="home-hero-head">
-      <div className="home-hero-text">
-        <p className="home-hero-date v2-num">{dateLabel}</p>
-        <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? " " : <>{greeting}{name && <>,<br />{t(`${name}`, `${name}님`)}</>}</>}</h1>
+    <div className="home-hero-top">
+      <p className="home-hero-date v2-num">{dateLabel}</p>
+      <div className="home-hero-weather">
+        {!weather ? <span className="hh-chip"><Cloud size={15} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
+          : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={15} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
+          : weather.detail ? <details className="hh-more"><summary className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</summary>
+              <span className="hh-detail">{weather.detail}{weather.attribution && <> · <a href={weather.attribution.url} target="_blank" rel="noopener noreferrer">{weather.attribution.name}</a> (CC BY 4.0)</>}</span></details>
+          : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
       </div>
-      <HomeProfilePhoto />
     </div>
-    <div className="home-hero-weather">
-      {!weather ? <span className="hh-chip"><Cloud size={15} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
-        : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={15} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
-        : weather.detail ? <details className="hh-more"><summary className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</summary>
-            <span className="hh-detail">{weather.detail}{weather.attribution && <> · <a href={weather.attribution.url} target="_blank" rel="noopener noreferrer">{weather.attribution.name}</a> (CC BY 4.0)</>}</span></details>
-        : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
+    <div className="home-hero-head">
+      <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{greeting}{name && <>,<br />{t(`${name}`, `${name}님`)}</>}</>}</h1>
+      <HomeProfilePhoto />
     </div>
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
       <span className="hh-week-label">{t("This week", "이번 주")}</span>

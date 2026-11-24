@@ -412,3 +412,58 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row { padding-left: 35px; }
 html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-title-row > .v2-weekly-title { padding-left: 0; }
 html[data-theme] .v2-root .v2-weekly-card > .v2-weekly-projects-row { padding-left: 35px; }
+
+/* Round 7 — Curlio mood (2026-11-24, user reference "컬리오 홈 화면 리디자인 컨셉": "the background and colours don't
+   hang together; pick one colour mood"). One family everywhere, taken from the reference swatches: deep violet (actions,
+   checks, today), lavender, cream and a cool mist page. Light = mist page, white cards with a violet-tinted hairline;
+   Dark = night indigo, never black. Section tiles stay distinguishable but inside the same dusk family: violet
+   (habits · done), periwinkle (schedule), heather (projects), cream (mail · notes), sage (this week). Text pairs ≥ 4.5:1. */
+html[data-theme="light"] .v2-root {
+  --v2-bg: #F5F4F9; --v2-surface: #FFFFFF; --v2-surface-2: #F3F1F8; --v2-elevated: #FFFFFF;
+  --v2-line: #E3E0EC; --v2-line-soft: #ECEAF2; --v2-input-line: #D2CEDF;
+  --v2-text: #1E1C2B; --v2-text-2: #45425A; --v2-text-3: #67637C;
+  --v2-primary: #574B90; --v2-primary-hover: #4A3F7D; --v2-primary-soft: #ECE9F6; --v2-primary-ink: #4A3F7D; --v2-primary-line: #D3CDE9;
+  --v2-primary-soft-hover: #E2DEF2; --v2-on-primary: #FFFFFF; --v2-spin-track: #D3CDE9;
+  --v2-today-bg: rgb(87 75 144 / .06); --v2-selection: rgb(87 75 144 / .18);
+  --v2-seg-bg: #ECEAF3; --v2-hover: #F3F1F8; --v2-row-hover: #F7F6FA; --v2-placeholder: #8A869E; --v2-dash: #D2CEDF;
+  --v2-todo-cell: #F5F3F9; --v2-room: #F5F4F9; --v2-room-floor: #F5F4F9;
+  --v2-toast-bg: #2A2740; --v2-toast-ink: #FFFFFF; --v2-toast-link: #C9C0F2;
+  --v2-glass-bar: rgb(250 249 253 / .9); --v2-tabbar-bg: rgb(250 249 253 / .9); --v2-pop-bg: rgb(255 255 255 / .98);
+  --card-shadow: 0 0 0 1px rgb(60 45 110 / .05), 0 4px 16px rgb(60 45 110 / .06);
+  --hue-mint: #574B90; --hue-mint-bg: #ECE9F6; --hue-mint-fill: #7B6FBF;
+  --hue-sky: #3F5C9C; --hue-sky-bg: #E5EAF6; --hue-sky-fill: #7189C6;
+  --hue-lav: #6B5583; --hue-lav-bg: #F0E9F4; --hue-lav-fill: #A28DBA;
+  --hue-butter: #775B32; --hue-butter-bg: #F4ECDF; --hue-butter-fill: #C8A472;
+  --hue-peach: #436862; --hue-peach-bg: #E4EEEB; --hue-peach-fill: #7EA69F;
+  --v2-check: #7B6FBF; --v2-on-check: #FFFFFF; --v2-done: #574B90; --v2-done-bg: #ECE9F6;
+  --miss-bg: #F1EBE1; --miss-ink: #73603F; --miss-fill: #C3AE8A;
+  --v2-cal-event: #7189C6; --v2-cal-event-ink: #3F5C9C; --v2-cal-learn: #A28DBA; --v2-cal-learn-ink: #6B5583;
+  --v2-pc-blue: #7189C6; --v2-pc-blue-ink: #3F5C9C; --v2-pc-violet: #A28DBA; --v2-pc-violet-ink: #6B5583;
+  --v2-pc-green: #7EA69F; --v2-pc-green-ink: #436862; --v2-pc-amber: #C8A472; --v2-pc-amber-ink: #775B32;
+  accent-color: #574B90;
+}
+html[data-theme="dark"] .v2-root {
+  --v2-bg: #15141E; --v2-surface: #1F1E2B; --v2-surface-2: #282737; --v2-elevated: #282737;
+  --v2-line: #353447; --v2-line-soft: #2C2B3B; --v2-input-line: #474660;
+  --v2-text: #EEECF5; --v2-text-2: #CBC8DA; --v2-text-3: #A09CB5;
+  --v2-primary: #B3A8E8; --v2-primary-hover: #C4BBF0; --v2-primary-soft: #2C2945; --v2-primary-ink: #C9C0F2; --v2-primary-line: #463F6E;
+  --v2-primary-soft-hover: #35315A; --v2-on-primary: #17152A; --v2-spin-track: #463F6E;
+  --v2-today-bg: rgb(179 168 232 / .10); --v2-selection: rgb(179 168 232 / .28);
+  --v2-seg-bg: #2A2939; --v2-hover: #2A2939; --v2-row-hover: #232231; --v2-placeholder: #807C96; --v2-dash: #474660;
+  --v2-todo-cell: #282737; --v2-room: #15141E; --v2-room-floor: #15141E;
+  --v2-toast-bg: #EEECF5; --v2-toast-ink: #15141E; --v2-toast-link: #574B90;
+  --v2-glass-bar: rgb(31 30 43 / .88); --v2-tabbar-bg: rgb(31 30 43 / .88); --v2-pop-bg: rgb(40 39 55 / .98);
+  --card-shadow: inset 0 .5px 0 rgb(255 255 255 / .05);
+  --hue-mint: #C2B8F2; --hue-mint-bg: rgb(179 168 232 / .17); --hue-mint-fill: #9D90E0;
+  --hue-sky: #A9BCEE; --hue-sky-bg: rgb(150 172 230 / .16); --hue-sky-fill: #8199DA;
+  --hue-lav: #D6C2E4; --hue-lav-bg: rgb(206 184 222 / .15); --hue-lav-fill: #B89BCC;
+  --hue-butter: #E7CFA3; --hue-butter-bg: rgb(231 207 163 / .14); --hue-butter-fill: #D2B37C;
+  --hue-peach: #AFD0C9; --hue-peach-bg: rgb(160 203 194 / .15); --hue-peach-fill: #86B3AA;
+  --v2-check: #9D90E0; --v2-on-check: #17152A; --v2-done: #C2B8F2; --v2-done-bg: rgb(179 168 232 / .15);
+  --v2-cal-event: #8199DA; --v2-cal-event-ink: #A9BCEE; --v2-cal-learn: #B89BCC; --v2-cal-learn-ink: #D6C2E4;
+  accent-color: #B3A8E8;
+}
+html[data-theme="light"], html[data-theme="light"] body { background: #F5F4F9; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #15141E; }
+/* Today's tab and the current day read in the accent violet. */
+html[data-theme] .v2-root .v2-tab[aria-current="page"] { color: var(--v2-primary); }

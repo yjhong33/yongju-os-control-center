@@ -21,6 +21,7 @@ import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
 import { TopBarLead, type BackTarget } from "./top-back";
 import BrandHome from "./brand-home";
+import NavLabel from "./nav-label";
 import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs";
 
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
@@ -51,10 +52,10 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
           <BrandHome className="v2-brand" />
-          <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" />Search</Link>
+          <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" /><NavLabel k="search" en="Search" /></Link>
           {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
           <div className="v2-sidebar-spacer" />
-          <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" />Sign out</button></form>
+          <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" /><NavLabel k="signout" en="Sign out" /></button></form>
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
@@ -78,15 +79,15 @@ function SideLink({ item, active }: { item: NavItem; active: NavKey }) {
   const Icon = ICONS[item.key];
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
-  if (!href) return <span className="v2-nav" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}<span className="v2-soon">Soon</span></span>;
-  return <IntentLink className="v2-nav" href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" />{item.label}{item.key === "attention" && <AttentionTabBadge variant="side" />}</IntentLink>;
+  if (!href) return <span className="v2-nav" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-soon">Soon</span></span>;
+  return <IntentLink className="v2-nav" href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} />{item.key === "attention" && <AttentionTabBadge variant="side" />}</IntentLink>;
 }
 
 function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
   const Icon = ICONS[item.key];
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
-  if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" />{item.label}<span className="v2-sr-only"> (coming soon)</span></span>;
-  if (item.key === "attention") return <IntentLink className="v2-tab" href={href} aria-current={current}><span className="v2-tab-icon-wrap"><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><AttentionTabBadge variant="tab" /></span>{item.label}</IntentLink>;
-  return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" />{item.label}</IntentLink>;
+  if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-sr-only"> (coming soon)</span></span>;
+  if (item.key === "attention") return <IntentLink className="v2-tab" href={href} aria-current={current}><span className="v2-tab-icon-wrap"><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><AttentionTabBadge variant="tab" /></span><NavLabel k={item.key} en={item.label} /></IntentLink>;
+  return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /></IntentLink>;
 }

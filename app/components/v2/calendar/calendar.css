@@ -198,7 +198,7 @@
    that echoes the wordmark. Sized to the panel width; never takes pointer input; fades in when the month changes. */
 .v2-cal-main:has(> .v2-cal-watermark) { position: relative; overflow: hidden; isolation: isolate; container-type: inline-size; }
 .v2-cal-watermark { position: absolute; z-index: -1; left: 50%; top: 56%; transform: translate(-50%, -50%); pointer-events: none; user-select: none; white-space: nowrap;
-  font-family: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif; font-weight: 600; font-size: min(40cqw, 340px); line-height: 1; letter-spacing: -.03em;
+  font-family: inherit; font-weight: 600; font-size: min(40cqw, 340px); line-height: 1; letter-spacing: -.03em;
   color: var(--v2-text); opacity: .065; animation: v2-cal-wm-in 360ms var(--v2-ease, ease-out) both; }
 @keyframes v2-cal-wm-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: .065; transform: translate(-50%, -50%); } }
 @media (prefers-reduced-motion: reduce) { .v2-cal-watermark { animation: none; } }

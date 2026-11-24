@@ -4,7 +4,7 @@ import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
   AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, Moon, SignOut,
-  Sparkle, SquaresFour, Target, TextAa, Translate, Wind, Wrench,
+  Sparkle, SquaresFour, Sun, Target, TextAa, Translate, Wind, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -109,7 +109,7 @@ export default function SettingsScreen() {
   const chooseDark = (next: boolean) => {
     setDark(next);
     document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#1F1E1C" : "#FAF9F5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#15141E" : "#F5F4F9");
     try { localStorage.setItem("yj-theme", next ? "dark" : "light"); } catch { /* this visit only */ }
   };
 
@@ -126,11 +126,15 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title={t("Display", "화면")} id="display-h">
-        <SwitchRow icon={Moon} tone="lav" label={t("Dark mode", "다크 모드")} checked={dark} onChange={chooseDark} />
+        {/* 2026-11-24 (user): 화면 모드 낮 · 밤; the language switch reads 언어 (영어) / Language (Korean). */}
+        <SegmentRow<"light" | "dark"> icon={dark ? Moon : Sun} tone="lav" label={t("Appearance", "화면 모드")} value={dark ? "dark" : "light"}
+          options={[{ id: "light", label: t("Day", "낮"), name: t("Day", "낮") }, { id: "dark", label: t("Night", "밤"), name: t("Night", "밤") }]} onChange={v => chooseDark(v === "dark")} />
         <SegmentRow icon={TextAa} tone="lav" label={t("Text size", "글자 크기")} value={prefs.textSize} options={TEXT_SIZES.map(o => ({ ...o, name: t(o.name, TEXT_SIZE_KO[o.id]) }))} onChange={v => setPref("textSize", v)} />
-        <SwitchRow icon={Wind} tone="grey" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
-        {/* Both apps (2026-11-24): off = Settings and dates in Korean (default); on = English, as before. */}
-        {<SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.english} onChange={v => setPref("english", v)} />}
+        <SwitchRow icon={Translate} tone="lav" label={t("Language (Korean)", "언어 (영어)")} checked={prefs.english} onChange={v => setPref("english", v)} />
+      </Group>
+
+      <Group title={t("Motion", "움직임")} id="motion-h">
+        <SwitchRow icon={Wind} tone="sky" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
       </Group>
 
       <Group title={t("General", "일반")} id="general-h">

@@ -327,9 +327,6 @@ export default function OnboardingFlow() {
 
   return (
     <div className="cf-root" lang="ko" data-private-shell-loading={ready ? undefined : ""}>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400&display=swap" />
       <svg className="cf-forest" aria-hidden="true" viewBox={FOREST_VIEWBOX} preserveAspectRatio="xMidYMax slice" dangerouslySetInnerHTML={{ __html: FOREST_SVG }} />
       <main className="cf-main" data-leaving={leaving ? "" : undefined} key={step}>
         {top}

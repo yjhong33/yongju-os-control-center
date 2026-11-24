@@ -1,0 +1,20 @@
+/* Landscape fills (scenery.tsx). Callers set the --sc-* colours; these defaults are a light daytime ridge. */
+.sc-scenery { display: block; width: 100%; height: 100%; overflow: visible; }
+.sc-far2 { fill: var(--sc-far, #C3CDE8); opacity: .42; transition: fill 600ms ease; }
+.sc-far { fill: var(--sc-far, #C3CDE8); transition: fill 600ms ease; }
+.sc-mid { fill: var(--sc-mid, #A3B1D9); transition: fill 600ms ease; }
+.sc-near { fill: var(--sc-near, #8090C2); transition: fill 600ms ease; }
+.sc-city { fill: var(--sc-city, var(--sc-mid, #97A5D0)); opacity: .9; transition: fill 600ms ease; }
+.sc-caps { fill: var(--sc-snow, #FFFFFF); opacity: var(--sc-caps, 0); }
+.sc-win { fill: var(--sc-light, #FFE2A6); opacity: var(--sc-lit, 0); transition: opacity 600ms ease; }
+.sc-beacon { fill: #FFC57A; opacity: var(--sc-lit, 0); }
+.sc-birds { display: none; }
+.sc-birds path { fill: none; stroke: var(--sc-bird, rgb(50 55 90 / .45)); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.sc-scenery[data-animated] .sc-win { animation: sc-twinkle 5.5s ease-in-out infinite alternate; }
+.sc-scenery[data-animated] .sc-beacon { animation: sc-blink 2.4s steps(2, jump-none) infinite; }
+.sc-scenery[data-animated] .sc-birds { animation: sc-fly 42s linear infinite; }
+@keyframes sc-twinkle { to { opacity: calc(var(--sc-lit, 0) * .72); } }
+@keyframes sc-blink { 50% { opacity: 0; } }
+@keyframes sc-fly { from { transform: translate(360px, 74px); } to { transform: translate(840px, 34px); } }
+@media (prefers-reduced-motion: reduce) { .sc-scenery * { animation: none !important; } }
+html[data-motion="reduce"] .sc-scenery * { animation: none !important; }

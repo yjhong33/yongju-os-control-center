@@ -125,3 +125,17 @@ this as the app's design direction and review the whole app.
   the Title row), calendar-fill-delete, ux16 calendar end time, thirty-days-manage (updated copy), save-label-light,
   dock-fixed-ios. `home-weekly-concept.browser.mjs` fails at its error-state step since the Home bootstrap
   (2026-11-20) serves the weekly card — pre-existing, unrelated to this change.
+
+## Round 7 — Curlio mood (2026-11-24)
+
+Request: unify colours and type with the "컬리오 홈 화면 리디자인 컨셉" reference; animated, weather-linked Home sky with
+mountains and a city; scenic project headers; Korean tabs; Settings › 화면 모드 낮/밤, 언어 (영어), 움직임 › 동작 줄이기.
+
+| Area | Change |
+| --- | --- |
+| Tokens | Violet / lavender / cream / mist (Light), night indigo (Dark) — `theme-ios.css` Round 7. |
+| Type | System font stack everywhere (onboarding's Noto/serif and the calendar serif watermark removed). |
+| Home | Hero sky + vector landscape (`home/scenery.tsx`): 4 periods × clear/cloud/rain/storm/snow/fog, CSS motion, still under Reduce motion. Home cards solid like every screen. |
+| Projects | Still landscape cover behind the title row, mood per project (`project/project-cover.tsx`). |
+
+Verification: `tests/ios-look.browser.mjs`, `tests/home-redesign.browser.mjs`, `tests/home-weekly-concept.browser.mjs`, `tests/settings-preferences.browser.mjs`.

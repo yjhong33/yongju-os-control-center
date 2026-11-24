@@ -67,7 +67,7 @@ function useTheme() {
   const choose = (next: "light" | "dark") => {
     setDark(next === "dark");
     document.documentElement.setAttribute("data-theme", next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#1F1E1C" : "#FAF9F5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#15141E" : "#F5F4F9");
     try { localStorage.setItem("yj-theme", next); } catch { /* this visit only */ }
   };
   return [dark ? "dark" : "light", choose] as const;

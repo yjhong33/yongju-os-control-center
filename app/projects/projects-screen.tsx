@@ -14,6 +14,7 @@ import { applyOrder, appearanceFor, readDisplaySettings, saveDisplaySettings, us
 import { useGridDrag } from "@/app/components/v2/project/project-grid-drag";
 import { notify } from "@/app/components/v2/notice";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
+import ProjectCover from "@/app/components/v2/project/project-cover";
 import { keepDots } from "@/app/components/v2/text";
 import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
 import ProjectTitle from "@/app/components/v2/project/project-title";
@@ -158,7 +159,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   return <>
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
-    <header className="v2-page-head"><h1 className="v2-h1">Projects</h1></header>
+    <header className="v2-page-head"><h1 className="v2-h1">{t("Projects", "프로젝트")}</h1></header>
     {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
@@ -212,12 +213,14 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
   // UX-18: one "Edit project" form for name, short description, icon and colour (was an inline rename only).
   return <>
     <div>
-      <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
-        <ProjectSwatch projectId={project.id} size={16} />
-        <ProjectTitle title={projectDisplayTitle(project.title)} />
-        {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
-        {!project.archivedAt&&<span className="v2-quick-row"><button type="button" className="v2-icon-btn" aria-label="Edit project" aria-expanded={editing} onClick={()=>setEditing(v=>!v)}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></span>}
-      </header>
+      <ProjectCover projectId={project.id}>
+        <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
+          <ProjectSwatch projectId={project.id} size={16} />
+          <ProjectTitle title={projectDisplayTitle(project.title)} />
+          {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
+          {!project.archivedAt&&<span className="v2-quick-row"><button type="button" className="v2-icon-btn" aria-label="Edit project" aria-expanded={editing} onClick={()=>setEditing(v=>!v)}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></span>}
+        </header>
+      </ProjectCover>
       <ProjectStateBanner project={project} onChanged={stateChanged} />
       {projectError&&<p className="v2-meta" role="alert">Couldn’t save the project ({projectError}). Check the latest state.</p>}
       <ConfirmDialog open={archiving} title="Archive this project?" confirmLabel="Archive" busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>“{project.title}” leaves the active lists. Its notes, materials, learning records and links are kept, and it can be restored.</ConfirmDialog>

@@ -19,7 +19,7 @@ try{
  // Attention badge: a mocked summary with 7 unconfirmed.
  await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ await p.goto(origin+'/settings');await p.getByRole('group',{name:'Appearance'}).waitFor();
  // badge visible, then off
  await p.locator('.v2-tab-badge').first().waitFor({timeout:15000});
  await p.getByRole('switch',{name:'Badge on Attention tab'}).click();
@@ -35,7 +35,7 @@ try{
  await p.getByLabel('Open app to').selectOption('30days');
  assert.equal(await p.locator('.v2-st-pick',{hasText:'Open app to'}).locator('.v2-st-value').innerText(),'30 Days');
  // persisted across reload, applied before paint
- await p.reload();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ await p.reload();await p.getByRole('group',{name:'Appearance'}).waitFor();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
  assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
  // calendar default view
@@ -99,7 +99,7 @@ try{
  await p.goto(origin+'/');await p.locator('.home-hero').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
  await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
- await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Dark mode'}).waitFor();
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('group',{name:'Appearance'}).waitFor();
  await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
  // Navigation review (2026-11-23, docs/design/navigation-map.md).
  // Calendar: a day view offers ‹ <Month> back to the month.
