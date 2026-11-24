@@ -10,8 +10,8 @@ export const V2_PRIMARY_NAV = Object.freeze([
   // NA-01 (2026-11-11): Needs Attention is its own tab, third in the bar. The badge counts mail to confirm (no Promotions).
   Object.freeze({ key: "attention", label: "Attention", href: "/attention", available: true }),
   Object.freeze({ key: "projects", label: "Projects", href: "/projects", available: true }),
-  // Friends' build (2026-11-23): the last tab is My page (/profile); Settings opens from there.
-  Object.freeze(__APP_EDITION__ === "friends" ? { key: "settings", label: "Me", href: "/profile", available: true } : { key: "settings", label: "Settings", href: "/settings", available: true }),
+  // Both apps (2026-11-24, the personal app is the friends' beta): the last tab is My page (/profile); Settings opens from there.
+  Object.freeze({ key: "settings", label: "Me", href: "/profile", available: true }),
 ]);
 
 export const V2_NAV_KEYS = Object.freeze(V2_PRIMARY_NAV.map(item => item.key));

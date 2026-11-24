@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { FOREST_SVG, FOREST_VIEWBOX } from "./forest-art";
 import { setPref } from "@/app/components/v2/settings/preferences";
 import { saveCurrentLocation } from "@/app/components/v2/weather/current-location";
@@ -86,7 +85,6 @@ export default function OnboardingFlow() {
 
   // Restore after a reload or a round trip through Google; skip for people who already finished (HANDOFF §1).
   useEffect(() => {
-    if (!IS_FRIENDS) { window.location.replace("/"); return; }
     let alive = true;
     const url = new URL(window.location.href);
     const saved = readSaved();

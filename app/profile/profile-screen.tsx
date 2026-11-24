@@ -5,13 +5,13 @@ import { ArrowCounterClockwise, CalendarDots, CloudSun, EnvelopeSimple, GearSix,
 import AppShell from "../components/v2/app-shell";
 import { Group, NavRow, SegmentRow, SwitchRow } from "../components/v2/settings/settings-list";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
-import { connectionWord, setPref, usePrefs, useT } from "../components/v2/settings/preferences";
+import { connectionWord, setPref, shownName, usePrefs, useT } from "../components/v2/settings/preferences";
 import { notify } from "../components/v2/notice";
 import { saveCurrentLocation } from "../components/v2/weather/current-location";
 import { thirtyDaysApi, type ThirtyDayView } from "../components/v2/personal-os/thirty-days-data";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { kstToday } from "@/lib/personal-os/model.mjs";
-import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
+import { IS_FRIENDS, THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import { dateLocale } from "@/lib/ui-locale.mjs";
 import "../components/v2/settings/settings.css";
 import "./profile.css";
@@ -96,7 +96,8 @@ export default function ProfileScreen() {
     } catch { notify("초대 링크를 가져오지 못했어요"); }
   };
 
-  const name = profile?.displayName ?? null;
+  // Personal app: no onboarding name yet, so the header name (Settings › Name) stands in.
+  const name = profile?.displayName ?? (IS_FRIENDS ? null : shownName(prefs) || null);
   const exp = progress?.view.experiment;
   const day = exp ? Math.max(0, Math.min(exp.totalDays, exp.dayNumber)) : null;
 

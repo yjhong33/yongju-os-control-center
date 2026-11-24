@@ -71,7 +71,6 @@ const TEXT_SIZE_KO: Record<TextSize, string> = { small: "작은 글자", default
 export default function SettingsScreen() {
   // Friends' build: Google sends people back here after Calendar/Gmail consent; mid-onboarding they continue there.
   useEffect(() => {
-    if (!IS_FRIENDS) return;
     try { const saved = JSON.parse(sessionStorage.getItem("curlio-onboarding") ?? "null"); if (saved?.pending) window.location.replace("/onboarding" + window.location.search); } catch { /* stay in Settings */ }
   }, []);
   const [view, setView] = useState<{ page: Page; anchor: string | null }>(() => readLocation());
@@ -114,7 +113,7 @@ export default function SettingsScreen() {
 
   const page = view.page;
   const t = useT();
-  return <AppShell active="settings" maxWidth={640} back={page ? { label: t("Settings", "설정"), href: "/settings", onBack: back } : IS_FRIENDS ? { label: t("Me", "내 정보"), href: "/profile" } : undefined}>
+  return <AppShell active="settings" maxWidth={640} back={page ? { label: t("Settings", "설정"), href: "/settings", onBack: back } : { label: t("Me", "내 정보"), href: "/profile" }}>
     {page ? <header className="v2-st-head"><h1 className="v2-st-title">{t(PAGES[page], PAGES_KO[page])}</h1></header> : <header className="v2-page-head"><h1 className="v2-h1">{t("Settings", "설정")}</h1></header>}
 
     {!page && <div className="v2-st-stack">
@@ -128,14 +127,14 @@ export default function SettingsScreen() {
         <SwitchRow icon={Moon} tone="lav" label={t("Dark mode", "다크 모드")} checked={dark} onChange={chooseDark} />
         <SegmentRow icon={TextAa} tone="lav" label={t("Text size", "글자 크기")} value={prefs.textSize} options={TEXT_SIZES.map(o => ({ ...o, name: t(o.name, TEXT_SIZE_KO[o.id]) }))} onChange={v => setPref("textSize", v)} />
         <SwitchRow icon={Wind} tone="grey" label={t("Reduce motion", "동작 줄이기")} checked={prefs.reduceMotion} onChange={v => setPref("reduceMotion", v)} />
-        {/* Friends' build (2026-11-23): off = Settings and dates in Korean (default); on = English, as before. */}
-        {IS_FRIENDS && <SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />}
+        {/* Both apps (2026-11-24): off = Settings and dates in Korean (default); on = English, as before. */}
+        {<SwitchRow icon={Translate} tone="lav" label={t("English dominant", "영어 우선 (English)")} checked={prefs.englishFirst} onChange={v => setPref("englishFirst", v)} />}
       </Group>
 
       <Group title={t("General", "일반")} id="general-h">
         <SelectRow<StartScreen> icon={AppWindow} tone="mint" label={t("Open app to", "시작 화면")} value={prefs.startScreen} options={START_SCREENS.map(s => ({ id: s.id, label: t(s.label, START_KO[s.id]) }))} onChange={v => setPref("startScreen", v)} />
         <NavRow icon={SquaresFour} tone="mint" label={t("Home layout", "홈 화면 편집")} href="/?edit=layout" />
-        {IS_FRIENDS && <NavRow icon={Sparkle} tone="mint" label={t("Getting started", "처음 설정 다시 하기")} href="/onboarding?again=1" />}
+        {<NavRow icon={Sparkle} tone="mint" label={t("Getting started", "처음 설정 다시 하기")} href="/onboarding?again=1" />}
         <WeatherRow />
       </Group>
 
@@ -156,7 +155,7 @@ export default function SettingsScreen() {
 
       <Group title={t("Data", "데이터")} id="data-h">
         <NavRow icon={DownloadSimple} tone="grey" label={t("Export my records", "내 기록 내보내기")} value="JSON" href="/api/account/export" download />
-        {!IS_FRIENDS && <NavRow icon={Wrench} tone="grey" label="Advanced" onClick={() => openPage("advanced")} />}
+        {!IS_FRIENDS && <NavRow icon={Wrench} tone="grey" label={t("Advanced", "고급")} onClick={() => openPage("advanced")} />}
       </Group>
 
       <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>

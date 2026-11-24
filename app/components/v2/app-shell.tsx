@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import IntentLink from "./intent-link";
 import { LogOut, Search } from "lucide-react";
-import { CalendarDots, GearSix, House, Kanban, Tray, UserCircle } from "@phosphor-icons/react/ssr";
+import { CalendarDots, House, Kanban, Tray, UserCircle } from "@phosphor-icons/react/ssr";
 import AttentionTabBadge from "./attention/attention-tab-badge";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
@@ -26,7 +26,7 @@ import { V2_NAV_PARENT, V2_PRIMARY_NAV, resolveNavHref } from "./nav-config.mjs"
 type NavKey = "home" | "calendar" | "attention" | "projects" | "archive" | "settings" | "none";
 type NavItem = { key: string; label: string; href: string; available: boolean; interimHref?: string; pendingReason?: string };
 
-const ICONS: Record<string, PhosphorIcon> = { home: House, calendar: CalendarDots, attention: Tray, projects: Kanban, settings: __APP_EDITION__ === "friends" ? UserCircle : GearSix };
+const ICONS: Record<string, PhosphorIcon> = { home: House, calendar: CalendarDots, attention: Tray, projects: Kanban, settings: UserCircle };
 
 /** v2 app shell (UX-02): 220px left menu at ≥1024px, bottom five tabs (Home · Calendar · Attention · Projects · Settings) below.
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).

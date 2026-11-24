@@ -14,7 +14,7 @@ export type CalendarDefault = "month" | "week" | "day";
  *  englishFirst (2026-11-23, friends' build): off = Settings and dates in Korean (the friends' default); on = English as before. */
 export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; englishFirst: boolean };
 
-export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, englishFirst: __APP_EDITION__ !== "friends" };
+export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, englishFirst: false };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "Curlio" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
