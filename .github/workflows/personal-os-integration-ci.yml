@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install pinned dependencies
         run: |
           corepack enable
@@ -44,3 +48,16 @@ jobs:
         run: pnpm test:personal-os:e2e
       - name: Run complete unit and integration suite
         run: pnpm test:all
+      - name: Package verified Worker
+        run: |
+          git rev-parse HEAD^{tree} > verified-tree.txt
+          tar -czf verified-worker.tar.gz dist
+          sha256sum verified-worker.tar.gz > verified-worker.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-worker
+          path: |
+            verified-tree.txt
+            verified-worker.tar.gz
+            verified-worker.sha256
+          retention-days: 7
