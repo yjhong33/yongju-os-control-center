@@ -48,10 +48,10 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
     const found = validateConcept(draft);
     setErrors(found);
     if (!live || Object.keys(found).length) return;
-    setStatus({ tone: "busy", text: "Saving…" });
+    setStatus({ tone: "busy", text: "" }); // the Save button shows "Saving…"; success is the app-wide "Saved" toast (2026-11-24: no status lines)
     live.save({ weekStart, ...draft, expectedVersion: loaded.item?.version ?? 0 }).then(item => {
       setLoaded(current => ({ ...current, item }));
-      setStatus({ tone: "ok", text: "Saved. It stays after refresh. Nothing is entered in Notion." });
+      setStatus(null);
     }, (error: { code?: string }) => {
       setStatus(error?.code === "version_conflict"
         ? { tone: "conflict", text: "It changed elsewhere first. Load the latest and compare." }
@@ -94,7 +94,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
               <textarea className="v2-control" rows={5} value={draft.body} maxLength={LIMITS.body} onChange={e => setDraft(d => ({ ...d, body: e.target.value }))} placeholder="What you’ll do this week, and why." disabled={busy} />
             </label>
             <fieldset className="v2-weekly-projects" disabled={busy || !caps.projects}>
-              <legend className="v2-label">Related projects <span className="v2-meta" style={{ fontWeight: 400 }}>· up to {WEEKLY_PROJECT_LIMIT}</span></legend>
+              <legend className="v2-label">Related projects</legend>
               {projects.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>No projects. <Link href="/projects">Create a project</Link></p> : (
                 <div className="v2-chips" role="group" aria-label="Related projects">{projects.map(p => <button key={p.id} type="button" className="v2-chip" aria-pressed={draft.projectIds.includes(p.id)} disabled={!draft.projectIds.includes(p.id) && draft.projectIds.length >= WEEKLY_PROJECT_LIMIT} onClick={() => toggleProject(p.id)}>{p.title}</button>)}</div>
               )}
@@ -105,11 +105,10 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
               <textarea className="v2-control" rows={3} aria-label="Weekly reflection" value={draft.retrospective} maxLength={LIMITS.retrospective} onChange={e => setDraft(d => ({ ...d, retrospective: e.target.value }))} placeholder="What went well, what to change" disabled={busy || !caps.retrospective} />
             </details>
             <div className="v2-form-actions">
-              <button type="submit" className="v2-btn v2-btn-primary" disabled={!live || busy} aria-describedby="weekly-save-note">{busy ? "Saving…" : live ? "Save" : `Save · ${WEEKLY_BACKEND.pendingLabel}`}</button>
-              <span id="weekly-save-note" className="v2-meta">{live ? (loaded.item ? `Last saved ${new Date(loaded.item.updatedAt).toLocaleString("en-GB", { timeZone: "Asia/Seoul" })} · version ${loaded.item.version}` : "Not saved yet") : "Available once the save API is connected."}</span>
+              <button type="submit" className="v2-btn v2-btn-primary" disabled={!live || busy} >{busy ? "Saving…" : live ? "Save" : `Save · ${WEEKLY_BACKEND.pendingLabel}`}</button>
               {status?.tone === "conflict" && <button type="button" className="v2-btn" onClick={reload}>Load latest</button>}
             </div>
-            <div aria-live="polite">{status && <p className={`v2-alert ${status.tone === "error" ? "v2-alert-danger" : "v2-alert-info"}`} role={status.tone === "error" || status.tone === "conflict" ? "alert" : "status"} style={{ margin: 0 }}>{status.text}</p>}</div>
+            <div aria-live="polite">{status?.text && <p className={`v2-alert ${status.tone === "error" ? "v2-alert-danger" : "v2-alert-info"}`} role={status.tone === "error" || status.tone === "conflict" ? "alert" : "status"} style={{ margin: 0 }}>{status.text}</p>}</div>
           </form>
         )}
       </section>

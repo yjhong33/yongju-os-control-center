@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CloudSun, EnvelopeSimple, Trash, ClockCounterClockwise } from "@phosphor-icons/react/ssr";
+import { CloudSun, EnvelopeSimple, Trash } from "@phosphor-icons/react/ssr";
 import { usePrivateRead } from "../private-read";
 import { notify } from "../notice";
 import { gmailErrorText } from "./gmail-errors";
 import { Group, SelectRow, SwitchRow, Tile } from "./settings-list";
 import { useT } from "./preferences";
-import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 /* Rows of the Settings main list and the Mail page that read or save account data through the existing APIs. */
 
@@ -34,7 +33,6 @@ export function useGmailValue() {
   return ["connected", "cached", "authorized_read_pending"].includes(s.state) ? "On" : "Off";
 }
 
-const kst = (ms: number) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 /** Settings › Mail: the Gmail account, whether Delete in Attention moves mail to Gmail's Trash, and the last check. */
 export function MailAccount() {
@@ -55,7 +53,6 @@ export function MailAccount() {
         {s?.configured && (s.state === "not_connected" || reconnect) && <form action="/api/gmail/connect" method="get" className="v2-st-inline"><button type="submit" className="v2-btn v2-btn-primary v2-st-btn">{reconnect ? t("Reconnect", "다시 연결") : t("Connect", "연결")}</button></form>}
       </div></li>
       {s?.configured && linked && <SwitchRow icon={Trash} tone="grey" label={t("Delete moves to Gmail Trash", "삭제하면 Gmail 휴지통으로")} checked={modify ?? deleteOn} onChange={setModify} />}
-      {s?.lastSuccessAt ? <li><div className="v2-st-row"><Tile icon={ClockCounterClockwise} tone="grey" /><span className="v2-st-label">{t("Last checked", "마지막 확인")}</span><span className="v2-st-value v2-num">{kst(s.lastSuccessAt)}</span></div></li> : null}
     </Group>
     {reconnect && <p className="v2-st-note v2-danger-text" role="alert">{gmailErrorText(reconnect)}</p>}
     {read.error && <p className="v2-st-note v2-danger-text" role="alert">{t("Couldn’t load Gmail.", "Gmail을 불러오지 못했어요.")} <button type="button" className="v2-link-btn" onClick={read.retry}>{t("Try again", "다시 시도")}</button></p>}

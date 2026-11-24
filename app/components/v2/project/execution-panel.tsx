@@ -72,7 +72,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
         // Server queues linked projects itself (notionQueue); manual retry only when it reports retry_required.
         setPendingFields(queue.state === "retry_required" ? changedFields(before, saved) : []);
         setNotion(queue.state === "queued" ? { state: queue.item?.state ?? "pending" } : queue.state === "retry_required" ? { error: `Couldn’t queue it — ${describeNotionError(queue.code ?? "invalid_state")}` } : {});
-        setMessage(queue.state === "queued" ? "Saved on the site and queued for Notion — not sent yet (preview and apply in Settings)." : "Saved on the site and confirmed. Nothing was sent to Notion.");
+        setMessage(queue.state === "queued" ? "Queued for Notion." : "");
         setUndo(before);
         if (undoTimer.current) clearTimeout(undoTimer.current);
         undoTimer.current = setTimeout(() => setUndo(null), 5000);
@@ -112,7 +112,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
     setSite("saving");
     source.update(project.id, { expectedVersion: item.version, ...patch(item, toDraft(previous)) })
       .then(() => load())
-      .then(() => { setSite("saved"); setPendingFields([]); setMessage("Undone on the site. Nothing was sent to Notion."); void refreshProjects(); })
+      .then(() => { setSite("saved"); setPendingFields([]); setMessage("Undone."); void refreshProjects(); })
       .catch(error => { const code = errorCode(error); setSite(code === "version_conflict" ? "conflict" : "failed"); setMessage(`Couldn’t undo. ${PROJECT_ERRORS[code as keyof typeof PROJECT_ERRORS] ?? ""}`); if (code === "version_conflict") void load(true); });
   };
 
@@ -182,7 +182,7 @@ export default function ExecutionPanel({ project, goals = [], defaultOpen = fals
         </>
       )}
       <dl className="v2-exec-status">
-        <div><dt>Saved on site</dt><dd><StatusBadge tone={siteLabel.tone as BadgeTone}>{siteLabel.label}</StatusBadge>{ready && <span className="v2-meta v2-num">Version {new Date(item.version).toLocaleString("en-US", { timeZone: "Asia/Seoul" })}</span>}</dd></div>
+        <div><dt>Saved on site</dt><dd><StatusBadge tone={siteLabel.tone as BadgeTone}>{siteLabel.label}</StatusBadge></dd></div>
         <div><dt>Notion sync</dt><dd>
           <StatusBadge tone={notionLabel.tone as BadgeTone}>{notionLabel.label}</StatusBadge>
           {link && <a href={link.originalUrl} target="_blank" rel="noopener noreferrer">Original ↗</a>}

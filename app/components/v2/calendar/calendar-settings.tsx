@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, type BadgeTone } from "../ui";
 import { useT } from "../settings/preferences";
 import { CALENDAR_STATE, CalendarApiError, addDays, createCalendarHttpSource, describeCalendarError } from "@/lib/integrations/calendar.mjs";
-import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
 type Status = { canEdit?: boolean; readOnly?: boolean; canCreate?: boolean; manualCreateEnabled?: boolean; canSelectCalendar?: boolean; needsCalendarSelectionAuthorization?: boolean; needsReauthorization?: boolean; state: keyof typeof CALENDAR_STATE; configured: boolean; canWrite: boolean; lastSuccessAt: string | null; failure: string | null; source: string };
 
@@ -65,7 +64,7 @@ export default function CalendarSettings({ todayIso }: { todayIso: string }) {
         {status && <StatusBadge tone={(!status.configured ? "neutral" : !connected ? state!.tone : status.canCreate ? "done" : status.needsReauthorization ? "deadline" : "unverified") as BadgeTone}>
           {!status.configured ? t("Unavailable", "사용 불가") : !connected ? t(state!.label, status.state === "not_connected" ? "연결 안 됨" : state!.label) : status.canCreate ? status.canEdit ? t("Connected · can add and edit events", "연결됨 · 일정 추가·수정 가능") : t("Connected · can add events", "연결됨 · 일정 추가 가능") : status.needsReauthorization ? t("Connected · reconnect to add events", "연결됨 · 일정을 추가하려면 다시 연결") : t("Connected · read only", "연결됨 · 읽기 전용")}</StatusBadge>}
       </div>
-      {connected && <p className="v2-meta" style={{ margin: 0 }}>{t("Last sync", "마지막 동기화")} {status?.lastSuccessAt ? new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(status.lastSuccessAt)) : t("never", "없음")}{status?.source === "local_fixture" ? " · sample data (not real Google)" : ""}</p>}
+      {connected && status?.source === "local_fixture" && <p className="v2-meta" style={{ margin: 0 }}>{t("Sample data (not real Google)", "예시 데이터 (실제 Google 아님)")}</p>}
       {status?.failure && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>{describeCalendarError(status.failure)}</p>}
       <div className="v2-form-actions">
         {connected && status?.configured && status.manualCreateEnabled && status.needsCalendarSelectionAuthorization && <a href={source.selectionConnectUrl} className="v2-btn v2-btn-soft">{t("Choose calendars and grant access", "캘린더 고르고 권한 주기")}</a>}

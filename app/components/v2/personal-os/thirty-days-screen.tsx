@@ -29,7 +29,6 @@ const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const HISTORY_DAYS = 7;
-const timeKo = (ms: number) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
 // Session memory (user decision 2026-11-17, option A): today's record from this tab's last visit, kept in memory only for
 // 5 minutes, is shown at once when the screen opens again; the fresh read replaces it. Dropped on 401.
@@ -420,7 +419,7 @@ export default function ThirtyDaysScreen() {
         <textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" lang="ko" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder={"질문에 하나씩 답하지 않아도 돼요.\n떠오르는 대로 적어 주세요."} />
         {reflectionError && <p className="v2-30d-hint v2-danger-text" role="alert">{reflectionError}</p>}
         <div className="v2-30d-actions">
-          <span className="v2-30d-status" aria-live="polite" data-saved={reflectionSave === "saved" || undefined}>{reflectionSave === "saving" ? "저장 중…" : reflectionSave === "pending" ? `${reflectionValue.length}자 · 저장 전` : reflectionSave === "saved" && view.reflection.updatedAt ? <><Check size={13} aria-hidden="true" />저장됨 · {timeKo(view.reflection.updatedAt)}</> : reflectionSave === "failed" ? "저장 실패" : view.reflection.updatedAt ? "저장됨" : "아직 작성 전"}</span>
+          <span className="v2-30d-status" aria-live="polite" data-saved={reflectionSave === "saved" || undefined}>{reflectionSave === "saving" ? "저장 중…" : reflectionSave === "saved" && view.reflection.updatedAt ? <><Check size={13} aria-hidden="true" />저장됨</> : reflectionSave === "failed" ? "저장 실패" : ""}</span>
           {reflectionSave === "failed" && <button type="button" className="v2-btn v2-30d-btn" onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.id)}><RotateCcw size={15} aria-hidden="true" />다시 시도</button>}
           <button type="button" className="v2-btn v2-btn-soft v2-30d-btn" disabled={readOnly || reflectionSave === "saving" || reflectionValue === view.reflection.body} onClick={() => void persistReflection(reflectionValue, reflectionRetry.current?.value === reflectionValue ? reflectionRetry.current.id : undefined)}>저장</button>
         </div>

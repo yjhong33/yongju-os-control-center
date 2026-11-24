@@ -270,14 +270,13 @@ export default function AttentionScreen() {
   const labelTabs = gmailLabels
     .map(l => ({ id: l.id, name: l.name, count: stored.get(l.id) ?? 0 }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  const lastSync = summary?.sync?.lastSuccessAt;
 
   return <AppShell active="attention" maxWidth={760} newTask={false}>
     <div className="v2-na">
       <header className="v2-na-head">
         <div className="v2-na-title">
           <h1 className="v2-h1">Needs Attention</h1>
-          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{summary.sync?.failureCode ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : lastSync ? <> · Gmail synced {rowTime(lastSync)}</> : null}</> : "Gmail mail you still need to look at"}</p>
+          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{summary.sync?.failureCode ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : null}</> : "Gmail mail you still need to look at"}</p>
         </div>
         <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>

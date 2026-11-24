@@ -117,8 +117,9 @@ function SyncStatus({read}:{read:HomeCalendarRead}) {
  const at=c.lastSuccessAt?hhmm(new Date(c.lastSuccessAt).toISOString()):null;
  const failed=phase==='failed'||c.state==='error';
  const [kind,short,full]:[string,string,string]=phase==='syncing'?['syncing','Syncing',`Syncing Google Calendar${at?` · last synced ${at}`:''}`]
-  :failed?['failed',at??'Failed',at?`Couldn’t update Google Calendar · showing events synced at ${at}`:'Couldn’t sync Google Calendar']
-  :at?['ok',at,`Google Calendar synced at ${at}`]:['none','',''];
+  :failed?['failed','Failed',at?`Couldn’t update Google Calendar · showing events synced at ${at}`:'Couldn’t sync Google Calendar']
+  // 2026-11-24: a normal sync shows nothing (no "✓ 12:38" time); only syncing or a failure is worth a chip.
+  :['none','',''];
  if(kind==='none')return null;
  const Icon=kind==='syncing'?RefreshCw:kind==='failed'?AlertTriangle:Check;
  return <span className="v2-sync-chip v2-num" data-state={kind} role="status" aria-label={full} title={full}><Icon size={13} aria-hidden="true"/><span aria-hidden="true">{short}</span></span>;
