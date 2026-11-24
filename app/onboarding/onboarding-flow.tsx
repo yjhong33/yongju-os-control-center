@@ -180,13 +180,22 @@ export default function OnboardingFlow() {
     setSaving(true); setError(null);
     try {
       const weekStart = weekStartOf(kstToday());
-      const current = await readJson<{ item?: { version?: number } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
-      await readJson("/api/weekly-concepts", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart, title, body: "", expectedVersion: current?.item?.version ?? 0 }) });
+      const current = await readJson<{ item?: { version?: number; body?: string; title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
+      // Only the title is set here; a theme already written this week keeps its notes (2026-11-24).
+      if (current?.item?.title !== title) await readJson("/api/weekly-concepts", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart, title, body: current?.item?.body ?? "", expectedVersion: current?.item?.version ?? 0 }) });
       go("place");
     } catch {
       setError({ step: "week", text: "저장하지 못했어요. 다시 시도해 주세요." });
     } finally { setSaving(false); }
   };
+  // This week's theme already set (e.g. "처음 설정 다시 하기"): show it in the field instead of an empty one.
+  useEffect(() => {
+    if (step !== "week") return;
+    let alive = true;
+    readJson<{ item?: { title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStartOf(kstToday()))}`)
+      .then(data => { if (alive && data.item?.title) setWeek(current => current || data.item!.title!); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [step]);
   const askPlace = async () => {
     setPlace("busy"); setError(null);
     const result = await saveCurrentLocation();
