@@ -7,6 +7,7 @@ import HomeEventActions from "./home-event-actions";
 import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, monthGrid } from "@/lib/integrations/calendar.mjs";
+import { usePrefs } from "../settings/preferences";
 
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialNew?: boolean };
 /** A month opened here is synced again only after this long (same cadence as the background sync). */
@@ -24,6 +25,7 @@ function toItem(e: GoogleEvent): AppDateItem {
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
+  const sun = usePrefs().weekStart === "sun"; // the month grid read from Google matches the one shown
   const source = useMemo(() => createCalendarHttpSource(), []);
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [status, setStatus] = useState<CalendarStatus | null>(null);
@@ -54,10 +56,10 @@ export default function CalendarLive(props: Props) {
   useEffect(() => {
     if (!connected || !month) return;
     let alive = true;
-    const grid = monthGrid(month);
+    const grid = monthGrid(month, sun);
     source.events(grid[0][0], addDays(grid.at(-1)![6], 1)).then((res: { events: GoogleEvent[] }) => { if (alive) setEventRead({month,items:(res.events??[]).map(toItem),error:false}); }, () => { if (alive) setEventRead({month,items:[],error:true}); });
     return () => { alive = false; };
-  }, [source, connected, month, reload]);
+  }, [source, connected, month, reload, sun]);
 
   // Every month, not only the background window (2026-11-21): the background sync keeps today −7 … +60 days fresh, so
   // months outside it (earlier history, later plans) were never read from Google. Opening a month now syncs that month's
@@ -68,7 +70,7 @@ export default function CalendarLive(props: Props) {
   const [syncRetry, setSyncRetry] = useState(0);
   useEffect(() => {
     if (!connected || !month) return;
-    const grid = monthGrid(month), from = grid[0][0], to = addDays(grid.at(-1)![6], 1), key = `${from}/${to}`;
+    const grid = monthGrid(month, sun), from = grid[0][0], to = addDays(grid.at(-1)![6], 1), key = `${from}/${to}`;
     const last = syncedAt.current.get(key);
     if (last && Date.now() - last < MONTH_SYNC_MS) return;
     let alive = true;
@@ -79,7 +81,7 @@ export default function CalendarLive(props: Props) {
         () => { syncedAt.current.delete(key); if (alive) setMonthSync({ month, phase: "failed" }); });
     }, 350);
     return () => { alive = false; clearTimeout(timer); };
-  }, [source, connected, month, syncRetry]);
+  }, [source, connected, month, syncRetry, sun]);
 
   const onMonthChange = useCallback((iso: string) => setMonth(iso), []);
   // Manual create/edit capabilities come from the server; legacy canWrite stays false in manual mode.

@@ -14,9 +14,10 @@ export type CalendarDefault = "month" | "week" | "day";
  *  english (2026-11-24): off = Settings and dates in Korean (default in both apps); on = English as before. Stored under
  *  "english", only when the person flips the switch: an earlier build saved "englishFirst" with every other setting, so that
  *  old key is ignored. */
-export type Prefs = { textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; english: boolean };
+export type WeekStart = "mon" | "sun";
+export type Prefs = { weekStart: WeekStart; textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; english: boolean };
 
-export const DEFAULT_PREFS: Prefs = { textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, english: false };
+export const DEFAULT_PREFS: Prefs = { weekStart: "mon", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, english: false };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "30 Days" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
@@ -37,6 +38,7 @@ function parse(raw: string | null): Prefs {
   let v: Record<string, unknown> = {};
   try { const parsed = JSON.parse(raw ?? "{}"); if (parsed && typeof parsed === "object") v = parsed as Record<string, unknown>; } catch { /* defaults */ }
   return {
+    weekStart: pick(v.weekStart, ["mon", "sun"] as const, DEFAULT_PREFS.weekStart),
     textSize: pick(v.textSize, ["default", "large"] as const, DEFAULT_PREFS.textSize),
     reduceMotion: v.reduceMotion === true,
     startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),

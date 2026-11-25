@@ -5,6 +5,7 @@ import { CaretLeft, CaretRight, ClockCountdown } from "@phosphor-icons/react/ssr
 import { addDays } from "@/lib/integrations/calendar.mjs";
 import type { GoogleEvent } from "./calendar-view";
 import { dateLocale } from "../../../../lib/ui-locale.mjs";
+import { usePrefs } from "../settings/preferences";
 
 /**
  * Desktop Home, right column under Today (user request 2026-11-12: the column was mostly empty).
@@ -13,7 +14,8 @@ import { dateLocale } from "../../../../lib/ui-locale.mjs";
  */
 type Read = { events: GoogleEvent[]; connected: boolean } | null;
 const WEEK_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"];
-const dow = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
+const dow = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0; weekends are 5 and 6
+const firstCol = (iso: string, sun: boolean) => sun ? new Date(`${iso}T00:00:00Z`).getUTCDay() : dow(iso);
 const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 const shiftMonth = (first: string, by: number) => { const d = new Date(`${first}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 10); };
 const monthName = (first: string) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${first}T00:00:00Z`));
@@ -67,8 +69,9 @@ export default function HomeCalendarAside({ today }: { today: string }) {
 }
 
 function MonthGlance({ today }: { today: string }) {
+  const sun = usePrefs().weekStart === "sun";
   const [first, setFirst] = useState(() => monthStart(today));
-  const gridStart = addDays(first, -dow(first));
+  const gridStart = addDays(first, -firstCol(first, sun));
   const { read } = useEvents(gridStart, addDays(gridStart, 42), true);
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -87,7 +90,7 @@ function MonthGlance({ today }: { today: string }) {
       </span>
     </div>
     <div className="v2-cal-month-grid" role="grid" aria-readonly="true">
-      {(dateLocale() === "ko-KR" ? WEEK_KO : WEEK_EN).map(d => <span key={d} className="v2-cal-month-dow" aria-hidden="true">{d.slice(0, 2)}</span>)}
+      {(names => sun ? [names[6], ...names.slice(0, 6)] : names)(dateLocale() === "ko-KR" ? WEEK_KO : WEEK_EN).map(d => <span key={d} className="v2-cal-month-dow" aria-hidden="true">{d.slice(0, 2)}</span>)}
       {days.slice(0, rows * 7).map(d => {
         const n = counts.get(d) ?? 0, outside = d.slice(0, 7) !== first.slice(0, 7);
         return <Link key={d} href={`/calendar?date=${d}&view=day`} className="v2-cal-month-day v2-num" data-today={d === today || undefined} data-outside={outside || undefined} data-weekend={dow(d) >= 5 || undefined} aria-label={`${dayLabel(d)}${n ? `, ${n} ${n === 1 ? "event" : "events"}` : ""}${d === today ? ", today" : ""}`}>

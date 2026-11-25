@@ -45,6 +45,12 @@ try{
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
  assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
  // calendar default view
+ // 주 시작 (2026-11-25): Sunday first moves Sunday to the front of the month header; Calendar has no top-bar "+".
+ await p.goto(origin+'/settings');await p.getByRole('group',{name:'Week starts on'}).getByRole('button',{name:'Sunday'}).click();
+ await p.goto(origin+'/calendar?view=month');await p.locator('.v2-cal-wd [role="columnheader"]').first().waitFor({timeout:15000});
+ assert.equal(await p.locator('.v2-cal-wd [role="columnheader"]').first().innerText(),'Sun','Sunday first');
+ assert.equal(await p.locator('.v2-mobile-top').getByRole('button',{name:'Add',exact:true}).count(),0,'no top-bar + on Calendar');
+ await p.goto(origin+'/settings');await p.getByRole('group',{name:'Week starts on'}).getByRole('button',{name:'Monday'}).click();
  await p.goto(origin+'/calendar');await p.locator('[aria-pressed="true"]',{hasText:'Week'}).waitFor({timeout:15000});
  assert.match(p.url(),/view=week/);
  await p.goto(origin+'/calendar?view=day');await p.locator('[aria-pressed="true"]',{hasText:'Day'}).waitFor();

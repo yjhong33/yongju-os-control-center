@@ -62,7 +62,8 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
             <TopBarLead back={back}><BrandHome className="v2-brand v2-brand-compact" /></TopBarLead>
             <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
-            {skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
+            {/* Calendar has its own "+" for a new event beside Today, so the top bar's is left out there (2026-11-25, user). */}
+            {current === "calendar" ? null : skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
           </div>
           <div className="v2-content" style={{ maxWidth }}><TopBarLead back={back} desktop />{children}</div>
         </main>

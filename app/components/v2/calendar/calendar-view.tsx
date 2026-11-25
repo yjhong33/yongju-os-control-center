@@ -30,7 +30,8 @@ const SHOWN: Category = "personal";
 
 // Weekday names follow the date language (2026-11-23): Korean unless English dominant is on.
 const WD_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WD_KO = ["월", "화", "수", "목", "금", "토", "일"];
-const weekdayNames = () => dateLocale() === "ko-KR" ? WD_KO : WD_EN;
+// Sunday-first (Settings › Calendar › 주 시작, 2026-11-25) moves Sunday to the front.
+const weekdayNames = (sun = false) => { const names = dateLocale() === "ko-KR" ? WD_KO : WD_EN; return sun ? [names[6], ...names.slice(0, 6)] : names; };
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // Month names follow the date language (2026-11-24): 11월 in Korean, November / Nov in English.
@@ -64,7 +65,8 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const narrow = useNarrow();
   const phone = usePhone();
   // Settings › Calendar › Default view (2026-11-22): a Calendar opened without ?view= starts in the chosen view.
-  const preferredView = usePrefs().calendarView;
+  const { calendarView: preferredView, weekStart } = usePrefs();
+  const sun = weekStart === "sun";
   const [chosenView, setView] = useState<View | null>(initialView ?? null);
   const view = chosenView ?? preferredView;
   const [date, setDate] = useState(initialDate ?? todayIso);
@@ -101,7 +103,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   useEffect(() => { onMonthChange?.(`${month}-01`); }, [month, onMonthChange]);
 
   const visible = useMemo(() => items.filter(item => item.category === SHOWN), [items]);
-  const grid = useMemo(() => monthGrid(`${month}-01`) as string[][], [month]);
+  const grid = useMemo(() => monthGrid(`${month}-01`, sun) as string[][], [month, sun]);
   const byDate = useMemo(() => {
     const map = new Map<string, AppDateItem[]>(),from=grid[0][0],to=addDays(grid[grid.length-1][6],1);
     for(const item of visible){
@@ -112,7 +114,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   }, [visible,grid]);
   // Month rows laid out in lanes so an event that runs over several days stays on one line across the week (2026-11-21).
   const lanes = useMemo(() => grid.map(row => layoutWeek(row, byDate)), [grid, byDate]);
-  const week = weekDates(date);
+  const week = weekDates(date, sun);
   const selected = visible.find(item => item.id === selectedId) ?? null;
   const dayItems = byDate.get(date) ?? [];
   // Empty-day copy says why: still loading / failed, Google not connected, or nothing scheduled.
@@ -321,7 +323,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
           {view === "month" && (
             <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey} data-fill={fit ? "" : undefined}
               style={fit ? { "--cal-row-h": `${fit.rowH}px` } as CSSProperties : undefined}>
-              <div role="row" className="v2-cal-month-row v2-cal-wd">{weekdayNames().map(name => <span key={name} role="columnheader">{name}</span>)}</div>
+              <div role="row" className="v2-cal-month-row v2-cal-wd">{weekdayNames(sun).map(name => <span key={name} role="columnheader">{name}</span>)}</div>
               {grid.map((weekRow, r) => (
                 <div key={weekRow[0]} role="row" className="v2-cal-month-row">
                   {weekRow.map((iso, c) => {
@@ -359,7 +361,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                   const dayItems = sortDay(byDate.get(iso) ?? []);
                   return (
                     <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} aria-label={`${formatDay(iso)}${dayItems.length ? ` · ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}: ${dayItems.map(i => i.title).join(", ")}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
-                      <span>{weekdayNames()[weekdayIndex(iso)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
+                      <span>{weekdayNames(sun)[weekdayIndex(iso, sun)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
                       {/* UX-16: on phones each day shows up to three short titles like the month cells, plus "+N". Full titles are
                           in the button's accessible name and the list below; desktop shows the full week grid instead. */}
                       {dayItems.slice(0, 3).map((item, k) => <span key={`${item.id}-${k}`} aria-hidden="true" className={`v2-cal-pill v2-cal-pill-${item.category}`} data-n={k + 1}

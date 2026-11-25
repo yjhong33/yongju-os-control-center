@@ -13,10 +13,10 @@ import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import { Group, NavRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
+import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
 import MyRecords from "@/app/components/v2/settings/my-records";
-import { DEFAULT_NAME, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen } from "@/app/components/v2/settings/preferences";
+import { DEFAULT_NAME, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type WeekStart } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
@@ -129,6 +129,9 @@ export default function SettingsScreen() {
       <Group title={t("Calendar", "캘린더")} id="calendar-group-h">
         <NavRow icon={CalendarDots} tone="sky" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} onClick={() => openPage("calendar")} />
         <SelectRow<CalendarDefault> icon={CalendarBlank} tone="sky" label={t("Default view", "기본 보기")} value={prefs.calendarView} options={CALENDAR_VIEWS.map(v => ({ ...v, label: t(v.label, CALENDAR_VIEW_KO[v.id]) }))} onChange={v => setPref("calendarView", v)} />
+        {/* 주 시작 (2026-11-25, user): Monday or Sunday first in Calendar's month and week, and Home's month. */}
+        <SegmentRow<WeekStart> icon={CalendarDots} tone="sky" label={t("Week starts on", "주 시작")} value={prefs.weekStart} onChange={v => setPref("weekStart", v)}
+          options={[{ id: "mon", label: t("Mon", "월"), name: t("Monday", "월요일") }, { id: "sun", label: t("Sun", "일"), name: t("Sunday", "일요일") }]} />
       </Group>
 
       <Group title={t("Mail", "메일")} id="mail-group-h">
