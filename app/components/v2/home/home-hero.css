@@ -26,6 +26,10 @@ html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter:
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) .hh-scenery { filter: saturate(.55) brightness(.94); }
 .home-hero[data-weather="fog"] .hh-scenery { opacity: .7; }
 
+/* Page colour = the sky's top colour while Home is at the top (home-hero.tsx: --home-top), so the iPhone's soft strip under
+   the status bar blends into the sky; the usual page colour returns once the page scrolls. */
+html[data-home-top]:not([data-scrolled]), html[data-home-top]:not([data-scrolled]) body { background-color: var(--home-top) !important; }
+
 /* ---- Layout ---- */
 .home-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; padding: 8px 2px 6px; margin-bottom: 4px; color: var(--hh-ink); }
 .v2-root[data-home] .v2-mobile-top { position: relative; z-index: 2; }
