@@ -1,6 +1,9 @@
 /* New project flow (new-project-flow.tsx). */
 .v2-root .v2-npf { display: flex; flex-direction: column; gap: 12px; }
 .v2-root .v2-npf-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--v2-text); letter-spacing: -.01em; }
+.v2-root .v2-npf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.v2-root .v2-npf-close { flex: none; width: 32px; height: 32px; margin: -4px -4px -4px 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--v2-seg-bg); color: var(--v2-text-2); cursor: pointer; }
+.v2-root .v2-npf-close:active { transform: scale(.94); }
 .v2-root .v2-npf-cards { display: flex; flex-direction: column; gap: 10px; }
 .v2-root .v2-npf-card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); color: var(--v2-text) !important; text-decoration: none !important; text-align: left; font: inherit; cursor: pointer; }
 .v2-root .v2-npf-card:active { transform: scale(.99); }
@@ -13,8 +16,6 @@
 .v2-root .v2-npf-card-text small { font-size: 12px; color: var(--v2-text-3); }
 .v2-root .v2-npf-soon { position: absolute; top: 10px; right: 12px; padding: 1px 8px; border-radius: 999px; background: var(--v2-seg-bg); color: var(--v2-text-3); font-size: 11px; font-weight: 600; }
 .v2-root .v2-npf-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
-.v2-root .v2-npf-q { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--v2-surface-2); }
-.v2-root .v2-npf-q p { margin: 0; font-size: 14.5px; color: var(--v2-text); }
 .v2-root .v2-npf-answer { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 13.5px; font-weight: 600; }
 .v2-root .v2-npf-form { display: flex; flex-direction: column; gap: 12px; }
 .v2-root .v2-npf-progress { display: flex; gap: 5px; }
