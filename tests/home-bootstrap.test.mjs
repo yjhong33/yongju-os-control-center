@@ -86,7 +86,7 @@ test('another owner sees none of the populated owner sections; missing 30 Days i
 
 for (const [section, pattern] of [
   ['life', /lam_journal/], ['tasks', /SELECT s\.\*,p\.title/],
-  ['attention', /gmail_attention_messages/], ['week', /FROM weekly_concepts w/],
+  ['attention', /gmail_attention_(members|heads|counts)/], ['week', /FROM weekly_concepts w/],
   ['thirtyDays', /FROM personal_os_day_items/],
   ['thirtyDays', /id LIKE 'experiment-%'/],
 ]) test(`${section} failure is isolated and raw errors are not exposed`, async () => {

@@ -1,3 +1,4 @@
+import {measureD1,budgetPath} from '../lib/observability/d1-read-budget.mjs';
 import {createWeatherDailyApi} from '../lib/weather/daily-api.mjs';
 import {createCalendarChecksApi} from '../lib/calendar/checks-api.mjs';
 import {createHomeBootstrapApi} from '../lib/home/bootstrap-api.mjs';
@@ -34,6 +35,12 @@ import {createProfileApi} from '../lib/profile/profile-api.mjs';
 import {createItemIconsApi} from '../lib/personal-os/item-icons-api.mjs';
 import {IS_FRIENDS} from '../lib/app-edition.mjs';
 export async function privateApi(request,env,user) {
+ let rowsRead=0;
+ const measured={...env,DB:measureD1(env.DB,n=>{rowsRead+=n;})};
+ try { return await dispatchPrivateApi(request,measured,user); }
+ finally { console.log(JSON.stringify({path:budgetPath(new URL(request.url).pathname),rows_read:rowsRead})); }
+}
+async function dispatchPrivateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  if(path==='/api/onboarding')return createOnboardingApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/life/item-icons')return createItemIconsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
