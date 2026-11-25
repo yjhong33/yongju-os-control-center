@@ -37,6 +37,14 @@ html[data-home-top]:not([data-scrolled]), html[data-home-top]:not([data-scrolled
 .home-hero-sky { position: absolute; z-index: -1; top: -110px; bottom: -72px; left: calc(50% - 50vw); right: calc(50% - 50vw); overflow: hidden; pointer-events: none;
   background: linear-gradient(180deg, var(--hh-top), var(--hh-bottom) 78%); transition: background 600ms ease;
   -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent); mask-image: linear-gradient(180deg, #000 84%, transparent); }
+/* Above the sky (2026-11-25, user: "a seam when I pull down, and the top still looks blurred"): in the installed iPhone
+   app the page starts 22px lower, so the sky began ~17px below the top of the page and the page colour showed there as a
+   band — under the status bar's soft edge, and as a dark seam when pulled down. The sky's top colour now runs from far
+   above the page down into the sky, dimmed the same way in night mode. */
+.home-hero::before { content: ""; position: absolute; z-index: -2; top: -800px; height: 692px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: var(--hh-top); pointer-events: none; transition: background-color 600ms ease; }
+html[data-theme="dark"] .home-hero::before { filter: brightness(.66) saturate(.92); }
+html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: brightness(.82); }
 .home-hero-sky::before { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--hh-veil); transition: background-color 600ms ease; }
 .home-hero-sky > .hh-scenery { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; }
 /* The horizon: open sky and ridges between the greeting and this week's theme, which sits on the foothills. */
