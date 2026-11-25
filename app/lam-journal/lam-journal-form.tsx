@@ -16,7 +16,7 @@ export type EditableLamEntry=LamEntry & {version:string};
 
 type SubmitState = { tone: "idle" | "success" | "error"; message: string };
 
-export function LamJournalForm({ defaultDate, defaultDay, defaultTopic, projectId, entry, onReload }: { defaultDate: string; defaultDay?: number | null; defaultTopic?: string | null; projectId?:string|null;entry?:EditableLamEntry;onReload?:()=>void }) {
+export function LamJournalForm({ defaultDate, defaultDay, defaultTopic, projectId, entry, onReload, onSaved }: { defaultDate: string; defaultDay?: number | null; defaultTopic?: string | null; projectId?:string|null;entry?:EditableLamEntry;onReload?:()=>void;onSaved?:()=>void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const source=useMemo(()=>createLamJournalSource(),[]);
@@ -47,6 +47,7 @@ export function LamJournalForm({ defaultDate, defaultDay, defaultTopic, projectI
       if(entry)initial.current=body;else {form.reset();setClientId(newLamJournalClientId());}
       setState({ tone: "success", message: entry?"Study record updated.":"Study session saved. It shows in the history right away." });
       router.refresh(); window.dispatchEvent(new Event("yongju-private-refresh"));
+      onSaved?.(); // an editor opened for one record closes once it is saved (2026-11-25)
     } catch (error) {
       setConflict(error instanceof LamJournalApiError && error.code==="version_conflict");
       setState({

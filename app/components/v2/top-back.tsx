@@ -56,13 +56,18 @@ export function useTopBack(target: BackTarget | null) {
   }, [on]);
 }
 
+/** Leaves the current screen the way the top-left back does: back in the app's history, else to `href`. */
+export function leaveScreen(router: { back: () => void; push: (href: string) => void }, href = "/") {
+  if (openedInApp() && window.history.length > 1) router.back(); else router.push(href);
+}
+
 export default function TopBack({ label, href = "/", onBack, className = "" }: BackTarget & { className?: string }) {
   const router = useRouter();
   const auto = useSyncExternalStore(noop, previousName, () => "Back");
   const t = useT();
   const raw = label ?? auto;
   const name = KO[raw] ? t(raw, KO[raw]) : raw;
-  const go = () => { if (onBack) onBack(); else if (openedInApp() && window.history.length > 1) router.back(); else router.push(href); };
+  const go = () => { if (onBack) onBack(); else leaveScreen(router, href); };
   return <button type="button" className={`v2-icon-link v2-icon-plain v2-top-back ${className}`} aria-label={raw === "Back" ? name : t(`Back to ${name}`, `${name}(으)로 돌아가기`)} onClick={go}>
     <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" /><span aria-hidden="true">{name}</span>
   </button>;

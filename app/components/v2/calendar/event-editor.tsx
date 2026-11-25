@@ -14,10 +14,11 @@ const dateOf = (iso: string) => (iso.includes("T")?seoul(iso):iso).slice(0, 10);
 /**
  * Google 일정 생성·수정 (primary, 주최자 본인·참석자 없음·비반복만). Saves only on [저장]; sendUpdates is always none.
  * opId/eventId are created once per form and reused on retry; calendar_unknown → verify only, never resend.
- * `closeOnSave` (home quick add): after the server re-reads the saved event, the form closes and a notice says so.
+ * After the server re-reads the saved event, the form closes and a notice says so (2026-11-25, user: every window with a
+ * Save button closes on a successful save; `closeOnSave={false}` keeps it open).
  */
 /** `permission`: whether this form may save (create needs canCreate, edit needs canWrite) and, if not, why — shown in the form. */
-export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = false, onLockChange, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; onLockChange?: (locked:boolean)=>void; permission?: { canSave: boolean; reason: string | null; canSelectCalendar?: boolean; needsSelectionAuthorization?: boolean; action?: { href: string; label: string } | null } }) {
+export default function EventEditor({ editor, source, onSaved, onClose, closeOnSave = true, onLockChange, permission = { canSave: true, reason: null, action: null } }: { editor: EditorState; source: Source; onSaved: () => void; onClose: () => void; closeOnSave?: boolean; onLockChange?: (locked:boolean)=>void; permission?: { canSave: boolean; reason: string | null; canSelectCalendar?: boolean; needsSelectionAuthorization?: boolean; action?: { href: string; label: string } | null } }) {
   const [original,setOriginal] = useState<GoogleEvent | null>(() => editor.mode === "edit" ? editor.event : null);
   const [form, setForm] = useState(() => ({
     title: original?.title ?? "", location: original?.location ?? "", description: original?.description ?? "",
@@ -80,7 +81,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       const clocksChanged=!form.allDay && (form.startTime!==timeOf(original.start) || form.endTime!==timeOf(original.end));
       // Preserve source seconds/zone exactly for title-only edits; minute inputs must not silently rewrite untouched timestamps.
       if (datesChanged || clocksChanged || times.allDay !== original.allDay) Object.assign(changes, times);
-      if (!Object.keys(changes).length) { setState({ phase: "idle", message: "Nothing changed." }); return; }
+      if (!Object.keys(changes).length) { if (closeOnSave) { onClose(); return; } setState({ phase: "idle", message: "Nothing changed." }); return; }
       request = source.update(original.eventId, { calendarId, opId: ids.opId, etag: original.etag, changes });
     }
     request.then(result => {
@@ -99,7 +100,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   const verify = () => {
     setState({ phase: "verifying" });
     source.verify(ids.opId).then((res: { state?: string;event?:GoogleEvent }) => {
-      if (res.state === "succeeded") { if(!advanceEdit(res))return; setState({ phase: "idle", message: "Confirmed: it was saved." }); onSaved(); }
+      if (res.state === "succeeded") { if(!advanceEdit(res))return; onSaved(); if (closeOnSave) { notify(`Saved “${form.title.trim()}” to Google Calendar.`); onClose(); return; } setState({ phase: "idle", message: "Confirmed: it was saved." }); }
       else setState({ phase: "unknown", message: "The result isn’t known yet. Don’t save again; check again shortly.", error: true });
     }, () => setState({ phase: "unknown", message: "The check failed.", error: true }));
   };

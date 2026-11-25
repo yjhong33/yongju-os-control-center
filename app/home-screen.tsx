@@ -1,7 +1,7 @@
 "use client";
 import ShellSkeleton from "./components/v2/shell-skeleton";
-import LaunchScreen, { launch } from "./components/v2/launch-screen";
-import { useCallback, useState } from "react";
+import { LaunchRelease, launch } from "./components/v2/launch-screen";
+import { useState } from "react";
 import type { HomeTask } from "./components/v2/project/project-quick-actions";
 import { HOME_URLS } from "./home-reads";
 import type { MailboxPage } from "./components/v2/attention/attention-api";
@@ -27,15 +27,15 @@ export default function HomeScreen({refreshKey}:{refreshKey:number}) {
  const life = usePrivateRead<HomeData>(HOME_URLS.life, refreshKey);
  const mail = usePrivateRead<MailboxPage>(HOME_URLS.attention, refreshKey);
  const tasks = usePrivateRead<{items:HomeTask[]}>(HOME_URLS.tasks, refreshKey);
- // UX-26: on a cold start the start screen stays until Home's first data is in, then fades over the ready Home.
- const [launching, setLaunching] = useState(() => !launch.done);
- const gone = useCallback(() => setLaunching(false), []);
+ // UX-26: on a cold start the start screen (LaunchHold in home-deferred) stays until Home's first data is in, then
+ // fades over the ready Home. Nothing is drawn under it meanwhile.
+ const [launching] = useState(() => !launch.done);
  // UX-18: wait for the first display-settings answer too (ready or not), so cards never jump from the default order to the
  // saved one after Home appears.
  const layout = useDisplaySettings();
  const layoutPending = layout.phase === "idle" || layout.phase === "loading";
- if ((!life.data && life.loading) || layoutPending) return launching ? <LaunchScreen /> : <ShellSkeleton active="home" />;
- const cover = launching && <LaunchScreen leaving onGone={gone} />;
+ if ((!life.data && life.loading) || layoutPending) return launching ? null : <ShellSkeleton active="home" />;
+ const cover = launching && <LaunchRelease />;
  if (!life.data) return <>{cover}<AppShell active="home"><PrivateReadState read={life} /></AppShell></>;
  // UX-19: a failed attention read (e.g. 503 schema_required before the confirmation column exists) no longer blanks Home;
  // Needs Attention shows its own error and retry, and nothing pretends to be confirmed or empty.

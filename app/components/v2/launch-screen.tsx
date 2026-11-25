@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MomentMark } from "./brand";
 import { SCENERY } from "./home/scenery";
 
@@ -10,8 +10,9 @@ import { SCENERY } from "./home/scenery";
  * Motion (keyframes in app/layout.tsx PAINT_BOOT, so it runs from the first paint): the ring turns in from a quarter turn
  * back while it fades in (0–900 ms), the dot pops, "Curlio" rises at 350 ms and "Moment Lab" at 650 ms. If Home is still
  * loading, the screen becomes the waiting state: the mark orbits (1.6 s loop), the dot pulses and "잠시만 기다려 주세요"
- * appears and breathes. Home's loading steps mount this screen again (first HTML → code loading → data loading → fading
- * cover); each later copy is put on the first copy's timeline (`--launch-e`), so the motion plays once and never restarts.
+ * appears and breathes. One copy (LaunchHold in home-deferred.tsx) stays mounted through every loading step (first HTML →
+ * code loading → data loading → fading cover); Home only says when it is ready (releaseLaunch). Until 2026-11-25 each step
+ * mounted its own copy, and on an iPhone every swap of the element showed as a flicker.
  * Reduced motion: no movement, the waiting line still appears. It is shown only while Home's code and first data load on a
  * cold start — no minimum time, never again once any app screen has appeared (in-app loads use the shell skeleton) — then
  * fades out over 180 ms (instantly with reduced motion).
@@ -33,6 +34,20 @@ const bar = () => document.querySelector<HTMLMetaElement>("meta[name=theme-color
 export function endLaunch() { launch.done = true; if (launch.bar != null) { bar()?.setAttribute("content", launch.bar); launch.bar = null; } }
 // The start screen in the first HTML is already moving when this code arrives: its start is the shared timeline's origin.
 if (typeof document !== "undefined") launch.t0 = startOf(motion()) ?? undefined;
+// Cold start: Home (or a failed load) releases the one start screen; it then fades over the ready screen.
+let released = false;
+const listeners = new Set<() => void>();
+export function releaseLaunch() { if (released) return; released = true; listeners.forEach(f => f()); }
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+/** Releases the start screen once it has been committed (rendered by Home when its first screen is ready). */
+export function LaunchRelease() { useEffect(() => releaseLaunch(), []); return null; }
+/** The single start screen of a cold start: mounted with the first HTML and kept until it has faded out. */
+export function LaunchHold() {
+  const [on, setOn] = useState(() => !launch.done);
+  const leaving = useSyncExternalStore(subscribe, () => released, () => false);
+  const gone = useCallback(() => setOn(false), []);
+  return on ? <LaunchScreen leaving={leaving} onGone={gone} /> : null;
+}
 export default function LaunchScreen({ leaving = false, onGone }: { leaving?: boolean; onGone?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

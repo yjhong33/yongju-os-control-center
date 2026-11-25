@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "./components/v2/shell-skeleton";
-import LaunchScreen, { launch } from "./components/v2/launch-screen";
+import { LaunchHold, LaunchRelease, launch } from "./components/v2/launch-screen";
 import { PrivateReadError, primePrivateReads, primePrivateReadsFrom } from "./components/v2/private-read";
 import { refreshProjects } from "./components/v2/project/project-store";
 import { refreshDisplaySettings } from "./components/v2/home/display-settings";
@@ -33,7 +33,8 @@ if (typeof window !== "undefined" && !startTarget) {
 
 const Screen = dynamic(() => import("./home-screen"), {
   ssr: false,
-  // UX-26: a cold start shows the Curlio start screen; later in-app loads (and errors) show the shell skeleton.
-  loading: ({error, retry}) => error || launch.done ? <ShellSkeleton active="home" error={error} retry={retry} /> : <LaunchScreen />,
+  // UX-26: a cold start shows the start screen (LaunchHold below, over an empty page); later in-app loads and errors
+  // show the shell skeleton, and an error releases the start screen.
+  loading: ({error, retry}) => error ? <><ShellSkeleton active="home" error={error} retry={retry} /><LaunchRelease /></> : launch.done ? <ShellSkeleton active="home" /> : null,
 });
-export default function Deferred({refreshKey}:{refreshKey:number}) { return startTarget ? <StartRedirect href={startTarget} /> : <Screen refreshKey={refreshKey} />; }
+export default function Deferred({refreshKey}:{refreshKey:number}) { return <>{startTarget ? <StartRedirect href={startTarget} /> : <Screen refreshKey={refreshKey} />}<LaunchHold /></>; }

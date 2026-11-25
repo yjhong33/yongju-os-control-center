@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { leaveScreen } from "../top-back";
 import { WEEKLY_PROJECT_LIMIT } from "./weekly-limits";
 import { useEffect, useState } from "react";
 import { StatusBadge } from "../ui";
@@ -27,6 +29,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
   const [loaded, setLoaded] = useState<Loaded>({ state: source ? "loading" : "ready", item: null, past: [] });
   const [draft, setDraft] = useState({ title: "", body: "", projectIds: [] as string[], retrospective: "" });
   const [status, setStatus] = useState<Status>(null);
+  const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState(0);
 
@@ -52,6 +55,8 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
     live.save({ weekStart, ...draft, expectedVersion: loaded.item?.version ?? 0 }).then(item => {
       setLoaded(current => ({ ...current, item }));
       setStatus(null);
+      // 2026-11-25 (user): a successful save closes the window — the live page goes back to where it was opened from.
+      if (basePath === "/weekly") leaveScreen(router);
     }, (error: { code?: string }) => {
       setStatus(error?.code === "version_conflict"
         ? { tone: "conflict", text: "It changed elsewhere first. Load the latest and compare." }
