@@ -60,7 +60,7 @@ export default function ThirtyDaysHomeCard() {
   return <Link href="/projects/30days" className="v2-panel v2-pos-entry v2-30d-home-card" aria-label={`30 Days Project, Day ${experiment.dayNumber} of ${experiment.totalDays}, To Do ${complete} of ${items.length}. Open records`}>
     <span className="v2-30d-home-top"><span className="v2-30d-home-k">{THIRTY_DAYS_NAME}</span><ChevronRight size={18} aria-hidden="true" /></span>
     <span className="v2-30d-home-row">{todayDay > experiment.totalDays ? <span className="v2-30d-home-day"><b className="v2-30d-home-status">Ended</b><small>{experiment.totalDays} days</small></span> : todayDay < 1 ? <span className="v2-30d-home-day v2-num"><b className="v2-30d-home-status">Starts in {1 - todayDay} {1 - todayDay === 1 ? "day" : "days"}</b></span> : <span className="v2-30d-home-day v2-num"><small>Day</small><b>{experiment.dayNumber}</b><small>/ {experiment.totalDays}</small></span>}<span className="v2-30d-home-chip v2-num"><small>To Do</small><b>{complete} / {items.length}</b></span></span>
-    <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${experiment.totalDays}, minmax(1px, 1fr))` }}>{Array.from({ length: experiment.totalDays }, (_, index) => <i key={index} data-state={index + 1 < day ? "past" : index + 1 === day && day > 0 ? "today" : "future"} />)}</span>
+    <ProgressCells total={experiment.totalDays} day={day} />
     <span className="v2-sr-only">{date}</span>
   </Link>;
 }
@@ -105,6 +105,23 @@ const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumb
  * The 30-day experiment as an ordinary project card (user request 2026-11-12): same size, colour and order rules as the
  * other projects, on Home's Next Actions grid ("home") and the Projects list ("projects"). Opens /projects/30days.
  */
+/**
+ * Progress cells (2026-11-25, user: "60 days should still fit — one cell every two days, filling up"): at most 30 cells, so a
+ * 60-day challenge shows one cell per 2 days, 90 days per 3, a year about one per 12; today's cell fills by how far into it
+ * the challenge is. A 30-day challenge keeps one cell a day.
+ */
+export function ProgressCells({ total, day }: { total: number; day: number }) {
+  const count = Math.max(1, Math.min(30, total)), per = total / count;
+  return <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${count}, minmax(1px, 1fr))` }}>
+    {Array.from({ length: count }, (_, i) => {
+      const start = i * per, end = (i + 1) * per; // days [start, end) of the challenge, 0-based
+      const state = day - 1 >= end ? "past" : day > 0 && day - 1 >= start ? "today" : "future";
+      const fill = state === "today" && per > 1 ? Math.min(1, (day - start) / per) : null;
+      return <i key={i} data-state={state} style={fill !== null ? { ["--fill" as string]: `${Math.round(fill * 100)}%` } : undefined} data-partial={fill !== null || undefined} />;
+    })}
+  </span>;
+}
+
 export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId: string; name: string; variant: "home" | "projects" }) {
   const { summary, failed } = useSummary();
   const { item: layout } = useDisplaySettings();
@@ -118,7 +135,7 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
         : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
       {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />할 일 <b>{summary.done}/{summary.total}</b></span>}
     </span>
-    <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${summary?.totalDays ?? 30}, minmax(1px, 1fr))` }}>{Array.from({ length: summary?.totalDays ?? 30 }, (_, index) => <i key={index} data-state={!summary ? "future" : index + 1 < day || summary.dayNumber > summary.totalDays ? "past" : index + 1 === day ? "today" : "future"} />)}</span>
+    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} />
   </>;
   if (variant === "projects") return <Link href="/projects/30days" className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>

@@ -13,6 +13,7 @@ import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences
 import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { launch } from "../launch-screen";
+import { HeroMentor } from "../mentor/mentor-note";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
@@ -176,6 +177,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{greeting}{name && <>,<br />{t(name, `${name}님`)}</>}</>}</h1>
       <HomeProfilePhoto />
     </div>
+    <HeroMentor className="hh-mentor" />
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
       <span className="hh-week-label">{t("This week", "이번 주")}</span>
       {item ? <>

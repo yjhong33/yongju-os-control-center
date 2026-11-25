@@ -187,6 +187,7 @@ html[data-theme="dark"] .v2-pos-sticky { background: rgb(22 29 52 / .94); }
 .v2-30d-home-progress i { display: block; border-radius: 3px; background: var(--v2-seg-bg); }
 .v2-30d-home-progress i[data-state="past"] { background: var(--v2-30d-mid, color-mix(in srgb, var(--v2-primary) 62%, var(--v2-surface))); }
 .v2-30d-home-progress i[data-state="today"] { background: var(--v2-primary); }
+.v2-30d-home-progress i[data-partial] { background: linear-gradient(90deg, var(--v2-primary) var(--fill, 50%), var(--v2-seg-bg) var(--fill, 50%)); } /* a cell spanning several days, partly done */
 section.v2-30d-home-card { flex-direction: row; align-items: center; justify-content: space-between; }
 .v2-30d-home-card:is(a, button):focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 3px; }
 .v2-30d-home-skel { width: 66%; height: 18px; }

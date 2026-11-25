@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { readPrefs } from "./settings/preferences";
 
 const INTERVAL = 15 * 60_000; // 2026-11-25: was 5 min; each run costs Gmail calls and D1 reads/writes
 // Responsiveness (2026-11-16): every screen mounts its own AppShell, so this used to run a status read + an Attention
@@ -26,6 +27,7 @@ const changedMail = (r: GmailSyncResult | null) => Boolean(r?.ok) && r?.state !=
   && (Number(r?.stored ?? 0) > 0 || (Array.isArray(r?.removed) ? r.removed.length > 0 : Number(r?.removed ?? 0) > 0) || r?.state === "more_available");
 
 async function refreshIfDue(gap = INTERVAL) {
+  if (!readPrefs().mail) return; // Mail is off (Settings › 메일): no Gmail check at all
   if (inFlight) return inFlight;
   if (Date.now() - lastRun < gap) return;
   lastRun = Date.now();

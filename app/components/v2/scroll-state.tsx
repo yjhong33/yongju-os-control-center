@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { endLaunch } from "./launch-screen";
+import { applyPrefs, readPrefs } from "./settings/preferences";
 
 /**
  * UX-11: marks <html data-scrolled> once the page has scrolled past 8px, which shows the top scroll fade
@@ -10,6 +11,9 @@ import { endLaunch } from "./launch-screen";
 export default function ScrollState() {
   useEffect(() => {
     endLaunch(); // UX-18: once any app screen is up, later loads use the skeleton, never the start screen again.
+    // The <html> flags set before first paint (text size, motion, Mail, Android) are set again here: a screen whose
+    // first HTML no longer matches (React then redraws from the root) would otherwise drop them (2026-11-25).
+    applyPrefs(readPrefs());
     const root = document.documentElement;
     let frame = 0, fade = -1, scrolled: boolean | null = null, lastY = window.scrollY, dockMin = false, upAcc = 0;
     const setDock = (min: boolean) => { if (min === dockMin) return; dockMin = min; if (min) root.setAttribute("data-dock-min", ""); else root.removeAttribute("data-dock-min"); };

@@ -202,6 +202,7 @@ html[data-theme="light"] .v2-root { --na-danger-fill: #C5281C; --na-danger-tint:
 html[data-theme="light"] .v2-sheet-scrim { background: rgb(28 27 25 / .38); }
 .v2-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 520px; max-height: 88dvh; overflow: auto; overscroll-behavior: contain; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--na-sheet); border: 1px solid var(--v2-line); border-bottom: 0; box-shadow: 0 -16px 48px -12px rgb(0 0 0 / .45); animation: v2-sheet-up 260ms cubic-bezier(.2, .9, .25, 1) both; transition: transform 200ms var(--v2-ease); }
 @media (min-width: 640px) { .v2-sheet-layer { align-items: center; padding: 24px; } .v2-sheet { border-radius: 26px; border-bottom: 1px solid var(--v2-line); padding-bottom: 22px; } }
+.v2-cal-sheet-layer[data-leaving] .v2-sheet-scrim { opacity: 0; transition: opacity 260ms ease; animation: none; }
 @keyframes v2-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes v2-sheet-fade { from { opacity: 0; } to { opacity: 1; } }
 .v2-sheet-grip { display: flex; justify-content: center; align-items: center; height: 28px; margin: 0 -20px 2px; cursor: grab; touch-action: none; }

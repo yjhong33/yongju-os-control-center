@@ -10,7 +10,13 @@ import { StatusBadge, type BadgeTone } from "../ui";
 import { CALENDAR_STATE, CATEGORIES, addDays, monthGrid, stepDate, weekDates, weekdayIndex } from "@/lib/integrations/calendar.mjs";
 import CalendarSheet from "./calendar-sheet";
 import "./calendar.css";
-import { dateLocale } from "../../../../lib/ui-locale.mjs";
+import { dateLocale as storedLocale } from "../../../../lib/ui-locale.mjs";
+/** The calendar's first render in the browser uses the Worker's language (Korean), like its HTML; CalendarView then switches
+ *  to the stored choice before paint. Reading English straight away made the two disagree (React #418, 2026-11-25). */
+let calendarSettled = false;
+const dateLocale = () => calendarSettled ? storedLocale() : "ko-KR";
+const noSubscribe = () => () => undefined;
+const settledSnapshot = () => { calendarSettled = true; return true; }; // read outside hydration (and right after it)
 
 export type GoogleEvent = { calendarId?: string; eventId: string; etag: string; title: string; description: string; location: string; allDay: boolean; start: string; end: string; organizerSelf: boolean; recurring: boolean; otherAttendeeCount: number; htmlLink: string | null; source: string };
 /** `lesson`: a Lam class placed on its 수업 날짜 (never its arrival or study date), with Day·topic for the short detail. */
@@ -66,6 +72,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const phone = usePhone();
   // Settings › Calendar › Default view (2026-11-22): a Calendar opened without ?view= starts in the chosen view.
   const { calendarView: preferredView, weekStart } = usePrefs();
+  useSyncExternalStore(noSubscribe, settledSnapshot, () => false);
   const t = useT();
   const sun = weekStart === "sun";
   const [chosenView, setView] = useState<View | null>(initialView ?? null);

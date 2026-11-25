@@ -170,7 +170,7 @@ export default function ProfileScreen() {
         </Group>
         <Group title={t("Connections", "연결")}>
           <NavRow icon={CalendarDots} tone="mint" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} href="/settings#calendar" />
-          <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} href="/settings#mail" />
+          {prefs.mail && <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} href="/settings#mail" />}
         </Group>
         <Group>
           <NavRow icon={UserPlus} tone="mint" label={t("Invite a friend", "친구 초대하기")} onClick={() => void invite()} />

@@ -52,8 +52,11 @@ export function useTopBack(target: BackTarget | null) {
     if (!on) return;
     const entry: Entry = { ref };
     stack = [...stack, entry]; emit();
-    return () => { stack = stack.filter(e => e !== entry); emit(); };
+    return () => { stack = stack.filter(e => e.ref !== ref); emit(); };
   }, [on]);
+  // A label that changes while shown (Calendar's month name once the chosen language applies) redraws the top bar.
+  const label = target?.label;
+  useEffect(() => { if (!on) return; stack = stack.map(e => e.ref === ref ? { ref } : e); emit(); }, [on, label]);
 }
 
 /** Leaves the current screen the way the top-left back does: back in the app's history, else to `href`. */

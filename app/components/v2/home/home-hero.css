@@ -49,6 +49,10 @@ html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: bright
 .home-hero-sky > .hh-scenery { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; }
 /* The horizon: open sky and ridges between the greeting and this week's theme, which sits on the foothills. */
 .home-hero-week { margin-top: 112px; }
+/* Today's mentor line, small on the sky just above this week's line (2026-11-25); the week keeps its place on the hills. */
+.home-hero .hh-mentor { align-self: flex-start; max-width: 100%; margin: 64px 0 0; padding: 7px 12px; position: relative; z-index: 1; border-radius: 14px; background: var(--hh-glass); border: 1px solid var(--hh-line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--hh-ink); font-size: 12.5px; line-height: 18px; } /* a soft glass note, readable over the skyline */
+.home-hero .hh-mentor .v2-mentor-mark { color: var(--v2-warm, #C9741F); }
+.home-hero .hh-mentor + .home-hero-week { margin-top: 8px; }
 @media (min-width: 1024px) {
   .home-hero { padding: 22px 24px 20px; }
   .home-hero-top { flex-direction: row; align-items: center; gap: 12px; min-height: 24px; margin-top: 0; padding-right: 0; }

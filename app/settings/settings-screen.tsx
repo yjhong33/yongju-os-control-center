@@ -4,7 +4,7 @@ import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
   AppWindow, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, SignOut,
-  Sparkle, SquaresFour, Target, Wrench,
+  Sparkle, SquaresFour, Target, Tray, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
 import NotionSettingsLive from "@/app/components/v2/settings/notion-settings-live";
@@ -13,7 +13,7 @@ import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import { Group, NavRow, SegmentRow, SelectRow, TextRow } from "@/app/components/v2/settings/settings-list";
+import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
 import MyRecords from "@/app/components/v2/settings/my-records";
 import { DEFAULT_NAME, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type WeekStart } from "@/app/components/v2/settings/preferences";
@@ -135,7 +135,9 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title={t("Mail", "메일")} id="mail-group-h">
-        <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} onClick={() => openPage("mail")} />
+        {/* 2026-11-25 (user): Mail starts off in the friends' app; this adds the Mail tab and Home's mail when wanted. */}
+        <SwitchRow icon={Tray} tone="butter" label={t("Mail tab", "메일 탭 사용")} checked={prefs.mail} onChange={v => setPref("mail", v)} />
+        {prefs.mail && <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} onClick={() => openPage("mail")} />}
       </Group>
 
       <Group title={t("Planning", "계획")} id="planning-h">

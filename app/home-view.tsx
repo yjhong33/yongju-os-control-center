@@ -1,5 +1,5 @@
 "use client";
-import { useT } from "@/app/components/v2/settings/preferences";
+import { usePrefs, useT } from "@/app/components/v2/settings/preferences";
 import type { HomeData } from "./home-screen";
 import type { MailboxPage } from "./components/v2/attention/attention-api";
 import HomeAttention from "./components/v2/attention/home-attention";
@@ -16,7 +16,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeHero from "./components/v2/home/home-hero";
 import HomeEditor from "./components/v2/home/home-editor";
-import StartGuide from "./components/v2/home/start-guide";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
@@ -42,6 +41,7 @@ const projectHref = (id: string) => `/projects?id=${encodeURIComponent(id)}`;
  */
 export default function HomeView({ life, lamEntries, mail, mailError = null, retryMail, tasks = null, tasksFailed = false, retryTasks, tasksLoading = false }: { life: HomeData["life"]; lamEntries: HomeData["lamEntries"]; mail: MailboxPage | null; mailError?: number | null; retryMail?: () => void; tasks?: HomeTask[] | null; tasksFailed?: boolean; tasksLoading?: boolean; retryTasks?: () => void }) {
   const t = useT();
+  const mailOn = usePrefs().mail; // Settings › 메일 (off by default in the friends' build)
   const today = kstToday();
   const calendar = usePrivateRead<NonNullable<HomeCalendarRead["data"]>>(HOME_URLS.calendar(today)) as HomeCalendarRead;
 
@@ -97,7 +97,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   const sections: Record<SectionKey, ReactNode> = {
     today: <HomeSchedule key="today" today={today} read={calendar} />,
     "next-actions": nextActions,
-    "needs-attention": <HomeAttention key="needs-attention" read={mail} error={mailError} retry={retryMail} />,
+    "needs-attention": mailOn ? <HomeAttention key="needs-attention" read={mail} error={mailError} retry={retryMail} /> : null,
   };
 
   return (
@@ -106,8 +106,6 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
           time of day and the weather (home-hero.tsx). */}
       <HomeHero today={today} dateLabel={formatKoreanDate(today)} projects={projects.map(({ id, title }) => ({ id, title }))} />
 
-      {/* First Home after onboarding: three things to try (start-guide.tsx). */}
-      <StartGuide />
 
       <HomeTodo />
 

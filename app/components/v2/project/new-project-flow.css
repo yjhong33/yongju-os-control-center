@@ -1,6 +1,6 @@
 /* New project flow (new-project-flow.tsx). */
 .v2-root .v2-npf { display: flex; flex-direction: column; gap: 12px; }
-.v2-root .v2-npf-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--v2-text); letter-spacing: -.01em; }
+.v2-root .v2-npf-title { margin: 0; font-size: 16.5px; line-height: 23px; font-weight: 600; color: var(--v2-text); letter-spacing: -.01em; }
 .v2-root .v2-npf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .v2-root .v2-npf-close { flex: none; width: 32px; height: 32px; margin: -4px -4px -4px 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--v2-seg-bg); color: var(--v2-text-2); cursor: pointer; }
 .v2-root .v2-npf-close:active { transform: scale(.94); }
@@ -11,12 +11,12 @@
 .v2-root .v2-npf-card[data-kind="goal"] { --npf: var(--hue-sky, #3F5C9C); --npf-bg: var(--hue-sky-bg, #E5EAF6); }
 .v2-root .v2-npf-ico { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--npf-bg); color: var(--npf); }
 .v2-root .v2-npf-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.v2-root .v2-npf-card-text b { font-size: 16px; }
-.v2-root .v2-npf-card-text span { font-size: 13.5px; color: var(--v2-text-2); }
-.v2-root .v2-npf-card-text small { font-size: 12px; color: var(--v2-text-3); }
+.v2-root .v2-npf-card-text b { font-size: 15px; font-weight: 600; }
+.v2-root .v2-npf-card-text span { font-size: 13px; color: var(--v2-text-2); }
+.v2-root .v2-npf-card-text small { font-size: 11.5px; color: var(--v2-text-3); }
 .v2-root .v2-npf-soon { position: absolute; top: 10px; right: 12px; padding: 1px 8px; border-radius: 999px; background: var(--v2-seg-bg); color: var(--v2-text-3); font-size: 11px; font-weight: 600; }
 .v2-root .v2-npf-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
-.v2-root .v2-npf-answer { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 13.5px; font-weight: 600; }
+.v2-root .v2-npf-answer { margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 13px; font-weight: 500; }
 .v2-root .v2-npf-form { display: flex; flex-direction: column; gap: 12px; }
 .v2-root .v2-npf-progress { display: flex; gap: 5px; }
 .v2-root .v2-npf-progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--v2-seg-bg); }
@@ -27,5 +27,42 @@
 .v2-root .v2-npf-dot { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--v2-line); }
 .v2-root .v2-npf-preview { min-height: 140px; margin: 0; }
 .v2-root .v2-npf-preview .v2-pj-cover-body { padding-top: 64px; }
-.v2-root .v2-npf-preview-title { margin: 0; font-size: 20px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 8px rgb(18 14 40 / .35); }
+.v2-root .v2-npf-preview-title { margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF; text-shadow: 0 1px 8px rgb(18 14 40 / .35); }
 .v2-root .v2-npf-preview-sub { margin: 2px 0 0; font-size: 12.5px; color: rgb(255 255 255 / .9); }
+
+/* 2026-11-25 (user: "smaller, lighter — less stiff"): the form reads like the rest of the app — labels 13/500, fields 16 (no
+   iOS zoom) at regular weight; the date field is opened from "달력 보기" and stays out of sight. */
+.v2-root .v2-npf-form .v2-label { font-size: 13px; font-weight: 500; color: var(--v2-text-2); }
+.v2-root .v2-npf-form .v2-control { font-weight: 400; }
+.v2-root .v2-npf-form .v2-30d-chip { font-weight: 500; }
+.v2-root .v2-npf-date { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Habit challenge set-up (habit-challenge-flow.tsx). */
+.v2-root .v2-hcf .v2-30d-chip[aria-checked="true"] { border-color: var(--v2-primary-line); background: var(--v2-primary-soft); color: var(--v2-primary-ink); }
+.v2-root .v2-hcf-preview { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--v2-surface-2); }
+.v2-root .v2-hcf-name { margin: 0; font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-root .v2-hcf-dates { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; color: var(--v2-text); }
+.v2-root .v2-hcf-dates i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--v2-warm, #C9741F), var(--v2-primary)); opacity: .55; }
+.v2-root .v2-hcf-preview .v2-30d-home-progress { height: 8px; }
+.v2-root .v2-hcf-unit { margin: 0; font-size: 12.5px; color: var(--v2-text-3); }
+.v2-root .v2-hcf-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-seg-bg); }
+.v2-root .v2-hcf-tabs button { position: relative; flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.v2-root .v2-hcf-tabs button[aria-selected="true"] { background: var(--v2-surface); color: var(--v2-text); box-shadow: 0 1px 3px rgb(30 20 60 / .12); }
+.v2-root .v2-hcf-tabs button i { position: absolute; top: 6px; right: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--v2-warm, #C9741F); }
+.v2-root .v2-hcf-habits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v2-root .v2-hcf-habit { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); color: var(--v2-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1), background-color 200ms ease, border-color 200ms ease; }
+.v2-root .v2-hcf-habit:active:not(:disabled) { transform: scale(.95); transition-duration: 100ms; }
+.v2-root .v2-hcf-habit[aria-pressed="true"] { border-color: var(--v2-primary-line, var(--v2-primary)); background: var(--v2-primary-soft); }
+.v2-root .v2-hcf-habit:disabled { opacity: .45; }
+.v2-root .v2-hcf-ico { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--v2-surface-2); }
+.v2-root .v2-hcf-add { display: flex; gap: 8px; }
+.v2-root .v2-hcf-add .v2-control { flex: 1; min-width: 0; }
+.v2-root .v2-hcf-count { margin: -4px 2px 0; text-align: right; font-size: 12px; color: var(--v2-text-3); }
+.v2-root .v2-hcf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.v2-root .v2-hcf-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--v2-text); }
+.v2-root .v2-hcf-mode { margin: 0; padding: 12px 14px; border: 1px solid var(--v2-line); border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+.v2-root .v2-hcf-mode legend { padding: 0 4px; font-size: 12.5px; color: var(--v2-text-3); }
+.v2-root .v2-hcf-mode label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.v2-root .v2-hcf-mode input { margin-top: 3px; accent-color: var(--v2-primary); }
+.v2-root .v2-hcf-mode b { display: block; font-size: 14.5px; font-weight: 600; color: var(--v2-text); }
+.v2-root .v2-hcf-mode small { display: block; font-size: 12.5px; color: var(--v2-text-3); }

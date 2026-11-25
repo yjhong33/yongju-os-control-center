@@ -9,7 +9,7 @@ import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 import { usePrefs, useT } from "../settings/preferences";
 import { notify } from "../notice";
-import MentorNote from "../mentor/mentor-note";
+import { setHeroLine } from "../mentor/mentor-note";
 import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "../mentor/mentor";
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
@@ -130,6 +130,14 @@ export default function HomeTodo() {
   }, [today, viewDate, days]);
 
   const isTodayView = Boolean(today && viewDate === today.today);
+  // Today's mentor line goes to the hero, above this week's line (mentor-note.tsx › HeroMentor).
+  useEffect(() => {
+    if (!today || !today.items.length) { setHeroLine(null); return; }
+    const y = days[addDays(today.today, -1)];
+    setHeroLine(lineFor({ date: today.today, dayNumber: today.dayNumber, totalDays: today.totalDays, done: today.items.filter(i => i.done).length, total: today.items.length,
+      hour: kstHour(), yesterdayMissed: Boolean(y && y.items.length && y.items.some(i => !i.done)) }));
+  }, [today, days]);
+  useEffect(() => () => setHeroLine(null), []);
   // Cells = items (+ an Add cell on today while under the limit). After the item pages comes one 회고 page.
   const canAdd = Boolean(isTodayView && data && data.items.length < MAX_ITEMS);
   const itemPages = data ? Math.max(1, Math.ceil((data.items.length + (canAdd ? 1 : 0)) / PAGE)) : 1;
@@ -298,8 +306,6 @@ export default function HomeTodo() {
       <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
       <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
-    {isTodayView && shown && <MentorNote line={lineFor({ date: today.today, dayNumber: today.dayNumber, totalDays: today.totalDays, done: shown.items.filter(i => i.done).length, total: shown.items.length,
-      hour: kstHour(), yesterdayMissed: (() => { const y = days[addDays(today.today, -1)]; return Boolean(y && y.items.length && y.items.some(i => !i.done)); })() })} />}
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>
         : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>

@@ -141,13 +141,9 @@ try{
  await p.goto(origin+'/projects');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
  await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();
  await p.goto(origin+'/projects');await p.getByRole('link',{name:'Yongju Hong, Home'}).first().waitFor();
- // Start guide (2026-11-24): after onboarding, Home shows three steps that tick themselves; closing hides it.
+ // Start guide removed (2026-11-25, user): Home never shows it, even with an old flag stored.
  await p.evaluate(()=>localStorage.setItem('curlio-guide',JSON.stringify({on:true,done:[]})));
- await p.goto(origin+'/');const guide=p.locator('.v2-guide');await guide.waitFor({timeout:30000});assert.equal(await guide.locator('.v2-guide-count').innerText(),'0/3');
- await p.goto(origin+'/calendar');await p.locator('.v2-cal').waitFor({timeout:20000});await p.goto(origin+'/projects');await p.getByRole('button',{name:'Reorder projects'}).waitFor({timeout:20000});
- await p.goto(origin+'/');await guide.waitFor();assert.equal(await guide.locator('.v2-guide-count').innerText(),'2/3','Calendar and Projects visits tick their steps');
- await guide.getByRole('button',{name:'Close the guide'}).click();assert.equal(await p.locator('.v2-guide').count(),0);
- await p.reload();await p.locator('.home-hero').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
+ await p.goto(origin+'/');await p.locator('.home-hero').waitFor({timeout:30000});assert.equal(await p.locator('.v2-guide').count(),0,'no start guide');
  // Projects gallery (2026-11-24): the title row clears the top bar; two cards per row; "+" › New project opens the form.
  await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
  const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});

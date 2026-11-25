@@ -30,7 +30,7 @@
   --v2-selection: rgb(15 118 110 / 20%); --v2-shadow: rgb(16 40 36 / .14);
   /* UX-10 type: the platform UI font for English (SF Pro on iOS/macOS, Roboto on Android, Segoe UI on Windows) with the
      system Korean faces as fallback for Korean source text. No web-font download, no third-party font request. */
-  --v2-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --v2-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard Variable", "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans KR", "Malgun Gothic", sans-serif; /* Android/Windows: Pretendard (app/pretendard.css), not Roboto */
   /* UX-10 design tokens (docs/design/DESIGN_SYSTEM.md). Radius: xl hero cards · lg cards/lists · md inner rows/inputs ·
      sm small controls · pill capsules (active nav, chips, buttons, page indicator). */
   --v2-r-xl: 28px; --v2-r-lg: 22px; --v2-r-md: 16px; --v2-r-sm: 12px; --v2-r-pill: 999px;
@@ -2000,3 +2000,11 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
 .v2-root .v2-pj-cell[data-lifted] > * { box-shadow: 0 16px 36px rgb(0 0 0 / .32), 0 3px 10px rgb(0 0 0 / .16); }
 .v2-root .v2-project-grid[data-dragging] { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .v2-root .v2-pj-cell[data-pressing] > * { transition: none; } }
+/* Mail is optional (2026-11-25): with Settings › 메일 off (the friends' default) its tab and sidebar row are not shown.
+   The flag is set on <html> before first paint (app/layout.tsx THEME_BOOT), so the tab never appears and vanishes. */
+html[data-mail="off"] :is(.v2-tab, .v2-nav)[data-nav="attention"] { display: none !important; }
+html[data-mail="off"] .v2-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Android (2026-11-25, user: "on Galaxy everything looks a little enlarged, bigger and bolder than on iPhone — make it clearly
+   smaller"): the whole app and the onboarding draw at 94% (layout and type together, so nothing reflows oddly), and the text
+   is Pretendard instead of the phone's heavier system font. <html data-os="android"> is set before first paint. */
+html[data-os="android"] .v2-root, html[data-os="android"] .cf-main { zoom: .94; }
