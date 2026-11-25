@@ -22,7 +22,7 @@ import "./fonts.css";
  * which returns here while an onboarding is in progress (settings-screen.tsx).
  */
 // Calendar and Gmail share one Connect step (2026-11-24, user: "not too long"): five steps instead of six.
-type Step = "welcome" | "name" | "habits" | "week" | "place" | "connect" | "ready";
+type Step = "welcome" | "intro" | "name" | "habits" | "week" | "place" | "connect" | "ready";
 type Phase = "idle" | "busy" | "done";
 type Saved = { step: Step; name: string; pending?: "calendar" | "mail" | null };
 /** A flow saved before the merge (step "calendar" / "mail") resumes on Connect. */
@@ -31,7 +31,7 @@ const normalizeStep = (step: string): Step | null => step === "calendar" || step
 const ONBOARDING_KEY = "curlio-onboarding"; // also read by settings-screen.tsx after Google returns
 const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, place: 4, connect: 5 };
 const STEPS = 5;
-const ORDER: Step[] = ["welcome", "name", "habits", "week", "place", "connect", "ready"];
+const ORDER: Step[] = ["welcome", "intro", "name", "habits", "week", "place", "connect", "ready"];
 // Starter habits by what the person wants to change (2026-11-25, user: "more basic data so a first-timer can start at
 // once"). Small, concrete and checkable in a day; the item icon follows the words (item-icon.tsx).
 const FOCUS: Array<{ key: string; label: string; habits: string[] }> = [
@@ -76,7 +76,7 @@ const Back = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 2
 const Spinner = () => <svg aria-hidden="true" className="cf-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>;
 const Check = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const Line = ({ children }: { children: React.ReactNode }) => <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
-const ICONS: Record<Exclude<Step, "welcome"> | "calendar" | "mail", React.ReactNode> = {
+const ICONS: Record<Exclude<Step, "welcome" | "intro"> | "calendar" | "mail", React.ReactNode> = {
   name: <Line><path d="M5.5 18.5c0-7.5 4.8-12.4 13-13-.6 8.2-5.5 13-13 13z" /><path d="M5.5 18.5l7.5-7.5" /></Line>,
   connect: <Line><path d="M9.5 14.5l5-5" /><path d="M11 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5L16 12.5" /><path d="M13 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5L8 11.5" /></Line>,
   calendar: <Line><rect x="4" y="5.5" width="16" height="14" rx="2" /><path d="M4 9.5h16" /><path d="M8.5 3.5v3.5" /><path d="M15.5 3.5v3.5" /></Line>,
@@ -86,6 +86,7 @@ const ICONS: Record<Exclude<Step, "welcome"> | "calendar" | "mail", React.ReactN
   place: <Line><path d="M12 20.5s-6-5.6-6-10.5a6 6 0 0 1 12 0c0 4.9-6 10.5-6 10.5z" /><circle cx="12" cy="10" r="2.2" /></Line>,
   ready: <Line><path d="M12 19.5v-7" /><path d="M12 12.5c0-3.6-2.7-5.5-6.5-5.5 0 3.6 2.7 5.5 6.5 5.5z" /><path d="M12 14.5c0-2.8 2.3-4.6 6-4.6 0 3.2-2.3 4.6-6 4.6z" /><path d="M8 19.5h8" /></Line>,
 };
+const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 const MomentMark = () => <svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48"><path d="M31.61 7.69 A18 18 0 1 1 16.39 7.69" fill="none" stroke="#E39A5B" strokeWidth="3.2" strokeLinecap="round" /><circle cx="24" cy="6" r="3" fill="#E39A5B" /></svg>;
 
 export default function OnboardingFlow() {
@@ -247,8 +248,8 @@ export default function OnboardingFlow() {
     </div>
   ) : <div className="cf-top" aria-hidden="true" />;
 
-  // Every step reads the same way (2026-11-25 redesign): a small italic eyebrow, a soft serif question, then one
-  // handwritten line that is "written" across after the title — the voice of someone beside you.
+  // Every step reads the same way (2026-11-25 redesign, Gowun Dodum throughout): a small gold eyebrow, the question, then one
+  // friendly line that is "written" across after the title — the voice of someone beside you.
   const heading = (eyebrow: string, title: React.ReactNode, hand?: string) => (
     <>
       <span className="cf-eyebrow cf-s1">{eyebrow}</span>
@@ -269,23 +270,42 @@ export default function OnboardingFlow() {
 
   let body: React.ReactNode;
   if (step === "welcome") {
+    // First page (2026-11-25, user: "one 30 Days, not two; just a start button"): the mark, the name, the motto.
     body = <>
       <div className="cf-center cf-center-welcome"><div className="cf-stack">
-        <div className="cf-brand cf-s1"><MomentMark /><span className="cf-wordmark">30 Days</span></div>
-        <h1 className="cf-title cf-title-lg cf-kr cf-s2">30일,<br />내가 변하기 위한 시간</h1>
-        <p className="cf-hand cf-s3"><span>하루 한 칸이면 충분해요</span></p>
-        <ul className="cf-promise cf-s4" aria-label="30 Days에서 할 수 있는 일">
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.habits}</span><b>매일 한 칸, 작은 습관</b></li>
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.week}</span><b>이번 주에 거는 한마디</b></li>
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.ready}</span><b>흔들릴 때 건네는 응원</b></li>
+        <div className="cf-brand cf-s1"><MomentMark /></div>
+        <h1 className="cf-wordmark cf-s2">30 Days</h1>
+        <p className="cf-hand cf-s3"><span>내가 변하기 위한 시간</span></p>
+      </div></div>
+      <div className="cf-actions cf-s4"><button type="button" className="cf-btn cf-btn-go" disabled={!ready} onClick={() => go("intro")}>시작하기<span className="cf-btn-arrow"><Arrow /></span></button></div>
+    </>;
+  } else if (step === "intro") {
+    // A small "oh, it does that" moment (2026-11-25): three things the app does, each acting itself out — a check that
+    // ticks, this week's line writing itself, a word of encouragement popping up. Warm, short, nothing to read twice.
+    body = <>
+      <div className="cf-center"><div className="cf-stack">
+        {heading("미리 보기", "이렇게 곁에 있을게요", "어렵지 않아요")}
+        <ul className="cf-tour" aria-label="30 Days가 하는 일">
+          <li className="cf-tour-card cf-t1">
+            <span className="cf-demo cf-demo-check" aria-hidden="true"><i><Check /></i><b>물 한 잔</b></span>
+            <span className="cf-tour-text">하루 한 칸씩 체크해요</span>
+          </li>
+          <li className="cf-tour-card cf-t2">
+            <span className="cf-demo cf-demo-week" aria-hidden="true"><small>이번 주</small><b><span>천천히, 꾸준히</span></b></span>
+            <span className="cf-tour-text">이번 주의 한마디를 걸어둬요</span>
+          </li>
+          <li className="cf-tour-card cf-t3">
+            <span className="cf-demo cf-demo-cheer" aria-hidden="true"><b>오늘도 한 칸만, 잘하고 있어요</b></span>
+            <span className="cf-tour-text">흔들리는 날엔 응원을 건네요</span>
+          </li>
         </ul>
       </div></div>
-      <div className="cf-actions cf-s5"><button type="button" className="cf-btn" disabled={!ready} onClick={() => go("name")}>시작하기</button><p className="cf-foot">1분이면 준비돼요</p></div>
+      <div className="cf-actions cf-s5"><button type="button" className="cf-btn cf-btn-go" onClick={() => go("name")}>좋아요, 해볼게요<span className="cf-btn-arrow"><Arrow /></span></button></div>
     </>;
   } else if (step === "name") {
     body = <form onSubmit={submitName} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading("Your name", "어떻게 불러드릴까요?", "매일 아침, 이 이름으로 인사할게요")}
+        {heading("반가워요", "어떻게 불러드릴까요?", "매일 아침, 이 이름으로 인사할게요")}
         <div className="cf-name cf-s4">
           <label htmlFor="cf-name" className="cf-sr">이름</label>
           <input id="cf-name" className="cf-field cf-field-name" type="text" autoComplete="given-name" enterKeyHint="next" maxLength={NAME_MAX} placeholder="이름" value={name} onChange={event => { setName(event.target.value); writeSaved({ step: "name", name: event.target.value }); }} />
@@ -321,7 +341,7 @@ export default function OnboardingFlow() {
   } else if (step === "week") {
     body = <form onSubmit={event => void saveWeek(event)} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading("This week", "이번 주의 한마디는?", "홈 맨 위에 걸어둘게요")}
+        {heading("이번 주", "이번 주의 한마디는?", "홈 맨 위에 걸어둘게요")}
         <div className="cf-name cf-name-wide cf-s4">
           <label htmlFor="cf-week" className="cf-sr">이번 주 테마</label>
           <input id="cf-week" className="cf-field" type="text" placeholder="한 단어도 좋아요" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
@@ -338,7 +358,7 @@ export default function OnboardingFlow() {
   } else if (step === "place") {
     body = <>
       <div className="cf-center"><div className="cf-stack">
-        {heading("Weather", "날씨도 함께 볼까요?", "하늘이 날씨를 따라 바뀌어요")}
+        {heading("날씨", "날씨도 함께 볼까요?", "하늘이 날씨를 따라 바뀌어요")}
         <div className="cf-icon cf-s4" aria-hidden="true">{ICONS.place}</div>
       </div></div>
       <div className="cf-actions cf-s5">
@@ -351,7 +371,7 @@ export default function OnboardingFlow() {
     const any = calendar === "done" || mail === "done";
     body = <>
       <div className="cf-center"><div className="cf-stack">
-        {heading("Connect", "Google과 이어둘까요?", "나중에 해도 괜찮아요")}
+        {heading("연결", "Google과 이어둘까요?", "나중에 해도 괜찮아요")}
         <ul className="cf-conn cf-s4">
           {connectRow("calendar", calendar, "Google 캘린더", "오늘 일정이 홈에 보여요")}
           {connectRow("mail", mail, "Gmail", "확인할 메일만 모아 보여요")}
