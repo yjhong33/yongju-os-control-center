@@ -1,10 +1,10 @@
 "use client";
 import { useEffect } from "react";
 
-const INTERVAL = 5 * 60_000;
+const INTERVAL = 15 * 60_000; // 2026-11-25: was 5 min; each run costs Gmail calls and D1 reads/writes
 // Responsiveness (2026-11-16): every screen mounts its own AppShell, so this used to run a status read + an Attention
 // sync POST on every tab tap, and the "gmail refresh" it announced made the new screen re-read its mail data. Now one
-// run per 5 minutes for the whole tab (kept across client navigation), started after the new screen's own reads.
+// run per 15 minutes for the whole tab (kept across client navigation), started after the new screen's own reads.
 const FIRST_DELAY = 2500;
 let lastRun = -Infinity;
 let inFlight: Promise<void> | null = null;
