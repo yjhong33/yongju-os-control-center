@@ -50,14 +50,14 @@ const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg)}}@ke
   + `@media (prefers-reduced-motion:reduce){.yh-launch .yh-moment-ring,.yh-launch .yh-moment-dot,.yh-launch .yh-moment-orbit,.yh-launch-word,.yh-launch-foot,.yh-launch-breathe{animation:none}.yh-launch-wait{animation:curlio-show 1ms ${D(1.6)} both}}`;
 // Start screen edge to edge (2026-11-21): iOS paints the status-bar strip and the home-indicator strip with the page
 // background, not with the fixed start screen, so the root takes the start screen's colour while it is mounted.
-const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#161616!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#F5F4F9!important}@media (display-mode:standalone){html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#161616!important}}";
+const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#1D1E44!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#DCCFE8!important}@media (display-mode:standalone){html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#1D1E44!important}}";
 // First load on a slow connection (2026-11-24): until the stylesheet arrives the page hardly renders new frames, so the
 // launch motion sat on its first frame for seconds — a faint ring left of centre, the wordmark still faded out. The
 // first frame is now the whole lockup (no fade-ins, only the small rise/turn), and the lockup stays hidden until its
 // wordmark exists, so a half-streamed logo never shows. Since the 30 Days rename (2026-11-24) the wordmark is text in
 // the system font, so it is there as soon as its element is.
 const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word)){visibility:hidden}";
-const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#F5F4F9!important;color:#17181A!important;color-scheme:light!important;--curlio-accent:#C4633A!important;--curlio-quiet:#6E6A63}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#161616!important;color:#F5F2EC!important;color-scheme:dark!important;--curlio-accent:#E39A5B!important;--curlio-quiet:#9C9890}}" + LAUNCH_MOTION;
+const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#DCCFE8 linear-gradient(180deg,#ACA1D4 0%,#D8CBE8 52%,#F6E6DC 100%)!important;color:#2A2540!important;color-scheme:light!important;--curlio-accent:#D9824A!important;--curlio-quiet:#5E5878}@media (display-mode:standalone){html[data-theme=light] .yh-launch{background:#1D1E44 linear-gradient(180deg,#121433 0%,#262859 52%,#4A3D6A 100%)!important;color:#F4F2FB!important;color-scheme:dark!important;--curlio-accent:#F2B46C!important;--curlio-quiet:#B9B4D2}}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

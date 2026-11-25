@@ -12,24 +12,17 @@
 .home-hero[data-period="night"] { --hh-top: #2E3060; --hh-bottom: #6B6AA0; --hh-glow: #EEF0FF; --hh-cloud: rgb(220 224 245 / .2);
   --sc-far: #4D4D82; --sc-mid: #3B3B6C; --sc-near: #28284F; --sc-city: #34345F; --sc-lit: 1; --sc-snow: #D9DBF0;
   --hh-ink: #F6F5FB; --hh-sub: #DAD8EE; --hh-glass: rgb(255 255 255 / .14); --hh-line: rgb(255 255 255 / .26); --hh-strong: rgb(255 255 255 / .2); }
-html[data-theme="dark"] .home-hero { --hh-ink: #F3F1F8; --hh-sub: #CBC8DC; --hh-glass: rgb(255 255 255 / .08); --hh-line: rgb(255 255 255 / .14); --hh-strong: rgb(255 255 255 / .12);
-  --hh-top: #24365A; --hh-bottom: #2A2F45; --hh-glow: #9FC0EA; --hh-cloud: rgb(200 214 235 / .14);
-  --sc-far: #3A4870; --sc-mid: #2F3B5E; --sc-near: #222B47; --sc-city: #2B3656; --sc-lit: .25; --sc-snow: #C9CEE6; }
-html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #2C3556; --hh-bottom: #45394F; --hh-glow: #E7B98F;
-  --sc-far: #4A4568; --sc-mid: #3B3657; --sc-near: #2A2742; --sc-city: #36314F; --sc-lit: .3; }
-html[data-theme="dark"] .home-hero[data-period="evening"] { --hh-top: #2B2652; --hh-bottom: #4A3954; --hh-glow: #E3AE92;
-  --sc-far: #463C66; --sc-mid: #372E56; --sc-near: #251F3E; --sc-city: #2F284B; --sc-lit: .9; }
-html[data-theme="dark"] .home-hero[data-period="night"] { --hh-top: #101333; --hh-bottom: #1F2247; --hh-glow: #D8DCFF; --hh-cloud: rgb(190 200 235 / .1);
-  --sc-far: #262A55; --sc-mid: #1C1F46; --sc-near: #121434; --sc-city: #191C3E; --sc-lit: 1; }
+/* Night mode (2026-11-24, user: "even in night mode the morning must not turn into night; just a little dimmer"): the
+   sky keeps the real hour's palette and is dimmed; only the text and glass switch to their night values. */
+html[data-theme="dark"] .home-hero { --hh-ink: #F4F2FB; --hh-sub: #D6D3EA; --hh-glass: rgb(20 18 40 / .28); --hh-line: rgb(255 255 255 / .22); --hh-strong: rgb(255 255 255 / .16); }
+html[data-theme="dark"] .home-hero-sky { filter: brightness(.66) saturate(.92); }
+html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter: brightness(.82); }
 /* Weather: a veil over the sky; the land dims under rain, whitens under snow and softens in fog. */
 .home-hero[data-weather="cloud"] { --hh-veil: rgb(120 126 150 / .16); }
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) { --hh-veil: rgb(92 98 124 / .3); }
 .home-hero[data-weather="fog"] { --hh-veil: rgb(228 228 238 / .4); }
 .home-hero[data-weather="snow"] { --hh-veil: rgb(255 255 255 / .2); --sc-caps: 1; --sc-near: #D3D5E8; --sc-mid: #B8BCD8; }
 .home-hero[data-weather="snow"][data-period="night"] { --sc-near: #5A5C86; --sc-mid: #47497A; }
-html[data-theme="dark"] .home-hero:is([data-weather="rain"], [data-weather="storm"], [data-weather="cloud"]) { --hh-veil: rgb(16 18 32 / .35); }
-html[data-theme="dark"] .home-hero:is([data-weather="fog"], [data-weather="snow"]) { --hh-veil: rgb(200 206 230 / .08); }
-html[data-theme="dark"] .home-hero[data-weather="snow"] { --sc-near: #4A4D6E; --sc-mid: #3C4062; }
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) .hh-scenery { filter: saturate(.55) brightness(.94); }
 .home-hero[data-weather="fog"] .hh-scenery { opacity: .7; }
 
@@ -117,10 +110,9 @@ html[data-theme="dark"] .home-hero .hh-week-form button, .home-hero[data-period=
 .home-hero[data-weather="clear"] .hh-c3 { display: none; }
 /* Mist: a pale band drifting along the valley between the ridges. */
 .hh-mist { z-index: 3; left: -15%; right: -15%; bottom: 118px; height: 34px; border-radius: 50%; background: rgb(255 255 255 / .32); filter: blur(12px); animation: hh-drift 36s ease-in-out infinite alternate; }
-.home-hero[data-period="night"] .hh-mist, html[data-theme="dark"] .hh-mist { background: rgb(200 200 235 / .1); }
+.home-hero[data-period="night"] .hh-mist { background: rgb(200 200 235 / .1); }
 /* Birds glide over the ridge on fair mornings and afternoons. */
 .home-hero:is([data-period="morning"], [data-period="day"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .sc-birds { display: block; }
-html[data-theme="dark"] .home-hero { --sc-bird: rgb(220 224 245 / .4); }
 /* Rain: two layers of slanted streaks; storm adds an occasional flash. */
 .hh-rain { z-index: 4; inset: -40px 0 0; display: none; opacity: .55;
   background-image: repeating-linear-gradient(104deg, transparent 0 26px, rgb(255 255 255 / .55) 26px 27px, transparent 27px 52px);
@@ -138,7 +130,6 @@ html[data-theme="dark"] .home-hero { --sc-bird: rgb(220 224 245 / .4); }
 /* Fog: two pale bands drifting across. */
 .hh-fog { z-index: 4; left: -20%; right: -20%; top: 52%; height: 120px; display: none; border-radius: 50%; background: rgb(255 255 255 / .38); filter: blur(22px); animation: hh-drift 30s ease-in-out infinite alternate; }
 .home-hero[data-weather="fog"] .home-hero-sky > .hh-fog { display: block; }
-html[data-theme="dark"] .hh-fog { background: rgb(200 206 220 / .14); }
 
 @keyframes hh-breathe { 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes hh-twinkle { to { opacity: .45; } }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { MomentMark } from "./brand";
+import { SCENERY } from "./home/scenery";
 
 /**
  * Start screen (UX-26, design "Moment Lab Splash": 첫 화면 · Launch → 대기화면 · Loading): the Moment mark + "Curlio" centred,
@@ -15,13 +16,15 @@ import { MomentMark } from "./brand";
  * cold start — no minimum time, never again once any app screen has appeared (in-app loads use the shell skeleton) — then
  * fades out over 180 ms (instantly with reduced motion).
  *
+ * 2026-11-24 redesign (user: "too bold and heavy for a gentle app; match the onboarding"): the onboarding's dusk — a night
+ * sky in Dark, a lavender dusk in Light — with a faint ridge line at the foot, a light-weight "30 Days" and a warm mark.
  * Colours: inline dark values so the first painted frame is right before any stylesheet. A Light browser tab repaints it
  * in Light from the pre-paint style in app/layout.tsx (no dark flash); an installed Light app keeps it dark, because
  * Android's system splash before it is always the manifest's dark colour, and fades into the Light Home. While it shows,
  * the status bar (theme-color) takes the start screen's colour and gets the page's back when it leaves.
  */
 export const launch: { done: boolean; t0?: number; bar?: string | null } = { done: false };
-const GROUND = "#161616";
+const GROUND = "#1D1E44 linear-gradient(180deg, #121433 0%, #262859 52%, #4A3D6A 100%)";
 const motion = (root?: Element) => document.getAnimations().filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.startsWith("curlio-")
   && (!root || root.contains((a.effect as KeyframeEffect | null)?.target ?? null)));
 const startOf = (list: Animation[]) => { const t = list.map(a => a.startTime).filter(v => v !== null).map(Number); return t.length ? Math.min(...t) : null; };
@@ -49,13 +52,17 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
   return <div ref={ref} className="yh-launch" role="status" aria-label="Opening 30 Days" data-private-shell-loading="" data-leaving={leaving || undefined}
-    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", background: GROUND, color: "#F5F2EC", colorScheme: "dark", ["--curlio-accent" as string]: "#E39A5B" }}>
+    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", overflow: "hidden", background: GROUND, color: "#F4F2FB", colorScheme: "dark", ["--curlio-accent" as string]: "#F2B46C" }}>
+    {/* A faint ridge line at the foot, the same land as Home and the onboarding. */}
+    <svg aria-hidden="true" viewBox="330 0 560 200" preserveAspectRatio="xMidYMax slice" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: "34%" }}>
+      <path d={SCENERY.far} fill="rgba(30, 22, 80, 0.16)" /><path d={SCENERY.mid} fill="rgba(30, 22, 80, 0.26)" /><path d={SCENERY.near} fill="rgba(30, 22, 80, 0.34)" />
+    </svg>
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
-    <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 14 }}>
-      <MomentMark size={44} />
-      <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 38, lineHeight: 1, fontWeight: 700, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>30 Days</span>
-      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 28px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 14, lineHeight: "20px", fontWeight: 500, color: "var(--curlio-quiet, #9C9890)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
+    <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 12 }}>
+      <MomentMark size={36} />
+      <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 34, lineHeight: 1, fontWeight: 300, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>30 Days</span>
+      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 26px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "20px", fontWeight: 400, letterSpacing: "0.02em", color: "var(--curlio-quiet, #B9B4D2)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
     </span>
-    <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(72px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 14, lineHeight: "20px", fontWeight: 600, letterSpacing: "0.22em", textIndent: "0.22em", color: "var(--curlio-quiet, #9C9890)" }}>Moment Lab</span>
+    <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(64px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 11, lineHeight: "16px", fontWeight: 500, letterSpacing: "0.32em", textIndent: "0.32em", textTransform: "uppercase", color: "rgba(255, 255, 255, 0.82)" }}>Moment Lab</span>
   </div>;
 }
