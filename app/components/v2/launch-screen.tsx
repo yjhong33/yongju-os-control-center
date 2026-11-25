@@ -19,8 +19,8 @@ import { SCENERY } from "./home/scenery";
  * 2026-11-24 redesign (user: "too bold and heavy for a gentle app; match the onboarding"): the onboarding's dusk — a night
  * sky in Dark, a lavender dusk in Light — with a faint ridge line at the foot, a light-weight "30 Days" and a warm mark.
  * Colours: inline dark values so the first painted frame is right before any stylesheet. A Light browser tab repaints it
- * in Light from the pre-paint style in app/layout.tsx (no dark flash); an installed Light app keeps it dark, because
- * Android's system splash before it is always the manifest's dark colour, and fades into the Light Home. While it shows,
+ * in Light from the pre-paint style in app/layout.tsx (no dark flash). Since 2026-11-25 an installed Light app does the
+ * same (it used to stay dark to match Android's system splash; on an iPhone that read as a dark flash). While it shows,
  * the status bar (theme-color) takes the start screen's colour and gets the page's back when it leaves.
  */
 export const launch: { done: boolean; t0?: number; bar?: string | null } = { done: false };

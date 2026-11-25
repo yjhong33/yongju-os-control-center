@@ -154,7 +154,9 @@ try{
  await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
  const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});
  assert.ok(geo.gap>=0,'title does not overlap the top bar: '+geo.gap);assert.ok(geo.row,'two cards share a row');assert.equal(geo.sw,0);
- await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'New project'}).click();await p.getByLabel('Project name').waitFor();
+ await p.getByRole('button',{name:'Add',exact:true}).click();await p.getByRole('menuitem',{name:'New project'}).click();await p.getByRole('heading',{name:'What are you making?'}).waitFor();
+ // New project (2026-11-25): choose a goal project, then its first step asks for the name.
+ await p.getByRole('button',{name:/Goal project/}).click();await p.locator('#npf-name').waitFor();
  // Projects gallery: long-press a card and drag it (touch); the order is saved. 30 Days shows its days as rows of ten.
  await p.goto(origin+'/projects');await p.locator('.v2-pj-cell').nth(2).waitFor();
  assert.equal(await p.locator('.v2-project-grid .v2-30d-home-progress').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),10,'30 Days days in rows of ten');

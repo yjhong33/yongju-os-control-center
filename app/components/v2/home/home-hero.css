@@ -88,7 +88,8 @@ html[data-theme="dark"] .home-hero .hh-week-form button, .home-hero[data-period=
 /* Weather layers stay hidden unless their weather is on (same specificity as the rules that show them). */
 .home-hero-sky > :is(.hh-rain, .hh-snow, .hh-fog) { display: none; }
 /* Sun (or moon at night): a soft glow that breathes. */
-.hh-glow { z-index: 1; top: 8px; right: -50px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, var(--hh-glow) 0%, transparent 64%); opacity: .9; animation: hh-breathe 10s ease-in-out infinite; }
+/* The top bar zone stays clear at rest (2026-11-25, user: "no haze at the very top of Home"): sun and clouds start below it. */
+.hh-glow { z-index: 1; top: 150px; right: -60px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, var(--hh-glow) 0%, transparent 64%); opacity: .9; animation: hh-breathe 10s ease-in-out infinite; }
 .home-hero[data-period="night"] .hh-glow { top: 196px; right: 26px; width: 120px; height: 120px; opacity: .55; }
 .home-hero[data-period="night"] .hh-glow::after { content: ""; position: absolute; top: 40px; left: 40px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 9px -6px 0 0 #f4f2e6; transform: rotate(-12deg); }
 .home-hero:is([data-weather="rain"], [data-weather="storm"], [data-weather="fog"], [data-weather="snow"]) .hh-glow { opacity: .3; }
@@ -103,9 +104,9 @@ html[data-theme="dark"] .home-hero .hh-week-form button, .home-hero[data-period=
 .home-hero[data-period="night"][data-weather="cloud"] .hh-stars { opacity: .4; }
 /* Clouds: a few wisps when clear, a fuller drifting layer otherwise. */
 .hh-cloud { z-index: 2; border-radius: 50%; background: var(--hh-cloud); filter: blur(16px); opacity: .45; animation: hh-drift 46s ease-in-out infinite alternate; }
-.hh-c1 { top: 24px; left: -40px; width: 240px; height: 64px; }
-.hh-c2 { top: 96px; right: -30px; width: 280px; height: 70px; animation-duration: 58s; animation-direction: alternate-reverse; }
-.hh-c3 { top: 170px; left: 30%; width: 220px; height: 56px; animation-duration: 64s; }
+.hh-c1 { top: 196px; left: -60px; width: 240px; height: 64px; }
+.hh-c2 { top: 262px; right: -40px; width: 280px; height: 70px; animation-duration: 58s; animation-direction: alternate-reverse; }
+.hh-c3 { top: 318px; left: 30%; width: 220px; height: 56px; animation-duration: 64s; }
 .home-hero:is([data-weather="cloud"], [data-weather="rain"], [data-weather="storm"], [data-weather="snow"], [data-weather="fog"]) .hh-cloud { opacity: .9; }
 .home-hero[data-weather="clear"] .hh-c3 { display: none; }
 /* Mist: a pale band drifting along the valley between the ridges. */
@@ -143,3 +144,5 @@ html[data-motion="reduce"] :is(.home-hero-sky > span, .home-hero-sky::after) { a
 /* Floating lights rise from the city on fair evenings and nights (scenery.css › .fx-bokeh). */
 .home-hero-sky > .hh-bokeh { z-index: 3; display: none; top: auto; bottom: 40px; height: 260px; }
 .home-hero:is([data-period="evening"], [data-period="night"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .home-hero-sky > .hh-bokeh { display: block; }
+/* Scrolling (2026-11-25): Home shows the top blur only once the page has moved, in both themes. */
+html[data-theme="light"][data-scrolled] .v2-root[data-home] .v2-top-fade { display: block; }
