@@ -53,6 +53,7 @@ html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: bright
   .home-hero { padding: 22px 24px 20px; }
   .home-hero-top { flex-direction: row; align-items: center; gap: 12px; min-height: 24px; margin-top: 0; padding-right: 0; }
   .home-hero-sky { inset: 0; border-radius: 28px; -webkit-mask-image: none; mask-image: none; }
+  .home-hero::before { content: none; }
   .home-hero-sky > .hh-scenery { height: 210px; }
   .home-hero-week { margin-top: 96px; }
 }
