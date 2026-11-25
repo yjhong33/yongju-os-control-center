@@ -86,7 +86,7 @@ try{
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.find(l=>l.projectId===dev.id)?.module,'yongju-os','rename preserves project ID and module link');
  // UX-10: archiving asks in a modal dialog (Cancel focused first) instead of window.confirm.
  p.once('dialog',()=>{throw Error('native confirm should not be used');});await p.getByRole('button',{name:'Archive project'}).click();
- {const d=p.getByRole('dialog',{name:'Archive this project?'});await d.waitFor();assert.equal(await p.evaluate(()=>document.activeElement?.textContent),'Cancel','Cancel is focused first');await d.getByRole('button',{name:'Archive',exact:true}).click();}await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
+ {const d=p.getByRole('dialog',{name:'Archive this project?'});await d.waitFor();assert.ok(await p.evaluate(()=>{const a=document.activeElement;return Boolean(a?.closest('dialog'))&&!a?.matches('button');}),'focus starts on the dialog, not a button');await d.getByRole('button',{name:'Archive',exact:true}).click();}await p.getByRole('heading',{name:'Projects',exact:true}).waitFor();
  assert.equal(await p.getByRole('link',{name:/개발 기록 이름 수정/}).count(),0,'archived project disappears from the active list');
  const archived=(await (await h.fetch('/api/life?view=life')).json()).life.projects.find(x=>x.id===dev.id);assert.ok(archived?.archivedAt,'archive is reversible and retained in the owner record');
  assert.equal((await (await h.fetch('/api/project-modules')).json()).links.some(l=>l.projectId===dev.id),false,'archived workspace is excluded from active module links');

@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Link2, RefreshCw, Search, Tag } from "lucide-reac
 import { usePrivateRead } from "../private-read";
 import { gmailErrorText } from "../settings/gmail-errors";
 import ConfirmDialog from "../confirm-dialog";
+import { useT } from "../settings/preferences";
 import { useProjects } from "./project-store";
 import { dateLocale } from "../../../../lib/ui-locale.mjs";
 
@@ -27,6 +28,7 @@ const when = (ms: number) => new Intl.DateTimeFormat(dateLocale(), { timeZone: "
  *   no mail yet · couldn't load · partly imported.
  */
 export default function ProjectMailLabels({ projectId, module }: { projectId: string; module: string | null }) {
+  const tr = useT();
   const { items: projects } = useProjects();
   const status = usePrivateRead<Status>("/api/gmail/status");
   const bindingsRead = usePrivateRead<{ bindings: Binding[] }>("/api/gmail/bindings");
@@ -121,8 +123,8 @@ export default function ProjectMailLabels({ projectId, module }: { projectId: st
         </div>}
       </>}
     {note && <p className="v2-meta" role={note.error ? "alert" : "status"} data-code={note.code} style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
-    <ConfirmDialog open={Boolean(unlinking)} title={`Unlink “${unlinking?.labelName ?? ""}”?`} confirmLabel="Unlink label" busy={busy !== null} onCancel={() => setUnlinking(null)} onConfirm={() => unlinking && void unlink(unlinking)}>
-      New mail with this label stops coming into this project. Mail, attachments and tasks already saved here stay, and nothing changes in Gmail. You can link it again any time.
+    <ConfirmDialog open={Boolean(unlinking)} title={tr(`Unlink “${unlinking?.labelName ?? ""}”?`, `‘${unlinking?.labelName ?? ""}’ 라벨 연결을 해제할까요?`)} confirmLabel={tr("Unlink label", "연결 해제")} busy={busy !== null} onCancel={() => setUnlinking(null)} onConfirm={() => unlinking && void unlink(unlinking)}>
+      {tr("New mail with this label stops coming in. Saved mail and tasks stay, and nothing changes in Gmail.", "이 라벨의 새 메일은 더 이상 들어오지 않아요. 저장된 메일과 할 일은 남고, Gmail은 바뀌지 않아요.")}
     </ConfirmDialog>
   </div>;
 }

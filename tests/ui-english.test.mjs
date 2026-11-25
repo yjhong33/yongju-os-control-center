@@ -67,6 +67,10 @@ const NOT_UI = new Map([
   ['lib/integrations/weather.mjs', 'intended Korean (user handoff 2026-11-24): Home weather summary, WMO labels, stale and unavailable states must be Korean; settings describeWeather remains English'],
   ['app/components/v2/calendar/home-calendar.tsx', 'intended Korean (2026-11-24 first-run review): Home 오늘 일정 in t(English, Korean) pairs'],
   ['app/components/v2/attention/home-attention.tsx', 'intended Korean (2026-11-24 first-run review): Home 확인할 메일 in t(English, Korean) pairs'],
+  ['app/components/v2/confirm-dialog.tsx', 'intended Korean (user screenshot 2026-11-25): confirmation dialogs in t(English, Korean) pairs'],
+  ['app/components/v2/project/project-mail-labels.tsx', 'intended Korean (2026-11-25): the unlink-label confirmation in t(English, Korean) pairs'],
+  ['app/components/v2/project/project-workspace.tsx', 'intended Korean (2026-11-25): the delete-note confirmation in t(English, Korean) pairs'],
+  ['app/lam-journal/lam-journal-form.tsx', 'intended Korean (2026-11-25): the reload-record confirmation in t(English, Korean) pairs'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
 // Lines that hold source data rather than UI text: Notion document titles linked from the dev log.
