@@ -97,6 +97,7 @@ export const lifeProjects = sqliteTable(
     id: text("id").primaryKey(),
     userId: text("user_id").notNull(),
     periodStart: text("period_start"), periodEnd: text("period_end"),
+    kind: text("kind").notNull().default("goal"), why: text("why"),
     goalId: text("goal_id"),
     title: text("title").notNull(),
     description: text("description"),
@@ -109,7 +110,7 @@ export const lifeProjects = sqliteTable(
     archivedAt: text("archived_at"),
   pinned: integer("pinned").notNull().default(0),
   },
-  (table) => [index("life_projects_user_status_idx").on(table.userId, table.status), uniqueIndex("life_projects_owner_id_idx").on(table.userId, table.id)],
+  (table) => [index("life_projects_habit_active_idx").on(table.userId,table.kind,table.status,table.archivedAt,table.periodEnd,table.periodStart),index("life_projects_owner_title_idx").on(table.userId,table.title),index("life_projects_user_status_idx").on(table.userId, table.status), uniqueIndex("life_projects_owner_id_idx").on(table.userId, table.id)],
 );
 
 export const projectSteps = sqliteTable("project_steps", {
@@ -323,7 +324,7 @@ export const weatherSettings = sqliteTable('weather_settings', { userId:text('us
 export const weatherCache = sqliteTable('weather_cache', { userId:text('user_id').primaryKey(),locationVersion:integer('location_version').notNull(),payload:text('payload'),fetchedAt:integer('fetched_at'),attemptAt:integer('attempt_at').notNull(),claimUntil:integer('claim_until').notNull(),claimToken:text('claim_token').notNull(),error:text('error') });
 export const calendarConnection = sqliteTable('calendar_connection', { source:text('source').notNull().default('unverified'),userId:text('user_id').primaryKey(),tokenEnc:text('token_enc').notNull(),scopes:text('scopes').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),lastSuccessAt:integer('last_success_at'),failure:text('failure') });
 export const calendarOauthStates = sqliteTable('calendar_oauth_states', { userId:text('user_id').notNull(),id:text('id').notNull(),verifierEnc:text('verifier_enc').notNull(),expiresAt:integer('expires_at').notNull(),consumedAt:integer('consumed_at'),generation:integer('generation').notNull() }, t=>[primaryKey({columns:[t.userId,t.id]})]);
-export const calendarEvents = sqliteTable('calendar_events', { source:text('source').notNull().default('unverified'),userId:text('user_id').notNull(),eventId:text('event_id').notNull(),payload:text('payload').notNull(),fetchedAt:integer('fetched_at').notNull(),generation:integer('generation').notNull() },t=>[primaryKey({columns:[t.userId,t.eventId]})]);
+export const calendarEvents = sqliteTable('calendar_events', { startAt:integer('start_at'),endAt:integer('end_at'),calendarId:text('calendar_id'),colorId:integer('color_id'), source:text('source').notNull().default('unverified'),userId:text('user_id').notNull(),eventId:text('event_id').notNull(),payload:text('payload').notNull(),fetchedAt:integer('fetched_at').notNull(),generation:integer('generation').notNull() },t=>[primaryKey({columns:[t.userId,t.eventId]}),index('calendar_events_owner_range_idx').on(t.userId,t.generation,t.calendarId,t.startAt)]);
 export const calendarWriteOps = sqliteTable('calendar_write_ops', { source:text('source').notNull().default('unverified'),userId:text('user_id').notNull(),id:text('id').notNull(),eventId:text('event_id').notNull(),kind:text('kind').notNull(),digest:text('digest').notNull(),state:text('state').notNull(),generation:integer('generation').notNull(),expectedEtag:text('expected_etag'),desiredJson:text('desired_json').notNull(),resultJson:text('result_json'),at:integer('at').notNull(),error:text('error') }, t=>[primaryKey({columns:[t.userId,t.id]})]);
 
 export const weeklyConceptProjects=sqliteTable('weekly_concept_projects',{userId:text('user_id').notNull(),weekStart:text('week_start').notNull(),projectId:text('project_id').notNull(),active:integer('active').notNull().default(1)},t=>[primaryKey({columns:[t.userId,t.weekStart,t.projectId]}),foreignKey({columns:[t.userId,t.weekStart],foreignColumns:[weeklyConcepts.userId,weeklyConcepts.weekStart]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
@@ -569,6 +570,19 @@ export const weatherDaily = sqliteTable("weather_daily", {
   userId: text("user_id").notNull(), date: text("date").notNull(), locationVersion: integer("location_version").notNull(),
   payload: text("payload"), fetchedAt: integer("fetched_at").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.date, t.locationVersion] })]);
+
+// Projects v2: owner-scoped milestones, unique Google event color and structured weekly review.
+export const projectMilestones=sqliteTable('project_milestones',{
+ userId:text('user_id').notNull(),id:text('id').notNull(),projectId:text('project_id').notNull(),title:text('title').notNull(),
+ dueOn:text('due_on'),doneAt:text('done_at'),position:integer('position').notNull(),version:integer('version').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),index('project_milestones_order_idx').on(t.userId,t.projectId,t.position,t.id),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+export const projectCalendarColors=sqliteTable('project_calendar_colors',{
+ userId:text('user_id').notNull(),projectId:text('project_id').notNull(),colorId:integer('color_id').notNull(),version:integer('version').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId]}),uniqueIndex('project_calendar_colors_owner_color_idx').on(t.userId,t.colorId),check('project_calendar_color_range',sql`${t.colorId} BETWEEN 1 AND 11`),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+export const projectWeeklyReviews=sqliteTable('project_weekly_reviews',{
+ userId:text('user_id').notNull(),projectId:text('project_id').notNull(),weekStart:text('week_start').notNull(),completedSummary:text('completed_summary').notNull(),
+ nextActionsJson:text('next_actions_json').notNull(),version:integer('version').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.projectId,t.weekStart]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
 
 // D1-READ-BUDGET-01: transactionally maintained projections (triggers in 0036).
 export const gmailAttentionHeads=sqliteTable('gmail_attention_heads',{

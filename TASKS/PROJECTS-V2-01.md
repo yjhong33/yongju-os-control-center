@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Ready (사용자 결정 2026-11-25 반영)
+- 상태: Completed (구현·로컬 검증 완료, 운영 미적용)
 - 담당: Codex (API · D1). 화면은 Claude (claude/friendly-ptolemy-37h1pi).
 - 설계 문서: https://claude.ai/artifact/NnTSwptDbHDYrvUXXLDDyC (와이어프레임, 비서 기능 표, 캘린더 연동 방식)
 
@@ -54,3 +54,14 @@
   ③ 마감일 없는 목표 프로젝트 허용.
 - 화면 2단계(Claude, 완료): 새 프로젝트 선택 시트·목표 프로젝트 4단계 설정, 목표 요약(D-day·진행률·페이스·다음 행동·주간
   완료·멈춤 알림), 편집 양식 마감일. 서버가 준비되면 습관 챌린지 생성 흐름과 홈 통합 목록을 화면에 붙인다.
+
+## 설계 검토 (2026-11-25)
+
+- Pass. 기존 단일 응답/UUID/check 저장 경로를 유지하고 생성·통합 목록을 추가한다. 새 생성은 기존 receipt와 project/items/schedules를 한 batch로 저장한다. 마일스톤·색·리뷰는 owner-scoped 버전 CAS와 project guard를 사용한다. 캘린더 분류는 기존 primary cache의 indexed date projection만 읽고 외부 호출/쓰기 범위를 늘리지 않는다.
+- 기준 001f67c는 D1-READ-BUDGET-01 미포함: SQL 0036을 예약하고 이번 SQL은 0037로 한다. 독립 snapshot/journal 병합 정합성은 통합 시 검증한다. API 계약 docs/contracts/projects-v2.md 참조.
+
+## 완료 증거
+
+- docs/results/PROJECTS-V2-01.md 및 docs/contracts/projects-v2.md.
+- 전체 738/738, validate/typecheck/build 통과. D1 읽기량·기존 day golden·체크 분리·CAS·백업/복원 검증 완료.
+- SQL0037은 로컬만 적용. 운영 D1/배포/UI 변경 없음. 독립 D1-READ-BUDGET-01과 snapshot/journal 통합 검증 필요.

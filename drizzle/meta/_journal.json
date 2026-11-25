@@ -257,8 +257,15 @@
     {
       "idx": 36,
       "version": "6",
-      "when": 1795574940718,
+      "when": 1795593563664,
       "tag": "0036_gmail_attention_read_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1795593565501,
+      "tag": "0037_projects_v2",
       "breakpoints": true
     }
   ]
