@@ -87,7 +87,7 @@ export const attentionApi = {
   trash: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/trash`, { method: "POST", body: "{}" }),
   hide: (messageId: string) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/hide`, { method: "POST", body: "{}" }),
   snooze: (messageId: string, until: number) => call<{ ok: true; item: MailItem }>(`attention/${encodeURIComponent(messageId)}/snooze`, { method: "POST", body: JSON.stringify({ until }) }),
-  sync: () => call<{ ok: true; state?: string; imported?: number; retryAt?: number }>("attention/sync", { method: "POST", body: "{}" }),
+  sync: () => call<{ ok: true; state?: string; imported?: number; stored?: number; retryAt?: number }>("attention/sync", { method: "POST", body: "{}" }),
 };
 
 const KST = "Asia/Seoul";

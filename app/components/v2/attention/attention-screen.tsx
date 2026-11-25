@@ -7,6 +7,7 @@ import SwipeRow from "./swipe-row";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
 import { useT } from "../settings/preferences";
+import { syncMailSoon } from "../gmail-auto-sync";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 import {
   announceAttentionChange, AttentionError, attentionApi, isRead, listCache, openedSet, peekCanDelete, subscribeCanDelete, groupLabel, rowTime,
@@ -120,6 +121,14 @@ export default function AttentionScreen() {
     window.addEventListener("popstate", onPop);
     return () => { window.removeEventListener("popstate", onPop); };
   }, []);
+  // Opening Mail checks Gmail (unless just checked); when that or the background check stores or removes mail, the list
+  // re-reads this week's page in place.
+  useEffect(() => { void syncMailSoon(); }, []);
+  useEffect(() => {
+    const refresh = () => { void fetchList(label); };
+    window.addEventListener("yongju-gmail-refresh", refresh);
+    return () => window.removeEventListener("yongju-gmail-refresh", refresh);
+  }, [label, fetchList]);
   // fetchList only sets state after its first await (the request); the rule can't see through the async function.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void fetchList(label); }, [label, fetchList]);
@@ -149,7 +158,7 @@ export default function AttentionScreen() {
     setSync({ busy: true, note: null });
     try {
       const r = await attentionApi.sync();
-      setSync({ busy: false, note: r.state === "throttled" ? t("Gmail was checked a moment ago. Try again in a few minutes.", "방금 확인했어요. 몇 분 뒤에 다시 시도해 주세요.") : r.imported ? t(`${r.imported} new from Gmail.`, `새 메일 ${r.imported}개를 가져왔어요.`) : t("Up to date.", "최신 상태예요.") });
+      setSync({ busy: false, note: r.state === "throttled" ? t("Gmail was checked a moment ago. Try again in a few minutes.", "방금 확인했어요. 몇 분 뒤에 다시 시도해 주세요.") : (r.stored ?? r.imported) ? t(`${r.stored ?? r.imported} new from Gmail.`, `새 메일 ${r.stored ?? r.imported}개를 가져왔어요.`) : t("Up to date.", "최신 상태예요.") });
       announceAttentionChange(); await reload();
     } catch (e) {
       const code = e instanceof AttentionError ? e.code : "";

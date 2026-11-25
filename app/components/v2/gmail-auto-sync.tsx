@@ -25,9 +25,9 @@ type GmailSyncResult = { ok?: boolean; state?: string; stored?: number; removed?
 const changedMail = (r: GmailSyncResult | null) => Boolean(r?.ok) && r?.state !== "throttled"
   && (Number(r?.stored ?? 0) > 0 || (Array.isArray(r?.removed) ? r.removed.length > 0 : Number(r?.removed ?? 0) > 0) || r?.state === "more_available");
 
-async function refreshIfDue() {
+async function refreshIfDue(gap = INTERVAL) {
   if (inFlight) return inFlight;
-  if (Date.now() - lastRun < INTERVAL) return;
+  if (Date.now() - lastRun < gap) return;
   lastRun = Date.now();
   inFlight = (async () => {
     try {
@@ -50,6 +50,10 @@ async function refreshIfDue() {
   })().finally(() => { inFlight = null; });
   return inFlight;
 }
+
+/** Opening the Mail screen checks Gmail now unless it was checked in the last 2 minutes (2026-11-25, user: "mail doesn't
+ *  sync" — with the 15-minute background check, new mail waited up to 15 minutes). The server still throttles to 5 minutes. */
+export function syncMailSoon() { return refreshIfDue(2 * 60_000); }
 
 export default function GmailAutoSync() {
   useEffect(() => {
