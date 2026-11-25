@@ -171,7 +171,7 @@ test('period edits, habit creation, task filters and state transitions persist; 
 
 test('migration is additive and preserves pre-migration legacy data and old queries', async t => {
   const { sqlite, binding } = createMigratedD1(); t.after(() => sqlite.close());
-  const files = readdirSync(new URL('../drizzle/', import.meta.url)).filter(f => /^(?!0000|0026)\d{4}.*\.sql$/.test(f)).sort();
+  const files = readdirSync(new URL('../drizzle/', import.meta.url)).filter(f => /^(?!0000|0026|0036)\d{4}.*\.sql$/.test(f)).sort();
   for (const file of files) applySqlFile(sqlite, new URL('../drizzle/' + file, import.meta.url));
   sqlite.exec("INSERT INTO life_projects (id,user_id,title,status,created_at,updated_at) VALUES ('legacy','alice','legacy','active','old','old')");
   sqlite.exec("INSERT INTO life_goals (id,user_id,title,status,created_at,updated_at) VALUES ('old-goal','alice','10년 계획','active','old','old')");
@@ -182,6 +182,7 @@ test('migration is additive and preserves pre-migration legacy data and old quer
   applySqlFile(sqlite, new URL('../drizzle/' + file, import.meta.url));
   const { period_start, period_end, ...after } = sqlite.prepare("SELECT * FROM life_projects WHERE id = 'legacy'").get();
   assert.deepEqual(after, { ...before }); assert.equal(period_start, null); assert.equal(period_end, null);
+  applySqlFile(sqlite,new URL('../drizzle/0036_projects_v2.sql',import.meta.url));
   const store = createPersonalOsStore(binding, 'alice', { now }); const seed = await store.bootstrap(mutation());
   assert.equal(sqlite.prepare('SELECT goal_id FROM life_projects WHERE user_id = ? AND id = ?').get('alice', seed.projectId).goal_id, 'old-goal');
   assert.equal(sqlite.prepare('SELECT updated_at FROM life_goals WHERE id = ?').get('old-goal').updated_at, 'old');

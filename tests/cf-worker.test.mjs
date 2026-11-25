@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oidcWorkerFixture } from './oidc-worker-fixture.mjs';
@@ -7,7 +8,7 @@ test('current OIDC Worker applies all migrations once and synthetic project data
   try {
     assert.equal((await h.login()).status, 303);
     const before = (await h.db().prepare('SELECT * FROM __drizzle_migrations ORDER BY id').all()).results;
-    assert.equal(before.length, 36); // 0035 (30 Days item weekdays, 2026-11-21)
+    assert.equal(before.length,JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json',import.meta.url))).entries.length);
     await h.migrate();
     assert.deepEqual((await h.db().prepare('SELECT * FROM __drizzle_migrations ORDER BY id').all()).results, before);
 
