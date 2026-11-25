@@ -823,6 +823,12 @@ html[data-keyboard="open"] .v2-tabs { transform: translateY(calc(100% + 16px + e
 .v2-dialog-box { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: var(--v2-r-xl); background: var(--v2-surface); border: 1px solid var(--v2-line); box-shadow: var(--v2-shadow-pop); }
 .v2-dialog-body { margin: 0; font-size: 14px; line-height: 21px; }
 .v2-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+/* 2026-11-25 (user screenshot): centred in the visible area, clear of the status bar and home indicator — Tailwind's reset
+   sets margin: 0 on <dialog>, which pinned it to the top-left. Buttons share the row at equal width (iOS alert). */
+.v2-dialog { margin: auto; max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); overflow: auto; overscroll-behavior: contain; }
+.v2-dialog-box:focus { outline: none; }
+.v2-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.v2-dialog-actions .v2-btn { min-width: 0; min-height: 44px; justify-content: center; }
 .v2-btn-danger { border: 0; background: var(--v2-danger); color: var(--v2-on-primary) !important; font-weight: 700; }
 html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
 

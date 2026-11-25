@@ -237,7 +237,7 @@ try{
   await box.locator('.v2-mail-label-options li').filter({hasText:'합성 지원사업'}).getByRole('button',{name:'Link'}).click();await box.getByText('Linked “합성 지원사업”').waitFor();
   const bindings=(await (await h.fetch('/api/gmail/bindings')).json()).bindings;assert.ok(bindings.some(b=>b.labelId==='Label_31'&&b.projectId===s.pat.id&&b.active&&b.category==='patent'),'binding saved through the existing API');
   await box.locator('.v2-mail-label-list li').filter({hasText:'합성 지원사업'}).getByRole('button',{name:'Unlink'}).click();
-  const dlg=p.getByRole('dialog');assert.match(await dlg.innerText(),/already saved here stay/);await dlg.getByRole('button',{name:'Unlink label'}).click();await box.getByText('Unlinked “합성 지원사업”').waitFor();
+  const dlg=p.getByRole('dialog');assert.match(await dlg.innerText(),/Saved mail and tasks stay/);await dlg.getByRole('button',{name:'Unlink label'}).click();await box.getByText('Unlinked “합성 지원사업”').waitFor();
   const mails=(await (await h.fetch(`/api/gmail/project-messages?projectId=${s.pat.id}`)).json()).items.length;assert.equal(mails,4,'unlinking keeps saved mail');
   const dates=p.getByLabel('Dates and requests from mail');await dates.waitFor();
   await dates.getByText('Added from mail automatically').waitFor();await dates.getByText('Date not confirmed · check').waitFor();

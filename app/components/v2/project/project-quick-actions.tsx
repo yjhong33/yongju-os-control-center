@@ -130,8 +130,8 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
-      <ConfirmDialog open={confirming} title="Complete the whole project?" confirmLabel="Complete project" busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
-        “{name}” will be marked complete. This is not the same as finishing one task. You can undo it right after.
+      <ConfirmDialog open={confirming} title={t("Complete the whole project?", "프로젝트 전체를 완료할까요?")} confirmLabel={t("Complete project", "프로젝트 완료")} busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
+        {t(`“${name}” will be marked complete. You can undo it right after.`, `‘${name}’ 프로젝트가 완료로 표시돼요. 바로 되돌릴 수 있어요.`)}
       </ConfirmDialog>
     </article>
   );
