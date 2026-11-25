@@ -16,13 +16,15 @@ import ProjectAdmin from "@/app/components/v2/settings/project-admin";
 import { Group, NavRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
 import MyRecords from "@/app/components/v2/settings/my-records";
-import { DEFAULT_NAME, NAME_MAX, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen } from "@/app/components/v2/settings/preferences";
+import { DEFAULT_NAME, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen } from "@/app/components/v2/settings/preferences";
 import { CreateForm, DomainRow, Empty, Field, GoalRow, SelectField, type Domain, type Goal } from "@/app/components/v2/life/life-forms";
 import { StatusBadge } from "@/app/components/v2/ui";
 import { buildNotionSettingsModel } from "@/lib/integrations/notion-settings.mjs";
 import { ROADMAP_ITEMS, groupRoadmapByPeriod } from "@/lib/roadmap/roadmap.mjs";
 import type { NotionSettingsModel } from "@/app/components/v2/settings/notion-settings-view";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
+import { PROFILE_NAME_MAX, saveProfileName } from "@/app/components/v2/settings/profile-name";
+import { notify } from "@/app/components/v2/notice";
 import "@/app/components/v2/settings/settings.css";
 
 const initialModel = buildNotionSettingsModel({ configured: false, observed: null }) as NotionSettingsModel;
@@ -109,8 +111,13 @@ export default function SettingsScreen() {
     {!page && <div className="v2-st-stack">
       {/* Profile (2026-11-23): the name shown next to the app icon at the top of Home and every screen. Empty = default. */}
       <Group title={t("Profile", "프로필")} id="profile-h">
-        <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label={t("Name", "이름")} value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={NAME_MAX}
-          onSave={next => setPref("displayName", next && next !== DEFAULT_NAME ? next : null)} />
+        <TextRow key={shownName(prefs)} icon={UserCircle} tone="sky" label={t("Name", "이름")} value={shownName(prefs)} placeholder={DEFAULT_NAME} maxLength={PROFILE_NAME_MAX}
+          onSave={next => {
+            const name = next && next !== DEFAULT_NAME ? next : null;
+            setPref("displayName", name);
+            // The account keeps it too, so Home greets with it on every device (2026-11-25).
+            void saveProfileName(name).then(ok => { if (!ok) notify(t("Couldn’t save the name to your account. Try again.", "이름을 계정에 저장하지 못했어요. 다시 시도해 주세요.")); });
+          }} />
       </Group>
 
       <Group title={t("General", "일반")} id="general-h">

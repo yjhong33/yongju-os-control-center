@@ -132,6 +132,7 @@ try{
  assert.equal(await nameField.inputValue(),'Yongju Hong');
  await nameField.fill('용주');await nameField.press('Enter');
  await p.goto(origin+'/');await p.locator('#home-hero-greeting').filter({hasText:'용주'}).waitFor({timeout:30000});
+ await p.waitForFunction(async()=>(await (await fetch('/api/profile')).json()).profile?.displayName==='용주',null,{timeout:10000});
  await p.locator('#todo-h').filter({hasText:'Kept today'}).waitFor();assert.ok(!/[가-힣]/.test(await p.locator('.v2-home-todo-meta').innerText()),'English to-do card');assert.equal(await p.locator('.v2-mobile-top .v2-brand-compact').isVisible(),false,'no app name on Home');
  await p.goto(origin+'/projects');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
  await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();

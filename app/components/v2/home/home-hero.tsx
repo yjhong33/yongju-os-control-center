@@ -10,6 +10,7 @@ import { WEEKLY_PROJECT_LIMIT } from "../weekly/weekly-limits";
 import HomeProfilePhoto from "./home-profile-photo";
 import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
+import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import "./scenery.css";
 import "./home-hero.css";
@@ -79,6 +80,7 @@ function WeatherIcon({ code, night }: { code: number | null; night: boolean }) {
 
 export default function HomeHero({ today, dateLabel, projects = [] }: { today: string; dateLabel: string; projects?: Array<{ id: string; title: string }> }) {
   const t = useT();
+  useProfileNameSync(); // the account's name (onboarding, then Settings) is the one greeted
   const name = callName(shownName(usePrefs()));
   const [hour, setHour] = useState<number | null>(null);
   useEffect(() => { const tick = () => setHour(kstHour()); tick(); const id = window.setInterval(tick, 60_000); return () => window.clearInterval(id); }, []);
