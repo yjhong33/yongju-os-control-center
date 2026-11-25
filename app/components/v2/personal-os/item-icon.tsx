@@ -90,8 +90,13 @@ export function autoIconKey(label: string): string | null {
   for (const [rule, key] of RULES) if (rule.test(label)) return key;
   return null;
 }
+/** A name no word matches gets one of these, picked from the name itself (2026-11-25, user: "own habits should get varied
+ *  icons, not all the same"): the same name always shows the same icon, different names mostly different ones. */
+const VARIED = ["target", "idea", "heart", "plant", "flower", "smile", "music", "paint", "leaf", "sun", "note", "camera", "headphones", "moon"];
+function variedKey(label: string) { let h = 0; for (const ch of label.trim()) h = (h * 31 + ch.codePointAt(0)!) >>> 0; return VARIED[h % VARIED.length]; }
+const keyFor = (label: string, choice?: string | null) => choice && ITEM_ICONS[choice] ? choice : autoIconKey(label) ?? (label.trim() ? variedKey(label) : null);
 export function itemIcon(label: string, choice?: string | null): Icon {
-  const key = choice && ITEM_ICONS[choice] ? choice : autoIconKey(label);
+  const key = keyFor(label, choice);
   return key ? ITEM_ICONS[key].icon : Sparkle;
 }
 
@@ -111,7 +116,7 @@ const HUES: Record<string, string> = {
 export function ItemIcon({ label, id, size = 15 }: { label: string; id?: string; size?: number }) {
   const icons = useChosenIcons();
   const choice = id ? icons[id] : null;
-  const key = choice && ITEM_ICONS[choice] ? choice : autoIconKey(label);
+  const key = keyFor(label, choice);
   // Rendered through createElement so the icon type is looked up, not declared, during render.
   const props = { className: "v2-item-icon", "data-hue": (key && HUES[key]) || "violet", size, weight: "duotone", "aria-hidden": true } as IconProps; // data-* passes through to the <svg>
   return createElement(itemIcon(label, choice), props);

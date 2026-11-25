@@ -57,6 +57,27 @@ export const clampToPeriod = (date: string, startDate: string, endDate: string, 
   return date < min ? startDate : date > endDate ? endDate : date;
 };
 const enc = (value: string) => encodeURIComponent(value);
+
+/**
+ * Several habit challenges at once (docs/contracts/projects-v2.md, Codex PROJECTS-V2-01). Until that server is live (its
+ * routes answer 404, or 409 migration_required before its migration), these return null and the app keeps one challenge.
+ */
+export type Challenge = { id: string; title: string; kind: "habit"; why: string | null; start: string; end: string; dayNumber: number; totalDays: number; status: string };
+export type TodayItem = { id: string; challengeId: string; challengeTitle: string; label: string; sortOrder: number; weekdays: number; done: boolean; dayNumber: number; totalDays: number };
+export const isChallengeId = (id: string) => /^(experiment-[a-f0-9]{64}|habit-[0-9a-f-]{36})$/.test(id);
+export const isLegacyExperiment = (id: string) => /^experiment-[a-f0-9]{64}$/.test(id);
+/** The challenge's page: the original experiment keeps /projects/30days; the others add their id. */
+export const challengeHref = (id: string) => isLegacyExperiment(id) ? "/projects/30days" : `/projects/30days?id=${encodeURIComponent(id)}`;
+const unavailable = (e: unknown) => [404, 405].includes((e as { status?: number }).status ?? 0) || (e as { code?: string }).code === "migration_required";
+async function orNull<T>(run: () => Promise<T>): Promise<T | null> { try { return await run(); } catch (e) { if (unavailable(e)) return null; throw e; } }
+export const challengesApi = {
+  list: () => orNull(() => request<{ challenges: Challenge[] }>("projects").then(r => r.challenges)),
+  get: (id: string) => orNull(() => request<{ challenge: Challenge }>(`projects/${enc(id)}`).then(r => r.challenge)),
+  today: () => orNull(() => request<{ date: string; challenges: Challenge[]; items: TodayItem[] }>("today")),
+  /** Creates a separate challenge (null: not available yet). */
+  create: (body: { title: string; start: string; end: string; items: Array<{ label: string; weekdays?: number }>; why?: string | null }, clientMutationId = mutationId()) =>
+    orNull(() => request<{ challenge: Challenge; items: Array<ThirtyDayItem & { challengeId: string }> }>("projects", { method: "POST", body: { ...body, clientMutationId } })),
+};
 export const thirtyDaysApi = {
   active: () => request<ThirtyDayActive>("active"),
   bootstrap: () => fetch("/api/life/personal-os/bootstrap", { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientMutationId: mutationId() }) }).then(async response => {

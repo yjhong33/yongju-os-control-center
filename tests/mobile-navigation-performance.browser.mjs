@@ -54,7 +54,7 @@ try {
  await m.goto(origin+'/',{waitUntil:'domcontentloaded'});await m.locator('.v2-tabs').waitFor();
  await m.locator('.v2-tabs a[href="/calendar"]').click();await m.waitForURL(/\/calendar(?:\?|$)/);await m.locator('.v2-cal').waitFor();
  mobileApi.length=0;
- const homePaths=['/api/life?view=home','/api/gmail/attention?range=all&status=open&category=all&limit=5','/api/tasks?status=open'];
+ const homePaths=['/api/life?view=home','/api/gmail/attention?range=week&status=open&category=all&limit=5','/api/tasks?status=open'];
  const homeWaits=homePaths.map(path=>m.waitForRequest(r=>{const u=new URL(r.url());return u.origin===origin&&u.pathname+u.search===path&&r.method()==='GET';}));
  const cdp=await cm.newCDPSession(m),bar=await m.locator('.v2-tabs').boundingBox();assert.ok(bar,'390px bottom bar is visible');
  const sy=bar.y+bar.height/2,sx=bar.x+bar.width/2;

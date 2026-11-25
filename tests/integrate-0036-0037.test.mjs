@@ -37,7 +37,8 @@ for(const stage of [35,36])test(`built new Worker reads safely through 00${stage
   await h.db().prepare("INSERT INTO calendar_events(user_id,event_id,payload,fetched_at,generation,source) VALUES(?,?,?, ?,1,'google_remote')").bind(owner,'synthetic-event',JSON.stringify({id:'synthetic-event',summary:'[Owner goal] Fixture',start:{date:today},end:{date:addDays(today,1)}}),now).run();
   const before=await request('gmail/attention?range=all&status=open&limit=5');assert.equal(before.status,200);assert.equal(before.body.items.length,1);assert.ok(!JSON.stringify(before).includes('FOREIGN'));
   const summary=await request('gmail/attention/summary');assert.equal(summary.status,200);assert.equal(summary.body.badge,1);assert.equal(summary.body.labels[0].total,2);
-  const home=await request('home/bootstrap');assert.equal(home.status,200);assert.deepEqual(home.body.attention,before.body);
+  const weekPreview=await request('gmail/attention?range=week&status=open&category=all&limit=5');assert.equal(weekPreview.status,200);
+  const home=await request('home/bootstrap');assert.equal(home.status,200);assert.deepEqual(home.body.attention,weekPreview.body);
   assert.equal((await request('projects/'+legacy)).body.item.kind,'habit');
   const oldGoal=(await request('projects/'+gid)).body.item;
   assert.equal((await request('projects/'+gid,'PATCH',{expectedVersion:oldGoal.version,targetDate:null,title:'Owner goal'})).status,200);

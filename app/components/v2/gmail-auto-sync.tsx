@@ -1,10 +1,11 @@
 "use client";
 import { useEffect } from "react";
+import { readPrefs } from "./settings/preferences";
 
-const INTERVAL = 5 * 60_000;
+const INTERVAL = 15 * 60_000; // 2026-11-25: was 5 min; each run costs Gmail calls and D1 reads/writes
 // Responsiveness (2026-11-16): every screen mounts its own AppShell, so this used to run a status read + an Attention
 // sync POST on every tab tap, and the "gmail refresh" it announced made the new screen re-read its mail data. Now one
-// run per 5 minutes for the whole tab (kept across client navigation), started after the new screen's own reads.
+// run per 15 minutes for the whole tab (kept across client navigation), started after the new screen's own reads.
 const FIRST_DELAY = 2500;
 let lastRun = -Infinity;
 let inFlight: Promise<void> | null = null;
@@ -25,9 +26,10 @@ type GmailSyncResult = { ok?: boolean; state?: string; stored?: number; removed?
 const changedMail = (r: GmailSyncResult | null) => Boolean(r?.ok) && r?.state !== "throttled"
   && (Number(r?.stored ?? 0) > 0 || (Array.isArray(r?.removed) ? r.removed.length > 0 : Number(r?.removed ?? 0) > 0) || r?.state === "more_available");
 
-async function refreshIfDue() {
+async function refreshIfDue(gap = INTERVAL) {
+  if (!readPrefs().mail) return; // Mail is off (Settings › 메일): no Gmail check at all
   if (inFlight) return inFlight;
-  if (Date.now() - lastRun < INTERVAL) return;
+  if (Date.now() - lastRun < gap) return;
   lastRun = Date.now();
   inFlight = (async () => {
     try {
@@ -50,6 +52,10 @@ async function refreshIfDue() {
   })().finally(() => { inFlight = null; });
   return inFlight;
 }
+
+/** Opening the Mail screen checks Gmail now unless it was checked in the last 2 minutes (2026-11-25, user: "mail doesn't
+ *  sync" — with the 15-minute background check, new mail waited up to 15 minutes). The server still throttles to 5 minutes. */
+export function syncMailSoon() { return refreshIfDue(2 * 60_000); }
 
 export default function GmailAutoSync() {
   useEffect(() => {

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { endLaunch } from "./launch-screen";
+import { applyPrefs, readPrefs } from "./settings/preferences";
 
 /**
  * UX-11: marks <html data-scrolled> once the page has scrolled past 8px, which shows the top scroll fade
@@ -10,8 +11,11 @@ import { endLaunch } from "./launch-screen";
 export default function ScrollState() {
   useEffect(() => {
     endLaunch(); // UX-18: once any app screen is up, later loads use the skeleton, never the start screen again.
+    // The <html> flags set before first paint (text size, motion, Mail, Android) are set again here: a screen whose
+    // first HTML no longer matches (React then redraws from the root) would otherwise drop them (2026-11-25).
+    applyPrefs(readPrefs());
     const root = document.documentElement;
-    let frame = 0, scrolled: boolean | null = null, lastY = window.scrollY, dockMin = false, upAcc = 0;
+    let frame = 0, fade = -1, scrolled: boolean | null = null, lastY = window.scrollY, dockMin = false, upAcc = 0;
     const setDock = (min: boolean) => { if (min === dockMin) return; dockMin = min; if (min) root.setAttribute("data-dock-min", ""); else root.removeAttribute("data-dock-min"); };
     const read = () => {
       frame = 0;
@@ -22,6 +26,9 @@ export default function ScrollState() {
       if (y < 60) { upAcc = 0; setDock(false); }
       else if (dy > 0) { upAcc = 0; if (y > 120) setDock(true); }
       else if (dy < 0 && y < max - 6) { upAcc -= dy; if (upAcc > 36) setDock(false); }
+      // The top blur grows with the scroll (2026-11-25, user: "tiny at first, growing as I scroll"): 0 → 1 over 160px.
+      const p = Math.min(1, Math.max(0, (y - 8) / 160));
+      if (p !== fade) { fade = p; root.style.setProperty("--scroll-fade", p.toFixed(3)); }
       const next = window.scrollY > 8;
       if (next === scrolled) return;
       scrolled = next;
@@ -30,7 +37,7 @@ export default function ScrollState() {
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); root.removeAttribute("data-scrolled"); root.removeAttribute("data-dock-min"); };
+    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); root.removeAttribute("data-scrolled"); root.removeAttribute("data-dock-min"); root.style.removeProperty("--scroll-fade"); };
   }, []);
   return null;
 }

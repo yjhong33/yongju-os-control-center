@@ -28,6 +28,10 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
 - Section header = icon tile + title (+ count) on the left, at most one action on the right. No rule under it.
 - Lists: rows separated by hairlines inside one card; no card per row unless rows are swipeable.
 - Touch targets ≥ 44 px even when the visual is smaller. No sideways page scroll at 360–430 px.
+- Spacing (user, 2026-11-25: "a button touches the cover's edge"): nothing visible sits flush with the edge of the card,
+  cover or sheet it is in. Corner controls (⋯, close ✕) keep the same inset from both edges — 12 px on covers and cards,
+  matching the card's padding. Check any negative margin (`margin: -6px -10px …`) a control inherits when it is moved
+  into a new container: it cancels `top/right` offsets.
 
 ## 3. Visual
 
@@ -38,7 +42,11 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
   sage (this week). No pink/rose, no vivid blue/red.
 - Home hero: sky + vector landscape (`home/scenery.tsx`) that follows time of day and weather, animated; project
   covers reuse the landscape still. Motion only on Home.
-- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone), including onboarding; no web fonts.
+- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone). One exception (user, 2026-11-25): the onboarding is
+  set entirely in Gowun Dodum (one font, one weight — hierarchy by size and colour, `font-synthesis: none`), self-hosted
+  in `public/fonts/gowun-dodum` via `app/onboarding/fonts.css`, never loaded from a third party.
+- Onboarding motion: slow and ordered (eyebrow → title → friendly line written in → content → action, ~2 s), not all at once;
+  glass cards float a few px; buttons are soft pills that squish on press, the primary one with a nudging arrow.
 - Type: section titles 15/600, rows 14/400, meta 12–13. One weight step between levels, never two bold items side by side.
 - Icons label things (Phosphor duotone in tiles; to-do items get one from their words via `item-icon.tsx`).
 
@@ -48,4 +56,7 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
 2. Find rows holding one control; move the control inline (§2).
 3. Screenshot Light and Dark at 390 px (`tests/ios-look.browser.mjs` pattern) and look: alignment, empty space,
    anything that reads pink or hazy, any text that explains instead of labels.
-4. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.
+4. Run `tests/ui-spacing-audit.browser.mjs` (10 screens × Light/Dark, iPhone safe area): it fails on any control closer
+   than 6 px to its card edge or off screen. Add the screen you changed to its page list if it is not there.
+5. Language: switch Settings › 언어 and look at the screen in Korean — no English sentence left (brand names stay).
+6. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.

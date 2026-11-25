@@ -1,4 +1,4 @@
-// Settings (2026-11-22): iOS grouped list whose rows really change the app — Badge on Attention tab, Text size, Reduce
+// Settings (2026-11-22): iOS grouped list whose rows really change the app — Text size, Reduce
 // motion, Default calendar view, Open app to (cold open of "/" only, once per session), Home layout, pages with a back
 // row and old anchors. Built Worker, isolated D1, synthetic owner; the Attention summary is a Playwright mock.
 import '../scripts/sites-env.mjs';
@@ -19,13 +19,12 @@ try{
  // Attention badge: a mocked summary with 7 unconfirmed.
  await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.goto(origin+'/settings');await p.getByLabel('Open app to').waitFor();
  // Display rows live on 내 정보 since 2026-11-24, not in All settings.
  assert.equal(await p.getByRole('group',{name:'Appearance'}).count(),0,'no display rows in All settings');
- // badge visible, then off
- await p.locator('.v2-tab-badge').first().waitFor({timeout:15000});
- await p.getByRole('switch',{name:'Badge on Attention tab'}).click();
- assert.equal(await p.locator('.v2-tab-badge').count(),0,'badge hidden');
+ // No mail badge (2026-11-25): its count scanned the whole mailbox, so neither the badge nor its switch exists.
+ assert.equal(await p.locator('.v2-tab-badge').count(),0,'no mail badge');
+ assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).count(),0,'no badge switch');
  await p.goto(origin+'/profile');await p.getByRole('group',{name:'Appearance'}).waitFor();
  assert.equal(await p.getByRole('group',{name:'Text size'}).getByRole('button').count(),2,'two text sizes');
  assert.ok(await p.getByRole('switch',{name:'Language (Korean)'}).isVisible());
@@ -41,9 +40,8 @@ try{
  await p.getByLabel('Open app to').selectOption('30days');
  assert.equal(await p.locator('.v2-st-pick',{hasText:'Open app to'}).locator('.v2-st-value').innerText(),'30 Days');
  // persisted across reload, applied before paint
- await p.reload();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.reload();await p.getByLabel('Open app to').waitFor();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
- assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
  // calendar default view
  // 주 시작 (2026-11-25): Sunday first moves Sunday to the front of the month header; Calendar has no top-bar "+".
  await p.goto(origin+'/settings');await p.getByRole('group',{name:'Week starts on'}).getByRole('button',{name:'Sunday'}).click();
@@ -111,7 +109,7 @@ try{
  await p.goto(origin+'/');await p.locator('.home-hero').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
  await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
- await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByLabel('Open app to').waitFor();
  await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
  // Navigation review (2026-11-23, docs/design/navigation-map.md).
  // Calendar: a day view offers ‹ <Month> back to the month.
@@ -139,17 +137,13 @@ try{
  await nameField.fill('용주');await nameField.press('Enter');
  await p.goto(origin+'/');await p.locator('#home-hero-greeting').filter({hasText:'용주'}).waitFor({timeout:30000});
  await p.waitForFunction(async()=>(await (await fetch('/api/profile')).json()).profile?.displayName==='용주',null,{timeout:10000});
- await p.locator('#todo-h').filter({hasText:'Kept today'}).waitFor();assert.ok(!/[가-힣]/.test(await p.locator('.v2-home-todo-meta').innerText()),'English to-do card');assert.equal(await p.locator('.v2-mobile-top .v2-brand-compact').isVisible(),false,'no app name on Home');
+ await p.locator('#todo-h').filter({hasText:'To do'}).waitFor();assert.ok(!/[가-힣]/.test(await p.locator('.v2-home-todo-meta').innerText()),'English to-do card');assert.equal(await p.locator('.v2-mobile-top .v2-brand-compact').isVisible(),false,'no app name on Home');
  await p.goto(origin+'/projects');const brandLink=p.getByRole('link',{name:'용주, Home'}).first();await brandLink.waitFor({timeout:30000});assert.equal((await brandLink.innerText()).trim(),'용주');
  await p.goto(origin+'/settings');await p.getByLabel('Name',{exact:true}).fill('');await p.getByLabel('Name',{exact:true}).blur();
  await p.goto(origin+'/projects');await p.getByRole('link',{name:'Yongju Hong, Home'}).first().waitFor();
- // Start guide (2026-11-24): after onboarding, Home shows three steps that tick themselves; closing hides it.
+ // Start guide removed (2026-11-25, user): Home never shows it, even with an old flag stored.
  await p.evaluate(()=>localStorage.setItem('curlio-guide',JSON.stringify({on:true,done:[]})));
- await p.goto(origin+'/');const guide=p.locator('.v2-guide');await guide.waitFor({timeout:30000});assert.equal(await guide.locator('.v2-guide-count').innerText(),'0/3');
- await p.goto(origin+'/calendar');await p.locator('.v2-cal').waitFor({timeout:20000});await p.goto(origin+'/projects');await p.getByRole('button',{name:'Reorder projects'}).waitFor({timeout:20000});
- await p.goto(origin+'/');await guide.waitFor();assert.equal(await guide.locator('.v2-guide-count').innerText(),'2/3','Calendar and Projects visits tick their steps');
- await guide.getByRole('button',{name:'Close the guide'}).click();assert.equal(await p.locator('.v2-guide').count(),0);
- await p.reload();await p.locator('.home-hero').waitFor();assert.equal(await p.locator('.v2-guide').count(),0,'stays closed');
+ await p.goto(origin+'/');await p.locator('.home-hero').waitFor({timeout:30000});assert.equal(await p.locator('.v2-guide').count(),0,'no start guide');
  // Projects gallery (2026-11-24): the title row clears the top bar; two cards per row; "+" › New project opens the form.
  await p.goto(origin+'/projects');await p.locator('.v2-project-grid').waitFor();
  const geo=await p.evaluate(()=>{const top=document.querySelector('.v2-mobile-top').getBoundingClientRect(),head=document.querySelector('.v2-page-head').getBoundingClientRect(),cards=[...document.querySelectorAll('.v2-project-grid .v2-project-card')].slice(0,2).map(e=>e.getBoundingClientRect());return {gap:head.top-top.bottom,row:cards.length===2&&Math.abs(cards[0].top-cards[1].top)<2&&cards[1].left>cards[0].right,sw:document.documentElement.scrollWidth-innerWidth};});

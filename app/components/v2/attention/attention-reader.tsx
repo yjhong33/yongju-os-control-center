@@ -5,7 +5,7 @@ import AttentionSheet, { AllowDeleteSheet, SheetRow, TopLayer } from "./attentio
 import { useTopBack } from "../top-back";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock, Code2, EyeOff, ImageIcon, Mail, Moon, Paperclip, Sun, Sunrise, Sunset, Trash2 } from "lucide-react";
 import {
-  AttentionError, attentionApi, CATEGORY_LABEL, markOpened, peekSummary, subscribeSummary, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
+  AttentionError, attentionApi, CATEGORY_LABEL, markOpened, peekCanDelete, subscribeCanDelete, fullTime, openInGmail, snoozePresets, type MailContent, type MailItem,
 } from "./attention-api";
 
 type Load = { phase: "loading" } | { phase: "ready"; data: MailContent } | { phase: "failed"; status: number; code: string };
@@ -38,7 +38,7 @@ export default function AttentionReader({ messageId, item, position, triage, onP
   const [confirmed, setConfirmed] = useState(Boolean(item?.confirmed));
   // One popover at a time above the action bar: the snooze choices, or the hide confirmation (hiding can't be undone here).
   const [menu, setMenu] = useState<null | "snooze" | "hide" | "trash">(null);
-  const canDelete = useSyncExternalStore(subscribeSummary, () => Boolean(peekSummary()?.canDelete), () => false);
+  const canDelete = useSyncExternalStore(subscribeCanDelete, peekCanDelete, () => false);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
 

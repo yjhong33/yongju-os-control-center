@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Cloud, CloudOff, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, MapPin, Moon, Pencil, Sun } from "lucide-react";
 import { summarizeWeather } from "@/lib/integrations/weather.mjs";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
@@ -12,6 +12,8 @@ import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
 import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+import { launch } from "../launch-screen";
+import { HeroMentor } from "../mentor/mentor-note";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
@@ -97,6 +99,38 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per visit
   }, []);
   const period: Period = hour === null ? "day" : periodOf(hour);
+  // Under the status bar (2026-11-25, user: "the top still looks blurred"): an installed iPhone app softens the strip under
+  // the status bar toward the page colour, which read as a pale blurred band over the sky. While Home sits at the top,
+  // the page colour is the sky's own top colour (dimmed like the sky in night mode), so that strip blends into the sky.
+  const heroRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = heroRef.current, root = document.documentElement;
+    if (!el) return;
+    // The status bar colour (theme-color) follows too: iOS tints the soft edge under the status bar with it, which still
+    // read as a pale haze over the sky (2026-11-25). Sky colour at the top of Home; the page colour once scrolled or away.
+    const meta = document.querySelector<HTMLMetaElement>("meta[name=theme-color]");
+    const pageColour = () => root.dataset.theme === "dark" ? "#15141E" : "#F5F4F9";
+    const setBar = (colour: string) => {
+      if (!meta) return;
+      if (typeof launch.bar === "string") launch.bar = colour; // the start screen is up: it hands this back when it leaves
+      else meta.setAttribute("content", colour);
+    };
+    const apply = () => {
+      const hex = getComputedStyle(el).getPropertyValue("--hh-top").trim();
+      const m = /^#([0-9a-f]{6})$/i.exec(hex);
+      if (!m) return;
+      const f = root.dataset.theme === "dark" ? (period === "night" ? .82 : .66) : 1;
+      const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f));
+      const top = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+      root.style.setProperty("--home-top", top);
+      root.setAttribute("data-home-top", "");
+      setBar(root.hasAttribute("data-scrolled") ? pageColour() : top);
+    };
+    apply();
+    const watch = new MutationObserver(apply);
+    watch.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-scrolled"] });
+    return () => { watch.disconnect(); root.removeAttribute("data-home-top"); root.style.removeProperty("--home-top"); setBar(pageColour()); };
+  }, [period]);
   const kind = weatherKind(weather?.code ?? null);
   const greeting = hour === null ? "" : t(...greetingFor(hour, today));
 
@@ -121,7 +155,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   const linked = (item?.projectIds ?? []).map(id => projects.find(p => p.id === id)).filter((p): p is { id: string; title: string } => Boolean(p)).slice(0, WEEKLY_PROJECT_LIMIT);
 
   const weatherOff = !weather || weather.state === "not_connected";
-  return <section className="home-hero" data-period={period} data-weather={kind} aria-labelledby="home-hero-greeting">
+  return <section ref={heroRef} className="home-hero" data-period={period} data-weather={kind} aria-labelledby="home-hero-greeting">
     <div className="home-hero-sky" aria-hidden="true">
       <span className="hh-glow" /><span className="hh-stars" />
       <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
@@ -143,6 +177,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{greeting}{name && <>,<br />{t(name, `${name}님`)}</>}</>}</h1>
       <HomeProfilePhoto />
     </div>
+    <HeroMentor className="hh-mentor" />
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
       <span className="hh-week-label">{t("This week", "이번 주")}</span>
       {item ? <>

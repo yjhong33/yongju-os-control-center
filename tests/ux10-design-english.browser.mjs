@@ -66,7 +66,7 @@ try{
 
  // 5. Floating bar + weather capsule + Today and Next actions on the first screen, at phone widths (UX-15 order:
  //    Today → Next actions → Needs Attention, so Needs Attention now follows further down).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(300);
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/^Projects$/}).waitFor();await p.waitForTimeout(300);
   const m=await p.evaluate(()=>{const bar=document.querySelector('nav.v2-tabs'),b=bar.getBoundingClientRect(),s=getComputedStyle(bar),act=bar.querySelector('[aria-current="page"]');
    const pill=document.querySelector('.v2-weather-pill').getBoundingClientRect(),link=document.querySelector('.v2-weather-src')?.getBoundingClientRect();
    const head=document.getElementById('pj-h').getBoundingClientRect(),first=document.getElementById('agenda-h').getBoundingClientRect();

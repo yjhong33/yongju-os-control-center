@@ -25,6 +25,8 @@ try{
  for(const width of [1440,390]){
  const id='home'+width;await seed(id,'Synthetic '+width,width===390);
  const context=await browser.newContext({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390}),page=await context.newPage();page.setDefaultTimeout(12000);
+  // Labels below are English: the event editor follows the app language since 2026-11-25 (Korean by default).
+  await context.addInitScript(()=>{try{localStorage.setItem('yj-prefs','{"english":true}')}catch{}});
  const ck=h.session().split(';')[0],eq=ck.indexOf('=');await context.addCookies([{name:ck.slice(0,eq),value:ck.slice(eq+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  await page.goto(origin+'/');await act(page,'Synthetic '+width,'Edit event');
  const dialog=page.getByRole('dialog',{name:'Edit event'});await dialog.getByRole('textbox',{name:'Title',exact:true}).fill('Updated '+width);await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'hidden'}); // a confirmed save closes the editor (2026-11-25)

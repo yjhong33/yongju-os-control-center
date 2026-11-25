@@ -834,6 +834,15 @@
   },
   {
    "kind": "task",
+   "file": "TASKS/D1-READ-BUDGET-01.md",
+   "title": "D1 읽기량 줄이기 (Gmail Attention 전체 메일함 스캔)",
+   "date": null,
+   "status": "Proposed",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/D1-READ-BUDGET-01.md"
+  },
+  {
+   "kind": "task",
    "file": "TASKS/DEPLOY-RETRY-01.md",
    "title": "DEPLOY-RETRY-01",
    "date": null,
@@ -849,6 +858,15 @@
    "status": "Completed",
    "state": "done",
    "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/HOME-BOOTSTRAP-01.md"
+  },
+  {
+   "kind": "task",
+   "file": "TASKS/PROJECTS-V2-01.md",
+   "title": "프로젝트 두 갈래: 습관 챌린지 · 목표 프로젝트 (서버 3단계)",
+   "date": null,
+   "status": "Ready (사용자 결정 2026-11-25 반영)",
+   "state": "planned",
+   "url": "https://github.com/yjhong33/yongju-os-control-center/blob/codex/mobile-deploy/TASKS/PROJECTS-V2-01.md"
   },
   {
    "kind": "task",

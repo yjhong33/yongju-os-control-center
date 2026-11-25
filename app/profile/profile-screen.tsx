@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
+import CalendarSheet from "../components/v2/calendar/calendar-sheet";
 import { Group, NavRow } from "../components/v2/settings/settings-list";
 import DisplayRows from "../components/v2/settings/display-settings";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
@@ -14,6 +15,9 @@ import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { kstToday } from "@/lib/personal-os/model.mjs";
 import { IS_FRIENDS, THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import { dateLocale } from "@/lib/ui-locale.mjs";
+
+/** The friends' app, where the invite code lives (docs/FRIENDS_DEPLOY.md). */
+const FRIENDS_ORIGIN = "https://curlio.yongju5138.workers.dev";
 import "../components/v2/settings/settings.css";
 import "./profile.css";
 
@@ -98,15 +102,28 @@ export default function ProfileScreen() {
     if (result === "saved") { setPlace("현재 위치"); notify("날씨 위치를 저장했어요"); }
     else notify(result === "denied" ? "위치 권한이 꺼져 있어요. 휴대폰 설정에서 브라우저 위치를 허용해 주세요." : "위치를 확인하지 못했어요. 다시 시도해 주세요.");
   };
+  // Invite (2026-11-25, user: "let me open the invite code"): a sheet shows the link itself, with Copy and Share. The
+  // personal app has no invite code (it lives on the friends' Worker), so there it opens the friends' app's own sheet.
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteLink, setInviteLink] = useState<string | null | undefined>(undefined);
   const invite = async () => {
-    try {
-      const { link } = await readJson<{ link: string | null }>("/api/profile/invite");
-      if (!link) { notify("지금은 초대 링크가 닫혀 있어요"); return; }
-      const data = { title: "30 Days", text: "30 Days에 초대할게요. 링크를 눌러 Safari나 Chrome에서 열어 주세요.", url: link };
-      if (navigator.share) { await navigator.share(data).catch(() => undefined); return; }
-      await navigator.clipboard.writeText(link);
-      notify("초대 링크를 복사했어요");
-    } catch { notify("초대 링크를 가져오지 못했어요"); }
+    setInviteOpen(true); setInviteLink(undefined);
+    try { const { link } = await readJson<{ link: string | null }>("/api/profile/invite"); setInviteLink(link); }
+    catch { setInviteLink(null); }
+  };
+  useEffect(() => {
+    if (!IS_FRIENDS || !new URLSearchParams(window.location.search).has("invite")) return;
+    const timer = window.setTimeout(() => { void invite(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const copyInvite = async () => {
+    if (!inviteLink) return;
+    try { await navigator.clipboard.writeText(inviteLink); notify("초대 링크를 복사했어요"); setInviteOpen(false); }
+    catch { notify("복사하지 못했어요. 링크를 길게 눌러 복사해 주세요."); }
+  };
+  const shareInvite = async () => {
+    if (!inviteLink || !navigator.share) return;
+    await navigator.share({ title: "30 Days", text: "30 Days에 초대할게요. 링크를 눌러 Safari나 Chrome에서 열어 주세요.", url: inviteLink }).then(() => setInviteOpen(false), () => undefined);
   };
 
   // Personal app: no onboarding name yet, so the header name (Settings › Name) stands in.
@@ -153,13 +170,39 @@ export default function ProfileScreen() {
         </Group>
         <Group title={t("Connections", "연결")}>
           <NavRow icon={CalendarDots} tone="mint" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} href="/settings#calendar" />
-          <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} href="/settings#mail" />
+          {prefs.mail && <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} href="/settings#mail" />}
         </Group>
         <Group>
           <NavRow icon={UserPlus} tone="mint" label={t("Invite a friend", "친구 초대하기")} onClick={() => void invite()} />
           <NavRow icon={DownloadSimple} tone="grey" label={t("My records", "내 기록")} value={t("Backup", "백업")} href="/settings#backup" />
           <NavRow icon={GearSix} tone="grey" label={t("All settings", "전체 설정")} href="/settings" />
         </Group>
+        {inviteOpen && <CalendarSheet label="친구 초대" onClose={() => setInviteOpen(false)} className="pf-invite-sheet">
+          <div className="pf-invite">
+            <h2 className="pf-invite-title">친구 초대 링크</h2>
+            {inviteLink === undefined ? <p className="pf-invite-wait" role="status">링크를 불러오는 중…</p>
+              : inviteLink ? <>
+                <input className="v2-control pf-invite-link" readOnly value={inviteLink} aria-label="초대 링크" onFocus={event => event.currentTarget.select()} />
+                <div className="pf-invite-actions">
+                  <button type="button" className="v2-btn" onClick={() => void copyInvite()}>복사</button>
+                  {typeof navigator !== "undefined" && "share" in navigator
+                    ? <button type="button" className="v2-btn v2-btn-primary" onClick={() => void shareInvite()}>공유하기</button>
+                    : <button type="button" className="v2-btn v2-btn-primary" onClick={() => setInviteOpen(false)}>닫기</button>}
+                </div>
+              </>
+              : !IS_FRIENDS ? <>
+                <p className="pf-invite-wait">초대 링크는 친구용 30 Days 앱에 있어요.</p>
+                <div className="pf-invite-actions">
+                  <button type="button" className="v2-btn" onClick={() => setInviteOpen(false)}>닫기</button>
+                  <a className="v2-btn v2-btn-primary" href={`${FRIENDS_ORIGIN}/profile?invite=1`} target="_blank" rel="noopener noreferrer">친구용 앱에서 열기</a>
+                </div>
+              </>
+              : <>
+                <p className="pf-invite-wait">지금은 초대 링크가 닫혀 있어요.</p>
+                <div className="pf-invite-actions"><button type="button" className="v2-btn v2-btn-primary pf-invite-wide" onClick={() => setInviteOpen(false)}>닫기</button></div>
+              </>}
+          </div>
+        </CalendarSheet>}
         <form action="/auth/logout" method="post" className="v2-st-group"><ul className="v2-st-list"><li>
           <button type="submit" className="v2-st-row" data-danger=""><span className="v2-st-tile" data-tone="grey" aria-hidden="true"><SignOut size={17} weight="duotone" /></span><span className="v2-st-label">{t("Sign out", "로그아웃")}</span></button>
         </li></ul></form>

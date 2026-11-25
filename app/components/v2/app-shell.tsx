@@ -16,7 +16,6 @@ import Link from "next/link";
 import IntentLink from "./intent-link";
 import { LogOut, Search } from "lucide-react";
 import { CalendarDots, House, Kanban, Tray, UserCircle } from "@phosphor-icons/react/ssr";
-import AttentionTabBadge from "./attention/attention-tab-badge";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import HeaderMenu from "./header-menu";
 import { TopBarLead, type BackTarget } from "./top-back";
@@ -81,7 +80,7 @@ function SideLink({ item, active }: { item: NavItem; active: NavKey }) {
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
   if (!href) return <span className="v2-nav" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-soon">Soon</span></span>;
-  return <IntentLink className="v2-nav" href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} />{item.key === "attention" && <AttentionTabBadge variant="side" />}</IntentLink>;
+  return <IntentLink className="v2-nav" data-nav={item.key} href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /></IntentLink>;
 }
 
 function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
@@ -89,6 +88,6 @@ function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
   if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-sr-only"> (coming soon)</span></span>;
-  if (item.key === "attention") return <IntentLink className="v2-tab" href={href} aria-current={current}><span className="v2-tab-icon-wrap"><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><AttentionTabBadge variant="tab" /></span><NavLabel k={item.key} en={item.label} /></IntentLink>;
+  if (item.key === "attention") return <IntentLink className="v2-tab" data-nav="attention" href={href} aria-current={current}><span className="v2-tab-icon-wrap"><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /></span><NavLabel k={item.key} en={item.label} /></IntentLink>;
   return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /></IntentLink>;
 }

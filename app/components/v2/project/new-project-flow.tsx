@@ -1,7 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
 import { Plant, Target, Star } from "@phosphor-icons/react/ssr";
+import { X } from "lucide-react";
 import { useT } from "../settings/preferences";
 import { notify } from "../notice";
 import ProjectCover from "./project-cover";
@@ -9,6 +9,7 @@ import {
   COLORS, COLOR_PRESETS, ICONS, ICON_PRESETS, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings,
   type ColorPreset, type IconPreset,
 } from "../home/display-settings";
+import HabitChallengeFlow from "./habit-challenge-flow";
 import "./new-project-flow.css";
 
 /**
@@ -17,23 +18,21 @@ import "./new-project-flow.css";
  * A goal project is set up in four short steps: name and what "done" means → deadline (optional) → up to three first
  * tasks, the first one starred as the next action → colour and icon, with the cover previewed live. It is created with
  * the existing APIs (POST /api/life, PATCH /api/projects/:id targetDate, POST /api/projects/:id/steps, display settings).
- * Several habit challenges at once need the server (TASKS/PROJECTS-V2-01.md); until then the habit card opens the
- * current challenge.
+ * The habit card opens the challenge set-up (habit-challenge-flow.tsx): name, length, daily habits, start.
  */
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
 const COLOR_KO: Record<string, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const plusMonths = (iso: string, months: number) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10); };
 
-type Step = "choose" | "help" | "name" | "deadline" | "tasks" | "look";
+type Step = "choose" | "habit" | "name" | "deadline" | "tasks" | "look";
 const GOAL_STEPS: Step[] = ["name", "deadline", "tasks", "look"];
 
 export default function NewProjectFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (id: string) => void }) {
   const t = useT();
   const settings = useDisplaySettings();
   const [step, setStep] = useState<Step>("choose");
-  const [repeat, setRepeat] = useState<boolean | null>(null);
-  const [ends, setEnds] = useState<boolean | null>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   const [done, setDone] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -78,56 +77,48 @@ export default function NewProjectFlow({ onCancel, onDone }: { onCancel: () => v
   };
 
   const go = (next: Step) => { setError(""); setStep(next); };
-  const back = () => step === "help" || step === "name" ? go("choose") : go(GOAL_STEPS[index - 1]);
+  const back = () => step === "name" ? go("choose") : go(GOAL_STEPS[index - 1]);
   const nextOk = step === "name" ? Boolean(title.trim()) : true;
 
   return <section className="v2-panel v2-npf" aria-labelledby="npf-title">
     {step === "choose" && <>
-      <h3 id="npf-title" className="v2-npf-title">{t("What are you making?", "무엇을 만들까요?")}</h3>
+      <div className="v2-npf-head"><h3 id="npf-title" className="v2-npf-title">{t("What are you making?", "무엇을 만들까요?")}</h3>
+        <button type="button" className="v2-npf-close" aria-label={t("Close", "닫기")} onClick={onCancel}><X size={18} strokeWidth={2.2} aria-hidden="true" /></button></div>
       <div className="v2-npf-cards">
-        <Link href="/projects/30days" className="v2-npf-card" data-kind="habit">
+        <button type="button" className="v2-npf-card" data-kind="habit" onClick={() => go("habit")}>
           <span className="v2-npf-ico"><Plant size={22} weight="duotone" aria-hidden="true" /></span>
           <span className="v2-npf-card-text"><b>{t("Habit challenge", "습관 챌린지")}</b><span>{t("A set length, checked every day", "정해진 기간, 매일 체크")}</span><small>{t("30-day morning routine · 1-year reading", "30일 아침 루틴 · 1년 독서")}</small></span>
-          <span className="v2-npf-soon">{t("One at a time for now", "지금은 하나씩")}</span>
-        </Link>
+        </button>
         <button type="button" className="v2-npf-card" data-kind="goal" onClick={() => go("name")}>
           <span className="v2-npf-ico"><Target size={22} weight="duotone" aria-hidden="true" /></span>
           <span className="v2-npf-card-text"><b>{t("Goal project", "목표 프로젝트")}</b><span>{t("A result by a deadline", "마감일까지 결과물 만들기")}</span><small>{t("Job change · App development", "이직 준비 · 앱 개발")}</small></span>
         </button>
       </div>
-      <div className="v2-npf-foot"><button type="button" className="v2-link-btn" onClick={() => go("help")}>{t("Not sure which?", "어떤 게 맞을지 모르겠어요")}</button><button type="button" className="v2-btn" onClick={onCancel}>{t("Cancel", "취소")}</button></div>
     </>}
 
-    {step === "help" && <>
-      <h3 id="npf-title" className="v2-npf-title">{t("Two quick questions", "두 가지만 물어볼게요")}</h3>
-      <div className="v2-npf-q"><p>{t("Is it something you repeat every day or week?", "매일 또는 매주 반복하는 행동인가요?")}</p>
-        <div className="v2-30d-quick">{[true, false].map(v => <button key={String(v)} type="button" className="v2-30d-chip" aria-pressed={repeat === v} onClick={() => setRepeat(v)}>{v ? t("Yes", "네") : t("No", "아니요")}</button>)}</div></div>
-      <div className="v2-npf-q"><p>{t("Does it have an end date and a result?", "끝나는 날과 결과물이 있나요?")}</p>
-        <div className="v2-30d-quick">{[true, false].map(v => <button key={String(v)} type="button" className="v2-30d-chip" aria-pressed={ends === v} onClick={() => setEnds(v)}>{v ? t("Yes", "네") : t("No", "아니요")}</button>)}</div></div>
-      {repeat !== null && ends !== null && <p className="v2-npf-answer">{ends ? t("A goal project fits. Habits that help it can live inside as tasks.", "목표 프로젝트가 맞아요. 도움이 되는 습관은 할 일로 함께 둘 수 있어요.") : t("A habit challenge fits — repetition is the point.", "습관 챌린지가 맞아요. 반복이 핵심이에요.")}</p>}
-      <div className="v2-npf-foot"><button type="button" className="v2-btn" onClick={back}>{t("Back", "뒤로")}</button>
-        {repeat !== null && ends !== null && (ends ? <button type="button" className="v2-btn v2-btn-primary" onClick={() => go("name")}>{t("Start a goal project", "목표 프로젝트로 시작")}</button>
-          : <Link href="/projects/30days" className="v2-btn v2-btn-primary">{t("Open the habit challenge", "습관 챌린지 열기")}</Link>)}</div>
-    </>}
+
+    {step === "habit" && <HabitChallengeFlow onBack={() => go("choose")} />}
 
     {index >= 0 && <form onSubmit={event => { event.preventDefault(); if (step === "look") void create(); else if (nextOk) go(GOAL_STEPS[index + 1]); }} className="v2-npf-form">
       <div className="v2-npf-progress" aria-label={t(`Step ${index + 1} of 4`, `4단계 중 ${index + 1}단계`)}>{GOAL_STEPS.map((s, i) => <i key={s} data-on={i <= index || undefined} />)}</div>
       {step === "name" && <>
-        <h3 id="npf-title" className="v2-npf-title">{t("What will you achieve?", "무엇을 이루나요?")}</h3>
-        <label className="v2-label">{t("Name", "이름")}<input id="npf-name" className="v2-control" autoFocus required maxLength={160} value={title} placeholder={t("e.g. Job change", "예: 이직 준비")} onChange={e => setTitle(e.target.value)} /></label>
-        <label className="v2-label">{t("Done means", "끝났다는 기준")}<input id="npf-done" className="v2-control" maxLength={300} value={done} placeholder={t("e.g. An offer letter", "예: 최종 합격 통보")} onChange={e => setDone(e.target.value)} /></label>
+        <h3 id="npf-title" className="v2-npf-title">{t("What will you achieve?", "무엇을 이뤄볼까요?")}</h3>
+        <label className="v2-label">{t("Goal", "목표")}<input id="npf-name" className="v2-control" autoFocus required maxLength={160} value={title} placeholder={t("e.g. Job change", "예: 이직 준비")} onChange={e => setTitle(e.target.value)} /></label>
+        <label className="v2-label">{t("Done means", "달성 기준")}<input id="npf-done" className="v2-control" maxLength={300} value={done} placeholder={t("e.g. An offer letter", "예: 최종 합격 통보")} onChange={e => setDone(e.target.value)} /></label>
       </>}
       {step === "deadline" && <>
-        <h3 id="npf-title" className="v2-npf-title">{t("By when?", "언제까지 할까요?")}</h3>
-        <div className="v2-30d-quick">{[1, 3, 6].map(n => { const d = plusMonths(today, n); return <button key={n} type="button" className="v2-30d-chip" aria-pressed={deadline === d} onClick={() => setDeadline(d)}>{t(`${n} month${n > 1 ? "s" : ""}`, `${n}개월`)}</button>; })}
-          <button type="button" className="v2-30d-chip" aria-pressed={!deadline} onClick={() => setDeadline("")}>{t("No deadline", "정하지 않기")}</button></div>
-        <label className="v2-label">{t("Deadline", "마감일")}<input id="npf-deadline" className="v2-control" type="date" min={today} value={deadline} onChange={e => setDeadline(e.target.value)} /></label>
+        <h3 id="npf-title" className="v2-npf-title">{t("Set a deadline", "마감일을 정해 주세요")}</h3>
+        <div className="v2-30d-quick">{[1, 3, 6].map(n => { const d = plusMonths(today, n); return <button key={n} type="button" className="v2-30d-chip" aria-pressed={deadline === d} onClick={() => setDeadline(deadline === d ? "" : d)}>{t(`${n} month${n > 1 ? "s" : ""}`, `${n}개월`)}</button>; })}
+          {/* 2026-11-25 (user): "달력 보기" opens the calendar instead of a separate date field; a picked chip taps off again. */}
+          <button type="button" className="v2-30d-chip" aria-pressed={Boolean(deadline) && ![1, 3, 6].some(n => plusMonths(today, n) === deadline)} onClick={() => { const el = dateRef.current; if (!el) return; try { el.showPicker(); } catch { el.focus(); el.click(); } }}>{t("Pick a date", "달력 보기")}</button></div>
+        <label className="v2-sr-only" htmlFor="npf-deadline">{t("Deadline", "마감일")}</label>
+        <input ref={dateRef} id="npf-deadline" className="v2-npf-date" type="date" min={today} value={deadline} onChange={e => setDeadline(e.target.value)} tabIndex={-1} />
         {deadline && <p className="v2-npf-answer v2-num">D-{Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000)} · {t(`about ${Math.max(1, Math.round((Date.parse(deadline) - Date.parse(today)) / 604_800_000))} weeks`, `약 ${Math.max(1, Math.round((Date.parse(deadline) - Date.parse(today)) / 604_800_000))}주`)}</p>}
       </>}
       {step === "tasks" && <>
-        <h3 id="npf-title" className="v2-npf-title">{t("Three tasks to start", "시작할 할 일 3개")}</h3>
+        <h3 id="npf-title" className="v2-sr-only">{t("Tasks to start", "할 일")}</h3>
         {tasks.map((task, i) => <label key={i} className="v2-npf-task">{i === 0 ? <Star size={15} weight="fill" aria-label={t("Next action", "다음 행동")} /> : <span className="v2-npf-dot" aria-hidden="true" />}
-          <input id={`npf-task-${i}`} className="v2-control" maxLength={160} value={task} placeholder={i === 0 ? t("The very next thing to do", "가장 먼저 할 일 (다음 행동)") : t("Another task", "할 일")} onChange={e => setTasks(list => list.map((v, j) => j === i ? e.target.value : v))} /></label>)}
+          <input id={`npf-task-${i}`} className="v2-control" maxLength={160} value={task} placeholder={i === 0 ? t("The very first thing to do", "가장 먼저 할 일") : undefined} aria-label={i === 0 ? t("The very first thing to do", "가장 먼저 할 일") : t(`Task ${i + 1}`, `할 일 ${i + 1}`)} onChange={e => setTasks(list => list.map((v, j) => j === i ? e.target.value : v))} /></label>)}
       </>}
       {step === "look" && <>
         <h3 id="npf-title" className="v2-npf-title">{t("Its colour", "색을 골라 주세요")}</h3>

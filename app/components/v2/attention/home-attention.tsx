@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CaretDown, CaretRight, CaretUp, Tray } from "@phosphor-icons/react/ssr";
 import { Check, RotateCcw } from "lucide-react";
-import { announceAttentionChange, ATTENTION_CHANGED, attentionApi, isRead, loadSummary, openedSet, peekSummary, rowTime, subscribeSummary, type MailboxPage, type MailItem } from "./attention-api";
+import { announceAttentionChange, ATTENTION_CHANGED, attentionApi, isRead, noteMailScope, openedSet, peekCanDelete, rowTime, subscribeCanDelete, type MailboxPage, type MailItem } from "./attention-api";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 import SwipeRow from "./swipe-row";
 
@@ -26,11 +26,11 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
   const [gone, setGone] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<{ text: string; undo?: string; error?: boolean } | null>(null);
   const [allowFor, setAllowFor] = useState<string | null>(null);
-  const canDelete = useSyncExternalStore(subscribeSummary, () => Boolean(peekSummary()?.canDelete), () => false);
+  const canDelete = useSyncExternalStore(subscribeCanDelete, peekCanDelete, () => false);
+  useEffect(() => { noteMailScope(read?.sync?.scope); }, [read]);
   const toggle = () => setCollapsed(value => { const next = !value; try { localStorage.setItem(HIDE_KEY, next ? "1" : "0"); } catch { /* optional */ } return next; });
   // Confirming or snoozing elsewhere (Attention tab, reader) re-reads Home's list.
   useEffect(() => { if (!retry) return; window.addEventListener(ATTENTION_CHANGED, retry); return () => window.removeEventListener(ATTENTION_CHANGED, retry); }, [retry]);
-  useEffect(() => { void loadSummary().catch(() => null); }, []);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), toast.undo ? 6000 : 3200); return () => window.clearTimeout(timer); }, [toast]);
   // Any tap outside an open row closes it (iOS behaviour).
   useEffect(() => {

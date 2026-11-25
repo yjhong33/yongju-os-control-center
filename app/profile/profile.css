@@ -89,3 +89,13 @@
 .pf-edit::before { content: ""; position: absolute; inset: -5px; }
 .pf-edit:active { background: var(--v2-hover); }
 .pf-head .pf-name { padding-right: 40px; } /* room for the Edit label; the numbers below keep the full width */
+
+/* Invite sheet (2026-11-25): the link itself, then Copy | Share on one row. */
+.pf-invite { display: flex; flex-direction: column; gap: 14px; }
+.pf-invite-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--v2-text); }
+.pf-invite-wait { margin: 0; font-size: 14.5px; color: var(--v2-text-2); }
+.pf-invite-link { font-size: 14px; }
+.pf-invite-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.pf-invite-actions .v2-btn { min-height: 48px; justify-content: center; text-decoration: none; }
+.pf-invite-actions .pf-invite-wide { grid-column: 1 / -1; }
+.pf-invite-title:focus { outline: none; } /* focused by the sheet for screen readers; not a control */

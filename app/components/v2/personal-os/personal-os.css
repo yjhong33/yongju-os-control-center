@@ -187,6 +187,7 @@ html[data-theme="dark"] .v2-pos-sticky { background: rgb(22 29 52 / .94); }
 .v2-30d-home-progress i { display: block; border-radius: 3px; background: var(--v2-seg-bg); }
 .v2-30d-home-progress i[data-state="past"] { background: var(--v2-30d-mid, color-mix(in srgb, var(--v2-primary) 62%, var(--v2-surface))); }
 .v2-30d-home-progress i[data-state="today"] { background: var(--v2-primary); }
+.v2-30d-home-progress i[data-partial] { background: linear-gradient(90deg, var(--v2-primary) var(--fill, 50%), var(--v2-seg-bg) var(--fill, 50%)); } /* a cell spanning several days, partly done */
 section.v2-30d-home-card { flex-direction: row; align-items: center; justify-content: space-between; }
 .v2-30d-home-card:is(a, button):focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 3px; }
 .v2-30d-home-skel { width: 66%; height: 18px; }
@@ -713,6 +714,11 @@ html[data-theme] .v2-30d-cover .v2-30d-title h1 { margin: 0; font-size: 22px; li
 html[data-theme] .v2-30d-cover .v2-30d-title p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: rgb(255 255 255 / .88); }
 html[data-theme] .v2-30d-cover .v2-30d-title p b { color: #FFE3B0; }
 .v2-30d-cover .v2-30d-back { position: absolute; top: 10px; right: 10px; }
+/* Icon only, no box (2026-11-25, user: "the calendar button is a pale box I can't see on the sky"): white like the title,
+   with the same soft shadow, and a full 44px target. */
+html[data-theme] .v2-root .v2-30d-cover .v2-30d-back { top: 4px; right: 4px; width: 44px; height: 44px; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #FFFFFF !important; filter: drop-shadow(0 1px 4px rgb(18 14 40 / .45)); }
+html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 22px; }
 /* The mentor's line under the 30 Days cover (2026-11-25). */
 .v2-30d-mentor-row { display: flex; align-items: center; gap: 10px; margin: -2px 4px 4px; }
 .v2-30d-mentor-row .v2-30d-mentor { flex: 1; min-width: 0; margin: 0; }

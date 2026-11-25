@@ -29,7 +29,7 @@ import ShellSkeleton from "@/app/components/v2/shell-skeleton";
 import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
 import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
-import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
+import { isChallengeId, thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
 
@@ -136,7 +136,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
   for (const p of projects) if (p.archivedAt) justArchived.delete(p.id);
   const isArchived = (p: { id: string; archivedAt?: string | null }) => Boolean(p.archivedAt) || justArchived.has(p.id);
-  const isExperiment = (p: Project) => /^experiment-[a-f0-9]{64}$/.test(p.id);
+  const isExperiment = (p: Project) => isChallengeId(p.id); // habit challenges (the original experiment and Projects v2)
   const ordinary = projects;
   const live = ordinary.filter(p => !isArchived(p) && p.status === "active");
   const rest = ordinary.filter(p => isArchived(p) || p.status !== "active");

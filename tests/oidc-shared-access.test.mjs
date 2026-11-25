@@ -39,8 +39,10 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
  try{
   assert.equal((await h.login({claims:friend})).status,403,'no invite: refused');
   const bad=await h.fetch('/join?code=wrong-invite-code-000000000');assert.equal(bad.status,403);
-  const join=await h.fetch('/join?code='+code);assert.equal(join.status,303);
-  assert.match(join.headers.get('location'),/^\/auth\/login\?returnTo=%2Fonboarding$/);
+  // The first page (2026-11-25): ring, 30 Days and a "Google로 계속하기" link into the unchanged sign-in, no script.
+  const join=await h.fetch('/join?code='+code);assert.equal(join.status,200);
+  const landing=await join.text();assert.match(landing,/href="\/auth\/login\?returnTo=%2Fonboarding"/);assert.match(landing,/Google로 계속하기/);assert.doesNotMatch(landing,/<script/i);
+  assert.match(join.headers.get('content-security-policy'),/default-src 'none'/);
   const invite=responseCookies(join);assert.match(invite,/__Host-yj_invite=/);
   const start=await h.fetch('/auth/login?returnTo=%2Fonboarding',{headers:{cookie:invite}});assert.equal(start.status,303);
   const callback=await h.issue(start.headers.get('location'),{claims:friend});
@@ -86,9 +88,19 @@ test('invite flow guides people out of in-app browsers and explains refusals in 
 test('friends build serves its home page, privacy policy and terms without sign-in; the owner build does not',async()=>{
  const h=await oidcWorkerFixture({bindings:{OIDC_INVITE_CODE:'friends-invite-code-0123456789'}});
  try{
-  for(const path of ['/about','/privacy','/terms']){const r=await h.fetch(path);assert.equal(r.status,200,path);const t=await r.text();assert.match(t,/Curlio/);assert.doesNotMatch(t,/<script/i);}
+  for(const path of ['/about','/privacy','/terms']){const r=await h.fetch(path);assert.equal(r.status,200,path);const t=await r.text();assert.match(t,/30 Days/);assert.doesNotMatch(t,/<script/i);}
   assert.match(await(await h.fetch('/privacy')).text(),/Limited Use/);
+  // Signed out: the first page instead of Google straight away; its button returns to where the person was going.
+  const home=await h.fetch('/projects?id=x');assert.equal(home.status,200);const page=await home.text();
+  assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.doesNotMatch(page,/<script/i);
+  assert.equal((await h.fetch('/api/life')).status,401,'the API still refuses');
+  const slice=page.match(/\/fonts\/gowun-dodum\/[a-z0-9-]+\.woff2/)[0];const font=await h.fetch(slice);
+  assert.equal(font.status,200,'its font slices load before sign-in');assert.match(font.headers.get('cache-control'),/immutable/);
+  assert.equal((await h.fetch('/fonts/other/x.woff2')).status,403,'nothing else is public');
  }finally{await h.close();}
  const owner=await oidcWorkerFixture();
- try{assert.equal((await owner.fetch('/privacy')).status,303,'owner build: sign-in as before');}finally{await owner.close();}
+ try{
+  assert.equal((await owner.fetch('/privacy')).status,303,'owner build: sign-in as before');
+  assert.equal((await owner.fetch('/')).status,303,'owner build: no first page, straight to sign-in');
+ }finally{await owner.close();}
 });

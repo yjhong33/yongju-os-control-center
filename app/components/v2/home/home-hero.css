@@ -26,6 +26,10 @@ html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter:
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) .hh-scenery { filter: saturate(.55) brightness(.94); }
 .home-hero[data-weather="fog"] .hh-scenery { opacity: .7; }
 
+/* Page colour = the sky's top colour while Home is at the top (home-hero.tsx: --home-top), so the iPhone's soft strip under
+   the status bar blends into the sky; the usual page colour returns once the page scrolls. */
+html[data-home-top]:not([data-scrolled]), html[data-home-top]:not([data-scrolled]) body { background-color: var(--home-top) !important; }
+
 /* ---- Layout ---- */
 .home-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; padding: 8px 2px 6px; margin-bottom: 4px; color: var(--hh-ink); }
 .v2-root[data-home] .v2-mobile-top { position: relative; z-index: 2; }
@@ -33,16 +37,36 @@ html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter:
 .home-hero-sky { position: absolute; z-index: -1; top: -110px; bottom: -72px; left: calc(50% - 50vw); right: calc(50% - 50vw); overflow: hidden; pointer-events: none;
   background: linear-gradient(180deg, var(--hh-top), var(--hh-bottom) 78%); transition: background 600ms ease;
   -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent); mask-image: linear-gradient(180deg, #000 84%, transparent); }
+/* Above the sky (2026-11-25, user: "a seam when I pull down, and the top still looks blurred"): in the installed iPhone
+   app the page starts 22px lower, so the sky began ~17px below the top of the page and the page colour showed there as a
+   band — under the status bar's soft edge, and as a dark seam when pulled down. The sky's top colour now runs from far
+   above the page down into the sky, dimmed the same way in night mode. */
+.home-hero::before { content: ""; position: absolute; z-index: -2; top: -800px; height: 692px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: var(--hh-top); pointer-events: none; transition: background-color 600ms ease; }
+html[data-theme="dark"] .home-hero::before { filter: brightness(.66) saturate(.92); }
+html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: brightness(.82); }
 .home-hero-sky::before { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--hh-veil); transition: background-color 600ms ease; }
 .home-hero-sky > .hh-scenery { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; }
-/* The horizon: open sky and ridges between the greeting and this week's theme, which sits on the foothills. */
-.home-hero-week { margin-top: 112px; }
+/* The horizon: open sky and ridges between the greeting and this week's theme, which sits on the foothills. Shorter since
+   2026-11-25 (user: "everything from 오늘 지킨 일 sits too low; bring the screen up"). */
+.home-hero-week { margin-top: 84px; }
+/* Today's mentor line: plain text on the sky, no box (2026-11-25, user: "the box clashes with the week box below — just the
+   words, clear on the sky"), in the greeting's ink with a soft halo of the opposite colour, so it reads on day and night
+   skies alike; close under the greeting and right above this week's box. */
+.home-hero { --hh-halo: rgb(255 255 255 / .72); }
+.home-hero[data-period="night"], html[data-theme="dark"] .home-hero { --hh-halo: rgb(14 12 38 / .6); }
+.v2-root .home-hero .hh-mentor { align-self: flex-start; max-width: 100%; margin: 26px 2px 0; padding: 0; position: relative; z-index: 1; background: none; border: 0;
+  color: var(--hh-ink); font-size: 13px; line-height: 19px; font-weight: 500; text-shadow: 0 0 6px var(--hh-halo), 0 0 2px var(--hh-halo); }
+.v2-root .home-hero .hh-mentor .v2-mentor-mark { color: var(--v2-warm, #C9741F); opacity: 1; }
+.v2-root .home-hero .hh-mentor .v2-mentor-by { color: var(--hh-sub); }
+.v2-root .home-hero .hh-mentor + .home-hero-week { margin-top: 2px; }
 @media (min-width: 1024px) {
   .home-hero { padding: 22px 24px 20px; }
   .home-hero-top { flex-direction: row; align-items: center; gap: 12px; min-height: 24px; margin-top: 0; padding-right: 0; }
   .home-hero-sky { inset: 0; border-radius: 28px; -webkit-mask-image: none; mask-image: none; }
+  .home-hero::before { content: none; }
   .home-hero-sky > .hh-scenery { height: 210px; }
-  .home-hero-week { margin-top: 96px; }
+  .home-hero-week { margin-top: 80px; }
 }
 /* Date and weather: two small lines in the top bar's left slot (no app name on Home, 2026-11-24), so the greeting
    moves up. On desktop (no top bar) they sit on one line above the greeting. */

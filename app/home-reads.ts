@@ -10,7 +10,7 @@ export const HOME_URLS = {
   life: "/api/life?view=home",
   // Home Needs Attention (2026-11-12): the Attention tab's own read — mail to confirm, Promotions excluded, newest first.
   // Its summary.total is the dock badge count. (The weekly library/Gmail lists are no longer read on Home.)
-  attention: "/api/gmail/attention?range=all&status=open&category=all&limit=5",
+  attention: "/api/gmail/attention?range=week&status=open&category=all&limit=5",
   tasks: "/api/tasks?status=open",
   // Yesterday through tomorrow (the Today section swipes one day either way); `to` is exclusive.
   calendar: (today: string) => `/api/calendar/events?from=${addDays(today, -1)}&to=${addDays(today, 2)}`,

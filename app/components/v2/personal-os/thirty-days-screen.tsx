@@ -24,7 +24,8 @@ const endFor = (start: string, d: { days?: number; months?: number }) => {
   return addDays(end.toISOString().slice(0, 10), -1);
 };
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
-import { clampToPeriod, EVERY_DAY, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
+import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
+import { useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useTabSwipe } from "../tab-swipe";
@@ -51,15 +52,33 @@ const HISTORY_DAYS = 7;
 let lastToday: { at: number; id: string; data: ThirtyDayView; today: string; dayNumber: number } | null = null;
 const rememberedToday = () => {
   if (!lastToday || Date.now() - lastToday.at > 5 * 60_000) return null;
-  try { if (new URL(window.location.href).searchParams.get("date")) return null; } catch { return null; }
+  try {
+    const params = new URL(window.location.href).searchParams;
+    if (params.get("date")) return null;
+    // The memory belongs to one challenge: /projects/30days is the original one, ?id= another (Projects v2).
+    const wanted = params.get("id");
+    if (wanted ? lastToday.id !== wanted : !isLegacyExperiment(lastToday.id)) return null;
+  } catch { return null; }
   return lastToday;
 };
+const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+/** The day endpoint's title for the original experiment is fixed ("30 Days Project"); the project's own name is shown. */
+const SERVER_DEFAULT_TITLE = "30 Days Project";
+const titles = new Map<string, string>(); // project names read this visit, so a return shows the name at once
 
-export default function ThirtyDaysScreen() {
+/** One screen per challenge: moving between ?id= values starts a fresh screen (2026-11-25, several challenges). */
+export default function ThirtyDaysRoute() {
+  const id = useSearchParams().get("id") ?? "";
+  return <ThirtyDaysScreen key={id} />;
+}
+
+function ThirtyDaysScreen() {
   const [memo] = useState(() => (typeof window === "undefined" ? null : rememberedToday()));
   const [pageState, setPageState] = useState<PageState>(memo ? "ready" : "loading");
   const [view, setView] = useState<ThirtyDayView | null>(memo?.data ?? null);
   const [projectId, setProjectId] = useState(memo?.id ?? "");
+  const [projectTitle, setTitleState] = useState<string | null>(() => memo ? titles.get(memo.id) ?? null : null);
+  const setProjectTitle = (id: string, title: string) => { titles.set(id, title); setTitleState(title); };
   const [date, setDate] = useState(memo?.data.date ?? "");
   const [tab, setTab] = useState<Tab>("log");
   const [pageError, setPageError] = useState("");
@@ -97,6 +116,8 @@ export default function ThirtyDaysScreen() {
   const [periodSaving, setPeriodSaving] = useState(false);
   const [periodError, setPeriodError] = useState("");
   const todayOf = (data: ThirtyDayView | null) => realToday || (data?.calendar.find(day => day.isToday)?.date ?? data?.date ?? "");
+  // One name everywhere (2026-11-25, user: "the banner says 30 Days while the challenge is 건강한 몸"): the project's name.
+  const name = projectTitle ?? (view?.experiment.title && view.experiment.title !== SERVER_DEFAULT_TITLE ? view.experiment.title : THIRTY_DAYS_NAME);
   const canEditDate = Boolean(view && (view.date === todayOf(view) || view.date === addDays(todayOf(view), -1)));
 
   const applyView = (id: string, data: ThirtyDayView) => {
@@ -108,8 +129,15 @@ export default function ThirtyDaysScreen() {
 
   const loadDay = useCallback(async (selected?: string) => {
     try {
-      const active = await thirtyDaysApi.active();
       const params = new URL(window.location.href).searchParams;
+      const wanted = params.get("id");
+      // A challenge other than the original (?id=, Projects v2); the original and the fallback use /active.
+      const other = wanted && !isLegacyExperiment(wanted) ? await challengesApi.get(wanted) : null;
+      const active = other ? { date: kstToday(), experiment: { id: other.id, title: other.title, startDate: other.start, endDate: other.end, dayNumber: other.dayNumber, totalDays: other.totalDays } } : await thirtyDaysApi.active();
+      // The project's own name for the banner (the original experiment's day read always says "30 Days Project").
+      if (!other) void fetch(`/api/projects/${encodeURIComponent(active.experiment.id)}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ item?: { title?: string } }> : null)
+        .then(r => { if (r?.item?.title) setProjectTitle(active.experiment.id, r.item.title); }, () => undefined);
+      else setProjectTitle(other.id, other.title);
       if (params.get("tab") === "insights") setTab("insights");
       const requested = selected ?? params.get("date") ?? undefined;
       const { startDate, endDate } = active.experiment;
@@ -195,7 +223,7 @@ export default function ThirtyDaysScreen() {
 
   const openPeriod = () => {
     if (!view) return;
-    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(view.experiment.title || THIRTY_DAYS_NAME); setPeriodError(""); setPeriodOpen(open => !open);
+    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(name); setPeriodError(""); setPeriodOpen(open => !open);
   };
   const periodProblem = !isIsoDate(periodDraft.start) || !isIsoDate(periodDraft.end) ? "시작일과 종료일을 선택해 주세요."
     : periodDraft.end < periodDraft.start ? "종료일은 시작일과 같거나 그 이후여야 해요."
@@ -207,10 +235,11 @@ export default function ThirtyDaysScreen() {
     try {
       // The name (2026-11-25): saved through the project API when it changed.
       const title = titleDraft.replace(/\s+/g, " ").trim().slice(0, 60);
-      if (title && title !== view.experiment.title) {
+      if (title && title !== name) {
         const read = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.json()).catch(() => null) as { item?: { version?: string } } | null;
         const saved = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedVersion: read?.item?.version, title }) });
         if (!saved.ok) throw new Error("이름을 저장하지 못했어요. 다시 시도해 주세요.");
+        setProjectTitle(projectId, title);
       }
       if (periodDraft.start !== view.experiment.startDate || periodDraft.end !== view.experiment.endDate) await thirtyDaysApi.updatePeriod(projectId, periodDraft.start, periodDraft.end);
       setPeriodOpen(false); setUrl({ date: null });
@@ -373,7 +402,7 @@ export default function ThirtyDaysScreen() {
       {/* 2026-11-24 (user reference): the title sits on a still landscape cover, like Home's sky for the hour. */}
       <ProjectCover seed="thirty-days" tone={appearanceFor(display, projectId).color} className="v2-30d-cover">
         <header className="v2-30d-header">
-          <div className="v2-30d-title"><h1>{view.experiment.title || THIRTY_DAYS_NAME}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+          <div className="v2-30d-title"><h1>{name}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
           <button type="button" className="v2-icon-btn v2-30d-back" aria-label="챌린지 설정 (이름·기간)" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>
@@ -392,7 +421,7 @@ export default function ThirtyDaysScreen() {
         </div>
         <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{DURATIONS.map(d => { const end = isIsoDate(periodDraft.start) ? endFor(periodDraft.start, d) : ""; return <button key={d.label} type="button" className="v2-30d-chip" aria-pressed={Boolean(end) && periodDraft.end === end} disabled={!end} onClick={() => setPeriodDraft(p => ({ ...p, end }))}>{d.label}</button>; })}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
-        <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === (view.experiment.title || THIRTY_DAYS_NAME))}>{periodSaving ? "저장 중…" : "저장"}</button></div>
+        <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}
 
       <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>

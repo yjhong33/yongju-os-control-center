@@ -32,7 +32,7 @@ try{
 
  // 2. Home first screen (390×664 ≈ iPhone Safari with toolbars). UX-15 order Today → Next actions → Needs Attention: the
  //    Today and Next actions headings are visible; Needs Attention follows further down (its list is checked below).
- for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();await p.waitForTimeout(400);
+ for(const [w,hh] of [[360,640],[390,664],[430,740]]){await p.setViewportSize({width:w,height:hh});await p.goto(origin+'/');await p.getByRole('heading',{name:/^Projects$/}).waitFor();await p.waitForTimeout(400);
   const r=await p.evaluate(()=>{const head=document.getElementById('pj-h'),first=document.getElementById('agenda-h'),barTop=document.querySelector('nav.v2-tabs').getBoundingClientRect().top;return {head:head.getBoundingClientRect().bottom,first:first.getBoundingClientRect().bottom,barTop};});
   assert.ok(r.head<=r.barTop&&r.first<=r.barTop,`${w}×${hh}: Today/Next actions ${Math.round(r.head)}/${Math.round(r.first)} vs bar ${Math.round(r.barTop)}`);
   if(w===390)await p.screenshot({path:`${out}/home-first-390x664.png`});}
