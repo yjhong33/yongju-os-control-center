@@ -16,6 +16,8 @@ import { useGridDrag } from "@/app/components/v2/project/project-grid-drag";
 import { notify } from "@/app/components/v2/notice";
 import ProjectWorkspace from "@/app/components/v2/project/project-workspace";
 import ProjectCover from "@/app/components/v2/project/project-cover";
+import GoalSummary from "@/app/components/v2/project/goal-summary";
+import NewProjectFlow from "@/app/components/v2/project/new-project-flow";
 import { keepDots } from "@/app/components/v2/text";
 import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
 import ProjectTitle from "@/app/components/v2/project/project-title";
@@ -161,7 +163,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
     <header className="v2-page-head"><h1 className="v2-h1">{t("Projects", "프로젝트")}</h1></header>
-    {adding && <ProjectForm goals={goals} onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
+    {adding && <NewProjectFlow onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
@@ -228,6 +230,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
           ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>}
         </header>
       </ProjectCover>
+      {!project.archivedAt && <GoalSummary projectId={project.id} targetDate={project.targetDate} />}
       <ProjectStateBanner project={project} onChanged={stateChanged} />
       {projectError&&<p className="v2-meta" role="alert">Couldn’t save the project ({projectError}). Check the latest state.</p>}
       <ConfirmDialog open={archiving} title="Archive this project?" confirmLabel="Archive" busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>“{project.title}” leaves the active lists. Its notes, materials, learning records and links are kept, and it can be restored.</ConfirmDialog>

@@ -1,0 +1,30 @@
+/* New project flow (new-project-flow.tsx). */
+.v2-root .v2-npf { display: flex; flex-direction: column; gap: 12px; }
+.v2-root .v2-npf-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--v2-text); letter-spacing: -.01em; }
+.v2-root .v2-npf-cards { display: flex; flex-direction: column; gap: 10px; }
+.v2-root .v2-npf-card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); color: var(--v2-text) !important; text-decoration: none !important; text-align: left; font: inherit; cursor: pointer; }
+.v2-root .v2-npf-card:active { transform: scale(.99); }
+.v2-root .v2-npf-card[data-kind="habit"] { --npf: var(--hue-peach, #436862); --npf-bg: var(--hue-peach-bg, #E4EEEB); }
+.v2-root .v2-npf-card[data-kind="goal"] { --npf: var(--hue-sky, #3F5C9C); --npf-bg: var(--hue-sky-bg, #E5EAF6); }
+.v2-root .v2-npf-ico { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--npf-bg); color: var(--npf); }
+.v2-root .v2-npf-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.v2-root .v2-npf-card-text b { font-size: 16px; }
+.v2-root .v2-npf-card-text span { font-size: 13.5px; color: var(--v2-text-2); }
+.v2-root .v2-npf-card-text small { font-size: 12px; color: var(--v2-text-3); }
+.v2-root .v2-npf-soon { position: absolute; top: 10px; right: 12px; padding: 1px 8px; border-radius: 999px; background: var(--v2-seg-bg); color: var(--v2-text-3); font-size: 11px; font-weight: 600; }
+.v2-root .v2-npf-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.v2-root .v2-npf-q { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--v2-surface-2); }
+.v2-root .v2-npf-q p { margin: 0; font-size: 14.5px; color: var(--v2-text); }
+.v2-root .v2-npf-answer { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 13.5px; font-weight: 600; }
+.v2-root .v2-npf-form { display: flex; flex-direction: column; gap: 12px; }
+.v2-root .v2-npf-progress { display: flex; gap: 5px; }
+.v2-root .v2-npf-progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--v2-seg-bg); }
+.v2-root .v2-npf-progress i[data-on] { background: var(--v2-primary); }
+.v2-root .v2-npf-task { display: flex; align-items: center; gap: 10px; }
+.v2-root .v2-npf-task svg { flex: none; color: var(--v2-warm, #C9741F); }
+.v2-root .v2-npf-task .v2-control { flex: 1; min-width: 0; }
+.v2-root .v2-npf-dot { flex: none; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--v2-line); }
+.v2-root .v2-npf-preview { min-height: 140px; margin: 0; }
+.v2-root .v2-npf-preview .v2-pj-cover-body { padding-top: 64px; }
+.v2-root .v2-npf-preview-title { margin: 0; font-size: 20px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 8px rgb(18 14 40 / .35); }
+.v2-root .v2-npf-preview-sub { margin: 2px 0 0; font-size: 12.5px; color: rgb(255 255 255 / .9); }

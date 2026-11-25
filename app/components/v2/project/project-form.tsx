@@ -13,7 +13,7 @@ import {
 } from "../home/display-settings";
 
 type Goal = { id: string; title: string; archivedAt: string | null };
-type Existing = { id: string; title: string; description: string | null; updatedAt: string };
+type Existing = { id: string; title: string; description: string | null; updatedAt: string; targetDate?: string | null };
 
 /**
  * Create / edit a project (UX-18): name, a short description, and how it looks on Home — one of five icons and one of
@@ -28,6 +28,7 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
   const [title, setTitle] = useState(project?.title ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
   const [goalId, setGoalId] = useState("");
+  const [deadline, setDeadline] = useState(project?.targetDate ?? "");
   const [icon, setIcon] = useState<IconPreset>(project ? current.icon : "folder");
   const [color, setColor] = useState<ColorPreset | null>(project ? current.color : null);
   const [state, setState] = useState<{ phase: "idle" | "saving" | "error"; text?: string }>({ phase: "idle" });
@@ -56,9 +57,9 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
         const body = await r.json().catch(() => null) as { item?: { id: string }; error?: string } | null;
         if (!r.ok || !body?.item) throw new Error(body?.error ?? "Couldn’t save the project.");
         id = body.item.id;
-      } else if (title.trim() !== project.title || (description.trim() || null) !== (project.description || null)) {
+      } else if (title.trim() !== project.title || (description.trim() || null) !== (project.description || null) || (Boolean(deadline) && deadline !== (project.targetDate ?? ""))) {
         const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ expectedVersion: project.updatedAt, title: title.trim(), description: description.trim() || null }) });
+          body: JSON.stringify({ expectedVersion: project.updatedAt, title: title.trim(), description: description.trim() || null, ...(deadline && deadline !== (project.targetDate ?? "") ? { targetDate: deadline } : {}) }) });
         const body = await r.json().catch(() => null) as { ok?: boolean; code?: string } | null;
         if (!r.ok || !body?.ok) throw new Error(body?.code === "version_conflict" ? "This project changed elsewhere first. Close and open it again." : "Couldn’t save the project.");
       }
@@ -86,6 +87,8 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
     <label className="v2-label">{t("Project name", "프로젝트 이름")}<input className="v2-control" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder={t("e.g. Patent commercialization", "예: 특허 사업화")} autoFocus={!project} /></label>
     <label className="v2-label">{t("Short description", "한 줄 소개")}
       <textarea className="v2-control" rows={2} maxLength={1500} value={description} onChange={e => setDescription(e.target.value)} placeholder={t("What this project covers, in a line or two", "어떤 프로젝트인지 한두 줄로")} /></label>
+    {/* Deadline (2026-11-25): the goal summary counts down to it and checks the pace. */}
+    {project && <label className="v2-label">{t("Deadline", "마감일")}<input className="v2-control" type="date" value={deadline} onChange={e => setDeadline(e.target.value)} /></label>}
     {!project && goals.length > 0 && <label className="v2-label">{t("Goal", "목표")}<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">{t("No goal", "목표 없음")}</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
       <legend className="v2-label">{t("Icon", "아이콘")}</legend>

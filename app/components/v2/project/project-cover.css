@@ -22,6 +22,22 @@
 .v2-pj-cover[data-tone="blue"] .v2-pj-cover-sun { top: 6%; }
 .v2-pj-cover[data-tone="green"] .v2-pj-cover-sun { top: 12%; }
 .v2-pj-cover > .v2-pj-cover-land { position: absolute; z-index: -2; left: 0; right: 0; bottom: 0; width: 100%; height: 72%; }
+/* The four drawn scenes (cover-scenes.tsx) fill the cover; their layers take the tone's colours. */
+.v2-pj-cover > .cs-scene { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.cs-scene path { fill: var(--cs-mid); }
+.cs-scene .cs-far2 { fill: var(--cs-far); opacity: .45; }
+.cs-scene .cs-far { fill: var(--cs-far); }
+.cs-scene .cs-caps { fill: var(--cs-caps, #FFFFFF); }
+.cs-scene .cs-water { fill: var(--cs-water); }
+.cs-scene .cs-waves { fill: none; stroke: var(--cs-wave); stroke-width: 1.6; stroke-linecap: round; }
+.cs-scene .cs-mid { fill: var(--cs-mid); }
+.cs-scene .cs-near { fill: var(--cs-near); }
+.cs-scene .cs-detail { fill: var(--cs-detail); }
+.cs-scene .cs-light { fill: var(--cs-light, transparent); }
+.v2-pj-cover[data-tone="blue"] { --cs-far: #8FA9D6; --cs-water: #7F9ED2; --cs-wave: rgb(255 255 255 / .5); --cs-mid: #3F5590; --cs-near: #33467A; --cs-detail: #EEF1FA; --cs-light: rgb(255 244 210 / .35); }
+.v2-pj-cover[data-tone="green"] { --cs-far: #9DBFB6; --cs-water: #8CB8AE; --cs-wave: rgb(255 255 255 / .45); --cs-mid: #5A8A81; --cs-near: #2C5850; --cs-detail: #2C5850; }
+.v2-pj-cover[data-tone="amber"] { --cs-far: #DDBE90; --cs-mid: #BC965F; --cs-near: #8E6B3E; --cs-wave: rgb(90 55 20 / .22); --cs-detail: #5E4632; }
+.v2-pj-cover[data-tone="rose"] { --cs-far: #B07870; --cs-caps: #FBE6DA; --cs-mid: #80504A; --cs-near: #4F2F30; --cs-wave: rgb(60 28 28 / .55); --cs-detail: #4F2F30; }
 /* Soft shade at the foot so white text reads on every sky. */
 .v2-pj-cover-shade { position: absolute; z-index: -1; inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgb(18 14 40 / .55)); }
 .v2-pj-cover-body { padding: 52px 16px 14px; } /* static: corner buttons place against the cover itself */

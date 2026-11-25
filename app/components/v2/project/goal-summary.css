@@ -1,0 +1,22 @@
+/* Goal project summary (goal-summary.tsx): ring · facts · six weekly bars, then the next action. */
+.v2-root .v2-goal { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 14px 14px 12px; border-radius: var(--v2-r-lg, 14px); background: var(--v2-surface); box-shadow: var(--card-shadow); }
+.v2-root .v2-goal-loading { min-height: 86px; }
+.v2-root .v2-goal-top { display: flex; align-items: center; gap: 12px; }
+.v2-root .v2-goal-ring { --p: 0%; flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--v2-primary) 0 var(--p), var(--v2-primary-soft) var(--p) 100%); }
+.v2-root .v2-goal-ring span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--v2-surface); font-size: 12px; font-weight: 700; color: var(--v2-text); }
+.v2-root .v2-goal-facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v2-root .v2-goal-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--v2-text-2); }
+.v2-root .v2-goal-line b { color: var(--v2-text); }
+.v2-root .v2-goal-dday { padding: 1px 8px; border-radius: 999px; background: var(--v2-warm-bg, #FBEBD8); color: var(--v2-warm, #C9741F); font-size: 12px; font-weight: 700; }
+.v2-root .v2-goal-dday[data-late] { background: var(--v2-danger-bg); color: var(--v2-danger); }
+.v2-root .v2-goal-pace { margin: 0; font-size: 12.5px; line-height: 18px; color: var(--v2-text-3); }
+.v2-root .v2-goal-bars { flex: none; display: flex; align-items: flex-end; gap: 3px; width: 54px; height: 34px; }
+.v2-root .v2-goal-bars i { flex: 1; border-radius: 2px 2px 0 0; background: var(--v2-progress, var(--v2-primary)); opacity: .85; }
+.v2-root .v2-goal-bars i[data-zero] { background: var(--v2-seg-bg); opacity: 1; }
+.v2-root .v2-goal-next { margin: 0; display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 10px; border-radius: 12px; background: var(--v2-primary-soft); color: var(--v2-text); font-size: 14px; }
+.v2-root .v2-goal-next svg { flex: none; color: var(--v2-warm, #C9741F); }
+.v2-root .v2-goal-next-label { flex: none; font-size: 12px; font-weight: 700; color: var(--v2-primary-ink); }
+.v2-root .v2-goal-next-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-root .v2-goal-next-due { flex: none; font-size: 12px; color: var(--v2-text-3); }
+.v2-root .v2-goal .v2-mentor { margin: 0 2px; }

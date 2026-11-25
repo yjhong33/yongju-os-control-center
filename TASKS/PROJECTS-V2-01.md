@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Proposed (사용자 결정 대기: 아래 15절 질문)
+- 상태: Ready (사용자 결정 2026-11-25 반영)
 - 담당: Codex (API · D1). 화면은 Claude (claude/friendly-ptolemy-37h1pi).
 - 설계 문서: https://claude.ai/artifact/NnTSwptDbHDYrvUXXLDDyC (와이어프레임, 비서 기능 표, 캘린더 연동 방식)
 
@@ -21,11 +21,16 @@
 ## 5. 기능 요구사항
 
 - MUST: `life_projects.kind` (`habit` | `goal`, 기존 행은 30 Days 실험이면 habit, 나머지 goal).
-- MUST: 습관 챌린지 여러 개 동시 진행. 생성 API: 이름, 이유(why, 선택), 기간(start/end), 항목(label, 요일 mask)을 한 번에.
-  기존 30 Days 테이블·API를 일반화하되 기존 기록과 응답 계약은 유지.
+- MUST: 습관 챌린지 여러 개 동시 진행 (사용자 결정). 생성 API: 이름, 이유(why, 선택), 기간(start/end), 항목(label, 요일 mask)을
+  한 번에. 기존 30 Days 테이블·API를 일반화하되 기존 기록과 응답 계약은 유지.
+- MUST: 홈 '오늘 지킨 일'은 진행 중인 모든 챌린지의 오늘 항목을 한 목록으로 받는다(사용자 결정). 항목마다 소속 챌린지
+  id·이름·Day N/총일수를 함께 주고, 체크는 그 항목의 챌린지 기록으로 저장된다. 예: `GET /api/life/30days/today` →
+  `{ date, challenges:[{id,title,dayNumber,totalDays}], items:[{id, challengeId, label, done, ...}] }`. 통계·달력·인사이트는 챌린지별.
+- 확정: 마감일 없는 목표 프로젝트 허용 (사용자 결정). 화면은 마감 없으면 페이스 문구를 빼고 진행률만 보여 준다.
 - MUST: 목표 프로젝트 마일스톤(`project_milestones`: title, due_on, done_at, position) CRUD.
 - SHOULD: 습관의 이유(why) 저장·조회(흔들릴 때 화면이 다시 보여 줌).
-- SHOULD: Google 캘린더 일정 → 프로젝트 자동 분류. 권장: 일정 색(colorId) ↔ 프로젝트 매핑, 보조로 제목 태그 `[이름]`.
+- MUST: Google 캘린더 일정 → 프로젝트 자동 분류는 **일정 색(colorId)** 으로 (사용자 결정). 프로젝트마다 colorId 1–11 중 하나를
+  저장(`project_calendar_colors`: user_id, project_id, color_id, unique(user_id,color_id)), 보조로 제목 태그 `[이름]`.
   지금은 기본 캘린더 하나만 동기화하므로 그 범위 안에서. 결과는 `GET /api/projects/:id/events?from&to`.
 - SHOULD: 주간 리뷰 저장(주 시작일, 완료 요약, 다음 주 고른 할 일 3개).
 
@@ -45,5 +50,7 @@
 ## 15. 중단·에스컬레이션 조건
 
 - 기존 응답 계약을 바꿔야 하거나 운영 D1 직접 작업이 필요하면 구현하지 않고 대안을 보고.
-- 사용자 결정 대기: ① ‘구글 캘린더 라벨’이 일정 색인지 별도 캘린더인지 ② 습관 챌린지 동시 여러 개 필요 여부
-  ③ 마감일 없는 목표 프로젝트 허용 여부.
+- 결정됨(2026-11-25): ① 캘린더는 일정 색 ② 습관 챌린지 동시 여러 개, 홈에 모든 항목, 체크는 각 챌린지로
+  ③ 마감일 없는 목표 프로젝트 허용.
+- 화면 2단계(Claude, 완료): 새 프로젝트 선택 시트·목표 프로젝트 4단계 설정, 목표 요약(D-day·진행률·페이스·다음 행동·주간
+  완료·멈춤 알림), 편집 양식 마감일. 서버가 준비되면 습관 챌린지 생성 흐름과 홈 통합 목록을 화면에 붙인다.
