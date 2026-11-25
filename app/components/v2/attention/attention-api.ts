@@ -11,9 +11,8 @@ export type MailboxPage = {
   ok: true; state: string; items: MailItem[]; pinned?: MailItem[];
   summary: { total: number; unconfirmed: number; confirmed: number };
   page: { limit: number; hasMore: boolean; nextCursor?: string | null };
-  sync: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean; nextAllowedAt?: number | null };
+  sync: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean; nextAllowedAt?: number | null; scope?: string };
 };
-export type MailboxSummary = { ok: true; state: string; badge: number; canDelete?: boolean; labels?: Array<{ id: string; total: number; unconfirmed: number }>; byCategory: Partial<Record<AttentionCategory, { total: number; unconfirmed: number }>>; sync?: { lastSuccessAt: number | null; failureCode: string | null; moreAvailable: boolean } };
 export type MailContent = {
   ok: true; messageId: string; threadId: string; rfc822MessageId: string | null; subject: string;
   from: { name: string | null; email: string }; to: Array<{ name: string | null; email: string }>; receivedAt: number; category: string; labels: string[];
@@ -28,37 +27,33 @@ export const CATEGORY_LABEL: Record<string, string> = {
   daily_briefing: "Briefing", general: "General", promotions: "Promotions", low_priority: "Other",
 };
 
-/** Dock badge, Home and the mailbox listen to this to re-read the count after a confirm, snooze or hide. */
+/** Home and the mailbox listen to this to re-read their lists after a confirm, snooze or hide. */
 export const ATTENTION_CHANGED = "yongju-attention-changed";
 export const announceAttentionChange = () => {
-  summaryCache = null; listCache.clear();
+  listCache.clear();
   try { window.dispatchEvent(new Event(ATTENTION_CHANGED)); } catch { /* no window */ }
 };
 
-/*
- * One shared summary for the whole app (2026-11-12 speed pass). The dock badge sits in both the tab bar and the sidebar
- * and every screen mounts a new shell, so each tap used to send four identical summary requests. Now: one request in
- * flight at a time, reused for 2 minutes (was 20 s — each summary reads the whole mailbox in D1, 2026-11-25), kept in
- * memory across client navigations, and dropped after any change.
+/**
+ * May mail be moved to Gmail Trash (gmail.modify)? Taken from any list page's `sync.scope`. Since 2026-11-25 (user: "read
+ * only this week's mail") the app no longer reads GET /api/gmail/attention/summary: it scanned every stored mail in D1 for
+ * the dock badge (removed), label counts and this permission.
  */
-let summaryCache: { at: number; value: MailboxSummary } | null = null;
-let summaryFlight: Promise<MailboxSummary> | null = null;
-const summaryListeners = new Set<() => void>();
-export const peekSummary = () => summaryCache?.value ?? null;
-export function subscribeSummary(listener: () => void) { summaryListeners.add(listener); return () => { summaryListeners.delete(listener); }; }
-export function loadSummary(maxAge = 120_000): Promise<MailboxSummary> {
-  if (summaryCache && Date.now() - summaryCache.at < maxAge) return Promise.resolve(summaryCache.value);
-  if (summaryFlight) return summaryFlight;
-  summaryFlight = attentionApi.summary().then(value => {
-    summaryCache = { at: Date.now(), value }; summaryListeners.forEach(l => l()); return value;
-  }).finally(() => { summaryFlight = null; });
-  return summaryFlight;
+let deleteScope = false;
+const scopeListeners = new Set<() => void>();
+export const peekCanDelete = () => deleteScope;
+export function subscribeCanDelete(listener: () => void) { scopeListeners.add(listener); return () => { scopeListeners.delete(listener); }; }
+export function noteMailScope(scope: string | undefined) {
+  if (!scope) return;
+  const next = scope === "gmail.modify";
+  if (next !== deleteScope) { deleteScope = next; scopeListeners.forEach(l => l()); }
 }
 
 /** The last first page per (status, category), so returning to the tab shows it at once while a fresh read runs. */
 export type ListSnapshot = { items: MailItem[]; pinned: MailItem[]; cursor: string | null; hasMore: boolean; moreAvailable: boolean; state: string };
 export const listCache = new Map<string, ListSnapshot>();
 
+const PAGE = 50;
 export class AttentionError extends Error { constructor(public status: number, public code: string) { super(code); } }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -71,13 +66,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const attentionApi = {
   /** `inbox` (2026-11-22): every received mail, optionally one Gmail label; otherwise the attention cohort. */
-  list: (status: AttentionStatus, category: AttentionCategory | "all", cursor?: string | null, inbox?: { label: string | null }) => {
-    const q = new URLSearchParams({ range: "all", status, category, limit: "50" });
+  // This week only (2026-11-25, user: "read only this week's mail"): the all-time list scans every stored mail in D1 on
+  // each read; this week's reads only this week's rows. Pages by offset; `cursor` carries the next offset.
+  list: async (status: AttentionStatus, category: AttentionCategory | "all", cursor?: string | null, inbox?: { label: string | null }) => {
+    const q = new URLSearchParams({ range: "week", status, category, limit: String(PAGE) });
     if (inbox) { q.set("scope", "inbox"); if (inbox.label) q.set("label", inbox.label); }
-    if (cursor) q.set("cursor", cursor);
-    return call<MailboxPage>(`attention?${q}`);
+    const offset = Number(cursor ?? 0) || 0;
+    if (offset) q.set("offset", String(offset));
+    const page = await call<MailboxPage>(`attention?${q}`);
+    noteMailScope(page.sync?.scope);
+    return { ...page, page: { ...page.page, nextCursor: page.page.hasMore ? String(offset + PAGE) : null } };
   },
-  summary: () => call<MailboxSummary>("attention/summary"),
   /** Re-read up to 20 shown mails from Gmail; returns the ones no longer in the Inbox (deleted, spam or archived). */
   recheck: (messageIds: string[]) => call<{ ok: true; checked: number; removed: string[]; gone?: string[] }>("attention/recheck", { method: "POST", body: JSON.stringify({ messageIds: messageIds.slice(0, 20) }) }),
   /** Reads a label's newest mail from Gmail (incl. mail that skips the Inbox) and stores what is new. */

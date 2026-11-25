@@ -8,7 +8,7 @@ import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 import {
-  announceAttentionChange, ATTENTION_CHANGED, AttentionError, attentionApi, isRead, listCache, openedSet, loadSummary, peekSummary, subscribeSummary, groupLabel, rowTime,
+  announceAttentionChange, AttentionError, attentionApi, isRead, listCache, openedSet, peekCanDelete, subscribeCanDelete, groupLabel, rowTime,
   type MailItem,
 } from "./attention-api";
 
@@ -54,7 +54,7 @@ export default function AttentionScreen() {
   const [state, setState] = useState(cached?.state ?? "connected");
   const [load, setLoad] = useState<Load>(cached ? { phase: "ready" } : { phase: "loading" });
   const [more, setMore] = useState<"idle" | "loading" | "failed">("idle");
-  const summary = useSyncExternalStore(subscribeSummary, peekSummary, () => null);
+  const canDelete = useSyncExternalStore(subscribeCanDelete, peekCanDelete, () => false);
   const [sync, setSync] = useState<{ busy: boolean; note: string | null }>({ busy: false, note: null });
   const [openId, setOpenId] = useState<string | null>(() => typeof window === "undefined" ? null : readUrl().open);
   const [triage, setTriage] = useState<{ queue: MailItem[]; done: number } | null>(null);
@@ -64,7 +64,7 @@ export default function AttentionScreen() {
     return { next: () => ++current, read: () => current };
   });
 
-  const refreshSummary = useCallback(() => loadSummary(5_000).catch(() => null), []);
+  const [week, setWeek] = useState<{ open: number; failed: boolean } | null>(null);
   // Network only; callers that change filters or retry set the loading state first (no setState inside the effect body).
   const fetchList = useCallback(async (l: LabelView) => {
     const gen = requestGeneration.next();
@@ -73,6 +73,7 @@ export default function AttentionScreen() {
       if (gen !== requestGeneration.read()) return;
       setItems(page.items); setPinned(page.pinned ?? []); setCursor(page.page.nextCursor ?? null); setHasMore(page.page.hasMore);
       setMoreAvailable(page.sync?.moreAvailable ?? false); setState(page.state); setLoad({ phase: "ready" });
+      if (l === ALL) setWeek({ open: page.summary.unconfirmed, failed: Boolean(page.sync?.failureCode) });
       // Mail deleted or archived in Gmail leaves now, not at the next background re-check (2026-11-22).
       const shown = [...(page.pinned ?? []), ...page.items].slice(0, 20).map(x => x.messageId);
       if (shown.length) void attentionApi.recheck(shown).then(r => {
@@ -108,17 +109,15 @@ export default function AttentionScreen() {
     // Labels whose Gmail filter skips the Inbox (e.g. Daily) were never synced: read this label's newest mail first.
     if (l !== ALL && Date.now() - (labelSyncedAt.get(l) ?? 0) > 5 * 60_000) {
       labelSyncedAt.set(l, Date.now());
-      void attentionApi.labelSync(l).then(r => { if (r.stored > 0) { void fetchList(l); void refreshSummary(); } }, () => labelSyncedAt.delete(l));
+      void attentionApi.labelSync(l).then(r => { if (r.stored > 0) void fetchList(l); }, () => labelSyncedAt.delete(l));
     }
   };
 
   useEffect(() => {
     const onPop = () => { const u = readUrl(); setOpenId(u.open); if (!u.open) setTriage(null); };
     window.addEventListener("popstate", onPop);
-    void refreshSummary();
-    window.addEventListener(ATTENTION_CHANGED, refreshSummary);
-    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener(ATTENTION_CHANGED, refreshSummary); };
-  }, [refreshSummary]);
+    return () => { window.removeEventListener("popstate", onPop); };
+  }, []);
   // fetchList only sets state after its first await (the request); the rule can't see through the async function.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void fetchList(label); }, [label, fetchList]);
@@ -149,7 +148,7 @@ export default function AttentionScreen() {
     try {
       const r = await attentionApi.sync();
       setSync({ busy: false, note: r.state === "throttled" ? "Gmail was checked a moment ago. Try again in a few minutes." : r.imported ? `${r.imported} new from Gmail.` : "Up to date." });
-      announceAttentionChange(); await Promise.all([reload(), refreshSummary()]);
+      announceAttentionChange(); await reload();
     } catch (e) {
       const code = e instanceof AttentionError ? e.code : "";
       setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed." });
@@ -201,11 +200,11 @@ export default function AttentionScreen() {
   }, [applyChange, fetchList, label]);
   const rowDelete = useCallback(async (item: MailItem) => {
     setSwipeOpen(null);
-    if (!summary?.canDelete) { setAllowFor(item.messageId); return; }
+    if (!canDelete) { setAllowFor(item.messageId); return; }
     applyChange(item, "trash");
     try { await attentionApi.trash(item.messageId); setFlash("Moved to Gmail Trash"); setUndoId(item.messageId); }
     catch { await fetchList(label); setFlash("Couldn’t delete. Nothing changed."); setUndoId(null); }
-  }, [applyChange, fetchList, label, summary?.canDelete]);
+  }, [applyChange, fetchList, label, canDelete]);
   const hideHere = async (id: string) => {
     setAllowFor(null);
     const item = [...pinned, ...items].find(x => x.messageId === id);
@@ -268,19 +267,18 @@ export default function AttentionScreen() {
   }
 
   // Label tabs: every user label in Gmail (2026-11-22: Daily was missing — its mail skips the Inbox, and Gmail's label
-  // list carries no message counts, so "has mail" can't be known up front). Labels with mail stored here come first
-  // (most first), then the rest by name; opening one reads it from Gmail. The count is the mail stored here.
-  const stored = new Map((summary?.labels ?? []).map(l => [l.id, l.total]));
+  // list carries no message counts, so "has mail" can't be known up front). They are listed
+  // by name (2026-11-25: the per-label counts came from a whole-mailbox scan, no longer read); opening one reads it from Gmail.
   const labelTabs = gmailLabels
-    .map(l => ({ id: l.id, name: l.name, count: stored.get(l.id) ?? 0 }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    .map(l => ({ id: l.id, name: l.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return <AppShell active="attention" maxWidth={760} newTask={false}>
     <div className="v2-na">
       <header className="v2-na-head">
         <div className="v2-na-title">
           <h1 className="v2-h1">Needs Attention</h1>
-          <p className="v2-meta v2-num">{summary && summary.state !== "not_connected" ? <><b className="v2-na-strong">{summary.badge} to confirm</b>{summary.sync?.failureCode ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : null}</> : "Gmail mail you still need to look at"}</p>
+          <p className="v2-meta v2-num">{week && state !== "not_connected" ? <><b className="v2-na-strong">{week.open} to confirm this week</b>{week.failed ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : null}</> : "Gmail mail you still need to look at"}</p>
         </div>
         <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
@@ -292,7 +290,7 @@ export default function AttentionScreen() {
         <div className="v2-na-labels" role="group" aria-label="Gmail labels">
           <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}><Inbox size={15} aria-hidden="true" />Inbox</button>
           {labelTabs.map(tab => <button key={tab.id} type="button" className="v2-na-labeltab" aria-pressed={label === tab.id} onClick={() => changeLabel(tab.id)}>
-            <Tag size={14} aria-hidden="true" /><span className="v2-na-labelname">{tab.name}</span>{tab.count > 0 && <span className="v2-num v2-na-labelcount">{tab.count}</span>}</button>)}
+            <Tag size={14} aria-hidden="true" /><span className="v2-na-labelname">{tab.name}</span></button>)}
         </div>
       </div>
 

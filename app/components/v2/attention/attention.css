@@ -377,5 +377,4 @@ html[data-theme="light"] .v2-na-list .v2-swipe-actions { background: #F4F1EB; }
 .v2-na-labeltab::after { content: ""; position: absolute; inset: -5px -2px; }
 .v2-na-labeltab[aria-pressed="true"] { background: var(--v2-text); color: var(--v2-bg); font-weight: 600; }
 .v2-na-labelname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v2-na-labelcount { font-size: 12px; opacity: .7; }
 @media (min-width: 1024px) { .v2-na-labels-wrap { margin: 0; } .v2-na-labels { padding-inline: 0; } }

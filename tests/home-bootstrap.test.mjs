@@ -52,7 +52,7 @@ test('all five sections reuse full existing GET bodies, including active/day, wi
     assert.deepEqual(actual.tasks, await read(createTasksApi(d), '/api/tasks?status=open'));
     assert.deepEqual(actual.week, await read(createWeeklyConceptApi(d), '/api/weekly-concepts?weekStart=2026-11-09'));
     const forbidden = () => new Proxy({}, { get(_target, key) { if (key === 'then') return undefined; return () => { throw Error('provider method forbidden'); }; } });
-    assert.deepEqual(actual.attention, await read(createGmailApi({ ...d, getConfig: () => ({}), getTransport: forbidden }), '/api/gmail/attention?range=all&status=open&category=all&limit=5'));
+    assert.deepEqual(actual.attention, await read(createGmailApi({ ...d, getConfig: () => ({}), getTransport: forbidden }), '/api/gmail/attention?range=week&status=open&category=all&limit=5'));
     assert.equal(actual.attention.items[0].subject, 'owner mail');
     const personal = r => handlePersonalOsRequest(r, { getUser: d.getUser, db: h.db(), now: () => new Date(instant) });
     assert.deepEqual(actual.thirtyDays.active, await read(personal, '/api/life/30days/active'));

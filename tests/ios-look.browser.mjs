@@ -78,7 +78,7 @@ try{
   await p.getByRole('button',{name:'Close new event'}).click();
   // Mail: All + label tabs; a label narrows the list.
   await p.goto(origin+'/attention');const tabs=p.getByRole('group',{name:'Gmail labels'});await tabs.getByRole('button',{name:/^LAM/}).waitFor();
-  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','LAM 1','특허 1','Daily'],'every Gmail label is a tab, even with no mail stored yet');
+  assert.deepEqual((await tabs.getByRole('button').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),['Inbox','Daily','LAM','특허'],'every Gmail label is a tab, by name (no whole-mailbox counts since 2026-11-25)');
   await p.getByText('[합성] Weekly digest').waitFor();
   await tabs.getByRole('button',{name:/^LAM/}).click();await p.waitForFunction(()=>!document.body.innerText.includes('[합성] Weekly digest'));
   await p.getByText('[합성] Day 12 학습 자료').waitFor();assert.equal(lastLabel,'Label_1');assert.equal(await p.getByText('[합성] 출원 진행 안내').count(),0);

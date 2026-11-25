@@ -1,4 +1,4 @@
-// Settings (2026-11-22): iOS grouped list whose rows really change the app — Badge on Attention tab, Text size, Reduce
+// Settings (2026-11-22): iOS grouped list whose rows really change the app — Text size, Reduce
 // motion, Default calendar view, Open app to (cold open of "/" only, once per session), Home layout, pages with a back
 // row and old anchors. Built Worker, isolated D1, synthetic owner; the Attention summary is a Playwright mock.
 import '../scripts/sites-env.mjs';
@@ -19,13 +19,12 @@ try{
  // Attention badge: a mocked summary with 7 unconfirmed.
  await c.route('**/api/gmail/attention/summary',r=>r.fulfill({json:{ok:true,state:'connected',badge:7,canDelete:false,byCategory:{},labels:[],sync:{lastSuccessAt:Date.now(),failureCode:null,moreAvailable:false}}}));
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(origin+'/settings');await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.goto(origin+'/settings');await p.getByLabel('Open app to').waitFor();
  // Display rows live on 내 정보 since 2026-11-24, not in All settings.
  assert.equal(await p.getByRole('group',{name:'Appearance'}).count(),0,'no display rows in All settings');
- // badge visible, then off
- await p.locator('.v2-tab-badge').first().waitFor({timeout:15000});
- await p.getByRole('switch',{name:'Badge on Attention tab'}).click();
- assert.equal(await p.locator('.v2-tab-badge').count(),0,'badge hidden');
+ // No mail badge (2026-11-25): its count scanned the whole mailbox, so neither the badge nor its switch exists.
+ assert.equal(await p.locator('.v2-tab-badge').count(),0,'no mail badge');
+ assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).count(),0,'no badge switch');
  await p.goto(origin+'/profile');await p.getByRole('group',{name:'Appearance'}).waitFor();
  assert.equal(await p.getByRole('group',{name:'Text size'}).getByRole('button').count(),2,'two text sizes');
  assert.ok(await p.getByRole('switch',{name:'Language (Korean)'}).isVisible());
@@ -41,9 +40,8 @@ try{
  await p.getByLabel('Open app to').selectOption('30days');
  assert.equal(await p.locator('.v2-st-pick',{hasText:'Open app to'}).locator('.v2-st-value').innerText(),'30 Days');
  // persisted across reload, applied before paint
- await p.reload();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.reload();await p.getByLabel('Open app to').waitFor();
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.text),'large','text size survives reload');
- assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).getAttribute('aria-checked'),'false');
  // calendar default view
  // 주 시작 (2026-11-25): Sunday first moves Sunday to the front of the month header; Calendar has no top-bar "+".
  await p.goto(origin+'/settings');await p.getByRole('group',{name:'Week starts on'}).getByRole('button',{name:'Sunday'}).click();
@@ -111,7 +109,7 @@ try{
  await p.goto(origin+'/');await p.locator('.home-hero').waitFor();await p.locator('.v2-mobile-top .v2-top-back').count().then(n=>assert.equal(n,0,'no back on a tab'));
  await p.getByRole('link',{name:'Search'}).first().click();await p.waitForURL(/\/search/);
  await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).click();await p.waitForURL(u=>new URL(u).pathname==='/');
- await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByRole('switch',{name:'Badge on Attention tab'}).waitFor();
+ await p.goto(origin+'/settings#advanced');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Settings'}).click();await p.getByLabel('Open app to').waitFor();
  await p.goto(origin+'/weekly');await p.locator('.v2-mobile-top').getByRole('button',{name:'Back to Home'}).waitFor();
  // Navigation review (2026-11-23, docs/design/navigation-map.md).
  // Calendar: a day view offers ‹ <Month> back to the month.

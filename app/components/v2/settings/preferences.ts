@@ -15,9 +15,9 @@ export type CalendarDefault = "month" | "week" | "day";
  *  "english", only when the person flips the switch: an earlier build saved "englishFirst" with every other setting, so that
  *  old key is ignored. */
 export type WeekStart = "mon" | "sun";
-export type Prefs = { weekStart: WeekStart; textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; tabBadge: boolean; displayName: string | null; english: boolean };
+export type Prefs = { weekStart: WeekStart; textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; displayName: string | null; english: boolean };
 
-export const DEFAULT_PREFS: Prefs = { weekStart: "mon", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", tabBadge: true, displayName: null, english: false };
+export const DEFAULT_PREFS: Prefs = { weekStart: "mon", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", displayName: null, english: false };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "30 Days" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
@@ -43,7 +43,6 @@ function parse(raw: string | null): Prefs {
     reduceMotion: v.reduceMotion === true,
     startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),
     calendarView: pick(v.calendarView, ["month", "week", "day"] as const, DEFAULT_PREFS.calendarView),
-    tabBadge: v.tabBadge !== false,
     displayName: typeof v.displayName === "string" ? v.displayName.trim().slice(0, NAME_MAX) : null,
     english: typeof v.english === "boolean" ? v.english : DEFAULT_PREFS.english,
   };

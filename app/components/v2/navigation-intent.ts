@@ -31,12 +31,11 @@ export function prepareNavigation(href: string) {
         void settings.warmDisplaySettings();
       }).catch(forgetError);
   } else if (pathname === "/attention") {
-    // Mailbox code plus its own D1 reads (no Gmail call): the shared summary and the first page of "To confirm".
+    // Mailbox code plus its first page of this week's mail (no Gmail call, no whole-mailbox summary).
     void import("./attention/attention-screen").catch(forgetError);
     void import("./attention/attention-api").then(api => {
-      void api.loadSummary().catch(forgetError);
-      const key = "open|all";
-      if (!api.listCache.has(key)) void api.attentionApi.list("open", "all").then(page => {
+      const key = "inbox|all"; // the Mail screen's first view: this week's Inbox
+      if (!api.listCache.has(key)) void api.attentionApi.list("all", "all", null, { label: null }).then(page => {
         if (!api.listCache.has(key)) api.listCache.set(key, { items: page.items, pinned: page.pinned ?? [], cursor: page.page.nextCursor ?? null, hasMore: page.page.hasMore, moreAvailable: page.sync?.moreAvailable ?? false, state: page.state });
       }).catch(forgetError);
     }).catch(forgetError);

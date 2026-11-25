@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { openTasks } from "@/app/components/v2/tasks/task-composer";
 import { Plus, X } from "lucide-react";
 import {
-  AppWindow, Bell, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, SignOut,
+  AppWindow, UserCircle, CalendarBlank, CalendarDots, DownloadSimple, EnvelopeSimple, Flask, ClockCounterClockwise, SignOut,
   Sparkle, SquaresFour, Target, Wrench,
 } from "@phosphor-icons/react/ssr";
 import AppShell from "@/app/components/v2/app-shell";
@@ -13,7 +13,7 @@ import GmailSettings from "@/app/components/v2/settings/gmail-settings";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ConnectionsSummary from "@/app/components/v2/settings/connections-summary";
 import ProjectAdmin from "@/app/components/v2/settings/project-admin";
-import { Group, NavRow, SegmentRow, SelectRow, SwitchRow, TextRow } from "@/app/components/v2/settings/settings-list";
+import { Group, NavRow, SegmentRow, SelectRow, TextRow } from "@/app/components/v2/settings/settings-list";
 import { MailAccount, WeatherRow, useCalendarValue, useGmailValue } from "@/app/components/v2/settings/account-rows";
 import MyRecords from "@/app/components/v2/settings/my-records";
 import { DEFAULT_NAME, START_SCREENS, connectionWord, setPref, shownName, usePrefs, useT, type CalendarDefault, type StartScreen, type WeekStart } from "@/app/components/v2/settings/preferences";
@@ -136,7 +136,6 @@ export default function SettingsScreen() {
 
       <Group title={t("Mail", "메일")} id="mail-group-h">
         <NavRow icon={EnvelopeSimple} tone="butter" label="Gmail" value={connectionWord(gmailValue, t)} onClick={() => openPage("mail")} />
-        <SwitchRow icon={Bell} tone="butter" label={t("Badge on Attention tab", "Attention 탭에 숫자 표시")} checked={prefs.tabBadge} onChange={v => setPref("tabBadge", v)} />
       </Group>
 
       <Group title={t("Planning", "계획")} id="planning-h">
