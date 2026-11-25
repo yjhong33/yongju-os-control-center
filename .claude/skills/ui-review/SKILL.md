@@ -42,7 +42,11 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
   sage (this week). No pink/rose, no vivid blue/red.
 - Home hero: sky + vector landscape (`home/scenery.tsx`) that follows time of day and weather, animated; project
   covers reuse the landscape still. Motion only on Home.
-- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone), including onboarding; no web fonts.
+- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone). One exception (user, 2026-11-25: "the
+  onboarding lost its feeling"): the onboarding's titles in Gowun Batang, one handwritten line per step in Nanum Pen
+  Script, English eyebrows and the wordmark in Cormorant Garamond Italic — self-hosted in `public/fonts`
+  (`app/onboarding/fonts.css`), never loaded from a third party. Controls and body text stay on the system stack.
+- Onboarding motion: slow and ordered (eyebrow → title → handwriting written in → content → action, ~2 s), not all at once.
 - Type: section titles 15/600, rows 14/400, meta 12–13. One weight step between levels, never two bold items side by side.
 - Icons label things (Phosphor duotone in tiles; to-do items get one from their words via `item-icon.tsx`).
 
