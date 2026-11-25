@@ -2,7 +2,7 @@
 
 ## 상태
 
-- 상태: Proposed
+- 상태: Completed
 - 담당: Codex (backend · D1). 프론트 쪽 완화는 Claude가 이미 반영(아래 2절).
 - 목표 완료일: 가능한 빨리 — 같은 일이 반복되면 매일 KST 오전 9시 전까지 두 앱이 데이터를 못 읽는다.
 - 관련 실행: friends 배포 run 45415093193 (2026-11-24 14:33 UTC) `D1 free tier daily row read limit exceeded [code: 7500]`.
@@ -96,3 +96,12 @@ docs/results/D1-READ-BUDGET-01.md에 엔드포인트별 전후 rows_read 표.
 ## 15. 중단·에스컬레이션 조건
 
 응답 계약을 바꿔야 하거나 운영 D1 직접 작업이 필요하면 구현하지 않고 대안을 보고.
+
+## 설계 검토 (2026-11-25)
+
+Pass. 명시된 사용자 구현 승인 범위에서 Ready로 정리. 요청별 meta.rows_read 계측을 먼저 합성 2만 메일로 실행한다. 원격 D1/실운영 하루 상위 순위는 조회하지 않는다. all-time 및 KST 주간 thread head와 작은 집계 bucket을 트리거로 원자적으로 유지하여 sync/확인/라벨/삭제 경로의 누락을 방지한다. 주간 최신, snooze 시간 만료, 원래 pinned/label 필터를 보존한다. migration은 추가만 하며 로컬에서 backfill/복구를 검증한다.
+
+## 완료 증거
+
+- docs/results/D1-READ-BUDGET-01.md: Home+summary 489,369→119 rows_read (99.976%), 응답 JSON 동일.
+- 최종 전체 테스트 731/731, validate/typecheck/build 통과. 새 migration 0036은 로컬에서만 검증. 운영 일간 순위·적용·배포는 미검증.

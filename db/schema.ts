@@ -471,7 +471,7 @@ export const gmailAttentionMessages=sqliteTable('gmail_attention_messages',{
  subject:text('subject').notNull(),snippet:text('snippet').notNull(),receivedAt:integer('received_at').notNull(),labelsJson:text('labels_json').notNull(),category:text('category').notNull(),
  priorityScore:integer('priority_score').notNull(),confidence:integer('confidence').notNull(),reason:text('reason').notNull(),isAttention:integer('is_attention',{mode:'boolean'}).notNull().default(false),
  acknowledgedAt:integer('acknowledged_at'),snoozedUntil:integer('snoozed_until'),hiddenAt:integer('hidden_at'),pinnedAt:integer('pinned_at'),syncedAt:integer('synced_at').notNull(),
-},t=>[primaryKey({columns:[t.userId,t.messageId]}),index('gmail_attention_owner_received_idx').on(t.userId,t.receivedAt),index('gmail_attention_owner_thread_idx').on(t.userId,t.threadId,t.receivedAt),index('gmail_attention_owner_exposure_idx').on(t.userId,t.isAttention,t.category,t.receivedAt),foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]}),
+},t=>[primaryKey({columns:[t.userId,t.messageId]}),index('gmail_attention_owner_recheck_idx').on(t.userId,t.hiddenAt,t.syncedAt,t.messageId),index('gmail_attention_owner_received_idx').on(t.userId,t.receivedAt),index('gmail_attention_owner_thread_idx').on(t.userId,t.threadId,t.receivedAt),index('gmail_attention_owner_exposure_idx').on(t.userId,t.isAttention,t.category,t.receivedAt),foreignKey({columns:[t.userId],foreignColumns:[gmailConnection.userId]}),
  check('gmail_attention_category',sql`${t.category} IN ('action_required','important_information','research_insights','daily_briefing','general','promotions','low_priority')`),
  check('gmail_attention_score',sql`${t.priorityScore} >= 0 AND ${t.priorityScore} <= 100`),check('gmail_attention_confidence',sql`${t.confidence} >= 0 AND ${t.confidence} <= 100`),check('gmail_attention_exposure',sql`${t.isAttention} IN (0,1)`)]);
 export const gmailAttentionSync=sqliteTable('gmail_attention_sync',{
@@ -569,3 +569,17 @@ export const weatherDaily = sqliteTable("weather_daily", {
   userId: text("user_id").notNull(), date: text("date").notNull(), locationVersion: integer("location_version").notNull(),
   payload: text("payload"), fetchedAt: integer("fetched_at").notNull(),
 }, t => [primaryKey({ columns: [t.userId, t.date, t.locationVersion] })]);
+
+// D1-READ-BUDGET-01: transactionally maintained projections (triggers in 0036).
+export const gmailAttentionHeads=sqliteTable('gmail_attention_heads',{
+ windowStart:integer('window_start').notNull(),
+ userId:text('user_id').notNull(),messageId:text('message_id').notNull(),threadId:text('thread_id').notNull(),sender:text('sender').notNull(),senderEmail:text('sender_email').notNull(),
+ subject:text('subject').notNull(),snippet:text('snippet').notNull(),receivedAt:integer('received_at').notNull(),labelsJson:text('labels_json').notNull(),category:text('category').notNull(),
+ priorityScore:integer('priority_score').notNull(),confidence:integer('confidence').notNull(),reason:text('reason').notNull(),isAttention:integer('is_attention',{mode:'boolean'}).notNull().default(false),
+ acknowledgedAt:integer('acknowledged_at'),snoozedUntil:integer('snoozed_until'),hiddenAt:integer('hidden_at'),pinnedAt:integer('pinned_at'),syncedAt:integer('synced_at').notNull(),
+ effectiveCategory:text('effective_category').notNull(),pinned:integer('pinned').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.windowStart,t.threadId]}),index('gmail_attention_heads_time_idx').on(t.userId,t.windowStart,t.pinned,t.receivedAt,t.messageId)]);
+export const gmailAttentionCounts=sqliteTable('gmail_attention_counts',{
+ userId:text('user_id').notNull(),windowStart:integer('window_start').notNull(),scope:text('scope').notNull(),label:text('label').notNull(),
+ category:text('category').notNull(),confirmed:integer('confirmed').notNull(),snoozedUntil:integer('snoozed_until').notNull(),total:integer('total').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.windowStart,t.scope,t.label,t.category,t.confirmed,t.snoozedUntil]})]);
