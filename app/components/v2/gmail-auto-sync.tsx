@@ -19,7 +19,11 @@ type GmailStatus = {
   nextAllowedAt: number | null;
 };
 
-type GmailSyncResult = { ok?: boolean; state?: string };
+type GmailSyncResult = { ok?: boolean; state?: string; stored?: number; removed?: number | unknown[] };
+/** Something actually changed in the mailbox (D1 read budget, 2026-11-25): a quiet or throttled run must not make every
+ *  mail view re-read the whole mailbox. */
+const changedMail = (r: GmailSyncResult | null) => Boolean(r?.ok) && r?.state !== "throttled"
+  && (Number(r?.stored ?? 0) > 0 || (Array.isArray(r?.removed) ? r.removed.length > 0 : Number(r?.removed ?? 0) > 0) || r?.state === "more_available");
 
 async function refreshIfDue() {
   if (inFlight) return inFlight;
@@ -39,7 +43,7 @@ async function refreshIfDue() {
       if (projectReady) await fetch("/api/gmail/sync-recent", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
       const attention = await fetch("/api/gmail/attention/sync", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" });
       const inboxResult = await attention.json().catch(() => null) as GmailSyncResult | null;
-      if (attention.ok && inboxResult?.ok) window.dispatchEvent(new Event("yongju-gmail-refresh"));
+      if (attention.ok && changedMail(inboxResult)) window.dispatchEvent(new Event("yongju-gmail-refresh"));
     } catch {
       // Preserve the last successful snapshot; server-side backoff controls the next eligible attempt.
     }

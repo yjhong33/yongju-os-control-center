@@ -15,7 +15,7 @@ export default function AttentionTabBadge({ variant }: { variant: "tab" | "side"
     const load = (maxAge?: number) => { void loadSummary(maxAge).catch(() => { /* hidden on failure */ }); };
     load();
     const changed = () => load(0);
-    const visible = () => { if (document.visibilityState === "visible") load(60_000); };
+    const visible = () => { if (document.visibilityState === "visible") load(180_000); };
     window.addEventListener(ATTENTION_CHANGED, changed);
     document.addEventListener("visibilitychange", visible);
     return () => { window.removeEventListener(ATTENTION_CHANGED, changed); document.removeEventListener("visibilitychange", visible); };

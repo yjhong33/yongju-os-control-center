@@ -38,14 +38,15 @@ export const announceAttentionChange = () => {
 /*
  * One shared summary for the whole app (2026-11-12 speed pass). The dock badge sits in both the tab bar and the sidebar
  * and every screen mounts a new shell, so each tap used to send four identical summary requests. Now: one request in
- * flight at a time, reused for 20 s, kept in memory across client navigations, and dropped after any change.
+ * flight at a time, reused for 2 minutes (was 20 s — each summary reads the whole mailbox in D1, 2026-11-25), kept in
+ * memory across client navigations, and dropped after any change.
  */
 let summaryCache: { at: number; value: MailboxSummary } | null = null;
 let summaryFlight: Promise<MailboxSummary> | null = null;
 const summaryListeners = new Set<() => void>();
 export const peekSummary = () => summaryCache?.value ?? null;
 export function subscribeSummary(listener: () => void) { summaryListeners.add(listener); return () => { summaryListeners.delete(listener); }; }
-export function loadSummary(maxAge = 20_000): Promise<MailboxSummary> {
+export function loadSummary(maxAge = 120_000): Promise<MailboxSummary> {
   if (summaryCache && Date.now() - summaryCache.at < maxAge) return Promise.resolve(summaryCache.value);
   if (summaryFlight) return summaryFlight;
   summaryFlight = attentionApi.summary().then(value => {
