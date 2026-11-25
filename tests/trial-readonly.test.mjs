@@ -1,3 +1,4 @@
+import {EXPORT_TABLES,EXPORT_OPTIONAL_TABLES} from '../lib/records/personal-export.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {harness} from './notion-http-fixture.mjs';import {createCalendarApi} from '../lib/calendar/api.mjs';import {privateApi} from '../worker/private-api.mjs';
 test('trial read-only rejects external writes before transport and requests exact readonly OAuth scope',async()=>{
@@ -28,10 +29,10 @@ test('manual Notion mode remains explicit and does not enable Calendar writes',a
 test('private Worker exposes owner-only JSON export and rejects missing identity',async()=>{
  const tables={life_projects:[{user_id:'google:owner',id:'own',title:'private'},{user_id:'google:other',id:'other',title:'not mine'}]};
  const queries=[];let dbReads=0;
- const DB={prepare(sql){return{bind(...args){return{sql,args};}}},async batch(statements){dbReads++;return statements.map(({sql,args})=>{queries.push({sql,args});const table=sql.match(/FROM "([^"]+)"/)?.[1];return{results:(tables[table]??[]).filter(row=>row.user_id===args[0]).slice(0,args[1])};});}};
+ const DB={prepare(sql){return{bind(...args){return{sql,args,all:async()=>(await DB.batch([{sql,args}]))[0]};}}},async batch(statements){dbReads++;return statements.map(({sql,args})=>{queries.push({sql,args});const table=sql.match(/FROM "([^"]+)"/)?.[1];return{results:(tables[table]??[]).filter(row=>row.user_id===args[0]).slice(0,args[1])};});}};
  const path='https://app.test/api/account/export?userId=google:other';
  const denied=await privateApi(new Request(path),{DB},null);assert.equal(denied.status,401);assert.equal(dbReads,0);
  const response=await privateApi(new Request(path),{DB},{userId:'google:owner'});assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/no-store/);assert.match(response.headers.get('content-disposition'),/attachment/);
  const archive=await response.json();assert.equal(archive.records.projects.length,1);assert.equal(archive.records.projects[0].id,'own');assert.equal('user_id' in archive.records.projects[0],false);
- assert.equal(queries.length,30); /* 30 record tables read in one batch; created-on-first-use tables are read separately (2026-11-24) */assert.ok(queries.some(q=>q.sql.includes('gmail_message_metadata')));assert.ok(queries.every(q=>q.args[0]==='google:owner'&&q.sql.includes('WHERE user_id = ?')));assert.ok(!queries.some(q=>/notion|calendar|weather|token|secret/i.test(q.sql)));
+ assert.equal(queries.length,EXPORT_TABLES.length+EXPORT_OPTIONAL_TABLES.length); /* Core records use one batch; optional project/profile tables use owner-scoped reads. */assert.ok(queries.some(q=>q.sql.includes('gmail_message_metadata')));assert.ok(queries.every(q=>q.args[0]==='google:owner'&&q.sql.includes('WHERE user_id = ?')));assert.ok(!queries.some(q=>/notion|calendar_(?:connection|events)|weather|token|secret/i.test(q.sql)));
 });

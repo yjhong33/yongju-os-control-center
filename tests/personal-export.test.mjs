@@ -7,7 +7,8 @@ function fakeDb(rowsByTable) {
   return {
     queries,
     prepare(sql) {
-      return { bind(...args) { return { sql, args }; } };
+      const db=this;
+      return { bind(...args) { return { sql, args, all:async()=>(await db.batch([{sql,args}]))[0] }; } };
     },
     async batch(statements) { return statements.map(({ sql, args }) => {
       queries.push({ sql, args });
@@ -73,4 +74,14 @@ test("personal export fails closed and reports oversized records without partial
   await assert.rejects(buildPersonalRecordsExport({}, "owner"), PersonalExportError);
   const large = fakeDb({ life_journal_entries: [{ user_id: "owner", id: "j1", body: "x".repeat(8 * 1024 * 1024 + 1) }] });
   await assert.rejects(buildPersonalRecordsExport(large, "owner"), e => e instanceof PersonalExportError && e.code === "export_limit_exceeded");
+});
+
+
+test("new project backup tables tolerate only missing-schema errors, never silently omit storage failures",async()=>{
+ for(const missing of [false,true]) {
+  const db=fakeDb({}),prepare=db.prepare.bind(db);
+  db.prepare=sql=>sql.includes('FROM "project_milestones"')?{bind(){return {all:async()=>{throw Error(missing?'no such table: project_milestones':'daily read limit exceeded');}};}}:prepare(sql);
+  if(missing)assert.equal(JSON.parse((await buildPersonalRecordsExport(db,'owner')).body).records.project_milestones,undefined);
+  else await assert.rejects(buildPersonalRecordsExport(db,'owner'),/daily read limit exceeded/);
+ }
 });
