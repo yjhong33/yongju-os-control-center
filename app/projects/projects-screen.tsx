@@ -1,7 +1,8 @@
 "use client";
 import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { Archive, ChevronRight, FolderKanban, ListTodo, NotebookPen, Pencil, Plus } from "lucide-react";
+import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus } from "lucide-react";
+import PopoverMenu from "@/app/components/v2/popover-menu";
 import AppShell from "@/app/components/v2/app-shell";
 import ProjectOrderEditor from "@/app/components/v2/project/project-order-editor";
 import { usePrivateRead, PrivateReadState } from "@/app/components/v2/private-read";
@@ -197,6 +198,8 @@ function MissingProject() {
 /** Project detail (UX-08): name (editable) and its tabs. The 전용 화면 연결 and 상태·실행 예정일 panels moved to 설정 › 추가 관리. */
 function ProjectDetail({ project, journal, library, lamEntries, moduleId, params, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
   const [archiving,setArchiving]=useState(false);
+  const { item: display } = useDisplaySettings();
+  const t = useT();
   const [editing,setEditing]=useState(false),[savingProject,setSavingProject]=useState(false),[projectError,setProjectError]=useState<string|null>(null);
   const screenModule=moduleId;
   const updateProject = async (changes:{archived?:boolean}) => {
@@ -213,12 +216,16 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
   // UX-18: one "Edit project" form for name, short description, icon and colour (was an inline rename only).
   return <>
     <div>
-      <ProjectCover seed={project.id}>
+      <ProjectCover seed={project.id} tone={appearanceFor(display, project.id).color}>
         <header className="v2-page-head v2-project-head" style={{ marginTop: 2 }}>
           <ProjectSwatch projectId={project.id} size={16} />
           <ProjectTitle title={projectDisplayTitle(project.title)} />
           {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
-          {!project.archivedAt&&<span className="v2-quick-row"><button type="button" className="v2-icon-btn" aria-label="Edit project" aria-expanded={editing} onClick={()=>setEditing(v=>!v)}><Pencil size={16} aria-hidden="true" /></button><button type="button" className="v2-icon-btn" aria-label="Archive project" disabled={savingProject} onClick={()=>setArchiving(true)}><Archive size={16} aria-hidden="true" /></button></span>}
+          {/* Edit and archive behind one "⋯" (2026-11-25, user: "the two buttons sit together and archive doesn't read as archive"). */}
+          {!project.archivedAt&&<span className="v2-quick-row"><PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn" items={[
+            { key: "edit", label: t("Edit name and look", "이름·모양 편집"), icon: Pencil, onSelect: () => setEditing(true) },
+            { key: "archive", label: t("Archive (hide from lists)", "보관하기 (목록에서 숨김)"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
+          ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>}
         </header>
       </ProjectCover>
       <ProjectStateBanner project={project} onChanged={stateChanged} />

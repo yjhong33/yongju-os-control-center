@@ -10,6 +10,19 @@ import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
 import MentorNote from "../mentor/mentor-note";
 import { lineForDay } from "../mentor/mentor";
+import { appearanceFor, useDisplaySettings } from "../home/display-settings";
+
+/** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 66 days is the
+ *  average time a habit takes to settle (Lally et al., 2010). Months count calendar months from the start. */
+const DURATIONS: Array<{ label: string; days?: number; months?: number }> = [
+  { label: "30일", days: 30 }, { label: "66일", days: 66 }, { label: "90일", days: 90 }, { label: "6개월", months: 6 }, { label: "1년", months: 12 },
+];
+const endFor = (start: string, d: { days?: number; months?: number }) => {
+  if (d.days) return addDays(start, d.days - 1);
+  const [y, m, day] = start.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1 + (d.months ?? 0), day));
+  return addDays(end.toISOString().slice(0, 10), -1);
+};
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, EVERY_DAY, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysManage from "./thirty-days-manage";
@@ -79,6 +92,8 @@ export default function ThirtyDaysScreen() {
   const [todayDay, setTodayDay] = useState(memo?.dayNumber ?? 0);
   const [periodOpen, setPeriodOpen] = useState(false);
   const [periodDraft, setPeriodDraft] = useState({ start: "", end: "" });
+  const [titleDraft, setTitleDraft] = useState("");
+  const { item: display } = useDisplaySettings();
   const [periodSaving, setPeriodSaving] = useState(false);
   const [periodError, setPeriodError] = useState("");
   const todayOf = (data: ThirtyDayView | null) => realToday || (data?.calendar.find(day => day.isToday)?.date ?? data?.date ?? "");
@@ -180,7 +195,7 @@ export default function ThirtyDaysScreen() {
 
   const openPeriod = () => {
     if (!view) return;
-    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setPeriodError(""); setPeriodOpen(open => !open);
+    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(view.experiment.title || THIRTY_DAYS_NAME); setPeriodError(""); setPeriodOpen(open => !open);
   };
   const periodProblem = !isIsoDate(periodDraft.start) || !isIsoDate(periodDraft.end) ? "시작일과 종료일을 선택해 주세요."
     : periodDraft.end < periodDraft.start ? "종료일은 시작일과 같거나 그 이후여야 해요."
@@ -190,10 +205,17 @@ export default function ThirtyDaysScreen() {
     if (!view || periodSaving || periodProblem) return;
     setPeriodSaving(true); setPeriodError("");
     try {
-      await thirtyDaysApi.updatePeriod(projectId, periodDraft.start, periodDraft.end);
+      // The name (2026-11-25): saved through the project API when it changed.
+      const title = titleDraft.replace(/\s+/g, " ").trim().slice(0, 60);
+      if (title && title !== view.experiment.title) {
+        const read = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.json()).catch(() => null) as { item?: { version?: string } } | null;
+        const saved = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ expectedVersion: read?.item?.version, title }) });
+        if (!saved.ok) throw new Error("이름을 저장하지 못했어요. 다시 시도해 주세요.");
+      }
+      if (periodDraft.start !== view.experiment.startDate || periodDraft.end !== view.experiment.endDate) await thirtyDaysApi.updatePeriod(projectId, periodDraft.start, periodDraft.end);
       setPeriodOpen(false); setUrl({ date: null });
       await loadDay(realToday || undefined);
-      setRefreshKey(key => key + 1); showNotice(`기간을 ${short(periodDraft.start)} – ${short(periodDraft.end)}로 저장했어요.`);
+      setRefreshKey(key => key + 1); showNotice(`저장했어요 · ${short(periodDraft.start)} – ${short(periodDraft.end)}`);
     } catch (error) { setPeriodError(error instanceof Error ? error.message : "기간을 저장하지 못했어요."); }
     finally { setPeriodSaving(false); }
   };
@@ -349,10 +371,10 @@ export default function ThirtyDaysScreen() {
   return <AppShell active="projects" maxWidth={720} newTask={false} back={back}>
     <div className="v2-30d-stack">
       {/* 2026-11-24 (user reference): the title sits on a still landscape cover, like Home's sky for the hour. */}
-      <ProjectCover seed="thirty-days" className="v2-30d-cover">
+      <ProjectCover seed="thirty-days" tone={appearanceFor(display, projectId).color} className="v2-30d-cover">
         <header className="v2-30d-header">
-          <div className="v2-30d-title"><h1>{THIRTY_DAYS_NAME}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
-          <button type="button" className="v2-icon-btn v2-30d-back" aria-label="기간 변경" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
+          <div className="v2-30d-title"><h1>{view.experiment.title || THIRTY_DAYS_NAME}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+          <button type="button" className="v2-icon-btn v2-30d-back" aria-label="챌린지 설정 (이름·기간)" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>
       {/* The mentor (2026-11-25): a line for where you are in the 30 days; at the end, an invitation to keep going. */}
@@ -362,14 +384,15 @@ export default function ThirtyDaysScreen() {
       </div>
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
-        {head("period-title", "실험 기간", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
+        {head("period-title", "챌린지 설정", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
+        <label className="v2-label">이름<input className="v2-control" value={titleDraft} maxLength={60} placeholder={THIRTY_DAYS_NAME} onChange={event => setTitleDraft(event.target.value)} /></label>
         <div className="v2-30d-period-fields">
           <label className="v2-label">시작일<input className="v2-control" type="date" required value={periodDraft.start} max={periodDraft.end || undefined} onChange={event => setPeriodDraft(d => ({ ...d, start: event.target.value }))} /></label>
           <label className="v2-label">종료일<input className="v2-control" type="date" required value={periodDraft.end} min={periodDraft.start || undefined} onChange={event => setPeriodDraft(d => ({ ...d, end: event.target.value }))} /></label>
         </div>
-        <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{[7, 14, 30, 66, 100].map(n => <button key={n} type="button" className="v2-30d-chip" aria-pressed={draftDays === n} disabled={!isIsoDate(periodDraft.start)} onClick={() => setPeriodDraft(d => ({ ...d, end: addDays(d.start, n - 1) }))}>{n}일</button>)}</div>
+        <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{DURATIONS.map(d => { const end = isIsoDate(periodDraft.start) ? endFor(periodDraft.start, d) : ""; return <button key={d.label} type="button" className="v2-30d-chip" aria-pressed={Boolean(end) && periodDraft.end === end} disabled={!end} onClick={() => setPeriodDraft(p => ({ ...p, end }))}>{d.label}</button>; })}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
-        <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate)}>{periodSaving ? "저장 중…" : "기간 저장"}</button></div>
+        <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === (view.experiment.title || THIRTY_DAYS_NAME))}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}
 
       <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>
