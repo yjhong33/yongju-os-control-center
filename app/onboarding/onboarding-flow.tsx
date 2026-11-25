@@ -14,24 +14,23 @@ import { ItemIcon } from "@/app/components/v2/personal-os/item-icon";
 import "./fonts.css";
 
 /**
- * Curlio onboarding (docs/onboarding/HANDOFF.md, design: docs/onboarding/design/*.dc.html).
- * Sign-in already happened at the invite link (the app is behind Google sign-in), so the design's Account step is
- * skipped as HANDOFF §1 allows. Basic set-up (user request 2026-11-23) adds three steps before the Google connections:
- * the 30-day habits (Day 1 = today), this week's theme and the weather location. Progress: six steps.
- * Calendar and Gmail use the app's existing per-user OAuth routes; Google sends the person back to Settings,
- * which returns here while an onboarding is in progress (settings-screen.tsx).
+ * 30 Days onboarding (friends' build). Before sign-in the gateway shows the first page — the floating ring, 30 Days and
+ * "Google로 계속하기" (lib/oidc/landing.mjs). After sign-in: intro → name → habits (Day 1 = today) → this week → weather
+ * → a Day 1 letter. Four numbered steps. Google Calendar and Gmail are connected later from their own tabs.
  */
-// Calendar and Gmail share one Connect step (2026-11-24, user: "not too long"): five steps instead of six.
-type Step = "welcome" | "intro" | "name" | "habits" | "week" | "place" | "connect" | "ready";
+// 2026-11-25 (user): the first page (ring, 30 Days, Google로 계속하기) is shown before sign-in by the gateway
+// (lib/oidc/landing.mjs), so the flow after sign-in starts at the intro; Calendar and Gmail are connected later from their
+// own tabs, not here.
+type Step = "intro" | "name" | "habits" | "week" | "place" | "ready";
 type Phase = "idle" | "busy" | "done";
-type Saved = { step: Step; name: string; pending?: "calendar" | "mail" | null };
-/** A flow saved before the merge (step "calendar" / "mail") resumes on Connect. */
-const normalizeStep = (step: string): Step | null => step === "calendar" || step === "mail" ? "connect" : (ORDER as string[]).includes(step) ? step as Step : null;
+type Saved = { step: Step; name: string };
+/** A flow saved by an earlier version (welcome, calendar, mail, connect) resumes at the nearest step. */
+const normalizeStep = (step: string): Step | null => ["calendar", "mail", "connect"].includes(step) ? "place" : step === "welcome" ? "intro" : (ORDER as string[]).includes(step) ? step as Step : null;
 
 const ONBOARDING_KEY = "curlio-onboarding"; // also read by settings-screen.tsx after Google returns
-const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, place: 4, connect: 5 };
-const STEPS = 5;
-const ORDER: Step[] = ["welcome", "intro", "name", "habits", "week", "place", "connect", "ready"];
+const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, place: 4 };
+const STEPS = 4;
+const ORDER: Step[] = ["intro", "name", "habits", "week", "place", "ready"];
 // Starter habits by what the person wants to change (2026-11-25, user: "more basic data so a first-timer can start at
 // once"). Small, concrete and checkable in a day; the item icon follows the words (item-icon.tsx).
 const FOCUS: Array<{ key: string; label: string; habits: string[] }> = [
@@ -43,7 +42,6 @@ const FOCUS: Array<{ key: string; label: string; habits: string[] }> = [
 // One-tap ideas for this week's theme.
 const WEEK_IDEAS = ["천천히, 꾸준히", "나를 돌보는 한 주", "작은 성취 쌓기", "정리하는 한 주", "새로운 시작"];
 const HABIT_MAX = 5, HABIT_LEN = 40, WEEK_LEN = 40;
-const CONNECTED = new Set(["configured", "connected", "cached", "authorized_read_pending"]);
 const NAME_MAX = 12;
 
 function readSaved(): Saved | null {
@@ -65,7 +63,6 @@ function writeSaved(value: Saved | null) {
   }
 }
 type ProfileRead = { ok?: boolean; profile?: { displayName: string | null; onboardedAt: number | null } };
-type StatusRead = { state?: string };
 async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
   if (!response.ok) throw new Error(String(response.status));
@@ -76,24 +73,18 @@ const Back = () => <svg aria-hidden="true" width="22" height="22" viewBox="0 0 2
 const Spinner = () => <svg aria-hidden="true" className="cf-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>;
 const Check = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const Line = ({ children }: { children: React.ReactNode }) => <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
-const ICONS: Record<Exclude<Step, "welcome" | "intro"> | "calendar" | "mail", React.ReactNode> = {
+const ICONS: Record<Exclude<Step, "intro">, React.ReactNode> = {
   name: <Line><path d="M5.5 18.5c0-7.5 4.8-12.4 13-13-.6 8.2-5.5 13-13 13z" /><path d="M5.5 18.5l7.5-7.5" /></Line>,
-  connect: <Line><path d="M9.5 14.5l5-5" /><path d="M11 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5L16 12.5" /><path d="M13 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5L8 11.5" /></Line>,
-  calendar: <Line><rect x="4" y="5.5" width="16" height="14" rx="2" /><path d="M4 9.5h16" /><path d="M8.5 3.5v3.5" /><path d="M15.5 3.5v3.5" /></Line>,
-  mail: <Line><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M4 7.5l8 5.5 8-5.5" /></Line>,
   habits: <Line><path d="M12 20v-6" /><path d="M12 14c-4 0-6.5-2.4-6.5-6.5 4 0 6.5 2.4 6.5 6.5z" /><path d="M12 14c0-3.4 2-5.5 5.5-5.5 0 3.4-2 5.5-5.5 5.5z" /></Line>,
   week: <Line><path d="M4 18.5h16" /><path d="M6.5 18.5V12" /><path d="M10.5 18.5V8.5" /><path d="M14.5 18.5V10.5" /><path d="M18.5 18.5V6" /></Line>,
   place: <Line><path d="M12 20.5s-6-5.6-6-10.5a6 6 0 0 1 12 0c0 4.9-6 10.5-6 10.5z" /><circle cx="12" cy="10" r="2.2" /></Line>,
   ready: <Line><path d="M12 19.5v-7" /><path d="M12 12.5c0-3.6-2.7-5.5-6.5-5.5 0 3.6 2.7 5.5 6.5 5.5z" /><path d="M12 14.5c0-2.8 2.3-4.6 6-4.6 0 3.2-2.3 4.6-6 4.6z" /><path d="M8 19.5h8" /></Line>,
 };
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
-const MomentMark = () => <svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48"><path d="M31.61 7.69 A18 18 0 1 1 16.39 7.69" fill="none" stroke="#E39A5B" strokeWidth="3.2" strokeLinecap="round" /><circle cx="24" cy="6" r="3" fill="#E39A5B" /></svg>;
 
 export default function OnboardingFlow() {
-  const [step, setStep] = useState<Step>("welcome");
+  const [step, setStep] = useState<Step>("intro");
   const [name, setName] = useState("");
-  const [calendar, setCalendar] = useState<Phase>("idle");
-  const [mail, setMail] = useState<Phase>("idle");
   const [error, setError] = useState<{ step: Step; text: string } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [ready, setReady] = useState(false);
@@ -112,24 +103,13 @@ export default function OnboardingFlow() {
     const url = new URL(window.location.href);
     const saved = readSaved();
     const again = url.searchParams.has("again");
-    const returnedError = url.searchParams.get("gmail_error") ?? url.searchParams.get("calendar_error");
     (async () => {
-      const [profile, cal, gm] = await Promise.all([
-        readJson<ProfileRead>("/api/onboarding").catch(() => null),
-        readJson<StatusRead>("/api/calendar/status").catch(() => null),
-        readJson<StatusRead>("/api/gmail/status").catch(() => null),
-      ]);
+      const profile = await readJson<ProfileRead>("/api/onboarding").catch(() => null);
       if (!alive) return;
       if (profile?.profile?.onboardedAt && !saved && !again) { window.location.replace("/"); return; }
-      if (CONNECTED.has(cal?.state ?? "")) setCalendar("done");
-      if (CONNECTED.has(gm?.state ?? "")) setMail("done");
       const restoredName = saved?.name ?? profile?.profile?.displayName ?? "";
       setName(restoredName);
-      if (saved) {
-        setStep(saved.step);
-        if (saved.pending && returnedError) setError({ step: saved.step, text: `${saved.pending === "mail" ? "Gmail을" : "캘린더를"} 연결하지 못했어요. 다시 시도해 주세요.` });
-        writeSaved({ ...saved, pending: null });
-      }
+      if (saved) setStep(saved.step);
       if (url.search) window.history.replaceState(null, "", "/onboarding");
       setReady(true);
     })();
@@ -176,11 +156,6 @@ export default function OnboardingFlow() {
     return () => { alive = false; };
   }, [step]);
 
-  const connect = (kind: "calendar" | "mail") => {
-    (kind === "calendar" ? setCalendar : setMail)("busy");
-    writeSaved({ step: "connect", name, pending: kind });
-    window.location.assign(kind === "calendar" ? "/api/calendar/connect" : "/api/gmail/connect?returnTo=%2Fsettings");
-  };
 
   const submitName = (event: FormEvent) => { event.preventDefault(); if (name.trim()) go("habits", name.trim()); };
 
@@ -244,7 +219,7 @@ export default function OnboardingFlow() {
     <div className="cf-top">
       <button type="button" className="cf-back" aria-label="이전" onClick={back}><Back /></button>
       <div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({ length: STEPS }, (_, i) => i + 1).map(n => <span key={n} data-on={n <= progress ? "" : undefined} />)}</div>
-      <button type="button" className="cf-skip" onClick={() => step === "connect" ? void finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
+      <button type="button" className="cf-skip" onClick={() => step === "place" ? void finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
     </div>
   ) : <div className="cf-top" aria-hidden="true" />;
 
@@ -258,28 +233,8 @@ export default function OnboardingFlow() {
     </>
   );
 
-  // One row per Google service: its own button, then "연결됨" once Google has granted it.
-  const connectRow = (kind: "calendar" | "mail", phase: Phase, label: string, detail: string) => (
-    <li className="cf-conn-row" data-done={phase === "done" || undefined}>
-      <span className="cf-conn-ico" aria-hidden="true">{ICONS[kind]}</span>
-      <span className="cf-conn-text"><b>{label}</b><span>{detail}</span></span>
-      {phase === "done" ? <span className="cf-conn-done" role="status"><Check />연결됨</span>
-        : <button type="button" className="cf-mini cf-conn-btn" disabled={phase === "busy" || calendar === "busy" || mail === "busy"} aria-busy={phase === "busy" || undefined} onClick={() => connect(kind)}>{phase === "busy" ? "연결 중…" : "연결"}</button>}
-    </li>
-  );
-
   let body: React.ReactNode;
-  if (step === "welcome") {
-    // First page (2026-11-25, user: "one 30 Days, not two; just a start button"): the mark, the name, the motto.
-    body = <>
-      <div className="cf-center cf-center-welcome"><div className="cf-stack">
-        <div className="cf-brand cf-s1"><MomentMark /></div>
-        <h1 className="cf-wordmark cf-s2">30 Days</h1>
-        <p className="cf-hand cf-s3"><span>내가 변하기 위한 시간</span></p>
-      </div></div>
-      <div className="cf-actions cf-s4"><button type="button" className="cf-btn cf-btn-go" disabled={!ready} onClick={() => go("intro")}>시작하기<span className="cf-btn-arrow"><Arrow /></span></button></div>
-    </>;
-  } else if (step === "intro") {
+  if (step === "intro") {
     // A small "oh, it does that" moment (2026-11-25): three things the app does, each acting itself out — a check that
     // ticks, this week's line writing itself, a word of encouragement popping up. Warm, short, nothing to read twice.
     body = <>
@@ -362,24 +317,9 @@ export default function OnboardingFlow() {
         <div className="cf-icon cf-s4" aria-hidden="true">{ICONS.place}</div>
       </div></div>
       <div className="cf-actions cf-s5">
-        {place === "idle" && <><button type="button" className="cf-btn" onClick={() => void askPlace()}>위치 허용하기</button>{error?.step === "place" && <p className="cf-error" role="alert">{error.text}</p>}<button type="button" className="cf-link" onClick={() => go("connect")}>나중에 할게요</button></>}
+        {place === "idle" && <><button type="button" className="cf-btn" onClick={() => void askPlace()}>위치 허용하기</button>{error?.step === "place" && <p className="cf-error" role="alert">{error.text}</p>}<button type="button" className="cf-link" onClick={() => void finish()}>나중에 할게요</button></>}
         {place === "busy" && <button type="button" className="cf-btn" disabled aria-busy="true"><Spinner />위치 확인 중</button>}
-        {place === "done" && <><button type="button" className="cf-btn" onClick={() => go("connect")}>계속</button><p className="cf-status" role="status"><Check />날씨를 보여드릴게요</p></>}
-      </div>
-    </>;
-  } else if (step === "connect") {
-    const any = calendar === "done" || mail === "done";
-    body = <>
-      <div className="cf-center"><div className="cf-stack">
-        {heading("연결", "Google과 이어둘까요?", "나중에 해도 괜찮아요")}
-        <ul className="cf-conn cf-s4">
-          {connectRow("calendar", calendar, "Google 캘린더", "오늘 일정이 홈에 보여요")}
-          {connectRow("mail", mail, "Gmail", "확인할 메일만 모아 보여요")}
-        </ul>
-      </div></div>
-      <div className="cf-actions cf-s5">
-        <button type="button" className="cf-btn" onClick={() => void finish()}>{any ? "다 됐어요" : "나중에 할게요"}</button>
-        {error?.step === "connect" ? <p className="cf-error" role="alert">{error.text}</p> : <p className="cf-foot">Google 확인 화면에서는 ‘고급’ → ‘이동’을 눌러 주세요</p>}
+        {place === "done" && <><button type="button" className="cf-btn" onClick={() => void finish()}>계속</button><p className="cf-status" role="status"><Check />날씨를 보여드릴게요</p></>}
       </div>
     </>;
   } else {
