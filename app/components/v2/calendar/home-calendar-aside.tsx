@@ -5,7 +5,7 @@ import { CaretLeft, CaretRight, ClockCountdown } from "@phosphor-icons/react/ssr
 import { addDays } from "@/lib/integrations/calendar.mjs";
 import type { GoogleEvent } from "./calendar-view";
 import { dateLocale } from "../../../../lib/ui-locale.mjs";
-import { usePrefs } from "../settings/preferences";
+import { usePrefs, useT } from "../settings/preferences";
 
 /**
  * Desktop Home, right column under Today (user request 2026-11-12: the column was mostly empty).
@@ -70,6 +70,7 @@ export default function HomeCalendarAside({ today }: { today: string }) {
 
 function MonthGlance({ today }: { today: string }) {
   const sun = usePrefs().weekStart === "sun";
+  const t = useT();
   const [first, setFirst] = useState(() => monthStart(today));
   const gridStart = addDays(first, -firstCol(first, sun));
   const { read } = useEvents(gridStart, addDays(gridStart, 42), true);
@@ -85,7 +86,7 @@ function MonthGlance({ today }: { today: string }) {
       <b>{monthName(first)}</b>
       <span>
         <button type="button" className="v2-icon-btn" aria-label="Previous month" onClick={() => setFirst(f => shiftMonth(f, -1))}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
-        {first !== monthStart(today) && <button type="button" className="v2-cal-month-today" onClick={() => setFirst(monthStart(today))}>Today</button>}
+        {first !== monthStart(today) && <button type="button" className="v2-cal-month-today" onClick={() => setFirst(monthStart(today))}>{t("Today", "오늘")}</button>}
         <button type="button" className="v2-icon-btn" aria-label="Next month" onClick={() => setFirst(f => shiftMonth(f, 1))}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
       </span>
     </div>

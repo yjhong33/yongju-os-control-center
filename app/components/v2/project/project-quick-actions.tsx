@@ -10,6 +10,7 @@ import MarqueeTitle from "../home/marquee-title";
 import { keepDots } from "../text";
 import ProjectSwatch from "./project-swatch";
 import { appearanceFor, useDisplaySettings } from "../home/display-settings";
+import { useT } from "../settings/preferences";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
@@ -39,6 +40,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   /** UX-15: every open task of this project, in its saved order. null = the task list is unavailable; fall back to the next action. */
   tasks?: HomeTask[] | null;
 }) {
+  const t = useT();
   const { state, items } = useProjects();
   const item = items[projectId];
   const [busy, setBusy] = useState(false);
@@ -126,7 +128,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           <button type="button" className="v2-todo-check" disabled={busy || !ready} onClick={() => void completeAction()} aria-label={`Done: ${actionTitle}`} title="Done"><Check size={16} aria-hidden="true" /></button>
           <MarqueeTitle text={actionTitle} className="v2-pj-action" />
         </div>
-        : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />Set the next task</Link>}
+        : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
       <ConfirmDialog open={confirming} title="Complete the whole project?" confirmLabel="Complete project" busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
         “{name}” will be marked complete. This is not the same as finishing one task. You can undo it right after.

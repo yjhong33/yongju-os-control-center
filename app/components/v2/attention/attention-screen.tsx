@@ -6,6 +6,7 @@ import AppShell from "../app-shell";
 import SwipeRow from "./swipe-row";
 import { EmptyState } from "../icon-tile";
 import AttentionReader from "./attention-reader";
+import { useT } from "../settings/preferences";
 import { AllowDeleteSheet, TopLayer } from "./attention-sheet";
 import {
   announceAttentionChange, AttentionError, attentionApi, isRead, listCache, openedSet, peekCanDelete, subscribeCanDelete, groupLabel, rowTime,
@@ -41,6 +42,7 @@ const readUrl = () => {
  * swipe to Confirm / Delete as before. The badge still counts mail to confirm.
  */
 export default function AttentionScreen() {
+  const t = useT();
   const [label, setLabel] = useState<LabelView>(ALL);
   const [gmailLabels, setGmailLabels] = useState<GmailLabel[]>([]);
   useEffect(() => { let alive = true; void loadLabels().then(list => { if (alive) setGmailLabels(list); }); return () => { alive = false; }; }, []);
@@ -147,11 +149,11 @@ export default function AttentionScreen() {
     setSync({ busy: true, note: null });
     try {
       const r = await attentionApi.sync();
-      setSync({ busy: false, note: r.state === "throttled" ? "Gmail was checked a moment ago. Try again in a few minutes." : r.imported ? `${r.imported} new from Gmail.` : "Up to date." });
+      setSync({ busy: false, note: r.state === "throttled" ? t("Gmail was checked a moment ago. Try again in a few minutes.", "방금 확인했어요. 몇 분 뒤에 다시 시도해 주세요.") : r.imported ? t(`${r.imported} new from Gmail.`, `새 메일 ${r.imported}개를 가져왔어요.`) : t("Up to date.", "최신 상태예요.") });
       announceAttentionChange(); await reload();
     } catch (e) {
       const code = e instanceof AttentionError ? e.code : "";
-      setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? "Reconnect Gmail in Settings to keep syncing." : "Gmail sync failed." });
+      setSync({ busy: false, note: ["gmail_scope_insufficient", "gmail_auth_expired", "gmail_not_connected"].includes(code) ? t("Reconnect Gmail in Settings to keep syncing.", "설정에서 Gmail을 다시 연결해 주세요.") : t("Gmail sync failed.", "Gmail 동기화에 실패했어요.") });
     }
   };
 
@@ -167,9 +169,9 @@ export default function AttentionScreen() {
   }, [openId]);
   useEffect(() => { if (!flash) return; const timer = window.setTimeout(() => { setFlash(null); setUndoId(null); }, undoId ? 6000 : 3200); return () => window.clearTimeout(timer); }, [flash, undoId]);
   const undoDelete = async (id: string) => {
-    setFlash("Restoring…"); setUndoId(null);
-    try { await attentionApi.untrash(id); announceAttentionChange(); await fetchList(label); setFlash("Restored"); }
-    catch { setFlash("Couldn’t undo. Restore it from Gmail Trash."); }
+    setFlash(t("Restoring…", "복원하는 중…")); setUndoId(null);
+    try { await attentionApi.untrash(id); announceAttentionChange(); await fetchList(label); setFlash(t("Restored", "복원했어요")); }
+    catch { setFlash(t("Couldn’t undo. Restore it from Gmail Trash.", "되돌리지 못했어요. Gmail 휴지통에서 복원해 주세요.")); }
   };
 
   const open = useCallback((id: string) => {
@@ -195,21 +197,21 @@ export default function AttentionScreen() {
   const rowConfirm = useCallback(async (item: MailItem) => {
     setSwipeOpen(null);
     applyChange({ ...item, confirmed: true }, "acknowledge");
-    try { const r = await attentionApi.acknowledge(item.messageId); applyChange(r.item, "acknowledge"); setFlash("Confirmed"); setUndoId(null); }
-    catch { await fetchList(label); setFlash("Couldn’t save. Nothing changed."); setUndoId(null); }
-  }, [applyChange, fetchList, label]);
+    try { const r = await attentionApi.acknowledge(item.messageId); applyChange(r.item, "acknowledge"); setFlash(t("Confirmed", "확인했어요")); setUndoId(null); }
+    catch { await fetchList(label); setFlash(t("Couldn’t save. Nothing changed.", "저장하지 못했어요. 바뀐 건 없어요.")); setUndoId(null); }
+  }, [applyChange, fetchList, label, t]);
   const rowDelete = useCallback(async (item: MailItem) => {
     setSwipeOpen(null);
     if (!canDelete) { setAllowFor(item.messageId); return; }
     applyChange(item, "trash");
-    try { await attentionApi.trash(item.messageId); setFlash("Moved to Gmail Trash"); setUndoId(item.messageId); }
-    catch { await fetchList(label); setFlash("Couldn’t delete. Nothing changed."); setUndoId(null); }
-  }, [applyChange, fetchList, label, canDelete]);
+    try { await attentionApi.trash(item.messageId); setFlash(t("Moved to Gmail Trash", "Gmail 휴지통으로 옮겼어요")); setUndoId(item.messageId); }
+    catch { await fetchList(label); setFlash(t("Couldn’t delete. Nothing changed.", "삭제하지 못했어요. 바뀐 건 없어요.")); setUndoId(null); }
+  }, [applyChange, fetchList, label, canDelete, t]);
   const hideHere = async (id: string) => {
     setAllowFor(null);
     const item = [...pinned, ...items].find(x => x.messageId === id);
-    try { const r = await attentionApi.hide(id); applyChange(r.item ?? item!, "hide"); setFlash("Hidden from Attention"); setUndoId(null); }
-    catch { setFlash("Couldn’t hide. Try again."); setUndoId(null); }
+    try { const r = await attentionApi.hide(id); applyChange(r.item ?? item!, "hide"); setFlash(t("Hidden from Attention", "메일 목록에서 숨겼어요")); setUndoId(null); }
+    catch { setFlash(t("Couldn’t hide. Try again.", "숨기지 못했어요. 다시 시도해 주세요.")); setUndoId(null); }
   };
 
   const list = useMemo(() => [...pinned, ...items], [pinned, items]);
@@ -260,7 +262,7 @@ export default function AttentionScreen() {
           const drop = (rows: MailItem[]) => rows.filter(x => x.messageId !== goneId);
           setItems(drop); setPinned(drop); announceAttentionChange();
           if (triage) return;
-          setFlash("Removed in Gmail, so it left Attention");
+          setFlash(t("Removed in Gmail, so it left Attention", "Gmail에서 지워져 목록에서 빠졌어요"));
           close();
         }} />
     </AppShell>;
@@ -277,8 +279,8 @@ export default function AttentionScreen() {
     <div className="v2-na">
       <header className="v2-na-head">
         <div className="v2-na-title">
-          <h1 className="v2-h1">Needs Attention</h1>
-          <p className="v2-meta v2-num">{week && state !== "not_connected" ? <><b className="v2-na-strong">{week.open} to confirm this week</b>{week.failed ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>Sync failed · Try again</button></> : null}</> : "Gmail mail you still need to look at"}</p>
+          <h1 className="v2-h1">{t("Needs Attention", "메일")}</h1>
+          <p className="v2-meta v2-num">{week && state !== "not_connected" ? <><b className="v2-na-strong">{t(`${week.open} to confirm this week`, `이번 주 확인할 메일 ${week.open}개`)}</b>{week.failed ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>{t("Sync failed · Try again", "동기화 실패 · 다시 시도")}</button></> : null}</> : t("Gmail mail you still need to look at", "확인할 Gmail 메일")}</p>
         </div>
         <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
@@ -288,17 +290,17 @@ export default function AttentionScreen() {
 
       <div className="v2-na-labels-wrap">
         <div className="v2-na-labels" role="group" aria-label="Gmail labels">
-          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}><Inbox size={15} aria-hidden="true" />Inbox</button>
+          <button type="button" className="v2-na-labeltab" aria-pressed={label === ALL} onClick={() => changeLabel(ALL)}><Inbox size={15} aria-hidden="true" />{t("Inbox", "받은편지함")}</button>
           {labelTabs.map(tab => <button key={tab.id} type="button" className="v2-na-labeltab" aria-pressed={label === tab.id} onClick={() => changeLabel(tab.id)}>
             <Tag size={14} aria-hidden="true" /><span className="v2-na-labelname">{tab.name}</span></button>)}
         </div>
       </div>
 
       <div className="v2-na-swipe">
-      {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">Loading mail…</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
-      {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>Your session has ended. <a href="/auth/login?returnTo=%2Fattention">Sign in again</a></> : <>Couldn’t load mail. <button type="button" className="v2-link-btn" onClick={() => void reload()}>Try again</button></>}</p>}
-      {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title="Gmail isn’t connected" action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>Connect</Link>}></EmptyState>}
-      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title="No mail">{label === ALL ? "Your Gmail inbox is empty." : "No mail with this label yet."}</EmptyState>}
+      {load.phase === "loading" && <div className="v2-na-skeleton" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading mail…", "메일 불러오는 중…")}</span>{[0, 1, 2].map(i => <div key={i} className="v2-na-skel-row" />)}</div>}
+      {load.phase === "failed" && <p className="v2-alert v2-alert-danger" role="alert">{load.status === 401 ? <>{t("Your session has ended.", "로그인이 만료됐어요.")} <a href="/auth/login?returnTo=%2Fattention">{t("Sign in again", "다시 로그인")}</a></> : <>{t("Couldn’t load mail.", "메일을 불러오지 못했어요.")} <button type="button" className="v2-link-btn" onClick={() => void reload()}>{t("Try again", "다시 시도")}</button></>}</p>}
+      {load.phase === "ready" && state === "not_connected" && <EmptyState icon={Inbox} tone={2} title={t("Gmail isn’t connected", "Gmail이 연결되지 않았어요")} action={<Link className="v2-btn v2-btn-primary" href="/api/gmail/connect" prefetch={false}>{t("Connect", "연결하기")}</Link>}></EmptyState>}
+      {load.phase === "ready" && state !== "not_connected" && groups.length === 0 && <EmptyState icon={Inbox} tone={2} title={t("No mail this week", "이번 주 메일이 없어요")}>{label === ALL ? t("Nothing new in your inbox this week.", "이번 주 받은편지함에 새 메일이 없어요.") : t("No mail with this label this week.", "이번 주 이 라벨의 메일이 없어요.")}</EmptyState>}
 
       {load.phase === "ready" && groups.map(group => <section key={group.label} className="v2-na-group" aria-label={group.label}>
         <h2 className="v2-na-group-head"><span>{group.label}</span><span className="v2-num">{group.items.length}</span></h2>

@@ -2,7 +2,7 @@
 
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
-import { usePrefs } from "../settings/preferences";
+import { usePrefs, useT } from "../settings/preferences";
 import { useTopBack } from "../top-back";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -66,6 +66,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const phone = usePhone();
   // Settings › Calendar › Default view (2026-11-22): a Calendar opened without ?view= starts in the chosen view.
   const { calendarView: preferredView, weekStart } = usePrefs();
+  const t = useT();
   const sun = weekStart === "sun";
   const [chosenView, setView] = useState<View | null>(initialView ?? null);
   const view = chosenView ?? preferredView;
@@ -272,7 +273,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   </>;
   const sheetOpen = narrow && (showEditor || Boolean(selected));
   const viewSwitch = <div className="v2-cal-seg" role="group" aria-label="View">
-    {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => switchView(key)}>{{ month: "Month", week: "Week", day: "Day" }[key]}</button>)}
+    {(["month", "week", "day"] as const).map(key => <button key={key} type="button" aria-pressed={view === key} onClick={() => switchView(key)}>{{ month: t("Month", "월"), week: t("Week", "주"), day: t("Day", "일") }[key]}</button>)}
   </div>;
   const paneKey = `${view}:${view === "month" ? month : view === "week" ? week[0] : date}`;
 
@@ -287,7 +288,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
           </h1>
           <div className="v2-cal-nav" role="group" aria-label="Move period">
             <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Previous month" : view === "week" ? "Previous week" : "Previous day"} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-            <button type="button" className="v2-btn v2-cal-today" onClick={() => go(todayIso, todayIso > date ? 1 : todayIso < date ? -1 : 0)} aria-current={date === todayIso ? "date" : undefined}>Today</button>
+            <button type="button" className="v2-btn v2-cal-today" onClick={() => go(todayIso, todayIso > date ? 1 : todayIso < date ? -1 : 0)} aria-current={date === todayIso ? "date" : undefined}>{t("Today", "오늘")}</button>
             <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Next month" : view === "week" ? "Next week" : "Next day"} onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
           {!phone && viewSwitch}
@@ -310,7 +311,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
 
         {!quietStatus && <p id={pendingId} className="v2-cal-status" role="note">
             {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
-              : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? "Google Calendar isn’t set up on the server." : "Google isn’t connected.") : connection.state === "error" ? "Saving is blocked." : "Not synced yet."} <Link href="/settings#gcal-h" className="v2-inline-target">Settings</Link></span></>}
+              : <><StatusBadge tone={state.tone as BadgeTone}>{connection.state === "not_connected" ? t(state.label, "연결 안 됨") : state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? t("Google Calendar isn’t set up on the server.", "Google 캘린더를 아직 쓸 수 없어요.") : t("Google isn’t connected.", "Google 캘린더가 연결되지 않았어요.")) : connection.state === "error" ? t("Saving is blocked.", "지금은 저장할 수 없어요.") : t("Not synced yet.", "아직 동기화 전이에요.")} <Link href="/settings#gcal-h" className="v2-inline-target">{t("Settings", "설정")}</Link></span></>}
         </p>}
       </div>
 

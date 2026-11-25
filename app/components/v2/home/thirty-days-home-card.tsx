@@ -1,6 +1,6 @@
 "use client";
 import { homeBootThirtyDays } from "@/app/home-reads";
-import { THIRTY_DAYS_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
+import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -8,12 +8,14 @@ import { CalendarCheck, ChevronRight, RefreshCw } from "lucide-react";
 import ProjectSwatch from "../project/project-swatch";
 import { appearanceFor, useDisplaySettings } from "./display-settings";
 import { addDays } from "@/lib/personal-os/model.mjs";
+import { useT } from "../settings/preferences";
 import { clampToPeriod, thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error"; message: string } | { kind: "ready"; data: ThirtyDayView; todayDay: number };
 
 export default function ThirtyDaysHomeCard() {
   const router = useRouter();
+  const t = useT();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [starting, setStarting] = useState(false);
   const load = useCallback(async () => {
@@ -49,7 +51,7 @@ export default function ThirtyDaysHomeCard() {
 
   if (state.kind === "loading") return <div className="v2-panel v2-pos-entry v2-30d-home-card" aria-busy="true"><span className="v2-skel v2-30d-home-skel" /><span className="v2-skel v2-30d-home-skel-short" /></div>;
   if (state.kind === "error") return <section className="v2-panel v2-pos-entry v2-30d-home-card" aria-label="30 Days Project"><span className="v2-row-main"><b className="v2-row-title">Could not load the project</b><span className="v2-meta">{state.message}</span></span><button type="button" className="v2-icon-btn" aria-label="Reload 30 Days Project" onClick={() => { setState({ kind: "loading" }); void load(); }}><RefreshCw size={17} aria-hidden="true" /></button></section>;
-  if (state.kind === "missing") return <section className="v2-panel v2-pos-entry v2-30d-home-card" aria-label="Start 30 Days Project"><span className="v2-row-main"><span className="v2-meta">{THIRTY_DAYS_NAME}</span><b className="v2-row-title">{IS_FRIENDS ? "오늘부터 30일, 습관을 만들어 보세요" : "Start your first 30-day experiment"}</b></span><button type="button" className="v2-btn v2-btn-primary" disabled={starting} onClick={() => void start()}>{starting ? (IS_FRIENDS ? "준비 중…" : "Preparing…") : (IS_FRIENDS ? "시작하기" : "Start")}</button></section>;
+  if (state.kind === "missing") return <section className="v2-panel v2-pos-entry v2-30d-home-card" aria-label="Start 30 Days Project"><span className="v2-row-main"><span className="v2-meta">{THIRTY_DAYS_NAME}</span><b className="v2-row-title">{t("Start your first 30-day experiment", "오늘부터 30일, 습관을 만들어 보세요")}</b></span><button type="button" className="v2-btn v2-btn-primary" disabled={starting} onClick={() => void start()}>{starting ? t("Preparing…", "준비 중…") : t("Start", "시작하기")}</button></section>;
 
   const { experiment, date, items } = state.data;
   const todayDay = state.todayDay;
