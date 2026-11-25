@@ -80,9 +80,11 @@ html[data-theme="dark"] .cf-cloud { background: rgb(200 204 240 / .1); }
 .cf-stack { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
 .cf-icon { display: flex; align-items: center; justify-content: center; margin-top: 36px; color: var(--cf-violet); }
 .cf-icon > svg { box-sizing: content-box; width: 30px; height: 30px; padding: 18px; border-radius: 50%; background: var(--cf-tile); border: 1px solid var(--cf-glass-line); box-shadow: 0 10px 30px rgb(60 45 110 / .14); }
-.cf-brand { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 22px; border-radius: 26px; background: var(--cf-glass); border: 1px solid var(--cf-glass-line); box-shadow: 0 16px 34px -14px rgb(60 45 110 / .4); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: cf-bob 6.4s ease-in-out infinite; }
-.cf-brand svg { width: 38px; height: 38px; }
-.cf-brand.cf-s1 { animation: cf-rise 1400ms cubic-bezier(.22, 1, .36, 1) 200ms both, cf-bob 6.4s ease-in-out 1600ms infinite; }
+/* The ring alone, no tile (2026-11-25, user): it floats a little higher and slower than the cards, with a soft glow. */
+.cf-brand { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 18px; animation: cf-float-ring 5.6s ease-in-out infinite; }
+.cf-brand svg { width: 56px; height: 56px; filter: drop-shadow(0 10px 14px rgb(227 154 91 / .35)); }
+@keyframes cf-float-ring { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -9px; rotate: 6deg; } }
+.cf-brand.cf-s1 { animation: cf-rise 1400ms cubic-bezier(.22, 1, .36, 1) 200ms both, cf-float-ring 5.6s ease-in-out 1600ms infinite; }
 .cf-wordmark { margin: 0; font-family: var(--cf-wordmark); font-weight: 400; font-size: 44px; line-height: 1.1; letter-spacing: -0.01em; color: var(--cf-ink); }
 .cf-eyebrow { display: block; margin-bottom: 10px; font-family: var(--cf-eyebrow); font-weight: 400; font-size: 14.5px; line-height: 20px; letter-spacing: .04em; color: var(--cf-gold); }
 .cf-title { margin: 0; font-family: var(--cf-serif-kr); font-weight: 400; font-size: 26px; line-height: 36px; letter-spacing: -0.02em; color: var(--cf-ink); }
