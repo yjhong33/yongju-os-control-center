@@ -61,7 +61,9 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 12 }}>
       <MomentMark size={36} />
       <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 34, lineHeight: 1, fontWeight: 300, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>30 Days</span>
-      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 26px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "20px", fontWeight: 400, letterSpacing: "0.02em", color: "var(--curlio-quiet, #B9B4D2)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
+      {/* The motto (2026-11-25): what 30 Days is for, under the name. */}
+      <span className="yh-launch-motto" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 16px)", left: -60, right: -60, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "18px", fontWeight: 400, letterSpacing: "0.06em", color: "var(--curlio-quiet, #B9B4D2)" }}>30일, 내가 변하기 위한 시간</span>
+      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 52px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "20px", fontWeight: 400, letterSpacing: "0.02em", color: "var(--curlio-quiet, #B9B4D2)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
     </span>
     <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(64px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 11, lineHeight: "16px", fontWeight: 500, letterSpacing: "0.32em", textIndent: "0.32em", textTransform: "uppercase", color: "rgba(255, 255, 255, 0.82)" }}>Moment Lab</span>
   </div>;

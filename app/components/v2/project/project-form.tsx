@@ -2,6 +2,11 @@
 import { useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { notify } from "../notice";
+import { useT } from "../settings/preferences";
+
+// Korean names for the presets (2026-11-25: the form read in English in the Korean app).
+const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
+const COLOR_KO: Record<string, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
 import {
   COLORS, COLOR_PRESETS, ICONS, ICON_PRESETS, appearanceFor, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
   DisplaySettingsError, SAVE_ERROR, readDisplaySettings, type ColorPreset, type IconPreset,
@@ -17,6 +22,7 @@ type Existing = { id: string; title: string; description: string | null; updated
  * saved after the project exists. When those settings can't be saved, the pickers say so and nothing pretends to save.
  */
 export default function ProjectForm({ project, goals = [], onDone, onCancel }: { project?: Existing; goals?: Goal[]; onDone: (id: string) => void; onCancel: () => void }) {
+  const t = useT();
   const settings = useDisplaySettings();
   const current = appearanceFor(settings.item, project?.id ?? "");
   const [title, setTitle] = useState(project?.title ?? "");
@@ -76,25 +82,25 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
 
   const saving = state.phase === "saving";
   return <form className="v2-form v2-create-form v2-project-form" onSubmit={submit}>
-    <h3 className="v2-section-label">{project ? "Edit project" : "New project"}</h3>
-    <label className="v2-label">Project name<input className="v2-control" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Patent commercialization" autoFocus={!project} /></label>
-    <label className="v2-label">Short description
-      <textarea className="v2-control" rows={2} maxLength={1500} value={description} onChange={e => setDescription(e.target.value)} placeholder="What this project covers, in a line or two" /></label>
-    {!project && goals.length > 0 && <label className="v2-label">Goal (optional)<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">No goal</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
+    <h3 className="v2-section-label">{project ? t("Edit project", "프로젝트 편집") : t("New project", "새 프로젝트")}</h3>
+    <label className="v2-label">{t("Project name", "프로젝트 이름")}<input className="v2-control" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder={t("e.g. Patent commercialization", "예: 특허 사업화")} autoFocus={!project} /></label>
+    <label className="v2-label">{t("Short description", "한 줄 소개")}
+      <textarea className="v2-control" rows={2} maxLength={1500} value={description} onChange={e => setDescription(e.target.value)} placeholder={t("What this project covers, in a line or two", "어떤 프로젝트인지 한두 줄로")} /></label>
+    {!project && goals.length > 0 && <label className="v2-label">{t("Goal", "목표")}<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">{t("No goal", "목표 없음")}</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
-      <legend className="v2-label">Icon</legend>
-      <div className="v2-preset-row v2-preset-scroll" role="radiogroup" aria-label="Icon">{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={color ?? current.color}>
-        <input type="radio" name="icon" value={key} checked={icon === key} onChange={() => setIcon(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{ICONS[key].label}</span></label>; })}</div>
+      <legend className="v2-label">{t("Icon", "아이콘")}</legend>
+      <div className="v2-preset-row v2-preset-scroll" role="radiogroup" aria-label={t("Icon", "아이콘")}>{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={color ?? current.color}>
+        <input type="radio" name="icon" value={key} checked={icon === key} onChange={() => setIcon(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{t(ICONS[key].label, ICON_KO[key] ?? ICONS[key].label)}</span></label>; })}</div>
     </fieldset>
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
-      <legend className="v2-label">Colour</legend>
-      <div className="v2-preset-row" role="radiogroup" aria-label="Colour">{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
-        <input type="radio" name="color" value={key} checked={(color ?? (project ? current.color : null)) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLORS[key]}</span></label>)}</div>
+      <legend className="v2-label">{t("Colour", "색")}</legend>
+      <div className="v2-preset-row" role="radiogroup" aria-label={t("Colour", "색")}>{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
+        <input type="radio" name="color" value={key} checked={(color ?? (project ? current.color : null)) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{t(COLORS[key], COLOR_KO[key] ?? COLORS[key])}</span></label>)}</div>
     </fieldset>
     {styleNote && <p className="v2-meta" role="note" style={{ margin: 0 }}>{styleNote}</p>}
     <div className="v2-form-actions">
-      <button type="submit" className="v2-btn v2-btn-primary" disabled={saving || !title.trim()}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}{saving ? "Saving…" : project ? "Save changes" : "Save project"}</button>
-      <button type="button" className="v2-btn" disabled={saving} onClick={onCancel}>Cancel</button>
+      <button type="submit" className="v2-btn v2-btn-primary" disabled={saving || !title.trim()}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}{saving ? t("Saving…", "저장 중…") : project ? t("Save changes", "변경 저장") : t("Save project", "프로젝트 만들기")}</button>
+      <button type="button" className="v2-btn" disabled={saving} onClick={onCancel}>{t("Cancel", "취소")}</button>
       {state.phase === "error" && <p role="alert" className="v2-status v2-status-error">{state.text}</p>}
     </div>
   </form>;

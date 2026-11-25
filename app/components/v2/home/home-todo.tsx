@@ -8,6 +8,9 @@ import { thirtyDaysApi, type ThirtyDayItem } from "../personal-os/thirty-days-da
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 import { usePrefs, useT } from "../settings/preferences";
+import { notify } from "../notice";
+import MentorNote from "../mentor/mentor-note";
+import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "../mentor/mentor";
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
 type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean };
@@ -76,6 +79,7 @@ const dayTitle = (date: string, today: string, en = false) => {
  * for the previous page, then the previous day (back to the experiment's start; never past today). ‹ › buttons do the
  * same without the gesture. Today and yesterday can be checked (the record screen's rule); older days are read-only.
  */
+const kstHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
 
 export default function HomeTodo() {
@@ -158,7 +162,15 @@ export default function HomeTodo() {
     };
     flip(next); setError(null);
     setPending(s => new Set(s).add(item.id));
-    try { await thirtyDaysApi.check(item.id, date, next); notifyThirtyDaysChanged(); }
+    try {
+      await thirtyDaysApi.check(item.id, date, next); notifyThirtyDaysChanged();
+      // The mentor (2026-11-25): a word on the day's first box and on the last one — each at most once a day.
+      if (next && today && date === today.today) {
+        const doneAfter = data.items.filter(row => row.id === item.id ? true : row.done).length;
+        if (doneAfter === data.items.length) { if (onceToday("all", date)) { const l = allDoneLine(date); notify(t(l.en, l.ko)); } }
+        else if (doneAfter === 1 && onceToday("first", date)) { const l = daily(FIRST_CHECK, date); notify(t(l.en, l.ko)); }
+      }
+    }
     catch { flip(item.done); setError(t(`Couldn’t save “${item.label}”. Tap it again.`, `‘${item.label}’을 저장하지 못했어요. 다시 눌러 주세요.`)); }
     finally { setPending(s => { const c = new Set(s); c.delete(item.id); return c; }); }
   };
@@ -286,13 +298,15 @@ export default function HomeTodo() {
       <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
       <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
+    {isTodayView && shown && <MentorNote line={lineFor({ date: today.today, dayNumber: today.dayNumber, totalDays: today.totalDays, done: shown.items.filter(i => i.done).length, total: shown.items.length,
+      hour: kstHour(), yesterdayMissed: (() => { const y = days[addDays(today.today, -1)]; return Boolean(y && y.items.length && y.items.some(i => !i.done)); })() })} />}
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>
         : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>
           <label htmlFor="home-todo-note" className="v2-home-todo-note-head"><NotePencil size={16} weight="duotone" aria-hidden="true" />{isToday ? t("Today’s reflection", "오늘의 회고") : viewDate === addDays(today.today, -1) ? t("Yesterday’s reflection", "어제의 회고") : t("That day’s reflection", "그날의 회고")}
             <span className="v2-home-todo-note-state" role="status">{noteState === "saving" ? t("Saving…", "저장 중…") : noteState === "saved" ? t("Saved", "저장됨") : noteState === "failed" ? t("Couldn’t save", "저장하지 못했어요") : ""}</span></label>
           {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" lang="ko" maxLength={5000} rows={5}
-              placeholder={isToday ? t("What did you do, what got in the way, what will you change tomorrow?", "오늘 무엇을 했고, 무엇이 막혔고, 내일은 무엇을 바꿀까요?") : t("A note looking back on yesterday", "어제를 돌아보며 남길 말을 적어 보세요.")}
+              placeholder={isToday ? (l => t(l.en, l.ko))(daily(REFLECT, viewDate)) : t("A note looking back on yesterday", "어제를 돌아보며 남길 말을 적어 보세요.")}
               value={noteBody}
               onChange={event => { const body = event.target.value, date = viewDate; setNote({ date, body }); setNoteState("idle"); window.clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => void saveNote(date, body), 900); }}
               onBlur={() => { if (note && note.date === viewDate && note.body !== (shown?.reflection ?? "")) void saveNote(viewDate, note.body); }} />

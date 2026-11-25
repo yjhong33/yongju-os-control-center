@@ -247,7 +247,7 @@ export default function OnboardingFlow() {
   let body: React.ReactNode;
   if (step === "welcome") {
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">30 Days</span></div>, "Welcome", "만나서 반가워요", "작은 루틴이 하루를 바꿔요")}</div></div>
+      <div className="cf-center"><div className="cf-stack">{heading(<div className="cf-brand"><MomentMark /><span className="cf-wordmark">30 Days</span></div>, "Welcome", "만나서 반가워요", "30일, 내가 변하기 위한 시간")}</div></div>
       <div className="cf-actions cf-s4"><button type="button" className="cf-btn" disabled={!ready} onClick={() => go("name")}>시작하기</button><div className="cf-spacer" /></div>
     </>;
   } else if (step === "name") {
@@ -264,7 +264,7 @@ export default function OnboardingFlow() {
   } else if (step === "habits") {
     body = <>
       <div className="cf-center"><div className="cf-stack">
-        {heading(ICONS.habits, "30 days", "30일 동안 어떤 습관을 만들까요?", "오늘이 Day 1이에요. 최대 5개까지 고를 수 있어요")}
+        {heading(ICONS.habits, "30 days", "30일 동안 어떤 습관을 만들까요?", "오늘이 Day 1, 새로운 시작이에요. 최대 5개까지 고를 수 있어요")}
         <div className="cf-chips cf-s3" role="group" aria-label="습관 고르기">
           {[...HABIT_IDEAS, ...habits.filter(item => !HABIT_IDEAS.includes(item))].map(label => <button key={label} type="button" className="cf-chip" aria-pressed={habits.includes(label)} onClick={() => toggleHabit(label)}>{label}</button>)}
         </div>
@@ -282,7 +282,7 @@ export default function OnboardingFlow() {
   } else if (step === "week") {
     body = <form onSubmit={event => void saveWeek(event)} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading(ICONS.week, "This week", "이번 주는 어떤 한 주로 만들까요?", "한 단어도 좋아요. 홈 화면 위에 걸어둘게요")}
+        {heading(ICONS.week, "This week", "이번 주는 어떤 한 주로 만들까요?", "한 단어도 좋아요. 매일 홈에서 마주하게 걸어둘게요")}
         <div className="cf-name cf-name-wide cf-s3">
           <label htmlFor="cf-week">이번 주 컨셉</label>
           <input id="cf-week" className="cf-field" type="text" placeholder="예: 천천히, 꾸준히" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
@@ -320,7 +320,7 @@ export default function OnboardingFlow() {
   } else {
     // The design has no button here: the app opens by itself, and a tap anywhere opens it sooner.
     body = <>
-      <div className="cf-center"><div className="cf-stack">{heading(ICONS.ready, "Ready", `이제, ${owner} 하루예요`, "작은 루틴 하나부터 시작해요")}</div></div>
+      <div className="cf-center"><div className="cf-stack">{heading(ICONS.ready, "Ready", `이제, ${owner} 하루예요`, "모든 행동은 되고 싶은 나에게 던지는 한 표예요 — James Clear")}</div></div>
       <div className="cf-actions cf-s4" />
       <button type="button" className="cf-cover" aria-label="홈으로 이동" onClick={() => window.location.assign("/")} />
     </>;

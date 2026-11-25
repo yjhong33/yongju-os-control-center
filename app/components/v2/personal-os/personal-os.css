@@ -713,3 +713,7 @@ html[data-theme] .v2-30d-cover .v2-30d-title h1 { margin: 0; font-size: 22px; li
 html[data-theme] .v2-30d-cover .v2-30d-title p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: rgb(255 255 255 / .88); }
 html[data-theme] .v2-30d-cover .v2-30d-title p b { color: #FFE3B0; }
 .v2-30d-cover .v2-30d-back { position: absolute; top: 10px; right: 10px; }
+/* The mentor's line under the 30 Days cover (2026-11-25). */
+.v2-30d-mentor-row { display: flex; align-items: center; gap: 10px; margin: -2px 4px 4px; }
+.v2-30d-mentor-row .v2-30d-mentor { flex: 1; min-width: 0; margin: 0; }
+.v2-30d-mentor-row .v2-30d-extend { flex: none; }

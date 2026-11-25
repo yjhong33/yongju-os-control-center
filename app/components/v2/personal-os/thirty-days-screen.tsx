@@ -8,6 +8,8 @@ import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } fro
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
+import MentorNote from "../mentor/mentor-note";
+import { lineForDay } from "../mentor/mentor";
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { clampToPeriod, EVERY_DAY, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysManage from "./thirty-days-manage";
@@ -353,6 +355,11 @@ export default function ThirtyDaysScreen() {
           <button type="button" className="v2-icon-btn v2-30d-back" aria-label="기간 변경" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>
+      {/* The mentor (2026-11-25): a line for where you are in the 30 days; at the end, an invitation to keep going. */}
+      <div className="v2-30d-mentor-row">
+        <MentorNote line={lineForDay(view.date, view.experiment.dayNumber, view.experiment.totalDays)} className="v2-30d-mentor" />
+        {view.experiment.dayNumber >= view.experiment.totalDays && !periodOpen && <button type="button" className="v2-30d-chip v2-30d-extend" onClick={openPeriod}>이어가기</button>}
+      </div>
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
         {head("period-title", "실험 기간", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}

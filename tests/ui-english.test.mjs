@@ -44,6 +44,8 @@ const NOT_UI = new Map([
   ['app/components/v2/project/todo-panel.tsx', 'intended Korean (user request 2026-11-24): project tasks in t(English, Korean) pairs'],
   ['app/components/v2/top-back.tsx', 'intended Korean (user request 2026-11-24): back-button screen names in t(English, Korean) pairs'],
   ['app/components/v2/settings/display-settings.tsx', 'intended Korean (user request 2026-11-24): 내 정보 display rows in t(English, Korean) pairs'],
+  ['app/components/v2/mentor/mentor.ts', 'intended Korean (user request 2026-11-25): the mentor lines in English/Korean pairs'],
+  ['app/components/v2/project/project-form.tsx', 'intended Korean (2026-11-25): the project form in t(English, Korean) pairs'],
   ['app/components/v2/nav-label.tsx', 'intended Korean (user request 2026-11-24): tab labels in Korean unless English is on'],
   ['app/projects/projects-screen.tsx', 'intended Korean (2026-11-24): the Projects add tile in t(English, Korean) pairs'],
   ['app/components/v2/home/home-hero.tsx', 'intended Korean (user reference 2026-11-24): the Home hero greeting, weather and week theme in t(English, Korean) pairs; 용주 is the personal app owner\'s given name'],

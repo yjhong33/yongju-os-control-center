@@ -1,0 +1,4 @@
+/* The mentor's line (mentor-note.tsx): small and warm, never louder than the content it sits under. */
+.v2-root .v2-mentor { display: flex; align-items: flex-start; gap: 7px; margin: 10px 2px 2px; font-size: 13px; line-height: 19px; color: var(--v2-text-2); word-break: keep-all; overflow-wrap: anywhere; }
+.v2-root .v2-mentor-mark { flex: none; margin-top: 2px; color: var(--v2-warm, #C9741F); opacity: .85; }
+.v2-root .v2-mentor-by { color: var(--v2-text-3); font-size: 12px; white-space: nowrap; }

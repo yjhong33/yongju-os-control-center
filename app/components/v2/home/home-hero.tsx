@@ -152,7 +152,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
         {linked.length > 0 && <span className="hh-week-projects">{linked.map(p => <Link key={p.id} href={`/projects?id=${encodeURIComponent(p.id)}`} className="v2-weekly-project"><ProjectSwatch projectId={p.id} size={11} /><span>{p.title}</span></Link>)}</span>}
       </> : read.data ? <form className="hh-week-form" onSubmit={event => void saveTheme(event)}>
         <label htmlFor="hh-week-input" className="v2-sr-only">{t("This week's theme", "이번 주 테마")}</label>
-        <input id="hh-week-input" value={draft} maxLength={40} enterKeyHint="done" autoComplete="off" placeholder={t("What kind of week will it be?", "어떤 한 주로 만들까요?")} onChange={event => setDraft(event.target.value)} readOnly={saving} />
+        <input id="hh-week-input" value={draft} maxLength={40} enterKeyHint="done" autoComplete="off" placeholder={week === today ? t("A new week. What will it be?", "새 한 주, 어떤 주로 만들까요?") : t("What kind of week will it be?", "어떤 한 주로 만들까요?")} onChange={event => setDraft(event.target.value)} readOnly={saving} />
         {draft.trim() && <button type="submit" disabled={saving}>{saving ? t("Saving…", "저장 중…") : t("Save", "저장")}</button>}
       </form> : read.error ? <button type="button" className="hh-week-retry" onClick={() => read.retry()}>{t("Couldn’t load · Try again", "불러오지 못했어요 · 다시 시도")}</button>
         : <span className="hh-week-wait" />}
