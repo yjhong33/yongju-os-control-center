@@ -219,6 +219,7 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0033_calendar_event_checks",
     "0034_weather_daily",
     "0035_thirty_days_item_schedules",
+    "0036_projects_v2",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 36 }, (_, index) => index));
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 37 }, (_, index) => index));
 });

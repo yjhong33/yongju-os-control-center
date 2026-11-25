@@ -253,6 +253,13 @@
       "when": 1795268228757,
       "tag": "0035_thirty_days_item_schedules",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1795600262906,
+      "tag": "0036_projects_v2",
+      "breakpoints": true
     }
   ]
 }
