@@ -58,11 +58,14 @@ export function greetingFor(hour: number, day: string): [string, string] {
   let h = 0; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return pool[h % pool.length];
 }
-/** How the greeting calls someone: a 3-syllable Korean name by its given name (홍용주 → 용주); others as written. */
-export function callName(name: string) {
-  if (name === DEFAULT_NAME) return IS_FRIENDS ? "" : "용주"; // the personal app's owner; a friend with no name yet gets no name
+/**
+ * The name in the greeting is exactly the one the person set (2026-11-25, user: "use the name each person set in
+ * Settings › Profile"): no shortening and no stand-in. The friends' app has no default person, so with no name yet the
+ * greeting has none.
+ */
+export function greetName(name: string) {
   const n = name.trim();
-  return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n;
+  return IS_FRIENDS && n === DEFAULT_NAME ? "" : n;
 }
 
 function WeatherIcon({ code, night }: { code: number | null; night: boolean }) {
@@ -81,7 +84,7 @@ function WeatherIcon({ code, night }: { code: number | null; night: boolean }) {
 export default function HomeHero({ today, dateLabel, projects = [] }: { today: string; dateLabel: string; projects?: Array<{ id: string; title: string }> }) {
   const t = useT();
   useProfileNameSync(); // the account's name (onboarding, then Settings) is the one greeted
-  const name = callName(shownName(usePrefs()));
+  const name = greetName(shownName(usePrefs()));
   const [hour, setHour] = useState<number | null>(null);
   useEffect(() => { const tick = () => setHour(kstHour()); tick(); const id = window.setInterval(tick, 60_000); return () => window.clearInterval(id); }, []);
   const [weather, setWeather] = useState<Summary | null>(null);
