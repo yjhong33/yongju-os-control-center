@@ -12,6 +12,7 @@ import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
 import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+import { launch } from "../launch-screen";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
@@ -104,19 +105,30 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   useEffect(() => {
     const el = heroRef.current, root = document.documentElement;
     if (!el) return;
+    // The status bar colour (theme-color) follows too: iOS tints the soft edge under the status bar with it, which still
+    // read as a pale haze over the sky (2026-11-25). Sky colour at the top of Home; the page colour once scrolled or away.
+    const meta = document.querySelector<HTMLMetaElement>("meta[name=theme-color]");
+    const pageColour = () => root.dataset.theme === "dark" ? "#15141E" : "#F5F4F9";
+    const setBar = (colour: string) => {
+      if (!meta) return;
+      if (typeof launch.bar === "string") launch.bar = colour; // the start screen is up: it hands this back when it leaves
+      else meta.setAttribute("content", colour);
+    };
     const apply = () => {
       const hex = getComputedStyle(el).getPropertyValue("--hh-top").trim();
       const m = /^#([0-9a-f]{6})$/i.exec(hex);
       if (!m) return;
       const f = root.dataset.theme === "dark" ? (period === "night" ? .82 : .66) : 1;
       const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f));
-      root.style.setProperty("--home-top", `rgb(${c.join(" ")})`);
+      const top = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+      root.style.setProperty("--home-top", top);
       root.setAttribute("data-home-top", "");
+      setBar(root.hasAttribute("data-scrolled") ? pageColour() : top);
     };
     apply();
     const watch = new MutationObserver(apply);
-    watch.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => { watch.disconnect(); root.removeAttribute("data-home-top"); root.style.removeProperty("--home-top"); };
+    watch.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-scrolled"] });
+    return () => { watch.disconnect(); root.removeAttribute("data-home-top"); root.style.removeProperty("--home-top"); setBar(pageColour()); };
   }, [period]);
   const kind = weatherKind(weather?.code ?? null);
   const greeting = hour === null ? "" : t(...greetingFor(hour, today));
