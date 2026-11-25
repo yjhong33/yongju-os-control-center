@@ -7,4 +7,4 @@ export const FOCUS: Array<{ key: string; label: string; habits: string[] }> = [
   { key: "learn", label: "배움", habits: ["책 10쪽 읽기", "단어 10개", "강의 하나", "배운 것 정리", "글 한 문단", "뉴스 한 편"] },
   { key: "life", label: "생활", habits: ["일찍 일어나기", "이불 정리", "책상 정리", "지출 기록", "내일 계획 적기", "손톱 안 물기"] },
 ];
-export const HABIT_MAX = 5, HABIT_LEN = 40;
+export const HABIT_MAX = 5, HABIT_LEN = 30;

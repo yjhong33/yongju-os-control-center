@@ -48,7 +48,7 @@ try{
  // UX-09: 이번 주 도착 → 필수 확인 (heading carries a count), placed after 오늘 일정.
  await p.getByRole('heading',{name:'Needs Attention'}).waitFor();
  const heads=(await p.locator('main h2.v2-section-label').allInnerTexts()).map(t=>t.startsWith('Needs Attention')?'Needs Attention':t);
- const order=['Today','Next Actions','Needs Attention'].map(t=>heads.indexOf(t));
+ const order=['Today','Projects','Needs Attention'].map(t=>heads.indexOf(t));
  assert.ok(order.every((n,k)=>n>=0&&(k===0||n>order[k-1])),'home order '+heads.join(' / '));
  for(const gone of ['지금 할 일','Lam 학습','Now','Lam study'])assert.equal(await p.getByRole('heading',{name:gone,exact:true}).count(),0,gone+' removed from home');
  assert.ok(!(await p.locator('main').innerText()).includes('No reviews for today'),'no Lam review filler');

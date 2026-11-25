@@ -300,7 +300,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
           </div>
           {!phone && viewSwitch}
           {quietStatus && <span className="v2-meta v2-num v2-cal-synced">{syncText}</span>}
-          <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label="Add event" onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={18} aria-hidden="true" /><span className="v2-cal-add-label">Event</span></button>
+          <button type="button" className="v2-btn v2-btn-soft v2-cal-add" aria-label={t("Add event", "일정 추가")} onClick={() => openEditor({ mode: "new", date })} aria-describedby={actions.createEvent ? undefined : pendingId}><Plus size={18} aria-hidden="true" /><span className="v2-cal-add-label">{t("Event", "일정")}</span></button>
         </header>
 
         <div id="v2-cal-months" className="v2-cal-months" data-open={monthsOpen || undefined} inert={!monthsOpen}>

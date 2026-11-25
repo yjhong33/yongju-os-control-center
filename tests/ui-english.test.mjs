@@ -45,6 +45,7 @@ const NOT_UI = new Map([
   ['app/components/v2/calendar/event-editor.tsx', 'intended Korean (user request 2026-11-25): the event form in t(English, Korean) pairs'],
   ['app/components/v2/project/habit-challenge-flow.tsx', 'intended Korean (user request 2026-11-25): the habit challenge set-up'],
   ['app/components/v2/personal-os/habit-ideas.ts', 'Korean habit ideas (starter data shown as choices)'],
+  ['app/components/v2/calendar/create-permission.ts', 'Calendar permission reasons in both languages (t(en, ko))'],
   ['app/components/v2/home/thirty-days-home-card.tsx', 'intended Korean (user request 2026-11-12): the 30 Days project card matches its Korean record screen'],
   ['app/components/v2/home/home-todo.tsx', 'intended Korean (user request 2026-11-12): Home 오늘 할 일 matches the Korean 30 Days screens'],
   ['app/home-view.tsx', 'intended Korean (UX-18; 2026-11-24 first-run review): Home section titles and empty states in t(English, Korean) pairs'],

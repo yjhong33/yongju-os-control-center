@@ -2005,6 +2005,12 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
 html[data-mail="off"] :is(.v2-tab, .v2-nav)[data-nav="attention"] { display: none !important; }
 html[data-mail="off"] .v2-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Android (2026-11-25, user: "on Galaxy everything looks a little enlarged, bigger and bolder than on iPhone — make it clearly
-   smaller"): the whole app and the onboarding draw at 94% (layout and type together, so nothing reflows oddly), and the text
-   is Pretendard instead of the phone's heavier system font. <html data-os="android"> is set before first paint. */
-html[data-os="android"] .v2-root, html[data-os="android"] .cf-main { zoom: .94; }
+   smaller"): the page is drawn at 94% by the viewport (app/layout.tsx THEME_BOOT sets initial-scale .94 before first paint),
+   so the layout is simply a little wider and full-width parts (Home's sky) still reach both edges. CSS zoom did the same
+   but cut Home's sides (user, 2026-11-25). The text is Pretendard instead of the phone's heavier system font. */
+/* Several challenges on Home (2026-11-25): a row of challenge names under 오늘 지킨 일 (scrolls when long); the names are
+   the labels. */
+.v2-home-todo-which-row { display: flex; gap: 6px; margin: 2px 0 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.v2-home-todo-which-row::-webkit-scrollbar { display: none; }
+.v2-home-todo-which-row button { flex: none; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--v2-line); background: transparent; color: var(--v2-text-2); font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.v2-home-todo-which-row button[aria-selected="true"] { background: var(--v2-primary-soft, color-mix(in srgb, var(--v2-primary) 14%, transparent)); border-color: transparent; color: var(--v2-primary); font-weight: 600; }

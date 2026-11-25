@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@phosphor-icons/react/ssr";
 import { ItemIcon } from "../personal-os/item-icon";
 import { addDays } from "@/lib/personal-os/model.mjs";
-import { thirtyDaysApi, type ThirtyDayItem } from "../personal-os/thirty-days-data";
+import { challengeHref, challengesApi, isLegacyExperiment, thirtyDaysApi, type Challenge, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
 import { resolveNewItem } from "@/lib/personal-os/item-match.mjs";
 import { usePrefs, useT } from "../settings/preferences";
@@ -35,6 +35,11 @@ function toData(active: Active, day: DayView): Data | null {
     resting: (day.listItems ?? []).filter(item => !item.scheduled).map(item => ({ id: item.id, label: item.label })),
     earlier: (day.history ?? []).filter(row => !(day.listItems ?? day.items).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
+/** Today's list for one challenge other than the original (Projects v2): its period from /today, then its day. */
+async function fetchChallenge(c: Challenge, date: string): Promise<Data | null> {
+  if (date < c.start || date > c.end) return null;
+  return toData({ date, experiment: { id: c.id, title: c.title, startDate: c.start, endDate: c.end, dayNumber: c.dayNumber, totalDays: c.totalDays } }, await thirtyDaysApi.day(c.id, date));
+}
 async function fetchTodo(): Promise<Data | null> {
   try {
     const active = await thirtyDaysApi.active();
@@ -55,10 +60,11 @@ export function primeHomeTodo(from?: Promise<{ section: { active: Active; day: D
   primed = { at: Date.now(), promise };
 }
 const takePrimed = () => { const p = primed && Date.now() - primed.at < 20_000 ? primed.promise : null; primed = null; return p; };
-function readCache(): Data | null {
-  try { const d = JSON.parse(localStorage.getItem(CACHE) ?? "null") as Data | null; return d && d.date === kstToday() && d.today === d.date && Array.isArray(d.items) ? d : null; } catch { return null; }
+const cacheKey = (id?: string) => id && !isLegacyExperiment(id) ? `${CACHE}:${id}` : CACHE;
+function readCache(id?: string): Data | null {
+  try { const d = JSON.parse(localStorage.getItem(cacheKey(id)) ?? "null") as Data | null; return d && d.date === kstToday() && d.today === d.date && Array.isArray(d.items) && (!id || d.projectId === id) ? d : null; } catch { return null; }
 }
-function writeCache(d: Data | null) { try { if (d) localStorage.setItem(CACHE, JSON.stringify(d)); else localStorage.removeItem(CACHE); } catch { /* optional */ } }
+function writeCache(d: Data | null, id?: string) { try { if (d) localStorage.setItem(cacheKey(id ?? d.projectId), JSON.stringify(d)); else localStorage.removeItem(cacheKey(id)); } catch { /* optional */ } }
 
 const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
 const WEEKDAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -66,11 +72,11 @@ const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep",
 // English follows the language setting (2026-11-24, user: "the English version shows 오늘 지킨 일 in Korean").
 const shortDay = (date: string, en = false) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))} ${(en ? WEEKDAY_EN : WEEKDAY_KO)[new Date(`${date}T00:00:00Z`).getUTCDay()]}`;
 const dayTitle = (date: string, today: string, en = false) => {
-  if (date === today) return en ? "Kept today" : "오늘 지킨 일";
+  if (date === today) return en ? "To do" : "오늘 지킨 일"; // English "To do" (2026-11-25, user)
   // Titles read as what was kept (user request 2026-11-17): 오늘 지킨 일, 어제 지킨 일, 11월 10일 지킨 일.
-  if (date === addDays(today, -1)) return en ? "Kept yesterday" : "어제 지킨 일";
+  if (date === addDays(today, -1)) return en ? "Yesterday" : "어제 지킨 일";
   const [, m, d] = date.split("-").map(Number);
-  return en ? `Kept on ${MONTH_EN[m - 1]} ${d}` : `${m}월 ${d}일 지킨 일`;
+  return en ? `${MONTH_EN[m - 1]} ${d}` : `${m}월 ${d}일 지킨 일`;
 };
 
 /**
@@ -82,14 +88,49 @@ const dayTitle = (date: string, today: string, en = false) => {
 const kstHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
 
-export default function HomeTodo() {
+/**
+ * Several habit challenges (2026-11-25, user: "오늘 지킨 일 should show each challenge — swipe sideways from the 30-day one
+ * to the 60-day 건강한 몸, each labelled, and let me pick"): with two or more running today (Projects v2 /today), one card
+ * per challenge, oldest first. A swipe past the last page goes to the next challenge, before the first to the previous;
+ * the chips under the title pick one; days move with ‹ ›. One challenge (or a server without v2) keeps the single card.
+ */
+type Switcher = { list: Challenge[]; index: number; go: (index: number, dir: 1 | -1, swiped?: boolean) => void };
+const LIST_CACHE = "yj-home-challenges";
+function readList(): { date: string; list: Challenge[] } | null {
+  try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 1 ? v : null; } catch { return null; }
+}
+export default function HomeTodos() {
+  const [state, setState] = useState(readList);
+  const [index, setIndex] = useState(0);
+  const [entry, setEntry] = useState<{ dir: "next" | "prev" | null; last: boolean }>({ dir: null, last: false });
+  useEffect(() => {
+    let alive = true;
+    const run = () => challengesApi.today().then(r => {
+      if (!alive) return;
+      const next = r && r.challenges.length > 1 ? { date: r.date, list: [...r.challenges].reverse() } : null;
+      setState(next);
+      try { if (next) localStorage.setItem(LIST_CACHE, JSON.stringify(next)); else localStorage.removeItem(LIST_CACHE); } catch { /* optional */ }
+    }, () => undefined);
+    const timer = window.setTimeout(run, 0);
+    window.addEventListener("yongju-private-refresh", run);
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", run); };
+  }, []);
+  if (!state) return <HomeTodo />;
+  const at = Math.min(index, state.list.length - 1), c = state.list[at];
+  // A swipe back lands on the previous challenge's last page (its 회고), like the days used to.
+  const go = (i: number, dir: 1 | -1, swiped = false) => { setEntry({ dir: dir > 0 ? "next" : "prev", last: swiped && dir < 0 }); setIndex((i + state.list.length) % state.list.length); };
+  return <HomeTodo key={c.id} challenge={c} date={state.date} switcher={{ list: state.list, index: at, go }} landLast={entry.last} enterFrom={entry.dir} />;
+}
+
+function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, enterFrom = null }: { challenge?: Challenge; date?: string; switcher?: Switcher; landLast?: boolean; enterFrom?: "next" | "prev" | null } = {}) {
   const t = useT();
   const en = usePrefs().english;
-  const [today, setToday] = useState<Data | null>(readCache);
+  const own = challenge && !isLegacyExperiment(challenge.id) ? challenge : null; // not the original experiment
+  const [today, setToday] = useState<Data | null>(() => readCache(challenge?.id));
   const [days, setDays] = useState<Record<string, Data>>({});
   const [view, setView] = useState<string | null>(null); // null = today
-  const [page, setPage] = useState(0);
-  const [enter, setEnter] = useState<"next" | "prev" | null>(null);
+  const [page, setPage] = useState(landLast ? -1 : 0);
+  const [enter, setEnter] = useState<"next" | "prev" | null>(enterFrom);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
@@ -99,10 +140,10 @@ export default function HomeTodo() {
 
   const load = useCallback(async () => {
     try {
-      const next = await (takePrimed() ?? fetchTodo());
-      setToday(next); writeCache(next); setFailed(false);
+      const next = own && challengeDate ? await fetchChallenge(own, challengeDate) : await (takePrimed() ?? fetchTodo());
+      setToday(next); writeCache(next, challenge?.id); setFailed(false);
     } catch { setFailed(true); setToday(null); }
-  }, []);
+  }, [own, challengeDate, challenge]);
   useEffect(() => { if (today) writeCache(today); }, [today]);
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
@@ -153,10 +194,12 @@ export default function HomeTodo() {
     setError(null); setAdding(false); setView(next === today.date ? null : next); setPage(landOnLast ? -1 : 0); setEnter(dir > 0 ? "next" : "prev");
   };
   const currentPage = page < 0 ? pages - 1 : Math.min(page, pages - 1);
-  const canStep = (dir: 1 | -1) => dir > 0 ? currentPage < pages - 1 || canNextDay : currentPage > 0 || canPrevDay;
+  // With several challenges a swipe past the pages goes to the next or previous challenge; ‹ › move the day.
+  const canStep = (dir: 1 | -1) => dir > 0 ? currentPage < pages - 1 || (switcher ? true : canNextDay) : currentPage > 0 || (switcher ? true : canPrevDay);
   const step = (dir: 1 | -1) => {
     if (dir > 0 && currentPage < pages - 1) { setPage(currentPage + 1); setEnter("next"); return; }
     if (dir < 0 && currentPage > 0) { setPage(currentPage - 1); setEnter("prev"); return; }
+    if (switcher) { switcher.go(switcher.index + dir, dir, true); return; }
     goDay(dir, dir < 0);
   };
 
@@ -273,7 +316,7 @@ export default function HomeTodo() {
     } else setDrag(0);
   };
 
-  if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">{t("Kept today", "오늘 지킨 일")}</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
+  if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">{t("To do", "오늘 지킨 일")}</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
   if (!today || today.items.length === 0 || !viewDate) return null;
   const shown = data;
   const items = shown?.items ?? [];
@@ -293,18 +336,20 @@ export default function HomeTodo() {
   return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
-        <Link href="/projects/30days" className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></Link>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
+        <Link href={challengeHref(today.projectId)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></Link>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
         {/* ‹ › move by day only (swipe also pages); › is also the way back to today, so there is no separate 오늘 button. */}
         <button type="button" className="v2-home-todo-arrow" aria-label={t("Previous day", "이전 날")} disabled={!canPrevDay} onClick={() => goDay(-1)}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
         <button type="button" className="v2-home-todo-arrow" aria-label={isToday ? t("Next day", "다음 날") : t("Next day (towards today)", "다음 날 (오늘 쪽으로)")} disabled={!canNextDay} onClick={() => goDay(1)}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
       </span>
     </div>
+    {switcher && <div className="v2-home-todo-which-row" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
+      onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
     <div className="v2-home-todo-meta">
       <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
-      <Link href="/projects/30days" className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
+      <Link href={challengeHref(today.projectId)} className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>

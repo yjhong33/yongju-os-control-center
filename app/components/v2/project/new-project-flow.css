@@ -66,3 +66,6 @@
 .v2-root .v2-hcf-mode input { margin-top: 3px; accent-color: var(--v2-primary); }
 .v2-root .v2-hcf-mode b { display: block; font-size: 14.5px; font-weight: 600; color: var(--v2-text); }
 .v2-root .v2-hcf-mode small { display: block; font-size: 12.5px; color: var(--v2-text-3); }
+/* Challenge cells in rows (2026-11-25): 10×3 for 30 days up to 30×6 for six months and a year. */
+.v2-root .v2-hcf-preview .v2-30d-home-progress[data-grid] { height: auto; grid-auto-rows: 9px; gap: 3px; }
+.v2-root .v2-hcf-preview .v2-30d-home-progress[data-grid] i { border-radius: 2.5px; }

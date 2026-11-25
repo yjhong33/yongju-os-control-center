@@ -20,8 +20,9 @@ import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type
 import { usePrivateRead } from "./components/v2/private-read";
 import { HOME_URLS, kstToday } from "./home-reads";
 import { dateLocale } from "../lib/ui-locale.mjs";
+import { isChallengeId } from "./components/v2/personal-os/thirty-days-data";
 
-const isExperiment = (id: string) => /^experiment-[a-f0-9]{64}$/.test(id);
+const isExperiment = (id: string) => isChallengeId(id); // the original experiment and other habit challenges
 type NowItem = ReturnType<typeof buildNowList>[number];
 
 function formatKoreanDate(isoDate: string) {
@@ -75,7 +76,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   const isFirstRun = life.domains.length === 0 && life.goals.length === 0 && projects.length === 0 && life.journal.length === 0 && lamEntries.length === 0 && mail !== null && mail.summary.total === 0;
 
   const nextActions = <section key="next-actions" className="v2-home-sec v2-home-left v2-role-project" aria-labelledby="pj-h">
-            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>{t("Next Actions", "다음 할 일")}</h2><Link href="/projects">{t("All projects", "전체 프로젝트")}</Link></div>
+            <div className="v2-home-sec-head"><h2 id="pj-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="violet" aria-hidden="true"><Kanban size={16} weight="duotone" /></span>{t("Projects", "프로젝트")}</h2><Link href="/projects">{t("All projects", "전체 프로젝트")}</Link></div>
             {!life.executionAvailable && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load project progress.</p>}
             {tasksLoading && <p role="status" className="v2-meta">Loading tasks…</p>}
             {tasksFailed && <p className="v2-alert v2-alert-danger" role="alert" style={{ margin: 0 }}>Couldn’t load the task lists, so each project shows its next action. {retryTasks && <button type="button" className="v2-link-btn" onClick={retryTasks}>Try again</button>}</p>}

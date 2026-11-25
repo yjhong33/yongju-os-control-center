@@ -205,8 +205,10 @@ html[data-theme="light"] .v2-sheet-scrim { background: rgb(28 27 25 / .38); }
 .v2-cal-sheet-layer[data-leaving] .v2-sheet-scrim { opacity: 0; transition: opacity 260ms ease; animation: none; }
 @keyframes v2-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes v2-sheet-fade { from { opacity: 0; } to { opacity: 1; } }
-.v2-sheet-grip { display: flex; justify-content: center; align-items: center; height: 28px; margin: 0 -20px 2px; cursor: grab; touch-action: none; }
-.v2-sheet-grip span { width: 40px; height: 5px; border-radius: 3px; background: var(--v2-line); }
+/* The whole top strip drags the sheet down (2026-11-25, user: "make the bar wider and let any touch along that line pull it"):
+   44px tall across the full width, with a wider bar. */
+.v2-sheet-grip { display: flex; justify-content: center; align-items: center; height: 44px; margin: 0 -20px -8px; cursor: grab; touch-action: none; }
+.v2-sheet-grip span { width: 56px; height: 5px; border-radius: 3px; background: var(--v2-line); }
 .v2-sheet-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 6px 4px 0; }
 .v2-sheet-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 18px; background: var(--na-note-bg); color: var(--v2-text); }
 .v2-sheet[data-tone="danger"] .v2-sheet-icon { background: var(--na-danger-tint); color: var(--v2-danger); }

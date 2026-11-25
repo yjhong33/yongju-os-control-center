@@ -69,7 +69,7 @@ try{
  assert.match(surf.tint,/inset/,'weekly card role edge');assert.match(surf.attention,/inset/,'Needs Attention role edge');
  assert.ok(surf.label<=12&&surf.title>=surf.label*1.5&&surf.titleWeight>=700,'theme title leads the label '+JSON.stringify([surf.label,surf.title]));
  assert.equal(surf.titleText,LONG_THEME,'the theme is shown in full (wraps, not cut)');assert.equal(String(surf.bodyClamp),'3','note clamped to 3 lines');
- await p.setViewportSize({width:390,height:664});await p.goto(origin+'/');await p.getByRole('heading',{name:/Next Actions/}).waitFor();
+ await p.setViewportSize({width:390,height:664});await p.goto(origin+'/');await p.getByRole('heading',{name:/^Projects$/}).waitFor();
  assert.ok(await p.evaluate(()=>document.getElementById('pj-h').getBoundingClientRect().bottom<=document.querySelector('nav.v2-tabs').getBoundingClientRect().top),'Today and Next actions on the first screen at 390×664 (UX-15 order)');
  await p.screenshot({path:`${out}/home-390x664.png`});await p.setViewportSize({width:390,height:844});
 

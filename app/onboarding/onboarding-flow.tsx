@@ -34,7 +34,7 @@ const ORDER: Step[] = ["intro", "name", "habits", "week", "place", "calendar", "
 const CONNECTED = new Set(["configured", "connected", "cached", "authorized_read_pending"]);
 // One-tap ideas for this week's theme.
 const WEEK_IDEAS = ["천천히, 꾸준히", "나를 돌보는 한 주", "작은 성취 쌓기", "정리하는 한 주", "새로운 시작"];
-const HABIT_MAX = 5, HABIT_LEN = 40, WEEK_LEN = 40;
+const HABIT_MAX = 5, HABIT_LEN = 30, WEEK_LEN = 40; // 30: the 30 Days item rule
 const NAME_MAX = 12;
 
 function readSaved(): Saved | null {

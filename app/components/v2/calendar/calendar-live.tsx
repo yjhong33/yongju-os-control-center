@@ -7,7 +7,7 @@ import HomeEventActions from "./home-event-actions";
 import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
 import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, monthGrid } from "@/lib/integrations/calendar.mjs";
-import { usePrefs } from "../settings/preferences";
+import { usePrefs, useT } from "../settings/preferences";
 
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialNew?: boolean };
 /** A month opened here is synced again only after this long (same cadence as the background sync). */
@@ -85,7 +85,8 @@ export default function CalendarLive(props: Props) {
 
   const onMonthChange = useCallback((iso: string) => setMonth(iso), []);
   // Manual create/edit capabilities come from the server; legacy canWrite stays false in manual mode.
-  const permission = createPermission(status);
+  const t = useT();
+  const permission = createPermission(status, t);
   // UX-09: "+ 일정" always opens the form; the form itself says whether it can save (permission / read-only), so the user
   // sees the fields and the reason instead of a dead button. Nothing is shown as saved unless the server re-read it.
   const actions: CalendarActions = {

@@ -9,7 +9,7 @@ import ProjectSwatch from "../project/project-swatch";
 import { appearanceFor, useDisplaySettings } from "./display-settings";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { useT } from "../settings/preferences";
-import { clampToPeriod, thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
+import { challengeHref, challengesApi, clampToPeriod, isLegacyExperiment, thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error"; message: string } | { kind: "ready"; data: ThirtyDayView; todayDay: number };
 
@@ -67,36 +67,46 @@ export default function ThirtyDaysHomeCard() {
 
 /** Tell the 30 Days cards on this page that a check changed (Home's 오늘 할 일 sends it). */
 export const notifyThirtyDaysChanged = () => window.dispatchEvent(new Event("curlio-30d-changed"));
-/** One shared read of the experiment's day for every card on the page (Home grid, Projects list). */
+/** One shared read per challenge for every card on the page (Home grid, Projects list). The original experiment reuses the
+ *  Home bootstrap; other challenges (Projects v2) read their period, then today's day. */
 type Summary = { dayNumber: number; totalDays: number; done: number; total: number; startDate: string; endDate: string };
-let summaryCache: { at: number; promise: Promise<Summary> } | null = null;
-function readSummary() {
-  if (summaryCache && Date.now() - summaryCache.at < 5000) return summaryCache.promise;
-  const promise = (async () => {
-    // Reuse the Home bootstrap's active + day when it covers today (HOME-BOOTSTRAP-01).
-    const boot = await homeBootThirtyDays()?.catch(() => null);
-    const section = boot && !boot.failed ? boot.section as { active: Awaited<ReturnType<typeof thirtyDaysApi.active>>; day: Awaited<ReturnType<typeof thirtyDaysApi.day>> } | null : null;
-    const active = section?.active ?? await thirtyDaysApi.active();
-    const { startDate, endDate } = active.experiment;
-    const target = clampToPeriod(active.date, startDate, endDate, addDays);
-    const day = section && section.day.date === target ? section.day : await thirtyDaysApi.day(active.experiment.id, target);
-    return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate, endDate };
-  })();
-  summaryCache = { at: Date.now(), promise };
-  promise.catch(() => { summaryCache = null; });
+const summaryCache = new Map<string, { at: number; promise: Promise<Summary> }>();
+const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+async function readLegacy(): Promise<Summary> {
+  // Reuse the Home bootstrap's active + day when it covers today (HOME-BOOTSTRAP-01).
+  const boot = await homeBootThirtyDays()?.catch(() => null);
+  const section = boot && !boot.failed ? boot.section as { active: Awaited<ReturnType<typeof thirtyDaysApi.active>>; day: Awaited<ReturnType<typeof thirtyDaysApi.day>> } | null : null;
+  const active = section?.active ?? await thirtyDaysApi.active();
+  const { startDate, endDate } = active.experiment;
+  const target = clampToPeriod(active.date, startDate, endDate, addDays);
+  const day = section && section.day.date === target ? section.day : await thirtyDaysApi.day(active.experiment.id, target);
+  return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate, endDate };
+}
+async function readChallenge(id: string): Promise<Summary> {
+  const c = await challengesApi.get(id);
+  if (!c) throw new Error("unavailable");
+  const day = await thirtyDaysApi.day(id, clampToPeriod(kstToday(), c.start, c.end, addDays));
+  return { dayNumber: c.dayNumber, totalDays: c.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate: c.start, endDate: c.end };
+}
+function readSummary(projectId: string) {
+  const hit = summaryCache.get(projectId);
+  if (hit && Date.now() - hit.at < 5000) return hit.promise;
+  const promise = isLegacyExperiment(projectId) ? readLegacy() : readChallenge(projectId);
+  summaryCache.set(projectId, { at: Date.now(), promise });
+  promise.catch(() => { summaryCache.delete(projectId); });
   return promise;
 }
-function useSummary() {
+function useSummary(projectId: string) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
-    const run = () => { readSummary().then(s => { if (alive) { setSummary(s); setFailed(false); } }, () => { if (alive) setFailed(true); }); };
+    const run = () => { readSummary(projectId).then(s => { if (alive) { setSummary(s); setFailed(false); } }, () => { if (alive) setFailed(true); }); };
     const timer = window.setTimeout(run, 0);
-    const refresh = () => { summaryCache = null; run(); };
+    const refresh = () => { summaryCache.delete(projectId); run(); };
     window.addEventListener("yongju-private-refresh", refresh); window.addEventListener("curlio-30d-changed", refresh);
     return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); window.removeEventListener("curlio-30d-changed", refresh); };
-  }, []);
+  }, [projectId]);
   return { summary, failed };
 }
 const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumber < 1 ? `${1 - s.dayNumber}일 후 시작` : null;
@@ -110,9 +120,14 @@ const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumb
  * 60-day challenge shows one cell per 2 days, 90 days per 3, a year about one per 12; today's cell fills by how far into it
  * the challenge is. A 30-day challenge keeps one cell a day.
  */
-export function ProgressCells({ total, day }: { total: number; day: number }) {
-  const count = Math.max(1, Math.min(30, total)), per = total / count;
-  return <span className="v2-30d-home-progress" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${count}, minmax(1px, 1fr))` }}>
+/** Cells for a challenge in rows (2026-11-25, user): one a day up to 90 days in 3 rows (30 → 10×3, 60 → 20×3, 90 → 30×3);
+ *  longer ones 30×6 = 180 cells, each a share of the days (6 months ≈ a day, a year ≈ 2 days). */
+export const gridShape = (total: number) => total <= 90 ? { count: Math.max(1, total), cols: Math.max(1, Math.ceil(total / 3)) } : { count: 180, cols: 30 };
+export const daysPerCell = (total: number) => total / gridShape(total).count;
+export function ProgressCells({ total, day, grid = false }: { total: number; day: number; grid?: boolean }) {
+  const shape = grid ? gridShape(total) : null;
+  const count = shape ? shape.count : Math.max(1, Math.min(30, total)), per = total / count;
+  return <span className="v2-30d-home-progress" data-grid={grid || undefined} aria-hidden="true" style={{ gridTemplateColumns: `repeat(${shape ? shape.cols : count}, minmax(1px, 1fr))` }}>
     {Array.from({ length: count }, (_, i) => {
       const start = i * per, end = (i + 1) * per; // days [start, end) of the challenge, 0-based
       const state = day - 1 >= end ? "past" : day > 0 && day - 1 >= start ? "today" : "future";
@@ -123,7 +138,8 @@ export function ProgressCells({ total, day }: { total: number; day: number }) {
 }
 
 export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId: string; name: string; variant: "home" | "projects" }) {
-  const { summary, failed } = useSummary();
+  const { summary, failed } = useSummary(projectId);
+  const href = challengeHref(projectId);
   const { item: layout } = useDisplaySettings();
   const color = appearanceFor(layout, projectId).color;
   const day = summary ? Math.max(0, Math.min(summary.totalDays, summary.dayNumber)) : 0;
@@ -137,12 +153,12 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
     </span>
     <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} />
   </>;
-  if (variant === "projects") return <Link href="/projects/30days" className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
+  if (variant === "projects") return <Link href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
     {body}
   </Link>;
   return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
-    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href="/projects/30days" className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link></span></span></div>
-    <Link href="/projects/30days" className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</Link>
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link></span></span></div>
+    <Link href={href} className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</Link>
   </article>;
 }

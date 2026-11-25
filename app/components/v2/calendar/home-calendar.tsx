@@ -59,7 +59,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   const load=()=>source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});void load();window.addEventListener("focus",load);
   return()=>{alive=false;window.removeEventListener("focus",load);};
  },[adding,source]);
- const permission=createPermission(status);
+ const permission=createPermission(status,t);
  const saved=()=>{read.retry();window.dispatchEvent(new Event("yongju-calendar-refresh"));};
  return <section className="v2-home-sec v2-home-schedule v2-role-schedule" aria-labelledby="agenda-h" id="agenda" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
   <div className="v2-home-sec-head">

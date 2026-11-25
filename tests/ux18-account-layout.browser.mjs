@@ -25,7 +25,7 @@ try{
  await mobile.unroute('**/api/display-settings');
  await p.goto(origin);await p.locator('[data-project-row]').first().waitFor();
  assert.equal(await p.getByText('Save a material',{exact:true}).count(),0);
- assert.equal(await p.getByRole('heading',{name:'Next Actions',exact:true}).count(),1);
+ assert.equal(await p.getByRole('heading',{name:'Projects',exact:true}).count(),1);
  await p.getByText('홈 화면 편집',{exact:true}).click();
  await p.getByRole('button',{name:'Move Beta fixture up',exact:true}).click();
  await p.getByRole('button',{name:'Move Needs Attention up',exact:true}).click();

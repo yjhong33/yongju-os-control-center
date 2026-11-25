@@ -73,7 +73,7 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
     <ReorderList label="Home sections" disabled={saving} onChange={setSectionDraft}
       items={sectionDraft.map(k => ({ id: k, label: t(SECTION_LABEL[k as SectionKey], SECTION_LABEL_KO[k as SectionKey]) }))} />
 
-    <h3 className="v2-section-label">{t("Next Actions cards", "다음 할 일 카드 순서")}</h3>
+    <h3 className="v2-section-label">{t("Project cards", "프로젝트 카드 순서")}</h3>
     {cards.length === 0 ? <p className="v2-empty">{t("No active projects to arrange.", "정렬할 프로젝트가 없어요")}</p>
       : <ReorderList label="Next Actions project cards" disabled={saving} onChange={setCardDraft}
         items={cardDraft.map(id => ({ id, label: titles.get(id) ?? "", lead: <ProjectSwatch projectId={id} /> }))} />}

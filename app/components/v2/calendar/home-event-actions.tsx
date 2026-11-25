@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {useT} from "../settings/preferences";
 import {CalendarApiError,describeCalendarError,createCalendarHttpSource} from "@/lib/integrations/calendar.mjs";
 import type {GoogleEvent} from "./calendar-view";
 import {createPermission,type CalendarStatus} from "./create-permission";
@@ -19,7 +20,8 @@ export default function HomeEventActions({event,mode,day,source,onSaved,onClose}
  // Delete opens with Cancel focused (calendar contract §5-4), so Enter never deletes by accident.
  useEffect(()=>{const node=dialog.current;node?.showModal();if(mode==="delete")cancel.current?.focus();return()=>node?.close();},[mode]);
  useEffect(()=>{let alive=true;source.status().then((s:CalendarStatus)=>{if(alive)setStatus(s);},()=>{if(alive)setStatus({state:"error"});});return()=>{alive=false;};},[source]);
- const permission=createPermission(status);
+ const t=useT();
+ const permission=createPermission(status,t);
  const reason=!event.organizerSelf?"Only events you organize can be changed here.":event.recurring?"Manage recurring events in Google Calendar.":event.otherAttendeeCount>0?"Manage events with guests in Google Calendar.":!permission.canEdit?permission.reason??"This connection can’t change events.":mode==="delete"&&status?.canDelete!==true?"This connection can’t delete events.":null;
  const finish=()=>{onSaved();notify(`Deleted “${event.title||"(No title)"}” from Google Calendar.`);onClose();};
  const remove=async()=>{
