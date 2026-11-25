@@ -35,10 +35,10 @@ const ORDER: Step[] = ["welcome", "name", "habits", "week", "place", "connect", 
 // Starter habits by what the person wants to change (2026-11-25, user: "more basic data so a first-timer can start at
 // once"). Small, concrete and checkable in a day; the item icon follows the words (item-icon.tsx).
 const FOCUS: Array<{ key: string; label: string; habits: string[] }> = [
-  { key: "body", label: "몸", habits: ["기상 후 물 한 잔", "10분 걷기", "스트레칭 5분", "계단으로 오르기", "채소 한 접시", "12시 전에 눕기"] },
-  { key: "mind", label: "마음", habits: ["감사한 일 하나 적기", "5분 명상", "하루 한 줄 일기", "휴대폰 없이 30분", "천천히 산책하기", "나에게 칭찬 한마디"] },
-  { key: "learn", label: "배움", habits: ["책 10쪽 읽기", "영어 단어 10개", "강의 하나 듣기", "배운 것 한 줄 정리", "글 한 문단 쓰기", "뉴스 하나 읽기"] },
-  { key: "life", label: "생활", habits: ["일찍 일어나기", "이불 정리하기", "책상 5분 정리", "지출 기록하기", "내일 할 일 3개 적기", "손톱 물어뜯지 않기"] },
+  { key: "body", label: "몸", habits: ["아침 물 한 잔", "10분 걷기", "스트레칭", "계단 오르기", "채소 챙기기", "일찍 잠들기"] },
+  { key: "mind", label: "마음", habits: ["감사 한 줄", "5분 명상", "한 줄 일기", "폰 없이 30분", "천천히 산책", "나 칭찬하기"] },
+  { key: "learn", label: "배움", habits: ["책 10쪽 읽기", "단어 10개", "강의 하나", "배운 것 정리", "글 한 문단", "뉴스 한 편"] },
+  { key: "life", label: "생활", habits: ["일찍 일어나기", "이불 정리", "책상 정리", "지출 기록", "내일 계획 적기", "손톱 안 물기"] },
 ];
 // One-tap ideas for this week's theme.
 const WEEK_IDEAS = ["천천히, 꾸준히", "나를 돌보는 한 주", "작은 성취 쌓기", "정리하는 한 주", "새로운 시작"];
@@ -275,9 +275,9 @@ export default function OnboardingFlow() {
         <h1 className="cf-title cf-title-lg cf-kr cf-s2">30일,<br />내가 변하기 위한 시간</h1>
         <p className="cf-hand cf-s3"><span>하루 한 칸이면 충분해요</span></p>
         <ul className="cf-promise cf-s4" aria-label="30 Days에서 할 수 있는 일">
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.habits}</span><span><b>매일 체크하는 작은 습관</b><small>30일 동안 하루 한 번</small></span></li>
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.week}</span><span><b>이번 주에 거는 한마디</b><small>홈 맨 위에 걸어둬요</small></span></li>
-          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.ready}</span><span><b>곁에서 건네는 응원</b><small>흔들리는 날에도</small></span></li>
+          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.habits}</span><b>매일 한 칸, 작은 습관</b></li>
+          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.week}</span><b>이번 주에 거는 한마디</b></li>
+          <li><span className="cf-promise-ico" aria-hidden="true">{ICONS.ready}</span><b>흔들릴 때 건네는 응원</b></li>
         </ul>
       </div></div>
       <div className="cf-actions cf-s5"><button type="button" className="cf-btn" disabled={!ready} onClick={() => go("name")}>시작하기</button><p className="cf-foot">1분이면 준비돼요</p></div>
@@ -298,18 +298,18 @@ export default function OnboardingFlow() {
     const own = habits.filter(label => !FOCUS.some(item => item.habits.includes(label)));
     body = <>
       <div className="cf-center cf-center-top"><div className="cf-stack">
-        {heading(`Day 1 · ${md(today)}`, "30일 동안 키울 습관을 골라요", "작게 시작할수록 오래 가요")}
+        {heading(`Day 1 · ${md(today)}`, "어떤 습관을 키울까요?", "작게 시작할수록 오래 가요")}
         <div className="cf-focus cf-s4" role="tablist" aria-label="분야">
           {FOCUS.map(item => <button key={item.key} type="button" role="tab" aria-selected={item.key === focus} className="cf-focus-tab" onClick={() => setFocus(item.key)}>{item.label}{item.habits.some(label => habits.includes(label)) && <i aria-hidden="true" />}</button>)}
         </div>
         <div className="cf-habits cf-s4" role="group" aria-label={`${group.label} 습관`} key={group.key}>
           {[...group.habits, ...own].map(label => <button key={label} type="button" className="cf-habit" aria-pressed={habits.includes(label)} disabled={!habits.includes(label) && habits.length >= HABIT_MAX} onClick={() => toggleHabit(label)}>
-            <span className="cf-habit-ico"><ItemIcon label={label} size={18} /></span><span className="cf-habit-label">{label}</span>{habits.includes(label) && <span className="cf-habit-check"><Check /></span>}
+            <span className="cf-habit-ico">{habits.includes(label) ? <Check /> : <ItemIcon label={label} size={18} />}</span><span className="cf-habit-label">{label}</span>
           </button>)}
         </div>
         <form className="cf-add cf-s4" onSubmit={event => { event.preventDefault(); addDraft(); }}>
           <label htmlFor="cf-habit" className="cf-sr">직접 입력</label>
-          <input id="cf-habit" className="cf-field cf-field-sm" type="text" placeholder="나만의 습관 직접 쓰기" enterKeyHint="done" maxLength={HABIT_LEN} value={habitDraft} onChange={event => setHabitDraft(event.target.value)} />
+          <input id="cf-habit" className="cf-field cf-field-sm" type="text" placeholder="직접 쓰기" enterKeyHint="done" maxLength={HABIT_LEN} value={habitDraft} onChange={event => setHabitDraft(event.target.value)} />
           <button type="submit" className="cf-mini" disabled={!habitDraft.trim() || habits.length >= HABIT_MAX}>추가</button>
         </form>
       </div></div>
@@ -321,7 +321,7 @@ export default function OnboardingFlow() {
   } else if (step === "week") {
     body = <form onSubmit={event => void saveWeek(event)} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading("This week", <>이번 주는<br />어떤 한 주로 만들까요?</>, "홈 맨 위에 걸어둘게요")}
+        {heading("This week", "이번 주의 한마디는?", "홈 맨 위에 걸어둘게요")}
         <div className="cf-name cf-name-wide cf-s4">
           <label htmlFor="cf-week" className="cf-sr">이번 주 테마</label>
           <input id="cf-week" className="cf-field" type="text" placeholder="한 단어도 좋아요" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
@@ -338,7 +338,7 @@ export default function OnboardingFlow() {
   } else if (step === "place") {
     body = <>
       <div className="cf-center"><div className="cf-stack">
-        {heading("Weather", "오늘 날씨도 함께 볼까요?", "홈의 하늘이 날씨를 따라 바뀌어요")}
+        {heading("Weather", "날씨도 함께 볼까요?", "하늘이 날씨를 따라 바뀌어요")}
         <div className="cf-icon cf-s4" aria-hidden="true">{ICONS.place}</div>
       </div></div>
       <div className="cf-actions cf-s5">
@@ -365,7 +365,7 @@ export default function OnboardingFlow() {
   } else {
     body = <>
       <div className="cf-center cf-center-top"><div className="cf-stack">
-        {heading("Day 1", <>{shownName ? <>{shownName}님의 30일이<br />시작됐어요</> : <>당신의 30일이<br />시작됐어요</>}</>, "오늘이 첫 번째 칸이에요")}
+        {heading(shownName ? `Day 1 · ${shownName}` : "Day 1", "30일이 시작됐어요", "오늘이 첫 번째 칸이에요")}
         <div className="cf-letter cf-s4">
           <p className="cf-letter-dates"><span>{md(summary?.start ?? today)}</span><i aria-hidden="true" /><span>{md(summary?.end ?? addDays(today, 29))}</span></p>
           {(summary?.items.length ? summary.items : habits).length > 0 && <ul className="cf-letter-list">

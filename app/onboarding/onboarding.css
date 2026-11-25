@@ -98,8 +98,7 @@ html[data-theme="dark"] .cf-cloud { background: rgb(200 204 240 / .1); }
 .cf-promise li + li { border-top: 1px solid var(--cf-hairline); }
 .cf-promise-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: rgb(87 75 144 / .1); color: var(--cf-violet); }
 .cf-promise-ico svg { width: 22px; height: 22px; }
-.cf-promise b { display: block; font-size: 15px; font-weight: 600; color: var(--cf-ink); }
-.cf-promise small { display: block; margin-top: 1px; font-size: 13px; color: var(--cf-muted); }
+.cf-promise b { font-size: 15px; font-weight: 600; color: var(--cf-ink); }
 .cf-foot { margin: 0; min-height: 20px; font-size: 12.5px; line-height: 18px; color: var(--cf-faint); text-align: center; }
 
 /* Name field (§9: visible label, ≥16px to avoid iOS zoom). */
@@ -188,8 +187,9 @@ html[data-theme="dark"] .cf-habit[aria-pressed="true"] { background: rgb(179 168
 .cf-habit-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: rgb(255 255 255 / .7); color: var(--cf-violet); }
 html[data-theme="dark"] .cf-habit-ico { background: rgb(255 255 255 / .12); }
 .cf-habit-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 19px; word-break: keep-all; }
-.cf-habit-check { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--cf-violet); color: var(--cf-on-violet); }
-.cf-habit-check svg { width: 12px; height: 12px; }
+.cf-habit[aria-pressed="true"] .cf-habit-ico { background: var(--cf-violet); color: var(--cf-on-violet); } /* picked: the icon turns into a check */
+.cf-habit-ico > svg { width: 18px; height: 18px; }
+.cf-habit-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cf-root .v2-item-icon { color: var(--cf-violet); }
 .cf-root .v2-item-icon[data-hue="gold"], .cf-root .v2-item-icon[data-hue="honey"] { color: #C27A1E; }
 .cf-root .v2-item-icon[data-hue="apricot"] { color: #C2602E; }
@@ -221,3 +221,21 @@ html[data-theme="dark"] .cf-root .v2-item-icon[data-hue] { filter: brightness(1.
   .cf-letter { margin-top: 18px; padding: 14px 16px; } .cf-letter-list { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .cf-habits { animation: none; } }
+
+/* Floating (2026-11-25, user: "the boxes should feel like they float"): glass cards drift up and down by a few pixels,
+   each on its own slow phase, through the independent `translate` property so a press (transform: scale) still works. */
+@keyframes cf-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.cf-promise, .cf-letter, .cf-name .cf-field, .cf-conn-row, .cf-habit, .cf-icon > svg { animation: cf-bob 6.4s ease-in-out infinite; }
+.cf-habit:nth-child(2n) { animation-duration: 7.2s; animation-delay: -2.4s; }
+.cf-habit:nth-child(3n) { animation-duration: 5.8s; animation-delay: -4.1s; }
+.cf-habit:nth-child(4n+1) { animation-delay: -1.2s; }
+.cf-conn-row + .cf-conn-row { animation-delay: -3s; }
+.cf-promise, .cf-letter { box-shadow: 0 18px 40px -18px rgb(60 45 110 / .35); }
+.cf-habit, .cf-conn-row { box-shadow: 0 10px 24px -14px rgb(60 45 110 / .3); }
+html[data-theme="dark"] :is(.cf-promise, .cf-letter, .cf-habit, .cf-conn-row) { box-shadow: 0 16px 36px -18px rgb(0 0 0 / .6); }
+@media (prefers-reduced-motion: reduce) { .cf-promise, .cf-letter, .cf-name .cf-field, .cf-conn-row, .cf-habit, .cf-icon > svg { animation: none; } }
+html[data-motion="reduce"] :is(.cf-promise, .cf-letter, .cf-name .cf-field, .cf-conn-row, .cf-habit, .cf-icon > svg) { animation: none; }
+/* The welcome card and the Day 1 letter also rise in with their step: both animations, rise first. */
+.cf-promise.cf-s4, .cf-letter.cf-s4 { animation: cf-rise 1400ms cubic-bezier(.22, 1, .36, 1) 1500ms both, cf-bob 6.4s ease-in-out 2900ms infinite; }
+@media (prefers-reduced-motion: reduce) { .cf-promise.cf-s4, .cf-letter.cf-s4 { animation: none; } }
+html[data-motion="reduce"] :is(.cf-promise.cf-s4, .cf-letter.cf-s4) { animation: none; }
