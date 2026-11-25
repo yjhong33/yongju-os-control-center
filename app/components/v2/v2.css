@@ -906,8 +906,9 @@ html[data-theme="dark"] .v2-btn-danger { color: #2B0B12 !important; }
   pointer-events: none; opacity: 0; transition: opacity var(--v2-dur) var(--v2-ease);
   background: linear-gradient(to bottom, var(--v2-bg) 0, var(--v2-bg) env(safe-area-inset-top), transparent 100%); }
 html[data-scrolled] .v2-top-fade { opacity: 1; visibility: visible; }
-/* Hidden, not only transparent, at rest: some WebKit builds still paint a backdrop blur at opacity 0 (2026-11-25). */
-html:not([data-scrolled]) .v2-top-fade { visibility: hidden; }
+/* Not rendered at all at rest (2026-11-25, user: Home still showed the top blur on iPhone): WebKit can keep painting a
+   backdrop blur for an element at opacity 0 or visibility hidden, so the layer is removed until the page scrolls. */
+html:not([data-scrolled]) .v2-top-fade { display: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 @media (min-width: 1024px) { .v2-top-fade { left: 220px; height: 28px; } }
 @media (prefers-reduced-motion: reduce) { .v2-top-fade { transition: none; } }
 
