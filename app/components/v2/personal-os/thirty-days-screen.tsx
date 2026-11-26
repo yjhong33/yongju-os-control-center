@@ -10,12 +10,15 @@ import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
 import MentorNote from "../mentor/mentor-note";
 import { lineForDay } from "../mentor/mentor";
-import { appearanceFor, useDisplaySettings } from "../home/display-settings";
+import { COLOR_PRESETS, ICONS, ICON_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset, type IconPreset } from "../home/display-settings";
+const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
+// Korean colour names, as in Edit project (project-form.tsx).
+const COLOR_KO: Record<ColorPreset, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
 
-/** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 66 days is the
- *  average time a habit takes to settle (Lally et al., 2010). Months count calendar months from the start. */
+/** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 60 days replaces
+ *  66 (2026-11-26, user: "기간이 66일이 아니라 60일"). Months count calendar months from the start. */
 const DURATIONS: Array<{ label: string; days?: number; months?: number }> = [
-  { label: "30일", days: 30 }, { label: "66일", days: 66 }, { label: "90일", days: 90 }, { label: "6개월", months: 6 }, { label: "1년", months: 12 },
+  { label: "30일", days: 30 }, { label: "60일", days: 60 }, { label: "90일", days: 90 }, { label: "6개월", months: 6 }, { label: "1년", months: 12 },
 ];
 const endFor = (start: string, d: { days?: number; months?: number }) => {
   if (d.days) return addDays(start, d.days - 1);
@@ -30,7 +33,9 @@ import ThirtyDaysManage from "./thirty-days-manage";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
 import { ProgressCells } from "../home/thirty-days-home-card";
-import { MissPanel, ObservationsPanel } from "./thirty-days-misses";
+import { ObservationsPanel } from "./thirty-days-misses";
+import ThirtyDaysReport from "./thirty-days-report";
+import { CalendarDensityPanel } from "./thirty-days-calendar";
 import { useTabSwipe } from "../tab-swipe";
 
 type PageState = "loading" | "ready" | "missing" | "error";
@@ -118,6 +123,11 @@ function ThirtyDaysScreen() {
   const [periodOpen, setPeriodOpen] = useState(false);
   const [periodDraft, setPeriodDraft] = useState({ start: "", end: "" });
   const [titleDraft, setTitleDraft] = useState("");
+  // Colour (2026-11-26, user: "챌린지 편집에서 색상 변경, 바깥 카드 색도 동기화"): the same per-project appearance as Edit
+  // project, so the Home/Projects cards and this cover follow it.
+  const [colorDraft, setColorDraft] = useState<ColorPreset | null>(null);
+  // Icon (2026-11-26, user: "아이콘 변경 가능"): saved in the same appearance as the colour.
+  const [iconDraft, setIconDraft] = useState<IconPreset | null>(null);
   const { item: display } = useDisplaySettings();
   const [periodSaving, setPeriodSaving] = useState(false);
   const [periodError, setPeriodError] = useState("");
@@ -229,7 +239,7 @@ function ThirtyDaysScreen() {
 
   const openPeriod = () => {
     if (!view) return;
-    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(name); setPeriodError(""); setPeriodOpen(open => !open);
+    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(name); setColorDraft(appearanceFor(display, projectId).color); setIconDraft(appearanceFor(display, projectId).icon); setPeriodError(""); setPeriodOpen(open => !open);
   };
   const periodProblem = !isIsoDate(periodDraft.start) || !isIsoDate(periodDraft.end) ? "시작일과 종료일을 선택해 주세요."
     : periodDraft.end < periodDraft.start ? "종료일은 시작일과 같거나 그 이후여야 해요."
@@ -248,6 +258,15 @@ function ThirtyDaysScreen() {
         setProjectTitle(projectId, title);
       }
       if (periodDraft.start !== view.experiment.startDate || periodDraft.end !== view.experiment.endDate) await thirtyDaysApi.updatePeriod(projectId, periodDraft.start, periodDraft.end);
+      const look = appearanceFor(display, projectId);
+      if ((colorDraft && colorDraft !== look.color) || (iconDraft && iconDraft !== look.icon)) {
+        await refreshDisplaySettings();
+        const { item } = readDisplaySettings();
+        if (!item) throw new Error("색을 저장하지 못했어요. 다시 시도해 주세요.");
+        const base = item.projectAppearance[projectId] ?? { iconPreset: null, colorPreset: null };
+        try { await saveDisplaySettings({ expectedVersion: item.version, sectionOrder: item.sectionOrder, projectOrder: item.projectOrder, projectAppearance: { ...item.projectAppearance, [projectId]: { ...base, colorPreset: colorDraft ?? base.colorPreset, iconPreset: iconDraft ?? base.iconPreset } } }); }
+        catch { throw new Error("색·아이콘을 저장하지 못했어요. 다시 시도해 주세요."); }
+      }
       setPeriodOpen(false); setUrl({ date: null });
       await loadDay(realToday || undefined);
       setRefreshKey(key => key + 1); showNotice(`저장했어요 · ${short(periodDraft.start)} – ${short(periodDraft.end)}`);
@@ -399,10 +418,6 @@ function ThirtyDaysScreen() {
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
   </li>;
-  // Yesterday's misses, one tap away on today when the server keeps reasons (history's second-to-last column).
-  const yesterdayOfToday = addDays(today, -1);
-  const missedYesterday = isToday && view.items.some(item => item.miss !== undefined) && yesterdayOfToday >= view.experiment.startDate
-    ? view.history.filter(row => row.days.length > 1 && row.days[row.days.length - 2] === "missed").length : 0;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
@@ -428,6 +443,9 @@ function ThirtyDaysScreen() {
         <ProgressCells grid total={view.experiment.totalDays} day={view.experiment.dayNumber > view.experiment.totalDays ? view.experiment.totalDays + 1 : Math.max(0, view.experiment.dayNumber)} />
       </div>
 
+      {/* 30일 리포트 (2026-11-26): on the last day and after, first thing on the record tab. */}
+      {view.experiment.dayNumber >= view.experiment.totalDays && tab === "log" && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
+
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
         {head("period-title", "챌린지 설정", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
         <label className="v2-label">이름<input className="v2-control" value={titleDraft} maxLength={60} placeholder={THIRTY_DAYS_NAME} onChange={event => setTitleDraft(event.target.value)} /></label>
@@ -436,8 +454,12 @@ function ThirtyDaysScreen() {
           <label className="v2-label">종료일<input className="v2-control" type="date" required value={periodDraft.end} min={periodDraft.start || undefined} onChange={event => setPeriodDraft(d => ({ ...d, end: event.target.value }))} /></label>
         </div>
         <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{DURATIONS.map(d => { const end = isIsoDate(periodDraft.start) ? endFor(periodDraft.start, d) : ""; return <button key={d.label} type="button" className="v2-30d-chip" aria-pressed={Boolean(end) && periodDraft.end === end} disabled={!end} onClick={() => setPeriodDraft(p => ({ ...p, end }))}>{d.label}</button>; })}</div>
+        <div className="v2-preset-row v2-preset-scroll v2-30d-icons" role="radiogroup" aria-label="아이콘">{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={colorDraft ?? undefined}>
+          <input type="radio" name="challenge-icon" value={key} checked={iconDraft === key} onChange={() => setIconDraft(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{ICON_KO[key] ?? ICONS[key].label}</span></label>; })}</div>
+        <div className="v2-preset-row v2-30d-colors" role="radiogroup" aria-label="색">{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
+          <input type="radio" name="challenge-color" value={key} checked={colorDraft === key} onChange={() => setColorDraft(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLOR_KO[key]}</span></label>)}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
-        <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
+        <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name && colorDraft === appearanceFor(display, projectId).color && iconDraft === appearanceFor(display, projectId).icon)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}
       {remover.dialog}
 
@@ -472,11 +494,7 @@ function ThirtyDaysScreen() {
         </div> : <ThirtyDaysManage key="manage" view={view} listed={listed} projectId={projectId} startAdding={startAdding} refresh={async () => { await refreshDay(projectId, view.date); }} notify={text => showNotice(text)} onArchive={archive} />}
       </section>
 
-      {/* 놓친 이유 (C3, 2026-11-26): on a closed day, why each unchecked item was missed. */}
-      {view.date < today && !editMode && <MissPanel projectId={projectId} date={view.date} items={view.items}
-        onSaved={(itemId, miss) => setView(current => current ? { ...current, items: current.items.map(row => row.id === itemId ? { ...row, miss } : row) } : current)} />}
-      {/* Today: yesterday's misses are one tap away when the server keeps reasons (history's second-to-last column). */}
-      {missedYesterday > 0 && <button type="button" className="v2-30d-chip v2-30d-miss-prompt" onClick={() => changeDate(yesterdayOfToday)}>어제 놓친 {missedYesterday}개 · 이유 남기기</button>}
+      {/* 놓친 이유 was removed on 2026-11-26 (user); stored reasons stay in D1, nothing asks for them. */}
 
       <section className="v2-panel v2-30d-panel v2-30d-cal-panel" aria-labelledby="cal-title">
         {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
@@ -494,7 +512,7 @@ function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title">
-        {head("reflection-title", "Daily Reflection", NotePencil, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
+        {head("reflection-title", "하루 회고", NotePencil, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
         <div className="v2-30d-prompts"><b>생각해 볼 질문</b><ul>{PROMPTS.map(prompt => <li key={prompt}>{prompt}</li>)}</ul></div>
         <label htmlFor="thirty-day-reflection" className="v2-30d-label">{isToday ? "오늘의 코멘트" : `${short(view.date)} 코멘트`}</label>
         <textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" lang="ko" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder={"질문에 하나씩 답하지 않아도 돼요.\n떠오르는 대로 적어 주세요."} />
@@ -508,8 +526,11 @@ function ThirtyDaysScreen() {
       </div>
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
+        {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
+        {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
         <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         <ObservationsPanel projectId={projectId} refreshKey={refreshKey} />
+        <CalendarDensityPanel projectId={projectId} startDate={view.experiment.startDate} endDate={view.experiment.endDate} today={today} refreshKey={refreshKey} />
       </div>}
       </div>
 

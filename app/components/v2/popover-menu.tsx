@@ -82,7 +82,7 @@ export default function PopoverMenu({ label, items, children, triggerClassName =
         style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, maxHeight: pos?.maxHeight }}>
         {items.map(item => {
           const Icon = item.icon;
-          const body = <>{Icon && <Icon size={18} aria-hidden="true" className="v2-pop-icon" />}<span className="v2-pop-label">{item.label}</span>{item.dot && <span className="v2-pop-dot"><span className="v2-sr-only">(new)</span></span>}</>;
+          const body = <>{Icon && <span className="v2-pop-tile" aria-hidden="true"><Icon size={16} strokeWidth={2} className="v2-pop-icon" /></span>}<span className="v2-pop-label">{item.label}</span>{item.dot && <span className="v2-pop-dot"><span className="v2-sr-only">(new)</span></span>}</>;
           const common = { role: item.checked === undefined ? "menuitem" : "menuitemcheckbox", "aria-checked": item.checked, "aria-disabled": item.disabled || undefined, tabIndex: -1, className: "v2-pop-item", "data-danger": item.danger || undefined } as const;
           return <div key={item.key} role="none">
             {item.separatorBefore && <div role="separator" className="v2-pop-sep" />}

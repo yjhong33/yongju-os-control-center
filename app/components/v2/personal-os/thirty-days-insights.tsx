@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Info, Lightbulb, RefreshCw } from "lucide-react";
 import { ArrowCounterClockwise, CalendarCheck, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { computeThirtyDayInsights, coverageDates, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
+import { computeThirtyDayInsights, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
 
@@ -45,7 +45,7 @@ function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: strin
 }
 
 /**
- * Insights tab. Reads only the existing day endpoint (one request per 4 days elapsed) and computes with the shared module.
+ * Insights tab. Shares one bounded server record read across panels; period filters use the unchanged local calculation.
  * It is mounted hidden right after the log loads; refreshKey re-reads quietly (the last result stays on screen meanwhile).
  */
 export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void }) {
@@ -84,19 +84,22 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
   }, [experiment.startDate, experiment.endDate, today, refreshKey]);
   const [baseItemId, setBaseItemId] = useState<string | null>(null);
   const loaded = useRef(false);
+  const readVersion = useRef(0);
 
   const load = useCallback(async () => {
+    const version = ++readVersion.current;
     if (!loaded.current) setState({ kind: "loading" });
     try {
-      const dates = coverageDates({ startDate: experiment.startDate, endDate: experiment.endDate, today });
-      const views = await Promise.all(dates.map(date => thirtyDaysApi.day(experiment.id, date)));
+      const result = await thirtyDaysApi.insights(experiment.id);
+      if(version !== readVersion.current)return;
       loaded.current = true;
-      setState({ kind: "ready", record: mergeDayViews(views) });
+      setState({ kind: "ready", record: result.record });
     } catch (error) {
+      if(version !== readVersion.current)return;
       if (!loaded.current) setState({ kind: "error", message: error instanceof Error ? error.message : "인사이트를 불러오지 못했어요." });
     }
   }, [experiment.id, experiment.startDate, experiment.endDate, today]);
-  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load, refreshKey]);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => {window.clearTimeout(timer);readVersion.current++;}; }, [load, refreshKey]);
 
   const record = state.kind === "ready" ? state.record : null;
   // Items still on the list, including one resting today on its weekday (2026-11-21), are not "deleted" here.

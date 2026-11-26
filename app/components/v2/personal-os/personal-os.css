@@ -775,3 +775,38 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-root .v2-30d-progress-panel { padding: 14px 16px; }
 .v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid] { grid-auto-rows: 8px; row-gap: 4px; }
 .v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid][data-rows="six"] { grid-auto-rows: 5px; row-gap: 2px; }
+.v2-30d-pages { scroll-padding-inline: 2px; } /* pages snap inside the same 2px padding (design audit) */
+.v2-root .v2-30d-colors { margin-top: 2px; } /* 색 (2026-11-26): same presets as Edit project */
+
+/* 30일 리포트 + 다음 30일 (2026-11-26). */
+.v2-30d-report-hero { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; }
+.v2-30d-report-hero b { font-size: 34px; line-height: 1; font-weight: 700; color: var(--v2-primary-ink, var(--v2-primary)); }
+.v2-30d-report-hero small { font-size: 18px; margin-left: 1px; }
+.v2-30d-report-hero span { font-size: 13px; color: var(--v2-text-3); }
+.v2-30d-report-items { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.v2-30d-report-items li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr) 40px; align-items: center; gap: 10px; font-size: 14px; }
+.v2-30d-report-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--v2-text); }
+.v2-30d-report-bar { height: 6px; border-radius: 3px; background: var(--v2-seg-bg); overflow: hidden; }
+.v2-30d-report-bar i { display: block; height: 100%; border-radius: 3px; background: var(--v2-primary); }
+.v2-30d-report-items b { text-align: right; font-size: 13px; color: var(--v2-text-2); }
+.v2-30d-report-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 13.5px; border-top: 1px solid var(--v2-line); padding-top: 10px; }
+.v2-30d-report-facts dt { color: var(--v2-text-3); font-weight: 600; }
+.v2-30d-report-facts dd { margin: 0; color: var(--v2-text); }
+.v2-30d-next { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--v2-line); display: flex; flex-direction: column; gap: 12px; }
+.v2-30d-next-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-30d-next-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.v2-30d-next-items li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.v2-30d-next-label { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-30d-next-label[data-drop] { color: var(--v2-text-3); text-decoration: line-through; }
+.v2-30d-next-edit { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+.v2-30d-seg { display: inline-flex; padding: 2px; border-radius: 10px; background: var(--v2-seg-bg); }
+.v2-30d-seg button { min-height: 36px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 13px; }
+.v2-30d-seg button[aria-checked="true"] { background: var(--v2-surface); color: var(--v2-text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.v2-30d-next .v2-30d-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.v2-30d-next-start { width: 100%; min-height: 48px; justify-content: center; gap: 6px; }
+/* 일정과 습관 (N3, 2026-11-26): busy vs usual days, same bars as the report. */
+.v2-30d-density { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.v2-30d-density li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr) 40px; align-items: center; gap: 10px; font-size: 14px; }
+.v2-30d-density small { display: block; font-size: 12px; color: var(--v2-text-3); }
+.v2-30d-density b { text-align: right; font-size: 13px; color: var(--v2-text-2); }
+.v2-30d-density-line { margin: 10px 0 0; font-size: 13.5px; color: var(--v2-text); }

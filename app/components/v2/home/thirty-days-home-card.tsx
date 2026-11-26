@@ -156,11 +156,11 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
     <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
   </>;
   if (variant === "projects") return <Link href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
-    <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
+    <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><span className="v2-kind-tag" data-kind="habit">습관</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
     {body}
   </Link>;
   return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
-    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link></span></span></div>
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link><span className="v2-kind-tag" data-kind="habit">습관</span></span></span></div>
     <Link href={href} className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</Link>
   </article>;
 }

@@ -501,3 +501,27 @@ html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar i, html[data-theme] .v
 /* This week's label on Home: a warm tag. */
 .home-hero .hh-week-label { background: var(--v2-warm-bg, rgb(255 255 255 / .7)); color: var(--v2-warm, #C9741F); }
 .home-hero[data-period="night"] .hh-week-label, html[data-theme="dark"] .home-hero .hh-week-label { background: rgb(242 180 108 / .2); color: #F6C68E; }
+
+/* ---------- Popover menu, dusk edition (2026-11-26, user: "the ⋯ popup looks off — make it calm and in tone") ----------
+   Solid card with a violet-tinted shadow and an 18px radius; each icon in a small tinted tile like the section headers;
+   hairline (not dashed) separators inset to the text; a soft drop-in. Loaded last, so it wins over v2.css and theme-light. */
+html .v2-root .v2-pop, html .v2-pop { min-width: 224px; padding: 6px; border-radius: 18px;
+  background: var(--v2-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--v2-primary) 12%, var(--v2-line));
+  box-shadow: 0 14px 36px rgb(46 36 92 / .16), 0 3px 8px rgb(46 36 92 / .08);
+  transform-origin: top right; animation: v2-pop-dusk .2s cubic-bezier(.2, .9, .3, 1.15) both; }
+html[data-theme="dark"] .v2-pop { box-shadow: 0 18px 44px rgb(0 0 0 / .5), 0 0 0 .5px rgb(255 255 255 / .06); }
+html .v2-pop[data-above] { transform-origin: bottom right; animation-name: v2-pop-dusk-up; }
+html .v2-pop { -webkit-backdrop-filter: none; backdrop-filter: none; } /* solid: nothing behind reads through */
+html[data-theme="dark"] .v2-pop { background: var(--v2-elevated, var(--v2-surface)); }
+@keyframes v2-pop-dusk { from { opacity: 0; transform: translateY(-6px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes v2-pop-dusk-up { from { opacity: 0; transform: translateY(6px) scale(.95); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html .v2-pop { animation: none; } }
+html .v2-pop-item { min-height: 46px; gap: 12px; padding: 0 12px 0 8px; border-radius: 12px; font-size: 15px; font-weight: 500; letter-spacing: -.01em; transition: background-color .12s; }
+html .v2-pop-item:hover, html .v2-pop-item:focus-visible, html .v2-pop-item:active { background: color-mix(in srgb, var(--v2-primary) 9%, transparent); }
+html .v2-pop-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+  background: color-mix(in srgb, var(--v2-primary) 11%, transparent); color: var(--v2-primary-ink, var(--v2-primary)); }
+html .v2-pop-tile .v2-pop-icon { color: inherit; }
+html .v2-pop-item[data-danger] .v2-pop-tile { background: color-mix(in srgb, var(--v2-danger) 12%, transparent); color: var(--v2-danger); }
+html .v2-pop-item[aria-checked="true"] .v2-pop-tile { background: var(--v2-primary); color: var(--v2-on-primary, #fff); }
+html .v2-pop-sep { height: 1px; margin: 4px 12px 4px 50px; border: 0; background: color-mix(in srgb, var(--v2-line) 80%, transparent); }

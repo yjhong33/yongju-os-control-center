@@ -95,9 +95,10 @@ const ymd = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: KST }).
 /** Today / Yesterday / This week (last 7 days) / "October 2026"-style month groups, newest first. */
 export function groupLabel(ms: number, now = Date.now()) {
   const day = ymd(ms), today = ymd(now), yesterday = ymd(now - 86_400_000);
-  if (day === today) return "Today";
-  if (day === yesterday) return "Yesterday";
-  if (now - ms < 7 * 86_400_000) return "This week";
+  const ko = dateLocale().startsWith("ko"); // Korean by default (2026-11-26: "TODAY / THIS WEEK" read in English)
+  if (day === today) return ko ? "오늘" : "Today";
+  if (day === yesterday) return ko ? "어제" : "Yesterday";
+  if (now - ms < 7 * 86_400_000) return ko ? "이번 주" : "This week";
   const sameYear = day.slice(0, 4) === today.slice(0, 4);
   return new Intl.DateTimeFormat(dateLocale(), { timeZone: KST, month: "long", ...(sameYear ? {} : { year: "numeric" }) }).format(ms);
 }

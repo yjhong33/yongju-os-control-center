@@ -1,7 +1,7 @@
 // C3/C5 UI (2026-11-26, owner decisions in docs/contracts/thirty-days-day30-and-project-progress.md).
 // Built Worker, isolated D1 (0037 + 0038), synthetic owner, 390px with the iPhone safe area, Light:
-// - a goal project behind its pace shows compact cells (no ahead/behind label, 2026-11-26) on its Projects and Home cards, and comes first on Home;
-// - 30 Days today offers "어제 놓친 N개 · 이유 남기기"; on that day a cause chip and a note save (read back from the day API);
+// - a goal project behind its pace shows compact cells (no ahead/behind label, 2026-11-26) on its Projects and Home cards, in the saved Home order;
+// - 30 Days shows no 놓친 이유 UI (removed 2026-11-26); cards carry a 습관 / 프로젝트 tag;
 // - after three picks, Insights shows the top reasons.
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
@@ -38,21 +38,18 @@ try{await h.login();
  // Home: the behind project first.
  await p.goto(origin+'/');await p.locator('.v2-pj-card .v2-goal-cells').first().waitFor({timeout:20000});
  const names=await p.locator('article.v2-pj-card:not(.v2-30d-pj) .v2-pj-name-text').allTextContents();
- assert.equal(names[0],'마감 프로젝트','behind project first on Home: '+names.join(', '));
+ assert.ok(names.includes('마감 프로젝트'),'goal project card on Home: '+names.join(', ')); // no behind-first ordering (removed 2026-11-26)
  await p.locator('article.v2-pj-card',{hasText:'마감 프로젝트'}).screenshot({path:`${out}/home-card.png`});
- // 30 Days: yesterday's misses.
- await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);
- const prompt=p.getByRole('button',{name:/어제 놓친 2개 · 이유 남기기/});await prompt.waitFor({timeout:20000});await p.screenshot({path:`${out}/30d-today-prompt.png`});
- await prompt.tap();const panel=p.locator('.v2-30d-miss');await panel.waitFor();
- const row=panel.locator('.v2-30d-miss-row',{hasText:'영어 단어'});
- for(const label of ['피곤','야근','약속'])await row.getByRole('button',{name:label,exact:true}).tap();
- await row.getByText('저장됨').waitFor();assert.equal(await row.getByRole('button',{name:'잊음',exact:true}).isDisabled(),true,'at most three');
- await row.getByRole('textbox').fill('회식');await row.getByRole('textbox').blur();await p.waitForTimeout(800);
- await panel.screenshot({path:`${out}/30d-miss-panel.png`});
- const day=await api(`/api/life/30days/projects/${encodeURIComponent(cid)}/day?date=${kst(-1)}`);
- const saved=day.items.find(x=>x.label==='영어 단어').miss;assert.deepEqual(saved,{causes:['tired','overtime','plans'],note:'회식'},'saved on the server');
- // Insights: top reasons after three picks.
- await p.getByRole('tab',{name:/인사이트/}).tap();const obs=p.locator('section[aria-labelledby="ins-observe"]');await obs.waitFor({timeout:20000});
- assert.match(await obs.innerText(),/피곤/);await obs.scrollIntoViewIfNeeded();await p.waitForTimeout(700);await obs.screenshot({path:`${out}/30d-insights-reasons.png`});
- console.log('PASS C3/C5 UI: goal cells and behind label on cards, behind first on Home, missed reasons saved, Insights top reasons');
+ // 30 Days: 놓친 이유 was removed (2026-11-26, user) — no prompt, no reason panel, no reasons in Insights.
+ await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);await p.locator('.v2-30d-progress-panel').waitFor({timeout:20000});await p.waitForTimeout(1500);
+ assert.equal(await p.getByText(/어제 놓친/).count(),0,'no yesterday prompt');
+ await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}&date=${kst(-1)}`);await p.waitForTimeout(2500);
+ assert.equal(await p.locator('.v2-30d-miss').count(),0,'no reason panel on a past day');
+ await p.getByRole('tab',{name:/인사이트/}).tap();await p.waitForTimeout(2500);assert.equal(await p.getByText('놓친 이유').count(),0,'no reasons in Insights');
+ // Habit/project tags on the Projects grid.
+ await p.goto(origin+'/projects');await p.locator('.v2-project-card').first().waitFor();
+ assert.equal(await p.locator('.v2-project-card',{hasText:'마감 프로젝트'}).locator('.v2-kind-tag').textContent(),'프로젝트');
+ assert.equal(await p.locator('.v2-30d-pj',{hasText:'꾸준한 공부'}).first().locator('.v2-kind-tag').textContent(),'습관');
+ await p.locator('.v2-project-grid').screenshot({path:`${out}/projects-kind-tags.png`});
+ console.log('PASS C3/C5 UI: goal cells on cards (no label, saved Home order), no missed-reason UI, habit/project tags');
 }finally{await b?.close();await h.close?.();}process.exit(0);

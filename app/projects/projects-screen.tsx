@@ -211,7 +211,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, pace = nul
   const taskCount = !nextAction && progress && progress.total > 0 ? progress : null;
   const empty = !project.description && !mod && !nextAction && !latest && !counts.length && !taskCount;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
-    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span><span className="v2-kind-tag" data-kind="goal">{t("Project", "프로젝트")}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
     {kind && kind !== title && <span className="v2-meta v2-project-card-kind">{kind}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
@@ -261,7 +261,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
           <span className="v2-quick-row"><PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn" items={[
             ...(project.archivedAt ? [] : [
               { key: "edit", label: t("Edit name and look", "이름·모양 편집"), icon: Pencil, onSelect: () => setEditing(true) },
-              { key: "archive", label: t("Archive (hide from lists)", "보관하기 (목록에서 숨김)"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
+              { key: "archive", label: t("Archive", "보관하기"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
             ]),
             { key: "delete", label: t("Delete", "삭제"), icon: Trash2, danger: true, disabled: savingProject, separatorBefore: !project.archivedAt, onSelect: () => remover.ask(project) },
           ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>
