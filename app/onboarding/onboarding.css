@@ -443,3 +443,9 @@ html[data-motion="reduce"] .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5
 .cf-t3 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1540ms both; }
 .cf-habits .cf-habit { animation: cf-hpop 620ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 45ms) both; }
 .cf-conn .cf-conn-row { animation: cf-slide 900ms cubic-bezier(.22, 1, .36, 1) calc(1500ms + var(--i, 0) * 120ms) both; }
+/* 직접 쓰기 (2026-11-26, user: "centre the box"): the field spans the habit grid's width, centred, and 추가 sits inside
+   its right end instead of beside it. */
+.cf-root .cf-add { position: relative; width: 100%; max-width: 340px; margin: 10px auto 0; gap: 0; }
+.cf-root .cf-add .cf-field-sm { width: 100%; padding-right: 76px; text-align: center; padding-left: 76px; }
+.cf-root .cf-add .cf-mini { position: absolute; top: 50%; right: 4px; height: 36px; transform: translateY(-50%); }
+.cf-root .cf-add .cf-mini:active { transform: translateY(-50%) scale(.95); }
