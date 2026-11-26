@@ -73,7 +73,7 @@ export default function HomeAttention({ read, retry, error }: { read: MailboxPag
       {count > 0 && <span className="v2-home-na-count v2-num" aria-label={`${count} to confirm`}>{count > 99 ? "99+" : count}</span>}
       <CaretRight size={13} weight="bold" aria-hidden="true" className="v2-home-na-caret" />
     </Link>
-    <button type="button" className="v2-icon-btn v2-home-na-toggle" aria-expanded={!collapsed} aria-controls="home-na-list" aria-label={collapsed ? "Show Needs Attention" : "Hide Needs Attention"} onClick={toggle}>
+    <button type="button" className="v2-icon-btn v2-home-na-toggle" aria-expanded={!collapsed} aria-controls="home-na-list" aria-label={collapsed ? t("Show Needs Attention", "확인할 메일 펼치기") : t("Hide Needs Attention", "확인할 메일 접기")} onClick={toggle}>
       {collapsed ? <CaretDown size={16} weight="bold" aria-hidden="true" /> : <CaretUp size={16} weight="bold" aria-hidden="true" />}
     </button>
   </div>;

@@ -1,7 +1,8 @@
 "use client";
 import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus } from "lucide-react";
+import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ProjectTrash, useProjectDelete } from "@/app/components/v2/project/project-trash";
 import PopoverMenu from "@/app/components/v2/popover-menu";
 import AppShell from "@/app/components/v2/app-shell";
 import ProjectOrderEditor from "@/app/components/v2/project/project-order-editor";
@@ -125,12 +126,27 @@ export function NavLink({ to, navigate, className, children, label, pc }: { to: 
 function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
   const t = useT();
+  // Open the new-project flow and bring it into view (2026-11-26, user: "새 프로젝트를 누르면 상단으로"). The scroll runs
+  // once the flow is on screen: on an iPhone a scroll started in the same tick as the insert at the top (or during
+  // momentum) was dropped. Smooth first; if that was cut short, jump.
+  const [scrollUp, setScrollUp] = useState(0);
+  const openNewProject = useCallback(() => { setAdding(true); setScrollUp(n => n + 1); }, []);
+  useEffect(() => {
+    if (!scrollUp) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let check: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      check = setTimeout(() => { if (window.scrollY > 4) window.scrollTo({ top: 0 }); }, reduce ? 0 : 600);
+    });
+    return () => { cancelAnimationFrame(frame); clearTimeout(check); };
+  }, [scrollUp]);
   // The top bar's "+" › New project, while Projects is already open.
   useEffect(() => {
-    const open = () => { setAdding(true); window.scrollTo({ top: 0 }); };
+    const open = () => openNewProject();
     window.addEventListener("yj-new-project", open);
     return () => window.removeEventListener("yj-new-project", open);
-  }, []);
+  }, [openNewProject]);
   const { items: execution } = useProjects();
   // UX-15: the list keeps showing while it re-reads, so a project archived a moment ago is moved out right away.
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
@@ -164,15 +180,16 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
     <header className="v2-page-head"><h1 className="v2-h1">{t("Projects", "프로젝트")}</h1></header>
     {adding && <NewProjectFlow onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
-    {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title="No projects yet" action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />New project</button>} /> : <>
-      <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
+    {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title={t("No projects yet", "아직 프로젝트가 없어요")} action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />{t("New project", "새 프로젝트")}</button>} /> : <>
+      <section className="v2-section" aria-label={t("Active projects", "진행 중인 프로젝트")}><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
-        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
+        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={openNewProject}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
       </div></section>
     </>}
-    {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>On hold, complete or archived<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
+    {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>{t("On hold, complete or archived", "보류·완료·보관")}<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
       <InactiveProjects projects={rest} href={p => href({ id: p.id })} onChanged={stateChanged} onOpen={(p, event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); navigate({ id: p.id }); }} />
     </details>}
+    <ProjectTrash />
     {/* Reorder (2026-11-23): at the very bottom, like Edit Home at the bottom of Home. */}
     {!adding && <ProjectOrderEditor projects={ordered.map(p => ({ id: p.id, title: projectDisplayTitle(p.title) }))} />}
   </>;
@@ -183,13 +200,22 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
+  const t = useT();
+  // Korean by default (2026-11-26, user screenshot: "Patent progress…", "LAM Onboarding", "10 materials").
+  const mod = linked ? PROJECT_MODULES[linked] : null;
+  const kind = mod ? t(mod.label, mod.labelKo) : null;
+  const title = projectDisplayTitle(project.title);
+  const counts = [memos.length ? t(`${memos.length} ${memos.length === 1 ? "note" : "notes"}`, `메모 ${memos.length}개`) : null, materials.length ? t(`${materials.length} ${materials.length === 1 ? "material" : "materials"}`, `자료 ${materials.length}개`) : null].filter(Boolean);
+  const empty = !project.description && !mod && !nextAction && !latest && !counts.length;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
-    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
-    {project.description ? <span className="v2-project-card-desc">{project.description}</span> : linked && <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span>}
-    {linked && <span className="v2-meta v2-project-card-kind">{PROJECT_MODULES[linked].label}</span>}
+    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
+    {kind && kind !== title && <span className="v2-meta v2-project-card-kind">{kind}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
-    {(memos.length > 0 || materials.length > 0) && <span className="v2-meta v2-num">{[memos.length ? `${memos.length} ${memos.length === 1 ? "note" : "notes"}` : null, materials.length ? `${materials.length} ${materials.length === 1 ? "material" : "materials"}` : null].filter(Boolean).join(" · ")}</span>}
+    {counts.length > 0 && <span className="v2-meta v2-num">{counts.join(" · ")}</span>}
+    {/* An empty card (U2, 2026-11-26) says what to do next instead of staying blank; the tap opens the project's 할 일. */}
+    {empty && <span className="v2-project-card-line v2-project-card-empty"><Plus size={14} aria-hidden="true" /><span>{t("Set the next task", "다음 할 일 정하기")}</span></span>}
   </NavLink>;
 }
 
@@ -200,6 +226,7 @@ function MissingProject() {
 /** Project detail (UX-08): name (editable) and its tabs. The 전용 화면 연결 and 상태·실행 예정일 panels moved to 설정 › 추가 관리. */
 function ProjectDetail({ project, journal, library, lamEntries, moduleId, params, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; lamEntries: LamEntry[]; moduleId: string | null; params: Params; navigate: (p: Params, replace?: boolean) => void }) {
   const [archiving,setArchiving]=useState(false);
+  const remover = useProjectDelete(() => navigate({}));
   const { item: display } = useDisplaySettings();
   const t = useT();
   const [editing,setEditing]=useState(false),[savingProject,setSavingProject]=useState(false),[projectError,setProjectError]=useState<string|null>(null);
@@ -224,16 +251,21 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
           <ProjectTitle title={projectDisplayTitle(project.title)} />
           {(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}
           {/* Edit and archive behind one "⋯" (2026-11-25, user: "the two buttons sit together and archive doesn't read as archive"). */}
-          {!project.archivedAt&&<span className="v2-quick-row"><PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn" items={[
-            { key: "edit", label: t("Edit name and look", "이름·모양 편집"), icon: Pencil, onSelect: () => setEditing(true) },
-            { key: "archive", label: t("Archive (hide from lists)", "보관하기 (목록에서 숨김)"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
-          ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>}
+          {/* 삭제 (2026-11-26): last, in red, after a separator; an archived project keeps only 삭제 here (restore is in its banner). */}
+          <span className="v2-quick-row"><PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn" items={[
+            ...(project.archivedAt ? [] : [
+              { key: "edit", label: t("Edit name and look", "이름·모양 편집"), icon: Pencil, onSelect: () => setEditing(true) },
+              { key: "archive", label: t("Archive (hide from lists)", "보관하기 (목록에서 숨김)"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
+            ]),
+            { key: "delete", label: t("Delete", "삭제"), icon: Trash2, danger: true, disabled: savingProject, separatorBefore: !project.archivedAt, onSelect: () => remover.ask(project) },
+          ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>
         </header>
       </ProjectCover>
       {!project.archivedAt && <GoalSummary projectId={project.id} targetDate={project.targetDate} />}
       <ProjectStateBanner project={project} onChanged={stateChanged} />
       {projectError&&<p className="v2-meta" role="alert">{t("Couldn’t save the project. Try again.", "프로젝트를 저장하지 못했어요. 다시 시도해 주세요.")}</p>}
       <ConfirmDialog open={archiving} title={t("Archive this project?", "이 프로젝트를 보관할까요?")} confirmLabel={t("Archive", "보관")} busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>{t("It leaves your lists. Tasks, notes and materials stay, and you can restore it any time.", "목록에서 숨겨져요. 할 일·메모·자료는 그대로 남고, 언제든 복원할 수 있어요.")}</ConfirmDialog>
+      {remover.dialog}
       {editing ? <ProjectForm project={project} onCancel={()=>setEditing(false)} onDone={()=>setEditing(false)} />
         : project.description && <ClampTitle text={project.description} className="v2-body v2-project-desc" />}
     </div>

@@ -13,6 +13,7 @@ function createLibraryDb() {
   applySqlFile(migrated.sqlite, new URL("../drizzle/0025_mail_confirmation.sql", import.meta.url));
   // List projections also consult the received-at override introduced with UX-04.
   migrated.sqlite.exec("CREATE TABLE gmail_project_messages (user_id TEXT NOT NULL, library_id TEXT NOT NULL, received_at INTEGER NOT NULL)");
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(migrated.sqlite);
   migrated.sqlite.prepare("INSERT INTO life_goals (id, user_id, domain_id, title, description, target_date, status, created_at, updated_at) VALUES ('goal-a', 'owner-a', NULL, 'Lam 적응', NULL, NULL, 'active', ?, ?)").run(NOW, NOW);
   migrated.sqlite.prepare("INSERT INTO life_goals (id, user_id, domain_id, title, description, target_date, status, created_at, updated_at) VALUES ('goal-b', 'owner-b', NULL, '다른 사용자 목표', NULL, NULL, 'active', ?, ?)").run(NOW, NOW);

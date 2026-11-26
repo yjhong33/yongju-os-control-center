@@ -97,6 +97,7 @@ export const lifeProjects = sqliteTable(
     id: text("id").primaryKey(),
     userId: text("user_id").notNull(),
     periodStart: text("period_start"), periodEnd: text("period_end"),
+    deletedAt: text("deleted_at"),
     kind: text("kind").notNull().default("goal"), why: text("why"),
     goalId: text("goal_id"),
     title: text("title").notNull(),

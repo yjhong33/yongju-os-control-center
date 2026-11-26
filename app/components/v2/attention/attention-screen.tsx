@@ -291,7 +291,7 @@ export default function AttentionScreen() {
           <h1 className="v2-h1">{t("Needs Attention", "메일")}</h1>
           <p className="v2-meta v2-num">{week && state !== "not_connected" ? <><b className="v2-na-strong">{t(`${week.open} to confirm this week`, `이번 주 확인할 메일 ${week.open}개`)}</b>{week.failed ? <> · <button type="button" className="v2-link-btn v2-na-syncfail" disabled={sync.busy} onClick={() => void syncNow()}>{t("Sync failed · Try again", "동기화 실패 · 다시 시도")}</button></> : null}</> : t("Gmail mail you still need to look at", "확인할 Gmail 메일")}</p>
         </div>
-        <button type="button" className="v2-icon-btn" aria-label={sync.busy ? "Syncing Gmail" : "Sync Gmail now"} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
+        <button type="button" className="v2-icon-btn" aria-label={sync.busy ? t("Syncing Gmail", "Gmail 동기화 중") : t("Sync Gmail now", "지금 Gmail 동기화")} aria-busy={sync.busy || undefined} disabled={sync.busy || state === "not_connected"} onClick={() => void syncNow()}>
           <RefreshCw size={18} aria-hidden="true" className={sync.busy ? "v2-spin-icon" : undefined} /></button>
       </header>
       {sync.note && <p className="v2-meta" role="status">{sync.note}</p>}

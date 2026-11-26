@@ -13,6 +13,7 @@ function fullPriorSchema() {
   for (const name of ["0001_material_mysterio", "0002_robust_colossus", "0003_freezing_black_panther", "0004_free_madame_masque", "0005_marvelous_ares", "0006_journal_archive", "0007_notion_registry", "0008_notion_coordination", "0009_notion_outbox", "0010_notion_app_api_evidence", "0011_project_execution_weekly", "0012_personal_integrations", "0013_weekly_insight_relations", "0014_project_steps_execution"]) {
     applySqlFile(sqlite, new URL(`../drizzle/${name}.sql`, import.meta.url));
   }
+  applySqlFile(sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   return { sqlite, binding };
 }
 
