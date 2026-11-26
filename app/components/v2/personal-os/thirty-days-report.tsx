@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/personal-os/model.mjs";
-import { challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
+import { thirtyDaysApi, challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
 
 /**
  * 30일 리포트 + 다음 30일 (2026-11-26, owner decisions D5/N9 in docs/contracts/thirty-days-day30-and-project-progress.md).
@@ -26,11 +26,7 @@ const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
 const LENGTHS = [30, 60, 90]; // 60, not 66 (user, 2026-11-26)
 const nextTitle = (title: string) => { const m = /^(.*?)\s*(\d+)기$/.exec(title); return m ? `${m[1]} ${Number(m[2]) + 1}기` : `${title} 2기`; };
 
-async function readReport(projectId: string): Promise<Report> {
-  const r = await fetch(`/api/life/30days/projects/${encodeURIComponent(projectId)}/insights?period=all`, { credentials: "same-origin", cache: "no-store" });
-  if (!r.ok) throw new Error("report_unavailable");
-  return r.json() as Promise<Report>;
-}
+const readReport = (projectId:string):Promise<Report> => thirtyDaysApi.insights(projectId);
 
 export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number }) {
   const router = useRouter();

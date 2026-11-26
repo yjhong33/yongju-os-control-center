@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CalendarDots } from "@phosphor-icons/react/ssr";
+import { thirtyDaysApi } from "./thirty-days-data";
 import { addDays } from "@/lib/personal-os/model.mjs";
 
 /**
@@ -24,7 +25,7 @@ export function CalendarDensityPanel({ projectId, startDate, endDate, today, ref
     const from = startDate > addDays(to, -92) ? startDate : addDays(to, -92);
     if (from >= to) { setResult(null); return; }
     Promise.all([
-      fetch(`/api/life/30days/projects/${encodeURIComponent(projectId)}/insights?period=all`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ daily?: Daily[] }> : null),
+      thirtyDaysApi.insights(projectId),
       fetch(`/api/calendar/events?from=${from}&to=${to}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ connection?: { state?: string }; events?: CalEvent[] }> : null),
     ]).then(([ins, cal]) => {
       if (!alive) return;
