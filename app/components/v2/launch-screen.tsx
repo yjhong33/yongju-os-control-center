@@ -25,7 +25,12 @@ import { SCENERY } from "./home/scenery";
  * the status bar (theme-color) takes the start screen's colour and gets the page's back when it leaves.
  */
 export const launch: { done: boolean; t0?: number; bar?: string | null } = { done: false };
-const GROUND = "#1D1E44 linear-gradient(180deg, #121433 0%, #262859 52%, #4A3D6A 100%)";
+// Edge colours (2026-11-26, user screenshot: "a block at the bottom cuts the picture"). iOS 26 tints the status-bar and
+// home-indicator strips with the background-color of the fixed element touching that edge, not with its gradient. So the
+// ground's colour is the sky's top colour, and a fixed base band at the foot carries the ridge's bottom colour (the far,
+// mid and near layers over the sky's last stop): each strip continues the picture next to it.
+const GROUND = "#121433 linear-gradient(180deg, #121433 0%, #262859 52%, #4A3D6A 100%)";
+export const LAUNCH_BASE = { dark: "#30265B", light: "#766C89" };
 const motion = (root?: Element) => document.getAnimations().filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.startsWith("curlio-")
   && (!root || root.contains((a.effect as KeyframeEffect | null)?.target ?? null)));
 const startOf = (list: Animation[]) => { const t = list.map(a => a.startTime).filter(v => v !== null).map(Number); return t.length ? Math.min(...t) : null; };
@@ -72,6 +77,7 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     <svg aria-hidden="true" viewBox="330 0 560 200" preserveAspectRatio="xMidYMax slice" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: "34%" }}>
       <path d={SCENERY.far} fill="rgba(30, 22, 80, 0.16)" /><path d={SCENERY.mid} fill="rgba(30, 22, 80, 0.26)" /><path d={SCENERY.near} fill="rgba(30, 22, 80, 0.34)" />
     </svg>
+    <i className="yh-launch-base" aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "calc(env(safe-area-inset-bottom) + 12px)", background: LAUNCH_BASE.dark }} />
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
     <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 12 }}>
       <MomentMark size={36} />
