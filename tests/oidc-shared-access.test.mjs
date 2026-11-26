@@ -108,7 +108,7 @@ test('friends build serves its home page, privacy policy and terms without sign-
   assert.match(await(await h.fetch('/privacy')).text(),/Limited Use/);
   // Signed out: the first page instead of Google straight away; its button returns to where the person was going.
   const home=await h.fetch('/projects?id=x');assert.equal(home.status,200);const page=await home.text();
-  assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.match(page,/rel="apple-touch-icon" href="\/app-icon-maskable-192\.png/,'iPhone home-screen icon');assert.match(page,/apple-mobile-web-app-title" content="30 Days"/);assert.doesNotMatch(page,/<script/i);
+  assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.match(page,/rel="apple-touch-icon" href="\/app-icon-maskable-192\.png/,'iPhone home-screen icon');assert.match(page,/apple-mobile-web-app-title" content="30 Days"/);assert.match(home.headers.get('content-security-policy'),/img-src 'self'/,'Chrome may load the install icons from the first page');assert.doesNotMatch(page,/<script/i);
   assert.equal((await h.fetch('/api/life')).status,401,'the API still refuses');
   const slice=page.match(/\/fonts\/gowun-dodum\/[a-z0-9-]+\.woff2/)[0];const font=await h.fetch(slice);
   assert.equal(font.status,200,'its font slices load before sign-in');assert.match(font.headers.get('cache-control'),/immutable/);
