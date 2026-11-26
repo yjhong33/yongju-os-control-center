@@ -394,6 +394,10 @@ function ThirtyDaysScreen() {
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
   </li>;
+  // Yesterday's misses, one tap away on today when the server keeps reasons (history's second-to-last column).
+  const yesterdayOfToday = addDays(today, -1);
+  const missedYesterday = isToday && view.items.some(item => item.miss !== undefined) && yesterdayOfToday >= view.experiment.startDate
+    ? view.history.filter(row => row.days.length > 1 && row.days[row.days.length - 2] === "missed").length : 0;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
@@ -459,11 +463,7 @@ function ThirtyDaysScreen() {
       {view.date < today && !editMode && <MissPanel projectId={projectId} date={view.date} items={view.items}
         onSaved={(itemId, miss) => setView(current => current ? { ...current, items: current.items.map(row => row.id === itemId ? { ...row, miss } : row) } : current)} />}
       {/* Today: yesterday's misses are one tap away when the server keeps reasons (history's second-to-last column). */}
-      {isToday && view.items.some(item => item.miss !== undefined) && (() => {
-        const n = view.history.filter(row => row.days.length > 1 && row.days[row.days.length - 2] === "missed").length;
-        const yesterday = addDays(today, -1);
-        return n > 0 && yesterday >= view.experiment.startDate ? <button type="button" className="v2-30d-chip v2-30d-miss-prompt" onClick={() => changeDate(yesterday)}>어제 놓친 {n}개 · 이유 남기기</button> : null;
-      })()}
+      {missedYesterday > 0 && <button type="button" className="v2-30d-chip v2-30d-miss-prompt" onClick={() => changeDate(yesterdayOfToday)}>어제 놓친 {missedYesterday}개 · 이유 남기기</button>}
 
       <section className="v2-panel v2-30d-panel v2-30d-cal-panel" aria-labelledby="cal-title">
         {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
