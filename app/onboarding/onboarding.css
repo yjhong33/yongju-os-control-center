@@ -449,3 +449,6 @@ html[data-motion="reduce"] .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5
 .cf-root .cf-add .cf-field-sm { width: 100%; padding-right: 76px; text-align: center; padding-left: 76px; }
 .cf-root .cf-add .cf-mini { position: absolute; top: 50%; right: 4px; height: 36px; transform: translateY(-50%); }
 .cf-root .cf-add .cf-mini:active { transform: translateY(-50%) scale(.95); }
+/* 직접 쓰기 as wide as the 몸·마음·배움·생활 bar above (user, 2026-11-26): four 64px tabs + gaps + padding = 278px. */
+.cf-root .cf-add { max-width: 278px; }
+.cf-root .cf-add .cf-field-sm { padding-left: 64px; padding-right: 64px; }
