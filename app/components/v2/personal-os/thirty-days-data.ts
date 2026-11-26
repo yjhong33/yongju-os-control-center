@@ -1,4 +1,7 @@
-export type ThirtyDayItem = { id: string; label: string; sortOrder: number; done: boolean; weekdays?: number };
+export type MissCause = "tired" | "overtime" | "plans" | "forgot" | "environment" | "other";
+export type ThirtyDayMiss = { causes: MissCause[]; note: string | null };
+/** checkedAt/miss (C3, 2026-11-26): absent on an older server. */
+export type ThirtyDayItem = { id: string; label: string; sortOrder: number; done: boolean; weekdays?: number; checkedAt?: string | null; miss?: ThirtyDayMiss | null };
 /** Every item on the list that day, including ones not counted on that weekday (for editing; 2026-11-21). */
 export type ThirtyDayListItem = { id: string; label: string; sortOrder: number; weekdays: number; scheduled: boolean };
 // Weekdays an item counts on: bitmask Mon=1 … Sun=64 (server: lib/personal-os/thirty-days.mjs).
@@ -102,5 +105,11 @@ export const thirtyDaysApi = {
   check: (id: string, date: string, done: boolean, clientMutationId = mutationId()) => request<{ itemId: string; date: string; done: boolean }>(`items/${enc(id)}/checks/${enc(date)}`, { method: "PUT", body: { done, clientMutationId } }),
   weekly: (projectId: string, weekStart: string, kept: boolean, clientMutationId = mutationId()) => request<{ weekStart: string; kept: boolean }>(`projects/${enc(projectId)}/weekly/${enc(weekStart)}`, { method: "PUT", body: { kept, clientMutationId } }),
   updatePeriod,
+  /** Why an item was missed on a day (C3): up to 3 preset causes and an optional note; an empty one is cleared. */
+  miss: (projectId: string, date: string, itemId: string, miss: ThirtyDayMiss) => miss.causes.length || miss.note
+    ? request<{ ok: true; miss: ThirtyDayMiss }>(`projects/${enc(projectId)}/day/${enc(date)}/items/${enc(itemId)}/miss`, { method: "PUT", body: { causes: miss.causes, note: miss.note || null } })
+    : request<{ ok: true }>(`projects/${enc(projectId)}/day/${enc(date)}/items/${enc(itemId)}/miss`, { method: "DELETE" }),
+  /** One-request Insights (C4): only the observation fields are read here (causes, median check time). */
+  observations: (projectId: string) => request<{ topCauses?: Array<{ cause: MissCause; count: number }>; causeSelections?: number; items?: Array<{ itemId?: string; id?: string; label?: string; medianCheckTime?: string | null; checkTimeSamples?: number }> }>(`projects/${enc(projectId)}/insights?period=all`),
   reflection: (projectId: string, date: string, body: string, clientMutationId = mutationId()) => request<{ body: string; updatedAt: number }>(`projects/${enc(projectId)}/reflections/${enc(date)}`, { method: "PUT", body: { body, clientMutationId } }),
 };

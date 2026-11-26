@@ -3,6 +3,7 @@ import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { ProjectTrash, useProjectDelete } from "@/app/components/v2/project/project-trash";
+import { GoalCells, paceOf, type Pace } from "@/app/components/v2/project/goal-cells";
 import PopoverMenu from "@/app/components/v2/popover-menu";
 import AppShell from "@/app/components/v2/app-shell";
 import ProjectOrderEditor from "@/app/components/v2/project/project-order-editor";
@@ -174,7 +175,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   };
   const { gridRef, shown: dragShown, lifted, pressing, onPointerDown } = useGridDrag(ordered.map(p => p.id), commitOrder);
   const byId = new Map(ordered.map(p => [p.id, p]));
-  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} navigate={navigate}/>;
+  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} pace={paceOf(execution[project.id])} progress={execution[project.id]?.progress ?? null} navigate={navigate}/>;
   return <>
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
@@ -195,7 +196,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   </>;
 }
 
-function ProjectCard({ project, journal, library, linked, nextAction, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; linked:ModuleKind|null; nextAction:string|null; navigate: (p: Params) => void }) {
+function ProjectCard({ project, journal, library, linked, nextAction, pace = null, progress = null, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; linked:ModuleKind|null; nextAction:string|null; pace?: Pace | null; progress?: { done: number; total: number } | null; navigate: (p: Params) => void }) {
   const { item: layout } = useDisplaySettings();
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
@@ -206,7 +207,9 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const kind = mod ? t(mod.label, mod.labelKo) : null;
   const title = projectDisplayTitle(project.title);
   const counts = [memos.length ? t(`${memos.length} ${memos.length === 1 ? "note" : "notes"}`, `메모 ${memos.length}개`) : null, materials.length ? t(`${materials.length} ${materials.length === 1 ? "material" : "materials"}`, `자료 ${materials.length}개`) : null].filter(Boolean);
-  const empty = !project.description && !mod && !nextAction && !latest && !counts.length;
+  // With tasks but no chosen next one, the card shows the count (C5) rather than asking to set one up.
+  const taskCount = !nextAction && progress && progress.total > 0 ? progress : null;
+  const empty = !project.description && !mod && !nextAction && !latest && !counts.length && !taskCount;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
@@ -215,6 +218,9 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
     {counts.length > 0 && <span className="v2-meta v2-num">{counts.join(" · ")}</span>}
     {/* An empty card (U2, 2026-11-26) says what to do next instead of staying blank; the tap opens the project's 할 일. */}
+    {/* Progress cells for a goal with a deadline (U3, 2026-11-26): compact, "N칸 늦음" only when behind. */}
+    {taskCount && <span className="v2-meta v2-project-card-line v2-num"><ListTodo size={13} aria-hidden="true" />{t(`Tasks ${taskCount.done}/${taskCount.total}`, `할 일 ${taskCount.done}/${taskCount.total}`)}</span>}
+    {pace && <GoalCells pace={pace} compact />}
     {empty && <span className="v2-project-card-line v2-project-card-empty"><Plus size={14} aria-hidden="true" /><span>{t("Set the next task", "다음 할 일 정하기")}</span></span>}
   </NavLink>;
 }

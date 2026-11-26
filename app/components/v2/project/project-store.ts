@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createProjectExecutionSource } from "@/lib/integrations/project-execution.mjs";
 
-export type ExecutionItem = { id: string; title: string; status: string; description?: string | null; goalId?: string | null; nextAction: string | null; plannedOn: string | null; targetDate?: string | null; archivedAt?: string | null; pinned?: boolean; version: string };
+export type ExecutionItem = { id: string; kind?: string; periodStart?: string | null; progress?: { done: number; total: number } | null; title: string; status: string; description?: string | null; goalId?: string | null; nextAction: string | null; plannedOn: string | null; targetDate?: string | null; archivedAt?: string | null; pinned?: boolean; version: string };
 type Snapshot = { state: "idle" | "loading" | "ready" | "unavailable" | "failed"; items: Record<string, ExecutionItem> };
 
 let snapshot: Snapshot = { state: "idle", items: {} };

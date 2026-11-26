@@ -736,3 +736,18 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 @keyframes v2-30d-month-in-next { from { opacity: 0; transform: translateX(24px); } }
 @keyframes v2-30d-month-in-prev { from { opacity: 0; transform: translateX(-24px); } }
 @media (prefers-reduced-motion: reduce) { .v2-30d-month .v2-30d-calendar-grid[data-enter] { animation: none; } }
+
+/* 놓친 이유 (C3, 2026-11-26): one row per missed item — label, up to three cause chips, one optional line. */
+.v2-30d-miss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.v2-30d-miss-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--v2-line); }
+.v2-30d-miss-row:first-child { border-top: 0; padding-top: 4px; }
+.v2-30d-miss-label { font-size: 14px; font-weight: 600; color: var(--v2-text); display: flex; align-items: baseline; gap: 8px; }
+.v2-30d-miss-ok { font-size: 12px; font-weight: 400; color: var(--v2-text-3); }
+.v2-30d-miss-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.v2-30d-miss-chips .v2-30d-chip { min-height: 36px; }
+.v2-30d-miss-note { min-height: 40px; font-size: 14px; }
+.v2-30d-miss-prompt { align-self: flex-start; min-height: 40px; }
+.v2-30d-miss-top { display: flex; flex-wrap: wrap; gap: 6px; }
+.v2-30d-times { list-style: none; margin: 4px 0 0; padding: 0; }
+.v2-30d-times li { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-top: 1px solid var(--v2-line); font-size: 14px; }
+.v2-30d-times li:first-child { border-top: 0; }

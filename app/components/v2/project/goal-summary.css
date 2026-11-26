@@ -30,3 +30,9 @@
 .v2-root .v2-goal-cells i[data-done] { background: var(--v2-primary); box-shadow: none; }
 .v2-root .v2-goal-cells-label { flex: none; font-size: 12px; font-weight: 600; color: var(--v2-primary-ink, var(--v2-primary)); }
 .v2-root .v2-goal-cells-label[data-behind] { color: var(--v2-warm, #C9741F); }
+
+/* Compact cells on project cards (U3): one row height, no label unless behind. */
+.v2-root .v2-goal-cells-row[data-compact] { gap: 8px; margin-top: 2px; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells { grid-auto-rows: 5px; gap: 2px; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells i { border-radius: 1.5px; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells-label { font-size: 11.5px; }
