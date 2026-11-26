@@ -102,7 +102,7 @@ try{
  assert.deepEqual(await sections.locator('.v2-reorder-label').allInnerTexts(),[order0[1],order0[0],...order0.slice(2)],'touch drag reorders');
  // 30 Days › 항목별 기록 (2026-11-23): Mon–Sun of the selected day, the selected day marked.
  await p.goto(origin+'/projects/30days');await p.locator('.v2-30d-history li').first().waitFor({timeout:30000});
- const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^Mon/);assert.match(heads[6],/^Sun/);
+ const heads=await p.locator('.v2-30d-section-head .v2-30d-dots-week > span').allInnerTexts();assert.equal(heads.length,7);assert.match(heads[0],/^월/);assert.match(heads[6],/^일/); // Korean since 2026-11-26
  assert.equal(await p.locator('.v2-30d-section-head .v2-30d-dots-week > span[data-selected]').count(),1,'selected day marked in the head');
  assert.equal(await p.locator('.v2-30d-history li').first().locator('.v2-30d-dot[data-selected]').count(),1,'and in each row');
  // Top-left back (2026-11-23): below-tab screens show it in place of the brand; Search opened from Home goes back there.

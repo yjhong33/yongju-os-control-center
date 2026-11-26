@@ -4,7 +4,7 @@ import { THIRTY_DAYS_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { ItemIcon } from "./item-icon";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, X } from "lucide-react";
-import { CalendarDots, CalendarDot, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
+import { CalendarDots, CalendarDot, CaretLeft, CaretRight, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
@@ -42,7 +42,7 @@ const PROMPTS = ["오늘 가장 잘한 선택은?", "못 지킨 항목은 어떤
 const STATUS_LABEL = { done: "완료", missed: "미완료", pending: "진행 중", na: "대상 아님" } as const;
 const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 // 항목별 기록 column heads: a small weekday over each date (user request 2026-11-22), indexed by getUTCDay().
-const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS_SUN_FIRST = ["일", "월", "화", "수", "목", "금", "토"]; // Korean like the rest of this screen (2026-11-26)
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
 const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
 const HISTORY_DAYS = 7;
@@ -393,7 +393,6 @@ function ThirtyDaysScreen() {
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
   </li>;
-  const firstCell = view.calendar[0]?.date;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
@@ -456,17 +455,13 @@ function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-cal-panel" aria-labelledby="cal-title">
-        {head("cal-title", "Calendar", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
+        {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
           <span className="v2-30d-scale" aria-hidden="true"><i data-rate="low" /><i data-rate="medium" /><i data-rate="high" /></span>)}
-        <div className="v2-30d-weekdays" aria-hidden="true">{WEEKDAYS_KO.map(day => <span key={day}>{day}</span>)}</div>
-        <div className="v2-30d-calendar-grid">
-          {firstCell && Array.from({ length: dayIndexMonday(firstCell) }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}
-          {view.calendar.map(cell => { const n = Number(cell.date.slice(8)); return <button key={cell.date} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={cell.date === date || undefined} disabled={cell.isFuture} aria-current={cell.date === date ? "date" : undefined} aria-label={`${short(cell.date)}, ${cell.isFuture ? "예정" : cell.isToday ? "오늘, 진행 중" : cell.rate === null ? "대상 항목 없음" : `달성률 ${cell.rate}%`}`} onClick={() => changeDate(cell.date)}>{n === 1 && cell.date !== firstCell ? short(cell.date) : n}</button>; })}
-        </div>
+        <MonthCalendar key={view.experiment.id} cells={view.calendar} selected={date} onPick={changeDate} />
       </section>
 
       <section className="v2-panel v2-30d-panel v2-30d-history-panel" aria-labelledby="history-title">
-        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-30d-dots-week v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date} data-before={col.before || undefined} data-today={col.date === today || undefined} data-selected={col.date === view.date || undefined}><small>{WEEKDAYS_EN[new Date(`${col.date}T00:00:00Z`).getUTCDay()]}</small>{Number(col.date.slice(8))}</span>)}</span>)}
+        {head("history-title", "항목별 기록", Rows, "violet", undefined, <span className="v2-30d-dots v2-30d-dots-week v2-num" aria-hidden="true">{historyCols.map(col => <span key={col.date} data-before={col.before || undefined} data-today={col.date === today || undefined} data-selected={col.date === view.date || undefined}><small>{WEEKDAYS_SUN_FIRST[new Date(`${col.date}T00:00:00Z`).getUTCDay()]}</small>{Number(col.date.slice(8))}</span>)}</span>)}
         {view.date < view.experiment.startDate ? <p className="v2-30d-hint">{short(view.experiment.startDate)}부터 기록이 쌓여요.</p> : <ul className="v2-30d-history">{historyRows.map(row => <li key={row.itemId}>
           <span lang="ko">{row.label}</span>
           <span className="v2-30d-dots v2-30d-dots-week">{historyCols.map(({ date, index, future }) => { const status = row.days[index] ?? "na"; return <span key={date} className="v2-30d-dot" data-state={status} data-future={future || undefined} data-selected={date === view.date || undefined} role="img" aria-label={`${short(date)} ${future ? "예정" : STATUS_LABEL[status]}`}>{status === "missed" && <X size={9} strokeWidth={4} aria-hidden="true" />}{status === "done" && <Check size={9} strokeWidth={4} aria-hidden="true" />}</span>; })}</span>
@@ -497,4 +492,46 @@ function ThirtyDaysScreen() {
       {pageError && <p className="v2-meta" role="alert">{pageError}</p>}
     </div>
   </AppShell>;
+}
+
+/**
+ * The challenge calendar one month at a time (2026-11-26, user: "show the calendar by month; swipe left and right for the
+ * months before and after"). Days outside the challenge are faint placeholders; ‹ › and a sideways swipe move between the
+ * months the challenge covers. It opens on the month of the selected day.
+ */
+function MonthCalendar({ cells, selected, onPick }: { cells: ThirtyDayView["calendar"]; selected: string; onPick: (date: string) => void }) {
+  const byDate = new Map(cells.map(cell => [cell.date, cell]));
+  const first = cells[0]?.date ?? selected, last = cells.at(-1)?.date ?? selected;
+  const [month, setMonth] = useState(() => (selected || first).slice(0, 7));
+  const [enter, setEnter] = useState<"next" | "prev" | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const canPrev = month > first.slice(0, 7), canNext = month < last.slice(0, 7);
+  const go = (dir: 1 | -1) => {
+    if (dir < 0 ? !canPrev : !canNext) return;
+    const [y, m] = month.split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + dir, 1));
+    setEnter(dir > 0 ? "next" : "prev"); setMonth(d.toISOString().slice(0, 7));
+  };
+  const [y, m] = month.split("-").map(Number);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const dates = Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
+  return <div className="v2-30d-month">
+    <div className="v2-30d-month-head">
+      <button type="button" className="v2-30d-month-arrow" aria-label="이전 달" disabled={!canPrev} onClick={() => go(-1)}><CaretLeft size={16} weight="bold" aria-hidden="true" /></button>
+      <span className="v2-30d-month-title v2-num" aria-live="polite">{y}년 {m}월</span>
+      <button type="button" className="v2-30d-month-arrow" aria-label="다음 달" disabled={!canNext} onClick={() => go(1)}><CaretRight size={16} weight="bold" aria-hidden="true" /></button>
+    </div>
+    <div className="v2-30d-weekdays" aria-hidden="true">{WEEKDAYS_KO.map(day => <span key={day}>{day}</span>)}</div>
+    <div key={month} className="v2-30d-calendar-grid" data-no-swipe="" data-enter={enter ?? undefined}
+      onPointerDown={event => { swipe.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerUp={event => { const s = swipe.current; swipe.current = null; if (!s) return; const dx = event.clientX - s.x, dy = event.clientY - s.y; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1); }}
+      onPointerCancel={() => { swipe.current = null; }}>
+      {Array.from({ length: dayIndexMonday(dates[0]) }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}
+      {dates.map(iso => {
+        const cell = byDate.get(iso), n = Number(iso.slice(8));
+        if (!cell) return <span key={iso} className="v2-30d-calendar-day v2-num" data-outside="" aria-hidden="true">{n}</span>;
+        return <button key={iso} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={iso === selected || undefined} disabled={cell.isFuture} aria-current={iso === selected ? "date" : undefined}
+          aria-label={`${short(iso)}, ${cell.isFuture ? "예정" : cell.isToday ? "오늘, 진행 중" : cell.rate === null ? "대상 항목 없음" : `달성률 ${cell.rate}%`}`} onClick={() => onPick(iso)}>{n}</button>;
+      })}
+    </div>
+  </div>;
 }

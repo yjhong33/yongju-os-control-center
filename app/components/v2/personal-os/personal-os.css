@@ -723,3 +723,16 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-mentor-row { display: flex; align-items: center; gap: 10px; margin: -2px 4px 4px; }
 .v2-30d-mentor-row .v2-30d-mentor { flex: 1; min-width: 0; margin: 0; }
 .v2-30d-mentor-row .v2-30d-extend { flex: none; }
+/* The challenge calendar by month (2026-11-26): a month title between ‹ ›, the grid swipes sideways; days outside the
+   challenge are faint placeholders. */
+.v2-30d-month-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.v2-30d-month-title { font-size: 15px; font-weight: 600; color: var(--v2-text); }
+.v2-30d-month-arrow { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--v2-text-2); cursor: pointer; }
+.v2-30d-month-arrow:disabled { opacity: .3; cursor: default; }
+.v2-30d-month .v2-30d-calendar-grid { touch-action: pan-y; margin-top: 5px; }
+.v2-30d-calendar-day[data-outside] { display: grid; place-items: center; background: transparent; color: var(--v2-text-3); opacity: .35; cursor: default; }
+.v2-30d-month .v2-30d-calendar-grid[data-enter="next"] { animation: v2-30d-month-in-next 220ms cubic-bezier(.2, .9, .25, 1); }
+.v2-30d-month .v2-30d-calendar-grid[data-enter="prev"] { animation: v2-30d-month-in-prev 220ms cubic-bezier(.2, .9, .25, 1); }
+@keyframes v2-30d-month-in-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes v2-30d-month-in-prev { from { opacity: 0; transform: translateX(-24px); } }
+@media (prefers-reduced-motion: reduce) { .v2-30d-month .v2-30d-calendar-grid[data-enter] { animation: none; } }
