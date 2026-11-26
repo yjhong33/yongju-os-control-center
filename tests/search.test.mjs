@@ -11,6 +11,7 @@ function createSearchDb() {
   // The search store also omits soft-archived projects from default results;
   // that project column was appended after this deliberately short fixture chain.
   migrated.sqlite.exec("ALTER TABLE life_projects ADD COLUMN archived_at TEXT");
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }

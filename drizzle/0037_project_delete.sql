@@ -1,0 +1,1 @@
+ALTER TABLE `life_projects` ADD `deleted_at` text;

@@ -46,3 +46,19 @@ from `gridShape`. **Owner decision (2026-11-26): ③ both.**
 - Solid fill = work done: `round(done / total tasks × cells)` cells from the left.
 - Pace label from the difference: fill ahead of elapsed → "앞서는 중", behind → "N칸 늦음".
 - No tasks yet: elapsed only. No deadline: no cells (the existing ring and weekly bars stay).
+
+## Codex implementation notes (2026-11-26)
+
+Backend work is on `codex/project-delete-period`, based on `bbabed5`.
+
+- `GET /api/projects?status=deleted` is the explicit owner-only trash list. Items include `deletedAt`, `archivedAt`, `periodStart`, and the current `version` for restore.
+- DELETE returns `{ok:true,id,deletedAt,version}`; use this new version for immediate undo. Normal project detail and nested routes return 404 for a deleted project. A stale mutation returns 409 where applicable; an invalid restore body returns 400.
+- Restore accepts only `{expectedVersion,deleted:false}`. At exactly 30 × 24 hours after `deletedAt`, it returns `restore_expired` (409). Restoring preserves the original archive status and all saved links; it does not dispatch to providers.
+- `periodStart:null` clears the stored override and returns the KST creation date fallback. Both a start edit and a deadline edit validate the resulting date range. Habit periods remain on their existing API.
+- New local-only migration: `0037_project_delete.sql`. Do not update the mobile deployment fingerprint or deploy this Worker before a separately reviewed migration rollout.
+
+### Pending purge decision
+
+The original purge proposal assumes nullable project references, but `gmail_project_messages.project_id` and `lam_source_reviews.project_id` are NOT NULL in the current database. Message attachments depend on the message rows. Physically deleting those rows to satisfy foreign keys would lose records the owner asked to retain.
+
+Codex requested a scope choice in this session: ship soft delete/30-day restore first with purge disabled, or include the additional reference-preservation migrations. Until that answer, no purge scheduler, purge endpoint, or physical deletion is enabled. Expired tombstones remain hidden and cannot be restored through this API. This is a pending portion of the contract, not a completed purge implementation. Source mailbox and calendar data are never changed.
