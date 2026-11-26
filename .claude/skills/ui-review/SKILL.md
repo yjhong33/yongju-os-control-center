@@ -58,5 +58,8 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
    anything that reads pink or hazy, any text that explains instead of labels.
 4. Run `tests/ui-spacing-audit.browser.mjs` (10 screens × Light/Dark, iPhone safe area): it fails on any control closer
    than 6 px to its card edge or off screen. Add the screen you changed to its page list if it is not there.
-5. Language: switch Settings › 언어 and look at the screen in Korean — no English sentence left (brand names stay).
-6. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.
+5. Run `tests/design-audit.browser.mjs` (10 screens × Light/Dark) and `tests/design-audit-css.test.mjs`: no horizontal
+   row flush with the screen edge or scrolled on load (scroll-snap always with scroll-padding), and every focused field
+   has an even border and halo (no offset outline, no underline-only field). Add a check there for any new kind of slip.
+6. Language: switch Settings › 언어 and look at the screen in Korean — no English sentence left (brand names stay).
+7. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.

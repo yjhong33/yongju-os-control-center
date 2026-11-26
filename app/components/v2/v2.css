@@ -286,6 +286,11 @@ a.v2-row:hover { background: var(--v2-row-hover); }
 textarea.v2-control { line-height: 24px; resize: vertical; }
 .v2-control::placeholder { color: var(--v2-placeholder); }
 .v2-control:focus { outline: 2px solid var(--v2-primary); outline-offset: 1px; border-color: var(--v2-primary); }
+/* One even focus ring for every text field (2026-11-26, user: "the border while typing is uneven"): the 1px border turns
+   violet and a 3px soft halo of the same shape surrounds it — no outline drawn at an offset over the rounded border. */
+.v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea):is(:focus, :focus-visible),
+.v2-root .v2-input:focus-within {
+  outline: none; border-color: var(--v2-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-primary) 22%, transparent); }
 @media (min-width: 1024px) { .v2-control { font-size: 15px; } }
 /* .v2-field (UX-05): <label class="v2-field"><span>이름</span><input|select|textarea/></label> used by the Gmail, mail-request
    and program forms. Same look as .v2-label + .v2-control so those fields read as fields, stacked on narrow screens. */
@@ -1602,7 +1607,7 @@ html[data-theme="light"] .v2-nav[data-nav-pending-target] { background: transpar
 @keyframes v2-screen-in { from { opacity: .7; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .v2-skeleton.v2-loading-frame, .v2-na-skeleton { animation: none; } .v2-main > .v2-content { animation: none; } }
 /* Home 오늘 할 일: more than six slide sideways in pages of six (2026-11-12). Dots reuse the 30 Days style. */
-.v2-home-todo-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.v2-home-todo-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: none; overscroll-behavior-x: contain; }
 .v2-home-todo-pages::-webkit-scrollbar { display: none; }
 .v2-home-todo-page { flex: 0 0 100%; scroll-snap-align: start; align-content: start; }
 .v2-home-todo-page + .v2-home-todo-page { margin-left: 6px; }

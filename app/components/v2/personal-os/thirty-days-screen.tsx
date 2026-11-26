@@ -494,7 +494,7 @@ function ThirtyDaysScreen() {
       </section>
 
       <section className="v2-panel v2-30d-panel" aria-labelledby="reflection-title">
-        {head("reflection-title", "Daily Reflection", NotePencil, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
+        {head("reflection-title", "하루 회고", NotePencil, "amber", undefined, <span className="v2-30d-sub v2-num">{short(view.date)}</span>)}
         <div className="v2-30d-prompts"><b>생각해 볼 질문</b><ul>{PROMPTS.map(prompt => <li key={prompt}>{prompt}</li>)}</ul></div>
         <label htmlFor="thirty-day-reflection" className="v2-30d-label">{isToday ? "오늘의 코멘트" : `${short(view.date)} 코멘트`}</label>
         <textarea id="thirty-day-reflection" className="v2-control v2-30d-reflection" lang="ko" maxLength={5000} value={reflectionValue} disabled={readOnly} onChange={event => { setReflectionValue(event.target.value); setReflectionSave("pending"); try { localStorage.setItem(draftKey(projectId, view.date), event.target.value); } catch { /* preserve in memory */ } }} placeholder={"질문에 하나씩 답하지 않아도 돼요.\n떠오르는 대로 적어 주세요."} />

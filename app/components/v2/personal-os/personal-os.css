@@ -775,3 +775,4 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-root .v2-30d-progress-panel { padding: 14px 16px; }
 .v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid] { grid-auto-rows: 8px; row-gap: 4px; }
 .v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid][data-rows="six"] { grid-auto-rows: 5px; row-gap: 2px; }
+.v2-30d-pages { scroll-padding-inline: 2px; } /* pages snap inside the same 2px padding (design audit) */
