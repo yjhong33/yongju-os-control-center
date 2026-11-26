@@ -1,6 +1,6 @@
 # 30 Days Project insights — proposed API contract (Claude → Codex handoff)
 
-Status: aggregate Insights calculation route remains **proposed**. Implemented reads in this branch: reflections list, daily weather. Frontend is unchanged; the sections below identify the new API handoffs.
+Status: aggregate Insights route is **implemented locally** (2026-11-26); remote rollout pending. Implemented reads in this branch: reflections list, daily weather. Frontend is unchanged; the sections below identify the new API handoffs.
 
 ## Current Insights computation (frontend only)
 
@@ -47,6 +47,8 @@ closed days by condition (맑음 / 흐림 / 비·눈) with the average completio
 
 ### Implemented: day historyDays
 
-`GET …/projects/:id/day?date=YYYY-MM-DD&historyDays=4..14` selects history[].days length; default 4. Default JSON serialization is unchanged. Invalid counts return 422 invalid_input. Reflections ranges are inclusive, default to experiment period and clamp to the period and KST today; empty/whitespace-only bodies are omitted. Invalid/reversed ranges return 422, missing/foreign projects 404. Both routes use existing OIDC and owner predicates; no schema/provider/UI change.
+`GET …/projects/:id/day?date=YYYY-MM-DD&historyDays=4..14` selects history[].days length; default 4. The historyDays parameter preserves legacy fields; the later C3 contract adds checkedAt and miss. Invalid counts return 422 invalid_input. Reflections ranges are inclusive, default to experiment period and clamp to the period and KST today; empty/whitespace-only bodies are omitted. Invalid/reversed ranges return 422, missing/foreign projects 404. Both routes use existing OIDC and owner predicates; no schema/provider/UI change.
 
 Implementation: `lib/weather/daily-api.mjs`, contract: `docs/contracts/weather-daily.md`. Today/future dates are omitted; closed-day results are immutable per location revision. API implementation does not change frontend.
+
+Server route implemented from the existing pure function; C3 miss data and KST median times are additive. See `docs/contracts/thirty-days-results-and-report.md` for the final contract.

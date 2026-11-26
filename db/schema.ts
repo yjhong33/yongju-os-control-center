@@ -584,3 +584,9 @@ export const projectWeeklyReviews=sqliteTable('project_weekly_reviews',{
  userId:text('user_id').notNull(),projectId:text('project_id').notNull(),weekStart:text('week_start').notNull(),completedSummary:text('completed_summary').notNull(),
  nextActionsJson:text('next_actions_json').notNull(),version:integer('version').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.projectId,t.weekStart]}),foreignKey({columns:[t.userId,t.projectId],foreignColumns:[lifeProjects.userId,lifeProjects.id]})]);
+
+// C3/A1/N10: optional observation on an unchecked scheduled item-day.
+export const personalOsDayMisses=sqliteTable('personal_os_day_misses',{
+ userId:text('user_id').notNull(),itemId:text('item_id').notNull(),date:text('date').notNull(),
+ causesJson:text('causes_json').notNull(),note:text('note'),updatedAt:text('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.itemId,t.date]}),index('personal_os_day_misses_date_idx').on(t.userId,t.date),foreignKey({columns:[t.userId,t.itemId],foreignColumns:[personalOsDayItems.userId,personalOsDayItems.id]})]);
