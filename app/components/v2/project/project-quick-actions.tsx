@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { CalendarClock, Check, CheckCheck, MoreHorizontal, Plus } from "lucide-react";
+import { CalendarClock, Check, CheckCheck, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
@@ -14,6 +14,7 @@ import { useT } from "../settings/preferences";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { GoalCells, paceOf } from "./goal-cells";
+import { useProjectDelete } from "./project-trash";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
@@ -52,6 +53,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
   const pace = paceOf(item);
+  const remover = useProjectDelete(() => void refreshProjects());
   const completed = item?.status === "completed";
   const { item: settings } = useDisplaySettings();
   const color = appearanceFor(settings, projectId).color;
@@ -120,8 +122,9 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           </span>
         </span>
         {ready && !completed && <PopoverMenu label={t("Project actions", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-pj-more" items={[
-          { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
-          { key: "complete", label: "Complete whole project…", icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
+          { key: "tomorrow", label: t("Push to tomorrow", "내일로 미루기"), icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
+          { key: "complete", label: t("Complete whole project…", "프로젝트 전체 완료…"), icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
+          { key: "delete", label: t("Delete", "삭제"), icon: Trash2, danger: true, separatorBefore: true, disabled: busy, onSelect: () => item && remover.ask({ id: projectId, title: name, updatedAt: item.version }) },
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}
       </div>
       {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
@@ -133,6 +136,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {pace && !completed && <GoalCells pace={pace} compact />}
       {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
+      {remover.dialog}
       <ConfirmDialog open={confirming} title={t("Complete the whole project?", "프로젝트 전체를 완료할까요?")} confirmLabel={t("Complete project", "프로젝트 완료")} busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
         {t(`“${name}” will be marked complete. You can undo it right after.`, `‘${name}’ 프로젝트가 완료로 표시돼요. 바로 되돌릴 수 있어요.`)}
       </ConfirmDialog>

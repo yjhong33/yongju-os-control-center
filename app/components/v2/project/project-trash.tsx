@@ -14,7 +14,8 @@ import { projectDisplayTitle } from "@/lib/mobile-navigation.mjs";
  * learning records linked to it are kept. A delete ends with "삭제됨 · 실행 취소"; the trash sits at the foot of
  * the Projects list and appears only when it holds something.
  */
-type Deletable = { id: string; title: string; updatedAt: string };
+// updatedAt may be unknown (a 30 Days challenge): the current version is read just before the delete.
+type Deletable = { id: string; title: string; updatedAt?: string };
 type Trashed = { id: string; title: string; deletedAt: string; version: string };
 const DAY = 86_400_000;
 const refresh = () => window.dispatchEvent(new Event("yongju-private-refresh"));
@@ -37,7 +38,14 @@ export function useProjectDelete(onDeleted: () => void) {
     setBusy(true);
     const title = projectDisplayTitle(target.title);
     try {
-      const { version } = await send(`/api/projects/${encodeURIComponent(target.id)}`, "DELETE", { expectedVersion: target.updatedAt });
+      let expected = target.updatedAt;
+      if (!expected) {
+        const r = await fetch(`/api/projects/${encodeURIComponent(target.id)}`, { credentials: "same-origin", cache: "no-store" });
+        const j = await r.json().catch(() => ({})) as { item?: { version?: string } };
+        if (!r.ok || !j.item?.version) throw new Error("not_found");
+        expected = j.item.version;
+      }
+      const { version } = await send(`/api/projects/${encodeURIComponent(target.id)}`, "DELETE", { expectedVersion: expected });
       setTarget(null); refresh(); onDeleted();
       notify(t(`Deleted “${title}”`, `‘${title}’ 삭제됨`), version ? { label: t("Undo", "실행 취소"), run: () => {
         restore(target.id, version).then(() => { refresh(); notify(t("Restored", "복원했어요")); }, () => notify(t("Couldn’t restore. Try from the trash.", "복원하지 못했어요. 휴지통에서 다시 시도해 주세요.")));

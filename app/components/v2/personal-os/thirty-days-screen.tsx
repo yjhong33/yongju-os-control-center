@@ -25,9 +25,10 @@ const endFor = (start: string, d: { days?: number; months?: number }) => {
 };
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ThirtyDaysInsights from "./thirty-days-insights";
+import { useProjectDelete } from "../project/project-trash";
 import { MissPanel, ObservationsPanel } from "./thirty-days-misses";
 import { useTabSwipe } from "../tab-swipe";
 
@@ -74,6 +75,9 @@ export default function ThirtyDaysRoute() {
 }
 
 function ThirtyDaysScreen() {
+  const router = useRouter();
+  // 챌린지 삭제 (2026-11-26, user: "삭제 기능 꼭 추가"): in 챌린지 설정; trash for 30 days, records kept, undo in the toast.
+  const remover = useProjectDelete(() => router.push("/projects"));
   const [memo] = useState(() => (typeof window === "undefined" ? null : rememberedToday()));
   const [pageState, setPageState] = useState<PageState>(memo ? "ready" : "loading");
   const [view, setView] = useState<ThirtyDayView | null>(memo?.data ?? null);
@@ -425,8 +429,9 @@ function ThirtyDaysScreen() {
         </div>
         <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{DURATIONS.map(d => { const end = isIsoDate(periodDraft.start) ? endFor(periodDraft.start, d) : ""; return <button key={d.label} type="button" className="v2-30d-chip" aria-pressed={Boolean(end) && periodDraft.end === end} disabled={!end} onClick={() => setPeriodDraft(p => ({ ...p, end }))}>{d.label}</button>; })}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
-        <div className="v2-30d-actions"><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
+        <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}
+      {remover.dialog}
 
       <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>
         {TABS.map(({ id, label, icon: Icon }) => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}><Icon size={16} weight={tab === id ? "duotone" : "regular"} aria-hidden="true" />{label}</button>)}
