@@ -261,7 +261,7 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
           <span className="v2-quick-row"><PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn" items={[
             ...(project.archivedAt ? [] : [
               { key: "edit", label: t("Edit name and look", "이름·모양 편집"), icon: Pencil, onSelect: () => setEditing(true) },
-              { key: "archive", label: t("Archive (hide from lists)", "보관하기 (목록에서 숨김)"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
+              { key: "archive", label: t("Archive", "보관하기"), icon: Archive, onSelect: () => setArchiving(true), disabled: savingProject, separatorBefore: true },
             ]),
             { key: "delete", label: t("Delete", "삭제"), icon: Trash2, danger: true, disabled: savingProject, separatorBefore: !project.archivedAt, onSelect: () => remover.ask(project) },
           ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu></span>

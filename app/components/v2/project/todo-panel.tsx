@@ -105,7 +105,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
           : <div className="v2-todo-main">
             <span className="v2-row-title">{s.title}</span>
             <span className="v2-todo-meta">
-              {s.dueOn && <StatusBadge tone={overdue ? "danger" : s.dueOn === t ? "deadline" : "neutral"}>{overdue ? "Overdue " : s.dueOn === t ? "Today " : ""}{md(s.dueOn)}</StatusBadge>}
+              {s.dueOn && <StatusBadge tone={overdue ? "danger" : s.dueOn === t ? "deadline" : "neutral"}>{overdue ? tr("Overdue ", "기한 지남 ") : s.dueOn === t ? tr("Today ", "오늘 ") : ""}{md(s.dueOn)}</StatusBadge>}
               {isMail(s) && <a href={s.evidence!.ref!} target="_blank" rel="noopener noreferrer" className="v2-todo-src"><Mail size={13} aria-hidden="true" />Mail original</a>}
               {s.status === "waiting" || s.status === "blocked" ? <StatusBadge tone="waiting">{s.status === "waiting" ? "Waiting" : "Blocked"}</StatusBadge> : null}
             </span>
