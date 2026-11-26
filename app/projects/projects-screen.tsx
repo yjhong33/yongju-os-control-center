@@ -181,7 +181,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     <header className="v2-page-head"><h1 className="v2-h1">{t("Projects", "프로젝트")}</h1></header>
     {adding && <NewProjectFlow onCancel={() => setAdding(false)} onDone={id => { setAdding(false); navigate({ id }); }} />}
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title={t("No projects yet", "아직 프로젝트가 없어요")} action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />{t("New project", "새 프로젝트")}</button>} /> : <>
-      <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
+      <section className="v2-section" aria-label={t("Active projects", "진행 중인 프로젝트")}><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
         {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={openNewProject}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
       </div></section>
@@ -200,13 +200,22 @@ function ProjectCard({ project, journal, library, linked, nextAction, navigate }
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
   const latest = memos[0];
+  const t = useT();
+  // Korean by default (2026-11-26, user screenshot: "Patent progress…", "LAM Onboarding", "10 materials").
+  const mod = linked ? PROJECT_MODULES[linked] : null;
+  const kind = mod ? t(mod.label, mod.labelKo) : null;
+  const title = projectDisplayTitle(project.title);
+  const counts = [memos.length ? t(`${memos.length} ${memos.length === 1 ? "note" : "notes"}`, `메모 ${memos.length}개`) : null, materials.length ? t(`${materials.length} ${materials.length === 1 ? "material" : "materials"}`, `자료 ${materials.length}개`) : null].filter(Boolean);
+  const empty = !project.description && !mod && !nextAction && !latest && !counts.length;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
-    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={projectDisplayTitle(project.title)}>{keepDots(projectDisplayTitle(project.title))}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? "Archived" : STATUS[project.status]}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
-    {project.description ? <span className="v2-project-card-desc">{project.description}</span> : linked && <span className="v2-project-card-desc">{PROJECT_MODULES[linked].summary}</span>}
-    {linked && <span className="v2-meta v2-project-card-kind">{PROJECT_MODULES[linked].label}</span>}
+    <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
+    {kind && kind !== title && <span className="v2-meta v2-project-card-kind">{kind}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
-    {(memos.length > 0 || materials.length > 0) && <span className="v2-meta v2-num">{[memos.length ? `${memos.length} ${memos.length === 1 ? "note" : "notes"}` : null, materials.length ? `${materials.length} ${materials.length === 1 ? "material" : "materials"}` : null].filter(Boolean).join(" · ")}</span>}
+    {counts.length > 0 && <span className="v2-meta v2-num">{counts.join(" · ")}</span>}
+    {/* An empty card (U2, 2026-11-26) says what to do next instead of staying blank; the tap opens the project's 할 일. */}
+    {empty && <span className="v2-project-card-line v2-project-card-empty"><Plus size={14} aria-hidden="true" /><span>{t("Set the next task", "다음 할 일 정하기")}</span></span>}
   </NavLink>;
 }
 

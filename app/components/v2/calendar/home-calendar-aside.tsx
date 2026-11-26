@@ -85,9 +85,9 @@ function MonthGlance({ today }: { today: string }) {
     <div className="v2-cal-month-head">
       <b>{monthName(first)}</b>
       <span>
-        <button type="button" className="v2-icon-btn" aria-label="Previous month" onClick={() => setFirst(f => shiftMonth(f, -1))}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
+        <button type="button" className="v2-icon-btn" aria-label={t("Previous month", "이전 달")} onClick={() => setFirst(f => shiftMonth(f, -1))}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
         {first !== monthStart(today) && <button type="button" className="v2-cal-month-today" onClick={() => setFirst(monthStart(today))}>{t("Today", "오늘")}</button>}
-        <button type="button" className="v2-icon-btn" aria-label="Next month" onClick={() => setFirst(f => shiftMonth(f, 1))}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
+        <button type="button" className="v2-icon-btn" aria-label={t("Next month", "다음 달")} onClick={() => setFirst(f => shiftMonth(f, 1))}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
       </span>
     </div>
     <div className="v2-cal-month-grid" role="grid" aria-readonly="true">

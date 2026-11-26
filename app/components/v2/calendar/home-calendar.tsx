@@ -65,7 +65,7 @@ export function HomeSchedule({today,read}:{today:string;read:HomeCalendarRead}) 
   <div className="v2-home-sec-head">
    <span className="v2-today-headline"><h2 id="agenda-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph" data-tone="blue" aria-hidden="true"><CalendarDots size={16} weight="duotone" /></span>{offset===0?t("Today","오늘 일정"):offset===1?t("Tomorrow","내일 일정"):t("Yesterday","어제 일정")}</h2><SyncStatus read={read}/></span>
    <span className="v2-home-sec-tools">
-    <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?"Close new event":"Add event"} aria-expanded={adding} title={adding?"Close":"Add event"} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
+    <button type="button" className="v2-icon-btn v2-sec-add" aria-label={adding?t("Close new event","새 일정 닫기"):t("Add event","일정 추가")} aria-expanded={adding} title={adding?t("Close","닫기"):t("Add event","일정 추가")} onClick={()=>setAdding(v=>!v)}>{adding?<X size={18} aria-hidden="true"/>:<Plus size={18} aria-hidden="true"/>}</button>
     <Link href={`/calendar?date=${day}&view=day`}>{t("Calendar","캘린더")}</Link>
    </span>
   </div>
@@ -94,7 +94,7 @@ export default function HomeCalendar({today,dayWord="today",read,onAction}:{toda
  useSyncExternalStore(subscribeChecks,()=>checksVersion(),()=>0);
  useEffect(()=>{if(!shown)return;let alive=true;void importLocalEventChecks().finally(()=>{if(alive)void loadEventChecks(addDays(today,-1),addDays(today,1));});return()=>{alive=false;};},[shown,today]);
  const doneSet=(e:GoogleEvent)=>isEventDone(eventCheckKey(today,e.calendarId,e.eventId));
- return <div className="v2-today" aria-label="Today’s Google Calendar events">
+ return <div className="v2-today" aria-label={t("Today’s Google Calendar events","오늘 Google 캘린더 일정")}>
   <PrivateReadState read={read}/>
   {c&&!shown&&<p className="v2-meta v2-today-state">{c.state==='error'?<><span style={{color:'var(--v2-danger)'}}>{t("Check the Google Calendar connection","Google 캘린더 연결을 확인해 주세요")}</span> · <Link href="/settings#gcal-h">{t("Settings","설정")}</Link></>:c.state==='configured'?<>{t("Google Calendar not synced yet","Google 캘린더를 아직 불러오지 않았어요")} · <Link href="/settings#gcal-h">{t("Settings","설정")}</Link></>:<>{t("Google Calendar not connected","Google 캘린더를 연결하면 일정이 여기 보여요")} · <Link href="/settings#gcal-h">{c.configured?t('Connect','연결하기'):t('Settings','설정')}</Link></>}</p>}
   {shown&&<>

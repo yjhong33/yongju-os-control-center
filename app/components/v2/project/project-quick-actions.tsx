@@ -117,7 +117,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
           </span>
         </span>
-        {ready && !completed && <PopoverMenu label="Project actions" triggerClassName="v2-icon-btn v2-pj-more" items={[
+        {ready && !completed && <PopoverMenu label={t("Project actions", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-pj-more" items={[
           { key: "tomorrow", label: "Push to tomorrow", icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
           { key: "complete", label: "Complete whole project…", icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}

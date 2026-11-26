@@ -293,10 +293,10 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
               <span className="v2-cal-title-text">{narrow ? shortLabel : rangeLabel}</span>{narrow && view === "month" && sameYear && <span className="v2-cal-title-text v2-cal-title-abbr">{monthShort(Number(month.slice(5)) - 1)}</span>}<ChevronDown className="v2-cal-caret" size={18} aria-hidden="true" />
             </button>
           </h1>
-          <div className="v2-cal-nav" role="group" aria-label="Move period">
-            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Previous month" : view === "week" ? "Previous week" : "Previous day"} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+          <div className="v2-cal-nav" role="group" aria-label={t("Move period", "기간 이동")}>
+            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? t("Previous month", "이전 달") : view === "week" ? t("Previous week", "이전 주") : t("Previous day", "전날")} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
             <button type="button" className="v2-btn v2-cal-today" onClick={() => go(todayIso, todayIso > date ? 1 : todayIso < date ? -1 : 0)} aria-current={date === todayIso ? "date" : undefined}>{t("Today", "오늘")}</button>
-            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? "Next month" : view === "week" ? "Next week" : "Next day"} onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" className="v2-btn v2-cal-icon" aria-label={view === "month" ? t("Next month", "다음 달") : view === "week" ? t("Next week", "다음 주") : t("Next day", "다음 날")} onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
           {!phone && viewSwitch}
           {quietStatus && <span className="v2-meta v2-num v2-cal-synced">{syncText}</span>}

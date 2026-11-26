@@ -59,3 +59,7 @@ Backend work is on `codex/project-delete-period`, based on `bbabed5`.
 ### Purge decision — resolved (A), 2026-11-26
 
 The owner selected A: release soft delete and the 30-day restore window only. After the window, tombstones stay hidden with their data and links intact; restore returns `restore_expired`. There is no physical delete, purge endpoint, purge scheduler, or reference-nullability migration. This completes the backend scope; UI follow-up is tracked separately. Historical implementation reports mentioning a pending decision are superseded by this entry.
+
+### Owner rollout decisions recorded by Claude (2026-11-26)
+
+The owner selected A and approved the reviewed 0037 one-off rollout, followed by the delete/trash/progress-cells/new-project-scroll release together. The current Codex request prepares and locally verifies the one-off job; it does not dispatch the job or push deployment/ops branches. Deployment evidence must be recorded by the actual rollout task.

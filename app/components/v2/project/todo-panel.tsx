@@ -98,7 +98,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
         {e ? <form className="v2-todo-edit" onSubmit={ev => { ev.preventDefault(); void patch(s, { title: e.title.trim(), dueOn: e.dueOn || null }, { text: "Updated." }).then(ok => { if (ok) setEditing(cur => { const n = { ...cur }; delete n[s.id]; return n; }); }); }}>
             <span className="v2-todo-line">
               <label className="v2-todo-field"><span className="v2-sr-only">Task</span><input className="v2-control" value={e.title} required maxLength={160} onChange={ev => setEditing(cur => ({ ...cur, [s.id]: { ...e, title: ev.target.value } }))} /></label>
-              <DateChip label="Due date" value={e.dueOn} onChange={dueOn => setEditing(cur => ({ ...cur, [s.id]: { ...e, dueOn } }))} />
+              <DateChip label={tr("Due date", "기한")} value={e.dueOn} onChange={dueOn => setEditing(cur => ({ ...cur, [s.id]: { ...e, dueOn } }))} />
             </span>
             <span className="v2-quick-row"><button type="submit" className="v2-btn v2-btn-primary" disabled={busy !== null}>Save</button><button type="button" className="v2-btn" onClick={() => setEditing(cur => { const n = { ...cur }; delete n[s.id]; return n; })}>Close</button></span>
           </form>
@@ -120,7 +120,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
 
     <form className="v2-todo-add" onSubmit={add}>
       <label className="v2-todo-field"><span className="v2-sr-only">{tr("New task", "새 할 일")}</span><input className="v2-control" value={draft.title} maxLength={160} placeholder={tr("New task", "새 할 일")} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} /></label>
-      <DateChip label="Due date" value={draft.dueOn} onChange={dueOn => setDraft(d => ({ ...d, dueOn }))} />
+      <DateChip label={tr("Due date", "기한")} value={draft.dueOn} onChange={dueOn => setDraft(d => ({ ...d, dueOn }))} />
       <button type="submit" className="v2-btn v2-btn-primary v2-todo-add-btn" disabled={busy !== null || !draft.title.trim()}><Plus size={16} aria-hidden="true" />{busy === "new" ? tr("Saving…", "저장 중…") : tr("Add", "추가")}</button>
     </form>
 

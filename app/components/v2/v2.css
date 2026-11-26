@@ -1346,6 +1346,7 @@ html[data-theme="dark"] .v2-sec-icon {
 }
 /* The next-action icon on a project card keeps its size when the text wraps to a second line (both themes). */
 .v2-project-card-line > svg { flex: 0 0 auto; }
+.v2-root .v2-project-card-empty { color: var(--v2-primary-ink, var(--v2-primary)) !important; font-weight: 600; }
 
 /* ===== UX-24 navy Midnight (user request 2026-10-26, after a smart-home app reference) =====
    The page is a deep navy that brightens toward indigo lower down; cards stay near-black graphite on top of it, so they
