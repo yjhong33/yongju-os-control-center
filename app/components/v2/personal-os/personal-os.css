@@ -751,3 +751,21 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-times { list-style: none; margin: 4px 0 0; padding: 0; }
 .v2-30d-times li { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-top: 1px solid var(--v2-line); font-size: 14px; }
 .v2-30d-times li:first-child { border-top: 0; }
+
+/* Whole-pixel cells (2026-11-26, user: "two 90-day cards, different spacing — that looks amateur"). Fluid cells with 1.5px
+   gaps landed on the screen's pixels differently in each card, so the same grid looked denser in one card than another.
+   Cell width and gaps are whole pixels now (the nearest whole width), so every card draws the grid identically and every
+   grid is within a few pixels of the card's width, centred (the remainder reaches evenly into the card's padding). Every 3-row grid has the same height (6px rows, 3px apart),
+   the 6-row grids nearly so (3px rows, 1px apart). Column gaps: 3px for 10 columns, 2px for 20, 1px for 30. */
+.v2-root .v2-30d-home-progress[data-grid] { --gap: 3px; height: auto; column-gap: var(--gap); row-gap: 3px; grid-auto-rows: 6px; justify-content: center;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), round(nearest, calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)), 1px)); }
+.v2-root .v2-30d-home-progress[data-grid][data-cols="mid"] { --gap: 2px; }
+.v2-root .v2-30d-home-progress[data-grid][data-cols="wide"] { --gap: 1px; }
+.v2-root .v2-30d-home-progress[data-grid][data-rows="six"] { grid-auto-rows: 3px; row-gap: 1px; }
+.v2-root .v2-30d-home-progress[data-grid] i { height: auto; border-radius: 2px; }
+.v2-root .v2-30d-home-progress[data-grid][data-cols="wide"] i { border-radius: 1px; }
+/* The single-row bar (Home's 30 Days card) follows the same whole-pixel rule. */
+.v2-root .v2-30d-home-progress[data-line] { --gap: 2px; column-gap: var(--gap); justify-content: center;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), round(nearest, calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)), 1px)); }

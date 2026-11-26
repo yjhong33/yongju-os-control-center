@@ -1993,13 +1993,9 @@ html[data-theme] .v2-root :is(.v2-tasks-add-input, .v2-tasks-project select, .v2
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-row { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-day { flex: 1 0 100%; }
 .v2-root .v2-project-grid .v2-30d-pj .v2-30d-pj-day b { font-size: 24px; line-height: 28px; }
-/* Challenge cards: the same rows as the set-up preview (2026-11-26, user: "90 days doesn't match the boxes") — 30 days
-   10×3, 60 days 20×3, 90 days 30×3, six months and a year 30×6 (ProgressCells grid). Narrower cells as columns grow. */
-.v2-root .v2-30d-pj .v2-30d-home-progress[data-grid] { grid-auto-rows: 7px; gap: 3px; height: auto; margin-top: auto; }
-.v2-root .v2-30d-pj .v2-30d-home-progress[data-grid] i { height: auto; border-radius: 2px; }
-.v2-root .v2-30d-pj .v2-30d-home-progress[data-cols="mid"] { grid-auto-rows: 6px; gap: 2px; }
-.v2-root .v2-30d-pj .v2-30d-home-progress[data-cols="wide"] { grid-auto-rows: 5px; gap: 1.5px; }
-.v2-root .v2-30d-pj .v2-30d-home-progress[data-cols="wide"] i { border-radius: 1.5px; }
+/* Challenge cards: the same rows as the set-up preview (2026-11-26) — 30 days 10×3, 60 days 20×3, 90 days 30×3, six months
+   and a year 30×6; the cells themselves are sized in personal-os.css (whole pixels, the same in every card). */
+.v2-root .v2-30d-pj .v2-30d-home-progress[data-grid] { margin-top: auto; }
 /* The add tile matches a card's size. */
 .v2-root .v2-project-grid > .v2-project-add { min-height: 164px; flex-direction: column; gap: 8px; border-radius: 20px; font-size: 14px; }
 
