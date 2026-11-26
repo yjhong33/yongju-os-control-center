@@ -87,6 +87,8 @@ const DAY_ICONS = {
  * A cumulus cloud around a suggestion (2026-11-26, user picked "D. 입체 뭉게" from the mock-ups): a flat-bottomed body
  * with a big dome left of centre and smaller puffs either side, lit from above (one gradient across the whole cloud, so
  * no seams) with a soft highlight on the dome. The cloud is drawn to the width of its words.
+ * Review the same day (user: "only one cloud in a different colour?"): every cloud is a slightly different sunset pastel,
+ * and the chosen one is marked by rising a little, a violet glow and a ✓ — not by turning into a dark cloud.
  */
 function CloudChip({ label, index, on, onPick }: { label: string; index: number; on: boolean; onPick: () => void }) {
   const ref = useRef<HTMLButtonElement | null>(null);
@@ -105,13 +107,23 @@ function CloudChip({ label, index, on, onPick }: { label: string; index: number;
     {w > 0 && <svg className="cf-cloud-shape" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       <defs><linearGradient id={`cl${id}`} gradientUnits="userSpaceOnUse" x1="0" y1={-h * .7} x2="0" y2={h}>
         <stop offset="0" style={{ stopColor: "var(--cl-1)" }} /><stop offset=".65" style={{ stopColor: "var(--cl-2)" }} /><stop offset="1" style={{ stopColor: "var(--cl-3)" }} />
-      </linearGradient></defs>
+      </linearGradient>
+      <radialGradient id={`sh${id}`}><stop offset="0" style={{ stopColor: "var(--cl-shadow)" }} /><stop offset="1" style={{ stopColor: "var(--cl-shadow)", stopOpacity: 0 }} /></radialGradient></defs>
+      {/* Shadow and glow drawn inside the cloud, not with a CSS filter: a filtered, animated cloud left a pale box
+          around itself on the sky (compositing). */}
+      <ellipse cx={w / 2} cy={h + (on ? 12 : 8)} rx={w * .42} ry={on ? 8 : 6} fill={`url(#sh${id})`} />
+      {on && <g className="cf-cloud-glow" fill="none" strokeWidth="6">
+        <rect x="0" y="0" width={w} height={h} rx={r} />
+        {puffs.map(([x, y, k], n) => <circle key={n} cx={w * x} cy={h * y} r={r * k} />)}
+      </g>}
       <g fill={`url(#cl${id})`}>
         <rect x="0" y="0" width={w} height={h} rx={r} />
         {puffs.map(([x, y, k], n) => <circle key={n} cx={w * x} cy={h * y} r={r * k} />)}
       </g>
       <ellipse className="cf-cloud-hi" cx={w * .44} cy={-h * .02} rx={Math.min(w * .12, 18)} ry="4.5" />
     </svg>}
+    {/* Chosen: not by colour alone — the cloud rises, glows and wears a ✓ (2026-11-26 review). */}
+    {on && <i className="cf-cloud-check" aria-hidden="true"><Check /></i>}
     <span>{label}</span>
   </button>;
 }

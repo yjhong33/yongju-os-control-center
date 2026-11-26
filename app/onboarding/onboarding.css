@@ -345,23 +345,41 @@ html[data-motion="reduce"] :is(.cf-demo-cells i, .cf-demo-sky i, .cf-cells i[dat
 /* This week: suggestions are little clouds drifting at their own pace; the chosen one turns violet. The field takes the
    chosen words with a soft slide. */
 .cf-clouds { gap: 36px 14px; margin-top: 44px; max-width: 350px; }
-/* Colours of the lit cloud: --cl-1 top, --cl-2 middle, --cl-3 the shaded base; the chosen one is violet. */
-.cf-cloud-chip { --cl-1: #FFFFFF; --cl-2: #F4F0FB; --cl-3: #DCD3EE; --cl-hi: .9; position: relative; display: inline-block; min-height: 44px; padding: 0 20px; border: 0; background: none; color: var(--cf-ink);
-  font: inherit; font-size: 15px; line-height: 44px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  animation: cf-cloud-in 900ms cubic-bezier(.34, 1.56, .64, 1) calc(1500ms + var(--i, 0) * 130ms) both, cf-cloud-float calc(5.2s + var(--i, 0) * .8s) ease-in-out calc(2.4s + var(--i, 0) * .35s) infinite;
-  transition: scale 380ms cubic-bezier(.34, 1.56, .64, 1), color 260ms; }
-.cf-cloud-shape { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 10px 12px rgb(60 45 110 / .25)); }
-.cf-cloud-shape stop { transition: stop-color 260ms; }
-.cf-cloud-hi { fill: #FFFFFF; opacity: var(--cl-hi); transition: opacity 260ms; }
+/* Colours of the lit cloud: --cl-1 top, --cl-2 middle, --cl-3 the shaded base. Each cloud has its own sunset pastel
+   (white, peach, lavender, rose, periwinkle) so the five read as one sky. */
+.cf-cloud-chip { --cl-1: #FFFFFF; --cl-2: #F6F2FC; --cl-3: #E2DAF1; --cl-hi: .9; --cl-shadow: rgb(60 45 110 / .2);
+  position: relative; display: inline-block; min-height: 46px; padding: 0 22px; border: 0; background: none; color: var(--cf-ink);
+  font: inherit; font-size: 15.5px; line-height: 46px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  animation: cf-cloud-in 700ms cubic-bezier(.34, 1.56, .64, 1) calc(1400ms + var(--i, 0) * 80ms) both, cf-cloud-float calc(6.4s + var(--i, 0) * .9s) ease-in-out calc(2.2s + var(--i, 0) * .4s) infinite;
+  transition: scale 420ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-cloud-chip:nth-child(5n + 2) { --cl-1: #FFFDFB; --cl-2: #FBF1EC; --cl-3: #EFDCD4; }
+.cf-cloud-chip:nth-child(5n + 3) { --cl-1: #FDFBFF; --cl-2: #F0EBFB; --cl-3: #DCD2F3; }
+.cf-cloud-chip:nth-child(5n + 4) { --cl-1: #FFFCFE; --cl-2: #F8EEF5; --cl-3: #E9D7E7; }
+.cf-cloud-chip:nth-child(5n + 5) { --cl-1: #FCFCFF; --cl-2: #EEF0FB; --cl-3: #D8DCF1; }
+.cf-cloud-shape { position: absolute; left: 0; top: 0; overflow: visible; }
+.cf-cloud-glow { stroke: var(--cf-violet); stroke-opacity: .28; }
+.cf-cloud-hi { fill: #FFFFFF; opacity: var(--cl-hi); }
 .cf-cloud-chip span { position: relative; z-index: 1; display: block; }
-.cf-cloud-chip[aria-pressed="true"] { --cl-1: #7A6CC4; --cl-2: #574B90; --cl-3: #463C7C; --cl-hi: .25; color: #FFFFFF; scale: 1.06; }
-.cf-cloud-chip:active { scale: .94; }
+/* Chosen: rises a little and keeps drifting from there, glows violet, wears a ✓; the colours stay. */
+.cf-cloud-chip[aria-pressed="true"] { --cl-shadow: rgb(87 75 144 / .32); scale: 1.06; z-index: 1;
+  animation-name: cf-cloud-in, cf-cloud-lift; }
+.cf-cloud-check { position: absolute; z-index: 2; top: -9px; right: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cf-violet); color: var(--cf-on-violet);
+  box-shadow: 0 4px 10px -2px rgb(60 45 110 / .45), 0 0 0 2px #FFFFFF; animation: cf-check-pop 480ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-cloud-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.cf-cloud-chip:active { scale: .95; transition-duration: 120ms; }
 .cf-cloud-chip:focus-visible { outline: 2px solid var(--cf-violet); outline-offset: 8px; border-radius: 22px; }
-html[data-theme="dark"] .cf-cloud-chip { --cl-1: #6A6499; --cl-2: #4A4580; --cl-3: #36326A; --cl-hi: .35; color: #F4F2FB; }
-html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cl-1: #CFC6F5; --cl-2: #B3A8E8; --cl-3: #9A8ED6; --cl-hi: .5; color: #17152A; }
-html[data-theme="dark"] .cf-cloud-shape { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .45)); }
+@keyframes cf-cloud-lift { 0%, 100% { translate: 0 -5px; } 50% { translate: 0 -8px; } }
+/* Night: moonlit clouds in deep pastels; the chosen one is the lit one. */
+html[data-theme="dark"] .cf-cloud-chip { --cl-1: #5E5893; --cl-2: #47427C; --cl-3: #36316A; --cl-hi: .35; --cl-shadow: rgb(0 0 0 / .5); color: #F4F2FB; }
+html[data-theme="dark"] .cf-cloud-glow { stroke: #D9D1FF; stroke-opacity: .4; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 2) { --cl-1: #665A8C; --cl-2: #4D4377; --cl-3: #3A3266; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 3) { --cl-1: #5A5A98; --cl-2: #444481; --cl-3: #33336C; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 4) { --cl-1: #63578F; --cl-2: #4B4179; --cl-3: #393066; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 5) { --cl-1: #575E99; --cl-2: #424884; --cl-3: #32376E; }
+html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cl-1: #8C84C8; --cl-2: #6D65AC; --cl-3: #57508F; --cl-hi: .55; --cl-shadow: rgb(179 168 232 / .45); }
+html[data-theme="dark"] .cf-cloud-check { box-shadow: 0 4px 10px -2px rgb(0 0 0 / .5), 0 0 0 2px #2A2650; }
 @keyframes cf-cloud-in { from { opacity: 0; scale: .6; } }
-@keyframes cf-cloud-float { 0%, 100% { translate: 0 0; } 30% { translate: 3px -6px; } 65% { translate: -3px -3px; } }
+@keyframes cf-cloud-float { 0%, 100% { translate: 0 0; } 35% { translate: 2px -4px; } 70% { translate: -2px -2px; } } /* small and slow: a sky, not a show */
 .cf-field-week { animation: cf-take 520ms cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes cf-take { from { opacity: .3; translate: 0 6px; } }
 
@@ -398,14 +416,30 @@ html[data-theme="dark"] .cf-day-ico { background: rgb(179 168 232 / .16); }
 @keyframes cf-day-glow { 0%, 30%, 100% { background: rgb(87 75 144 / .1); color: var(--cf-violet); } 10%, 20% { background: var(--cf-violet); color: var(--cf-on-violet); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg,
+  .cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-cloud-chip[aria-pressed="true"], .cf-cloud-check, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg,
   .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico { animation: none; }
   .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
 }
-html[data-motion="reduce"] :is(.cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg, .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico) { animation: none; }
+html[data-motion="reduce"] :is(.cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-cloud-chip[aria-pressed="true"], .cf-cloud-check, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg, .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico) { animation: none; }
 html[data-motion="reduce"] .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
 /* Short screens (iPhone SE and smaller): the clouds sit closer so all five stay above the button. */
 @media (max-height: 700px) {
   .cf-clouds { gap: 30px 10px; margin-top: 34px; }
-  .cf-cloud-chip { min-height: 40px; line-height: 40px; padding: 0 16px; font-size: 14px; }
+  .cf-cloud-chip { min-height: 44px; line-height: 44px; padding: 0 18px; font-size: 14.5px; }
 }
+
+/* Review fixes (2026-11-26, ui-ux-pro-max checklist): the note under the rows in the readable muted ink (the faint one
+   fell under 4.5:1 on the sky); 허용 / 연결 keep a 40px pill with a 44px touch area. */
+.cf-conn-foot { color: var(--cf-muted); }
+.cf-root .cf-conn-btn { position: relative; height: 40px; }
+.cf-root .cf-conn-btn::after { content: ""; position: absolute; inset: -2px -4px; }
+@media (prefers-reduced-motion: reduce) { .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5px; } }
+html[data-motion="reduce"] .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5px; }
+/* One or two things move per page (ui-ux-pro-max "excessive motion"): on the intro the demos move and the cards hold
+   still once in; habit cards and the weather/calendar rows arrive and then rest. The clouds keep drifting — they are this
+   page's one moving idea. */
+.cf-t1 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1300ms both; }
+.cf-t2 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1420ms both; }
+.cf-t3 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1540ms both; }
+.cf-habits .cf-habit { animation: cf-hpop 620ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 45ms) both; }
+.cf-conn .cf-conn-row { animation: cf-slide 900ms cubic-bezier(.22, 1, .36, 1) calc(1500ms + var(--i, 0) * 120ms) both; }
