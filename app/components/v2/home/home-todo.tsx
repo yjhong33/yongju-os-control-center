@@ -103,17 +103,27 @@ export default function HomeTodos() {
   const [state, setState] = useState(readList);
   const [index, setIndex] = useState(0);
   const [entry, setEntry] = useState<{ dir: "next" | "prev" | null; last: boolean }>({ dir: null, last: false });
+  const [dayLine, setDayLine] = useState<ReturnType<typeof lineFor> | null>(null);
+  // Set after render, so it lands after a single-challenge card that just unmounted has cleared its own line.
+  useEffect(() => { if (state) setHeroLine(dayLine); }, [state, dayLine]);
   useEffect(() => {
     let alive = true;
     const run = () => challengesApi.today().then(r => {
       if (!alive) return;
       const next = r && r.challenges.length > 1 ? { date: r.date, list: [...r.challenges].reverse() } : null;
+      // One line for the day with several challenges (2026-11-26, user: "why does the quote change with each project?"):
+      // the longest-running challenge's day and today's items across all of them; switching chips leaves it as it is.
+      if (next && r) {
+        const running = r.challenges.filter(c => c.dayNumber >= 1 && c.dayNumber <= c.totalDays);
+        const main = [...(running.length ? running : r.challenges)].sort((a, b) => b.dayNumber - a.dayNumber)[0];
+        setDayLine(r.items.length ? lineFor({ date: r.date, dayNumber: main.dayNumber, totalDays: main.totalDays, done: r.items.filter(i => i.done).length, total: r.items.length, hour: kstHour(), yesterdayMissed: false }) : null);
+      }
       setState(next);
       try { if (next) localStorage.setItem(LIST_CACHE, JSON.stringify(next)); else localStorage.removeItem(LIST_CACHE); } catch { /* optional */ }
     }, () => undefined);
     const timer = window.setTimeout(run, 0);
     window.addEventListener("yongju-private-refresh", run);
-    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", run); };
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", run); setHeroLine(null); };
   }, []);
   if (!state) return <HomeTodo />;
   const at = Math.min(index, state.list.length - 1), c = state.list[at];
@@ -124,6 +134,13 @@ export default function HomeTodos() {
 
 function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, enterFrom = null }: { challenge?: Challenge; date?: string; switcher?: Switcher; landLast?: boolean; enterFrom?: "next" | "prev" | null } = {}) {
   const t = useT();
+  const whichRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = whichRow.current, chip = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!row || !chip) return;
+    const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+  }, [switcher?.index]);
   const en = usePrefs().english;
   const own = challenge && !isLegacyExperiment(challenge.id) ? challenge : null; // not the original experiment
   const [today, setToday] = useState<Data | null>(() => readCache(challenge?.id));
@@ -173,12 +190,13 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const isTodayView = Boolean(today && viewDate === today.today);
   // Today's mentor line goes to the hero, above this week's line (mentor-note.tsx › HeroMentor).
   useEffect(() => {
+    if (switcher) return; // several challenges: HomeTodos sets one line for the day
     if (!today || !today.items.length) { setHeroLine(null); return; }
     const y = days[addDays(today.today, -1)];
     setHeroLine(lineFor({ date: today.today, dayNumber: today.dayNumber, totalDays: today.totalDays, done: today.items.filter(i => i.done).length, total: today.items.length,
       hour: kstHour(), yesterdayMissed: Boolean(y && y.items.length && y.items.some(i => !i.done)) }));
-  }, [today, days]);
-  useEffect(() => () => setHeroLine(null), []);
+  }, [today, days, switcher]);
+  useEffect(() => () => { if (!switcher) setHeroLine(null); }, [switcher]);
   // Cells = items (+ an Add cell on today while under the limit). After the item pages comes one 회고 page.
   const canAdd = Boolean(isTodayView && data && data.items.length < MAX_ITEMS);
   const itemPages = data ? Math.max(1, Math.ceil((data.items.length + (canAdd ? 1 : 0)) / PAGE)) : 1;
@@ -343,7 +361,8 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
         <button type="button" className="v2-home-todo-arrow" aria-label={isToday ? t("Next day", "다음 날") : t("Next day (towards today)", "다음 날 (오늘 쪽으로)")} disabled={!canNextDay} onClick={() => goDay(1)}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
       </span>
     </div>
-    {switcher && <div className="v2-home-todo-which-row" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
+    {/* Many challenges slide sideways (2026-11-26): the row scrolls on its own (no tab swipe) and keeps the chosen chip in view. */}
+    {switcher && <div ref={whichRow} className="v2-home-todo-which-row" data-no-swipe="" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
       onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
