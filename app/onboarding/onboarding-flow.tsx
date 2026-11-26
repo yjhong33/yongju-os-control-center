@@ -78,6 +78,11 @@ const ICONS: Record<string, React.ReactNode> = {
   place: <Line><path d="M12 20.5s-6-5.6-6-10.5a6 6 0 0 1 12 0c0 4.9-6 10.5-6 10.5z" /><circle cx="12" cy="10" r="2.2" /></Line>,
   ready: <Line><path d="M12 19.5v-7" /><path d="M12 12.5c0-3.6-2.7-5.5-6.5-5.5 0 3.6 2.7 5.5 6.5 5.5z" /><path d="M12 14.5c0-2.8 2.3-4.6 6-4.6 0 3.2-2.3 4.6-6 4.6z" /><path d="M8 19.5h8" /></Line>,
 };
+const DAY_ICONS = {
+  morning: <Line><circle cx="12" cy="13" r="4" /><path d="M12 4.5v2M5.5 13h-2M20.5 13h-2M7.2 8.2 5.8 6.8M16.8 8.2l1.4-1.4M4 19.5h16" /></Line>,
+  day: <Line><rect x="4.5" y="4.5" width="15" height="15" rx="4" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></Line>,
+  night: <Line><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z" /></Line>,
+};
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 
 export default function OnboardingFlow() {
@@ -231,7 +236,7 @@ export default function OnboardingFlow() {
   const top = progress ? (
     <div className="cf-top">
       <button type="button" className="cf-back" aria-label="이전" onClick={back}><Back /></button>
-      <div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({ length: STEPS }, (_, i) => i + 1).map(n => <span key={n} data-on={n <= progress ? "" : undefined} />)}</div>
+      <div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({ length: STEPS }, (_, i) => i + 1).map(n => <span key={n} data-on={n <= progress ? "" : undefined} data-now={n === progress ? "" : undefined} />)}</div>
       <button type="button" className="cf-skip" onClick={() => step === "connect" ? void finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
     </div>
   ) : <div className="cf-top" aria-hidden="true" />;
@@ -274,7 +279,7 @@ export default function OnboardingFlow() {
     body = <form onSubmit={submitName} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
         {heading("반가워요", "어떻게 불러드릴까요?", "매일 아침, 이 이름으로 인사할게요")}
-        <div className="cf-name cf-s4">
+        <div className="cf-name cf-s4" data-filled={shownName ? "" : undefined}>
           <label htmlFor="cf-name" className="cf-sr">이름</label>
           <input id="cf-name" className="cf-field cf-field-name" type="text" autoComplete="given-name" enterKeyHint="next" maxLength={NAME_MAX} placeholder="이름" value={name} onChange={event => { setName(event.target.value); writeSaved({ step: "name", name: event.target.value }); }} />
         </div>
@@ -291,7 +296,7 @@ export default function OnboardingFlow() {
           {FOCUS.map(item => <button key={item.key} type="button" role="tab" aria-selected={item.key === focus} className="cf-focus-tab" onClick={() => setFocus(item.key)}>{item.label}{item.habits.some(label => habits.includes(label)) && <i aria-hidden="true" />}</button>)}
         </div>
         <div className="cf-habits cf-s4" role="group" aria-label={`${group.label} 습관`} key={group.key}>
-          {[...group.habits, ...own].map(label => <button key={label} type="button" className="cf-habit" aria-pressed={habits.includes(label)} disabled={!habits.includes(label) && habits.length >= HABIT_MAX} onClick={() => toggleHabit(label)}>
+          {[...group.habits, ...own].map((label, i) => <button key={label} type="button" className="cf-habit" style={{ ["--i" as string]: i }} aria-pressed={habits.includes(label)} disabled={!habits.includes(label) && habits.length >= HABIT_MAX} onClick={() => toggleHabit(label)}>
             <span className="cf-habit-ico">{habits.includes(label) ? <Check /> : <ItemIcon label={label} size={18} />}</span><span className="cf-habit-label">{label}</span>
           </button>)}
         </div>
@@ -312,10 +317,11 @@ export default function OnboardingFlow() {
         {heading("이번 주", "이번 주의 한마디는?", "홈 맨 위에 걸어둘게요")}
         <div className="cf-name cf-name-wide cf-s4">
           <label htmlFor="cf-week" className="cf-sr">이번 주 테마</label>
-          <input id="cf-week" className="cf-field" type="text" placeholder="한 단어도 좋아요" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
+          <input id="cf-week" key={WEEK_IDEAS.includes(week) ? week : "own"} className="cf-field cf-field-week" type="text" placeholder="한 단어도 좋아요" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
         </div>
-        <div className="cf-ideas cf-s4" role="group" aria-label="추천">
-          {WEEK_IDEAS.map(idea => <button key={idea} type="button" className="cf-chip" aria-pressed={week === idea} onClick={() => setWeek(idea)}>{idea}</button>)}
+        {/* Suggestions as little clouds drifting on the sky (2026-11-26, user); the chosen one turns violet. */}
+        <div className="cf-ideas cf-clouds cf-s4" role="group" aria-label="추천">
+          {WEEK_IDEAS.map((idea, i) => <button key={idea} type="button" className="cf-cloud-chip" style={{ ["--i" as string]: i }} aria-pressed={week === idea} onClick={() => setWeek(idea)}><span>{idea}</span></button>)}
         </div>
       </div></div>
       <div className="cf-actions cf-s5">
@@ -329,13 +335,13 @@ export default function OnboardingFlow() {
       <div className="cf-center"><div className="cf-stack">
         {heading("마지막", "함께 볼 것을 켜 둘까요?", "언제든 내 정보에서 바꿀 수 있어요")}
         <ul className="cf-conn cf-s4">
-          <li className="cf-conn-row" data-done={place === "done" || undefined}>
+          <li className="cf-conn-row" style={{ ["--i" as string]: 0 }} data-done={place === "done" || undefined}>
             <span className="cf-conn-ico" aria-hidden="true">{ICONS.place}</span>
             <span className="cf-conn-text"><b>날씨</b><span>하늘이 오늘 날씨를 따라 바뀌어요</span></span>
             {place === "done" ? <span className="cf-conn-done"><Check />켜짐</span>
               : <button type="button" className="cf-mini cf-conn-btn" disabled={place === "busy"} aria-busy={place === "busy" || undefined} onClick={() => void askPlace()}>{place === "busy" ? <Spinner /> : "허용"}</button>}
           </li>
-          <li className="cf-conn-row" data-done={calendar === "done" || undefined}>
+          <li className="cf-conn-row" style={{ ["--i" as string]: 1 }} data-done={calendar === "done" || undefined}>
             <span className="cf-conn-ico" aria-hidden="true">{ICONS.calendar}</span>
             <span className="cf-conn-text"><b>Google 캘린더</b><span>오늘 일정을 홈에서 함께 봐요</span></span>
             {calendar === "done" ? <span className="cf-conn-done"><Check />연결됨</span>
@@ -353,12 +359,20 @@ export default function OnboardingFlow() {
         {heading(shownName ? `Day 1 · ${shownName}` : "Day 1", "30일이 시작됐어요", "오늘이 첫 번째 칸이에요")}
         <div className="cf-letter cf-s4">
           <p className="cf-letter-dates"><span>{md(summary?.start ?? today)}</span><i aria-hidden="true" /><span>{md(summary?.end ?? addDays(today, 29))}</span></p>
-          <div className="cf-cells" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} data-today={i === 0 || undefined} />)}</div>
+          <div className="cf-cells" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} data-today={i === 0 || undefined}>{i === 0 && <><b /><b /><b /><b /><b /></>}</i>)}</div>
           {(summary?.items.length ? summary.items : habits).length > 0 && <ul className="cf-letter-list">
-            {(summary?.items.length ? summary.items : habits).slice(0, 6).map(label => <li key={label}><span className="cf-habit-ico"><ItemIcon label={label} size={16} /></span>{label}</li>)}
+            {(summary?.items.length ? summary.items : habits).slice(0, 6).map((label, i) => <li key={label} style={{ ["--i" as string]: i }}><span className="cf-habit-ico"><ItemIcon label={label} size={16} /></span>{label}</li>)}
           </ul>}
           {week.trim() && <p className="cf-letter-week"><span>이번 주</span>{week.trim()}</p>}
-          <p className="cf-quote">모든 행동은 되고 싶은 나에게 던지는 한 표예요<small>James Clear</small></p>
+          {/* How a day goes (2026-11-26, user: "add the instructions onboarding needs"): three moments, in order. */}
+          <div className="cf-day">
+            <span className="cf-day-k">하루는 이렇게</span>
+            <ol className="cf-day-list">
+              <li style={{ ["--i" as string]: 0 }}><span className="cf-day-ico" aria-hidden="true">{DAY_ICONS.morning}</span><b>아침</b><span>오늘 할 일 보기</span></li>
+              <li style={{ ["--i" as string]: 1 }}><span className="cf-day-ico" aria-hidden="true">{DAY_ICONS.day}</span><b>낮</b><span>지킨 일 체크</span></li>
+              <li style={{ ["--i" as string]: 2 }}><span className="cf-day-ico" aria-hidden="true">{DAY_ICONS.night}</span><b>밤</b><span>한 줄 회고</span></li>
+            </ol>
+          </div>
         </div>
       </div></div>
       <div className="cf-actions cf-s5"><button type="button" className="cf-btn" onClick={() => window.location.assign("/")}>첫 하루 시작하기</button></div>
@@ -366,7 +380,7 @@ export default function OnboardingFlow() {
   }
 
   return (
-    <div className="cf-root" lang="ko" data-private-shell-loading={ready ? undefined : ""}>
+    <div className="cf-root" lang="ko" data-private-shell-loading={ready ? undefined : ""} data-sunny={place === "done" || undefined}>
       {/* 2026-11-24 (user: "onboarding in the same mood"): Home's dusk sky and landscape behind every step. */}
       <div className="cf-sky" aria-hidden="true">
         <span className="cf-sun" /><span className="cf-cloud cf-cloud1" /><span className="cf-cloud cf-cloud2" />

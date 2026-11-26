@@ -323,3 +323,83 @@ html[data-theme="dark"] .cf-cells i { background: rgb(179 168 232 / .18); }
 .cf-conn-btn .cf-spin { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today] { animation: none; } .cf-demo-cells i:nth-child(-n+6) { background: var(--cf-violet); } }
 html[data-motion="reduce"] :is(.cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today]) { animation: none; }
+
+/* ---- 2026-11-26 motion pass (user: "show the cells filling, let the suggestions float like clouds, show your
+   potential"). Each step has one small thing that moves with meaning; all of it stops with reduced motion. ---- */
+
+/* The step just reached grows into place on the progress bar. */
+.cf-progress span { transition: width 600ms cubic-bezier(.22, 1, .36, 1), background-color 600ms; }
+.cf-progress span[data-now] { animation: cf-now 900ms cubic-bezier(.22, 1, .36, 1) 250ms both; }
+@keyframes cf-now { from { width: 18px; background: rgb(255 255 255 / .55); } }
+
+/* Name: the field warms up once there is a name in it. */
+.cf-name .cf-field { transition: border-color 400ms, box-shadow 400ms; }
+.cf-name[data-filled] .cf-field { border-color: var(--cf-violet); box-shadow: 0 0 0 4px rgb(87 75 144 / .12), 0 14px 30px -16px rgb(60 45 110 / .45); }
+
+/* Habits: the cards pop in one after another (again on each tab); a chosen one's check bounces. */
+.cf-habits .cf-habit { animation: cf-hpop 620ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 70ms) both, cf-bob 6.4s ease-in-out calc(900ms + var(--i, 0) * 400ms) infinite; }
+@keyframes cf-hpop { from { opacity: 0; scale: .82; } }
+.cf-habit[aria-pressed="true"] .cf-habit-ico { animation: cf-check-pop 480ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cf-check-pop { 0% { scale: .5; } 60% { scale: 1.18; } 100% { scale: 1; } }
+
+/* This week: suggestions are little clouds drifting at their own pace; the chosen one turns violet. The field takes the
+   chosen words with a soft slide. */
+.cf-clouds { gap: 18px 12px; margin-top: 26px; max-width: 340px; }
+.cf-cloud-chip { --cloud: #FBF9FF; position: relative; min-height: 40px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--cloud); color: var(--cf-ink);
+  font: inherit; font-size: 14.5px; cursor: pointer; filter: drop-shadow(0 10px 14px rgb(60 45 110 / .16));
+  animation: cf-cloud-in 900ms cubic-bezier(.34, 1.56, .64, 1) calc(1500ms + var(--i, 0) * 130ms) both, cf-cloud-float calc(5.2s + var(--i, 0) * .8s) ease-in-out calc(2.4s + var(--i, 0) * .35s) infinite;
+  transition: scale 380ms cubic-bezier(.34, 1.56, .64, 1), color 260ms; -webkit-tap-highlight-color: transparent; }
+.cf-cloud-chip::before, .cf-cloud-chip::after { content: ""; position: absolute; border-radius: 50%; background: var(--cloud); transition: background-color 260ms; }
+.cf-cloud-chip::before { width: 26px; height: 26px; top: -11px; left: 20%; }
+.cf-cloud-chip::after { width: 18px; height: 18px; top: -7px; right: 22%; }
+.cf-cloud-chip, .cf-cloud-chip::before, .cf-cloud-chip::after { transition: background-color 260ms, scale 380ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-cloud-chip span { position: relative; z-index: 1; }
+.cf-cloud-chip[aria-pressed="true"] { --cloud: var(--cf-violet); color: var(--cf-on-violet); scale: 1.06; }
+.cf-cloud-chip:active { scale: .94; }
+.cf-cloud-chip:focus-visible { outline: 2px solid var(--cf-violet); outline-offset: 6px; }
+html[data-theme="dark"] .cf-cloud-chip { --cloud: #3A3668; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .4)); }
+html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cloud: var(--cf-violet); }
+@keyframes cf-cloud-in { from { opacity: 0; scale: .6; } }
+@keyframes cf-cloud-float { 0%, 100% { translate: 0 0; } 30% { translate: 3px -6px; } 65% { translate: -3px -3px; } }
+.cf-field-week { animation: cf-take 520ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes cf-take { from { opacity: .3; translate: 0 6px; } }
+
+/* Weather and calendar: the rows slide in; a ✓ pops when switched on; the sun warms when the weather is on. */
+.cf-conn .cf-conn-row { animation: cf-slide 900ms cubic-bezier(.22, 1, .36, 1) calc(1500ms + var(--i, 0) * 180ms) both, cf-bob 6.4s ease-in-out calc(2.4s + var(--i, 0) * 1.6s) infinite; }
+@keyframes cf-slide { from { opacity: 0; translate: 24px 0; } }
+.cf-conn-done svg { animation: cf-check-pop 520ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-sun { transition: scale 1.6s cubic-bezier(.22, 1, .36, 1), filter 1.6s; }
+.cf-root[data-sunny] .cf-sun { scale: 1.3; filter: brightness(1.12) saturate(1.25); }
+
+/* The letter: the 30 cells are drawn in order, then today's fills with a little burst; the habits and the day's three
+   moments follow. */
+.cf-letter .cf-cells i { animation: cf-cell-in 380ms ease calc(1700ms + var(--i, 0) * 32ms) both; }
+@keyframes cf-cell-in { from { opacity: 0; scale: .4; } }
+.cf-letter .cf-cells i[data-today] { position: relative; background: rgb(87 75 144 / .14);
+  animation: cf-cell-in 380ms ease 1700ms both, cf-today-fill 700ms cubic-bezier(.34, 1.56, .64, 1) 2.85s both, cf-today 2.4s ease-in-out 3.8s infinite; }
+@keyframes cf-today-fill { 0% { background: rgb(87 75 144 / .14); scale: 1; } 55% { background: var(--cf-violet); scale: 1.45; } 100% { background: var(--cf-violet); scale: 1; } }
+.cf-cells i[data-today] b { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--cf-gold); opacity: 0; animation: cf-burst 900ms cubic-bezier(.22, 1, .36, 1) 3s both; }
+.cf-cells i[data-today] b:nth-child(1) { --a: -90deg; } .cf-cells i[data-today] b:nth-child(2) { --a: -18deg; } .cf-cells i[data-today] b:nth-child(3) { --a: 54deg; }
+.cf-cells i[data-today] b:nth-child(4) { --a: 126deg; } .cf-cells i[data-today] b:nth-child(5) { --a: 198deg; }
+@keyframes cf-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(18px) scale(.4); } }
+.cf-letter .cf-letter-list li { animation: cf-rise 900ms cubic-bezier(.22, 1, .36, 1) calc(2.4s + var(--i, 0) * 120ms) both; }
+.cf-day { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cf-hairline); }
+.cf-day-k { display: block; margin-bottom: 10px; font-size: 12px; color: var(--cf-gold); }
+.cf-day-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cf-day-list li { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; animation: cf-rise 900ms cubic-bezier(.22, 1, .36, 1) calc(3.1s + var(--i, 0) * 220ms) both; }
+.cf-day-list b { font-weight: 400; font-size: 13px; color: var(--cf-ink); }
+.cf-day-list span:last-child { font-size: 12px; line-height: 16px; color: var(--cf-muted); word-break: keep-all; }
+.cf-day-ico { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 3px; border-radius: 12px; background: rgb(87 75 144 / .1); color: var(--cf-violet);
+  animation: cf-day-glow 6s ease-in-out calc(4.2s + var(--i, 0) * 2s) infinite; }
+.cf-day-ico svg { width: 22px; height: 22px; }
+html[data-theme="dark"] .cf-day-ico { background: rgb(179 168 232 / .16); }
+/* The highlight walks morning → day → night, a day in six seconds. */
+@keyframes cf-day-glow { 0%, 30%, 100% { background: rgb(87 75 144 / .1); color: var(--cf-violet); } 10%, 20% { background: var(--cf-violet); color: var(--cf-on-violet); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg,
+  .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico { animation: none; }
+  .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
+}
+html[data-motion="reduce"] :is(.cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg, .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico) { animation: none; }
+html[data-motion="reduce"] .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
