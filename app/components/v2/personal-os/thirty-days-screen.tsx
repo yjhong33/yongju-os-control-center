@@ -15,10 +15,10 @@ const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무",
 // Korean colour names, as in Edit project (project-form.tsx).
 const COLOR_KO: Record<ColorPreset, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
 
-/** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 66 days is the
- *  average time a habit takes to settle (Lally et al., 2010). Months count calendar months from the start. */
+/** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 60 days replaces
+ *  66 (2026-11-26, user: "기간이 66일이 아니라 60일"). Months count calendar months from the start. */
 const DURATIONS: Array<{ label: string; days?: number; months?: number }> = [
-  { label: "30일", days: 30 }, { label: "66일", days: 66 }, { label: "90일", days: 90 }, { label: "6개월", months: 6 }, { label: "1년", months: 12 },
+  { label: "30일", days: 30 }, { label: "60일", days: 60 }, { label: "90일", days: 90 }, { label: "6개월", months: 6 }, { label: "1년", months: 12 },
 ];
 const endFor = (start: string, d: { days?: number; months?: number }) => {
   if (d.days) return addDays(start, d.days - 1);

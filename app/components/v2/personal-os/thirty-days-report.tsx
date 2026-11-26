@@ -23,7 +23,7 @@ type Report = {
 };
 type Choice = "keep" | "edit" | "drop";
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
-const LENGTHS = [30, 66, 90];
+const LENGTHS = [30, 60, 90]; // 60, not 66 (user, 2026-11-26)
 const nextTitle = (title: string) => { const m = /^(.*?)\s*(\d+)기$/.exec(title); return m ? `${m[1]} ${Number(m[2]) + 1}기` : `${title} 2기`; };
 
 async function readReport(projectId: string): Promise<Report> {
