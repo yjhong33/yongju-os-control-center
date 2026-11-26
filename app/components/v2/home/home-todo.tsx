@@ -11,6 +11,13 @@ import { usePrefs, useT } from "../settings/preferences";
 import { notify } from "../notice";
 import { setHeroLine } from "../mentor/mentor-note";
 import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "../mentor/mentor";
+import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+
+/** First-run guide (2026-11-26, user: "easy to start, with a guide"): in the friends' app, one bubble on the first to-do
+ *  until the first check (or a tap on it); then never again on this device. */
+const COACH = "yj-coach-check";
+const coachSeen = () => { try { return localStorage.getItem(COACH) === "1"; } catch { return true; } };
+const markCoach = () => { try { localStorage.setItem(COACH, "1"); } catch { /* fine */ } };
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
 type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean };
@@ -150,6 +157,8 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const [enter, setEnter] = useState<"next" | "prev" | null>(enterFrom);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
+  const [coach, setCoach] = useState(() => IS_FRIENDS && typeof window !== "undefined" && !coachSeen());
+  const endCoach = () => { if (coach) { markCoach(); setCoach(false); } };
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(0);
   const [leaving, setLeaving] = useState<1 | -1 | null>(null);
@@ -224,6 +233,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const editable = Boolean(today && viewDate && (viewDate === today.today || viewDate === addDays(today.today, -1)));
   const toggle = async (item: ThirtyDayItem) => {
     if (!data || !editable || pending.has(item.id)) return;
+    endCoach();
     const next = !item.done, date = data.date;
     const flip = (done: boolean) => {
       const apply = (d: Data) => ({ ...d, items: d.items.map(row => row.id === item.id ? { ...row, done } : row) });
@@ -345,6 +355,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const pageCells = onNotePage ? [] : cells.slice(current * PAGE, (current + 1) * PAGE);
   const noteBody = note && note.date === viewDate ? note.body : shown?.reflection ?? "";
   const isToday = isTodayView;
+  const showCoach = coach && isToday && current === 0 && items.length > 0 && !items.some(item => item.done);
   const panelStyle = leaving ? { transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
     : drag ? { transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
 
@@ -370,6 +381,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
       <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
       <Link href={challengeHref(today.projectId)} className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
     </div>
+    {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>
         : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>

@@ -1,3 +1,5 @@
+import { createInflightReads } from "@/lib/inflight-reads.mjs";
+import type { mergeDayViews, computeThirtyDayInsights } from "@/lib/personal-os/thirty-days-insights.mjs";
 export type MissCause = "tired" | "overtime" | "plans" | "forgot" | "environment" | "other";
 export type ThirtyDayMiss = { causes: MissCause[]; note: string | null };
 /** checkedAt/miss (C3, 2026-11-26): absent on an older server. */
@@ -23,7 +25,8 @@ export type ThirtyDayView = {
 export type ThirtyDayActive = { experiment: ThirtyDayView["experiment"]; date: string };
 type RequestOptions = { method?: string; body?: unknown };
 
-async function request<T>(path: string, { method = "GET", body }: RequestOptions = {}): Promise<T> {
+const reads = createInflightReads();
+async function requestOnce<T>(path: string, { method = "GET", body }: RequestOptions = {}): Promise<T> {
   const response = await fetch(`/api/life/30days/${path}`, {
     method, credentials: "same-origin", cache: "no-store",
     ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
@@ -31,16 +34,28 @@ async function request<T>(path: string, { method = "GET", body }: RequestOptions
   const result = await response.json().catch(() => null) as (T & { error?: { code?: string; message?: string } }) | null;
   if (!response.ok) {
     const error = new Error(result?.error?.message ?? "The request could not be completed.") as Error & { status: number; code: string };
+    if(response.status===401)reads.invalidate();
     error.status = response.status; error.code = result?.error?.code ?? "request_failed";
     throw error;
   }
   return result as T;
 }
 
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+ if ((options.method ?? "GET") === "GET") return reads.run(path, () => requestOnce<T>(path, options));
+ return mutateReadState(() => requestOnce<T>(path, options));
+}
+async function mutateReadState<T>(run:()=>Promise<T>):Promise<T>{
+ reads.invalidate();try{return await run();}finally{reads.invalidate();}
+}
+export type ThirtyDaysInsightsRecord = ReturnType<typeof mergeDayViews>;
+export type ThirtyDaysInsightsResponse = Omit<ReturnType<typeof computeThirtyDayInsights>,"items"> & { items:Array<ReturnType<typeof computeThirtyDayInsights>["items"][number]&{medianCheckTime?:string|null;checkTimeSamples?:number;id?:string}>; record: ThirtyDaysInsightsRecord; topCauses?: Array<{cause:MissCause;count:number}>;causeSelections?:number };
+const readInsights = (projectId: string) => request<ThirtyDaysInsightsResponse>(`projects/${encodeURIComponent(projectId)}/insights?period=all&include=record`);
+
 export const mutationId = () => crypto.randomUUID();
 
 /** Experiment period change: existing `PATCH /api/life/projects/:id` (docs/contracts/personal-os.md). Records are kept. */
-async function updatePeriod(projectId: string, periodStart: string, periodEnd: string, clientMutationId = mutationId()) {
+async function updatePeriodOnce(projectId: string, periodStart: string, periodEnd: string, clientMutationId = mutationId()) {
   const response = await fetch(`/api/life/projects/${encodeURIComponent(projectId)}`, {
     method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ periodStart, periodEnd, clientMutationId }),
@@ -53,6 +68,8 @@ async function updatePeriod(projectId: string, periodStart: string, periodEnd: s
   }
   return result as { id: string; periodStart: string; periodEnd: string };
 }
+
+const updatePeriod=(projectId:string,start:string,end:string,id=mutationId())=>mutateReadState(()=>updatePeriodOnce(projectId,start,end,id));
 
 /** The day endpoint accepts dates from 3 days before the start through the end; keep requests inside that window. */
 export const clampToPeriod = (date: string, startDate: string, endDate: string, addDays: (d: string, n: number) => string) => {
@@ -83,11 +100,11 @@ export const challengesApi = {
 };
 export const thirtyDaysApi = {
   active: () => request<ThirtyDayActive>("active"),
-  bootstrap: () => fetch("/api/life/personal-os/bootstrap", { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientMutationId: mutationId() }) }).then(async response => {
+  bootstrap: () => mutateReadState(() => fetch("/api/life/personal-os/bootstrap", { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientMutationId: mutationId() }) }).then(async response => {
     const data = await response.json() as { projectId?: string; error?: { message?: string } };
     if (!response.ok || !data.projectId) { const error = new Error(data.error?.message ?? "The project could not be prepared.") as Error & { status: number }; error.status = response.status; throw error; }
     return data.projectId;
-  }),
+  })),
   // historyDays (4–14, 30D-READ-01): how many days history[].days covers, ending at the date; default 4.
   day: (projectId: string, date?: string, historyDays?: number) => {
     const q = new URLSearchParams(); if (date) q.set("date", date); if (historyDays) q.set("historyDays", String(historyDays));
@@ -110,6 +127,7 @@ export const thirtyDaysApi = {
     ? request<{ ok: true; miss: ThirtyDayMiss }>(`projects/${enc(projectId)}/day/${enc(date)}/items/${enc(itemId)}/miss`, { method: "PUT", body: { causes: miss.causes, note: miss.note || null } })
     : request<{ ok: true }>(`projects/${enc(projectId)}/day/${enc(date)}/items/${enc(itemId)}/miss`, { method: "DELETE" }),
   /** One-request Insights (C4): only the observation fields are read here (causes, median check time). */
-  observations: (projectId: string) => request<{ topCauses?: Array<{ cause: MissCause; count: number }>; causeSelections?: number; items?: Array<{ itemId?: string; id?: string; label?: string; medianCheckTime?: string | null; checkTimeSamples?: number }> }>(`projects/${enc(projectId)}/insights?period=all`),
+  insights: readInsights,
+  observations: readInsights,
   reflection: (projectId: string, date: string, body: string, clientMutationId = mutationId()) => request<{ body: string; updatedAt: number }>(`projects/${enc(projectId)}/reflections/${enc(date)}`, { method: "PUT", body: { body, clientMutationId } }),
 };

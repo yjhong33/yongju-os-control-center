@@ -296,3 +296,150 @@ html[data-theme="dark"] .cf-demo { background: rgb(255 255 255 / .12); }
 html[data-motion="reduce"] :is(.cf-t1, .cf-t2, .cf-t3, .cf-btn-arrow, .cf-demo-check i, .cf-demo-week b span, .cf-demo-cheer, .cf-brand, .cf-brand.cf-s1) { animation: none; }
 html[data-motion="reduce"] .cf-demo-week b span { clip-path: none; }
 @media (max-height: 740px) { .cf-center-welcome { padding-top: 16dvh; } .cf-tour { margin-top: 18px; gap: 10px; } .cf-tour-card { padding: 11px 14px 12px; gap: 8px; } }
+
+/* 2026-11-26 review: the app's own pictures in the intro and the letter. */
+/* Ten cells filling one by one, then starting again (the 30 cells in small). */
+.cf-demo-cells { gap: 4px; padding: 0 12px; }
+.cf-demo-cells i { display: block; width: 14px; height: 10px; border-radius: 3px; background: rgb(87 75 144 / .16); animation: cf-cell 6s ease-in-out infinite; }
+html[data-theme="dark"] .cf-demo-cells i { background: rgb(179 168 232 / .2); }
+.cf-demo-cells i:nth-child(1) { animation-delay: 1.6s; } .cf-demo-cells i:nth-child(2) { animation-delay: 1.85s; } .cf-demo-cells i:nth-child(3) { animation-delay: 2.1s; }
+.cf-demo-cells i:nth-child(4) { animation-delay: 2.35s; } .cf-demo-cells i:nth-child(5) { animation-delay: 2.6s; } .cf-demo-cells i:nth-child(6) { animation-delay: 2.85s; }
+.cf-demo-cells i:nth-child(7) { animation-delay: 3.1s; } .cf-demo-cells i:nth-child(8) { animation-delay: 3.35s; } .cf-demo-cells i:nth-child(9) { animation-delay: 3.6s; }
+.cf-demo-cells i:nth-child(10) { animation-delay: 3.85s; }
+@keyframes cf-cell { 0% { background: rgb(87 75 144 / .16); } 8%, 82% { background: var(--cf-violet); } 92%, 100% { background: rgb(87 75 144 / .16); } }
+/* A small sky: a warm sun over a dusk gradient, gently glowing. */
+.cf-demo-sky { padding: 0 14px 0 6px; }
+.cf-demo-sky i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #FFD9A8 0 34%, transparent 36%), linear-gradient(180deg, #A69BCF, #F2DCD2); box-shadow: 0 0 0 0 rgb(242 180 108 / .5); animation: cf-sun 3.6s ease-in-out 2.4s infinite; }
+@keyframes cf-sun { 50% { box-shadow: 0 0 0 5px rgb(242 180 108 / .22); } }
+/* The letter's 30 cells, today's lit. */
+.cf-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; }
+.cf-cells i { display: block; height: 9px; border-radius: 3px; background: rgb(87 75 144 / .14); }
+html[data-theme="dark"] .cf-cells i { background: rgb(179 168 232 / .18); }
+.cf-cells i[data-today] { background: var(--cf-violet); animation: cf-today 2.4s ease-in-out 2.6s infinite; }
+@keyframes cf-today { 50% { box-shadow: 0 0 0 4px rgb(184 105 28 / .25); } }
+/* Weather and calendar rows: the note sits under the rows. */
+.cf-conn-foot { margin-top: 14px; max-width: 320px; }
+.cf-conn-btn { min-width: 64px; }
+.cf-conn-btn .cf-spin { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today] { animation: none; } .cf-demo-cells i:nth-child(-n+6) { background: var(--cf-violet); } }
+html[data-motion="reduce"] :is(.cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today]) { animation: none; }
+
+/* ---- 2026-11-26 motion pass (user: "show the cells filling, let the suggestions float like clouds, show your
+   potential"). Each step has one small thing that moves with meaning; all of it stops with reduced motion. ---- */
+
+/* The step just reached grows into place on the progress bar. */
+.cf-progress span { transition: width 600ms cubic-bezier(.22, 1, .36, 1), background-color 600ms; }
+.cf-progress span[data-now] { animation: cf-now 900ms cubic-bezier(.22, 1, .36, 1) 250ms both; }
+@keyframes cf-now { from { width: 18px; background: rgb(255 255 255 / .55); } }
+
+/* Name: the field warms up once there is a name in it. */
+.cf-name .cf-field { transition: border-color 400ms, box-shadow 400ms; }
+.cf-name[data-filled] .cf-field { border-color: var(--cf-violet); box-shadow: 0 0 0 4px rgb(87 75 144 / .12), 0 14px 30px -16px rgb(60 45 110 / .45); }
+
+/* Habits: the cards pop in one after another (again on each tab); a chosen one's check bounces. */
+.cf-habits .cf-habit { animation: cf-hpop 620ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 70ms) both, cf-bob 6.4s ease-in-out calc(900ms + var(--i, 0) * 400ms) infinite; }
+@keyframes cf-hpop { from { opacity: 0; scale: .82; } }
+.cf-habit[aria-pressed="true"] .cf-habit-ico { animation: cf-check-pop 480ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cf-check-pop { 0% { scale: .5; } 60% { scale: 1.18; } 100% { scale: 1; } }
+
+/* This week: suggestions are little clouds drifting at their own pace; the chosen one turns violet. The field takes the
+   chosen words with a soft slide. */
+.cf-clouds { gap: 36px 14px; margin-top: 44px; max-width: 350px; }
+/* Colours of the lit cloud: --cl-1 top, --cl-2 middle, --cl-3 the shaded base. Each cloud has its own sunset pastel
+   (white, peach, lavender, rose, periwinkle) so the five read as one sky. */
+.cf-cloud-chip { --cl-1: #FFFFFF; --cl-2: #F6F2FC; --cl-3: #E2DAF1; --cl-hi: .9; --cl-shadow: rgb(60 45 110 / .2);
+  position: relative; display: inline-block; min-height: 46px; padding: 0 22px; border: 0; background: none; color: var(--cf-ink);
+  font: inherit; font-size: 15.5px; line-height: 46px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  animation: cf-cloud-in 700ms cubic-bezier(.34, 1.56, .64, 1) calc(1400ms + var(--i, 0) * 80ms) both, cf-cloud-float calc(6.4s + var(--i, 0) * .9s) ease-in-out calc(2.2s + var(--i, 0) * .4s) infinite;
+  transition: scale 420ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-cloud-chip:nth-child(5n + 2) { --cl-1: #FFFDFB; --cl-2: #FBF1EC; --cl-3: #EFDCD4; }
+.cf-cloud-chip:nth-child(5n + 3) { --cl-1: #FDFBFF; --cl-2: #F0EBFB; --cl-3: #DCD2F3; }
+.cf-cloud-chip:nth-child(5n + 4) { --cl-1: #FFFCFE; --cl-2: #F8EEF5; --cl-3: #E9D7E7; }
+.cf-cloud-chip:nth-child(5n + 5) { --cl-1: #FCFCFF; --cl-2: #EEF0FB; --cl-3: #D8DCF1; }
+.cf-cloud-shape { position: absolute; left: 0; top: 0; overflow: visible; }
+.cf-cloud-glow { stroke: var(--cf-violet); stroke-opacity: .28; }
+.cf-cloud-hi { fill: #FFFFFF; opacity: var(--cl-hi); }
+.cf-cloud-chip span { position: relative; z-index: 1; display: block; }
+/* Chosen: rises a little and keeps drifting from there, glows violet, wears a ✓; the colours stay. */
+.cf-cloud-chip[aria-pressed="true"] { --cl-shadow: rgb(87 75 144 / .32); scale: 1.06; z-index: 1;
+  animation-name: cf-cloud-in, cf-cloud-lift; }
+.cf-cloud-check { position: absolute; z-index: 2; top: -9px; right: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cf-violet); color: var(--cf-on-violet);
+  box-shadow: 0 4px 10px -2px rgb(60 45 110 / .45), 0 0 0 2px #FFFFFF; animation: cf-check-pop 480ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-cloud-check svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.cf-cloud-chip:active { scale: .95; transition-duration: 120ms; }
+.cf-cloud-chip:focus-visible { outline: 2px solid var(--cf-violet); outline-offset: 8px; border-radius: 22px; }
+@keyframes cf-cloud-lift { 0%, 100% { translate: 0 -5px; } 50% { translate: 0 -8px; } }
+/* Night: moonlit clouds in deep pastels; the chosen one is the lit one. */
+html[data-theme="dark"] .cf-cloud-chip { --cl-1: #5E5893; --cl-2: #47427C; --cl-3: #36316A; --cl-hi: .35; --cl-shadow: rgb(0 0 0 / .5); color: #F4F2FB; }
+html[data-theme="dark"] .cf-cloud-glow { stroke: #D9D1FF; stroke-opacity: .4; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 2) { --cl-1: #665A8C; --cl-2: #4D4377; --cl-3: #3A3266; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 3) { --cl-1: #5A5A98; --cl-2: #444481; --cl-3: #33336C; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 4) { --cl-1: #63578F; --cl-2: #4B4179; --cl-3: #393066; }
+html[data-theme="dark"] .cf-cloud-chip:nth-child(5n + 5) { --cl-1: #575E99; --cl-2: #424884; --cl-3: #32376E; }
+html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cl-1: #8C84C8; --cl-2: #6D65AC; --cl-3: #57508F; --cl-hi: .55; --cl-shadow: rgb(179 168 232 / .45); }
+html[data-theme="dark"] .cf-cloud-check { box-shadow: 0 4px 10px -2px rgb(0 0 0 / .5), 0 0 0 2px #2A2650; }
+@keyframes cf-cloud-in { from { opacity: 0; scale: .6; } }
+@keyframes cf-cloud-float { 0%, 100% { translate: 0 0; } 35% { translate: 2px -4px; } 70% { translate: -2px -2px; } } /* small and slow: a sky, not a show */
+.cf-field-week { animation: cf-take 520ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes cf-take { from { opacity: .3; translate: 0 6px; } }
+
+/* Weather and calendar: the rows slide in; a ✓ pops when switched on; the sun warms when the weather is on. */
+.cf-conn .cf-conn-row { animation: cf-slide 900ms cubic-bezier(.22, 1, .36, 1) calc(1500ms + var(--i, 0) * 180ms) both, cf-bob 6.4s ease-in-out calc(2.4s + var(--i, 0) * 1.6s) infinite; }
+@keyframes cf-slide { from { opacity: 0; translate: 24px 0; } }
+.cf-conn-done svg { animation: cf-check-pop 520ms cubic-bezier(.34, 1.56, .64, 1); }
+.cf-sun { transition: scale 1.6s cubic-bezier(.22, 1, .36, 1), filter 1.6s; }
+.cf-root[data-sunny] .cf-sun { scale: 1.3; filter: brightness(1.12) saturate(1.25); }
+
+/* The letter: the 30 cells are drawn in order, then today's fills with a little burst; the habits and the day's three
+   moments follow. */
+.cf-letter .cf-cells i { animation: cf-cell-in 380ms ease calc(1700ms + var(--i, 0) * 32ms) both; }
+@keyframes cf-cell-in { from { opacity: 0; scale: .4; } }
+.cf-letter .cf-cells i[data-today] { position: relative; background: rgb(87 75 144 / .14);
+  animation: cf-cell-in 380ms ease 1700ms both, cf-today-fill 700ms cubic-bezier(.34, 1.56, .64, 1) 2.85s both, cf-today 2.4s ease-in-out 3.8s infinite; }
+@keyframes cf-today-fill { 0% { background: rgb(87 75 144 / .14); scale: 1; } 55% { background: var(--cf-violet); scale: 1.45; } 100% { background: var(--cf-violet); scale: 1; } }
+.cf-cells i[data-today] b { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--cf-gold); opacity: 0; animation: cf-burst 900ms cubic-bezier(.22, 1, .36, 1) 3s both; }
+.cf-cells i[data-today] b:nth-child(1) { --a: -90deg; } .cf-cells i[data-today] b:nth-child(2) { --a: -18deg; } .cf-cells i[data-today] b:nth-child(3) { --a: 54deg; }
+.cf-cells i[data-today] b:nth-child(4) { --a: 126deg; } .cf-cells i[data-today] b:nth-child(5) { --a: 198deg; }
+@keyframes cf-burst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(18px) scale(.4); } }
+.cf-letter .cf-letter-list li { animation: cf-rise 900ms cubic-bezier(.22, 1, .36, 1) calc(2.4s + var(--i, 0) * 120ms) both; }
+.cf-day { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cf-hairline); }
+.cf-day-k { display: block; margin-bottom: 10px; font-size: 12px; color: var(--cf-gold); }
+.cf-day-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cf-day-list li { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; animation: cf-rise 900ms cubic-bezier(.22, 1, .36, 1) calc(3.1s + var(--i, 0) * 220ms) both; }
+.cf-day-list b { font-weight: 400; font-size: 13px; color: var(--cf-ink); }
+.cf-day-list span:last-child { font-size: 12px; line-height: 16px; color: var(--cf-muted); word-break: keep-all; }
+.cf-day-ico { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 3px; border-radius: 12px; background: rgb(87 75 144 / .1); color: var(--cf-violet);
+  animation: cf-day-glow 6s ease-in-out calc(4.2s + var(--i, 0) * 2s) infinite; }
+.cf-day-ico svg { width: 22px; height: 22px; }
+html[data-theme="dark"] .cf-day-ico { background: rgb(179 168 232 / .16); }
+/* The highlight walks morning → day → night, a day in six seconds. */
+@keyframes cf-day-glow { 0%, 30%, 100% { background: rgb(87 75 144 / .1); color: var(--cf-violet); } 10%, 20% { background: var(--cf-violet); color: var(--cf-on-violet); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-cloud-chip[aria-pressed="true"], .cf-cloud-check, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg,
+  .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico { animation: none; }
+  .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
+}
+html[data-motion="reduce"] :is(.cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-cloud-chip[aria-pressed="true"], .cf-cloud-check, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg, .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico) { animation: none; }
+html[data-motion="reduce"] .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
+/* Short screens (iPhone SE and smaller): the clouds sit closer so all five stay above the button. */
+@media (max-height: 700px) {
+  .cf-clouds { gap: 30px 10px; margin-top: 34px; }
+  .cf-cloud-chip { min-height: 44px; line-height: 44px; padding: 0 18px; font-size: 14.5px; }
+}
+
+/* Review fixes (2026-11-26, ui-ux-pro-max checklist): the note under the rows in the readable muted ink (the faint one
+   fell under 4.5:1 on the sky); 허용 / 연결 keep a 40px pill with a 44px touch area. */
+.cf-conn-foot { color: var(--cf-muted); }
+.cf-root .cf-conn-btn { position: relative; height: 40px; }
+.cf-root .cf-conn-btn::after { content: ""; position: absolute; inset: -2px -4px; }
+@media (prefers-reduced-motion: reduce) { .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5px; } }
+html[data-motion="reduce"] .cf-cloud-chip[aria-pressed="true"] { translate: 0 -5px; }
+/* One or two things move per page (ui-ux-pro-max "excessive motion"): on the intro the demos move and the cards hold
+   still once in; habit cards and the weather/calendar rows arrive and then rest. The clouds keep drifting — they are this
+   page's one moving idea. */
+.cf-t1 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1300ms both; }
+.cf-t2 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1420ms both; }
+.cf-t3 { animation: cf-pop 900ms cubic-bezier(.22, 1, .36, 1) 1540ms both; }
+.cf-habits .cf-habit { animation: cf-hpop 620ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i, 0) * 45ms) both; }
+.cf-conn .cf-conn-row { animation: cf-slide 900ms cubic-bezier(.22, 1, .36, 1) calc(1500ms + var(--i, 0) * 120ms) both; }

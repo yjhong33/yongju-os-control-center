@@ -1,0 +1,16 @@
+[
+  {
+    "width": 1440,
+    "homeBeforeSecondary": true,
+    "insightsRequests": 1,
+    "detailDayRequests": 1,
+    "periodChangeRequests": 0
+  },
+  {
+    "width": 390,
+    "homeBeforeSecondary": true,
+    "insightsRequests": 1,
+    "detailDayRequests": 1,
+    "periodChangeRequests": 0
+  }
+]
