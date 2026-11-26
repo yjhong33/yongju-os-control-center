@@ -143,6 +143,14 @@ export default function OnboardingFlow() {
   const [saving, setSaving] = useState(false);
   const [focus, setFocus] = useState(FOCUS[0].key);
 
+  // Always the light version (2026-11-26, user): THEME_BOOT already starts /onboarding light; this covers arriving here
+  // inside the app, and gives the page back its theme when it is left the same way.
+  useEffect(() => {
+    const root = document.documentElement, before = root.dataset.theme;
+    root.dataset.theme = "light";
+    return () => { if (before) root.dataset.theme = before; };
+  }, []);
+
   // Restore after a reload or a round trip through Google; skip for people who already finished (HANDOFF §1).
   useEffect(() => {
     // Onboarding is for friends signing up; the personal app has no entry to it (re-run removed 2026-11-24).
