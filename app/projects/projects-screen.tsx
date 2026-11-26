@@ -126,12 +126,27 @@ export function NavLink({ to, navigate, className, children, label, pc }: { to: 
 function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
   const t = useT();
+  // Open the new-project flow and bring it into view (2026-11-26, user: "새 프로젝트를 누르면 상단으로"). The scroll runs
+  // once the flow is on screen: on an iPhone a scroll started in the same tick as the insert at the top (or during
+  // momentum) was dropped. Smooth first; if that was cut short, jump.
+  const [scrollUp, setScrollUp] = useState(0);
+  const openNewProject = useCallback(() => { setAdding(true); setScrollUp(n => n + 1); }, []);
+  useEffect(() => {
+    if (!scrollUp) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let check: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      check = setTimeout(() => { if (window.scrollY > 4) window.scrollTo({ top: 0 }); }, reduce ? 0 : 600);
+    });
+    return () => { cancelAnimationFrame(frame); clearTimeout(check); };
+  }, [scrollUp]);
   // The top bar's "+" › New project, while Projects is already open.
   useEffect(() => {
-    const open = () => { setAdding(true); window.scrollTo({ top: 0 }); };
+    const open = () => openNewProject();
     window.addEventListener("yj-new-project", open);
     return () => window.removeEventListener("yj-new-project", open);
-  }, []);
+  }, [openNewProject]);
   const { items: execution } = useProjects();
   // UX-15: the list keeps showing while it re-reads, so a project archived a moment ago is moved out right away.
   // Once the server data says so, the server data alone decides (a later restore is shown correctly).
@@ -168,7 +183,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
     {live.length === 0 && !adding ? <EmptyState icon={FolderKanban} title={t("No projects yet", "아직 프로젝트가 없어요")} action={<button type="button" className="v2-btn v2-btn-primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />{t("New project", "새 프로젝트")}</button>} /> : <>
       <section className="v2-section" aria-label="Active projects"><div ref={gridRef} className="v2-project-grid" data-dragging={lifted ? "" : undefined} onPointerDown={onPointerDown}>{dragShown.map(id => { const project = byId.get(id); return project && <div key={id} className="v2-pj-cell" data-drag-id={id} data-lifted={lifted === id || undefined} data-pressing={pressing === id || undefined}>{card(project)}</div>; })}
         {/* The list ends with a quiet dashed "add" tile, the same pattern as Home's 추가하기 cell (2026-11-13). */}
-        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
+        {!adding && <button type="button" className="v2-add-tile v2-project-add" onClick={openNewProject}><span className="v2-add-tile-ico" aria-hidden="true"><Plus size={14} /></span>{t("New project", "새 프로젝트")}</button>}
       </div></section>
     </>}
     {rest.length > 0 && <details className="v2-details v2-inactive-details"><summary>{t("On hold, complete or archived", "보류·완료·보관")}<span className="v2-badge v2-badge-neutral v2-num">{rest.length}</span></summary>
