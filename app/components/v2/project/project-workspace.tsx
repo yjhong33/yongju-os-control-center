@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { ChevronRight, ExternalLink, FileText, Mail, MoreHorizontal, Trash2 } from "lucide-react";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
+import { useT } from "../settings/preferences";
 import { StatusBadge, type BadgeTone } from "../ui";
 import TodoPanel from "./todo-panel";
 import Disclosure from "../disclosure";
@@ -278,6 +279,7 @@ function PatentDocs({ projectId, library }: { projectId: string; library: Librar
  * restores it. If the server refuses, the note comes back with the reason. No permanent or bulk delete.
  */
 function Records({ project, journal }: { project: Project; journal: Journal[] }) {
+  const tr = useT();
   const [writing, setWriting] = useState(false);
   const [hidden, setHidden] = useState<Record<string, true>>({});
   const [confirm, setConfirm] = useState<Journal | null>(null);
@@ -317,8 +319,8 @@ function Records({ project, journal }: { project: Project; journal: Journal[] })
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>
       </li>)}</ul>}
     <Link href="/settings#records" className="v2-text-link">All notes and note archive</Link>
-    <ConfirmDialog open={Boolean(confirm)} title={`Delete “${confirm?.title ?? ""}”?`} confirmLabel="Delete note" tone="danger" busy={busy} onCancel={() => setConfirm(null)} onConfirm={() => confirm && void remove(confirm)}>
-      The note moves to the note archive, where you can restore it. Only this note is affected — mail, attachments and other project materials stay as they are.
+    <ConfirmDialog open={Boolean(confirm)} title={tr(`Delete “${confirm?.title ?? ""}”?`, `‘${confirm?.title ?? ""}’ 메모를 삭제할까요?`)} confirmLabel={tr("Delete note", "메모 삭제")} tone="danger" busy={busy} onCancel={() => setConfirm(null)} onConfirm={() => confirm && void remove(confirm)}>
+      {tr("It moves to the note archive, where you can restore it.", "메모 보관함으로 옮겨지고, 거기서 복원할 수 있어요.")}
     </ConfirmDialog>
   </Section>;
 }

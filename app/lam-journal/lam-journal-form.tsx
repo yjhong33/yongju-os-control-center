@@ -10,6 +10,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 
 import ConfirmDialog from "@/app/components/v2/confirm-dialog";
+import { useT } from "@/app/components/v2/settings/preferences";
 import {createLamJournalSource,newLamJournalClientId,LamJournalApiError} from "@/lib/integrations/lam-journal.mjs";
 import type {LamEntry} from "@/app/projects/projects-screen";
 export type EditableLamEntry=LamEntry & {version:string};
@@ -17,6 +18,7 @@ export type EditableLamEntry=LamEntry & {version:string};
 type SubmitState = { tone: "idle" | "success" | "error"; message: string };
 
 export function LamJournalForm({ defaultDate, defaultDay, defaultTopic, projectId, entry, onReload, onSaved }: { defaultDate: string; defaultDay?: number | null; defaultTopic?: string | null; projectId?:string|null;entry?:EditableLamEntry;onReload?:()=>void;onSaved?:()=>void }) {
+  const tr = useT();
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const source=useMemo(()=>createLamJournalSource(),[]);
@@ -131,8 +133,8 @@ export function LamJournalForm({ defaultDate, defaultDay, defaultTopic, projectI
       </div>
       {conflict&&onReload&&<button type="button" className="v2-btn" onClick={()=>setReloadConfirm(true)}>Reload saved record</button>}
       </fieldset>
-      <ConfirmDialog open={reloadConfirm} title="Reload this record?" confirmLabel="Reload" cancelLabel="Keep editing" onCancel={()=>setReloadConfirm(false)} onConfirm={()=>{setReloadConfirm(false);onReload?.();}}>
-        This replaces your unsaved edits with the latest saved record.
+      <ConfirmDialog open={reloadConfirm} title={tr("Reload this record?", "기록을 다시 불러올까요?")} confirmLabel={tr("Reload", "다시 불러오기")} cancelLabel={tr("Keep editing", "계속 편집")} onCancel={()=>setReloadConfirm(false)} onConfirm={()=>{setReloadConfirm(false);onReload?.();}}>
+        {tr("Unsaved edits are replaced with the latest saved record.", "저장하지 않은 수정 내용이 최근 저장본으로 바뀌어요.")}
       </ConfirmDialog>
     </form>
   );

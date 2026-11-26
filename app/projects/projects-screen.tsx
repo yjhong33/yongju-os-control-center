@@ -232,8 +232,8 @@ function ProjectDetail({ project, journal, library, lamEntries, moduleId, params
       </ProjectCover>
       {!project.archivedAt && <GoalSummary projectId={project.id} targetDate={project.targetDate} />}
       <ProjectStateBanner project={project} onChanged={stateChanged} />
-      {projectError&&<p className="v2-meta" role="alert">Couldn’t save the project ({projectError}). Check the latest state.</p>}
-      <ConfirmDialog open={archiving} title="Archive this project?" confirmLabel="Archive" busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>“{project.title}” leaves the active lists. Its notes, materials, learning records and links are kept, and it can be restored.</ConfirmDialog>
+      {projectError&&<p className="v2-meta" role="alert">{t("Couldn’t save the project. Try again.", "프로젝트를 저장하지 못했어요. 다시 시도해 주세요.")}</p>}
+      <ConfirmDialog open={archiving} title={t("Archive this project?", "이 프로젝트를 보관할까요?")} confirmLabel={t("Archive", "보관")} busy={savingProject} onCancel={()=>setArchiving(false)} onConfirm={()=>{void updateProject({archived:true}).finally(()=>setArchiving(false));}}>{t("It leaves your lists. Tasks, notes and materials stay, and you can restore it any time.", "목록에서 숨겨져요. 할 일·메모·자료는 그대로 남고, 언제든 복원할 수 있어요.")}</ConfirmDialog>
       {editing ? <ProjectForm project={project} onCancel={()=>setEditing(false)} onDone={()=>setEditing(false)} />
         : project.description && <ClampTitle text={project.description} className="v2-body v2-project-desc" />}
     </div>

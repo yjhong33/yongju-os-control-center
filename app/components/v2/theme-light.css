@@ -219,7 +219,7 @@ html[data-theme="light"] .v2-pop { border: 1px solid var(--v2-glass-edge); backg
 /* Dialogs hold forms, so they stay solid; the dimmed room behind them is warm rather than black. */
 html[data-theme="light"] :is(.v2-dialog-box, .v2-capture, .v2-home-event-dialog) { border: 0; background: #FFFEFC; box-shadow: var(--v2-shadow-pop); border-radius: 16px; }
 html[data-theme="light"] :is(.v2-capture, .v2-dialog, .v2-home-event-dialog)::backdrop { background: rgb(44 36 24 / .4); }
-html[data-theme="light"] .v2-dialog-actions .v2-btn { min-height: 36px; padding: 0 18px; font-size: 14px; }
+html[data-theme="light"] .v2-dialog-actions .v2-btn { min-height: 44px; padding: 0 18px; font-size: 14px; }
 html[data-theme="light"] .v2-toast { border-radius: 8px; }
 html[data-theme="light"] :is(.v2-alert-danger, .v2-alert-info) { border: 0; border-radius: 8px; }
 html[data-theme="light"] .v2-weather-pill { border: 1px solid var(--v2-line); background: var(--v2-glass-soft); box-shadow: none; }

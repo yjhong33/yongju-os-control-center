@@ -51,7 +51,8 @@ const LAUNCH_MOTION = "@keyframes curlio-ring{from{transform:rotate(-90deg)}}@ke
   + `@media (prefers-reduced-motion:reduce){.yh-launch .yh-moment-ring,.yh-launch .yh-moment-dot,.yh-launch .yh-moment-orbit,.yh-launch-word,.yh-launch-foot,.yh-launch-breathe{animation:none}.yh-launch-wait{animation:curlio-show 1ms ${D(1.6)} both}}`;
 // Start screen edge to edge (2026-11-21): iOS paints the status-bar strip and the home-indicator strip with the page
 // background, not with the fixed start screen, so the root takes the start screen's colour while it is mounted.
-const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#1D1E44!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#DCCFE8!important}";
+// 2026-11-26: the root takes the ridge's bottom colour (launch-screen.tsx LAUNCH_BASE), the start screen the sky's top colour.
+const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#30265B!important}html[data-theme=light]:has(.yh-launch),html[data-theme=light]:has(.yh-launch) body{background:#766C89!important}html[data-theme=light] .yh-launch-base{background:#766C89!important}";
 // Installed app (2026-11-25, user: "the start screen flickers"): a Light app keeps a Light start screen. It used to be
 // forced dark to match Android's system splash, which on an iPhone (no such splash) read as dark → light flashes.
 // First load on a slow connection (2026-11-24): until the stylesheet arrives the page hardly renders new frames, so the
@@ -60,7 +61,7 @@ const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#
 // wordmark exists, so a half-streamed logo never shows. Since the 30 Days rename (2026-11-24) the wordmark is text in
 // the system font, so it is there as soon as its element is.
 const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word)){visibility:hidden}";
-const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#DCCFE8 linear-gradient(180deg,#ACA1D4 0%,#D8CBE8 52%,#F6E6DC 100%)!important;color:#2A2540!important;color-scheme:light!important;--curlio-accent:#D9824A!important;--curlio-quiet:#5E5878}" + LAUNCH_MOTION;
+const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#ACA1D4 linear-gradient(180deg,#ACA1D4 0%,#D8CBE8 52%,#F6E6DC 100%)!important;color:#2A2540!important;color-scheme:light!important;--curlio-accent:#D9824A!important;--curlio-quiet:#5E5878}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

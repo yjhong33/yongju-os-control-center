@@ -88,8 +88,8 @@ export default function HomeEditor({ sections, cards, onClose, onReset }: { sect
         <button type="button" className="v2-btn v2-btn-primary" disabled={!ready || saving || !changed} title={blocked ?? undefined} onClick={() => void save()}>{saving ? t("Saving…", "저장 중…") : t("Save", "저장")}</button>
       </span>
     </div>
-    <ConfirmDialog open={confirmReset} title="Restore the default order?" confirmLabel="Restore default" busy={saving} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()}>
-      Sections and project cards go back to the default order.
+    <ConfirmDialog open={confirmReset} title={t("Restore the default order?", "기본 순서로 되돌릴까요?")} confirmLabel={t("Restore default", "기본값 복원")} busy={saving} onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()}>
+      {t("Sections and project cards go back to the default order.", "섹션과 프로젝트 카드가 기본 순서로 돌아가요.")}
     </ConfirmDialog>
   </section>;
 }
