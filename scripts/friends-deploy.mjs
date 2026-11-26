@@ -51,7 +51,9 @@ async function writeConfig(id){
   // Friends stay signed in for 14 idle days (60 days at most); the installed app is not asked to log in every 30 minutes.
   OIDC_SESSION_IDLE_TTL:'1209600',OIDC_SESSION_ABSOLUTE_TTL:'5184000',
   // New people land on /onboarding before any screen is drawn (no Home flash).
-  ONBOARDING_GATE:'on'};
+  ONBOARDING_GATE:'on',
+  // Anyone with the link can sign up with Google (owner, 2026-11-26); /join?code=… links keep working.
+  OIDC_OPEN_SIGNUP:'on'};
  config.keep_vars=false;
  delete config.previews;delete config.env;delete config.routes;delete config.route;
  const dir=path.join(root,'.sites-runtime/friends-deploy');await mkdir(dir,{recursive:true});

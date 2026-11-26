@@ -63,6 +63,22 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
   assert.equal((await h.fetch('/api/projects')).status,503,'malformed invite code fails closed');
  }finally{await h.close();}
 });
+test('open sign-up (friends build): any Google account joins on first sign-in; revoked members stay out',async()=>{
+ const h=await oidcWorkerFixture({bindings:{OIDC_OPEN_SIGNUP:'on'}});
+ try{
+  const first=await h.fetch('/projects');assert.equal(first.status,200,'signed-out visitors see the first page');assert.match(await first.text(),/Google로 계속하기/);
+  const joined=await h.login({claims:friend});assert.equal(joined.status,303,'a new account joins without an invite');
+  const {responseCookies}=await import('./oidc-fixture.mjs');const session=responseCookies(joined);
+  assert.equal((await h.fetch('/api/projects',{headers:{cookie:session}})).status,200,'the new member is signed in');
+  assert.equal((await h.dispatch(h.env.PUBLIC_ORIGIN+'/join?code=anything-old-link-000000')).status,200,'old invite links still open the first page');
+  assert.equal((await h.fetch('/join?code=anything-old-link-000000')).status,303,'a member following an old link goes into the app');
+  await h.db().prepare('UPDATE friends_members SET revoked_at=? WHERE sub=?').bind(Date.now(),friend.sub).run();
+  assert.equal((await h.fetch('/api/projects',{headers:{cookie:session}})).status,401,'revoked member is signed out');
+  assert.equal((await h.login({claims:friend})).status,403,'revoked member cannot sign up again');
+  delete h.env.OIDC_OPEN_SIGNUP;await h.reopen();
+  assert.equal((await h.login({claims:{sub:'stranger',email:'stranger@gmail.com'}})).status,403,'switched off: the owner-only gate returns');
+ }finally{await h.close();}
+});
 test('invite flow guides people out of in-app browsers and explains refusals in Korean',async()=>{
  const {inAppBrowser}=await import('../lib/oidc/auth.mjs');
  assert.equal(inAppBrowser('Mozilla/5.0 (iPhone) AppleWebKit KAKAOTALK 10.4.5'),'kakao');

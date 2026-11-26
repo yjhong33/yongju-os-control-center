@@ -71,3 +71,7 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 ## D-018 지인용 Worker(friends edition) 분리
 
 2026-11-23 사용자 결정(B안). 같은 소스를 `APP_EDITION=friends`로 빌드해 같은 Cloudflare 계정의 **별도 Worker `curlio`와 별도 D1 `curlio-friends`**에 배포한다. 운영 Worker `yongju-os-private-trial`, 운영 D1, `codex/mobile-deploy` 자동 배포는 건드리지 않는다. 로그인은 기존 Google OIDC를 그대로 쓰고, 선택 변수 `OIDC_ALLOWED_EMAILS`(Gmail 목록, 비밀값)로 초대한 계정만 추가 허용한다. 변수가 없으면 지금처럼 소유자 한 명만 들어온다. 친구 빌드는 Gmail·Attention, Google Calendar, LAM·특허·개발기록 모듈, Notion·고급 설정, Cron 작업을 숨기거나 끄고, 소유자 설문·결정 제목·개발 이력은 빌드 단계에서 빈 대체 모듈로 바꿔 어떤 번들에도 남기지 않는다(`scripts/friends-bundle-check.mjs`로 매 배포 전 검사). 새 리소스 생성과 새 D1의 원격 migration은 이 결정에 한해 사용자가 승인했다(Mobile deployment exception의 리소스 생성 금지에 대한 명시적 예외).
+
+## D-019 지인용 앱 공개 가입 (초대 코드 없이)
+
+2026-11-26 사용자 결정("누구나 가입"). 지인용 Worker `curlio`는 `OIDC_OPEN_SIGNUP=on`(scripts/friends-deploy.mjs의 vars)으로, 검증된 Google 계정이면 첫 로그인 때 바로 `friends_members`에 등록된다. 공유 링크는 `https://curlio.yongju5138.workers.dev` 하나다. 기존 `/join?code=…` 링크도 첫 화면으로 이어진다. 차단(`revoked_at`)된 계정은 다시 가입할 수 없고, 변수를 끄면 소유자 전용/초대 방식으로 돌아간다. 개인 Worker에는 적용하지 않는다. 한계: Google 미인증 앱의 민감 권한(캘린더)은 사용자 100명까지이며, 무료 한도(하루 쓰기 10만 건)를 넘으면 서비스가 멈출 수 있다.
