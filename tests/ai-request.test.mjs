@@ -9,6 +9,7 @@ function createAiDb() {
   for (const migration of ["0001_material_mysterio.sql", "0002_robust_colossus.sql", "0003_freezing_black_panther.sql", "0004_free_madame_masque.sql"]) {
     applySqlFile(migrated.sqlite, new URL(`../drizzle/${migration}`, import.meta.url));
   }
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }

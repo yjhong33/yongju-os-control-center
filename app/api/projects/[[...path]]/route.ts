@@ -6,3 +6,5 @@ const handle = createProjectExecutionApi({ getUser: getChatGPTUser, getDb: () =>
 export const GET = handle;
 export const PATCH = handle;
 export const POST = handle;
+
+export const DELETE = handle;

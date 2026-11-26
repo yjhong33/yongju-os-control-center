@@ -22,6 +22,7 @@ function setup(archive = true) {
     applySqlFile(migrated.sqlite, migration);
     migrated.sqlite.exec("ALTER TABLE life_projects ADD COLUMN archived_at TEXT");
   }
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }
@@ -39,7 +40,7 @@ const context = (id = "note-a") => ({ params: Promise.resolve({ id }) });
 test("migration preserves existing rows, content and relationships; rollback uses source compatibility", async () => {
   const { sqlite, binding } = setup(false);
   sqlite.exec(`INSERT INTO life_goals VALUES ('g','a',NULL,'목표',NULL,NULL,'active','now','now');
-    INSERT INTO life_projects VALUES ('p','a','g','프로젝트',NULL,'active','now','now');`);
+    INSERT INTO life_projects(id,user_id,goal_id,title,description,status,created_at,updated_at) VALUES ('p','a','g','프로젝트',NULL,'active','now','now');`);
   await createLifeDataStore(binding).createJournal({ id: "note-a", userId: "a", input: { ...input, goalId: "g", projectId: "p" }, now: timestamp });
   const before = { ...sqlite.prepare("SELECT * FROM life_journal_entries").get() };
   applySqlFile(sqlite, migration);

@@ -9,6 +9,7 @@ function createLifeDb() {
   applySqlFile(migrated.sqlite, new URL("../drizzle/0002_robust_colossus.sql", import.meta.url));
   applySqlFile(migrated.sqlite, new URL("../drizzle/0006_journal_archive.sql", import.meta.url));
   migrated.sqlite.exec("ALTER TABLE life_goals ADD COLUMN archived_at TEXT; ALTER TABLE life_projects ADD COLUMN archived_at TEXT; ALTER TABLE life_projects ADD COLUMN next_action TEXT; ALTER TABLE life_projects ADD COLUMN planned_on TEXT; ALTER TABLE life_projects ADD COLUMN target_date TEXT;");
+  applySqlFile(migrated.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(migrated.sqlite);
   return migrated;
 }

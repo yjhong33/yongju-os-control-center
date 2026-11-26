@@ -16,6 +16,7 @@ function setup() {
   for (const f of ["0001_material_mysterio", "0002_robust_colossus", "0003_freezing_black_panther", "0004_free_madame_masque", "0005_marvelous_ares", "0006_journal_archive", "0017_ux_03_gmail_project_links", "0018_ux_03_gmail_sync_cursor", "0025_mail_confirmation"])
     applySqlFile(m.sqlite, new URL(`../drizzle/${f}.sql`, import.meta.url));
   m.sqlite.exec("CREATE TABLE gmail_project_messages (user_id TEXT NOT NULL, library_id TEXT NOT NULL, received_at INTEGER NOT NULL)");
+  applySqlFile(m.sqlite, new URL("../drizzle/0037_project_delete.sql", import.meta.url));
   applyProvenanceFixture(m.sqlite);
   const add = m.sqlite.prepare("INSERT INTO library_items(id,user_id,kind,title,source_service,source_ref,dedupe_key,received_on,topic,summary,body,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)");
   add.run("lesson48", "a", "learning_sheet", "D · Lam FPE 스터디 — Day 48", "gmail", "https://mail.google.com/mail/u/0/#all/m48", "gmail-section:m48:day-48", "2026-11-12", "Carbon", meta, "학습일: 2026-11-12. Carbon Track Lesson 10.", NOW, NOW);
