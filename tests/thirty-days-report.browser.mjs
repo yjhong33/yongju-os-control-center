@@ -44,9 +44,12 @@ try{await h.login();
  assert.deepEqual(nextDay.items.map(x=>x.label).sort(),['기상 6:35','손톱 대신 스트레스볼'].sort(),'kept and edited items, dropped one');
  // Colour: 챌린지 설정 › 노을 → the Projects card follows.
  await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);await p.getByRole('button',{name:'챌린지 설정 (이름·기간)'}).tap();
- await p.locator('#thirty-period .v2-30d-colors label',{hasText:'노을'}).tap();await p.locator('#thirty-period').screenshot({path:`${out}/settings-colour.png`});
+ // Pick a colour other than the current one (a challenge's default colour comes from its id).
+ const current=await p.locator('#thirty-period .v2-30d-colors input:checked').getAttribute('value');
+ const pick=current==='rose'?['green','청록']:['rose','노을'];
+ await p.locator('#thirty-period .v2-30d-colors label',{hasText:pick[1]}).tap();await p.locator('#thirty-period').screenshot({path:`${out}/settings-colour.png`});
  await p.locator('#thirty-period').getByRole('button',{name:'저장',exact:true}).tap();await p.waitForTimeout(1500);
  await p.goto(origin+'/projects');const card=p.locator('.v2-30d-pj',{hasText:'아침 루틴'}).first();await card.waitFor({timeout:15000});
- assert.equal(await card.getAttribute('data-pc'),'rose','card colour follows the challenge setting');
+ assert.equal(await card.getAttribute('data-pc'),pick[0],'card colour follows the challenge setting');
  console.log('PASS 30일 리포트 (rates), next cycle (keep/edit/drop → new challenge), challenge colour synced to its card');
 }finally{await b?.close();await h.close?.();}process.exit(0);
