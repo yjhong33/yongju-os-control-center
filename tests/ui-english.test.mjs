@@ -68,6 +68,7 @@ const NOT_UI = new Map([
   ['app/components/v2/project/goal-cells.tsx', 'intended Korean (2026-11-26): goal progress cell labels in t(English, Korean) pairs'],
   ['app/components/v2/attention/attention-api.ts', 'intended Korean (2026-11-26): mail day groups 오늘 / 어제 / 이번 주 beside the English ones'],
   ['app/components/v2/personal-os/thirty-days-report.tsx', 'intended Korean (2026-11-26): 30 Days report and next-cycle setup, Korean like the rest of the 30 Days screen'],
+  ['app/components/v2/personal-os/thirty-days-calendar.tsx', 'intended Korean (2026-11-26): 30 Days calendar-density insight, Korean like the rest of the 30 Days screen'],
   ['app/components/v2/date-chip.tsx', 'intended Korean (2026-11-26): date chip labels in t(English, Korean) pairs'],
   ['lib/projects/project-modules.mjs', 'intended Korean (2026-11-26): Korean names and summaries of the project workspaces beside the English ones'],
   ['lib/integrations/weather.mjs', 'intended Korean (user handoff 2026-11-24): Home weather summary, WMO labels, stale and unavailable states must be Korean; settings describeWeather remains English'],

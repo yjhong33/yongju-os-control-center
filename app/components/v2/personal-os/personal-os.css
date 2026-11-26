@@ -804,3 +804,9 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-seg button[aria-checked="true"] { background: var(--v2-surface); color: var(--v2-text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 .v2-30d-next .v2-30d-quick { display: flex; gap: 6px; flex-wrap: wrap; }
 .v2-30d-next-start { width: 100%; min-height: 48px; justify-content: center; gap: 6px; }
+/* 일정과 습관 (N3, 2026-11-26): busy vs usual days, same bars as the report. */
+.v2-30d-density { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.v2-30d-density li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr) 40px; align-items: center; gap: 10px; font-size: 14px; }
+.v2-30d-density small { display: block; font-size: 12px; color: var(--v2-text-3); }
+.v2-30d-density b { text-align: right; font-size: 13px; color: var(--v2-text-2); }
+.v2-30d-density-line { margin: 10px 0 0; font-size: 13.5px; color: var(--v2-text); }
