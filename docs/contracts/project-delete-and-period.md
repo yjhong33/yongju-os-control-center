@@ -62,3 +62,9 @@ Backend work is on `codex/project-delete-period`, based on `bbabed5`.
 The original purge proposal assumes nullable project references, but `gmail_project_messages.project_id` and `lam_source_reviews.project_id` are NOT NULL in the current database. Message attachments depend on the message rows. Physically deleting those rows to satisfy foreign keys would lose records the owner asked to retain.
 
 Codex requested a scope choice in this session: ship soft delete/30-day restore first with purge disabled, or include the additional reference-preservation migrations. Until that answer, no purge scheduler, purge endpoint, or physical deletion is enabled. Expired tombstones remain hidden and cannot be restored through this API. This is a pending portion of the contract, not a completed purge implementation. Source mailbox and calendar data are never changed.
+
+### Owner decision on purge (2026-11-26)
+
+**(A)**: ship soft delete and 30-day restore only. No purge endpoint, scheduler or physical deletion. Expired items stay
+hidden (`restore_expired`); records linked to them are untouched. Apply 0037 to the trial D1 through a reviewed one-off
+job, then deploy together with the UI on `claude/jolly-tesla-q9093s`.
