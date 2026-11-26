@@ -66,7 +66,7 @@ export default function TodoPanel({ projectId, candidates = [], refreshKey = 0 }
     setDraft(d => ({ ...d, clientId })); setBusy("new"); setNote(null);
     try {
       await call(endpoint, "POST", { clientId, title: draft.title.trim(), ...(draft.dueOn ? { dueOn: draft.dueOn } : {}), makeNext: !(items ?? []).some(s => !s.archivedAt && s.status !== "done") });
-      setDraft({ title: "", dueOn: "", clientId: "" }); await load(); void refreshProjects(); setNote({ text: "Task added." });
+      setDraft({ title: "", dueOn: "", clientId: "" }); await load(); void refreshProjects(); setNote({ text: tr("Task added.", "할 일을 추가했어요.") });
     } catch (e) { setNote({ text: errText(e instanceof Error ? e.message : ""), error: true }); }
     finally { setBusy(null); }
   };

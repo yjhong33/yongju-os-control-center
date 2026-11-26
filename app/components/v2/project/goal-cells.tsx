@@ -32,14 +32,10 @@ export function paceOf(item: { kind?: string; periodStart?: string | null; targe
 /** Cells behind (positive) while the period runs and there are tasks; 0 otherwise. */
 export const behindBy = (p: Pace | null) => p && p.total && p.gap < 0 && p.day >= 1 && p.day <= p.days ? -p.gap : 0;
 
+// The progress chart alone (2026-11-26, user: "몇 칸 늦음은 필요 없어, 진도표만"): no ahead/behind label.
 export function GoalCells({ pace, compact = false }: { pace: Pace; compact?: boolean }) {
   const t = useT();
-  const { count, cols, day, days, elapsed, filled, gap, total } = pace;
-  const behind = behindBy(pace);
-  const label = day < 1 ? t(`Starts in ${1 - day} days`, `${1 - day}일 후 시작`) : !total ? null
-    : gap > 0 ? t(`${gap} ahead`, `${gap}칸 앞서는 중`) : behind ? t(`${behind} behind`, `${behind}칸 늦음`) : gap === 0 ? t("On pace", "제 속도") : null;
-  // Compact (cards): only "N칸 늦음" is worth the space; ahead/on pace stays quiet.
-  const shown = compact ? (behind ? label : null) : label;
+  const { count, cols, day, days, elapsed, filled, total } = pace;
   const timePct = Math.min(100, Math.round((elapsed / count) * 100)), workPct = total ? Math.round((filled / count) * 100) : 0;
   return <span className="v2-goal-cells-row" data-compact={compact || undefined}>
     <span className="v2-goal-cells" role="img" style={{ gridTemplateColumns: `repeat(${compact ? Math.min(cols, 30) : cols}, minmax(1px, 1fr))` }}
@@ -49,6 +45,5 @@ export function GoalCells({ pace, compact = false }: { pace: Pace; compact?: boo
         return <i key={i} data-time={time} data-done={i < filled || undefined} />;
       })}
     </span>
-    {shown && <span className="v2-goal-cells-label v2-num" data-behind={behind > 0 || undefined}>{shown}</span>}
   </span>;
 }

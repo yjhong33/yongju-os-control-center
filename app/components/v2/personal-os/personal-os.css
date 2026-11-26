@@ -771,3 +771,7 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
   grid-template-columns: repeat(var(--cols), round(nearest, calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)), 1px)); }
 /* 챌린지 삭제 (2026-11-26): on the left of the settings' 취소 | 저장 row, in the danger colour. */
 .v2-root .v2-30d-actions .v2-30d-delete { margin-right: auto; min-height: 44px; padding: 0 6px; border: 0; background: transparent; box-shadow: none; white-space: nowrap; color: var(--v2-danger); font-size: 14px; font-weight: 600; }
+/* 진도표 in the challenge screen (2026-11-26): the card grid at full card width, a little taller. */
+.v2-root .v2-30d-progress-panel { padding: 14px 16px; }
+.v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid] { grid-auto-rows: 8px; row-gap: 4px; }
+.v2-root .v2-30d-progress-panel .v2-30d-home-progress[data-grid][data-rows="six"] { grid-auto-rows: 5px; row-gap: 2px; }

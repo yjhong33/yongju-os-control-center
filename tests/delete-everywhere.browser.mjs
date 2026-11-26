@@ -26,6 +26,9 @@ try{await h.login();
  assert.equal((await api(`/api/projects/${pid}`)).ok,true,'Home delete undone');
  // 30 Days 챌린지 설정 › 챌린지 삭제 → trash.
  await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);
+ const grid=p.locator('.v2-30d-progress-panel .v2-30d-home-progress i');await grid.first().waitFor({timeout:15000});
+ assert.equal(await grid.count(),30,'진도표 shows in the challenge screen (30 days → 30 cells)');assert.equal(await p.locator('.v2-30d-progress-panel [data-state="past"]').count(),2,'two days gone');
+ await p.screenshot({path:`${out}/30d-progress.png`});
  await p.getByRole('button',{name:'챌린지 설정 (이름·기간)'}).tap();const del=p.getByRole('button',{name:'챌린지 삭제'});await del.waitFor();
  await p.locator('#thirty-period').screenshot({path:`${out}/30d-settings-delete.png`});
  await del.tap();const d2=p.getByRole('dialog',{name:'이 프로젝트를 삭제할까요?'});await d2.waitFor();await d2.getByRole('button',{name:'삭제',exact:true}).tap();
