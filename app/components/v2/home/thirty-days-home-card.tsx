@@ -127,7 +127,7 @@ export const daysPerCell = (total: number) => total / gridShape(total).count;
 export function ProgressCells({ total, day, grid = false }: { total: number; day: number; grid?: boolean }) {
   const shape = grid ? gridShape(total) : null;
   const count = shape ? shape.count : Math.max(1, Math.min(30, total)), per = total / count;
-  return <span className="v2-30d-home-progress" data-grid={grid || undefined} aria-hidden="true" style={{ gridTemplateColumns: `repeat(${shape ? shape.cols : count}, minmax(1px, 1fr))` }}>
+  return <span className="v2-30d-home-progress" data-grid={grid || undefined} data-cols={shape ? (shape.cols > 20 ? "wide" : shape.cols > 10 ? "mid" : undefined) : undefined} aria-hidden="true" style={{ gridTemplateColumns: `repeat(${shape ? shape.cols : count}, minmax(1px, 1fr))` }}>
     {Array.from({ length: count }, (_, i) => {
       const start = i * per, end = (i + 1) * per; // days [start, end) of the challenge, 0-based
       const state = day - 1 >= end ? "past" : day > 0 && day - 1 >= start ? "today" : "future";
@@ -151,7 +151,7 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
         : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
       {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />할 일 <b>{summary.done}/{summary.total}</b></span>}
     </span>
-    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} />
+    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
   </>;
   if (variant === "projects") return <Link href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
