@@ -1,6 +1,6 @@
 // C3/C5 UI (2026-11-26, owner decisions in docs/contracts/thirty-days-day30-and-project-progress.md).
 // Built Worker, isolated D1 (0037 + 0038), synthetic owner, 390px with the iPhone safe area, Light:
-// - a goal project behind its pace shows compact cells (no ahead/behind label, 2026-11-26) on its Projects and Home cards, and comes first on Home;
+// - a goal project behind its pace shows compact cells (no ahead/behind label, 2026-11-26) on its Projects and Home cards, in the saved Home order;
 // - 30 Days today offers "어제 놓친 N개 · 이유 남기기"; on that day a cause chip and a note save (read back from the day API);
 // - after three picks, Insights shows the top reasons.
 import '../scripts/sites-env.mjs';
@@ -38,7 +38,7 @@ try{await h.login();
  // Home: the behind project first.
  await p.goto(origin+'/');await p.locator('.v2-pj-card .v2-goal-cells').first().waitFor({timeout:20000});
  const names=await p.locator('article.v2-pj-card:not(.v2-30d-pj) .v2-pj-name-text').allTextContents();
- assert.equal(names[0],'마감 프로젝트','behind project first on Home: '+names.join(', '));
+ assert.ok(names.includes('마감 프로젝트'),'goal project card on Home: '+names.join(', ')); // no behind-first ordering (removed 2026-11-26)
  await p.locator('article.v2-pj-card',{hasText:'마감 프로젝트'}).screenshot({path:`${out}/home-card.png`});
  // 30 Days: yesterday's misses.
  await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);
@@ -54,5 +54,5 @@ try{await h.login();
  // Insights: top reasons after three picks.
  await p.getByRole('tab',{name:/인사이트/}).tap();const obs=p.locator('section[aria-labelledby="ins-observe"]');await obs.waitFor({timeout:20000});
  assert.match(await obs.innerText(),/피곤/);await obs.scrollIntoViewIfNeeded();await p.waitForTimeout(700);await obs.screenshot({path:`${out}/30d-insights-reasons.png`});
- console.log('PASS C3/C5 UI: goal cells and behind label on cards, behind first on Home, missed reasons saved, Insights top reasons');
+ console.log('PASS C3/C5 UI: goal cells on cards (no label, saved Home order), missed reasons saved, Insights top reasons');
 }finally{await b?.close();await h.close?.();}process.exit(0);

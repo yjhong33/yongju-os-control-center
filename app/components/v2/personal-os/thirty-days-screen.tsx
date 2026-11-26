@@ -10,7 +10,9 @@ import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
 import MentorNote from "../mentor/mentor-note";
 import { lineForDay } from "../mentor/mentor";
-import { appearanceFor, useDisplaySettings } from "../home/display-settings";
+import { COLOR_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset } from "../home/display-settings";
+// Korean colour names, as in Edit project (project-form.tsx).
+const COLOR_KO: Record<ColorPreset, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
 
 /** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 66 days is the
  *  average time a habit takes to settle (Lally et al., 2010). Months count calendar months from the start. */
@@ -31,6 +33,7 @@ import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
 import { ProgressCells } from "../home/thirty-days-home-card";
 import { MissPanel, ObservationsPanel } from "./thirty-days-misses";
+import ThirtyDaysReport from "./thirty-days-report";
 import { useTabSwipe } from "../tab-swipe";
 
 type PageState = "loading" | "ready" | "missing" | "error";
@@ -118,6 +121,9 @@ function ThirtyDaysScreen() {
   const [periodOpen, setPeriodOpen] = useState(false);
   const [periodDraft, setPeriodDraft] = useState({ start: "", end: "" });
   const [titleDraft, setTitleDraft] = useState("");
+  // Colour (2026-11-26, user: "챌린지 편집에서 색상 변경, 바깥 카드 색도 동기화"): the same per-project appearance as Edit
+  // project, so the Home/Projects cards and this cover follow it.
+  const [colorDraft, setColorDraft] = useState<ColorPreset | null>(null);
   const { item: display } = useDisplaySettings();
   const [periodSaving, setPeriodSaving] = useState(false);
   const [periodError, setPeriodError] = useState("");
@@ -229,7 +235,7 @@ function ThirtyDaysScreen() {
 
   const openPeriod = () => {
     if (!view) return;
-    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(name); setPeriodError(""); setPeriodOpen(open => !open);
+    setPeriodDraft({ start: view.experiment.startDate, end: view.experiment.endDate }); setTitleDraft(name); setColorDraft(appearanceFor(display, projectId).color); setPeriodError(""); setPeriodOpen(open => !open);
   };
   const periodProblem = !isIsoDate(periodDraft.start) || !isIsoDate(periodDraft.end) ? "시작일과 종료일을 선택해 주세요."
     : periodDraft.end < periodDraft.start ? "종료일은 시작일과 같거나 그 이후여야 해요."
@@ -248,6 +254,14 @@ function ThirtyDaysScreen() {
         setProjectTitle(projectId, title);
       }
       if (periodDraft.start !== view.experiment.startDate || periodDraft.end !== view.experiment.endDate) await thirtyDaysApi.updatePeriod(projectId, periodDraft.start, periodDraft.end);
+      if (colorDraft && colorDraft !== appearanceFor(display, projectId).color) {
+        await refreshDisplaySettings();
+        const { item } = readDisplaySettings();
+        if (!item) throw new Error("색을 저장하지 못했어요. 다시 시도해 주세요.");
+        const base = item.projectAppearance[projectId] ?? { iconPreset: null, colorPreset: null };
+        try { await saveDisplaySettings({ expectedVersion: item.version, sectionOrder: item.sectionOrder, projectOrder: item.projectOrder, projectAppearance: { ...item.projectAppearance, [projectId]: { ...base, colorPreset: colorDraft } } }); }
+        catch { throw new Error("색을 저장하지 못했어요. 다시 시도해 주세요."); }
+      }
       setPeriodOpen(false); setUrl({ date: null });
       await loadDay(realToday || undefined);
       setRefreshKey(key => key + 1); showNotice(`저장했어요 · ${short(periodDraft.start)} – ${short(periodDraft.end)}`);
@@ -428,6 +442,9 @@ function ThirtyDaysScreen() {
         <ProgressCells grid total={view.experiment.totalDays} day={view.experiment.dayNumber > view.experiment.totalDays ? view.experiment.totalDays + 1 : Math.max(0, view.experiment.dayNumber)} />
       </div>
 
+      {/* 30일 리포트 (2026-11-26): on the last day and after, first thing on the record tab. */}
+      {view.experiment.dayNumber >= view.experiment.totalDays && tab === "log" && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
+
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
         {head("period-title", "챌린지 설정", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
         <label className="v2-label">이름<input className="v2-control" value={titleDraft} maxLength={60} placeholder={THIRTY_DAYS_NAME} onChange={event => setTitleDraft(event.target.value)} /></label>
@@ -436,8 +453,10 @@ function ThirtyDaysScreen() {
           <label className="v2-label">종료일<input className="v2-control" type="date" required value={periodDraft.end} min={periodDraft.start || undefined} onChange={event => setPeriodDraft(d => ({ ...d, end: event.target.value }))} /></label>
         </div>
         <div className="v2-30d-quick" role="group" aria-label="기간 빠르게 설정">{DURATIONS.map(d => { const end = isIsoDate(periodDraft.start) ? endFor(periodDraft.start, d) : ""; return <button key={d.label} type="button" className="v2-30d-chip" aria-pressed={Boolean(end) && periodDraft.end === end} disabled={!end} onClick={() => setPeriodDraft(p => ({ ...p, end }))}>{d.label}</button>; })}</div>
+        <div className="v2-preset-row v2-30d-colors" role="radiogroup" aria-label="색">{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
+          <input type="radio" name="challenge-color" value={key} checked={colorDraft === key} onChange={() => setColorDraft(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLOR_KO[key]}</span></label>)}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
-        <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
+        <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name && colorDraft === appearanceFor(display, projectId).color)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}
       {remover.dialog}
 
@@ -508,6 +527,8 @@ function ThirtyDaysScreen() {
       </div>
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
+        {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
+        {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
         <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         <ObservationsPanel projectId={projectId} refreshKey={refreshKey} />
       </div>}
