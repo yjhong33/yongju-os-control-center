@@ -123,7 +123,7 @@ function main() {
   const migrationSql = readFileSync(resolve('drizzle',MIGRATION),'utf8');
   if (hash(migrationSql) !== REVIEWED_SQL_HASH) fail('unreviewed_migration_sql');
   const journal = JSON.parse(readFileSync('drizzle/meta/_journal.json','utf8'));
-  if (journal.entries[37]?.idx !== 37 || `${journal.entries[37]?.tag}.sql` !== MIGRATION || journal.entries.slice(0,38).some((e,i)=>e.idx!==i)) fail('unexpected_local_journal');
+  if (journal.entries.length !== 38 || journal.entries[37]?.idx !== 37 || `${journal.entries[37]?.tag}.sql` !== MIGRATION || journal.entries.slice(0,38).some((e,i)=>e.idx!==i)) fail('unexpected_local_journal');
   const expectedHistory = journal.entries.slice(0,37).map(x=>`${x.tag}.sql`);
   const dir = mkdtempSync(join(tmpdir(),'private-project-delete-migration-')); chmodSync(dir,0o700);
   try {
