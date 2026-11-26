@@ -76,3 +76,13 @@ Screenshots and synthetic request report: [browser.json](../evidence/backend-per
 | Rendering/motion | `launch-screen.tsx`, theme glass styles, dynamic sky and pane/list transitions: not a demonstrated backend fault. Synthetic screenshots verify layout and request ordering; real iPhone GPU/frame profiling is still required to choose animation changes. |
 
 API additions and compatibility rules: `docs/contracts/performance-reads.md`.
+
+
+## Deployment follow-up — 2026-11-26
+
+- Owner subsequently requested applying the optimized changes to the app.
+- Fast-forward push succeeded: `codex/mobile-deploy` moved from `f654790` to `8bba754ea9a513ea1b22a3bbbe503a8ea842d090`. No code changes since the verified optimization commit; no force push or migration execution.
+- Existing push-triggered Mobile trial deployment workflow applies the free-only execution gate, tests/build, migration-history gate and private-access smoke check. No workflow modification was made.
+- Deployment completion remains **unverified**: local GitHub Actions API requests were blocked by the enforced network allowlist; the connected workflow query supports PR-triggered runs only and returned no runs. The environment request to allow `api.github.com` and the existing Worker host was not approved, so no network settings changed and no further blocked-site checks were attempted.
+- Expected target: `https://yongju-os-private-trial.yongju5138.workers.dev/`. This address is the configured target, not evidence that this commit is live.
+- Actions confirmation remains available at `https://github.com/yjhong33/yongju-os-control-center/actions`.

@@ -9,3 +9,5 @@
 
 - 검증: 전체 테스트 772/772, TypeScript, build, 문서 검증 통과. 1440/390 브라우저에서 보조 데이터 완료 전 홈 표시, Insights 집계 1회, 기간 변경 추가 요청 0회 확인.
 - 결과: `docs/results/BACKEND-PERFORMANCE.md`; 합성 화면·요청 증거: `docs/evidence/backend-performance/`.
+
+- 후속 승인·반영: 소유자의 “최적화된 부분 반영해줘” 요청에 따라 검증 커밋 `8bba754`를 `codex/mobile-deploy`에 fast-forward push 완료. Actions/사이트 확인은 환경 도메인 접근 요청이 승인되지 않아 미검증. 배포 성공으로 보고하지 않음.
