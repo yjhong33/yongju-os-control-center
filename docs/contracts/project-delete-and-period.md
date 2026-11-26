@@ -15,17 +15,16 @@ Decision: **soft delete with a 30-day restore window**, separate from archive. *
 |---|---|---|
 | Archived (`archived_at`) | Projects › 보관함 | any time |
 | Deleted (`deleted_at`, new) | Settings › 휴지통 only | within 30 days |
-| Purged | nowhere | no |
+| Deleted for 30 days or longer | hidden | no |
 
 - Additive migration: `life_projects.deleted_at text NULL`.
 - `DELETE /api/projects/:id` body `{expectedVersion}` → `{ok:true,id,deletedAt}`. `version_conflict` 409, `not_found` 404.
 - `PATCH /api/projects/:id {expectedVersion, deleted:false}` restores within 30 days, else `restore_expired` 409.
 - Every project read (lists, Home cards, calendar projections, search, mail-label routing) excludes `deleted_at IS NOT NULL`.
-- Purge after 30 days: project row and its own steps, milestones, weekly reviews and calendar colour.
+- Owner decision A (2026-11-26): no permanent purge. After 30 days, the project and its own data remain stored and hidden; restore is refused.
 - **Owner decision (2026-11-26): records stay.** Notes/journal, saved mail and attachments, library items and Lam records
-  linked to the project are **not** deleted: on purge their `project_id` is set to NULL (they remain in their own lists,
-  search and archives). Gmail label links to the project are removed; nothing changes in Gmail.
-- Habit challenges (`kind='habit'`, `experiment-*`): same contract; their day results go with the project.
+  linked to the project are **not** deleted or detached. Existing project references remain stored. Nothing changes in Gmail.
+- Habit challenges (`kind='habit'`, `experiment-*`): same soft-delete contract; day results remain stored.
 
 UI after the contract lands (Claude): ⋯ menu › 삭제 (danger, below a separator) → `ConfirmDialog tone="danger"` →
 toast "삭제됨 · 실행 취소" (calls the restore PATCH).
@@ -57,8 +56,6 @@ Backend work is on `codex/project-delete-period`, based on `bbabed5`.
 - `periodStart:null` clears the stored override and returns the KST creation date fallback. Both a start edit and a deadline edit validate the resulting date range. Habit periods remain on their existing API.
 - New local-only migration: `0037_project_delete.sql`. Do not update the mobile deployment fingerprint or deploy this Worker before a separately reviewed migration rollout.
 
-### Pending purge decision
+### Purge decision — resolved (A), 2026-11-26
 
-The original purge proposal assumes nullable project references, but `gmail_project_messages.project_id` and `lam_source_reviews.project_id` are NOT NULL in the current database. Message attachments depend on the message rows. Physically deleting those rows to satisfy foreign keys would lose records the owner asked to retain.
-
-Codex requested a scope choice in this session: ship soft delete/30-day restore first with purge disabled, or include the additional reference-preservation migrations. Until that answer, no purge scheduler, purge endpoint, or physical deletion is enabled. Expired tombstones remain hidden and cannot be restored through this API. This is a pending portion of the contract, not a completed purge implementation. Source mailbox and calendar data are never changed.
+The owner selected A: release soft delete and the 30-day restore window only. After the window, tombstones stay hidden with their data and links intact; restore returns `restore_expired`. There is no physical delete, purge endpoint, purge scheduler, or reference-nullability migration. This completes the backend scope; UI follow-up is tracked separately. Historical implementation reports mentioning a pending decision are superseded by this entry.
