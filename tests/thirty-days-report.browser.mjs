@@ -47,9 +47,12 @@ try{await h.login();
  // Pick a colour other than the current one (a challenge's default colour comes from its id).
  const current=await p.locator('#thirty-period .v2-30d-colors input:checked').getAttribute('value');
  const pick=current==='rose'?['green','청록']:['rose','노을'];
- await p.locator('#thirty-period .v2-30d-colors label',{hasText:pick[1]}).tap();await p.locator('#thirty-period').screenshot({path:`${out}/settings-colour.png`});
+ await p.locator('#thirty-period .v2-30d-colors label',{hasText:pick[1]}).tap();
+ const curIcon=await p.locator('#thirty-period .v2-30d-icons input:checked').getAttribute('value');const icon=curIcon==='heart'?['book','책']:['heart','건강'];
+ await p.locator('#thirty-period .v2-30d-icons label',{hasText:icon[1]}).tap();await p.locator('#thirty-period').screenshot({path:`${out}/settings-colour.png`});
  await p.locator('#thirty-period').getByRole('button',{name:'저장',exact:true}).tap();await p.waitForTimeout(1500);
  await p.goto(origin+'/projects');const card=p.locator('.v2-30d-pj',{hasText:'아침 루틴'}).first();await card.waitFor({timeout:15000});
  assert.equal(await card.getAttribute('data-pc'),pick[0],'card colour follows the challenge setting');
+ const display=await api('/api/display-settings');assert.equal((display.item??display).projectAppearance[cid].iconPreset,icon[0],'icon saved for the challenge');
  console.log('PASS 30일 리포트 (rates), next cycle (keep/edit/drop → new challenge), challenge colour synced to its card');
 }finally{await b?.close();await h.close?.();}process.exit(0);

@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
-import { CAUSES } from "./thirty-days-misses";
 
 /**
  * 30일 리포트 + 다음 30일 (2026-11-26, owner decisions D5/N9 in docs/contracts/thirty-days-day30-and-project-progress.md).
@@ -25,7 +24,6 @@ type Report = {
 type Choice = "keep" | "edit" | "drop";
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
 const LENGTHS = [30, 66, 90];
-const causeLabel = (c: MissCause) => CAUSES.find(([k]) => k === c)?.[1] ?? c;
 const nextTitle = (title: string) => { const m = /^(.*?)\s*(\d+)기$/.exec(title); return m ? `${m[1]} ${Number(m[2]) + 1}기` : `${title} 2기`; };
 
 async function readReport(projectId: string): Promise<Report> {
@@ -58,7 +56,6 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   const best = week.length ? week.reduce((a, b) => (b.rate! > a.rate! ? b : a)) : null;
   const worst = week.length ? week.reduce((a, b) => (b.rate! < a.rate! ? b : a)) : null;
   const longest = (data.streaks ?? [])[0] ?? null;
-  const top = (data.causeSelections ?? 0) >= 3 ? (data.topCauses ?? []).slice(0, 3) : [];
   const choiceOf = (id: string, rate: number | null): Choice => choices[id] ?? (rate !== null && rate < 30 ? "edit" : "keep");
   const start = ended ? today : addDays(view.experiment.endDate, 1);
   const nextItems = items.filter(i => choiceOf(i.itemId, i.rate) !== "drop").map(i => ({
@@ -92,7 +89,6 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
       {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요</dd></>}
       {data.recovery && data.recovery.cases > 0 && data.recovery.rate !== null && <><dt>회복력</dt><dd>놓친 다음 날 다시 지킨 비율 {data.recovery.rate}%</dd></>}
       {longest && <><dt>연속</dt><dd lang="ko">{longest.label} {longest.days}일 연속</dd></>}
-      {top.length > 0 && <><dt>놓친 이유</dt><dd>{top.map(c => `${causeLabel(c.cause)} ${c.count}회`).join(" · ")}</dd></>}
     </dl>
 
     {(lastDay || ended) && items.length > 0 && <div className="v2-30d-next">

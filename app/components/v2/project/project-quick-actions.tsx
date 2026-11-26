@@ -119,6 +119,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           <span className="v2-pj-headline">
             <ProjectSwatch projectId={projectId} size={13} />
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
+            <span className="v2-kind-tag" data-kind="goal">{t("Project", "프로젝트")}</span>
           </span>
         </span>
         {ready && !completed && <PopoverMenu label={t("Project actions", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-pj-more" items={[

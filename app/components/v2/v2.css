@@ -2030,3 +2030,12 @@ html[data-mail="off"] .v2-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)
 .v2-home-todo-which-row button { scroll-snap-align: start; }
 .v2-home-todo-which-row button { flex: none; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--v2-line); background: transparent; color: var(--v2-text-2); font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
 .v2-home-todo-which-row button[aria-selected="true"] { background: var(--v2-primary-soft, color-mix(in srgb, var(--v2-primary) 14%, transparent)); border-color: transparent; color: var(--v2-primary); font-weight: 600; }
+
+/* Habit or project at a glance (2026-11-26, user): a small tag on every project card — 습관 in the violet of habits,
+   프로젝트 in a quiet neutral. On the Projects grid it sits top right, across from the icon. */
+.v2-kind-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+  background: var(--v2-seg-bg); color: var(--v2-text-3); }
+.v2-kind-tag[data-kind="habit"] { background: color-mix(in srgb, var(--v2-primary) 14%, transparent); color: var(--v2-primary-ink, var(--v2-primary)); }
+.v2-root .v2-project-grid .v2-project-card-top .v2-kind-tag { order: 1; margin-left: auto; margin-top: 2px; }
+.v2-root .v2-project-grid .v2-project-card-top .v2-kind-tag + .v2-badge { margin-left: 0; }
+.v2-pj-headline .v2-kind-tag { margin-left: 4px; height: 18px; padding: 0 6px; font-size: 10.5px; }
