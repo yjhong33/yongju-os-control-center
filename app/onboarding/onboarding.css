@@ -296,3 +296,30 @@ html[data-theme="dark"] .cf-demo { background: rgb(255 255 255 / .12); }
 html[data-motion="reduce"] :is(.cf-t1, .cf-t2, .cf-t3, .cf-btn-arrow, .cf-demo-check i, .cf-demo-week b span, .cf-demo-cheer, .cf-brand, .cf-brand.cf-s1) { animation: none; }
 html[data-motion="reduce"] .cf-demo-week b span { clip-path: none; }
 @media (max-height: 740px) { .cf-center-welcome { padding-top: 16dvh; } .cf-tour { margin-top: 18px; gap: 10px; } .cf-tour-card { padding: 11px 14px 12px; gap: 8px; } }
+
+/* 2026-11-26 review: the app's own pictures in the intro and the letter. */
+/* Ten cells filling one by one, then starting again (the 30 cells in small). */
+.cf-demo-cells { gap: 4px; padding: 0 12px; }
+.cf-demo-cells i { display: block; width: 14px; height: 10px; border-radius: 3px; background: rgb(87 75 144 / .16); animation: cf-cell 6s ease-in-out infinite; }
+html[data-theme="dark"] .cf-demo-cells i { background: rgb(179 168 232 / .2); }
+.cf-demo-cells i:nth-child(1) { animation-delay: 1.6s; } .cf-demo-cells i:nth-child(2) { animation-delay: 1.85s; } .cf-demo-cells i:nth-child(3) { animation-delay: 2.1s; }
+.cf-demo-cells i:nth-child(4) { animation-delay: 2.35s; } .cf-demo-cells i:nth-child(5) { animation-delay: 2.6s; } .cf-demo-cells i:nth-child(6) { animation-delay: 2.85s; }
+.cf-demo-cells i:nth-child(7) { animation-delay: 3.1s; } .cf-demo-cells i:nth-child(8) { animation-delay: 3.35s; } .cf-demo-cells i:nth-child(9) { animation-delay: 3.6s; }
+.cf-demo-cells i:nth-child(10) { animation-delay: 3.85s; }
+@keyframes cf-cell { 0% { background: rgb(87 75 144 / .16); } 8%, 82% { background: var(--cf-violet); } 92%, 100% { background: rgb(87 75 144 / .16); } }
+/* A small sky: a warm sun over a dusk gradient, gently glowing. */
+.cf-demo-sky { padding: 0 14px 0 6px; }
+.cf-demo-sky i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #FFD9A8 0 34%, transparent 36%), linear-gradient(180deg, #A69BCF, #F2DCD2); box-shadow: 0 0 0 0 rgb(242 180 108 / .5); animation: cf-sun 3.6s ease-in-out 2.4s infinite; }
+@keyframes cf-sun { 50% { box-shadow: 0 0 0 5px rgb(242 180 108 / .22); } }
+/* The letter's 30 cells, today's lit. */
+.cf-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; }
+.cf-cells i { display: block; height: 9px; border-radius: 3px; background: rgb(87 75 144 / .14); }
+html[data-theme="dark"] .cf-cells i { background: rgb(179 168 232 / .18); }
+.cf-cells i[data-today] { background: var(--cf-violet); animation: cf-today 2.4s ease-in-out 2.6s infinite; }
+@keyframes cf-today { 50% { box-shadow: 0 0 0 4px rgb(184 105 28 / .25); } }
+/* Weather and calendar rows: the note sits under the rows. */
+.cf-conn-foot { margin-top: 14px; max-width: 320px; }
+.cf-conn-btn { min-width: 64px; }
+.cf-conn-btn .cf-spin { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today] { animation: none; } .cf-demo-cells i:nth-child(-n+6) { background: var(--cf-violet); } }
+html[data-motion="reduce"] :is(.cf-demo-cells i, .cf-demo-sky i, .cf-cells i[data-today]) { animation: none; }

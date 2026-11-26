@@ -2025,3 +2025,13 @@ html[data-mail="off"] .v2-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)
 .v2-home-todo-which-row button { scroll-snap-align: start; }
 .v2-home-todo-which-row button { flex: none; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--v2-line); background: transparent; color: var(--v2-text-2); font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
 .v2-home-todo-which-row button[aria-selected="true"] { background: var(--v2-primary-soft, color-mix(in srgb, var(--v2-primary) 14%, transparent)); border-color: transparent; color: var(--v2-primary); font-weight: 600; }
+/* First-run guide on Home (2026-11-26): a small violet bubble over the first to-do, pointing at it; it bobs gently and
+   goes away at the first check or a tap. */
+.v2-coach { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; margin: 0 0 10px 10px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: var(--v2-primary); color: var(--v2-on-primary); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 22px -10px rgb(60 45 110 / .55);
+  animation: v2-coach-in 420ms cubic-bezier(.34, 1.56, .64, 1) 600ms both, v2-coach-bob 2.4s ease-in-out 1.2s infinite; cursor: pointer; }
+.v2-coach::after { content: ""; position: absolute; left: 20px; top: 100%; border: 6px solid transparent; border-top-color: var(--v2-primary); }
+@keyframes v2-coach-in { from { opacity: 0; transform: translateY(6px) scale(.9); } }
+@keyframes v2-coach-bob { 50% { translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) { .v2-coach { animation: none; } }
+html[data-motion="reduce"] .v2-coach { animation: none; }
