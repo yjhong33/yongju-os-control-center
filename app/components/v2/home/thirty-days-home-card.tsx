@@ -127,7 +127,9 @@ export const daysPerCell = (total: number) => total / gridShape(total).count;
 export function ProgressCells({ total, day, grid = false }: { total: number; day: number; grid?: boolean }) {
   const shape = grid ? gridShape(total) : null;
   const count = shape ? shape.count : Math.max(1, Math.min(30, total)), per = total / count;
-  return <span className="v2-30d-home-progress" data-grid={grid || undefined} data-cols={shape ? (shape.cols > 20 ? "wide" : shape.cols > 10 ? "mid" : undefined) : undefined} aria-hidden="true" style={{ gridTemplateColumns: `repeat(${shape ? shape.cols : count}, minmax(1px, 1fr))` }}>
+  // Grid cells are sized in whole pixels by CSS (personal-os.css › whole-pixel cells): --cols and --rows only.
+  return <span className="v2-30d-home-progress" data-grid={grid || undefined} data-cols={shape ? (shape.cols > 20 ? "wide" : shape.cols > 10 ? "mid" : undefined) : undefined} data-rows={shape && shape.count / shape.cols > 3 ? "six" : undefined} data-line={shape ? undefined : ""} aria-hidden="true"
+    style={{ ["--cols" as string]: shape ? shape.cols : count }}>
     {Array.from({ length: count }, (_, i) => {
       const start = i * per, end = (i + 1) * per; // days [start, end) of the challenge, 0-based
       const state = day - 1 >= end ? "past" : day > 0 && day - 1 >= start ? "today" : "future";
