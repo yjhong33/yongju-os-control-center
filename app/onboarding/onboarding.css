@@ -344,21 +344,22 @@ html[data-motion="reduce"] :is(.cf-demo-cells i, .cf-demo-sky i, .cf-cells i[dat
 
 /* This week: suggestions are little clouds drifting at their own pace; the chosen one turns violet. The field takes the
    chosen words with a soft slide. */
-.cf-clouds { gap: 18px 12px; margin-top: 26px; max-width: 340px; }
-.cf-cloud-chip { --cloud: #FBF9FF; position: relative; min-height: 40px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--cloud); color: var(--cf-ink);
-  font: inherit; font-size: 14.5px; cursor: pointer; filter: drop-shadow(0 10px 14px rgb(60 45 110 / .16));
+.cf-clouds { gap: 36px 14px; margin-top: 44px; max-width: 350px; }
+/* Colours of the lit cloud: --cl-1 top, --cl-2 middle, --cl-3 the shaded base; the chosen one is violet. */
+.cf-cloud-chip { --cl-1: #FFFFFF; --cl-2: #F4F0FB; --cl-3: #DCD3EE; --cl-hi: .9; position: relative; display: inline-block; min-height: 44px; padding: 0 20px; border: 0; background: none; color: var(--cf-ink);
+  font: inherit; font-size: 15px; line-height: 44px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
   animation: cf-cloud-in 900ms cubic-bezier(.34, 1.56, .64, 1) calc(1500ms + var(--i, 0) * 130ms) both, cf-cloud-float calc(5.2s + var(--i, 0) * .8s) ease-in-out calc(2.4s + var(--i, 0) * .35s) infinite;
-  transition: scale 380ms cubic-bezier(.34, 1.56, .64, 1), color 260ms; -webkit-tap-highlight-color: transparent; }
-.cf-cloud-chip::before, .cf-cloud-chip::after { content: ""; position: absolute; border-radius: 50%; background: var(--cloud); transition: background-color 260ms; }
-.cf-cloud-chip::before { width: 26px; height: 26px; top: -11px; left: 20%; }
-.cf-cloud-chip::after { width: 18px; height: 18px; top: -7px; right: 22%; }
-.cf-cloud-chip, .cf-cloud-chip::before, .cf-cloud-chip::after { transition: background-color 260ms, scale 380ms cubic-bezier(.34, 1.56, .64, 1); }
-.cf-cloud-chip span { position: relative; z-index: 1; }
-.cf-cloud-chip[aria-pressed="true"] { --cloud: var(--cf-violet); color: var(--cf-on-violet); scale: 1.06; }
+  transition: scale 380ms cubic-bezier(.34, 1.56, .64, 1), color 260ms; }
+.cf-cloud-shape { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 10px 12px rgb(60 45 110 / .25)); }
+.cf-cloud-shape stop { transition: stop-color 260ms; }
+.cf-cloud-hi { fill: #FFFFFF; opacity: var(--cl-hi); transition: opacity 260ms; }
+.cf-cloud-chip span { position: relative; z-index: 1; display: block; }
+.cf-cloud-chip[aria-pressed="true"] { --cl-1: #7A6CC4; --cl-2: #574B90; --cl-3: #463C7C; --cl-hi: .25; color: #FFFFFF; scale: 1.06; }
 .cf-cloud-chip:active { scale: .94; }
-.cf-cloud-chip:focus-visible { outline: 2px solid var(--cf-violet); outline-offset: 6px; }
-html[data-theme="dark"] .cf-cloud-chip { --cloud: #3A3668; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .4)); }
-html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cloud: var(--cf-violet); }
+.cf-cloud-chip:focus-visible { outline: 2px solid var(--cf-violet); outline-offset: 8px; border-radius: 22px; }
+html[data-theme="dark"] .cf-cloud-chip { --cl-1: #6A6499; --cl-2: #4A4580; --cl-3: #36326A; --cl-hi: .35; color: #F4F2FB; }
+html[data-theme="dark"] .cf-cloud-chip[aria-pressed="true"] { --cl-1: #CFC6F5; --cl-2: #B3A8E8; --cl-3: #9A8ED6; --cl-hi: .5; color: #17152A; }
+html[data-theme="dark"] .cf-cloud-shape { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .45)); }
 @keyframes cf-cloud-in { from { opacity: 0; scale: .6; } }
 @keyframes cf-cloud-float { 0%, 100% { translate: 0 0; } 30% { translate: 3px -6px; } 65% { translate: -3px -3px; } }
 .cf-field-week { animation: cf-take 520ms cubic-bezier(.22, 1, .36, 1) both; }
@@ -403,3 +404,8 @@ html[data-theme="dark"] .cf-day-ico { background: rgb(179 168 232 / .16); }
 }
 html[data-motion="reduce"] :is(.cf-progress span[data-now], .cf-habits .cf-habit, .cf-habit[aria-pressed="true"] .cf-habit-ico, .cf-cloud-chip, .cf-field-week, .cf-conn .cf-conn-row, .cf-conn-done svg, .cf-letter .cf-cells i, .cf-letter .cf-cells i[data-today], .cf-cells i[data-today] b, .cf-letter .cf-letter-list li, .cf-day-list li, .cf-day-ico) { animation: none; }
 html[data-motion="reduce"] .cf-letter .cf-cells i[data-today] { background: var(--cf-violet); }
+/* Short screens (iPhone SE and smaller): the clouds sit closer so all five stay above the button. */
+@media (max-height: 700px) {
+  .cf-clouds { gap: 30px 10px; margin-top: 34px; }
+  .cf-cloud-chip { min-height: 40px; line-height: 40px; padding: 0 16px; font-size: 14px; }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import Scenery from "../components/v2/home/scenery";
 import "../components/v2/home/scenery.css";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -83,6 +83,38 @@ const DAY_ICONS = {
   day: <Line><rect x="4.5" y="4.5" width="15" height="15" rx="4" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></Line>,
   night: <Line><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z" /></Line>,
 };
+/**
+ * A cumulus cloud around a suggestion (2026-11-26, user picked "D. 입체 뭉게" from the mock-ups): a flat-bottomed body
+ * with a big dome left of centre and smaller puffs either side, lit from above (one gradient across the whole cloud, so
+ * no seams) with a soft highlight on the dome. The cloud is drawn to the width of its words.
+ */
+function CloudChip({ label, index, on, onPick }: { label: string; index: number; on: boolean; onPick: () => void }) {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  const [size, setSize] = useState({ w: 0, h: 44 });
+  const id = useId().replace(/:/g, "");
+  useLayoutEffect(() => {
+    const node = ref.current; if (!node) return;
+    const read = () => setSize({ w: node.offsetWidth, h: node.offsetHeight || 44 }); // 40 tall on short screens
+    read();
+    const watch = new ResizeObserver(read); watch.observe(node); // the font arriving changes the width
+    return () => watch.disconnect();
+  }, []);
+  const { w, h } = size, r = h / 2;
+  const puffs: Array<[number, number, number]> = [[.24, .22, .8], [.5, -.04, 1.18], [.76, .14, .92], [.07, .58, .62], [.94, .56, .64], [.36, .06, .7]];
+  return <button ref={ref} type="button" className="cf-cloud-chip" style={{ ["--i" as string]: index }} aria-pressed={on} onClick={onPick}>
+    {w > 0 && <svg className="cf-cloud-shape" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <defs><linearGradient id={`cl${id}`} gradientUnits="userSpaceOnUse" x1="0" y1={-h * .7} x2="0" y2={h}>
+        <stop offset="0" style={{ stopColor: "var(--cl-1)" }} /><stop offset=".65" style={{ stopColor: "var(--cl-2)" }} /><stop offset="1" style={{ stopColor: "var(--cl-3)" }} />
+      </linearGradient></defs>
+      <g fill={`url(#cl${id})`}>
+        <rect x="0" y="0" width={w} height={h} rx={r} />
+        {puffs.map(([x, y, k], n) => <circle key={n} cx={w * x} cy={h * y} r={r * k} />)}
+      </g>
+      <ellipse className="cf-cloud-hi" cx={w * .44} cy={-h * .02} rx={Math.min(w * .12, 18)} ry="4.5" />
+    </svg>}
+    <span>{label}</span>
+  </button>;
+}
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 
 export default function OnboardingFlow() {
@@ -321,7 +353,7 @@ export default function OnboardingFlow() {
         </div>
         {/* Suggestions as little clouds drifting on the sky (2026-11-26, user); the chosen one turns violet. */}
         <div className="cf-ideas cf-clouds cf-s4" role="group" aria-label="추천">
-          {WEEK_IDEAS.map((idea, i) => <button key={idea} type="button" className="cf-cloud-chip" style={{ ["--i" as string]: i }} aria-pressed={week === idea} onClick={() => setWeek(idea)}><span>{idea}</span></button>)}
+          {WEEK_IDEAS.map((idea, i) => <CloudChip key={idea} label={idea} index={i} on={week === idea} onPick={() => setWeek(idea)} />)}
         </div>
       </div></div>
       <div className="cf-actions cf-s5">
