@@ -70,6 +70,8 @@ const NOT_UI = new Map([
   ['app/components/v2/confirm-dialog.tsx', 'intended Korean (user screenshot 2026-11-25): confirmation dialogs in t(English, Korean) pairs'],
   ['app/components/v2/project/project-mail-labels.tsx', 'intended Korean (2026-11-25): the unlink-label confirmation in t(English, Korean) pairs'],
   ['app/components/v2/project/project-workspace.tsx', 'intended Korean (2026-11-25): the delete-note confirmation in t(English, Korean) pairs'],
+  ['app/components/v2/project/project-status-manager.tsx', 'intended Korean (2026-11-26): on hold/complete/archived list and banner in t(English, Korean) pairs'],
+  ['app/components/v2/project/project-trash.tsx', 'intended Korean (2026-11-26): project delete, undo and trash in t(English, Korean) pairs'],
   ['app/lam-journal/lam-journal-form.tsx', 'intended Korean (2026-11-25): the reload-record confirmation in t(English, Korean) pairs'],
 ]);
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];

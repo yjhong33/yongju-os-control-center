@@ -42,3 +42,15 @@ Therefore no physical delete, purge endpoint or purge scheduler is enabled. Expi
 No remote D1 reads or migration, provider writes, deploy/ops branch push, force push, new secret/scope/resource or deployment. Mobile deployment fingerprints remain unchanged and will reject this unreviewed new migration bundle. A separately reviewed DB rollout is required before deploying the new API.
 
 Claude can implement the delete confirmation/undo, Settings trash list and goal progress cells using the updated contract. The owner still needs to resolve the purge migration scope. Rollback means a reviewed previous Worker release with the additive column retained, not dropping tables or records.
+
+## Claude UI (2026-11-26)
+
+Branch `claude/jolly-tesla-q9093s` (latest `codex/mobile-deploy` + this backend merged).
+
+- Project ⋯ › 삭제 (red, last; archived projects keep only 삭제) and the on hold/complete/archived list's ⋯ › 삭제 → red confirmation → "‘이름’ 삭제됨 · 실행 취소" (8 s; undo calls the restore PATCH with the DELETE response's version).
+- 휴지통 at the foot of the Projects list, shown only when it holds something: name, "N일 남음", 복원. An older Worker (400 on `status=deleted`) shows nothing.
+- Goal progress cells under the goal summary (habit rows via `gridShape`): tint = time gone, solid = tasks done, label "N칸 앞서는 중 / N칸 늦음 / 제 속도". With cells the pace line only says what the deadline needs, so the two never disagree.
+- Edit project: 시작일 | 마감일 on one row (periodStart from the detail read; hidden on an older Worker).
+- Korean pairs for the on hold/complete/archived list and banner (banner shows the state only) and the empty Projects state.
+- Verification: `tests/project-delete-period.browser.mjs` (built Worker with 0037, Light/Dark 390 px with safe area) Pass; unit 750/750, validate, tsc, build, spacing audit, archive dialog, launch edges Pass.
+- Not deployed: 0037 must be applied to the trial D1 first (owner approval, reviewed one-off job), then the mobile deployment fingerprint updated.

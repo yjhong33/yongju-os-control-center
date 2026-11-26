@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { notify } from "../notice";
 import { useT } from "../settings/preferences";
@@ -29,6 +29,18 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
   const [description, setDescription] = useState(project?.description ?? "");
   const [goalId, setGoalId] = useState("");
   const [deadline, setDeadline] = useState(project?.targetDate ?? "");
+  // Start date (2026-11-26): the progress cells run from it to the deadline. Read from the project detail (periodStart,
+  // the creation day unless set); an older server without it leaves the field out.
+  const [start, setStart] = useState<{ saved: string; value: string } | null>(null);
+  useEffect(() => {
+    if (!project) return;
+    let alive = true;
+    fetch(`/api/projects/${encodeURIComponent(project.id)}`, { credentials: "same-origin", cache: "no-store" })
+      .then(r => r.ok ? r.json() as Promise<{ item?: { periodStart?: string | null } }> : null)
+      .then(d => { const v = d?.item?.periodStart; if (alive && v) setStart({ saved: v, value: v }); }, () => {});
+    return () => { alive = false; };
+  }, [project]);
+  const startChanged = Boolean(start && start.value && start.value !== start.saved);
   const [icon, setIcon] = useState<IconPreset>(project ? current.icon : "folder");
   const [color, setColor] = useState<ColorPreset | null>(project ? current.color : null);
   const [state, setState] = useState<{ phase: "idle" | "saving" | "error"; text?: string }>({ phase: "idle" });
@@ -57,9 +69,10 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
         const body = await r.json().catch(() => null) as { item?: { id: string }; error?: string } | null;
         if (!r.ok || !body?.item) throw new Error(body?.error ?? "Couldn’t save the project.");
         id = body.item.id;
-      } else if (title.trim() !== project.title || (description.trim() || null) !== (project.description || null) || (Boolean(deadline) && deadline !== (project.targetDate ?? ""))) {
+      } else if (title.trim() !== project.title || (description.trim() || null) !== (project.description || null) || (Boolean(deadline) && deadline !== (project.targetDate ?? "")) || startChanged) {
+        if (start?.value && deadline && start.value > deadline) throw new Error(t("The start date must be on or before the deadline.", "시작일은 마감일보다 늦을 수 없어요."));
         const r = await fetch(`/api/projects/${encodeURIComponent(project.id)}`, { method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ expectedVersion: project.updatedAt, title: title.trim(), description: description.trim() || null, ...(deadline && deadline !== (project.targetDate ?? "") ? { targetDate: deadline } : {}) }) });
+          body: JSON.stringify({ expectedVersion: project.updatedAt, title: title.trim(), description: description.trim() || null, ...(deadline && deadline !== (project.targetDate ?? "") ? { targetDate: deadline } : {}), ...(startChanged ? { periodStart: start!.value } : {}) }) });
         const body = await r.json().catch(() => null) as { ok?: boolean; code?: string } | null;
         if (!r.ok || !body?.ok) throw new Error(body?.code === "version_conflict" ? "This project changed elsewhere first. Close and open it again." : "Couldn’t save the project.");
       }
@@ -88,7 +101,10 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
     <label className="v2-label">{t("Short description", "한 줄 소개")}
       <textarea className="v2-control" rows={2} maxLength={1500} value={description} onChange={e => setDescription(e.target.value)} placeholder={t("What this project covers, in a line or two", "어떤 프로젝트인지 한두 줄로")} /></label>
     {/* Deadline (2026-11-25): the goal summary counts down to it and checks the pace. */}
-    {project && <label className="v2-label">{t("Deadline", "마감일")}<input className="v2-control" type="date" value={deadline} onChange={e => setDeadline(e.target.value)} /></label>}
+    {project && <div className={start ? "v2-ev-pair" : undefined}>
+      {start && <label className="v2-label">{t("Start", "시작일")}<input className="v2-control" type="date" value={start.value} max={deadline || undefined} onChange={e => setStart({ ...start, value: e.target.value })} /></label>}
+      <label className="v2-label">{t("Deadline", "마감일")}<input className="v2-control" type="date" value={deadline} min={start?.value || undefined} onChange={e => setDeadline(e.target.value)} /></label>
+    </div>}
     {!project && goals.length > 0 && <label className="v2-label">{t("Goal", "목표")}<select className="v2-control" value={goalId} onChange={e => setGoalId(e.target.value)}><option value="">{t("No goal", "목표 없음")}</option>{goals.filter(g => !g.archivedAt).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
       <legend className="v2-label">{t("Icon", "아이콘")}</legend>

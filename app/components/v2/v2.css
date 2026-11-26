@@ -132,6 +132,8 @@ html[data-keyboard="open"] .v2-tabs { visibility: hidden; transform: translateY(
 .v2-notice { position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(var(--v2-tabbar-h) + 10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
 .v2-notice p { margin: 0; max-width: 560px; padding: 10px 14px; border-radius: var(--v2-r-md); background: var(--v2-text); color: var(--v2-surface); font-size: 14px; line-height: 20px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
 html[data-keyboard="open"] .v2-notice { bottom: 12px; }
+.v2-notice p:has(.v2-notice-action) { display: flex; align-items: center; gap: 12px; padding-right: 6px; pointer-events: auto; }
+.v2-notice-action { flex: none; min-height: 36px; padding: 0 10px; margin-left: auto; border: 0; border-radius: 10px; background: transparent; color: var(--v2-primary-soft, #D9D2F2); font: inherit; font-weight: 600; cursor: pointer; }
 @media (min-width: 1024px) { .v2-notice { bottom: 24px; left: 220px; } }
 @media (prefers-reduced-motion: reduce) { .v2-tabs { transition: none; } }
 @media (min-width: 640px) { .v2-tabs { padding-left: max(8px, calc((100vw - 600px) / 2)); padding-right: max(8px, calc((100vw - 600px) / 2)); } }
