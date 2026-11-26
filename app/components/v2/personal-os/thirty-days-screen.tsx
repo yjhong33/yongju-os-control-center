@@ -29,6 +29,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
+import { ProgressCells } from "../home/thirty-days-home-card";
 import { MissPanel, ObservationsPanel } from "./thirty-days-misses";
 import { useTabSwipe } from "../tab-swipe";
 
@@ -414,6 +415,13 @@ function ThirtyDaysScreen() {
       <div className="v2-30d-mentor-row">
         <MentorNote line={lineForDay(view.date, view.experiment.dayNumber, view.experiment.totalDays)} className="v2-30d-mentor" />
         {view.experiment.dayNumber >= view.experiment.totalDays && !periodOpen && <button type="button" className="v2-30d-chip v2-30d-extend" onClick={openPeriod}>이어가기</button>}
+      </div>
+
+      {/* 진도표 (2026-11-26, user: "the chart should show inside the habit challenge by default"): the same rows as the
+          challenge cards, from the first day to the last; today's cell marked. */}
+      <div className="v2-panel v2-30d-panel v2-30d-progress-panel" role="img"
+        aria-label={`진도 ${Math.max(0, Math.min(view.experiment.totalDays, view.experiment.dayNumber))}/${view.experiment.totalDays}일`}>
+        <ProgressCells grid total={view.experiment.totalDays} day={view.experiment.dayNumber > view.experiment.totalDays ? view.experiment.totalDays + 1 : Math.max(0, view.experiment.dayNumber)} />
       </div>
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">

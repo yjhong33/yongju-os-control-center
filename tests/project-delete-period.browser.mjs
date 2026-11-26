@@ -27,8 +27,8 @@ try{await h.login();
   const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
   await p.goto(`${origin}/projects?id=${pid}`);
   const cells=p.locator('.v2-goal-cells');await cells.waitFor();
-  const m=await p.evaluate(()=>{const c=[...document.querySelectorAll('.v2-goal-cells i')];return {n:c.length,past:c.filter(x=>x.dataset.time==='past').length,today:c.findIndex(x=>x.dataset.time==='today'),done:c.filter(x=>x.dataset.done!==undefined).length,label:document.querySelector('.v2-goal-cells-label')?.textContent};});
-  assert.deepEqual(m,{n:30,past:9,today:9,done:15,label:'6칸 앞서는 중'},'cells: 30 days, 9 gone, today the 10th, half the tasks done');
+  const m=await p.evaluate(()=>{const c=[...document.querySelectorAll('.v2-goal-cells i')];return {n:c.length,past:c.filter(x=>x.dataset.time==='past').length,today:c.findIndex(x=>x.dataset.time==='today'),done:c.filter(x=>x.dataset.done!==undefined).length,label:document.querySelector('.v2-goal-cells-label')?.textContent??null};});
+  assert.deepEqual(m,{n:30,past:9,today:9,done:15,label:null},'cells: 30 days, 9 gone, today the 10th, half the tasks done');
   await p.locator('.v2-goal').screenshot({path:`${out}/${theme}-goal-cells.png`});
   // Edit form: 시작일 | 마감일 on one row.
   await p.getByRole('button',{name:'프로젝트 메뉴'}).tap();await p.getByRole('menuitem',{name:/이름·모양 편집/}).tap();
@@ -56,5 +56,5 @@ try{await h.login();
   assert.equal((await api(`/api/projects/${pid}`)).ok,true,'restored from the trash');
   await c.close();
  }
- console.log('PASS project delete/trash/undo and goal cells (30 cells, time vs work, ahead label), start|deadline row, Light/Dark');
+ console.log('PASS project delete/trash/undo and goal cells (30 cells, time vs work, no label), start|deadline row, Light/Dark');
 }finally{await b?.close();await h.close?.();}process.exit(0);

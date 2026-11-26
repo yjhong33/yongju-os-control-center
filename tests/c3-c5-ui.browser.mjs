@@ -1,6 +1,6 @@
 // C3/C5 UI (2026-11-26, owner decisions in docs/contracts/thirty-days-day30-and-project-progress.md).
 // Built Worker, isolated D1 (0037 + 0038), synthetic owner, 390px with the iPhone safe area, Light:
-// - a goal project behind its pace shows compact cells and "N칸 늦음" on its Projects and Home cards, and comes first on Home;
+// - a goal project behind its pace shows compact cells (no ahead/behind label, 2026-11-26) on its Projects and Home cards, and comes first on Home;
 // - 30 Days today offers "어제 놓친 N개 · 이유 남기기"; on that day a cause chip and a note save (read back from the day API);
 // - after three picks, Insights shows the top reasons.
 import '../scripts/sites-env.mjs';
@@ -32,7 +32,7 @@ try{await h.login();
  const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
  // Projects card.
  await p.goto(origin+'/projects');const card=p.locator('.v2-project-card',{hasText:'마감 프로젝트'});await card.locator('.v2-goal-cells').waitFor();
- assert.equal(await card.locator('.v2-goal-cells-label').textContent(),'20칸 늦음');assert.equal(await card.locator('.v2-goal-cells i').count(),30);
+ assert.equal(await card.locator('.v2-goal-cells-label').count(),0,'no ahead/behind label');assert.equal(await card.locator('.v2-goal-cells i').count(),30);
  assert.equal(await p.locator('.v2-project-card',{hasText:'여유 프로젝트'}).locator('.v2-goal-cells').count(),0,'no cells without a deadline');
  await p.locator('.v2-project-grid').screenshot({path:`${out}/projects-cards.png`});
  // Home: the behind project first.
