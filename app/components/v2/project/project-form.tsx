@@ -118,8 +118,8 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
     </fieldset>
     {styleNote && <p className="v2-meta" role="note" style={{ margin: 0 }}>{styleNote}</p>}
     <div className="v2-form-actions">
-      <button type="submit" className="v2-btn v2-btn-primary" disabled={saving || !title.trim()}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}{saving ? t("Saving…", "저장 중…") : project ? t("Save changes", "변경 저장") : t("Save project", "프로젝트 만들기")}</button>
-      <button type="button" className="v2-btn" disabled={saving} onClick={onCancel}>{t("Cancel", "취소")}</button>
+      <button type="button" className="v2-btn v2-btn-ghost" disabled={saving} onClick={onCancel}>{t("Cancel", "취소")}</button>
+      <button type="submit" className="v2-btn v2-btn-primary" disabled={saving || !title.trim()}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : null}{saving ? t("Saving…", "저장 중…") : project ? t("Save", "저장") : t("Create", "만들기")}</button>
       {state.phase === "error" && <p role="alert" className="v2-status v2-status-error">{state.text}</p>}
     </div>
   </form>;

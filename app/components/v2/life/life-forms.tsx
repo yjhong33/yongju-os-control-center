@@ -2,13 +2,19 @@
 
 import { FormEvent, ReactNode, useState } from "react";
 import { Archive, LoaderCircle, Plus } from "lucide-react";
+import { useT } from "../settings/preferences";
 
 // Shared forms and rows for 목표·영역 (설정 › 추가 관리) and 프로젝트 추가. Moved from the old /life workspace (UX-02); behaviour unchanged.
 export type Domain = { id: string; name: string; archivedAt: string | null };
 export type Goal = { id: string; domainId: string | null; title: string; description: string | null; targetDate: string | null; status: string; updatedAt: string; archivedAt: string | null; provenance:string };
 const goalStatus: Record<string, string> = { active: "Active", paused: "Paused", completed: "Completed" };
 
-export function CreateForm({ type, label, button, children, onDone }: { type: string; label: string; button: string; children: ReactNode; onDone?: () => void }) {
+/**
+ * A form that saves through POST /api/life. `compose` (2026-11-26, user: "forms feel stiff and nerdy — softer, simpler"):
+ * a writing card with no field labels — a large title line and a body that reads like paper — and 취소 | 저장 at the foot.
+ */
+export function CreateForm({ type, label, button, children, onDone, onCancel, compose = false }: { type: string; label: string; button: string; children: ReactNode; onDone?: () => void; onCancel?: () => void; compose?: boolean }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -18,12 +24,20 @@ export function CreateForm({ type, label, button, children, onDone }: { type: st
     try {
       const response = await fetch("/api/life", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...values, type }) });
       const result = await response.json() as { error?: string };
-      if (!response.ok) { setMessage({ tone: "error", text: result.error ?? "Couldn’t save. Check what you entered." }); return; }
-      form.reset(); setMessage({ tone: "ok", text: "Saved." }); window.dispatchEvent(new Event("yongju-private-refresh")); onDone?.();
-    } catch { setMessage({ tone: "error", text: "The connection dropped. Try again." }); }
+      if (!response.ok) { setMessage({ tone: "error", text: t("Couldn’t save. Check what you entered.", "저장하지 못했어요. 입력한 내용을 확인해 주세요.") }); void result; return; }
+      form.reset(); setMessage({ tone: "ok", text: t("Saved.", "저장했어요.") }); window.dispatchEvent(new Event("yongju-private-refresh")); onDone?.();
+    } catch { setMessage({ tone: "error", text: t("The connection dropped. Try again.", "연결이 끊겼어요. 다시 시도해 주세요.") }); }
     finally { setPending(false); }
   }
-  return <form onSubmit={submit} className="v2-form v2-create-form"><h3 className="v2-section-label">{label}</h3>{children}<div className="v2-form-actions"><button type="submit" disabled={pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{button}</button>{message && <p role="status" aria-live="polite" className={`v2-status ${message.tone === "error" ? "v2-status-error" : "v2-status-ok"}`}>{message.text}</p>}</div></form>;
+  return <form onSubmit={submit} className={`v2-form v2-create-form${compose ? " v2-compose" : ""}`}>
+    {compose ? <h3 className="v2-sr-only">{label}</h3> : <h3 className="v2-section-label">{label}</h3>}
+    {children}
+    <div className="v2-form-actions">
+      {onCancel && <button type="button" className="v2-btn v2-btn-ghost" disabled={pending} onClick={onCancel}>{t("Cancel", "취소")}</button>}
+      <button type="submit" disabled={pending} className="v2-btn v2-btn-primary">{pending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : compose ? null : <Plus size={16} aria-hidden="true" />}{pending ? t("Saving…", "저장 중…") : button}</button>
+    </div>
+    {message && <p role={message.tone === "error" ? "alert" : "status"} className={`v2-status ${message.tone === "error" ? "v2-status-error" : ""}`}>{message.text}</p>}
+  </form>;
 }
 
 export function Field({ name, label, placeholder, type = "text", required, defaultValue, autoFocus }: { name: string; label: string; placeholder?: string; type?: string; required?: boolean; defaultValue?: string; autoFocus?: boolean }) {
