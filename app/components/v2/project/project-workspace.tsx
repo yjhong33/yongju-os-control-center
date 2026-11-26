@@ -12,7 +12,7 @@ import DevHistory from "./dev-history";
 import GrantsPanel from "./grants-panel";
 import ProjectMailWorkspace from "./project-mail-workspace";
 import LamProject, { LamProgress } from "../lam/lam-project";
-import { CreateForm, Field, TextAreaField } from "../life/life-forms";
+import { CreateForm } from "../life/life-forms";
 import { usePrivateRead } from "../private-read";
 import LibraryCapture from "../library/library-capture";
 import type { LamEntry, LibraryItem, Params, Project } from "@/app/projects/projects-screen";
@@ -292,33 +292,34 @@ function Records({ project, journal }: { project: Project; journal: Journal[] })
   };
   const remove = async (m: Journal) => {
     setBusy(true); setNote(null); setHidden(h => ({ ...h, [m.id]: true }));
-    try { await archive(m, true); setConfirm(null); setNote({ text: `Deleted “${m.title}”. It’s in the note archive and can be restored.`, undo: m }); window.dispatchEvent(new Event("yongju-private-refresh")); }
+    try { await archive(m, true); setConfirm(null); setNote({ text: tr(`Deleted “${m.title}”.`, `‘${m.title}’ 삭제됨`), undo: m }); window.dispatchEvent(new Event("yongju-private-refresh")); }
     catch (error) { setHidden(h => { const next = { ...h }; delete next[m.id]; return next; }); setConfirm(null); setNote({ text: error instanceof Error ? error.message : "Couldn’t delete the note.", error: true }); }
     finally { setBusy(false); }
   };
   const undo = async (m: Journal) => {
     setBusy(true);
-    try { await archive(m, false); setHidden(h => { const next = { ...h }; delete next[m.id]; return next; }); setNote({ text: `Restored “${m.title}”.` }); window.dispatchEvent(new Event("yongju-private-refresh")); }
+    try { await archive(m, false); setHidden(h => { const next = { ...h }; delete next[m.id]; return next; }); setNote({ text: tr(`Restored “${m.title}”.`, `‘${m.title}’ 복원했어요.`) }); window.dispatchEvent(new Event("yongju-private-refresh")); }
     catch { setNote({ text: "Couldn’t restore it here. Restore it from the note archive.", error: true }); }
     finally { setBusy(false); }
   };
-  return <Section title="Notes" extra={<span className="v2-quick-row"><span className="v2-meta v2-num" aria-label={`${memos.length} notes`}>{memos.length}</span><button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? "Close" : "Write a note"}</button></span>}>
-    {writing && <CreateForm type="journal" label="Project note" button="Save note" onDone={() => setWriting(false)}>
+  // Notes (2026-11-26, user): written today, so no date field — the date is filled in; a compose card, Korean copy.
+  return <Section title={tr("Notes", "메모")} extra={<span className="v2-quick-row"><span className="v2-meta v2-num" aria-label={`${memos.length} notes`}>{memos.length}</span><button type="button" className="v2-btn v2-btn-ghost" aria-expanded={writing} onClick={() => setWriting(v => !v)}>{writing ? tr("Close", "닫기") : tr("Write", "쓰기")}</button></span>}>
+    {writing && <CreateForm compose type="journal" label={tr("New note", "새 메모")} button={tr("Save", "저장")} onDone={() => setWriting(false)} onCancel={() => setWriting(false)}>
       <input type="hidden" name="projectId" value={project.id} />
-      <Field name="title" label="Title" required autoFocus />
-      <Field name="occurredAt" label="Date" type="date" defaultValue={today()} required />
-      <TextAreaField name="body" label="Note" required />
+      <input type="hidden" name="occurredAt" value={today()} />
+      <input name="title" className="v2-compose-title" required autoFocus maxLength={160} placeholder={tr("Title", "제목")} aria-label={tr("Title", "제목")} />
+      <textarea name="body" className="v2-compose-body" required maxLength={5000} rows={5} placeholder={tr("What’s on your mind today?", "오늘 떠오른 생각을 적어 보세요")} aria-label={tr("Note", "내용")} />
     </CreateForm>}
     {note && <p className="v2-meta" role={note.error ? "alert" : "status"} style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}
-      {note.undo && <> <button type="button" className="v2-link-btn" disabled={busy} onClick={() => void undo(note.undo!)}>Undo</button> · <Link href="/archive">Note archive</Link></>}</p>}
-    {memos.length === 0 ? <p className="v2-empty">No notes for this project yet.</p>
+      {note.undo && <> <button type="button" className="v2-link-btn" disabled={busy} onClick={() => void undo(note.undo!)}>{tr("Undo", "실행 취소")}</button></>}</p>}
+    {memos.length === 0 ? <p className="v2-empty">{tr("No notes yet.", "아직 메모가 없어요.")}</p>
       : <ul className="v2-list">{memos.slice(0, 20).map(m => <li key={m.id} className="v2-row v2-note-row">
         <div className="v2-note-main"><span className="v2-meta v2-num">{m.occurredAt}</span><span className="v2-row-title">{m.title}</span><p className="v2-body">{m.body}</p></div>
-        <PopoverMenu label={`Actions for note ${m.title}`} triggerClassName="v2-icon-btn v2-note-more" items={[
-          { key: "delete", label: "Delete note…", icon: Trash2, danger: true, disabled: busy, onSelect: () => setConfirm(m) },
+        <PopoverMenu label={tr(`Actions for note ${m.title}`, `${m.title} 메뉴`)} triggerClassName="v2-icon-btn v2-note-more" items={[
+          { key: "delete", label: tr("Delete", "삭제"), icon: Trash2, danger: true, disabled: busy, onSelect: () => setConfirm(m) },
         ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>
       </li>)}</ul>}
-    <Link href="/settings#records" className="v2-text-link">All notes and note archive</Link>
+    <Link href="/settings#records" className="v2-text-link">{tr("All notes and archive", "전체 메모 · 보관함")}</Link>
     <ConfirmDialog open={Boolean(confirm)} title={tr(`Delete “${confirm?.title ?? ""}”?`, `‘${confirm?.title ?? ""}’ 메모를 삭제할까요?`)} confirmLabel={tr("Delete note", "메모 삭제")} tone="danger" busy={busy} onCancel={() => setConfirm(null)} onConfirm={() => confirm && void remove(confirm)}>
       {tr("It moves to the note archive, where you can restore it.", "메모 보관함으로 옮겨지고, 거기서 복원할 수 있어요.")}
     </ConfirmDialog>

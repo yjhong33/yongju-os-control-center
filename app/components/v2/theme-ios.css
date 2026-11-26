@@ -525,3 +525,48 @@ html .v2-pop-tile .v2-pop-icon { color: inherit; }
 html .v2-pop-item[data-danger] .v2-pop-tile { background: color-mix(in srgb, var(--v2-danger) 12%, transparent); color: var(--v2-danger); }
 html .v2-pop-item[aria-checked="true"] .v2-pop-tile { background: var(--v2-primary); color: var(--v2-on-primary, #fff); }
 html .v2-pop-sep { height: 1px; margin: 4px 12px 4px 50px; border: 0; background: color-mix(in srgb, var(--v2-line) 80%, transparent); }
+
+/* ---------- Forms, soft edition (2026-11-26, user: "the write forms feel stiff and nerdy — softer, simpler, in tone") ----------
+   Every form: fields are soft filled wells (no hard outline) with 14px corners that turn bright with the even violet ring on
+   focus; labels are small and quiet; a form card has 20px corners and a violet-tinted shadow; actions sit on the right as
+   pills. Compose cards (notes, materials) drop the labels: a large title line and a body that reads like paper. */
+/* Defined on .v2-root, where the palette tokens live (at :root var(--v2-primary) is unset and the value would be empty). */
+html .v2-root { --v2-field-bg: color-mix(in srgb, var(--v2-primary) 7%, #F4F3F8); } /* lavender mist well on the white card */
+html[data-theme="dark"] .v2-root { --v2-field-bg: color-mix(in srgb, #ffffff 6%, var(--v2-surface, #1f1e2b)); }
+html .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea), html .v2-root .v2-input {
+  min-height: 46px; padding: 11px 14px; border: 1px solid transparent; border-radius: 14px; background: var(--v2-field-bg);
+  box-shadow: none; font-size: 16px; transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+html .v2-root .v2-input { padding: 0 14px; }
+html .v2-root :is(textarea.v2-control, .v2-field > textarea) { line-height: 1.6; padding: 12px 14px; }
+html .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea):focus, html .v2-root .v2-input:focus-within { background: var(--v2-surface, #fff); }
+html .v2-root :is(.v2-control, .v2-field > :is(input, textarea))::placeholder { color: color-mix(in srgb, var(--v2-text-3) 75%, transparent); }
+html .v2-root .v2-label { gap: 7px; font-size: 13px; font-weight: 500; color: var(--v2-text-3); letter-spacing: -.005em; }
+html .v2-root .v2-form { gap: 16px; }
+html .v2-root .v2-create-form { padding: 18px; border-radius: 20px; background: var(--v2-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--v2-primary) 10%, var(--v2-line)); box-shadow: 0 10px 28px rgb(46 36 92 / .07), 0 1px 3px rgb(46 36 92 / .05); }
+html[data-theme="dark"] .v2-root .v2-create-form { box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+html .v2-root .v2-create-form > .v2-section-label { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--v2-text); text-transform: none; }
+html .v2-root .v2-form-actions { justify-content: flex-end; gap: 8px; }
+html .v2-root .v2-form-actions .v2-btn { min-height: 44px; padding: 0 18px; border-radius: 999px; }
+/* Compose cards. */
+html .v2-root .v2-compose { gap: 8px; }
+html .v2-root .v2-compose:focus-within { border-color: color-mix(in srgb, var(--v2-primary) 35%, var(--v2-line)); }
+html .v2-root :is(.v2-compose-title, .v2-compose-body) { width: 100%; box-sizing: border-box; border: 0; outline: none; background: transparent; color: var(--v2-text); font: inherit; }
+html .v2-root .v2-compose-title { padding: 4px 2px 8px; font-size: 19px; line-height: 26px; font-weight: 600; letter-spacing: -.015em; }
+html .v2-root .v2-compose-body { min-height: 132px; padding: 12px 2px 6px; border-top: 1px solid color-mix(in srgb, var(--v2-line) 80%, transparent); font-size: 16px; line-height: 1.7; resize: none; }
+html .v2-root :is(.v2-compose-title, .v2-compose-body)::placeholder { color: color-mix(in srgb, var(--v2-text-3) 70%, transparent); }
+html .v2-root :is(.v2-compose-title, .v2-compose-body):focus-visible { outline: none; box-shadow: none; }
+html .v2-root .v2-compose-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+html .v2-root .v2-compose-chips [aria-checked="true"] { background: color-mix(in srgb, var(--v2-primary) 14%, transparent); border-color: transparent; color: var(--v2-primary-ink, var(--v2-primary)); font-weight: 600; }
+html .v2-root .v2-compose-more { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--v2-line) 80%, transparent); }
+html .v2-root .v2-compose .v2-form-actions { padding-top: 4px; }
+/* Dark theme paints every input; compose lines stay on the card. */
+html[data-theme] .v2-root :is(.v2-compose-title, .v2-compose-body) { background: transparent !important; box-shadow: none !important; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; }
+html[data-theme] .v2-root .v2-compose-title { border-top: 0; }
+/* Dark fields: the soft indigo well, not the old brown #242321 every input got. */
+html[data-theme] .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea, .v2-input) { background-color: var(--v2-field-bg) !important; border-color: transparent; border-radius: 14px; }
+html[data-theme] .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea):focus,
+html[data-theme] .v2-root .v2-input:focus-within { background-color: var(--v2-surface, #fff) !important; border-color: var(--v2-primary); }
+html[data-theme="dark"] .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea):focus,
+html[data-theme="dark"] .v2-root .v2-input:focus-within { background-color: var(--v2-elevated, var(--v2-surface)) !important; }
+html[data-theme="dark"] .v2-root .v2-input input { background-color: transparent !important; }
