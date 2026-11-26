@@ -2049,3 +2049,6 @@ html[data-motion="reduce"] .v2-coach { animation: none; }
 .v2-root .v2-project-grid .v2-project-card-top .v2-kind-tag { order: 1; margin-left: auto; margin-top: 2px; }
 .v2-root .v2-project-grid .v2-project-card-top .v2-kind-tag + .v2-badge { margin-left: 0; }
 .v2-pj-headline .v2-kind-tag { margin-left: 4px; height: 18px; padding: 0 6px; font-size: 10.5px; }
+/* Today's events (2026-11-26, user): time (or 종일), then the check, then the title in every row; the time column is as
+   wide as the 종일 label so checks and titles line up down the card. */
+html[data-theme] .v2-root .v2-today-list > li > .v2-today-time { flex: 0 0 44px; margin-right: 4px; }
