@@ -28,6 +28,7 @@ import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId
 import { useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ThirtyDaysInsights from "./thirty-days-insights";
+import { MissPanel, ObservationsPanel } from "./thirty-days-misses";
 import { useTabSwipe } from "../tab-swipe";
 
 type PageState = "loading" | "ready" | "missing" | "error";
@@ -454,6 +455,16 @@ function ThirtyDaysScreen() {
         </div> : <ThirtyDaysManage key="manage" view={view} listed={listed} projectId={projectId} startAdding={startAdding} refresh={async () => { await refreshDay(projectId, view.date); }} notify={text => showNotice(text)} onArchive={archive} />}
       </section>
 
+      {/* 놓친 이유 (C3, 2026-11-26): on a closed day, why each unchecked item was missed. */}
+      {view.date < today && !editMode && <MissPanel projectId={projectId} date={view.date} items={view.items}
+        onSaved={(itemId, miss) => setView(current => current ? { ...current, items: current.items.map(row => row.id === itemId ? { ...row, miss } : row) } : current)} />}
+      {/* Today: yesterday's misses are one tap away when the server keeps reasons (history's second-to-last column). */}
+      {isToday && view.items.some(item => item.miss !== undefined) && (() => {
+        const n = view.history.filter(row => row.days.length > 1 && row.days[row.days.length - 2] === "missed").length;
+        const yesterday = addDays(today, -1);
+        return n > 0 && yesterday >= view.experiment.startDate ? <button type="button" className="v2-30d-chip v2-30d-miss-prompt" onClick={() => changeDate(yesterday)}>어제 놓친 {n}개 · 이유 남기기</button> : null;
+      })()}
+
       <section className="v2-panel v2-30d-panel v2-30d-cal-panel" aria-labelledby="cal-title">
         {head("cal-title", "달력", CalendarDots, "blue", <span className="v2-30d-sub v2-num">{short(view.experiment.startDate)} – {short(view.experiment.endDate)}</span>,
           <span className="v2-30d-scale" aria-hidden="true"><i data-rate="low" /><i data-rate="medium" /><i data-rate="high" /></span>)}
@@ -485,6 +496,7 @@ function ThirtyDaysScreen() {
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
         <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+        <ObservationsPanel projectId={projectId} refreshKey={refreshKey} />
       </div>}
       </div>
 

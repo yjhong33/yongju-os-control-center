@@ -13,6 +13,7 @@ import { appearanceFor, useDisplaySettings } from "../home/display-settings";
 import { useT } from "../settings/preferences";
 import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
+import { GoalCells, paceOf } from "./goal-cells";
 import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
@@ -50,6 +51,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
+  const pace = paceOf(item);
   const completed = item?.status === "completed";
   const { item: settings } = useDisplaySettings();
   const color = appearanceFor(settings, projectId).color;
@@ -129,6 +131,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           <MarqueeTitle text={actionTitle} className="v2-pj-action" />
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
+      {pace && !completed && <GoalCells pace={pace} compact />}
       {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
       <ConfirmDialog open={confirming} title={t("Complete the whole project?", "프로젝트 전체를 완료할까요?")} confirmLabel={t("Complete project", "프로젝트 완료")} busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
         {t(`“${name}” will be marked complete. You can undo it right after.`, `‘${name}’ 프로젝트가 완료로 표시돼요. 바로 되돌릴 수 있어요.`)}

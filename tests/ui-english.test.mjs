@@ -64,6 +64,8 @@ const NOT_UI = new Map([
   ['app/components/v2/home/home-editor.tsx', 'intended Korean (2026-11-24): Edit Home in t(English, Korean) pairs, matching its 홈 화면 편집 entry'],
   ['app/components/v2/home/display-settings.ts', 'intended Korean (2026-11-24): Korean names of the Home sections beside the English ones'],
   ['app/components/v2/project/project-order-editor.tsx', 'intended Korean (2026-11-24): Reorder projects in t(English, Korean) pairs'],
+  ['app/components/v2/personal-os/thirty-days-misses.tsx', 'intended Korean (2026-11-26): 30 Days missed-reason panel, Korean like the rest of the 30 Days screen'],
+  ['app/components/v2/project/goal-cells.tsx', 'intended Korean (2026-11-26): goal progress cell labels in t(English, Korean) pairs'],
   ['app/components/v2/date-chip.tsx', 'intended Korean (2026-11-26): date chip labels in t(English, Korean) pairs'],
   ['lib/projects/project-modules.mjs', 'intended Korean (2026-11-26): Korean names and summaries of the project workspaces beside the English ones'],
   ['lib/integrations/weather.mjs', 'intended Korean (user handoff 2026-11-24): Home weather summary, WMO labels, stale and unavailable states must be Korean; settings describeWeather remains English'],

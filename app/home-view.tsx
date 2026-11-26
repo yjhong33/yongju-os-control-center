@@ -12,6 +12,8 @@ import { EmptyState } from "./components/v2/icon-tile";
 import AppShell from "./components/v2/app-shell";
 import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
+import { useProjects } from "./components/v2/project/project-store";
+import { behindBy, paceOf } from "./components/v2/project/goal-cells";
 import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
 import HomeHero from "./components/v2/home/home-hero";
@@ -54,7 +56,12 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   // The old "pin to Home" value is kept on the project but no longer reorders Home, so it can't override a saved order.
   const { item: layout } = useDisplaySettings();
   const byUrgency = projects.filter(project => project.status === "active").sort((a, b) => (urgency.get(a.id) ?? 99) - (urgency.get(b.id) ?? 99));
-  const activeProjects = layout ? applyOrder(byUrgency, layout.projectOrder) : byUrgency;
+  const ordered = layout ? applyOrder(byUrgency, layout.projectOrder) : byUrgency;
+  // Deadline risk (N4, 2026-11-26): goal projects behind their pace ("N칸 늦음") come first, most behind first; the rest
+  // keep the saved order. Their cards carry the warm "N칸 늦음" label.
+  const { items: execution } = useProjects();
+  const behind = new Map(ordered.map(p => [p.id, behindBy(paceOf(execution[p.id], today))]));
+  const activeProjects = [...ordered.filter(p => behind.get(p.id)).sort((a, b) => behind.get(b.id)! - behind.get(a.id)!), ...ordered.filter(p => !behind.get(p.id))];
   const order = sectionOrder(layout);
   // Settings › Home layout links here with ?edit=layout: the editor opens once and the parameter is dropped. Home is
   // client-only (home-deferred.tsx, ssr: false), so the URL can be read for the first state.

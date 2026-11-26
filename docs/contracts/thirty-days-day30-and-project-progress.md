@@ -1,6 +1,6 @@
 # Proposed contract: 30 Days observation data, Day 30 report, project progress in lists (Codex handoff)
 
-Status: **proposal, not implemented.** Claude Code, 2026-11-26, from the owner's decisions in this session.
+Status: **backend implemented and locally verified (766/766); no remote migration/deployment.** Claude Code, 2026-11-26, from the owner's decisions in this session.
 Claude does not change routes or D1 schema; the UI for each item follows once its part lands.
 
 ## Owner decisions (2026-11-26)
@@ -58,3 +58,5 @@ are behind ("N칸 늦음") sort first in 프로젝트 with a warm marker.
 Client-only once C4 lands: count each day's timed calendar events (existing calendar read) and compare item completion on
 busy (≥ 4 events) vs light days in Insights. Codex: confirm the calendar read can return 30 days in one request, or add
 `from/to` to it.
+
+Implementation details and exact response fields: `docs/contracts/thirty-days-results-and-report.md`. UI remains Claude’s follow-up.
