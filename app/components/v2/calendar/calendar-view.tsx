@@ -447,13 +447,19 @@ function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected:
 }
 
 const isAllDay = (item: AppDateItem) => item.kind !== "google" || item.time === ALL_DAY;
-/** All-day first (app dates, then Google all-day), then timed events by start. */
+/** All-day first (app dates, then Google all-day), then timed events by when they start — compared as instants, not as
+ *  text: Google can send "+09:00" and "Z" times side by side, which sorted 17:00 before 08:00 (user, 2026-11-27). */
+const startMs = (item: AppDateItem) => { const t = Date.parse(item.google?.start ?? ""); return Number.isFinite(t) ? t : 0; };
 function sortDay(items: AppDateItem[]) {
-  return [...items].sort((a, b) => Number(isAllDay(b)) - Number(isAllDay(a)) || (a.google?.start ?? "").localeCompare(b.google?.start ?? "") || a.title.localeCompare(b.title, "ko"));
+  return [...items].sort((a, b) => Number(isAllDay(b)) - Number(isAllDay(a)) || startMs(a) - startMs(b) || a.title.localeCompare(b.title, "ko"));
 }
+const kstDate = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(iso));
 
 function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on this day." }: { items: AppDateItem[]; date: string; selectedId: string | null; onSelect: (id: string) => void; googleShown?: boolean; emptyText?: string }) {
+  const t = useT();
   const allDay = sortDay(items.filter(isAllDay)), timed = sortDay(items.filter(item => !isAllDay(item)));
+  // An event that began on an earlier day (a trip, a night shift) reads "이어짐" here, not its first day's start time.
+  const timeOf = (item: AppDateItem) => item.google?.start && kstDate(item.google.start) < date ? t("Cont.", "이어짐") : item.time?.split("–")[0] ?? "";
   const row = (item: AppDateItem, time: string | null) => (
     <li key={item.id}>
       <button type="button" data-item-id={item.id} className="v2-cal-day-row" aria-pressed={item.id === selectedId} onClick={() => onSelect(item.id)}>
@@ -469,8 +475,8 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
     <div className="v2-cal-day">
       <h2 className="v2-section-label">{formatDay(date)}</h2>
       {items.length === 0 ? <p className="v2-empty">{emptyText}</p> : <>
-        {allDay.length > 0 && <div className="v2-cal-group"><p className="v2-cal-group-label">All day</p><ul className="v2-cal-day-list">{allDay.map(item => row(item, null))}</ul></div>}
-        {timed.length > 0 && <div className="v2-cal-group">{allDay.length > 0 && <p className="v2-cal-group-label">Timed</p>}<ul className="v2-cal-day-list">{timed.map(item => row(item, item.time?.split("–")[0] ?? ""))}</ul></div>}
+        {allDay.length > 0 && <div className="v2-cal-group"><p className="v2-cal-group-label">{t("All day", "종일")}</p><ul className="v2-cal-day-list">{allDay.map(item => row(item, null))}</ul></div>}
+        {timed.length > 0 && <div className="v2-cal-group">{allDay.length > 0 && <p className="v2-cal-group-label">{t("Timed", "시간")}</p>}<ul className="v2-cal-day-list">{timed.map(item => row(item, timeOf(item)))}</ul></div>}
       </>}
     </div>
   );

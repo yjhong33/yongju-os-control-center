@@ -114,7 +114,7 @@ function ComingUp({ today }: { today: string }) {
     let total = 0;
     for (const [d, list] of [...byDay.entries()].sort(([x], [y]) => x.localeCompare(y))) {
       if (total >= 12) break;
-      const items = list.sort((x, y) => Number(y.allDay) - Number(x.allDay) || x.start.localeCompare(y.start)).slice(0, 12 - total);
+      const items = list.sort((x, y) => Number(y.allDay) - Number(x.allDay) || Date.parse(x.start) - Date.parse(y.start)).slice(0, 12 - total);
       total += items.length;
       out.push([d, items] as const);
     }
