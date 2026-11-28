@@ -4,10 +4,9 @@ import { buildPersonalRecordsExport, PersonalExportError } from "../lib/records/
 
 function fakeDb(rowsByTable) {
   const queries = [];
-  return {
+  const db = {
     queries,
     prepare(sql) {
-      const db=this;
       return { bind(...args) { return { sql, args, all:async()=>(await db.batch([{sql,args}]))[0] }; } };
     },
     async batch(statements) { return statements.map(({ sql, args }) => {
@@ -17,6 +16,7 @@ function fakeDb(rowsByTable) {
       return { results: (rowsByTable[table] ?? []).filter(row => row.user_id === userId).slice(0, limit) };
     }); },
   };
+  return db;
 }
 
 test("personal export is owner-scoped, preserves record IDs/relations/archive fields, and excludes owner ID", async () => {

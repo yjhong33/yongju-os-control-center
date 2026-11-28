@@ -52,7 +52,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     const endDate = minutes >= 1440 ? (f.endDate === f.date ? next : f.endDate) : wrapped ? f.date : f.endDate;
     return { ...f, startTime, endTime, endDate };
   });
-  const invalid = !form.title.trim() ? t("Enter a title.", "제목을 입력해 주세요.") : form.endDate<form.date ? t("The end date must not be before the start.", "끝나는 날이 시작보다 빠를 수 없어요.") : !form.allDay && form.endDate===form.date && form.endTime <= form.startTime ? "The end time must be after the start." : null;
+  const invalid = !form.title.trim() ? t("Enter a title.", "제목을 입력해 주세요.") : form.endDate<form.date ? t("The end date must not be before the start.", "끝나는 날이 시작보다 빠를 수 없어요.") : !form.allDay && form.endDate===form.date && form.endTime <= form.startTime ? t("The end time must be after the start.", "끝나는 시간은 시작보다 늦어야 해요.") : null;
 
   const advanceEdit = (result: unknown) => {
     if (!original) return true;
@@ -94,7 +94,8 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     })
       .catch((error: unknown) => {
         const code = error instanceof CalendarApiError ? error.code : "request_failed";
-        setState(code === "calendar_unknown" ? { phase: "unknown", message: describeCalendarError(code), error: true } : { phase: "idle", message: describeCalendarError(code), error: true });
+        const message = t(describeCalendarError(code), describeCalendarError(code, false));
+        setState(code === "calendar_unknown" ? { phase: "unknown", message, error: true } : { phase: "idle", message, error: true });
         if (code === "event_conflict") onSaved();
       });
   };

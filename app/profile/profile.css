@@ -31,9 +31,16 @@
 .pf-week { margin: 0; display: flex; align-items: center; gap: var(--v2-space-2); font-size: var(--v2-fs-sm); color: var(--v2-text-2); }
 .pf-week span { padding: 2px 8px; border-radius: var(--v2-r-pill); background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 11px; font-weight: 600; }
 .pf-edit:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
-.pf-loading { display: flex; align-items: center; gap: var(--v2-space-4); }
+.pf-week[data-empty] { color: var(--v2-text-3); }
+/* Loading: the same blocks as the loaded card (head 76px, bio line, this week row), so the card keeps its height. */
+.pf-loading { display: flex; flex-direction: column; gap: var(--v2-space-3); }
+.pf-loading .pf-head { min-height: 77.5px; } /* the loaded head: name + stats run 1.5px taller than the 76px photo */
 .pf-skel-avatar { width: 76px; height: 76px; border-radius: 50%; flex: none; }
-.pf-skel-lines { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.pf-skel-lines { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.pf-skel-name { width: 46%; height: 24px; }
+.pf-skel-stats { width: 78%; height: 30px; }
+.pf-skel-bio { width: 64%; height: 18px; margin: calc(var(--v2-space-2) + 2px) 0 3.25px; }
+.pf-skel-week { display: inline-block; width: 9em; height: 1em; border-radius: var(--v2-r-sm); vertical-align: middle; }
 .pf-error p { margin: 0 0 var(--v2-space-3); color: var(--v2-text-2); }
 
 .pf-editor { display: flex; flex-direction: column; gap: var(--v2-space-4); }

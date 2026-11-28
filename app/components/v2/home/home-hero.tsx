@@ -119,7 +119,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       const hex = getComputedStyle(el).getPropertyValue("--hh-top").trim();
       const m = /^#([0-9a-f]{6})$/i.exec(hex);
       if (!m) return;
-      const f = root.dataset.theme === "dark" ? (period === "night" ? .82 : .66) : 1;
+      const f = root.dataset.theme === "dark" && period === "night" ? .82 : 1; // night mode has its own day palette (home-hero.css)
       const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f));
       const top = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
       root.style.setProperty("--home-top", top);

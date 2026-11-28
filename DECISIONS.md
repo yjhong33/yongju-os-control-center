@@ -75,3 +75,11 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 ## D-019 지인용 앱 공개 가입 (초대 코드 없이)
 
 2026-11-26 사용자 결정("누구나 가입"). 지인용 Worker `curlio`는 `OIDC_OPEN_SIGNUP=on`(scripts/friends-deploy.mjs의 vars)으로, 검증된 Google 계정이면 첫 로그인 때 바로 `friends_members`에 등록된다. 공유 링크는 `https://curlio.yongju5138.workers.dev` 하나다. 기존 `/join?code=…` 링크도 첫 화면으로 이어진다. 차단(`revoked_at`)된 계정은 다시 가입할 수 없고, 변수를 끄면 소유자 전용/초대 방식으로 돌아간다. 개인 Worker에는 적용하지 않는다. 한계: Google 미인증 앱의 민감 권한(캘린더)은 사용자 100명까지이며, 무료 한도(하루 쓰기 10만 건)를 넘으면 서비스가 멈출 수 있다.
+
+## D-020 지인용 앱 카카오 로그인 (Google과 함께)
+
+2026-11-28 사용자 결정("카카오만 진행, 구글도 그대로 — 두 계정 아무거나"). 지인용 Worker `curlio`의 첫 화면에 **카카오로 계속하기**를 Google 버튼 아래에 둔다(`lib/oidc/auth.mjs` `/auth/kakao/*`, `lib/oidc/landing.mjs`). Worker 비밀값 `KAKAO_CLIENT_ID`(REST API 키)·`KAKAO_CLIENT_SECRET`이 모두 올바를 때만 켜지고, 없거나 형식이 틀리면 카카오만 꺼지고 Google 로그인은 그대로다. 개인 앱(소유자 전용)에는 키가 있어도 나오지 않는다.
+
+- 카카오 계정은 소유자가 될 수 없고 회원(`friends_members`, `sub = kakao:<회원번호>`)으로만 들어온다. 데이터는 `kakao:<회원번호>`로 분리되어, 같은 사람이 Google로 가입한 계정과는 **별개의 계정**이다(합치기 없음).
+- 받는 정보는 회원번호와 닉네임(동의 시 이메일은 회원 행에만 기록). 카카오 토큰은 저장하지 않는다.
+- 카카오로 로그인한 사람에게는 비교할 Google 주소가 없으므로, Google 캘린더·Gmail을 연결할 때 Google 동의 화면에서 고른 계정을 그 사람의 계정으로 인정한다(`lib/oidc/google-account.mjs`). Google로 로그인한 사람은 지금처럼 같은 주소만 허용한다.

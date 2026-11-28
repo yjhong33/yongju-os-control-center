@@ -142,7 +142,13 @@ export default function ProfileScreen() {
       {tab === "me" ? <div role="tabpanel" id="pf-panel-me" aria-labelledby="pf-tab-me" className="pf-stack">
         <section className="pf-card" aria-label={t("Profile", "프로필")}>
           {failed ? <div className="pf-error" role="alert"><p>{t("Couldn’t load your profile.", "프로필을 불러오지 못했어요.")}</p><button type="button" className="v2-btn" onClick={() => void load()}>{t("Try again", "다시 시도")}</button></div>
-          : !profile ? <div className="pf-loading" aria-busy="true"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel v2-skel-line" /><span className="v2-skel v2-skel-line" /></span></div>
+          // Loading keeps the loaded card's shape — head, bio, this week — so nothing below moves when the data lands
+          // (2026-11-28, user: the rows jumped down as 이번 주 appeared and taps hit the wrong control).
+          : !profile ? <div className="pf-loading" aria-busy="true" aria-label={t("Loading profile", "프로필 불러오는 중")}>
+            <div className="pf-head"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel pf-skel-name" /><span className="v2-skel pf-skel-stats" /></span></div>
+            <span className="v2-skel pf-skel-bio" />
+            <WeekRow title={undefined} label={t("This week", "이번 주")} none="" />
+          </div>
           : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
           : <>
             {/* Edit profile: a round gear button in the card's top-right corner (2026-11-24, user choice). */}
@@ -160,7 +166,7 @@ export default function ProfileScreen() {
               </div>
             </div>
             <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("No introduction yet 🙂", "아직 자기소개가 없어요 🙂")}</p>
-            {weekTitle && <p className="pf-week"><span>{t("This week", "이번 주")}</span>{weekTitle}</p>}
+            <WeekRow title={weekTitle} label={t("This week", "이번 주")} none={t("Not set yet", "아직 정하지 않았어요")} />
           </>}
         </section>
 
@@ -269,6 +275,11 @@ function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCan
       <button type="submit" className="v2-btn v2-btn-primary" disabled={busy} aria-busy={busy || undefined}>{busy ? "저장 중…" : "저장"}</button>
     </div>
   </form>;
+}
+
+/** This week's theme: the row is always there; a placeholder holds its line while the theme loads. */
+function WeekRow({ title, label, none }: { title: string | null | undefined; label: string; none: string }) {
+  return <p className="pf-week" data-empty={title ? undefined : ""}><span>{label}</span>{title === undefined ? <i className="v2-skel pf-skel-week" aria-hidden="true" /> : title ?? none}</p>;
 }
 
 function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | undefined; weekTitle: string | null | undefined; calendarOn: boolean }) {

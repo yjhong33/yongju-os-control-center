@@ -9,7 +9,8 @@
 // Secrets are set separately and never read here: GOOGLE_OIDC_CLIENT_ID, GOOGLE_OIDC_CLIENT_SECRET,
 // OIDC_SESSION_KEY, OIDC_OWNER_EMAIL, OIDC_ALLOWED_EMAILS, and for each friend's own Google Calendar
 // GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET, CALENDAR_TOKEN_KEY, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET,
-// GMAIL_TOKEN_KEY and OIDC_INVITE_CODE (self sign-up through /join?code=…).
+// GMAIL_TOKEN_KEY and OIDC_INVITE_CODE (self sign-up through /join?code=…), and for Kakao sign-in (D-020)
+// KAKAO_CLIENT_ID (REST API key) and KAKAO_CLIENT_SECRET.
 import {spawnSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
