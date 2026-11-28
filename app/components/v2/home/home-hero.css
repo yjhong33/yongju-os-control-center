@@ -15,7 +15,16 @@
 /* Night mode (2026-11-24, user: "even in night mode the morning must not turn into night; just a little dimmer"): the
    sky keeps the real hour's palette and is dimmed; only the text and glass switch to their night values. */
 html[data-theme="dark"] .home-hero { --hh-ink: #F4F2FB; --hh-sub: #D6D3EA; --hh-glass: rgb(20 18 40 / .28); --hh-line: rgb(255 255 255 / .22); --hh-strong: rgb(255 255 255 / .16); }
-html[data-theme="dark"] .home-hero-sky { filter: brightness(.66) saturate(.92); }
+/* Night mode by day (2026-11-28, user screenshot at 14:17: "in dark mode the daytime screen looks like night"): dimming
+   the light palette made morning, day and evening the same grey dusk as night. Night mode now has its own deeper sky per
+   period — still blue by day, periwinkle in the morning, violet in the evening — that runs down into the dark page, with
+   white text ≥ 3:1 on the sky's top. Night keeps its own palette, slightly dimmed. */
+html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #6F7CBE; --hh-bottom: #3A3564; --hh-glow: #FFE6C4;
+  --sc-far: #8A88BE; --sc-mid: #6B69A4; --sc-near: #47457E; --sc-city: #63619C; }
+html[data-theme="dark"] .home-hero[data-period="day"] { --hh-top: #5E86C8; --hh-bottom: #2C3566; --hh-glow: #FFF4D6;
+  --sc-far: #7A90C8; --sc-mid: #5C70AE; --sc-near: #3D4A86; --sc-city: #5869A6; }
+html[data-theme="dark"] .home-hero[data-period="evening"] { --hh-top: #6A5FA6; --hh-bottom: #3A2E5C; --hh-glow: #FFCFAE;
+  --sc-far: #7D6FAC; --sc-mid: #615390; --sc-near: #42376C; --sc-city: #594B88; }
 html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter: brightness(.82); }
 /* Weather: a veil over the sky; the land dims under rain, whitens under snow and softens in fog. */
 .home-hero[data-weather="cloud"] { --hh-veil: rgb(120 126 150 / .16); }
@@ -23,6 +32,7 @@ html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter:
 .home-hero[data-weather="fog"] { --hh-veil: rgb(228 228 238 / .4); }
 .home-hero[data-weather="snow"] { --hh-veil: rgb(255 255 255 / .2); --sc-caps: 1; --sc-near: #D3D5E8; --sc-mid: #B8BCD8; }
 .home-hero[data-weather="snow"][data-period="night"] { --sc-near: #5A5C86; --sc-mid: #47497A; }
+html[data-theme="dark"] .home-hero[data-weather="snow"]:not([data-period="night"]) { --sc-near: #A9ADCF; --sc-mid: #8D92BE; }
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) .hh-scenery { filter: saturate(.55) brightness(.94); }
 .home-hero[data-weather="fog"] .hh-scenery { opacity: .7; }
 
@@ -43,7 +53,6 @@ html[data-home-top]:not([data-scrolled]), html[data-home-top]:not([data-scrolled
    above the page down into the sky, dimmed the same way in night mode. */
 .home-hero::before { content: ""; position: absolute; z-index: -2; top: -800px; height: 692px; left: calc(50% - 50vw); right: calc(50% - 50vw);
   background: var(--hh-top); pointer-events: none; transition: background-color 600ms ease; }
-html[data-theme="dark"] .home-hero::before { filter: brightness(.66) saturate(.92); }
 html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: brightness(.82); }
 .home-hero-sky::before { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--hh-veil); transition: background-color 600ms ease; }
 .home-hero-sky > .hh-scenery { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; }
