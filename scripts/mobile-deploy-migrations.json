@@ -1,8 +1,8 @@
 {
   "baseSchemaSha256": "84b327e3a693ae45bf806bdcdc14336ec63a165d867d0a78a5cf3258ff2b2e00",
-  "schemaSha256": "d71e49277f806dd9bbf69236114a4d2da50c50505ba9e5189ad411fc92b4cfa9",
+  "schemaSha256": "594b39cded8ab5dbe853020c0cfb401f5c26397d3c0b41c78a130360a23eb703",
   "files": {
-    "db/schema.ts": "d71e49277f806dd9bbf69236114a4d2da50c50505ba9e5189ad411fc92b4cfa9",
+    "db/schema.ts": "594b39cded8ab5dbe853020c0cfb401f5c26397d3c0b41c78a130360a23eb703",
     "drizzle/0017_ux_03_gmail_project_links.sql": "f928c8303647a5ef636ceabbd7c7e76181f67ed2a7330f80d449978e065e78c5",
     "drizzle/0018_ux_03_gmail_sync_cursor.sql": "97965141edbf323795270f672f0de6a0c7ce1a372b4fce58856bcab794d2d7c0",
     "drizzle/0019_ux_04_project_workspaces.sql": "7ed2f68bf87a8d9af1c434af2728367ece2906a6425541f053cb8630e67fde5c",
@@ -11,7 +11,7 @@
     "drizzle/meta/0018_snapshot.json": "925edefbfdc9b78a50f2d055c6b3f4b42367648475edf199d8f720b4a14c1be2",
     "drizzle/meta/0019_snapshot.json": "f56f268f045a64b68738ff8a6628cdfbe711e7249827dcfa51ae240f052a76cb",
     "drizzle/meta/0020_snapshot.json": "c6027d23c7635bde2eca071d7463869815d8008fd6bca7200ec1add2c015c360",
-    "drizzle/meta/_journal.json": "49854545e08d273ac33cac78b71a10ab7e8f16c02dfb87777f9af15e21d45784",
+    "drizzle/meta/_journal.json": "d9684fe178144f3d5ef64e4988935ed95ea8d01498e90ac9ef34cc52cae25636",
     "drizzle/0021_ux_06_gmail_refresh_leases.sql": "c169ef37424de5ce167c1614f102808355bebf4b9dfc32344c2c961d22c09fe1",
     "drizzle/meta/0021_snapshot.json": "55202d29fcc31f9c1b5246b098de7da4e49bcdfd9e22dacf29053739a38053a9",
     "drizzle/0022_ux_08_lam_reviews.sql": "368d0b07d6e6721e5fb3d78da92a60da4491fa5d6be7771cb1de11821e565450",
@@ -47,12 +47,15 @@
     "drizzle/0037_project_delete.sql": "3b3677fe92e5bd00cf15210d3949c90638e812af8c2bba1fc7d2cae89be85b36",
     "drizzle/meta/0037_snapshot.json": "5b0774c6ac02b98a37b5dfdb4ae99d6d822fdaa2a4c222405ced69cb75405666",
     "drizzle/0038_thirty_days_misses.sql": "4c88a2ffc0fc7f42af21081d7e38790e87a284adb1a851be3761eaf47aa74b9a",
-    "drizzle/meta/0038_snapshot.json": "fdccd7dc0aa0f59b1109070badcad5261cddb4428b2d20dff4b570788b6d089a"
+    "drizzle/meta/0038_snapshot.json": "fdccd7dc0aa0f59b1109070badcad5261cddb4428b2d20dff4b570788b6d089a",
+    "drizzle/0039_calendar_local_events.sql": "ec0ba2b67c545a6cff07cf2f37e1c7975c84ca87f866f688e1b13e4e77e7e30d",
+    "drizzle/meta/0039_snapshot.json": "0d85460d06d9d4741b31b6ec2333a3e0afef90553b42e1de376570c0df91ca16"
   },
   "reviewEvidence": "docs/results/NA-01-RELEASE-PREFLIGHT.md",
   "personalOsReview": "Migrations 0030/0031 were reviewed against a protected export of the current production D1 and applied to an isolated restored SQLite copy; all prior 72 table row counts were preserved, integrity_check passed, and foreign_key_check returned zero violations. Production currently has 0027-0031 pending, so all five must be applied in order after explicit approval. No production migration/deployment occurred.",
   "calendarWeatherReview": "Migrations 0033 (calendar_event_checks, calendar_event_check_mutations) and 0034 (weather_daily) are additive CREATE TABLE only; no existing table is altered. Owner approved remote application on 2026-11-20; applied to the trial D1 by a one-off job (GitHub Actions run 44755635268) that first required the remote history to be missing exactly these two files and then verified it matched this source. The job was removed afterwards. Evidence: docs/results/CAL-CHECK-01.md, docs/results/WEATHER-DAILY-01.md.",
   "projectsV2Review": "PROJECTS-V2-ONLY(a0195ae) 기준. life_projects의 kind/why 컬럼 추가, calendar_events 투영 컬럼 추가, 새 테이블 3개(project_milestones, project_weekly_reviews, project_calendar_colors) 추가. 기존 행·열은 보존됨. Gmail read-budget 마이그레이션은 포함하지 않음. 2026-11-26 소유자가 원격 적용을 승인함. 적용은 일회성 잡(ops/d1-apply-0036-projects)으로 하며, 원격 이력이 정확히 이 파일(0036_projects_v2.sql) 하나만 빠져 있어야 실행되고, 예상 쓰기 5.5만 초과 시 중단하고, 적용 전 Time Travel 북마크를 기록함.",
   "projectDeleteReview": "C1 decision A (2026-11-26), source claude/jolly-tesla-q9093s ad17855: 0037_project_delete.sql adds only nullable life_projects.deleted_at. Existing rows/columns and linked records are preserved; no physical delete or purge scheduler. C2 prepares a manual one-off 0037-only job: exact remote history 0000–0036 required, Time Travel bookmark before apply, conservative write estimate ceiling 55,000 plus account remaining-budget check, no Worker deployment or automatic retry. Prepared and locally verified only; remote application not executed or asserted approved by this record.",
-  "thirtyDaysMissesReview": "0038_thirty_days_misses (Codex 7f4268a): additive CREATE TABLE personal_os_day_misses + one index only; no existing table altered, no backfill. Owner approved remote application on 2026-11-26. Applied by the one-off job on ops/d1-apply-0038-misses (same guards as 0036/0037): runs only when the remote history is missing exactly this file, write estimate under 55,000, Time Travel bookmark before applying, then verifies the remote matches this source and existing rows are preserved."
+  "thirtyDaysMissesReview": "0038_thirty_days_misses (Codex 7f4268a): additive CREATE TABLE personal_os_day_misses + one index only; no existing table altered, no backfill. Owner approved remote application on 2026-11-26. Applied by the one-off job on ops/d1-apply-0038-misses (same guards as 0036/0037): runs only when the remote history is missing exactly this file, write estimate under 55,000, Time Travel bookmark before applying, then verifies the remote matches this source and existing rows are preserved.",
+  "calendarLocalEventsReview": "0039_calendar_local_events (D-021, docs/contracts/calendar-local-events.md): additive CREATE TABLE calendar_local_events + calendar_local_event_mutations and one index only; no existing table altered, no backfill; rollback db/rollback/0039_calendar_local_events.sql. Owner approved on 2026-11-28 (asked Claude to carry out the review record and the remote apply). Already applied to the friends D1 by its deploy (Actions run 46139792158). Applied to the trial D1 by the one-off job on ops/d1-apply-0039-calendar (same guards as 0036-0038): runs only when the remote history is missing exactly this file, write estimate under 55,000, Time Travel bookmark before applying, then verifies the remote matches this source, existing rows are preserved and the new tables are empty."
 }
