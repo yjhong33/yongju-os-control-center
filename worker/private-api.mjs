@@ -1,5 +1,6 @@
 import {createWeatherDailyApi} from '../lib/weather/daily-api.mjs';
 import {createCalendarChecksApi} from '../lib/calendar/checks-api.mjs';
+import {createLocalEventsApi} from '../lib/calendar/local-events-api.mjs';
 import {createHomeBootstrapApi} from '../lib/home/bootstrap-api.mjs';
 import {handlePersonalOsRequest} from '../lib/personal-os/http.mjs';
 import {createGrantSyncApi} from '../lib/projects/grant-sync.mjs';
@@ -43,6 +44,7 @@ export async function privateApi(request,env,user) {
  if(IS_FRIENDS&&/^\/api\/(?:project-modules|lam-onboarding|patent-schedule)(?:\/|$)/.test(path))return Response.json({ok:false,code:'not_available'},{status:404,headers:{'Cache-Control':'private, no-store'}});
  if(path==='/api/weather/daily')return createWeatherDailyApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/calendar/checks')return createCalendarChecksApi({getUser:async()=>user,getDb:()=>env.DB})(request);
+ if(path.startsWith('/api/calendar/local/'))return createLocalEventsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/home/bootstrap')return createHomeBootstrapApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  // Personal OS is private local data; identity is supplied only by the verified gateway.
  if (/^\/api\/life\/(?:30days(?:\/.*)?|personal-os\/bootstrap|projects\/[^/]+(?:\/(?:day|experiment|tasks|habits|habit-logs|habit-records|reflections\/[^/]+|insights|recurrences|occurrences))?|habits\/[^/]+(?:\/logs\/[^/]+)?|tasks\/[^/]+|decisions\/[^/]+|recurrences\/[^/]+)$/.test(path)) return handlePersonalOsRequest(request,{getUser:async()=>user,db:env.DB});

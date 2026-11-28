@@ -222,6 +222,7 @@ test("keeps existing migrations first and appends new workflow migrations withou
     "0036_projects_v2",
     "0037_project_delete",
     "0038_thirty_days_misses",
+    "0039_calendar_local_events",
   ]);
-  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 39 }, (_, index) => index));
+  assert.deepEqual(journal.entries.map(({ idx }) => idx), Array.from({ length: 40 }, (_, index) => index));
 });

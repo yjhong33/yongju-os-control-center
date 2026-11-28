@@ -590,3 +590,17 @@ export const personalOsDayMisses=sqliteTable('personal_os_day_misses',{
  userId:text('user_id').notNull(),itemId:text('item_id').notNull(),date:text('date').notNull(),
  causesJson:text('causes_json').notNull(),note:text('note'),updatedAt:text('updated_at').notNull(),
 },t=>[primaryKey({columns:[t.userId,t.itemId,t.date]}),index('personal_os_day_misses_date_idx').on(t.userId,t.date),foreignKey({columns:[t.userId,t.itemId],foreignColumns:[personalOsDayItems.userId,personalOsDayItems.id]})]);
+
+// Calendar without Google (2026-11-28, user: "the calendar should work without Google Calendar"): events kept in the app.
+// start_at / end_at follow the Google event shape the calendar already draws (all-day: YYYY-MM-DD, end exclusive; timed:
+// ISO with +09:00). first_date / last_date are the KST days the event covers, for range reads. etag = version.
+export const calendarLocalEvents=sqliteTable('calendar_local_events',{
+ userId:text('user_id').notNull(),id:text('id').notNull(),title:text('title').notNull(),allDay:integer('all_day').notNull(),
+ startAt:text('start_at').notNull(),endAt:text('end_at').notNull(),firstDate:text('first_date').notNull(),lastDate:text('last_date').notNull(),
+ version:integer('version').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.id]}),index('calendar_local_events_range_idx').on(t.userId,t.firstDate,t.lastDate),check('calendar_local_events_all_day',sql`${t.allDay} IN (0,1)`)]);
+// One stored response per client operation id, so a retried create / update / delete replays instead of writing twice.
+export const calendarLocalEventMutations=sqliteTable('calendar_local_event_mutations',{
+ userId:text('user_id').notNull(),opId:text('op_id').notNull(),requestHash:text('request_hash').notNull(),
+ responseJson:text('response_json').notNull(),createdAt:integer('created_at').notNull(),
+},t=>[primaryKey({columns:[t.userId,t.opId]})]);

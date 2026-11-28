@@ -131,7 +131,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const dayItems = byDate.get(date) ?? [];
   // Empty-day copy says why: still loading / failed, Google not connected, or nothing scheduled.
   const emptyText = sourceState === "loading" ? "Loading Google Calendar…" : sourceState === "error" ? "Couldn’t load Google Calendar, so this day can’t be shown."
-    : googleShown ? "Nothing on this day." : "Google Calendar isn’t connected, so no events are shown.";
+    : t("Nothing on this day.", "일정이 없어요"); // events kept in the app show without Google (2026-11-28)
   const state = CALENDAR_STATE[connection.state];
 
   // Arriving with ?event= (from home): once the Google event has loaded, bring its detail into view (a sheet on phones).
@@ -257,7 +257,9 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   // Status line: only when something needs attention (read only, out of date, not connected, sync error). When Google is
   // connected and can add events there is no line at all; the sync time is in the panel under the title (and beside it on
   // desktop), so the month gets the room.
-  const quietStatus = connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason;
+  // Not connected (2026-11-28): the calendar works on its own, so no warning badge — only a quiet link to connect Google,
+  // and nothing at all when Google isn't set up on this server.
+  const quietStatus = connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason || connection.state === "not_connected" && connection.configured === false;
   const syncText = syncing ? "Updating from Google…" : connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet";
 
   // The detail: the event form, a selected item, or (desktop) the chosen day's summary. Phones show it in a bottom sheet.
@@ -267,10 +269,10 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
     {showEditor ? null : selected ? (
       <>
         <div className="v2-cal-detail-head">
-          <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? "Google Calendar" : selected.label}</p>
+          <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? (selected.google.calendarId === "local" ? t("My calendar", "내 일정") : "Google Calendar") : selected.label}</p>
           <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
         </div>
-        {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent)} canDelete={Boolean(actions.deleteEvent)} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : (
+        {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent) || selected.google.calendarId === "local"} canDelete={Boolean(actions.deleteEvent) || selected.google.calendarId === "local"} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : (
           <>
             <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
             <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
@@ -322,7 +324,8 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
 
         {!quietStatus && <p id={pendingId} className="v2-cal-status" role="note">
             {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
-              : <><StatusBadge tone={state.tone as BadgeTone}>{connection.state === "not_connected" ? t(state.label, "연결 안 됨") : state.label}</StatusBadge><span className="v2-meta">{connection.state === "not_connected" ? (connection.configured === false ? t("Google Calendar isn’t set up on the server.", "Google 캘린더를 아직 쓸 수 없어요.") : t("Google isn’t connected.", "Google 캘린더가 연결되지 않았어요.")) : connection.state === "error" ? t("Saving is blocked.", "지금은 저장할 수 없어요.") : t("Not synced yet.", "아직 동기화 전이에요.")} <Link href="/settings#gcal-h" className="v2-inline-target">{t("Settings", "설정")}</Link></span></>}
+              : connection.state === "not_connected" ? <Link href="/settings#gcal-h" className="v2-meta v2-inline-target v2-cal-connect">{t("Connect Google Calendar", "Google 캘린더 연결")}</Link>
+              : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "error" ? t("Saving is blocked.", "지금은 저장할 수 없어요.") : t("Not synced yet.", "아직 동기화 전이에요.")} <Link href="/settings#gcal-h" className="v2-inline-target">{t("Settings", "설정")}</Link></span></>}
         </p>}
       </div>
 
@@ -518,7 +521,7 @@ function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction,
         <dl className="v2-cal-facts">
           <div><dt>Guests</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : "None"}</dd></div>
           <div><dt>Time zone</dt><dd>Asia/Seoul (KST)</dd></div>
-          <div><dt>Calendar</dt><dd>{event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
+          <div><dt>Calendar</dt><dd>{event.calendarId === "local" ? "This app" : event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
         </dl>
       </details>
     </>

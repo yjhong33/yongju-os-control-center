@@ -83,3 +83,7 @@ Recovery Check는 기존 persistence metadata를 행동 가능한 권장 조치�
 - 카카오 계정은 소유자가 될 수 없고 회원(`friends_members`, `sub = kakao:<회원번호>`)으로만 들어온다. 데이터는 `kakao:<회원번호>`로 분리되어, 같은 사람이 Google로 가입한 계정과는 **별개의 계정**이다(합치기 없음).
 - 받는 정보는 회원번호와 닉네임(동의 시 이메일은 회원 행에만 기록). 카카오 토큰은 저장하지 않는다.
 - 카카오로 로그인한 사람에게는 비교할 Google 주소가 없으므로, Google 캘린더·Gmail을 연결할 때 Google 동의 화면에서 고른 계정을 그 사람의 계정으로 인정한다(`lib/oidc/google-account.mjs`). Google로 로그인한 사람은 지금처럼 같은 주소만 허용한다.
+
+## D-021 Google 없이 쓰는 앱 일정
+
+2026-11-28 사용자 결정("구글캘린더 없이도 기능은 바로 사용할 수 있게", 구현 방식 "전부 만들고 migration은 나중에"). 일정을 이 앱의 D1(`calendar_local_events`)에도 저장할 수 있게 한다. Google을 연결하지 않은 사람은 캘린더·홈에서 바로 일정을 추가·수정·삭제하고, 연결한 사람의 새 일정은 지금처럼 Google에 저장된다. 앱 일정은 Google로 보내지 않고 옮기지도 않는다. 계약은 `docs/contracts/calendar-local-events.md`. migration `0039`의 원격 적용은 사용자 승인 후 ops 작업으로만 하고, 그 전에는 이 기능을 배포 브랜치에 올리지 않는다.

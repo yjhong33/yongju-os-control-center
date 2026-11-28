@@ -23,7 +23,7 @@ export default function HomeEventActions({event,mode,day,source,onSaved,onClose}
  const t=useT();
  const permission=createPermission(status,t);
  const reason=!event.organizerSelf?"Only events you organize can be changed here.":event.recurring?"Manage recurring events in Google Calendar.":event.otherAttendeeCount>0?"Manage events with guests in Google Calendar.":!permission.canEdit?permission.reason??"This connection can’t change events.":mode==="delete"&&status?.canDelete!==true?"This connection can’t delete events.":null;
- const finish=()=>{onSaved();notify(`Deleted “${event.title||"(No title)"}” from Google Calendar.`);onClose();};
+ const finish=()=>{onSaved();notify(`Deleted “${event.title||"(No title)"}”${event.calendarId==="local"?"":" from Google Calendar"}.`);onClose();};
  const remove=async()=>{
   if(reason||locked)return;setPhase("saving");setMessage("");
   try{await source.remove(event.eventId,{opId,etag:event.etag,calendarId:event.calendarId??"primary"});finish();}

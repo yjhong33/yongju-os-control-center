@@ -37,7 +37,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     source.calendars().then((data:{items:Target[]})=>{if(!alive)return;setTargets({items:data.items,loading:false,error:false,selection:true});setCalendarId(cur=>!original&&cur==="primary"&&!data.items.some(c=>c.id===cur)?data.items.find(c=>c.canCreate)?.id??"":cur);},()=>{if(alive)setTargets({items:[],loading:false,error:true,selection:true});});
     return()=>{alive=false;};
   },[original,permission.canSelectCalendar,source,targetRetry]);
-  const targetAllowed=permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):calendarId==="primary";
+  const targetAllowed=permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):calendarId==="primary"||calendarId==="local"; // "local": an event kept in the app (2026-11-28)
   const [ids,setIds] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
@@ -89,7 +89,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     request.then(result => {
       if(!advanceEdit(result)) return;
       onSaved();
-      if (closeOnSave) { notify(t(`${original ? "Updated" : "Added"} “${form.title.trim()}” ${original ? "in" : "to"} Google Calendar.`, `“${form.title.trim()}” 일정을 ${original ? "수정" : "추가"}했어요.`)); onClose(); return; }
+      if (closeOnSave) { notify(t(`${original ? "Updated" : "Added"} “${form.title.trim()}”${"local" in source ? "" : ` ${original ? "in" : "to"} Google Calendar`}.`, `“${form.title.trim()}” 일정을 ${original ? "수정" : "추가"}했어요.`)); onClose(); return; }
       setState({ phase: "idle", message: t("Saved to Google Calendar and confirmed.", "Google 캘린더에 저장했어요.") });
     })
       .catch((error: unknown) => {

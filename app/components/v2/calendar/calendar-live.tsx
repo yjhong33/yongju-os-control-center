@@ -6,7 +6,7 @@ import EventEditor from "./event-editor";
 import HomeEventActions from "./home-event-actions";
 import "./home-event-actions.css";
 import { createPermission, type CalendarStatus } from "./create-permission";
-import { CALENDAR_STATE, addDays, createCalendarHttpSource, googleEventKey, monthGrid } from "@/lib/integrations/calendar.mjs";
+import { CALENDAR_STATE, LOCAL_CALENDAR, addDays, createCalendarHttpSource, createLocalCalendarSource, googleEventKey, monthGrid } from "@/lib/integrations/calendar.mjs";
 import { usePrefs, useT } from "../settings/preferences";
 
 type Props = { todayIso: string; initialDate?: string; initialView?: "month" | "week" | "day"; initialEventId?: string; initialCalendarId?: string; initialNew?: boolean };
@@ -20,13 +20,18 @@ function toItem(e: GoogleEvent): AppDateItem {
   const end = e.allDay ? "" : KST(e.end);
   // An end on another day (e.g. 00:00 → next day 00:00) keeps its date so it never reads as "00:00–00:00".
   const time = e.allDay ? ALL_DAY : `${KST(e.start).slice(11, 16)}–${end.slice(0, 10) === date ? "" : `${Number(end.slice(5, 7))}/${Number(end.slice(8, 10))} `}${end.slice(11, 16)}`;
-  return { id: googleEventKey(e.eventId,e.calendarId??"primary"), date, title: e.title || "(No title)", kind: "google", category: "personal", label: "Google Calendar", source: "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
+  const local = e.calendarId === LOCAL_CALENDAR;
+  return { id: googleEventKey(e.eventId,e.calendarId??"primary"), date, title: e.title || "(No title)", kind: "google", category: "personal", label: local ? "Calendar" : "Google Calendar", source: local ? "Calendar" : "Google Calendar", href: e.htmlLink ?? "/calendar", done: false, deadline: false, time, google: e };
 }
 
 /** /calendar on the confirmed Calendar API: status → cached events for the visible month → create/edit when canWrite. */
 export default function CalendarLive(props: Props) {
   const sun = usePrefs().weekStart === "sun"; // the month grid read from Google matches the one shown
   const source = useMemo(() => createCalendarHttpSource(), []);
+  // Events kept in the app (2026-11-28, user: "usable right away without Google Calendar"): always read, editable by anyone;
+  // new events go here while Google isn't connected, and to Google once it is.
+  const local = useMemo(() => createLocalCalendarSource(), []);
+  const [localRead, setLocalRead] = useState<{ month: string | null; items: AppDateItem[] }>({ month: null, items: [] });
   const [connection, setConnection] = useState<CalendarConnection>({ state: "not_connected", canWrite: false, lastSuccessAt: null, configured: false });
   const [status, setStatus] = useState<CalendarStatus | null>(null);
   const [eventRead,setEventRead]=useState<{month:string|null;items:AppDateItem[];error:boolean}>({month:null,items:[],error:false});
@@ -61,6 +66,15 @@ export default function CalendarLive(props: Props) {
     return () => { alive = false; };
   }, [source, connected, month, reload, sun]);
 
+  useEffect(() => {
+    if (!month) return;
+    let alive = true;
+    const grid = monthGrid(month, sun);
+    local.events(grid[0][0], addDays(grid.at(-1)![6], 1)).then((res: { events: GoogleEvent[] }) => { if (alive) setLocalRead({ month, items: (res.events ?? []).map(toItem) }); },
+      () => { if (alive) setLocalRead({ month, items: [] }); }); // not deployed yet / offline: Google events still show
+    return () => { alive = false; };
+  }, [local, month, reload, sun]);
+
   // Every month, not only the background window (2026-11-21): the background sync keeps today −7 … +60 days fresh, so
   // months outside it (earlier history, later plans) were never read from Google. Opening a month now syncs that month's
   // grid (≤ 42 days, POST /api/calendar/sync — the existing contract, primary calendar) and then shows it. Quick swipes
@@ -89,21 +103,27 @@ export default function CalendarLive(props: Props) {
   const permission = createPermission(status, t);
   // UX-09: "+ 일정" always opens the form; the form itself says whether it can save (permission / read-only), so the user
   // sees the fields and the reason instead of a dead button. Nothing is shown as saved unless the server re-read it.
+  // Which store an editor saves to: an app event stays in the app; a new one goes to Google only while Google can take it.
+  const toLocal = (editor: { mode: "new" } | { mode: "edit"; event: GoogleEvent }) => editor.mode === "edit" ? editor.event.calendarId === LOCAL_CALENDAR : !(connected && permission.canCreate);
   const actions: CalendarActions = {
     onMonthChange,
-    createReason: status && connected ? permission.reason : null,
-    ...(permission.canCreate ? { createEvent: true as const } : {}),
+    createReason: null,
+    createEvent: true as const,
     ...(permission.canEdit ? { editEvent: true as const } : permission.action ? {editPermissionAction:permission.action} : {}),
     // Delete (2026-11-21): the same confirmed, idempotent DELETE /api/calendar/events/:id flow as Home's event menu.
     ...(permission.canEdit && status?.canDelete === true ? { deleteEvent: true as const } : {}),
-    renderDelete: (event, date, close, done) => <HomeEventActions key={event.eventId} event={event} mode="delete" day={date} source={source} onSaved={() => { setReload(n => n + 1); done(); }} onClose={close} />,
-    renderEditor: (editor, close, onLockChange) => <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close} onLockChange={onLockChange}
+    renderDelete: (event, date, close, done) => <HomeEventActions key={event.eventId} event={event} mode="delete" day={date} source={event.calendarId === LOCAL_CALENDAR ? local : source} onSaved={() => { setReload(n => n + 1); done(); }} onClose={close} />,
+    renderEditor: (editor, close, onLockChange) => toLocal(editor)
+      ? <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={local} onSaved={() => setReload(n => n + 1)} onClose={close} onLockChange={onLockChange} permission={{ canSave: true, reason: null, action: null }} />
+      : <EventEditor key={editor.mode === "edit" ? editor.event.eventId : `new-${editor.date}`} editor={editor} source={source} onSaved={() => setReload(n => n + 1)} onClose={close} onLockChange={onLockChange}
       permission={{ canSelectCalendar: status?.canSelectCalendar, needsSelectionAuthorization: status?.needsCalendarSelectionAuthorization, canSave: editor.mode === "edit" ? permission.canEdit : permission.canCreate, reason: status === null ? "Checking Google Calendar…" : editor.mode === "edit" && !permission.canEdit ? permission.reason ?? "This connection can’t edit events." : permission.reason, action: permission.action }} />,
   };
   const google=eventRead.month===month?eventRead.items:[];
-  const sourceState=status?.state==="error"?"error":(!status||connected&&eventRead.month!==month?"loading":connected&&eventRead.error?"error":"ready");
+  const mine=localRead.month===month?localRead.items:[];
+  // A Google error never hides the app's own events; only "loading" waits for both.
+  const sourceState=status?.state==="error"&&!mine.length?"error":(!status||connected&&eventRead.month!==month||localRead.month!==month?"loading":connected&&eventRead.error&&!mine.length?"error":"ready");
   const syncing = monthSync?.month === month ? monthSync.phase : null;
   return <>{connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">Couldn’t load Google Calendar events. <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}
     {syncing === "failed" && <p role="status" className="v2-alert">Couldn’t update this month from Google; showing what was saved. <button type="button" className="v2-btn" onClick={() => { syncedAt.current.clear(); setMonthSync(null); setSyncRetry(n => n + 1); }}>Try again</button></p>}
-    <CalendarView {...props} sourceState={sourceState} syncing={syncing === "syncing"} items={google} connection={connection} actions={actions} /></>;
+    <CalendarView {...props} sourceState={sourceState} syncing={syncing === "syncing"} items={[...google, ...mine]} connection={connection} actions={actions} /></>;
 }

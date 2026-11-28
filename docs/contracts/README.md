@@ -12,6 +12,7 @@
 | [ai-records-preservation.md](./ai-records-preservation.md) | 생성형 AI 실행 경로 비활성화, 기존 AI 요청·Run·Review 기록 읽기 전용 보존 | P1 | 없음(데이터 변경 없음) | **모델 호출 제거** |
 | [archive.md](./archive.md) | 일반 메모 보관·복원, 영구 삭제는 확인 예외 | P0 | 컬럼 추가 | 없음 |
 | [calendar.md](./calendar.md) | Google Calendar 일정 **조회·생성·수정·삭제**(OAuth 동의 후, 소유한 기본 캘린더만, 저장·삭제 확인) | P1 | 신규 `calendar_*` | Google OAuth `calendar.events.owned` (사용자 동의 필요) |
+| [calendar-local-events.md](./calendar-local-events.md) | Google 없이 쓰는 앱 일정 **조회·추가·수정·삭제** (구현됨, migration 승인 대기) | P1 | 신규 `calendar_local_events`, `calendar_local_event_mutations` | 없음 |
 
 Migration 번호는 모두 **임시**다. 구현 TASK를 시작할 때 기준 브랜치의 마지막 migration을 확인해 정한다(push되지 않은 Task 29도 0005를 쓴다). 부분 인덱스(`WHERE` 절)는 구현 전에 로컬 D1에서 동작을 검증한다.
 
