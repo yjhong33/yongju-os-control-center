@@ -18,12 +18,16 @@ const kstDay = (iso: string) => iso.length === 10 ? iso : new Intl.DateTimeForma
 const mean = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 
 export function CalendarDensityPanel({ projectId, startDate, endDate, today, refreshKey }: { projectId: string; startDate: string; endDate: string; today: string; refreshKey?: number }) {
-  const [result, setResult] = useState<{ busy: number[]; usual: number[] } | null>(null);
+  const to = today < addDays(endDate, 1) ? today : addDays(endDate, 1); // today is not scored yet
+  const from = startDate > addDays(to, -92) ? startDate : addDays(to, -92);
+  // The result names the window it was counted for, so a changed or empty window never shows an older count.
+  const key = `${projectId}|${from}|${to}|${refreshKey ?? 0}`;
+  const [loaded, setLoaded] = useState<{ key: string; busy: number[]; usual: number[] } | null>(null);
+  const result = from < to && loaded?.key === key ? loaded : null;
   useEffect(() => {
+    if (from >= to) return;
     let alive = true;
-    const to = today < addDays(endDate, 1) ? today : addDays(endDate, 1); // today is not scored yet
-    const from = startDate > addDays(to, -92) ? startDate : addDays(to, -92);
-    if (from >= to) { setResult(null); return; }
+    const setResult = (value: { busy: number[]; usual: number[] } | null) => setLoaded(value && { key, ...value });
     Promise.all([
       thirtyDaysApi.insights(projectId),
       fetch(`/api/calendar/events?from=${from}&to=${to}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ connection?: { state?: string }; events?: CalEvent[] }> : null),
@@ -41,7 +45,7 @@ export function CalendarDensityPanel({ projectId, startDate, endDate, today, ref
       setResult({ busy, usual });
     }, () => { if (alive) setResult(null); });
     return () => { alive = false; };
-  }, [projectId, startDate, endDate, today, refreshKey]);
+  }, [projectId, from, to, key]);
 
   if (!result || result.busy.length < MIN_DAYS || result.usual.length < MIN_DAYS) return null;
   const b = mean(result.busy), u = mean(result.usual), gap = b - u;
