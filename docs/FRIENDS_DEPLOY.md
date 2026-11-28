@@ -34,7 +34,7 @@ D-018. 운영 앱과 같은 소스를 `APP_EDITION=friends`로 빌드해 별도 
 | Cron(Gmail·Notion·공고) | 실행 | 없음 |
 | 소유자 데이터가 든 모듈 | 원본 | 빌드 시 빈 대체 모듈(`lib/editions/friends/`) |
 
-데이터는 계정마다 `google:<sub>`로 분리되고, 친구 Worker의 D1에는 소유자 기록이 없다.
+데이터는 계정마다 `google:<sub>`(카카오는 `kakao:<회원번호>`)로 분리되고, 친구 Worker의 D1에는 소유자 기록이 없다.
 
 ## 명령
 
@@ -59,6 +59,8 @@ node scripts/friends-deploy.mjs deploy    # 친구 빌드 + 번들 검사 + 업�
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` | `YONGJU OS Gmail` OAuth 클라이언트 값 |
 | `GMAIL_TOKEN_KEY` | 운영과 다른 무작위 32바이트(base64url) — 배포 때 생성 |
 | `OIDC_INVITE_CODE` | 초대 링크 코드(16–64자, 영문·숫자·`-_`). 바꾸면 이전 링크는 무효, 지우면 초대 가입자 전원 차단 |
+| `KAKAO_CLIENT_ID` | 카카오 로그인(D-020): Kakao Developers 앱의 **REST API 키** |
+| `KAKAO_CLIENT_SECRET` | 같은 앱의 카카오 로그인 **Client Secret**(사용함으로 켠 값). 두 값이 모두 있어야 카카오 버튼이 나온다 |
 
 Google Cloud Console의 OAuth 클라이언트에 승인된 리디렉션 URI를 추가한다.
 
@@ -67,6 +69,18 @@ Google Cloud Console의 OAuth 클라이언트에 승인된 리디렉션 URI를 �
 - Gmail 연결(`YONGJU OS Gmail` 클라이언트): `https://curlio.yongju5138.workers.dev/api/gmail/callback` (`GMAIL_REDIRECT_URI`, 배포 설정에 포함)
 
 캘린더 권한(`calendar.events.owned`)은 민감 등급이다. 검증 전에는 연결할 때 “확인되지 않은 앱” 경고가 뜨고 프로젝트 평생 100명 제한이 있다. OAuth 동의 화면이 “테스트” 상태면 연결이 7일마다 만료된다. Gmail 읽기(`gmail.readonly`)는 제한 등급이라 검증 전에는 같은 경고와 100명 제한이 적용되고, 친구 메일 정보가 이 D1에 저장된다(사용자 결정, 2026-11-23). OAuth 동의 화면이 “테스트” 상태면 테스트 사용자로 등록한 계정만 연결할 수 있으므로 “프로덕션”으로 둔다.
+
+## 카카오 로그인 설정 (D-020)
+
+1. https://developers.kakao.com → 내 애플리케이션 → 애플리케이션 추가(앱 이름 `30 Days`).
+2. 앱 키에서 **REST API 키**를 복사한다 → Worker 비밀값 `KAKAO_CLIENT_ID`.
+3. 카카오 로그인 → 활성화 **ON**, Redirect URI에 `https://curlio.yongju5138.workers.dev/auth/kakao/callback` 등록.
+4. 카카오 로그인 → 보안 → **Client Secret** 코드 생성, 활성화 상태 **사용함** → Worker 비밀값 `KAKAO_CLIENT_SECRET`.
+5. 동의항목에서 **닉네임**을 필수 또는 선택 동의로 켠다(이메일은 선택, 비즈 앱이 아니면 켜지 않아도 된다).
+6. 플랫폼 → Web에 사이트 도메인 `https://curlio.yongju5138.workers.dev`를 등록한다.
+7. Cloudflare → Workers → `curlio` → 설정 → 변수 및 비밀에서 두 값을 **비밀(Secret)**로 추가한다. 재배포 없이 다음 요청부터 버튼이 나온다.
+
+콘솔 메뉴 이름은 카카오가 바꿀 수 있다(2026-11-28 작성 시 공식 문서를 직접 확인하지 못함). 같은 이름이 없으면 같은 역할의 메뉴를 찾는다.
 
 ## 초대 링크와 가입자 관리
 
