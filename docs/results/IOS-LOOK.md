@@ -148,3 +148,11 @@ Verification: `tests/ios-look.browser.mjs`, `tests/home-redesign.browser.mjs`, `
 | Home | No app name; date and weather as two small lines in the top bar; round profile photo beside the greeting; greetings by hour (6 slots × 3, Korean/English). 오늘 지킨 일 title opens 30 Days. |
 | Covers | Painted still landscape (morning, day, sunset, night by the hour; framing per project) on projects and 30 Days. |
 | 내 정보 | 화면 모드 낮/밤, 글자 크기 기본/크게, 언어 (영어), 동작 줄이기 — out of 전체 설정. |
+
+## Round 9 — Home sky in Dark by day (2026-11-28)
+
+| Area | Change |
+| --- | --- |
+| Home (Dark) | User screenshot at 14:17: "in dark mode the daytime screen looks like night". Dark no longer dims the Light sky (`brightness(.66) saturate(.92)` made morning, day and evening the same grey dusk as night); it has its own deeper palette per period — blue by day, periwinkle in the morning, violet in the evening — running into the dark page. White text ≥ 3:1 on the sky's top. Night unchanged; snow land stays light by day. Status-bar colour follows (`home-hero.tsx`). |
+
+Verification: `tests/home-redesign.browser.mjs`, `tests/design-audit.browser.mjs`, `tests/ui-spacing-audit.browser.mjs`; before/after captured at 390 px Dark, day.
