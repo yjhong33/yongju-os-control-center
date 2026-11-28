@@ -1,4 +1,5 @@
 "use client";
+import { holidayOn } from "@/lib/calendar-holidays";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CaretLeft, CaretRight, ClockCountdown } from "@phosphor-icons/react/ssr";
@@ -94,7 +95,7 @@ function MonthGlance({ today }: { today: string }) {
       {(names => sun ? [names[6], ...names.slice(0, 6)] : names)(dateLocale() === "ko-KR" ? WEEK_KO : WEEK_EN).map(d => <span key={d} className="v2-cal-month-dow" aria-hidden="true">{d.slice(0, 2)}</span>)}
       {days.slice(0, rows * 7).map(d => {
         const n = counts.get(d) ?? 0, outside = d.slice(0, 7) !== first.slice(0, 7);
-        return <Link key={d} href={`/calendar?date=${d}&view=day`} className="v2-cal-month-day v2-num" data-today={d === today || undefined} data-outside={outside || undefined} data-weekend={dow(d) >= 5 || undefined} aria-label={`${dayLabel(d)}${n ? `, ${n} ${n === 1 ? "event" : "events"}` : ""}${d === today ? ", today" : ""}`}>
+        return <Link key={d} href={`/calendar?date=${d}&view=day`} className="v2-cal-month-day v2-num" data-today={d === today || undefined} data-outside={outside || undefined} data-weekend={dow(d) >= 5 || undefined} data-tone={holidayOn(d) ? "holiday" : new Date(`${d}T00:00:00Z`).getUTCDay() === 0 ? "sun" : new Date(`${d}T00:00:00Z`).getUTCDay() === 6 ? "sat" : undefined} aria-label={`${dayLabel(d)}${holidayOn(d) ? ` · ${holidayOn(d)}` : ""}${n ? `, ${n} ${n === 1 ? "event" : "events"}` : ""}${d === today ? ", today" : ""}`}>
           {Number(d.slice(8))}
           <span className="v2-cal-month-dots" aria-hidden="true">{Array.from({ length: Math.min(n, 3) }, (_, i) => <i key={i} />)}</span>
         </Link>;

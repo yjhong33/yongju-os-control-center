@@ -128,6 +128,10 @@ export default function ProfileScreen() {
 
   // Personal app: no onboarding name yet, so the header name (Settings › Name) stands in.
   const name = profile?.displayName ?? (IS_FRIENDS ? null : shownName(prefs) || null);
+  const badges = badgeList(progress, weekTitle, calendarValue === "On");
+  const earnedBadges = badges?.filter(b => b.on) ?? [];
+  const top = badges ? topBadge(badges) : null;
+  const fresh = useNewBadges(badges, added => notify(added.length === 1 ? `새 배지를 받았어요 · ${added[0].label} ${added[0].mark}` : `새 배지 ${added.length}개를 받았어요 ${added.map(b => b.mark).join("")}`));
   const exp = progress?.view.experiment;
   const day = exp ? Math.max(0, Math.min(exp.totalDays, exp.dayNumber)) : null;
 
@@ -154,7 +158,10 @@ export default function ProfileScreen() {
             {/* Edit profile: a round gear button in the card's top-right corner (2026-11-24, user choice). */}
             <button type="button" className="pf-edit" aria-label={t("Edit profile", "프로필 편집")} onClick={() => setEditing(true)}><GearSix size={18} weight="duotone" aria-hidden="true" /></button>
             <div className="pf-head">
-              <Avatar style={profile.avatarStyle ?? "initial"} color={profile.avatarColor} name={name} photo={photoUrl(profile)} />
+              <span className="pf-avatar-wrap">
+                <Avatar style={profile.avatarStyle ?? "initial"} color={profile.avatarColor} name={name} photo={photoUrl(profile)} />
+                {top && <span className="pf-avatar-badge" data-new={fresh.has(top.id) || undefined} title={top.label} aria-label={t(`Badge: ${top.label}`, `배지: ${top.label}`)}>{top.mark}</span>}
+              </span>
               <div className="pf-who">
                 <p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
                 {joined(profile.joinedAt) && <p className="pf-since">{t(`Since ${joined(profile.joinedAt)}`, `${joined(profile.joinedAt)}부터 함께해요`)}</p>}
@@ -165,6 +172,10 @@ export default function ProfileScreen() {
                 </dl>
               </div>
             </div>
+            {earnedBadges.length > 0 && <button type="button" className="pf-shelf" aria-label={t(`${earnedBadges.length} badges. Open badges`, `받은 배지 ${earnedBadges.length}개, 배지 보기`)} onClick={() => setTab("badges")}>
+              {earnedBadges.map((b, i) => <span key={b.id} className="pf-shelf-mark" data-new={fresh.has(b.id) || undefined} style={{ ["--i" as string]: i }} title={b.label} aria-hidden="true">{b.mark}</span>)}
+              <span className="pf-shelf-count">{earnedBadges.length}</span>
+            </button>}
             <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("No introduction yet 🙂", "아직 자기소개가 없어요 🙂")}</p>
             <WeekRow title={weekTitle} label={t("This week", "이번 주")} none={t("Not set yet", "아직 정하지 않았어요")} />
           </>}
@@ -282,18 +293,14 @@ function WeekRow({ title, label, none }: { title: string | null | undefined; lab
   return <p className="pf-week" data-empty={title ? undefined : ""}><span>{label}</span>{title === undefined ? <i className="v2-skel pf-skel-week" aria-hidden="true" /> : title ?? none}</p>;
 }
 
-function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | undefined; weekTitle: string | null | undefined; calendarOn: boolean }) {
-  if (progress === undefined) return <div className="pf-card" aria-busy="true"><span className="v2-skel v2-skel-card" /></div>;
-  if (progress === null) return <section className="pf-card pf-empty">
-    <p className="pf-empty-title">아직 {THIRTY_DAYS_NAME}를 시작하지 않았어요</p>
-    <p>습관을 정하고 시작하면, 다 지킨 날마다 스탬프가 하나씩 찍혀요.</p>
-    <Link className="v2-btn v2-btn-primary" href="/projects/30days">시작하러 가기</Link>
-  </section>;
+type Badge = { id: string; label: string; hint: string; on: boolean; mark: string };
+/** The badges (also shown on the profile card: the highest earned one on the avatar, all earned ones under the name). */
+function badgeList(progress: Progress | undefined, weekTitle: string | null | undefined, calendarOn: boolean): Badge[] | null {
+  if (!progress) return null;
   const { view, reflections } = progress;
-  const cells = view.calendar;
-  const stamps = cells.filter(cell => cell.rate === 100).length;
+  const stamps = view.calendar.filter(cell => cell.rate === 100).length;
   const streak = view.summary.longestStreak;
-  const badges = [
+  return [
     { id: "start", label: "첫 걸음", hint: `${THIRTY_DAYS_NAME} 시작`, on: true, mark: "🌱" },
     { id: "s3", label: "3일 연속", hint: "3일 내리 다 지키기", on: streak >= 3, mark: "🔥" },
     { id: "s7", label: "일주일", hint: "7일 내리 다 지키기", on: streak >= 7, mark: "🌿" },
@@ -303,6 +310,47 @@ function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | unde
     { id: "week", label: "이번 주 컨셉", hint: "이번 주 컨셉 정하기", on: Boolean(weekTitle), mark: "🧭" },
     { id: "cal", label: "캘린더 연결", hint: "Google 캘린더 잇기", on: calendarOn, mark: "📅" },
   ];
+}
+/** The avatar's emblem: the highest streak / completion badge earned. */
+const TIERS = ["done", "s14", "s7", "s3", "start"];
+const topBadge = (badges: Badge[]) => TIERS.map(id => badges.find(b => b.id === id && b.on)).find(Boolean) ?? null;
+const SEEN_KEY = "yj-badges-seen";
+
+/**
+ * Badges on the profile (2026-11-28, user: "when a badge is earned, let it decorate the profile"): the highest streak badge
+ * sits on the avatar's corner like a pin, and every earned badge lines up under the name as a small shelf that opens the
+ * 배지 tab. A badge earned since the last visit pops in once with a short glow and a notice. "Seen" is kept on this device
+ * (a convenience only: losing it just replays the pop once).
+ */
+function useNewBadges(badges: Badge[] | null, onNew: (fresh: Badge[]) => void) {
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+  const earned = badges?.filter(b => b.on).map(b => b.id).join(",") ?? null;
+  useEffect(() => {
+    if (!badges || earned === null) return;
+    let seen: string[] | null = null;
+    try { const raw = localStorage.getItem(SEEN_KEY); seen = raw ? JSON.parse(raw) as string[] : null; } catch { /* nothing saved */ }
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(earned.split(","))); } catch { /* private mode */ }
+    if (!seen) return; // first visit: everything already earned counts as seen, no fanfare
+    const added = badges.filter(b => b.on && !seen!.includes(b.id));
+    if (!added.length) return;
+    const timer = window.setTimeout(() => { setFresh(new Set(added.map(b => b.id))); onNew(added); }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change in what is earned
+  }, [earned]);
+  return fresh;
+}
+
+function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | undefined; weekTitle: string | null | undefined; calendarOn: boolean }) {
+  if (progress === undefined) return <div className="pf-card" aria-busy="true"><span className="v2-skel v2-skel-card" /></div>;
+  if (progress === null) return <section className="pf-card pf-empty">
+    <p className="pf-empty-title">아직 {THIRTY_DAYS_NAME}를 시작하지 않았어요</p>
+    <p>습관을 정하고 시작하면, 다 지킨 날마다 스탬프가 하나씩 찍혀요.</p>
+    <Link className="v2-btn v2-btn-primary" href="/projects/30days">시작하러 가기</Link>
+  </section>;
+  const { view } = progress;
+  const cells = view.calendar;
+  const stamps = cells.filter(cell => cell.rate === 100).length;
+  const badges = badgeList(progress, weekTitle, calendarOn) ?? [];
   return <>
     <section className="pf-card" aria-labelledby="pf-stamps-h">
       <div className="pf-section-head"><h2 id="pf-stamps-h">스탬프</h2><p><b>{stamps}</b> / {view.experiment.totalDays}</p></div>

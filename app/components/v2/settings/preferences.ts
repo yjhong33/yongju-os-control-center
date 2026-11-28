@@ -15,11 +15,13 @@ export type CalendarDefault = "month" | "week" | "day";
  *  "english", only when the person flips the switch: an earlier build saved "englishFirst" with every other setting, so that
  *  old key is ignored. */
 export type WeekStart = "mon" | "sun";
+/** weekStart (2026-11-28, user: "default to Sunday"): Sunday unless the person picked Monday. Stored as "weekFirst", only
+ *  when picked: every earlier save wrote weekStart "mon" along with any other setting, so that old key is ignored. */
 /** mail (2026-11-25, user: "start without Mail; add it when wanted"): the Mail tab, Home's mail section and the Gmail check.
  *  Off by default in the friends' build, on in the personal app. */
 export type Prefs = { weekStart: WeekStart; textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; displayName: string | null; english: boolean; mail: boolean };
 
-export const DEFAULT_PREFS: Prefs = { weekStart: "mon", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", displayName: null, english: false, mail: __APP_EDITION__ !== "friends" };
+export const DEFAULT_PREFS: Prefs = { weekStart: "sun", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", displayName: null, english: false, mail: __APP_EDITION__ !== "friends" };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "30 Days" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */
@@ -40,7 +42,7 @@ function parse(raw: string | null): Prefs {
   let v: Record<string, unknown> = {};
   try { const parsed = JSON.parse(raw ?? "{}"); if (parsed && typeof parsed === "object") v = parsed as Record<string, unknown>; } catch { /* defaults */ }
   return {
-    weekStart: pick(v.weekStart, ["mon", "sun"] as const, DEFAULT_PREFS.weekStart),
+    weekStart: pick(v.weekFirst, ["mon", "sun"] as const, DEFAULT_PREFS.weekStart),
     textSize: pick(v.textSize, ["default", "large"] as const, DEFAULT_PREFS.textSize),
     reduceMotion: v.reduceMotion === true,
     startScreen: pick(v.startScreen, START_SCREENS.map(s => s.id), DEFAULT_PREFS.startScreen),
@@ -72,7 +74,10 @@ export function applyPrefs(p: Prefs) {
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   const next = { ...readPrefs(), [key]: value };
-  const raw = JSON.stringify(next);
+  let saved: Record<string, unknown> = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { /* nothing saved */ }
+  const { weekStart, ...rest } = next;
+  const raw = JSON.stringify({ ...rest, ...(key === "weekStart" ? { weekFirst: weekStart } : "weekFirst" in saved ? { weekFirst: saved.weekFirst } : {}) });
   try { localStorage.setItem(KEY, raw); } catch { /* private mode: this visit only */ }
   cache = next; cacheRaw = raw;
   applyPrefs(next);

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
-    apple: "/app-icon-maskable-192.png?v=curlio-20261029", // full-bleed tile; app-icon-192 is the bare ring for the Android start screen
+    apple: "/app-icon-maskable-192.png?v=lavender-20261128", // full-bleed tile; app-icon-192 is the bare ring for the Android start screen
   },
 };
 

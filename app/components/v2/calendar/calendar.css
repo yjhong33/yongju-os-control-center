@@ -332,3 +332,31 @@
 /* 2026-11-26 (design audit): snapping must respect the row's padding, or the first month lands on the screen edge. */
 .v2-cal-months-scroll { scroll-padding-inline: 2px; }
 @media (max-width: 1023px) { .v2-cal-months-scroll { scroll-padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); } }
+
+/* ---------- Red days and a see-through selection (2026-11-28, user) ----------
+   Sundays and Korean public holidays (lib/calendar-holidays.ts) read red and Saturdays blue, like a Korean wall calendar:
+   the weekday header, the date numbers in Month and the week strip, and the holiday name next to the day's title. Days of
+   other months keep their faded tone. */
+.v2-root { --v2-cal-red: #D24A40; --v2-cal-blue: #4470B8; }
+html[data-theme="dark"] .v2-root { --v2-cal-red: #F28B80; --v2-cal-blue: #93B2EA; }
+.v2-cal-wd > span[data-tone="sun"] { color: var(--v2-cal-red); }
+.v2-cal-wd > span[data-tone="sat"] { color: var(--v2-cal-blue); }
+.v2-cal-cell[data-tone="sun"] .v2-cal-cell-n, .v2-cal-cell[data-tone="holiday"] .v2-cal-cell-n { color: var(--v2-cal-red); }
+.v2-cal-cell[data-tone="sat"] .v2-cal-cell-n { color: var(--v2-cal-blue); }
+.v2-cal-cell[data-out][data-tone] .v2-cal-cell-n { opacity: .5; }
+.v2-cal-strip-day[data-tone="sun"] > b, .v2-cal-strip-day[data-tone="holiday"] > b, .v2-cal-strip-day[data-tone="sun"] > span:first-child, .v2-cal-strip-day[data-tone="holiday"] > span:first-child { color: var(--v2-cal-red); }
+.v2-cal-strip-day[data-tone="sat"] > b, .v2-cal-strip-day[data-tone="sat"] > span:first-child { color: var(--v2-cal-blue); }
+.v2-cal-holiday-name { color: var(--v2-cal-red); font-weight: 600; }
+/* Today keeps its filled number in white, whatever the day's colour. */
+.v2-root .v2-cal-cell[aria-current="date"] .v2-cal-cell-n { color: var(--v2-on-primary); opacity: 1; }
+html[data-theme="light"] .v2-root .v2-cal-cell[aria-current="date"] .v2-cal-cell-n { color: #FFFFFF; }
+/* The selected day was an opaque soft fill that hid the month watermark ("Nov.") behind it; now a light see-through tint
+   with a thin inner outline, so the watermark shows through and the day still stands out. */
+.v2-root .v2-cal-cell[aria-selected="true"], html[data-theme="light"] .v2-root .v2-cal-cell[aria-selected="true"] {
+  background: color-mix(in srgb, var(--v2-primary) 7%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v2-primary) 32%, transparent); }
+@media (max-width: 1023px) {
+  .v2-root .v2-cal-main .v2-cal-month .v2-cal-cell[aria-selected="true"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v2-primary) 32%, transparent); }
+}
+.v2-cal-month-day[data-tone="sun"], .v2-cal-month-day[data-tone="holiday"] { color: var(--v2-cal-red) !important; }
+.v2-cal-month-day[data-tone="sat"] { color: var(--v2-cal-blue) !important; }
+.v2-cal-month-day[data-today] { color: var(--v2-on-primary) !important; }

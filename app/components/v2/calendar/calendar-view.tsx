@@ -1,5 +1,6 @@
 "use client";
 
+import { holidayOn } from "@/lib/calendar-holidays";
 import {calendarDayItems,googleEventKey} from "@/lib/integrations/calendar.mjs";
 import Link from "next/link";
 import { usePrefs, useT } from "../settings/preferences";
@@ -38,6 +39,9 @@ const SHOWN: Category = "personal";
 const WD_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WD_KO = ["월", "화", "수", "목", "금", "토", "일"];
 // Sunday-first (Settings › Calendar › 주 시작, 2026-11-25) moves Sunday to the front.
 const weekdayNames = (sun = false) => { const names = dateLocale() === "ko-KR" ? WD_KO : WD_EN; return sun ? [names[6], ...names.slice(0, 6)] : names; };
+/** Red days (2026-11-28, user): Sundays and Korean public holidays in red, Saturdays in blue, like a Korean wall calendar. */
+const dayTone = (iso: string) => { const dow = new Date(`${iso}T00:00:00Z`).getUTCDay(); return holidayOn(iso) ? "holiday" : dow === 0 ? "sun" : dow === 6 ? "sat" : undefined; };
+const withHoliday = (label: string, iso: string) => { const name = holidayOn(iso); return name ? `${label} · ${name}` : label; };
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // Month names follow the date language (2026-11-24): 11월 in Korean, November / Nov in English.
@@ -331,7 +335,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
           {view === "month" && (
             <div ref={monthRef} className="v2-cal-month" role="grid" aria-label={formatMonth(date)} onKeyDown={onMonthKey} data-fill={fit ? "" : undefined}
               style={fit ? { "--cal-row-h": `${fit.rowH}px` } as CSSProperties : undefined}>
-              <div role="row" className="v2-cal-month-row v2-cal-wd">{weekdayNames(sun).map(name => <span key={name} role="columnheader">{name}</span>)}</div>
+              <div role="row" className="v2-cal-month-row v2-cal-wd">{weekdayNames(sun).map((name, i) => <span key={name} role="columnheader" data-tone={(sun ? i === 0 : i === 6) ? "sun" : (sun ? i === 6 : i === 5) ? "sat" : undefined}>{name}</span>)}</div>
               {grid.map((weekRow, r) => (
                 <div key={weekRow[0]} role="row" className="v2-cal-month-row">
                   {weekRow.map((iso, c) => {
@@ -343,7 +347,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                     const more = cellLanes.length - shown.length > 0 ? cellLanes.slice(shown.length).filter(Boolean).length : 0;
                     return (
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
-                        aria-label={`${formatDay(iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-weekend={c >= 5 || undefined}
+                        aria-label={`${withHoliday(formatDay(iso), iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-tone={dayTone(iso)} title={holidayOn(iso) ?? undefined}
                         onClick={() => { select(iso); switchView("day"); }}>
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
                         {/* Short titles, one line each, as many as the row height allows (aria-hidden; the full titles are in the
@@ -368,7 +372,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                 {week.map(iso => {
                   const dayItems = sortDay(byDate.get(iso) ?? []);
                   return (
-                    <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} aria-label={`${formatDay(iso)}${dayItems.length ? ` · ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}: ${dayItems.map(i => i.title).join(", ")}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
+                    <button key={iso} type="button" aria-pressed={iso === date} aria-current={iso === todayIso ? "date" : undefined} data-tone={dayTone(iso)} aria-label={`${withHoliday(formatDay(iso), iso)}${dayItems.length ? ` · ${dayItems.length} ${dayItems.length === 1 ? "item" : "items"}: ${dayItems.map(i => i.title).join(", ")}` : ""}`} onClick={() => select(iso)} className="v2-cal-strip-day">
                       <span>{weekdayNames(sun)[weekdayIndex(iso, sun)]}</span><b className="v2-num">{Number(iso.slice(8))}</b><span className="v2-cal-strip-dot" data-has={dayItems.length > 0 || undefined} aria-hidden="true" />
                       {/* UX-16: on phones each day shows up to three short titles like the month cells, plus "+N". Full titles are
                           in the button's accessible name and the list below; desktop shows the full week grid instead. */}
@@ -473,7 +477,7 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
   );
   return (
     <div className="v2-cal-day">
-      <h2 className="v2-section-label">{formatDay(date)}</h2>
+      <h2 className="v2-section-label">{formatDay(date)}{holidayOn(date) && <span className="v2-cal-holiday-name"> · {holidayOn(date)}</span>}</h2>
       {items.length === 0 ? <p className="v2-empty">{emptyText}</p> : <>
         {allDay.length > 0 && <div className="v2-cal-group"><p className="v2-cal-group-label">{t("All day", "종일")}</p><ul className="v2-cal-day-list">{allDay.map(item => row(item, null))}</ul></div>}
         {timed.length > 0 && <div className="v2-cal-group">{allDay.length > 0 && <p className="v2-cal-group-label">{t("Timed", "시간")}</p>}<ul className="v2-cal-day-list">{timed.map(item => row(item, timeOf(item)))}</ul></div>}
@@ -525,7 +529,7 @@ function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction,
 function DaySummary({ date, items, emptyText = "Nothing on this day." }: { date: string; items: AppDateItem[]; emptyText?: string }) {
   const google = items.filter(i => i.kind === "google").length;
   return <div className="v2-cal-daysum">
-    <h2 className="v2-h2 v2-num">{formatDay(date)}</h2>
+    <h2 className="v2-h2 v2-num">{formatDay(date)}{holidayOn(date) && <span className="v2-cal-holiday-name"> · {holidayOn(date)}</span>}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>{emptyText}</p>
       : <p className="v2-meta" style={{ margin: 0 }}>{google === 1 ? "1 event" : `${google} events`}</p>}
   </div>;

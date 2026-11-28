@@ -106,3 +106,22 @@
 .pf-invite-actions .v2-btn { min-height: 48px; justify-content: center; text-decoration: none; }
 .pf-invite-actions .pf-invite-wide { grid-column: 1 / -1; }
 .pf-invite-title:focus { outline: none; } /* focused by the sheet for screen readers; not a control */
+
+/* ---------- Badges on the profile (2026-11-28, user) ---------- */
+/* The highest streak badge pinned to the avatar's lower-right, like a medal on a lapel. */
+.pf-avatar-wrap { position: relative; flex: none; display: inline-grid; }
+.pf-avatar-badge { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--v2-surface); box-shadow: 0 0 0 2.5px var(--v2-surface), 0 3px 10px -2px rgb(60 40 110 / .28); font-size: 17px; line-height: 1; }
+.pf-avatar-badge[data-new] { animation: pf-badge-pop 900ms cubic-bezier(.2, 1.4, .4, 1) both, pf-badge-glow 1.8s ease-out 400ms 2; }
+/* Earned badges under the name: a small overlapping shelf that opens the 배지 tab. */
+.pf-shelf { display: inline-flex; align-items: center; gap: 0; min-height: 36px; margin: var(--v2-space-3) 0 0; padding: 3px 10px 3px 4px; border: 1px solid var(--v2-line-soft);
+  border-radius: 999px; background: color-mix(in srgb, var(--v2-primary) 6%, var(--v2-surface)); color: var(--v2-text-2); font: inherit; cursor: pointer; }
+.pf-shelf-mark { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; border-radius: 50%; background: var(--v2-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--v2-primary) 6%, var(--v2-surface)); font-size: 15px; line-height: 1; }
+.pf-shelf-mark[data-new] { animation: pf-badge-pop 800ms cubic-bezier(.2, 1.4, .4, 1) calc(var(--i) * 70ms) both; }
+.pf-shelf-count { margin-left: 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes pf-badge-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes pf-badge-glow { 0% { box-shadow: 0 0 0 2.5px var(--v2-surface), 0 0 0 0 rgb(240 170 80 / .55); } 100% { box-shadow: 0 0 0 2.5px var(--v2-surface), 0 0 0 14px rgb(240 170 80 / 0); } }
+@media (prefers-reduced-motion: reduce) { .pf-avatar-badge[data-new], .pf-shelf-mark[data-new] { animation: none; } }
+html[data-motion="reduce"] .pf-avatar-badge[data-new], html[data-motion="reduce"] .pf-shelf-mark[data-new] { animation: none; }
+.pf-card > .pf-shelf { align-self: flex-start; width: auto; max-width: 100%; }
