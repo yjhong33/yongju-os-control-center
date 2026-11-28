@@ -160,7 +160,8 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
         <p className="v2-30d-legend"><i className="v2-30d-legend-line" aria-hidden="true" />3일 평균 · 점선은 목표 {TARGET_RATE}%</p>
       </> : <>
         <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
-          {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: [40, 65, 50, 80, 55, 35, 60][index], days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
+          {/* Before 14 days: seven equal faint bars, no made-up pattern (2026-11-28, user: "only Day 1 and it already shows weekday data"). */}
+          {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: 12, days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 4)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined} />)}
         </div>
         <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
         {!weekday ? <p className="v2-30d-hint">2주 기록 후 표시 ({Math.min(insights.weekdayDays, WEEKDAY_MIN_DAYS)} / {WEEKDAY_MIN_DAYS}일)</p>
@@ -232,7 +233,6 @@ function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ d
       <span className="v2-30d-meter" aria-hidden="true"><i data-level={(g.rate ?? 0) >= TARGET_RATE ? "high" : "low"} style={{ width: `${g.days >= 3 ? Math.max(g.rate ?? 0, 3) : 0}%` }} /></span>
       <b className="v2-num">{g.days >= 3 && g.rate !== null ? `${g.rate}%` : "–"}</b>
     </li>; })}</ul>
-    <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>맑음 = 낮의 절반 이상 햇빛(또는 평균 구름 40% 이하), 비·눈 = 하루 강수 1mm 이상. Open-Meteo 일별 추정값이라 기상청 관측과 조금 다를 수 있어요.</span></p>
     <p className="v2-30d-hint">{best && worst && best !== worst ? <>{best.label}인 날 가장 잘 지켰고({best.rate}%), {worst.label}인 날 가장 낮았어요({worst.rate}%).</> : "날씨마다 3일 이상 쌓이면 어떤 날씨에 잘 지키는지 비교해 드려요."}</p>
   </>;
 }

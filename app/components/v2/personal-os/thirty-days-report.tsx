@@ -48,7 +48,10 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   if (!data) return <section className="v2-panel v2-30d-panel v2-30d-report" aria-busy="true"><p className="v2-30d-hint">리포트를 불러오는 중…</p></section>;
 
   const items = data.items ?? [];
-  const week = (data.weekday ?? []).filter(w => w.days > 0 && w.rate !== null);
+  // Weekdays compared only after two weeks of closed days (the insights' WEEKDAY_MIN_DAYS), so a 2-day challenge never
+  // reads "화 100% 가장 높고" (2026-11-28, user).
+  const weekdayDays = (data.weekday ?? []).reduce((sum, w) => sum + (w.days ?? 0), 0);
+  const week = weekdayDays >= 14 ? (data.weekday ?? []).filter(w => w.days > 0 && w.rate !== null) : [];
   const best = week.length ? week.reduce((a, b) => (b.rate! > a.rate! ? b : a)) : null;
   const worst = week.length ? week.reduce((a, b) => (b.rate! < a.rate! ? b : a)) : null;
   const longest = (data.streaks ?? [])[0] ?? null;
