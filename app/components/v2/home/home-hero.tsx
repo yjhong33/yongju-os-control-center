@@ -18,6 +18,7 @@ import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
 import { GENERIC_PLACE, upgradeGenericLabel } from "../weather/current-location";
+import { SEOUL, periodAt, type Period } from "./sun";
 
 /**
  * Home hero (2026-11-24, user reference "컬리오 홈 화면 리디자인"): one calm block at the top — date, a greeting with the
@@ -29,11 +30,10 @@ import { GENERIC_PLACE, upgradeGenericLabel } from "../weather/current-location"
  */
 type Summary = { state: string; text: string; detail: string | null; code: number | null; attribution: { name: string; url: string } | null; tone: string };
 type Concept = { title: string; body: string; projectIds?: string[]; version?: number };
-type Period = "morning" | "day" | "evening" | "night";
 type Kind = "clear" | "cloud" | "rain" | "snow" | "fog" | "storm" | "none";
 
-const kstHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-export const periodOf = (hour: number): Period => hour >= 5 && hour < 11 ? "morning" : hour >= 11 && hour < 17 ? "day" : hour >= 17 && hour < 21 ? "evening" : "night";
+/** Minutes after midnight KST. */
+const kstMinutes = () => { const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number); return h * 60 + m; };
 export function weatherKind(code: number | null): Kind {
   if (code === null) return "none";
   if (code === 45 || code === 48) return "fog";
@@ -88,20 +88,24 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   const t = useT();
   useProfileNameSync(); // the account's name (onboarding, then Settings) is the one greeted
   const name = greetName(shownName(usePrefs()));
-  const [hour, setHour] = useState<number | null>(null);
-  useEffect(() => { const tick = () => setHour(kstHour()); tick(); const id = window.setInterval(tick, 60_000); return () => window.clearInterval(id); }, []);
+  const [minutes, setMinutes] = useState<number | null>(null);
+  useEffect(() => { const tick = () => setMinutes(kstMinutes()); tick(); const id = window.setInterval(tick, 60_000); return () => window.clearInterval(id); }, []);
+  const hour = minutes === null ? null : Math.floor(minutes / 60);
+  // The sky follows sunrise and sunset at the weather location (Seoul until one is saved) — sun.ts, 2026-11-28.
+  const [place, setPlace] = useState(SEOUL);
   const [weather, setWeather] = useState<Summary | null>(null);
   useEffect(() => {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
       .then(r => (r.status === 404 ? null : r.json() as Promise<{ location?: { label: string; latitude: number; longitude: number; version: number } } | null>))
       // "현재 위치" saved before city names existed reads as the city (and is saved as it, once) — 2026-11-28.
+      .then(res => { const at = res?.location; if (alive && at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude)) setPlace({ latitude: at.latitude, longitude: at.longitude }); return res; })
       .then(async res => res?.location?.label === GENERIC_PLACE ? { ...res, location: { ...res.location, label: await upgradeGenericLabel(res.location) } } : res)
       .then(res => { if (alive) setWeather(summarizeWeather(res) as Summary); }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per visit
   }, []);
-  const period: Period = hour === null ? "day" : periodOf(hour);
+  const period: Period = minutes === null ? "day" : periodAt(today, minutes, place);
   // Under the status bar (2026-11-25, user: "the top still looks blurred"): an installed iPhone app softens the strip under
   // the status bar toward the page colour, which read as a pale blurred band over the sky. While Home sits at the top,
   // the page colour is the sky's own top colour (dimmed like the sky in night mode), so that strip blends into the sky.
