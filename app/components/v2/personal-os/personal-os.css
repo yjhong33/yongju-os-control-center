@@ -812,3 +812,18 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-density-line { margin: 10px 0 0; font-size: 13.5px; color: var(--v2-text); }
 /* The report card and the 전체 / 이번 주 / 최근 7일 chips under it had no space between them (user, 2026-11-28). */
 .v2-30d-pane > .v2-30d-report { margin-bottom: 14px; }
+
+/* ---------- Item edit and add sheets, edit button (2026-11-28, user: "top spacing is off when editing / adding items, and
+   editing doesn't work well — review the function and design") ---------- */
+/* The pencil / check: a round 40 px button inside the card's padding, so its press or hover fill never touches the card's
+   top and right edges (it was a 44 px square pulled 8 px out, which read as a tile stuck to the edge). */
+.v2-30d-panel .v2-30d-edit-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; margin: -4px -4px -4px 0; border-radius: 50%; }
+.v2-30d-panel .v2-30d-edit-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--v2-primary) 14%, transparent); color: var(--v2-primary); }
+@media (hover: none) { .v2-30d-panel .v2-30d-edit-btn:not([aria-pressed="true"]):hover { background: transparent; } }
+/* 지킬 요일: the insights' segmented control (.v2-30d-seg, inline-flex, 36 px) was overriding this picker, so the four
+   options had uneven widths and the two-line labels were squeezed. One even row of four, iOS segmented style. */
+.v2-30d-schedule .v2-30d-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-seg-bg); }
+.v2-30d-schedule .v2-30d-seg > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 6px 2px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 14px; font-weight: 600; }
+.v2-30d-schedule .v2-30d-seg > button small { font-size: 11px; font-weight: 500; color: var(--v2-text-3); white-space: nowrap; }
+.v2-30d-schedule .v2-30d-seg > button[aria-pressed="true"] { background: var(--v2-surface); color: var(--v2-text); font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+.v2-30d-schedule .v2-30d-seg > button[aria-pressed="true"] small { color: var(--v2-primary); opacity: 1; }

@@ -43,7 +43,7 @@
 .v2-root .v2-hcf-name { margin: 0; font-size: 15px; font-weight: 600; color: var(--v2-text); }
 .v2-root .v2-hcf-dates { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; color: var(--v2-text); }
 .v2-root .v2-hcf-dates i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--v2-warm, #C9741F), var(--v2-primary)); opacity: .55; }
-.v2-root .v2-hcf-preview .v2-30d-home-progress { height: 8px; }
+.v2-root .v2-hcf-preview .v2-30d-home-progress:not([data-grid]) { height: 8px; } /* the grid sizes itself; a fixed 8 px let its rows spill over the caption (2026-11-28) */
 .v2-root .v2-hcf-unit { margin: 0; font-size: 12.5px; color: var(--v2-text-3); }
 .v2-root .v2-hcf-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-seg-bg); }
 .v2-root .v2-hcf-tabs button { position: relative; flex: 1; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }

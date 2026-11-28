@@ -9,7 +9,7 @@ import DisplayRows from "../components/v2/settings/display-settings";
 import { useCalendarValue, useGmailValue } from "../components/v2/settings/account-rows";
 import { connectionWord, setPref, shownName, usePrefs, useT } from "../components/v2/settings/preferences";
 import { notify } from "../components/v2/notice";
-import { saveCurrentLocation } from "../components/v2/weather/current-location";
+import { saveCurrentLocation, upgradeGenericLabel } from "../components/v2/weather/current-location";
 import { thirtyDaysApi, type ThirtyDayView } from "../components/v2/personal-os/thirty-days-data";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { kstToday } from "@/lib/personal-os/model.mjs";
@@ -84,7 +84,7 @@ export default function ProfileScreen() {
   const load = useCallback(async () => {
     setFailed(false);
     readJson<{ profile: Profile }>("/api/profile").then(data => setProfile(data.profile)).catch(() => setFailed(true));
-    readJson<{ location?: { label?: string } | null }>("/api/weather/location").then(data => setPlace(data.location?.label ?? null)).catch(() => setPlace(null));
+    readJson<{ location?: { label: string; latitude: number; longitude: number; version: number } | null }>("/api/weather/location").then(async data => setPlace(data.location ? await upgradeGenericLabel(data.location) : null)).catch(() => setPlace(null));
     readJson<{ item?: { title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStartOf(kstToday()))}`).then(data => setWeekTitle(data.item?.title ?? null)).catch(() => setWeekTitle(null));
     try {
       const active = await thirtyDaysApi.active();
@@ -97,9 +97,9 @@ export default function ProfileScreen() {
   const choosePlace = async () => {
     if (placeBusy) return;
     setPlaceBusy(true);
-    const result = await saveCurrentLocation();
+    const { result, label } = await saveCurrentLocation();
     setPlaceBusy(false);
-    if (result === "saved") { setPlace("현재 위치"); notify("날씨 위치를 저장했어요"); }
+    if (result === "saved") { setPlace(label ?? null); notify(label ? `날씨 위치: ${label}` : "날씨 위치를 저장했어요"); }
     else notify(result === "denied" ? "위치 권한이 꺼져 있어요. 휴대폰 설정에서 브라우저 위치를 허용해 주세요." : "위치를 확인하지 못했어요. 다시 시도해 주세요.");
   };
   // Invite (2026-11-25, user: "let me open the invite code"): a sheet shows the link itself, with Copy and Share. The

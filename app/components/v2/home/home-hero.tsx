@@ -17,6 +17,7 @@ import { HeroMentor } from "../mentor/mentor-note";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
+import { GENERIC_PLACE, upgradeGenericLabel } from "../weather/current-location";
 
 /**
  * Home hero (2026-11-24, user reference "컬리오 홈 화면 리디자인"): one calm block at the top — date, a greeting with the
@@ -93,7 +94,9 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   useEffect(() => {
     let alive = true;
     fetch("/api/weather", { cache: "no-store" })
-      .then(r => (r.status === 404 ? null : r.json()))
+      .then(r => (r.status === 404 ? null : r.json() as Promise<{ location?: { label: string; latitude: number; longitude: number; version: number } } | null>))
+      // "현재 위치" saved before city names existed reads as the city (and is saved as it, once) — 2026-11-28.
+      .then(async res => res?.location?.label === GENERIC_PLACE ? { ...res, location: { ...res.location, label: await upgradeGenericLabel(res.location) } } : res)
       .then(res => { if (alive) setWeather(summarizeWeather(res) as Summary); }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per visit

@@ -269,7 +269,7 @@ export default function OnboardingFlow() {
   }, [step]);
   const askPlace = async () => {
     setPlace("busy"); setError(null);
-    const result = await saveCurrentLocation();
+    const { result } = await saveCurrentLocation();
     if (result === "saved") { setPlace("done"); return; }
     setPlace("idle");
     setError({ step: "connect", text: result === "denied" ? "위치 권한이 꺼져 있어요. 나중에 내 정보에서 다시 켤 수 있어요." : "위치를 확인하지 못했어요. 다시 시도해 주세요." });

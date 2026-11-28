@@ -1893,10 +1893,12 @@ html[data-theme] .v2-root .v2-tabs:has(.v2-tab[data-nav-pending-target]) .v2-tab
 /* ---------- HIG pass (2026-11-18) ---------- */
 /* ② The dock shrinks while scrolling down (icons only, narrower) and returns when scrolling up, like iOS 26. */
 .v2-tabs { transition: transform .15s ease, visibility .15s, max-width 260ms cubic-bezier(.2,.9,.25,1), padding 260ms cubic-bezier(.2,.9,.25,1); }
-.v2-tab { transition: background-color var(--v2-dur-fast) var(--v2-ease), color var(--v2-dur-fast) var(--v2-ease), min-height 260ms cubic-bezier(.2,.9,.25,1), font-size 200ms ease, gap 200ms ease; }
+.v2-tab { transition: background-color var(--v2-dur-fast) var(--v2-ease), color var(--v2-dur-fast) var(--v2-ease), min-height 260ms cubic-bezier(.2,.9,.25,1), font-size 200ms ease, line-height 200ms ease, gap 200ms ease; }
 @media (max-width: 1023px) {
   html[data-dock-min] .v2-root .v2-tabs { max-width: 300px; padding: 4px; }
-  html[data-dock-min] .v2-root .v2-tab { min-height: 40px; font-size: 0; gap: 0; }
+  /* line-height too (2026-11-28, user: "when the labels go, their space should go"): a fixed 14 px line kept an empty
+     label line under the icons, so they sat high in a taller pill. */
+  html[data-dock-min] .v2-root .v2-tab { min-height: 40px; font-size: 0; line-height: 0; gap: 0; }
   html[data-dock-min] .v2-root .v2-tab svg { width: 21px; height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { .v2-tabs, .v2-tab { transition: none; } }

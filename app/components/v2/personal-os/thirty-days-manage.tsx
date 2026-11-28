@@ -161,22 +161,30 @@ function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { it
   const [error, setError] = useState<string | null>(null);
   const iconChanged = icon !== chosenIconFor(item.id);
   const trimmed = label.trim(), changed = trimmed !== item.label || mask !== item.weekdays || iconChanged;
+  // Editing review (2026-11-28, user: "editing doesn't work well"): the name is read from the field itself, since a Korean
+  // IME may still be composing when 저장 is tapped; once the change is saved the sheet closes even if the reload after it
+  // fails (it used to stay open saying "저장하지 못했어요" over a change that was saved).
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (!changed || saving) return;
-    if (!trimmed || [...trimmed].length > 30) { setError("이름은 1–30자로 입력해 주세요."); return; }
+    if (saving) return;
+    const field = (event.currentTarget as HTMLFormElement).elements.namedItem("label") as HTMLInputElement | null;
+    const name = (field?.value ?? label).replace(/\s+/g, " ").trim();
+    const renamed = name !== item.label, moved = mask !== item.weekdays;
+    if (!renamed && !moved && !iconChanged) { onClose(); return; }
+    if (!name || [...name].length > 30) { setError("이름은 1–30자로 입력해 주세요."); return; }
     setSaving(true); setError(null);
     try {
-      if (trimmed !== item.label || mask !== item.weekdays) await thirtyDaysApi.updateItem(item.id, { ...(trimmed !== item.label ? { label: trimmed } : {}), ...(mask !== item.weekdays ? { weekdays: mask } : {}) });
+      if (renamed || moved) await thirtyDaysApi.updateItem(item.id, { ...(renamed ? { label: name } : {}), ...(moved ? { weekdays: mask } : {}) });
       if (iconChanged) await setItemIcon(item.id, icon);
-      await refresh(); onClose(); notify(mask !== item.weekdays ? `‘${trimmed}’ · ${weekdaySummary(mask)}. 어제 기록부터 적용돼요.` : trimmed !== item.label ? `‘${trimmed}’ 이름을 바꿨어요.` : `‘${trimmed}’ 아이콘을 바꿨어요.`);
-    } catch (e) { setError(e instanceof Error ? e.message : "저장하지 못했어요."); }
-    finally { setSaving(false); }
+    } catch (e) { setError(e instanceof Error && e.message ? e.message : "저장하지 못했어요. 다시 시도해 주세요."); setSaving(false); return; }
+    await refresh().catch(() => undefined);
+    setSaving(false); onClose();
+    notify(moved ? `‘${name}’ · ${weekdaySummary(mask)}. 어제 기록부터 적용돼요.` : renamed ? `‘${name}’(으)로 바꿨어요.` : `‘${name}’ 아이콘을 바꿨어요.`);
   };
   return <CalendarSheet label={`${item.label} 바꾸기`} onClose={onClose} locked={saving} className="v2-30d-sheet">
     <form className="v2-30d-sheet-form" onSubmit={save}>
       <h2 className="v2-30d-sheet-title">항목 바꾸기</h2>
-      <label className="v2-30d-field"><span>이름</span><input className="v2-control" lang="ko" maxLength={30} value={label} onChange={event => setLabel(event.target.value)} /></label>
+      <label className="v2-30d-field"><span>이름</span><input name="label" className="v2-control" lang="ko" maxLength={30} value={label} enterKeyHint="done" onChange={event => setLabel(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} /></label>
       <IconPicker label={trimmed || item.label} value={icon} onChange={setIcon} />
       <ScheduleField mask={mask} onChange={setMask} />
       {mask !== item.weekdays && <p className="v2-30d-hint">어제 기록부터 {weekdaySummary(mask)}에 적용돼요.</p>}
@@ -198,9 +206,10 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
   const run = async (task: () => Promise<unknown>, done: string) => {
     if (saving) return;
     setSaving(true); setError(null);
-    try { await task(); await refresh(); onClose(); notify(done); }
-    catch (e) { setError(e instanceof Error ? e.message : "저장하지 못했어요."); }
-    finally { setSaving(false); }
+    try { await task(); }
+    catch (e) { setError(e instanceof Error && e.message ? e.message : "저장하지 못했어요. 다시 시도해 주세요."); setSaving(false); return; }
+    await refresh().catch(() => undefined); // saved: close even if the reload after it fails
+    setSaving(false); onClose(); notify(done);
   };
   const create = (name: string) => run(async () => {
     const added = await thirtyDaysApi.addItem(projectId, name, undefined, mask);
@@ -227,6 +236,9 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
       <ScheduleField mask={mask} onChange={setMask} />
       <label className="v2-30d-field"><span>이름</span><input name="label" className="v2-control" lang="ko" maxLength={30} value={label} enterKeyHint="done" placeholder="고르거나 새로 쓰기" data-autofocus=""
         onChange={event => { setLabel(event.target.value); setPrompt(null); }} onKeyDown={event => { if (event.key === "Enter" && event.nativeEvent.isComposing) event.preventDefault(); }} /></label>
+      {choices.length > 0 && <div className="v2-30d-picks" role="group" aria-label="골라서 추가">{choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={saving}
+        aria-label={choice.kind === "earlier" ? `${choice.label} 다시 켜기, 지난 기록 이어짐` : `${choice.label} 추가`} onClick={() => void (choice.kind === "earlier" ? restore(choice.id!, choice.label) : create(choice.label))}>
+        {choice.kind === "earlier" ? <History size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}{choice.label}</button>)}</div>}
       <IconPicker label={label.trim()} value={icon} onChange={setIcon} />
       {prompt && <div className="v2-30d-match" role="alert">
         <p>{prompt.kind === "active" ? `‘${prompt.label}’이(가) 이미 목록에 있어요. 같은 습관은 한 항목으로 기록해요.` : prompt.kind === "earlier" ? `예전에 쓰던 ‘${prompt.label}’이(가) 있어요. 다시 켜면 지난 기록이 이어져요.` : `‘${prompt.typed}’은(는) 보통 ‘${prompt.label}’(으)로 기록해요.`}</p>
@@ -236,9 +248,6 @@ function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refre
           {prompt.kind !== "active" && <button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={() => void create(prompt.typed)}>‘{prompt.typed}’ 그대로 추가</button>}
         </div>
       </div>}
-      {choices.length > 0 && <div className="v2-30d-picks" role="group" aria-label="골라서 추가">{choices.map(choice => <button key={`${choice.kind}-${choice.label}`} type="button" className="v2-30d-chip v2-30d-pick" data-kind={choice.kind} disabled={saving}
-        aria-label={choice.kind === "earlier" ? `${choice.label} 다시 켜기, 지난 기록 이어짐` : `${choice.label} 추가`} onClick={() => void (choice.kind === "earlier" ? restore(choice.id!, choice.label) : create(choice.label))}>
-        {choice.kind === "earlier" ? <History size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}{choice.label}</button>)}</div>}
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
       <div className="v2-30d-sheet-actions"><button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={saving || full || !label.trim()}>{saving ? "추가 중…" : "추가"}</button></div>
       {full && <p className="v2-30d-hint">최대 12개</p>}
