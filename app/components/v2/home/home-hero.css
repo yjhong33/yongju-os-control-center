@@ -261,3 +261,15 @@ html[data-theme="light"][data-scrolled] .v2-root[data-home] .v2-top-fade { displ
 html[data-motion="reduce"] .home-hero :is(.sc-bird, .sc-flock, .sc-win, .sc-red, .sc-halo, .sc-plane, .sc-plane-w, .sc-plane-r, .hh-meteor) { animation: none !important; }
 html[data-motion="reduce"] .home-hero :is(.sc-flock, .sc-plane, .hh-meteor) { display: none !important; }
 html[data-motion="reduce"] .home-hero .hh-stars::after { animation: none !important; }
+
+/* ---------- The dashboard rises as a sheet (2026-11-30, user: "there's a seam between the greeting and the to-dos — how
+   should a dashboard like this solve it?") ----------
+   The seam came from the landscape's dark foot meeting the page colour right under "오늘 지킨 일". Instead of hiding it,
+   the page below the hero is a sheet that rises over the sky with rounded top corners and a soft upward shadow, like iOS
+   Maps or Weather: the sky is the mood, the sheet is the work, and the edge reads as a deliberate layer. Phones only; the
+   desktop hero is already a rounded card. The shadow is clipped below so the sheet has no bottom edge. */
+@media (max-width: 1023px) {
+  .home-hero::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: calc(100% + 2px); height: 160px;
+    border-radius: 28px 28px 0 0; background: var(--v2-bg); box-shadow: 0 -10px 30px rgb(30 24 70 / .14); clip-path: inset(-48px 0 0 0); pointer-events: none; }
+  html[data-theme="dark"] .home-hero::after { box-shadow: 0 -12px 34px rgb(0 0 0 / .38); }
+}

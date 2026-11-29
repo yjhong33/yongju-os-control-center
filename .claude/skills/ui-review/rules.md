@@ -41,6 +41,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   same top padding as every other sheet; nothing leaves a blank band.
 - **L8 Merge duplicates.** Two blocks showing the same numbers become one (report + 항목별 달성률 → one list in the
   report's place).
+- **L12 Layers meet on purpose.** Where a mood area (Home's sky) meets the working area, the working area is a sheet
+  that rises over it (rounded top, soft upward shadow) — never a colour seam or a long smear. (2026-11-30)
 - **L10 Popups are sized to their content.** ⋯/⋮/+ menus: as wide as their words (≥ 148 px), 42 px rows, 14 px labels,
   bare icons (no 30 px tiles), 14 px radius. Sheets: 17 px title, 12 px rhythm, 44 px actions. Nothing in a popup is big
   "because there is room". (2026-11-30)
