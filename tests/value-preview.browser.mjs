@@ -50,6 +50,27 @@ try{
  assert.equal(await p.evaluate(async()=>(await indexedDB.databases()).some(d=>d.name==='culio-guest')),false,'the example creates no device records');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
  checks.push({buttons,trend:'2/4',weekdaySheet:true,recoverySheet:true,backgroundApi:api.length});
+ // VALUE-PREVIEW-03: a habit with 2 counted days has no history curve yet; it shows today and the dotted line to 자동화.
+ await p.goto(origin+`/projects/30days?id=${encodeURIComponent(created.challenge.id)}&item=${encodeURIComponent(created.items[0].id)}`);
+ const curve=p.locator('.ii-curve-box');await curve.waitFor();await p.waitForTimeout(2300);
+ assert.equal(await curve.locator('.ii-curve-ahead').count(),1,'projection line');
+ assert.equal(await curve.locator('.ii-curve-line').count(),0,'no history line before 3 counted days');
+ assert.match(await curve.getAttribute('aria-label'),/계속 지키면 \d+번 뒤 자동화 단계/);
+ assert.match(await curve.locator('.ii-curve-x-today').innerText(),/오늘/);
+ for(const theme of ['light','dark']){await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);await p.waitForTimeout(200);await p.locator('.ii-strength').screenshot({path:`${out}/04-strength-ahead-${theme}.png`});}
+ checks.push({strengthAhead:await curve.getAttribute('aria-label')});
+ // With 20 counted days (some missed) the real curve and the dotted continuation share one axis.
+ const longer=await (await h.fetch('/api/life/30days/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID(),title:'Twenty days',start:add(-20),end:add(9),items:[{label:'Stretch',weekdays:127}]})})).json();
+ await h.db().batch(Array.from({length:20},(_,n)=>n).filter(n=>n%4!==1).map(n=>h.db().prepare('INSERT INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,longer.items[0].id,add(-20+n),add(-20+n)+'T10:00:00.000Z')));
+ await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE user_id=? AND project_id=?').bind(add(-20)+'T00:00:00.000Z',owner.user_id,longer.challenge.id).run();
+ await h.db().prepare('UPDATE personal_os_day_item_schedules SET effective_from=? WHERE user_id=? AND item_id IN(SELECT id FROM personal_os_day_items WHERE user_id=? AND project_id=?)').bind(add(-20),owner.user_id,owner.user_id,longer.challenge.id).run();
+ await p.goto(origin+`/projects/30days?id=${encodeURIComponent(longer.challenge.id)}&item=${encodeURIComponent(longer.items[0].id)}`);
+ const curve2=p.locator('.ii-curve-box');await curve2.waitFor();await p.waitForTimeout(2300);
+ assert.equal(await curve2.locator('.ii-curve-line').count(),1);assert.equal(await curve2.locator('.ii-curve-ahead').count(),1);
+ const xs=await curve2.locator('.ii-curve-x-ahead > span').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right];}));
+ for(let i=1;i<xs.length;i++)assert.ok(xs[i][0]>=xs[i-1][1],'axis labels do not overlap');
+ await p.locator('.ii-strength').screenshot({path:`${out}/05-strength-history-ahead.png`});
+ checks.push({strengthWithHistory:await curve2.getAttribute('aria-label')});
  assert.deepEqual(issues,[]);
  console.log('PASS value preview',JSON.stringify(checks));
 }catch(e){issues.push(String(e));throw e;}finally{writeFileSync(out+'/results.json',JSON.stringify({checks,issues},null,2));await b?.close();await h.close();}

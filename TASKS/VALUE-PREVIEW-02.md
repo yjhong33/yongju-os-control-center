@@ -31,7 +31,7 @@
 
 ## 4. 후속 (범위 밖)
 
-- Day 0 예상 곡선: 습관 강도 산식(`lib/personal-os/item-insights.mjs`) 기준으로 "매일 지켰을 때" 곡선. 별도 TASK.
+- Day 0 예상 곡선: 완료 → `TASKS/VALUE-PREVIEW-03.md`.
 - 해금 순간 "새로 열림" 표시와 요일별 패턴 신뢰도 표시.
 - Day 30 리포트 화면: 계산 API는 `docs/contracts/thirty-days-results-and-report.md`에 있음. UI 별도 TASK.
 - 가상 기록(`lib/guest/demo.mjs`)의 회복력이 100%다. 실패가 섞인 예시가 더 믿을 만하므로 fixture 조정을 Codex에 제안한다.

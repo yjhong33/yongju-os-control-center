@@ -11,7 +11,7 @@ import ItemMenu from "./item-actions";
 import { CAUSES } from "./thirty-days-misses";
 import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
 import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
-import { computeItemInsights, finishLine, habitLinks, habitStrength, milestones, nextPlans, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
+import { computeItemInsights, finishLine, habitLinks, habitStrength, milestones, nextPlans, STRENGTH_HALF_LIFE, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
 import "./item-insights.css";
 
 /**
@@ -78,25 +78,49 @@ function StrengthRing({ value }: { value: number }) {
   </div>;
 }
 /** The strength over time as a soft area that draws itself left to right. Axes (2026-11-29, user: "what are the axes?"):
- *  across, the days from the first counted day to today; up, the strength 0–100 with the stage lines named on the right. */
+ *  across, the days from the first counted day to today; up, the strength 0–100 with the stage lines named on the right.
+ *  예상 (VALUE-PREVIEW-03, 2026-11-29): below 자동화, a dotted line continues from today along the same formula as if every
+ *  counted day from here is kept, up to 80. A new habit (fewer than 3 counted days) shows just that line from today. */
+const AUTO_STAGE = 80, AHEAD_MAX = 60;
+function strengthAhead(value: number) {
+  const m = Math.pow(0.5, 1 / STRENGTH_HALF_LIFE), ahead: number[] = [];
+  for (let s = value / 100; Math.round(s * 100) < AUTO_STAGE && ahead.length < AHEAD_MAX;) { s = s * m + (1 - m); ahead.push(Math.round(s * 100)); }
+  return ahead;
+}
 function StrengthCurve({ series }: { series: Array<{ date: string; value: number }> }) {
-  if (series.length < 3) return null;
-  const w = 300, h = 100, y = (v: number) => h - 4 - (v / 100) * (h - 8), step = w / (series.length - 1);
-  const pts = series.map((p, i) => [i * step, y(p.value)] as const);
+  const now = series.at(-1)?.value ?? 0, ahead = strengthAhead(now);
+  if (series.length < 3 && ahead.length === 0) return null;
+  const past = series.length >= 3 ? series.map(p => p.value) : [now];
+  const total = past.length + ahead.length;
+  const w = 300, h = 100, y = (v: number) => h - 4 - (v / 100) * (h - 8), step = w / (total - 1);
+  const pts = past.map((v, i) => [i * step, y(v)] as const), today = pts.at(-1)!;
   const line = pts.map(([x, yy], i) => `${i ? "L" : "M"}${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
-  return <figure className="ii-curve-box" aria-label={`습관 강도 변화: ${md(series[0].date)} ${series[0].value}에서 오늘 ${series.at(-1)!.value}`}>
-    <figcaption className="ii-curve-cap"><span>습관 강도 변화</span><span className="v2-num">{series[0].value} → {series.at(-1)!.value}</span></figcaption>
+  const aheadPts = ahead.map((v, i) => [(past.length + i) * step, y(v)] as const);
+  const aheadLine = `M${today[0].toFixed(1)},${today[1].toFixed(1)} ` + aheadPts.map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
+  const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
+  const label = (series.length >= 3 ? `습관 강도 변화: ${md(series[0].date)} ${series[0].value}에서 오늘 ${now}` : `습관 강도 오늘 ${now}`)
+    + (ahead.length ? `. 계속 지키면 ${ahead.length}번 뒤 자동화 단계` : "");
+  return <figure className="ii-curve-box" aria-label={label}>
+    <figcaption className="ii-curve-cap"><span>습관 강도 변화</span><span className="v2-num">{series.length >= 3 ? `${series[0].value} → ${now}` : now}{ahead.length > 0 && <span className="ii-curve-cap-ahead"> → {AUTO_STAGE}</span>}</span></figcaption>
     <div className="ii-curve-plot">
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
         {[30, 60, 80].map(m => <line key={m} x1="0" x2={w} y1={y(m)} y2={y(m)} className="ii-curve-guide" />)}
-        <path d={`${line} L${w},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />
-        <path d={line} className="ii-curve-line" pathLength={1} />
-        <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="3.5" className="ii-curve-dot" />
+        {pts.length > 1 && <path d={`${line} L${today[0]},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />}
+        {pts.length > 1 && <path d={line} className="ii-curve-line" pathLength={1} />}
+        {ahead.length > 0 && <path d={aheadLine} className="ii-curve-ahead" />}
+        {ahead.length > 0 && <circle cx={aheadPts.at(-1)![0]} cy={aheadPts.at(-1)![1]} r="3" className="ii-curve-goal" />}
+        <circle cx={today[0]} cy={today[1]} r="3.5" className="ii-curve-dot" />
       </svg>
       <span className="ii-curve-y" aria-hidden="true">{([[80, "자동화"], [60, "뿌리"], [30, "새싹"]] as const).map(([m, name]) => <i key={m} style={{ top: `${(y(m) / h) * 100}%` }}>{name}</i>)}</span>
     </div>
-    <div className="ii-curve-x v2-num" aria-hidden="true"><span>{md(series[0].date)}</span><span>{md(series[Math.floor(series.length / 2)].date)}</span><span>오늘</span></div>
+    {ahead.length === 0
+      ? <div className="ii-curve-x v2-num" aria-hidden="true"><span>{md(series[0].date)}</span><span>{md(series[Math.floor(series.length / 2)].date)}</span><span>오늘</span></div>
+      : <div className="ii-curve-x ii-curve-x-ahead v2-num" aria-hidden="true">
+        {series.length >= 3 && todayFrac > 0.2 && <span>{md(series[0].date)}</span>}
+        <span className="ii-curve-x-today" style={{ left: todayAt }} data-edge={past.length === 1 || undefined}>오늘</span>
+        {todayFrac < 0.8 && <span className="ii-curve-x-end">+{ahead.length}번</span>}
+      </div>}
   </figure>;
 }
 function Gauge({ rate, done, eligible }: { rate: number | null; done: number; eligible: number }) {
