@@ -352,6 +352,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
                         aria-label={`${withHoliday(formatDay(iso), iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-tone={dayTone(iso)} title={holidayOn(iso) ?? undefined}
                         onClick={() => { select(iso); switchView("day"); }}>
+                        {c === 0 && <span className="v2-num v2-cal-wk" aria-hidden="true"><b>{weekOfYear(weekRow)}</b>{t("wk", "주")}</span>}
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
                         {/* Short titles, one line each, as many as the row height allows (aria-hidden; the full titles are in the
                             cell's accessible name and the day view). A multi-day event is one bar across its days in the week:
@@ -456,6 +457,14 @@ function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected:
 const isAllDay = (item: AppDateItem) => item.kind !== "google" || item.time === ALL_DAY;
 /** All-day first (app dates, then Google all-day), then timed events by when they start — compared as instants, not as
  *  text: Google can send "+09:00" and "Z" times side by side, which sorted 17:00 before 08:00 (user, 2026-11-27). */
+/** The row's week of the year, read from its Thursday (ISO 8601), so a Sunday- or Monday-first row gets the same number and a
+ *  row across New Year belongs to the year holding most of its days (2026-11-29). */
+function weekOfYear(row: string[]) {
+  const thu = row.find(iso => new Date(`${iso}T00:00:00Z`).getUTCDay() === 4) ?? row[3];
+  const d = new Date(`${thu}T00:00:00Z`);
+  return Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86_400_000 / 7) + 1;
+}
+
 const startMs = (item: AppDateItem) => { const t = Date.parse(item.google?.start ?? ""); return Number.isFinite(t) ? t : 0; };
 function sortDay(items: AppDateItem[]) {
   return [...items].sort((a, b) => Number(isAllDay(b)) - Number(isAllDay(a)) || startMs(a) - startMs(b) || a.title.localeCompare(b.title, "ko"));
