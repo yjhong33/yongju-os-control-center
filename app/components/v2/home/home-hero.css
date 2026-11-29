@@ -93,7 +93,15 @@ html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: bright
 /* Profile photo: round, beside the greeting, with a soft ring so it reads on any sky. */
 .home-hero .v2-home-avatar { flex: none; display: block; width: 60px; height: 60px; margin: 0; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 3px var(--hh-line), 0 6px 18px rgb(30 24 60 / .18); }
 .home-hero .v2-home-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.home-hero .v2-home-avatar:focus-visible { outline: 2px solid var(--hh-ink); outline-offset: 3px; }
+.home-hero .v2-home-avatar-wrap { position: relative; flex: none; display: block; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.home-hero .v2-home-avatar-wrap:focus-visible { outline: 2px solid var(--hh-ink); outline-offset: 3px; }
+/* The badge pin, as on My page's avatar (2026-11-29): bottom-right, a little over the ring. */
+.home-hero .v2-home-avatar-badge { position: absolute; right: -5px; bottom: -3px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--v2-surface); box-shadow: 0 0 0 2px var(--v2-surface), 0 3px 8px -2px rgb(30 24 60 / .3); font-size: 14px; line-height: 1; }
+.home-hero .v2-home-avatar-badge[data-late] { animation: hh-badge-in 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes hh-badge-in { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .home-hero .v2-home-avatar-badge { animation: none; } }
+html[data-motion="reduce"] .home-hero .v2-home-avatar-badge { animation: none; }
 .home-hero-weather { display: flex; }
 .home-hero .hh-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 0; border: 0; background: none; color: var(--hh-sub); font-size: 12.5px; line-height: 18px; font-weight: 500; list-style: none; cursor: default; }
 .home-hero summary.hh-chip { cursor: pointer; }

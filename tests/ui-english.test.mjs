@@ -34,6 +34,7 @@ const NOT_UI = new Map([
   ['app/components/v2/calendar/home-calendar-aside.tsx', 'intended Korean (user request 2026-11-23): Korean weekday names when English dominant is off; English ones stay beside them'],
   ['app/components/v2/settings/my-records.tsx', 'intended Korean (user request 2026-11-24): Settings › 내 기록 in t(English, Korean) pairs'],
   ['app/profile/profile-screen.tsx', 'intended Korean (user request 2026-11-23): the friends\' My page follows the Korean reference screenshot'],
+  ['app/profile/badges.ts', 'intended Korean (2026-11-29): the badge names moved out of profile-screen.tsx, shared with Home'],
   ['app/components/v2/weather/current-location.ts', 'intended Korean (2026-11-23): the saved location label 현재 위치 shown on the friends\' Home weather'],
   ['app/onboarding/onboarding-flow.tsx', 'intended Korean (user design 2026-11-23, docs/onboarding/design): the friends\' onboarding is written in Korean'],
   ['app/components/v2/save-feedback.tsx', 'intended Korean (user request 2026-11-17): a Korean save button (저장) answers in Korean (저장됨)'],
