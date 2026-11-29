@@ -1,5 +1,9 @@
 # Project State
 
+## VALUE-PREVIEW-02 — locked insights and 예시 보기 (2026-11-29)
+
+- Frontend only on `claude/stoic-hopper-5olx2y` from friends edition `0f847ec`. Locked insight cards show days recorded toward them and open a read-only sheet of the same panels on the fictional demo records; no API, schema or onboarding change. First-screen preview stays removed. Verification and follow-ups: `TASKS/VALUE-PREVIEW-02.md`.
+
 ## Culio guest onboarding — local implementation (2026-11-29)
 
 - 2026-11-30 guest alignment: Google first, guest second, storage below; preview entry removed. Account and new guests share the same six-screen onboarding with device-only guest writes. Latest home/calendar54f6ddc preserved, final820/820 plus wizard/account/offline/transfer/browser checks Pass. Result: `docs/results/GUEST-ONBOARDING-ALIGN.md`.
