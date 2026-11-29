@@ -71,10 +71,12 @@ try{
  for(let i=1;i<xs.length;i++)assert.ok(xs[i][0]>=xs[i-1][1],'axis labels do not overlap');
  await p.locator('.ii-strength').screenshot({path:`${out}/05-strength-history-ahead.png`});
  // Facts only (user, 2026-11-29): no citation, no 근거 lines, no tap hints on the habit page.
+ const cite=p.locator('.ii-cite');assert.match(await cite.innerText(),/^\d+일째 · 66일이면 몸에 붙어요 — Lally$/);
+ assert.ok((await cite.boundingBox()).height<=20,'citation stays on one line');
  for(const [name,file] of [['한눈에','09-habit-glance'],['패턴','10-habit-pattern'],['다음 행동','11-habit-next']]){
   await p.getByRole('tab',{name:new RegExp('^'+name)}).click();await p.waitForTimeout(900);
   const text=await p.locator('main').innerText();
-  assert.doesNotMatch(text,/근거 ·|Lally|날짜를 누르면|추정치예요|비교해 드려요|이야기를 남기면/,`${name}: explanatory copy removed`);
+  assert.doesNotMatch(text,/근거 ·|Lally et al|날짜를 누르면|추정치예요|비교해 드려요|이야기를 남기면/,`${name}: explanatory copy removed`);
   await p.screenshot({path:`${out}/${file}.png`,fullPage:true});
  }
  checks.push({strengthWithHistory:await curve2.getAttribute('aria-label')});

@@ -251,6 +251,8 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         </div>
         <StrengthCurve series={strength.series} />
         <ol className="ii-stages" aria-label="단계">{(["seed", "sprout", "rooted", "auto"] as const).map(k => <li key={k} data-on={k === strength.stage || undefined} data-past={["seed", "sprout", "rooted", "auto"].indexOf(k) < ["seed", "sprout", "rooted", "auto"].indexOf(strength.stage) || undefined}>{STAGES[k].name}</li>)}</ol>
+        {/* One line (user, 2026-11-29): the day count and the 66-day figure with just the author's name. */}
+        <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · 66일이면 몸에 붙어요 — Lally</p>
       </section>
 
       {pin && <section className="ii-pin ii-rise" style={delay()} aria-label="나의 규칙"><PushPin size={16} weight="fill" aria-hidden="true" /><div><b>{pin.title}</b><span>{pin.body}</span></div>

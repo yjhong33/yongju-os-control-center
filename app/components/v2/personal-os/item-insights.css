@@ -144,7 +144,7 @@ html[data-motion="reduce"] .ii-gauge-fill { transition: none; }
 .ii-stages li { padding: 5px 0; border-radius: 999px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--v2-text-3); background: color-mix(in srgb, var(--v2-text) 5%, transparent); }
 .ii-stages li[data-past] { color: var(--v2-text-2); }
 .ii-stages li[data-on] { color: var(--v2-on-primary); background: linear-gradient(90deg, var(--ii-ring-a), var(--ii-ring-b)); box-shadow: 0 4px 14px -6px var(--v2-primary); }
-.ii-cite { margin: 0; font-size: 11.5px; line-height: 16px; color: var(--v2-text-3); }
+.ii-cite { margin: 0; overflow: hidden; font-size: 11.5px; line-height: 16px; color: var(--v2-text-3); white-space: nowrap; text-overflow: ellipsis; }
 .ii-cite b { color: var(--v2-text-2); }
 
 .ii-pin { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--v2-primary) 12%, var(--v2-surface)); border: 1px dashed color-mix(in srgb, var(--v2-primary) 45%, transparent); color: var(--v2-primary); }
