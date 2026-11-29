@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {createGuestRepository} from "@/lib/guest/storage.mjs";
 import Scenery from "../components/v2/home/scenery";
 import "../components/v2/home/scenery.css";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -9,7 +10,7 @@ import { saveCurrentLocation } from "@/app/components/v2/weather/current-locatio
 import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { addDays, kstToday } from "@/lib/personal-os/model.mjs";
-import { ItemIcon } from "@/app/components/v2/personal-os/item-icon";
+import { ItemIcon, AutomaticItemIcon } from "@/app/components/v2/personal-os/item-icon";
 import { FOCUS } from "@/app/components/v2/personal-os/habit-ideas";
 import "./fonts.css";
 
@@ -41,9 +42,9 @@ const WEEK_IDEAS = ["천천히, 꾸준히", "나를 돌보는 한 주", "작은 
 const HABIT_MAX = 5, HABIT_LEN = 30, WEEK_LEN = 40; // 30: the 30 Days item rule
 const NAME_MAX = 12;
 
-function readSaved(): Saved | null {
+function readSaved(key = ONBOARDING_KEY): Saved | null {
   try {
-    const raw = sessionStorage.getItem(ONBOARDING_KEY);
+    const raw = sessionStorage.getItem(key);
     const value = raw ? (JSON.parse(raw) as Saved) : null;
     const step = value ? normalizeStep(value.step) : null;
     return value && step ? { ...value, step } : null;
@@ -51,10 +52,10 @@ function readSaved(): Saved | null {
     return null;
   }
 }
-function writeSaved(value: Saved | null) {
+function writeSaved(value: Saved | null, key = ONBOARDING_KEY) {
   try {
-    if (value) sessionStorage.setItem(ONBOARDING_KEY, JSON.stringify(value));
-    else sessionStorage.removeItem(ONBOARDING_KEY);
+    if (value) sessionStorage.setItem(key, JSON.stringify(value));
+    else sessionStorage.removeItem(key);
   } catch {
     // Without storage the flow still works; only a reload mid-way starts over.
   }
@@ -129,7 +130,12 @@ function CloudChip({ label, index, on, onPick }: { label: string; index: number;
 }
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 
-export default function OnboardingFlow() {
+export default function OnboardingFlow({local=false}:{local?:boolean}) {
+  const HabitIcon=local?AutomaticItemIcon:ItemIcon;
+  const repo=useMemo(()=>createGuestRepository(),[]);
+  const savedKey=local?"culio-device-onboarding":ONBOARDING_KEY;
+  const persist=useCallback((value:Saved|null)=>writeSaved(value,savedKey),[savedKey]);
+  useEffect(()=>()=>{void repo.close();},[repo]);
   const [step, setStep] = useState<Step>("intro");
   const [name, setName] = useState("");
   const [error, setError] = useState<{ step: Step; text: string } | null>(null);
@@ -157,9 +163,18 @@ export default function OnboardingFlow() {
     if (!IS_FRIENDS) { window.location.replace("/"); return; }
     let alive = true;
     const url = new URL(window.location.href);
-    const saved = readSaved();
+    const saved = readSaved(savedKey);
     const again = url.searchParams.has("again");
     (async () => {
+      if(local){
+        try{const state=await repo.read();if(!alive)return;
+          if(state.deviceSetup?.completedAt){window.location.replace('/guest');return;}
+          setName(saved?.name??state.deviceSetup?.displayName??'');
+          setHabits(state.items.filter((i:{projectId:string})=>i.projectId===state.deviceSetup?.projectId).map((i:{label:string})=>i.label));
+          if(saved)setStep(saved.step);setReady(true);
+        }catch{if(alive){setError({step:'intro',text:'기기 저장소를 열지 못했어요. 새로고침해 다시 시도해 주세요.'});setReady(true);}}
+        return;
+      }
       const [profile, cal] = await Promise.all([
         readJson<ProfileRead>("/api/onboarding").catch(() => null),
         readJson<{ state?: string }>("/api/calendar/status").catch(() => null),
@@ -173,13 +188,13 @@ export default function OnboardingFlow() {
         setStep(saved.step);
         // Back from Google's calendar consent (Settings sends people here while an onboarding is in progress).
         if (saved.pending && (url.searchParams.has("calendar_error") || !CONNECTED.has(cal?.state ?? ""))) setError({ step: "connect", text: "캘린더를 연결하지 못했어요. 다시 시도하거나 나중에 해도 돼요." });
-        writeSaved({ ...saved, pending: null });
+        persist({ ...saved, pending: null });
       }
       if (url.search) window.history.replaceState(null, "", "/onboarding");
       setReady(true);
     })();
     return () => { alive = false; };
-  }, []);
+  }, [local,repo,savedKey,persist]);
 
   const go = useCallback((next: Step, nextName = name) => {
     setError(null);
@@ -187,14 +202,15 @@ export default function OnboardingFlow() {
     window.setTimeout(() => {
       setStep(next);
       setLeaving(false);
-      writeSaved(next === "ready" ? null : { step: next, name: nextName });
+      persist(next === "ready" ? null : { step: next, name: nextName });
     }, 320);
-  }, [name]);
+  }, [name,persist]);
 
   // The name field does not take focus by itself (2026-11-23): the keyboard opens only when the person taps the field.
 
   const finish = useCallback(async () => {
     const displayName = name.trim() || null;
+    if(local){if(saving)return;setSaving(true);setError(null);try{await repo.onboard({name:name.trim(),ensureProject:true,complete:true});go('ready');}catch{setError({step:'connect',text:'저장하지 못했어요. 다시 시도해 주세요.'});}finally{setSaving(false);}return;}
     // The 30 Days project is everyone's default project: create it now if the habits step was skipped (no-op otherwise).
     await thirtyDaysApi.bootstrap().catch(() => undefined);
     try {
@@ -204,7 +220,7 @@ export default function OnboardingFlow() {
       // The welcome stays reachable from Settings; the person still gets into the app.
     }
     go("ready");
-  }, [go, name]);
+  }, [go,name,local,repo,saving]);
 
   // Ready (2026-11-25): a short summary of what was set up — the 30 days, the habits, this week — and one button into
   // the app (it used to open the app by itself after 2.6 s, before anything could be read).
@@ -213,12 +229,13 @@ export default function OnboardingFlow() {
     if (step !== "ready") return;
     let alive = true;
     (async () => {
+      if(local){const state=await repo.read(),project=state.projects.find((p:{id:string})=>p.id===state.deviceSetup?.projectId);if(alive&&project)setSummary({start:project.start,end:project.end,items:state.items.filter((i:{projectId:string})=>i.projectId===project.id).map((i:{label:string})=>i.label)});return;}
       const projectId = await thirtyDaysApi.bootstrap();
       const view = await thirtyDaysApi.day(projectId);
       if (alive) setSummary({ start: view.experiment.startDate, end: view.experiment.endDate, items: view.items.map(item => item.label) });
     })().catch(() => undefined);
     return () => { alive = false; };
-  }, [step]);
+  }, [step,local,repo]);
 
 
   const submitName = (event: FormEvent) => { event.preventDefault(); if (name.trim()) go("habits", name.trim()); };
@@ -235,6 +252,7 @@ export default function OnboardingFlow() {
     if (saving) return;
     setSaving(true); setError(null);
     try {
+      if(local){await repo.onboard({name:name.trim(),labels:habits,ensureProject:true});go('week');return;}
       const projectId = await thirtyDaysApi.bootstrap();
       const existing = new Set((await thirtyDaysApi.day(projectId).catch(() => null))?.items.map(item => item.label) ?? []);
       for (const label of habits) if (!existing.has(label)) await thirtyDaysApi.addItem(projectId, label);
@@ -250,6 +268,7 @@ export default function OnboardingFlow() {
     setSaving(true); setError(null);
     try {
       const weekStart = weekStartOf(kstToday());
+      if(local){await repo.onboard({weekStart,weekTitle:title});go('connect');return;}
       const current = await readJson<{ item?: { version?: number; body?: string; title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
       // Only the title is set here; a theme already written this week keeps its notes (2026-11-24).
       if (current?.item?.title !== title) await readJson("/api/weekly-concepts", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart, title, body: current?.item?.body ?? "", expectedVersion: current?.item?.version ?? 0 }) });
@@ -262,12 +281,14 @@ export default function OnboardingFlow() {
   useEffect(() => {
     if (step !== "week") return;
     let alive = true;
+    if(local){void repo.read().then(state=>{if(alive)setWeek(current=>current||(state.deviceSetup?.weekStart===weekStartOf(kstToday())?state.deviceSetup.weekTitle:'')||WEEK_IDEAS[0]);},()=>{if(alive)setWeek(WEEK_IDEAS[0]);});return()=>{alive=false;};}
     readJson<{ item?: { title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStartOf(kstToday()))}`)
       // Nothing set yet: the first suggestion is picked, so one tap goes on (2026-11-26).
       .then(data => { if (alive) setWeek(current => current || data.item?.title || WEEK_IDEAS[0]); }, () => { if (alive) setWeek(current => current || WEEK_IDEAS[0]); });
     return () => { alive = false; };
-  }, [step]);
+  }, [step,local,repo]);
   const askPlace = async () => {
+    if(local)return;
     setPlace("busy"); setError(null);
     const { result } = await saveCurrentLocation();
     if (result === "saved") { setPlace("done"); return; }
@@ -275,8 +296,9 @@ export default function OnboardingFlow() {
     setError({ step: "connect", text: result === "denied" ? "위치 권한이 꺼져 있어요. 나중에 내 정보에서 다시 켤 수 있어요." : "위치를 확인하지 못했어요. 다시 시도해 주세요." });
   };
   const connectCalendar = () => {
+    if(local)return;
     setCalendar("busy");
-    writeSaved({ step: "connect", name, pending: "calendar" });
+    persist({ step: "connect", name, pending: "calendar" });
     window.location.assign("/api/calendar/connect");
   };
   const back = () => go(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
@@ -333,7 +355,7 @@ export default function OnboardingFlow() {
         {heading("반가워요", "어떻게 불러드릴까요?", "매일 아침, 이 이름으로 인사할게요")}
         <div className="cf-name cf-s4" data-filled={shownName ? "" : undefined}>
           <label htmlFor="cf-name" className="cf-sr">이름</label>
-          <input id="cf-name" className="cf-field cf-field-name" type="text" autoComplete="given-name" enterKeyHint="next" maxLength={NAME_MAX} placeholder="이름" value={name} onChange={event => { setName(event.target.value); writeSaved({ step: "name", name: event.target.value }); }} />
+          <input id="cf-name" className="cf-field cf-field-name" type="text" autoComplete="given-name" enterKeyHint="next" maxLength={NAME_MAX} placeholder="이름" value={name} onChange={event => { setName(event.target.value); persist({ step: "name", name: event.target.value }); }} />
         </div>
       </div></div>
       <div className="cf-actions cf-s5"><button type="submit" className="cf-btn" disabled={!name.trim()}>{shownName ? `${shownName}님, 반가워요` : "계속"}</button></div>
@@ -349,7 +371,7 @@ export default function OnboardingFlow() {
         </div>
         <div className="cf-habits cf-s4" role="group" aria-label={`${group.label} 습관`} key={group.key}>
           {[...group.habits, ...own].map((label, i) => <button key={label} type="button" className="cf-habit" style={{ ["--i" as string]: i }} aria-pressed={habits.includes(label)} disabled={!habits.includes(label) && habits.length >= HABIT_MAX} onClick={() => toggleHabit(label)}>
-            <span className="cf-habit-ico">{habits.includes(label) ? <Check /> : <ItemIcon label={label} size={18} />}</span><span className="cf-habit-label">{label}</span>
+            <span className="cf-habit-ico">{habits.includes(label) ? <Check /> : <HabitIcon label={label} size={18} />}</span><span className="cf-habit-label">{label}</span>
           </button>)}
         </div>
         <form className="cf-add cf-s4" onSubmit={event => { event.preventDefault(); addDraft(); }}>
@@ -391,17 +413,17 @@ export default function OnboardingFlow() {
             <span className="cf-conn-ico" aria-hidden="true">{ICONS.place}</span>
             <span className="cf-conn-text"><b>날씨</b><span>하늘이 오늘 날씨를 따라 바뀌어요</span></span>
             {place === "done" ? <span className="cf-conn-done"><Check />켜짐</span>
-              : <button type="button" className="cf-mini cf-conn-btn" disabled={place === "busy"} aria-busy={place === "busy" || undefined} onClick={() => void askPlace()}>{place === "busy" ? <Spinner /> : "허용"}</button>}
+              : <button type="button" className="cf-mini cf-conn-btn" disabled={local||place === "busy"} aria-busy={place === "busy" || undefined} onClick={() => void askPlace()}>{local?"로그인 후 설정":place === "busy" ? <Spinner /> : "허용"}</button>}
           </li>
           <li className="cf-conn-row" style={{ ["--i" as string]: 1 }} data-done={calendar === "done" || undefined}>
             <span className="cf-conn-ico" aria-hidden="true">{ICONS.calendar}</span>
             <span className="cf-conn-text"><b>Google 캘린더</b><span>오늘 일정을 홈에서 함께 봐요</span></span>
             {calendar === "done" ? <span className="cf-conn-done"><Check />연결됨</span>
-              : <button type="button" className="cf-mini cf-conn-btn" disabled={calendar === "busy"} aria-busy={calendar === "busy" || undefined} onClick={connectCalendar}>{calendar === "busy" ? <Spinner /> : "연결"}</button>}
+              : <button type="button" className="cf-mini cf-conn-btn" disabled={local||calendar === "busy"} aria-busy={calendar === "busy" || undefined} onClick={connectCalendar}>{local?"로그인 후 연결":calendar === "busy" ? <Spinner /> : "연결"}</button>}
           </li>
         </ul>
         {error?.step === "connect" ? <p className="cf-error cf-s4" role="alert">{error.text}</p>
-          : calendar !== "done" && <p className="cf-foot cf-conn-foot cf-s4">Google에서 ‘확인되지 않은 앱’이 보이면 ‘고급’ → ‘이동’을 눌러 주세요</p>}
+          : !local && calendar !== "done" && <p className="cf-foot cf-conn-foot cf-s4">Google에서 ‘확인되지 않은 앱’이 보이면 ‘고급’ → ‘이동’을 눌러 주세요</p>}
       </div></div>
       <div className="cf-actions cf-s5"><button type="button" className="cf-btn cf-btn-go" onClick={() => void finish()}>시작하기<span className="cf-btn-arrow"><Arrow /></span></button></div>
     </>;
@@ -413,7 +435,7 @@ export default function OnboardingFlow() {
           <p className="cf-letter-dates"><span>{md(summary?.start ?? today)}</span><i aria-hidden="true" /><span>{md(summary?.end ?? addDays(today, 29))}</span></p>
           <div className="cf-cells" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} data-today={i === 0 || undefined}>{i === 0 && <><b /><b /><b /><b /><b /></>}</i>)}</div>
           {(summary?.items.length ? summary.items : habits).length > 0 && <ul className="cf-letter-list">
-            {(summary?.items.length ? summary.items : habits).slice(0, 6).map((label, i) => <li key={label} style={{ ["--i" as string]: i }}><span className="cf-habit-ico"><ItemIcon label={label} size={16} /></span>{label}</li>)}
+            {(summary?.items.length ? summary.items : habits).slice(0, 6).map((label, i) => <li key={label} style={{ ["--i" as string]: i }}><span className="cf-habit-ico"><HabitIcon label={label} size={16} /></span>{label}</li>)}
           </ul>}
           {week.trim() && <p className="cf-letter-week"><span>이번 주</span>{week.trim()}</p>}
           {/* How a day goes (2026-11-26, user: "add the instructions onboarding needs"): three moments, in order. */}
@@ -427,12 +449,12 @@ export default function OnboardingFlow() {
           </div>
         </div>
       </div></div>
-      <div className="cf-actions cf-s5"><button type="button" className="cf-btn" onClick={() => window.location.assign("/")}>첫 하루 시작하기</button></div>
+      <div className="cf-actions cf-s5"><button type="button" className="cf-btn" onClick={() => window.location.assign(local?"/guest":"/")}>첫 하루 시작하기</button></div>
     </>;
   }
 
   return (
-    <div className="cf-root" lang="ko" data-private-shell-loading={ready ? undefined : ""} data-sunny={place === "done" || undefined}>
+    <div className="cf-root" data-onboarding-step={step} lang="ko" data-private-shell-loading={ready ? undefined : ""} data-sunny={place === "done" || undefined}>
       {/* 2026-11-24 (user: "onboarding in the same mood"): Home's dusk sky and landscape behind every step. */}
       <div className="cf-sky" aria-hidden="true">
         <span className="cf-sun" /><span className="cf-cloud cf-cloud1" /><span className="cf-cloud cf-cloud2" />
@@ -442,6 +464,7 @@ export default function OnboardingFlow() {
       </div>
       <main className="cf-main" data-leaving={leaving ? "" : undefined} key={step}>
         {top}
+        {error?.step==="intro"&&<p className="cf-error" role="alert">{error.text}</p>}
         {body}
       </main>
     </div>

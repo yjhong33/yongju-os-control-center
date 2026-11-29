@@ -116,6 +116,11 @@ const HUES: Record<string, string> = {
 export function ItemIcon({ label, id, size = 15 }: { label: string; id?: string; size?: number }) {
   const icons = useChosenIcons();
   const choice = id ? icons[id] : null;
+  return renderItemIcon(label,size,choice);
+}
+/** Device onboarding uses the same automatic glyph and colour without subscribing to account preferences. */
+export function AutomaticItemIcon({label,size=15}:{label:string;size?:number}){return renderItemIcon(label,size,null);}
+function renderItemIcon(label:string,size:number,choice:string|null){
   const key = keyFor(label, choice);
   // Rendered through createElement so the icon type is looked up, not declared, during render.
   const props = { className: "v2-item-icon", "data-hue": (key && HUES[key]) || "violet", size, weight: "duotone", "aria-hidden": true } as IconProps; // data-* passes through to the <svg>

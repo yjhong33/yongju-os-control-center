@@ -5,10 +5,10 @@ import {demoState,DEMO_ANCHOR} from '../lib/guest/demo.mjs';
 import {guestInsightInput,guestInsights,createGuestState,mutateGuest} from '../lib/guest/model.mjs';
 import {computeThirtyDayInsights} from '../lib/personal-os/thirty-days-insights.mjs';
 
-test('welcome keeps existing login and optional provider, with a smaller preview separate from the single guest primary',()=>{
+test('welcome keeps existing login and optional provider, with preview removed',()=>{
  const guest=landingPage({returnTo:'/',guestEnabled:true,kakao:true});
  assert.match(guest,/class="guest" href="\/guest">로그인 없이 시작하기/);
- assert.match(guest,/class="preview-link" href="\/guest\?demo=1&amp;tab=projects&amp;section=insights"/);
+ assert.doesNotMatch(guest,/class="preview-link"/);
  assert.match(guest,/class="google" href="\/auth\/login/);assert.match(guest,/class="kakao"/);
  const owner=landingPage({returnTo:'/',guestEnabled:false});assert.doesNotMatch(owner,/class="preview-link"|class="guest"/);
 });

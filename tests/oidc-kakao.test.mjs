@@ -46,7 +46,7 @@ test('googleAccountMatches: Google sign-in needs the same address; Kakao sign-in
 test('without Kakao keys nothing changes: no button, no Kakao routes, Google sign-in as before',async()=>{
  const h=await oidcWorkerFixture({bindings:{OIDC_OPEN_SIGNUP:'on'}});
  try{
-  const page=await(await h.fetch('/')).text();assert.ok(page.includes('Google로 계속하기'));assert.ok(!page.includes('카카오로 계속하기'));
+  const page=await(await h.fetch('/')).text();assert.ok(page.includes(process.env.APP_EDITION==='friends'?'Google로 로그인하기':'Google로 계속하기'));assert.ok(!page.includes('카카오로 계속하기'));
   assert.equal((await h.fetch('/auth/kakao/login')).status,404);assert.equal((await h.fetch('/auth/kakao/callback?code=x&state=y')).status,404);
   assert.equal((await h.login()).status,303);
  }finally{await h.close();}
@@ -61,7 +61,7 @@ test('malformed Kakao keys switch Kakao off and leave Google sign-in working',as
 test('open sign-up: a Kakao account joins, keeps its own data apart from Google accounts, and can be removed',async()=>{
  const k=kakaoServer(),h=await oidcWorkerFixture({bindings:{OIDC_OPEN_SIGNUP:'on',...KAKAO},outbound:k.outbound});
  try{
-  const page=await(await h.fetch('/')).text();assert.ok(page.indexOf('Google로 계속하기')<page.indexOf('카카오로 계속하기'),'Kakao button below Google');assert.ok(page.includes('href="/auth/kakao/login?returnTo=%2F"'));
+  const page=await(await h.fetch('/')).text();assert.ok(page.indexOf(process.env.APP_EDITION==='friends'?'Google로 로그인하기':'Google로 계속하기')<page.indexOf('카카오로 계속하기'),'Kakao button below Google');assert.ok(page.includes('href="/auth/kakao/login?returnTo=%2F"'));
   const {response,cookie,authorize}=await kakaoLogin(h,k,4242);
   assert.equal(authorize.origin+authorize.pathname,'https://kauth.kakao.com/oauth/authorize');
   assert.equal(authorize.searchParams.get('client_id'),KAKAO.KAKAO_CLIENT_ID);assert.equal(authorize.searchParams.get('redirect_uri'),'https://trial.example.test/auth/kakao/callback');assert.equal(authorize.searchParams.get('response_type'),'code');assert.ok(authorize.searchParams.get('state').length>=32);

@@ -152,7 +152,7 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
  * Bottom sheet on phones, centred dialog from 640px. Native modal <dialog>: the page behind is inert, focus stays inside,
  * Escape and a backdrop tap close it, and focus returns to the control that opened it.
  */
-export function Sheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ open, title, onClose, children, closeLabel = "Cancel" }: { open: boolean; title: string; onClose: () => void; children: ReactNode; closeLabel?: string }) {
   const ref = useRef<HTMLDialogElement>(null), returnTo = useRef<HTMLElement | null>(null);
   const titleId = useId();
   useEffect(() => {
@@ -164,7 +164,7 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
     onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>
     {open && <div className="v2-pos-sheet-box">
       <span className="v2-pos-sheet-grip" aria-hidden="true" />
-      <div className="v2-pos-sheet-head"><h2 id={titleId} className="v2-h2">{title}</h2><button type="button" className="v2-btn v2-btn-ghost" onClick={onClose}>Cancel</button></div>
+      <div className="v2-pos-sheet-head"><h2 id={titleId} className="v2-h2">{title}</h2><button type="button" className="v2-btn v2-btn-ghost" onClick={onClose}>{closeLabel}</button></div>
       {children}
     </div>}
   </dialog>;

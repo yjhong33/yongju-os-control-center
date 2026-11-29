@@ -1,7 +1,14 @@
 # Project State
 
+## VALUE-PREVIEW-02 — locked insights and 예시 보기 (2026-11-29)
+
+- Frontend only on `claude/stoic-hopper-5olx2y` from friends edition `0f847ec`. Locked insight cards show days recorded toward them and open a read-only sheet of the same panels on the fictional demo records; no API, schema or onboarding change. First-screen preview stays removed. Verification and follow-ups: `TASKS/VALUE-PREVIEW-02.md`.
+- VALUE-PREVIEW-03: the habit strength curve continues as a dotted line to 성공 (same formula, every counted day kept); a new habit shows that line from today instead of nothing. `TASKS/VALUE-PREVIEW-03.md`.
+
 ## Culio guest onboarding — local implementation (2026-11-29)
 
+- 2026-11-30 guest alignment: Google first, guest second, storage below; preview entry removed. Account and new guests share the same six-screen onboarding with device-only guest writes. Latest home/calendar54f6ddc preserved, final820/820 plus wizard/account/offline/transfer/browser checks Pass. Result: `docs/results/GUEST-ONBOARDING-ALIGN.md`.
+- Deployment requested by user: latest app510372c preserved; both deployment branches fast-forward to `a651970`. Final integrated816/816/build/types/bundle/browser Pass. CI/active Worker verification blocked by current environment network policy; do not treat push as deployment success. `docs/results/CULIO-ONBOARDING-RELEASE.md`.
 - Follow-up refinement: one primary guest start, small preview/login links, and the existing account insight charts reused by local/demo data without account API calls. Actual screen evidence and verification: `docs/results/CULIO-ONBOARDING-REFINEMENT.md`.
 - User confirmed this repository is Culio with its previous name. Independent `codex/culio-value-first-onboarding`, based on friends edition `6278b05`; guest local-first CRUD, isolated read-only examples and opt-in authenticated import. No production deployment, migration, real account import or deployment-branch push.
 - Contract and local verification/release limits: `docs/contracts/culio-value-first-onboarding.md`, `docs/results/CULIO-VALUE-FIRST-ONBOARDING.md`. Existing account authorization remains required; only friends edition exposes the data-free guest surface.
