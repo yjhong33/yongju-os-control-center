@@ -38,3 +38,42 @@ test('after two weeks: weekday rates, best and weakest day, and a two-week trend
   assert.ok(r.trend.delta > 0, 'the last two weeks are better');
   assert.ok(r.weeks.length >= 4 && r.weeks.every(w => w.eligible > 0));
 });
+
+import { habitStrength, habitLinks, weatherEffect, finishLine, tomorrowOutlook, milestones, nextPlans } from '../lib/personal-os/item-insights.mjs';
+
+test('habit strength rises with kept days, dips on a miss and ignores off days', () => {
+  const all = days('2026-11-01', Array(20).fill('done'));
+  const s = habitStrength({ byDate: all, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
+  assert.equal(s.series.length, 20); assert.ok(s.value > 60 && s.value < 70, `20 kept days ≈ 66, got ${s.value}`); assert.equal(s.stage, 'rooted');
+  const dipped = habitStrength({ byDate: { ...all, '2026-11-20': 'missed' }, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
+  assert.ok(dipped.value < s.value && dipped.value > 50, 'one miss dents it, not erases it');
+  const off = habitStrength({ byDate: { ...all, '2026-11-10': 'na' }, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
+  assert.equal(off.series.length, 19);
+});
+
+test('links: a keystone lifts the others; the partner moves the same way; the domino falls with it', () => {
+  const self = { itemId: 'a', label: '운동', byDate: days('2026-11-01', ['done', 'missed', 'done', 'missed', 'done', 'missed', 'done', 'missed', 'done', 'done']) };
+  const twin = { itemId: 'b', label: '물', byDate: self.byDate };
+  const other = { itemId: 'c', label: '독서', byDate: days('2026-11-01', ['done', 'done', 'done', 'done', 'done', 'done', 'done', 'done', 'done', 'done']) };
+  const r = habitLinks({ itemId: 'a', items: [self, twin, other], startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-11' });
+  assert.equal(r.kept.rate, 100); assert.equal(r.missed.rate, 50); assert.equal(r.lift, 50); assert.equal(r.keystone, true);
+  assert.equal(r.partner.label, '물'); assert.equal(r.partner.agree, 100);
+  assert.equal(r.domino.label, '물'); assert.equal(r.domino.missedTogether, 100);
+});
+
+test('weather effect, finish line, tomorrow, milestones and plans', () => {
+  const byDate = days('2026-11-01', ['done', 'missed', 'done', 'missed', 'done', 'done', 'done', 'missed', 'done', 'done', 'pending', 'pending']);
+  const weather = { '2026-11-01': { g: 'clear' }, '2026-11-02': { g: 'wet' }, '2026-11-03': { g: 'clear' }, '2026-11-04': { g: 'wet', tempMax: 2 } };
+  const w = weatherEffect({ byDate, startDate: '2026-11-01', endDate: '2026-11-12', today: '2026-11-11', weather, group: d => d.g });
+  assert.deepEqual([w.clear.rate, w.wet.rate, w.cold.days], [100, 0, 1]);
+  const f = finishLine({ byDate, startDate: '2026-11-01', endDate: '2026-11-12', today: '2026-11-11' });
+  assert.equal(f.done, 7); assert.equal(f.remaining, 2); assert.equal(f.total, 12); assert.equal(f.needed, 3); assert.equal(f.reachable, false);
+  const ins = computeItemInsights({ byDate, startDate: '2026-11-01', endDate: '2026-11-12', today: '2026-11-11' });
+  const t = tomorrowOutlook({ insights: ins, today: '2026-11-11' });
+  assert.ok(t.chance > 0 && t.chance <= 100 && ['high', 'mid', 'low'].includes(t.level));
+  const m = milestones({ insights: ins, strength: habitStrength({ byDate, startDate: '2026-11-01', endDate: '2026-11-12', today: '2026-11-11' }) });
+  assert.deepEqual(m.map(x => x.kind), ['streak', 'total', 'stage']); assert.ok(m.every(x => x.left > 0));
+  const plans = nextPlans({ label: '운동', insights: ins, links: null, weatherRates: { wet: { days: 3, rate: 20 }, clear: { days: 3, rate: 90 } }, causes: [{ cause: 'forgot', count: 3 }], finish: f });
+  assert.deepEqual(plans.map(p => p.id), ['anchor', 'rain']);
+  assert.ok(plans.every(p => p.evidence));
+});
