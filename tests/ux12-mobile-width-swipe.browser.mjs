@@ -62,10 +62,8 @@ try{
 
  // 3. Top fade: off on first view, on after scrolling, never hit, off again; it uses each theme's own page colour.
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');
- const fade=()=>p.evaluate(()=>{const f=document.querySelector('.v2-top-fade'),s=getComputedStyle(f);return {op:Number(s.opacity),pe:s.pointerEvents,hit:document.elementFromPoint(200,8)?.classList.contains('v2-top-fade'),bg:s.backgroundImage};});
- let f=await fade();assert.equal(f.op,0,'nothing faded on first view');
- await swipe(200,600,200,350);await p.waitForTimeout(400);f=await fade();assert.equal(f.op,1);assert.equal(f.pe,'none');assert.equal(f.hit,false,'fade never takes taps');
- await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);assert.equal((await fade()).op,0);
+ // The top scroll fade was removed (2026-11-30).
+ assert.equal(await p.locator('.v2-top-fade').count(),0,'no top fade');
 
  // 4–5. Patent tabs: order/labels; direct link, reload and back; pager swipes through every tab both ways, no wrap.
  const tabs=()=>p.getByRole('tablist',{name:'Project sections'}).getByRole('tab');

@@ -51,7 +51,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       <VisibleNavigation />
       <ScrollState />
       <AutoTheme friends={IS_FRIENDS} />
-      <div className="v2-top-fade" aria-hidden="true" />
+      {/* No top scroll fade (2026-11-30, user: "remove the top blur"); scroll-state.tsx still marks data-scrolled. */}
       <div className="v2-bottom-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">

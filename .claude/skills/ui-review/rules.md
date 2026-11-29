@@ -60,9 +60,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   must look like night; morning must be bright.
 - **V6 Marks on plain grounds**: logo, app icon and splash use the lavender mark, never a black tile; Android shows no
   extra splash.
-- **V8 Glass, not fog.** What scrolls under the status bar is frosted (blur + saturation, faint tint) only in the
-  status-bar strip plus a short feather — no page-colour slab over Home's sky, no tall blur smearing content below. The
-  same glass on every screen, both themes, only once scrolled. (2026-11-30: "투명블러 효과를 얘기한거였어")
+- **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under
+  the status bar (2026-11-30: a grey fog band, then a glass blur, then "상단 블러기능 삭제해줘").
 - **V9 Selected states are in the palette too**: segments, toggles and chips use violet-tinted fills in both themes
   (2026-11-30: Dark's selected 낮/밤 segment was a brown left from Round 5). Check controls below the fold, not only the
   first screen.

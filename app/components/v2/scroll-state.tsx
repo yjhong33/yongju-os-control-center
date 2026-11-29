@@ -4,8 +4,8 @@ import { endLaunch } from "./launch-screen";
 import { applyPrefs, readPrefs } from "./settings/preferences";
 
 /**
- * UX-11: marks <html data-scrolled> once the page has scrolled past 8px, which shows the top scroll fade
- * (.v2-top-fade). One passive listener, read in an animation frame, and the attribute changes only when the state
+ * UX-11: marks <html data-scrolled> once the page has scrolled past 8px (Home uses it for the page and status-bar colour;
+ * the top scroll fade it once showed was removed 2026-11-30). One passive listener, read in an animation frame, and the attribute changes only when the state
  * flips, so scrolling causes no React re-render.
  */
 export default function ScrollState() {

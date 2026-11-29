@@ -41,8 +41,8 @@ try{
  }
  // Layering: an open popover sits above the bar; the on-screen keyboard state hides the bar.
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');
- const z=await p.evaluate(()=>{const v=e=>Number(getComputedStyle(document.querySelector(e)).zIndex);return {fade:v('.v2-top-fade'),bar:v('nav.v2-tabs'),notice:v('.v2-notice')};});
- assert.ok(z.fade<z.bar&&z.bar<z.notice,'fade < bar < notice '+JSON.stringify(z));
+ const z=await p.evaluate(()=>{const v=e=>Number(getComputedStyle(document.querySelector(e)).zIndex);return {bar:v('nav.v2-tabs'),notice:v('.v2-notice')};});
+ assert.ok(z.bar<z.notice,'bar < notice '+JSON.stringify(z));
  await p.getByRole('button',{name:'Add',exact:true}).click();const menu=p.getByRole('menu');await menu.waitFor();
  assert.ok(Number(await menu.evaluate(e=>getComputedStyle(e).zIndex))>z.notice,'popover above notices and bar');await p.keyboard.press('Escape');
  await p.evaluate(()=>document.documentElement.setAttribute('data-keyboard','open'));await p.waitForTimeout(250);
@@ -51,10 +51,8 @@ try{
 
  // 2. Top scroll fade: off at the top (nothing pre-faded), on after scrolling, never takes taps, off again at the top.
  await p.goto(origin+'/');await p.waitForLoadState('networkidle');
- const fade=()=>p.evaluate(()=>{const f=document.querySelector('.v2-top-fade'),s=getComputedStyle(f);return {op:Number(s.opacity),pe:s.pointerEvents,h:f.getBoundingClientRect().height,hit:document.elementFromPoint(200,10)?.classList.contains('v2-top-fade')};});
- let f=await fade();assert.equal(f.op,0,'not faded on first view');assert.equal(f.pe,'none');
- await p.evaluate(()=>scrollTo(0,300));await p.waitForTimeout(400);f=await fade();assert.equal(f.op,1,'fade shows after scrolling');assert.equal(f.hit,false,'fade never receives taps');assert.ok(f.h>=30&&f.h<=60);
- await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);assert.equal((await fade()).op,0,'gone again at the top');
+ // The top scroll fade was removed (2026-11-30, user: "remove the top blur"): nothing is drawn over the status bar.
+ assert.equal(await p.locator('.v2-top-fade').count(),0,'no top fade');
 
  // 3. Graphite surfaces: page, card and elevated steps differ; cards carry a role tint; weekly theme leads its card.
  const surf=await p.evaluate(()=>{const L=c=>{const m=c.match(/[\d.]+/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*m[0]+.7152*m[1]+.0722*m[2];};
