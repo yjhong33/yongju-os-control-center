@@ -38,3 +38,11 @@ P0 tests: persistent guest CRUD/checks/offline/storage failure, 7/30/90 parity a
 ## Minimal measurement contract (P1, not enabled collection)
 
 No existing consented analytics was identified for this flow; no SDK, outbound tracking, or production collection is enabled. Optional future events: welcome_viewed, guest_started, first_record_saved, help_opened, demo_opened, demo_period_changed, demo_exited, account_link_started, migration_succeeded, migration_failed. Allowed metadata: coarse duration bucket,7/30/90 period, enum outcome/error class, bounded count bucket. No guest UUID, account marker, record ID/title/body, email/token, precise activity timestamp or device fingerprint. Retention and conversion are hypotheses, not measured improvements. Local browser tests record path counts and synthetic outcomes only.
+
+## 2026-11-29 — 시작 화면과 실제 차트 재사용
+
+친구용 welcome은 `로그인 없이 시작하기`만 primary pill로 강조한다. `기록이 쌓이면 어떤 모습일까요? ↗`는 44px 터치 영역을 가진 작은 텍스트 링크로 `/guest?demo=1&tab=projects&section=insights`에 진입한다. 기존 Google/Kakao 인증 경로와 안전한 returnTo는 유지하며 visual hierarchy만 낮춘다. 개인용 gateway는 guest 진입을 열지 않는다.
+
+게스트·예시는 account의 `ThirtyDaysInsightPanels`를 재사용한다. account wrapper의 owner-scoped record/weather/reflection 읽기와 로컬 입력 adapter는 분리한다. 로컬 패널은 API fetcher, 계정 항목 링크, 날씨 비교, 서버 회고, 계정 수정 CTA를 마운트하지 않는다. 7/30/90일은 동일 local history를 잘라 사용한다. 날짜별 막대/3일 평균선, 요일별 막대(관측14일 이상), 항목별 달성률, 회복력, 연속 기록의 집계·DOM·팔레트는 기존 account와 동일하다. 실제 관측 날짜 수와 예정된 날짜의 달성률 분모를 구분한다. 기기 원본/예시 불변성/계정 연결 계약은 그대로다.
+
+애니메이션은 기존 chart CSS와 `prefers-reduced-motion`/앱 동작 줄이기를 따른다. 예시 화면에서 외부 날씨·Google·Gmail 호출을 하지 않으며 합성 예시 수치를 실제 사용자 성과로 표시하지 않는다.

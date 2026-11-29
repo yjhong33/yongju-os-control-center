@@ -2,6 +2,7 @@
 
 ## Culio guest onboarding — local implementation (2026-11-29)
 
+- Follow-up refinement: one primary guest start, small preview/login links, and the existing account insight charts reused by local/demo data without account API calls. Actual screen evidence and verification: `docs/results/CULIO-ONBOARDING-REFINEMENT.md`.
 - User confirmed this repository is Culio with its previous name. Independent `codex/culio-value-first-onboarding`, based on friends edition `6278b05`; guest local-first CRUD, isolated read-only examples and opt-in authenticated import. No production deployment, migration, real account import or deployment-branch push.
 - Contract and local verification/release limits: `docs/contracts/culio-value-first-onboarding.md`, `docs/results/CULIO-VALUE-FIRST-ONBOARDING.md`. Existing account authorization remains required; only friends edition exposes the data-free guest surface.
 

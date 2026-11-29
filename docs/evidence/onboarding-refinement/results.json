@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "theme": "light",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "overflow": 0
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "overflow": 0
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "case": "authenticated-account",
+      "rate": 79,
+      "allDays": 30,
+      "recentDays": 7,
+      "weatherTab": true
+    }
+  ],
+  "issues": [],
+  "requests": []
+}
