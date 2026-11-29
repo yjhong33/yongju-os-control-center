@@ -90,6 +90,9 @@ html[data-theme="dark"] .home-hero[data-period="night"]::before { filter: bright
 .home-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; }
 .home-hero-date { margin: 0; font-size: 13px !important; line-height: 18px !important; letter-spacing: -.01em; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hh-sub); }
 .home-hero-greeting { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1.22; font-weight: 700; letter-spacing: -.03em; color: var(--hh-ink); overflow-wrap: anywhere; text-wrap: balance; }
+/* Name small on top, the greeting line large under it (2026-11-29). */
+.home-hero-greeting .hh-name { display: block; margin-bottom: 4px; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; opacity: .78; }
+.home-hero-greeting .hh-line { display: block; font-size: clamp(24px, 6.6vw, 30px); line-height: 1.28; word-break: keep-all; text-wrap: balance; }
 /* Profile photo: round, beside the greeting, with a soft ring so it reads on any sky. */
 .home-hero .v2-home-avatar { flex: none; display: block; width: 60px; height: 60px; margin: 0; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 3px var(--hh-line), 0 6px 18px rgb(30 24 60 / .18); }
 .home-hero .v2-home-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
