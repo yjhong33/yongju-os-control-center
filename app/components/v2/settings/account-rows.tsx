@@ -6,6 +6,7 @@ import { notify } from "../notice";
 import { gmailErrorText } from "./gmail-errors";
 import { Group, SelectRow, SwitchRow, Tile } from "./settings-list";
 import { useT } from "./preferences";
+import { setFollowLocation } from "../weather/current-location";
 
 /* Rows of the Settings main list and the Mail page that read or save account data through the existing APIs. */
 
@@ -82,6 +83,7 @@ export function WeatherRow() {
   const save = (label: string) => {
     const picked = locations?.find(l => l.label === label);
     if (!picked) return;
+    setFollowLocation(false); // a city picked here stays put (Home stops following the phone's position)
     setBusy(true);
     fetch("/api/weather/location", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ label: picked.label, latitude: picked.latitude, longitude: picked.longitude, expectedVersion: current?.version ?? 0 }) })
       .then(async r => { const b = await r.json().catch(() => null) as { ok?: boolean } | null; if (!r.ok || !b?.ok) throw new Error(); })

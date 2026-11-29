@@ -17,7 +17,7 @@ import { HeroMentor } from "../mentor/mentor-note";
 import "./scenery.css";
 import "./home-hero.css";
 import "../weather/dynamic-sky.css";
-import { GENERIC_PLACE, upgradeGenericLabel } from "../weather/current-location";
+import { GENERIC_PLACE, followLocation, upgradeGenericLabel } from "../weather/current-location";
 import { SEOUL, periodAt, type Period } from "./sun";
 
 /**
@@ -101,7 +101,16 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       // "현재 위치" saved before city names existed reads as the city (and is saved as it, once) — 2026-11-28.
       .then(res => { const at = res?.location; if (alive && at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude)) setPlace({ latitude: at.latitude, longitude: at.longitude }); return res; })
       .then(async res => res?.location?.label === GENERIC_PLACE ? { ...res, location: { ...res.location, label: await upgradeGenericLabel(res.location) } } : res)
-      .then(res => { if (alive) setWeather(summarizeWeather(res) as Summary); }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
+      .then(res => {
+        if (!alive) return;
+        setWeather(summarizeWeather(res) as Summary);
+        // A place set with "Use my location" follows the person: moved more than 2 km → saved and read again (2026-11-29).
+        if (res?.location) void followLocation(res.location).then(moved => {
+          if (!moved || !alive) return;
+          setPlace({ latitude: moved.latitude, longitude: moved.longitude });
+          fetch("/api/weather", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(next => { if (alive && next) setWeather(summarizeWeather(next) as Summary); }, () => undefined);
+        });
+      }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per visit
   }, []);
