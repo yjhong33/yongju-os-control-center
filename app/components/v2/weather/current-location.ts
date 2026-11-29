@@ -21,11 +21,11 @@ function position(maximumAge = 0): Promise<GeolocationPosition> {
 /**
  * Following the person (2026-11-29, user: "the friends' app weather location doesn't update"): a place chosen with "Use my
  * location" now follows them. On this device only ("yj-weather-follow": "1" follow, "0" a city picked in Settings), Home
- * re-reads the position at most every 20 minutes — only when location permission is already granted, never asking — and
+ * re-reads the position when the app opens and then once an hour — only when location permission is already granted, never asking — and
  * saves the new city when they have moved more than 2 km. Before this, a tap re-used a position up to 10 minutes old, so
  * setting it again after a move kept the old city.
  */
-const FOLLOW_KEY = "yj-weather-follow", FOLLOW_AT_KEY = "yj-weather-follow-at", FOLLOW_EVERY = 20 * 60_000, MOVED_KM = 2;
+const FOLLOW_KEY = "yj-weather-follow", FOLLOW_AT_KEY = "yj-weather-follow-at", FOLLOW_EVERY = 60 * 60_000, MOVED_KM = 2;
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 export const setFollowLocation = (on: boolean) => store.set(FOLLOW_KEY, on ? "1" : "0");
 const km = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) => {
@@ -38,7 +38,8 @@ async function granted(): Promise<boolean> {
 }
 
 /** Home: the saved place, moved to where the person is now when it follows them. Returns the new place, or null. */
-export async function followLocation(saved: Saved): Promise<Saved | null> {
+/** `force`: the app was just opened, so the hourly limit doesn't apply (2026-11-29, user: "on open and once an hour"). */
+export async function followLocation(saved: Saved, force = false): Promise<Saved | null> {
   let mode = store.get(FOLLOW_KEY);
   if (mode === null) { // saved before this existed: a Settings city has that city's exact coordinates
     const presets = await fetch("/api/weather/locations", { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) as { items?: Array<{ latitude: number; longitude: number }> } | null;
@@ -46,10 +47,10 @@ export async function followLocation(saved: Saved): Promise<Saved | null> {
     mode = presets.items.some(l => l.latitude === saved.latitude && l.longitude === saved.longitude) ? "0" : "1";
     store.set(FOLLOW_KEY, mode);
   }
-  if (mode !== "1" || Date.now() - Number(store.get(FOLLOW_AT_KEY) ?? 0) < FOLLOW_EVERY || !(await granted())) return null;
+  if (mode !== "1" || !force && Date.now() - Number(store.get(FOLLOW_AT_KEY) ?? 0) < FOLLOW_EVERY || !(await granted())) return null;
   store.set(FOLLOW_AT_KEY, String(Date.now()));
   let here: GeolocationPosition;
-  try { here = await position(300_000); } catch { return null; }
+  try { here = await position(0); } catch { return null; }
   const round = (value: number) => Math.round(value * 100) / 100;
   const next = { latitude: round(here.coords.latitude), longitude: round(here.coords.longitude) };
   if (km(saved, next) < MOVED_KM) return null;

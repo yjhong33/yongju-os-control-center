@@ -32,6 +32,8 @@ type Summary = { state: string; text: string; detail: string | null; code: numbe
 type Concept = { title: string; body: string; projectIds?: string[]; version?: number };
 type Kind = "clear" | "cloud" | "rain" | "snow" | "fog" | "storm" | "none";
 
+/** The position is checked on the first Home of each app launch, whatever the hourly limit says. */
+let launchChecked = false;
 /** Minutes after midnight KST. */
 const kstMinutes = () => { const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number); return h * 60 + m; };
 export function weatherKind(code: number | null): Kind {
@@ -94,25 +96,37 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   // The sky follows sunrise and sunset at the weather location (Seoul until one is saved) — sun.ts, 2026-11-28.
   const [place, setPlace] = useState(SEOUL);
   const [weather, setWeather] = useState<Summary | null>(null);
+  // Weather and a followed location (2026-11-29, user: "update when the app opens and once an hour"): read on every
+  // visit; the position is checked on the app's first Home of this launch, and both are read again every hour while
+  // the app is open, or on coming back to it after an hour.
   useEffect(() => {
-    let alive = true;
-    fetch("/api/weather", { cache: "no-store" })
-      .then(r => (r.status === 404 ? null : r.json() as Promise<{ location?: { label: string; latitude: number; longitude: number; version: number } } | null>))
-      // "현재 위치" saved before city names existed reads as the city (and is saved as it, once) — 2026-11-28.
-      .then(res => { const at = res?.location; if (alive && at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude)) setPlace({ latitude: at.latitude, longitude: at.longitude }); return res; })
-      .then(async res => res?.location?.label === GENERIC_PLACE ? { ...res, location: { ...res.location, label: await upgradeGenericLabel(res.location) } } : res)
-      .then(res => {
-        if (!alive) return;
-        setWeather(summarizeWeather(res) as Summary);
-        // A place set with "Use my location" follows the person: moved more than 2 km → saved and read again (2026-11-29).
-        if (res?.location) void followLocation(res.location).then(moved => {
-          if (!moved || !alive) return;
-          setPlace({ latitude: moved.latitude, longitude: moved.longitude });
-          fetch("/api/weather", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(next => { if (alive && next) setWeather(summarizeWeather(next) as Summary); }, () => undefined);
-        });
-      }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per visit
+    let alive = true, readAt = 0;
+    const read = (force: boolean) => {
+      readAt = Date.now();
+      fetch("/api/weather", { cache: "no-store" })
+        .then(r => (r.status === 404 ? null : r.json() as Promise<{ location?: { label: string; latitude: number; longitude: number; version: number } } | null>))
+        // "현재 위치" saved before city names existed reads as the city (and is saved as it, once) — 2026-11-28.
+        .then(res => { const at = res?.location; if (alive && at && Number.isFinite(at.latitude) && Number.isFinite(at.longitude)) setPlace({ latitude: at.latitude, longitude: at.longitude }); return res; })
+        .then(async res => res?.location?.label === GENERIC_PLACE ? { ...res, location: { ...res.location, label: await upgradeGenericLabel(res.location) } } : res)
+        .then(res => {
+          if (!alive) return;
+          setWeather(summarizeWeather(res) as Summary);
+          // A place set with "Use my location" follows the person: moved more than 2 km → saved and read again.
+          if (res?.location) void followLocation(res.location, force).then(moved => {
+            if (!moved || !alive) return;
+            setPlace({ latitude: moved.latitude, longitude: moved.longitude });
+            fetch("/api/weather", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(next => { if (alive && next) setWeather(summarizeWeather(next) as Summary); }, () => undefined);
+          });
+        }, () => { if (alive) setWeather({ state: "error", text: t("Weather unavailable", "날씨 확인 불가"), detail: null, code: null, attribution: null, tone: "danger" }); });
+    };
+    read(!launchChecked);
+    launchChecked = true;
+    const HOUR = 60 * 60_000;
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") read(true); }, HOUR);
+    const back = () => { if (document.visibilityState === "visible" && Date.now() - readAt >= HOUR) read(true); };
+    document.addEventListener("visibilitychange", back);
+    return () => { alive = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", back); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once per visit
   }, []);
   const period: Period = minutes === null ? "day" : periodAt(today, minutes, place);
   // Under the status bar (2026-11-25, user: "the top still looks blurred"): an installed iPhone app softens the strip under
