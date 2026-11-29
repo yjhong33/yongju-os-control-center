@@ -120,7 +120,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
-    <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">
+    {local && <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">
       <Head id="ins-items" title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
         {/* Each habit opens its own 현황 (2026-11-29). */}
@@ -129,7 +129,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${item.rate}%`, animationDelay: `${120 + index * 40}ms` }} /></span>
         </ItemMeterLink>
       </li>)}</ul>}
-    </section>
+    </section>}
 
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-recovery">

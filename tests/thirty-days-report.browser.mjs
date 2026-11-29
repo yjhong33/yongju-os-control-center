@@ -27,7 +27,7 @@ try{await h.login();
  const p=await c.newPage();
  await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);
  const rep=p.locator('section.v2-30d-report');await rep.waitFor({timeout:20000});await rep.getByText('30일 리포트').waitFor();
- const rates=await rep.locator('.v2-30d-report-items li').evaluateAll(ls=>ls.map(l=>[l.querySelector('.v2-30d-report-label').textContent,l.querySelector('b').textContent]));
+ const rates=await rep.locator('.v2-30d-rate').evaluateAll(ls=>ls.map(l=>[l.querySelector('.v2-30d-rate-label').firstChild.textContent,l.querySelector('.v2-30d-rate-num b').textContent]));
  const rate=l=>rates.find(r=>r[0]===l)?.[1];
  assert.equal(rate('기상 6:35'),'100%');assert.equal(rate('손톱 안 물기'),'0%');assert.ok(/^\d+%$/.test(rate('물 마시기')),JSON.stringify(rates));
  await rep.screenshot({path:`${out}/report.png`});

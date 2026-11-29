@@ -7,7 +7,7 @@ import ConfirmDialog from "../confirm-dialog";
 import { notify } from "../notice";
 import { ItemSheet } from "./thirty-days-manage";
 import { EVERY_DAY, thirtyDaysApi, type ThirtyDayListItem } from "./thirty-days-data";
-import { warmChallenge } from "./item-insights-data";
+import { rememberReturn, warmChallenge } from "./item-insights-data";
 
 /** 현황 보기: one habit's own insights (thirty-days-item-insights.tsx), on the challenge's own address. */
 // Always with the challenge's id (also the original one), so the page finds what ⋮ read ahead under that id.
@@ -37,7 +37,7 @@ export default function ItemMenu({ projectId, item, canDelete = true, onChanged,
   // Touching ⋮ starts 현황 보기's reads, so the page is usually ready when it opens (2026-11-29).
   return <span className="v2-item-menu" onPointerDown={() => warmChallenge(projectId)} onFocus={() => warmChallenge(projectId)}>
     <PopoverMenu label={`${item.label} 메뉴`} title={item.label} triggerClassName={`v2-icon-btn ${className}`} items={[
-      { key: "insights", label: "현황 보기", icon: BarChart3, onSelect: () => router.push(itemInsightsHref(projectId, item.id)) },
+      { key: "insights", label: "현황 보기", icon: BarChart3, onSelect: () => { rememberReturn(); router.push(itemInsightsHref(projectId, item.id)); } },
       { key: "edit", label: "수정", icon: Pencil, onSelect: () => setEditing(true) },
       { key: "delete", label: "삭제", icon: Trash2, danger: true, separatorBefore: true, disabled: !canDelete, onSelect: () => setConfirming(true) },
     ]}><MoreVertical size={16} aria-hidden="true" /></PopoverMenu>

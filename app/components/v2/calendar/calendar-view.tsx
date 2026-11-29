@@ -180,21 +180,22 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
 
   // Month fills the screen down to the tab bar (phones) or the window (desktop): each row gets an equal share, and the number
   // of event lines per day follows from that height. Measured, not guessed, so it holds for any header or alert above.
-  const [fit, setFit] = useState<{ rowH: number; lanes: number } | null>(null);
+  const [fit, setFit] = useState<{ rowH: number; lanes: number; spare: number } | null>(null);
   useClientLayoutEffect(() => {
     if (view !== "month") return;
     const measure = () => {
       const el = monthRef.current;
       if (!el || document.documentElement.dataset.keyboard === "open") return;
       const css = getComputedStyle(el), num = (name: string, fallback: number) => parseFloat(css.getPropertyValue(name)) || fallback;
-      const head = num("--cal-head", 28), lane = num("--cal-lane", 16), min = num("--cal-row-min", 72), gap = num("--cal-bottom", 8);
+      const head = num("--cal-head", 28), lane = num("--cal-lane", 16), min = num("--cal-row-min", 72), gap = num("--cal-bottom", 8), week = num("--cal-week", 13);
       const weekdays = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
       const top = el.getBoundingClientRect().top + window.scrollY + weekdays;
       const tabs = document.querySelector<HTMLElement>(".v2-tabs");
       const floor = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect().top : window.innerHeight;
       const rowH = Math.max(min, Math.floor((floor - gap - top) / grid.length));
-      const next = { rowH, lanes: Math.max(1, Math.floor((rowH - head) / lane)) };
-      setFit(prev => prev && prev.rowH === next.rowH && prev.lanes === next.lanes ? prev : next);
+      const lanes = Math.max(1, Math.floor((rowH - head) / lane));
+      const next = { rowH, lanes, spare: rowH - head - lanes * lane - week };
+      setFit(prev => prev && prev.rowH === next.rowH && prev.lanes === next.lanes && prev.spare === next.spare ? prev : next);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -206,6 +207,9 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, [view, grid.length, narrow]);
   const laneCount = fit?.lanes ?? (narrow ? 2 : 3);
+  // The week label (W49) sits bottom-left in each row's first cell (its height is --cal-week); that cell gives up its last
+  // title line when the row has no room left under the titles, so the label never covers one.
+  const firstLaneCount = fit && fit.spare >= 0 ? laneCount : Math.max(1, laneCount - 1);
 
   // Swipe the calendar: the period follows the finger, then the next / previous one slides in (or it springs back).
   // Mostly-vertical drags stay a page scroll.
@@ -346,12 +350,14 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                     const inMonth = iso.slice(0, 7) === month;
                     const cellLanes = lanes[r][c];
                     // Every lane fits, or all but one and a "+N" for the rest.
-                    const shown = cellLanes.length <= laneCount ? cellLanes : cellLanes.slice(0, Math.max(0, laneCount - 1));
+                    const cap = c === 0 ? firstLaneCount : laneCount;
+                    const shown = cellLanes.length <= cap ? cellLanes : cellLanes.slice(0, Math.max(0, cap - 1));
                     const more = cellLanes.length - shown.length > 0 ? cellLanes.slice(shown.length).filter(Boolean).length : 0;
                     return (
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
                         aria-label={`${withHoliday(formatDay(iso), iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-tone={dayTone(iso)} title={holidayOn(iso) ?? undefined}
                         onClick={() => { select(iso); switchView("day"); }}>
+                        {c === 0 && <span className="v2-num v2-cal-wk" aria-hidden="true">W<b>{weekOfYear(weekRow)}</b></span>}
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
                         {/* Short titles, one line each, as many as the row height allows (aria-hidden; the full titles are in the
                             cell's accessible name and the day view). A multi-day event is one bar across its days in the week:
@@ -456,6 +462,14 @@ function ItemButton({ item, selected, onSelect }: { item: AppDateItem; selected:
 const isAllDay = (item: AppDateItem) => item.kind !== "google" || item.time === ALL_DAY;
 /** All-day first (app dates, then Google all-day), then timed events by when they start — compared as instants, not as
  *  text: Google can send "+09:00" and "Z" times side by side, which sorted 17:00 before 08:00 (user, 2026-11-27). */
+/** The row's week of the year, read from its Thursday (ISO 8601), so a Sunday- or Monday-first row gets the same number and a
+ *  row across New Year belongs to the year holding most of its days (2026-11-29). */
+function weekOfYear(row: string[]) {
+  const thu = row.find(iso => new Date(`${iso}T00:00:00Z`).getUTCDay() === 4) ?? row[3];
+  const d = new Date(`${thu}T00:00:00Z`);
+  return Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86_400_000 / 7) + 1;
+}
+
 const startMs = (item: AppDateItem) => { const t = Date.parse(item.google?.start ?? ""); return Number.isFinite(t) ? t : 0; };
 function sortDay(items: AppDateItem[]) {
   return [...items].sort((a, b) => Number(isAllDay(b)) - Number(isAllDay(a)) || startMs(a) - startMs(b) || a.title.localeCompare(b.title, "ko"));
