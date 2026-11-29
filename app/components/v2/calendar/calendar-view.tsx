@@ -352,7 +352,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}
                         aria-label={`${withHoliday(formatDay(iso), iso)}${cellItems.length ? ` · ${cellItems.length} ${cellItems.length === 1 ? "item" : "items"}: ${cellItems.map(i => i.title).join(", ")}` : ""}`} className="v2-cal-cell" data-out={!inMonth || undefined} data-tone={dayTone(iso)} title={holidayOn(iso) ?? undefined}
                         onClick={() => { select(iso); switchView("day"); }}>
-                        {c === 0 && <span className="v2-num v2-cal-wk" aria-hidden="true"><b>{weekOfYear(weekRow)}</b>{t("wk", "주")}</span>}
+                        {c === 0 && <span className="v2-num v2-cal-wk" aria-hidden="true">W<b>{weekOfYear(weekRow)}</b></span>}
                         <span className="v2-num v2-cal-cell-n">{Number(iso.slice(8))}</span>
                         {/* Short titles, one line each, as many as the row height allows (aria-hidden; the full titles are in the
                             cell's accessible name and the day view). A multi-day event is one bar across its days in the week:
