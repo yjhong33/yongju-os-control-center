@@ -12,6 +12,10 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/components/v2/guest/context-help.tsx', 'Culio onboarding: Korean-default contextual help with t(English, Korean) pairs; browser locale coverage'],
+  ['app/components/v2/guest/dialog.tsx', 'Culio onboarding: bilingual accessible dialog close label in t(English, Korean)'],
+  ['app/components/v2/guest/guest-workspace.tsx', 'Culio onboarding: Korean-default local UI, t(English, Korean) pairs and paired title tables; browser locale coverage'],
+  ['app/components/v2/personal-os/insight-summary.tsx', 'Shared account/guest/demo summary: bilingual t(English, Korean) labels; existing Korean summary preserved'],
   ['app/components/v2/home/focus.mjs', 'ordering only: home-view uses buildNowList for card order; its badge/reason text is never rendered'],
   ['app/components/sidebar-nav.tsx', 'legacy, not imported'],
   ['app/components/mobile-nav.tsx', 'legacy, not imported'],
@@ -24,6 +28,7 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/thirty-days-screen.tsx', 'intended Korean (user request 2026-11-12): the 30 Days record screen is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-manage.tsx', 'intended Korean (user request 2026-11-12): the 30 Days list manager is part of the Korean record screen'],
   ['app/components/v2/personal-os/item-icon.tsx', 'Korean keywords that pick a to-do icon from the item name (matching data, not UI text)'],
+  ['app/components/v2/personal-os/thirty-days-insight-panels.tsx', 'existing Korean account insight panels reused unchanged by the local source'],
   ['app/components/v2/personal-os/thirty-days-insights.tsx', 'intended Korean (user request 2026-11-12): the 30 Days insights tab is written in Korean'],
   ['app/components/v2/personal-os/thirty-days-reflections.tsx', 'intended Korean (user request 2026-11-15): the reflections list in the 30 Days insights tab is written in Korean'],
   ['app/settings/settings-screen.tsx', 'intended Korean (user request 2026-11-23): friends\' Settings reads in Korean unless English dominant is on; every Korean text sits beside its English one in t()'],

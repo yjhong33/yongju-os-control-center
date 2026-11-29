@@ -1,3 +1,4 @@
+import {createGuestImportApi} from '../lib/guest/import-api.mjs';
 import {createWeatherDailyApi} from '../lib/weather/daily-api.mjs';
 import {createCalendarChecksApi} from '../lib/calendar/checks-api.mjs';
 import {createLocalEventsApi} from '../lib/calendar/local-events-api.mjs';
@@ -36,6 +37,7 @@ import {createItemIconsApi} from '../lib/personal-os/item-icons-api.mjs';
 import {IS_FRIENDS} from '../lib/app-edition.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
+ if(path==='/api/account/guest-import')return createGuestImportApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/onboarding')return createOnboardingApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/life/item-icons')return createItemIconsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/profile'||path==='/api/profile/invite'||path==='/api/profile/photo')return createProfileApi({getUser:async()=>user,getDb:()=>env.DB,env})(request);
