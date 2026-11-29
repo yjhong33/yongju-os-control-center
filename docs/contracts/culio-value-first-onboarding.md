@@ -46,3 +46,13 @@ No existing consented analytics was identified for this flow; no SDK, outbound t
 게스트·예시는 account의 `ThirtyDaysInsightPanels`를 재사용한다. account wrapper의 owner-scoped record/weather/reflection 읽기와 로컬 입력 adapter는 분리한다. 로컬 패널은 API fetcher, 계정 항목 링크, 날씨 비교, 서버 회고, 계정 수정 CTA를 마운트하지 않는다. 7/30/90일은 동일 local history를 잘라 사용한다. 날짜별 막대/3일 평균선, 요일별 막대(관측14일 이상), 항목별 달성률, 회복력, 연속 기록의 집계·DOM·팔레트는 기존 account와 동일하다. 실제 관측 날짜 수와 예정된 날짜의 달성률 분모를 구분한다. 기기 원본/예시 불변성/계정 연결 계약은 그대로다.
 
 애니메이션은 기존 chart CSS와 `prefers-reduced-motion`/앱 동작 줄이기를 따른다. 예시 화면에서 외부 날씨·Google·Gmail 호출을 하지 않으며 합성 예시 수치를 실제 사용자 성과로 표시하지 않는다.
+
+## 2026-11-30 — Google 우선 / 게스트 공통 온보딩
+
+시작 화면은 Google로 로그인하기 → 로그인 없이 시작하기 → 기록은 이 기기에 저장돼요 순서다. 시작/도움말/빈 상태의 누적 기록 미리보기 entry는 제거했다. 기존 demo URL은 이전 링크·원본 분리 회귀용으로 남지만 새 화면에서 권하지 않는다. 기존 Google/Kakao 인증 endpoint·권한은 그대로다.
+
+신규 게스트는 account와 동일한 `OnboardingFlow`의 소개/이름/습관/이번 주 한 줄/연결/시작 편지를 사용한다. local mode는 IndexedDB만 사용하며 프로필·연결 상태·아이콘·날씨·계정 API를 읽지 않는다. 자동 아이콘 glyph·색상은 같고 계정 아이콘 구독만 생략한다. 날씨/Google 캘린더는 같은 연결 화면에서 로그인 후 설정으로 표시하고, 로그인 없이 완료할 수 있다.
+
+`deviceSetup`은 기존 workspace object의 선택 메타데이터이며 새 IDB store/version/migration은 없다. 이름/주 시작일·한 줄/기본 challenge ID/완료 시각을 저장한다. 선택한 습관은 하나의30일 challenge에 원자적으로 추가하며 재시도는 label 중복을 만들지 않고 기존 ID/날짜를 유지한다. 실패한 commit은 원본을 변경하거나 다음 단계로 진행하지 않는다. local session draft key는 `culio-device-onboarding`이며 계정 `curlio-onboarding`과 displayName preference를 덮어쓰지 않는다. 완료·기존 기록·이전 진행 중인 사용자를 새 setup으로 되돌리지 않는다.
+
+기본 snapshot/import v1 계약에는 메타데이터를 넣지 않는다. 원본 deviceSetup은 기기에 남으며 local backup wrapper에는 선택 필드로 포함한다. 계정 연결은 기존 계약대로 프로젝트/항목/체크 등을 옮기며 기기 이름·주간 한 줄을 계정 프로필/주간 테마에 자동 덮어쓰지 않는다.

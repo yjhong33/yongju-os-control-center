@@ -41,7 +41,7 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
   const bad=await h.fetch('/join?code=wrong-invite-code-000000000');assert.equal(bad.status,403);
   // The first page (2026-11-25): ring, 30 Days and a "Google로 계속하기" link into the unchanged sign-in, only the data-free guest preference bootstrap.
   const join=await h.fetch('/join?code='+code);assert.equal(join.status,200);
-  const landing=await join.text();assert.match(landing,/href="\/auth\/login\?returnTo=%2Fonboarding"/);assert.match(landing,/Google로 계속하기/);if(process.env.APP_EDITION==='friends'){assert.match(landing,/href="\/guest"/);assert.match(landing,/src="\/guest-entry.js"/);}else assert.doesNotMatch(landing,/<script/i);
+  const landing=await join.text();assert.match(landing,/href="\/auth\/login\?returnTo=%2Fonboarding"/);assert.match(landing,process.env.APP_EDITION==='friends'?/Google로 로그인하기/:/Google로 계속하기/);if(process.env.APP_EDITION==='friends'){assert.match(landing,/href="\/guest"/);assert.match(landing,/src="\/guest-entry.js"/);}else assert.doesNotMatch(landing,/<script/i);
   assert.match(join.headers.get('content-security-policy'),/default-src 'none'/);
   const invite=responseCookies(join);assert.match(invite,/__Host-yj_invite=/);
   const start=await h.fetch('/auth/login?returnTo=%2Fonboarding',{headers:{cookie:invite}});assert.equal(start.status,303);
@@ -66,7 +66,7 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
 test('open sign-up (friends build): any Google account joins on first sign-in; revoked members stay out',async()=>{
  const h=await oidcWorkerFixture({bindings:{OIDC_OPEN_SIGNUP:'on'}});
  try{
-  const first=await h.fetch('/projects');assert.equal(first.status,200,'signed-out visitors see the first page');assert.match(await first.text(),/Google로 계속하기/);
+  const first=await h.fetch('/projects');assert.equal(first.status,200,'signed-out visitors see the first page');assert.match(await first.text(),process.env.APP_EDITION==='friends'?/Google로 로그인하기/:/Google로 계속하기/);
   const joined=await h.login({claims:friend});assert.equal(joined.status,303,'a new account joins without an invite');
   const {responseCookies}=await import('./oidc-fixture.mjs');const session=responseCookies(joined);
   assert.equal((await h.fetch('/api/projects',{headers:{cookie:session}})).status,200,'the new member is signed in');

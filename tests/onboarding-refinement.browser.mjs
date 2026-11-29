@@ -10,9 +10,9 @@ try{
  b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:390,height:900},isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>issues.push(String(e)));p.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests.push(new URL(r.url()).pathname);});
  await p.goto(origin+'/');await p.locator('.guest').waitFor();await p.waitForTimeout(3300);
- assert.equal(await p.locator('.guest').count(),1);assert.equal(await p.locator('.preview-link').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await p.locator('.guest').count(),1);assert.equal(await p.locator('.preview-link').count(),0);
  await p.screenshot({path:out+'/01-welcome.png'});
- await p.locator('.preview-link').click();await p.locator('#ins-trend').waitFor();await p.waitForTimeout(600);
+ await p.goto(origin+'/guest?demo=1&tab=projects&section=insights');await p.locator('#ins-trend').waitFor();await p.waitForTimeout(600);
  assert.equal(await p.locator('.v2-30d-bar').count(),30);assert.equal(await p.locator('.v2-30d-meter-link a').count(),0);assert.equal(await p.locator('a.v2-30d-meter-link').count(),0);assert.equal(await p.getByRole('tab',{name:'날씨별',exact:true}).count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('culio-guest-started')),null);
  assert.equal(await p.evaluate(async()=>(await indexedDB.databases()).some(d=>d.name==='culio-guest')),false,'preview must not create device records');
  const align=async(id)=>{await p.locator(id).evaluate(e=>e.closest('section').scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-105));await p.waitForTimeout(350);};

@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "case": "guest",
+      "steps": [
+        "intro",
+        "name",
+        "habits",
+        "week",
+        "connect",
+        "ready"
+      ],
+      "privateRequests": 0,
+      "quotaRetry": true,
+      "accountNamespacePreserved": true,
+      "items": 1
+    },
+    {
+      "case": "skip",
+      "width": 320
+    },
+    {
+      "case": "skip",
+      "width": 430
+    },
+    {
+      "case": "skip",
+      "width": 1440
+    },
+    {
+      "case": "account",
+      "sameSteps": true,
+      "profileSaved": true
+    }
+  ],
+  "issues": []
+}
