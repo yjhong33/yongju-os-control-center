@@ -32,7 +32,7 @@
 ## 4. 후속 (범위 밖)
 
 - Day 0 예상 곡선: 완료 → `TASKS/VALUE-PREVIEW-03.md`.
-- 해금 순간 "새로 열림" 표시와 요일별 패턴 신뢰도 표시.
-- Day 30 리포트 화면: 계산 API는 `docs/contracts/thirty-days-results-and-report.md`에 있음. UI 별도 TASK.
+- 해금 순간 "새로 열림" 표시와 요일별 패턴 신뢰도 표시: 완료 → `TASKS/VALUE-PREVIEW-04.md`.
+- Day 30 리포트 화면: 이미 있음(`thirty-days-report.tsx`). 처음 → 지금 비교 추가 → `TASKS/VALUE-PREVIEW-04.md`.
 - 가상 기록(`lib/guest/demo.mjs`)의 회복력이 100%다. 실패가 섞인 예시가 더 믿을 만하므로 fixture 조정을 Codex에 제안한다.
 - 기존 동작: 로컬 모드에서 날씨별 탭이 숨겨져도 세그먼트에 빈 세 번째 칸이 남는다 (이번 변경 이전부터).

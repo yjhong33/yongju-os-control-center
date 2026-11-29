@@ -71,6 +71,29 @@ try{
  for(let i=1;i<xs.length;i++)assert.ok(xs[i][0]>=xs[i-1][1],'axis labels do not overlap');
  await p.locator('.ii-strength').screenshot({path:`${out}/05-strength-history-ahead.png`});
  checks.push({strengthWithHistory:await curve2.getAttribute('aria-label')});
+ // VALUE-PREVIEW-04: the report compares the first and latest week and the habit that grew most; the weekday pattern
+ // carries a 참고만 note while each weekday has fewer than 4 days.
+ await p.goto(origin+'/projects/30days?id='+encodeURIComponent(longer.challenge.id));await p.getByRole('tab',{name:'인사이트',exact:true}).click();
+ const grow=p.locator('.v2-30d-report-grow');await grow.waitFor();
+ assert.match(await grow.innerText(),/주간 달성률[\s\S]*%[\s\S]*습관 강도 · Stretch/);
+ assert.match(await p.locator('.v2-30d-report-facts').innerText(),/가장 낮아요 · 아직 참고만/);
+ await p.evaluate(()=>document.documentElement.dataset.theme='light');await p.locator('.v2-30d-report').screenshot({path:`${out}/06-report-grow.png`});
+ const trend20=p.locator('section').filter({has:p.locator('#ins-trend')});await trend20.getByRole('tab',{name:/요일별/}).click();await p.waitForTimeout(300);
+ assert.match(await trend20.locator('.v2-30d-caveat').innerText(),/요일마다 아직 [123]번뿐이라 참고만 하세요/);
+ assert.equal(await trend20.locator('.v2-30d-new').count(),0,'20 recorded days is not a new unlock');
+ await trend20.screenshot({path:`${out}/07-weekday-caveat.png`});
+ // A record that just reached 5 scored days marks 달성률 추이 as 새로 열림 today, and not on a later day.
+ const five=await (await h.fetch('/api/life/30days/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID(),title:'Five days',start:add(-5),end:add(24),items:[{label:'Water',weekdays:127}]})})).json();
+ await h.db().batch([-5,-4,-3,-2,-1].map(n=>h.db().prepare('INSERT INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,five.items[0].id,add(n),add(n)+'T10:00:00.000Z')));
+ await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE user_id=? AND project_id=?').bind(add(-5)+'T00:00:00.000Z',owner.user_id,five.challenge.id).run();
+ await h.db().prepare('UPDATE personal_os_day_item_schedules SET effective_from=? WHERE user_id=? AND item_id IN(SELECT id FROM personal_os_day_items WHERE user_id=? AND project_id=?)').bind(add(-5),owner.user_id,owner.user_id,five.challenge.id).run();
+ const openFive=async()=>{await p.goto(origin+'/projects/30days?id='+encodeURIComponent(five.challenge.id));await p.getByRole('tab',{name:'인사이트',exact:true}).click();await p.locator('#ins-trend').waitFor();await p.waitForTimeout(400);return p.locator('section').filter({has:p.locator('#ins-trend')});};
+ let t5=await openFive();assert.equal(await t5.locator('.v2-30d-new').innerText(),'새로 열림');
+ await t5.screenshot({path:`${out}/08-new-unlock.png`});
+ t5=await openFive();assert.equal(await t5.locator('.v2-30d-new').count(),1,'still marked later the same day');
+ await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('v2-30d-opened:'))localStorage.setItem(k,'2000-01-01');});
+ t5=await openFive();assert.equal(await t5.locator('.v2-30d-new').count(),0,'gone on a later day');
+ checks.push({reportGrow:true,weekdayCaveat:true,newUnlock:true});
  assert.deepEqual(issues,[]);
  console.log('PASS value preview',JSON.stringify(checks));
 }catch(e){issues.push(String(e));throw e;}finally{writeFileSync(out+'/results.json',JSON.stringify({checks,issues},null,2));await b?.close();await h.close();}

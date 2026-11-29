@@ -866,3 +866,15 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-gate-btn { flex: none; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--v2-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .v2-30d-gate-btn:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; border-radius: 8px; }
 .v2-30d-example { display: flex; flex-direction: column; }
+/* VALUE-PREVIEW-04: 새로 열림 on an insight that just unlocked (title chip, or a dot on the 요일별 tab). */
+.v2-30d-new { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--v2-primary-soft); color: var(--v2-primary-ink); font-size: 11px; font-weight: 600; line-height: 17px; }
+.v2-30d-new-dot { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--v2-primary); vertical-align: 2px; }
+/* VALUE-PREVIEW-04: 처음 → 지금 in the report (first week vs latest week, the habit that grew most). */
+.v2-30d-report-grow { display: flex; flex-direction: column; margin: 0; border-radius: 14px; background: var(--v2-surface-2); }
+.v2-30d-report-grow > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 14px; }
+.v2-30d-report-grow > div + div { border-top: 1px solid var(--v2-line-soft); }
+.v2-30d-report-grow dt { min-width: 0; overflow: hidden; font-size: 13px; color: var(--v2-text-2); text-overflow: ellipsis; white-space: nowrap; }
+.v2-30d-report-grow dd { display: inline-flex; flex: none; align-items: center; gap: 6px; margin: 0; font-size: 14px; }
+.v2-30d-report-grow dd span { color: var(--v2-text-3); }
+.v2-30d-report-grow dd svg { color: var(--v2-text-3); }
+.v2-30d-report-grow dd b { font-weight: 650; color: var(--v2-primary-ink); }

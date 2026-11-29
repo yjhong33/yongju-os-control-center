@@ -20,6 +20,8 @@ const ExampleInsights = lazy(() => import("./thirty-days-example"));
 export type ExampleFocus = "trend" | "weekday" | "recovery" | "streak";
 // computeThirtyDayInsights compares the last 3 recorded days with the 3 before once 4 days are recorded.
 const TREND_MIN_DAYS = 4;
+// Below four of each weekday, the weekday rates carry a "참고만" note, as recovery does below LOW_CONFIDENCE_DAYS.
+const LOW_WEEKDAY_DAYS = 4;
 
 type Period = "all" | "week" | "d7";
 type Merged = ReturnType<typeof mergeDayViews>;
@@ -52,8 +54,8 @@ function WeatherIcon({ w }: { w: DayWeather }) {
 }
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
-function Head({ id, title, icon: Icon, tone, aside }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode }) {
-  return <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}</h2>{aside}</div>;
+function Head({ id, title, icon: Icon, tone, aside, fresh }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string }) {
+  return <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
 }
 
 
@@ -87,6 +89,29 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   const { summary, daily, trend, items, recovery, streaks, slipping, suggestion } = insights;
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
+  // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
+  // the day it is first seen (this browser only; a missing store just shows no mark). Long-running records never qualify.
+  const scoredDays = daily.filter(d => d.rate !== null).length;
+  const opened = example || period !== "all" ? "" : [
+    trend.delta !== null && scoredDays <= TREND_MIN_DAYS + 2 ? "trend" : "",
+    weekday && (observedDays ?? insights.weekdayDays) <= WEEKDAY_MIN_DAYS + 2 ? "weekday" : "",
+    recovery.rate !== null && recovery.cases <= 2 ? "recovery" : "",
+  ].filter(Boolean).join(",");
+  const [fresh, setFresh] = useState<string[]>([]);
+  useEffect(() => {
+    const marked = opened ? opened.split(",").filter(key => {
+      try {
+        const store = `v2-30d-opened:${experiment.id}:${key}`, at = localStorage.getItem(store);
+        if (!at) { localStorage.setItem(store, today); return true; }
+        return at === today;
+      } catch { return false; }
+    }) : [];
+    const frame = requestAnimationFrame(() => setFresh(marked));
+    return () => cancelAnimationFrame(frame);
+  }, [opened, experiment.id, today]);
+  const freshLabel = (key: string) => (fresh.includes(key) ? t("New", "새로 열림") : undefined);
+  // Each weekday's rate rests on few days until about four weeks are recorded.
+  const weekdayFewest = weekday ? Math.min(...weekday.filter(w => w.days > 0).map(w => w.days)) : 0;
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
 
   return <div className="v2-30d-stack">
@@ -101,10 +126,10 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-trend")}>
-      <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
+      <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
         <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => pickTrend("date")}>날짜별</button>
-        <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별</button>
+        <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별{fresh.includes("weekday") && <><i className="v2-30d-new-dot" aria-hidden="true" /><span className="v2-sr-only">{t(", new", ", 새로 열림")}</span></>}</button>
         {!local && <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => pickTrend("weather")}>날씨별</button>}
       </div>
       <div key={trendView} className="v2-30d-trend-body" data-no-swipe="" data-dir={trendDir || undefined}
@@ -136,6 +161,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         {!weekday ? <Gate have={observedDays ?? insights.weekdayDays} need={WEEKDAY_MIN_DAYS} label={t("Weekday pattern", "요일별 패턴")} onExample={showExample?.("weekday")} />
           : (() => { const ranked = weekday.filter(w => w.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0)); const best = ranked[0], worst = ranked.at(-1);
             return best && worst && best !== worst ? <p className="v2-30d-trend-note" data-dir="flat"><span>가장 잘 지킨 요일은 <b>{WEEKDAYS[best.weekday]}요일</b>({best.rate}%), 가장 약한 요일은 <b>{WEEKDAYS[worst.weekday]}요일</b>({worst.rate}%)이에요.</span></p> : null; })()}
+        {weekday && weekdayFewest < LOW_WEEKDAY_DAYS && <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{t(`Only ${weekdayFewest} days per weekday so far; take it as a hint.`, `요일마다 아직 ${weekdayFewest}번뿐이라 참고만 하세요.`)}</span></p>}
       </>}
       </div>
     </section>
@@ -153,7 +179,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-recovery")}>
-      <Head id={sid("ins-recovery")} title="회복력" icon={ArrowCounterClockwise} tone="rose" aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
+      <Head id={sid("ins-recovery")} title="회복력" icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
       <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b></p>
       {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
         <div className="v2-30d-recovery">

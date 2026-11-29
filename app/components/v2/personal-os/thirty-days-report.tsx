@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/personal-os/model.mjs";
+import { habitStrength } from "@/lib/personal-os/item-insights.mjs";
 import { thirtyDaysApi, challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
 import ItemRates from "./item-rates";
 
@@ -21,6 +22,8 @@ type Report = {
   streaks?: Array<{ itemId: string; label: string; days: number }>;
   topCauses?: Array<{ cause: MissCause; count: number }>;
   causeSelections?: number;
+  daily?: Array<{ date: string; rate: number | null }>;
+  record?: { items: Array<{ itemId: string; label: string; byDate: Record<string, string> }> };
 };
 type Choice = "keep" | "edit" | "drop";
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
@@ -56,6 +59,15 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   const best = week.length ? week.reduce((a, b) => (b.rate! > a.rate! ? b : a)) : null;
   const worst = week.length ? week.reduce((a, b) => (b.rate! < a.rate! ? b : a)) : null;
   const longest = (data.streaks ?? [])[0] ?? null;
+  // 처음 → 지금 (VALUE-PREVIEW-04): the first recorded week against the latest one, and the habit whose strength grew the
+  // most. Both from the same insights read (daily rates and the record); shown once two weeks are recorded.
+  const scored = (data.daily ?? []).filter(d => d.rate !== null);
+  const mean = (list: typeof scored) => Math.round(list.reduce((sum, d) => sum + (d.rate ?? 0), 0) / list.length);
+  const weeks = scored.length >= 14 ? { first: mean(scored.slice(0, 7)), last: mean(scored.slice(-7)) } : null;
+  const grown = (data.record?.items ?? []).map(item => {
+    const { series } = habitStrength({ byDate: item.byDate, startDate: view.experiment.startDate, endDate: view.experiment.endDate, today });
+    return series.length >= 7 ? { label: item.label, from: series[0].value, to: series.at(-1)!.value } : null;
+  }).filter(g => g !== null).sort((a, b) => (b.to - b.from) - (a.to - a.from))[0] ?? null;
   const choiceOf = (id: string, rate: number | null): Choice => choices[id] ?? (rate !== null && rate < 30 ? "edit" : "keep");
   const start = ended ? today : addDays(view.experiment.endDate, 1);
   const nextItems = items.filter(i => choiceOf(i.itemId, i.rate) !== "drop").map(i => ({
@@ -79,11 +91,16 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
 
     <div className="v2-30d-report-hero"><b className="v2-num">{data.summary?.rate ?? 0}<small>%</small></b><span>전체 달성 · {data.summary?.done ?? 0}/{data.summary?.eligible ?? 0}</span></div>
 
+    {(weeks || grown) && <dl className="v2-30d-report-grow" aria-label="처음과 지금">
+      {weeks && <div><dt>주간 달성률</dt><dd className="v2-num"><span>{weeks.first}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{weeks.last}%</b></dd></div>}
+      {grown && <div><dt>습관 강도 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}</b></dd></div>}
+    </dl>}
+
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
     <ItemRates projectId={projectId} items={items} />
 
     <dl className="v2-30d-report-facts">
-      {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요</dd></>}
+      {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요{Math.min(...week.map(w => w.days)) < 4 && <span className="v2-30d-sub"> · 아직 참고만</span>}</dd></>}
       {data.recovery && data.recovery.cases > 0 && data.recovery.rate !== null && <><dt>회복력</dt><dd>놓친 다음 날 다시 지킨 비율 {data.recovery.rate}%</dd></>}
       {longest && <><dt>연속</dt><dd lang="ko">{longest.label} {longest.days}일 연속</dd></>}
     </dl>
