@@ -72,6 +72,7 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/thirty-days-calendar.tsx', 'intended Korean (2026-11-26): 30 Days calendar-density insight, Korean like the rest of the 30 Days screen'],
   ['app/components/v2/personal-os/thirty-days-item-insights.tsx', 'intended Korean (2026-11-29): one habit’s 현황, Korean like the rest of the 30 Days screen'],
   ['app/components/v2/personal-os/item-actions.tsx', 'intended Korean (2026-11-29): the habit ⋮ menu (현황 보기 / 수정 / 삭제), Korean like the rest of the 30 Days screen'],
+  ['app/components/v2/personal-os/item-rates.tsx', 'intended Korean (2026-11-29): 항목별 달성률 rows in the 30 Days report, Korean like the rest of the screen'],
   ['app/components/v2/library/library-capture.tsx', 'intended Korean (2026-11-26): material capture as a Korean compose card'],
   ['app/components/v2/life/life-forms.tsx', 'intended Korean (2026-11-26): shared create form messages in t(English, Korean) pairs'],
   ['app/components/v2/date-chip.tsx', 'intended Korean (2026-11-26): date chip labels in t(English, Korean) pairs'],

@@ -1,15 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Info, Lightbulb, RefreshCw } from "lucide-react";
-import { ArrowCounterClockwise, CalendarCheck, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, Sparkle, Sun } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, CalendarCheck, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, LOW_CONFIDENCE_DAYS, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { thirtyDaysApi, type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
-import Link from "next/link";
-import { CaretRight } from "@phosphor-icons/react/ssr";
-import { itemInsightsHref } from "./item-actions";
-import { rememberReturn, rememberedChallenge, warmChallenge } from "./item-insights-data";
+import { rememberedChallenge } from "./item-insights-data";
 
 // Intended Korean (user request 2026-11-12): the 30 Days screens' app text is Korean.
 type Period = "all" | "week" | "d7";
@@ -176,16 +173,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
       </div>
     </section>
 
-    <section className="v2-panel v2-30d-panel" aria-labelledby="ins-items">
-      <Head id="ins-items" title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
-      {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
-        {/* Each habit opens its own 현황 (2026-11-29). */}
-        <Link href={itemInsightsHref(view.experiment.id, item.itemId)} onPointerDown={() => warmChallenge(view.experiment.id)} onClick={() => rememberReturn()} className="v2-30d-meter-link" aria-label={`${item.label} ${item.rate}%, 현황 보기`}>
-        <div className="v2-30d-meter-head"><span lang="ko">{item.label}{item.itemId === insights.lowestItem && <b className="v2-30d-badge">가장 낮음</b>}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">· {item.done}/{item.eligible}</span><CaretRight size={12} weight="bold" aria-hidden="true" className="v2-30d-meter-go" /></span></div>
-        <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${item.rate}%`, animationDelay: `${120 + index * 40}ms` }} /></span>
-        </Link>
-      </li>)}</ul>}
-    </section>
+    {/* 항목별 달성률 moved into the report at the top (2026-11-29, user: the two repeated each other). */}
 
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-recovery">

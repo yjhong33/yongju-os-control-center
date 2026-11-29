@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { thirtyDaysApi, challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
+import ItemRates from "./item-rates";
 
 /**
  * 30일 리포트 + 다음 30일 (2026-11-26, owner decisions D5/N9 in docs/contracts/thirty-days-day30-and-project-progress.md).
@@ -78,11 +79,8 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
 
     <div className="v2-30d-report-hero"><b className="v2-num">{data.summary?.rate ?? 0}<small>%</small></b><span>전체 달성 · {data.summary?.done ?? 0}/{data.summary?.eligible ?? 0}</span></div>
 
-    {items.length > 0 && <ul className="v2-30d-report-items">{items.map(i => <li key={i.itemId}>
-      <span className="v2-30d-report-label" lang="ko">{i.label}</span>
-      <span className="v2-30d-report-bar" aria-hidden="true"><i style={{ width: `${i.rate ?? 0}%` }} /></span>
-      <b className="v2-num">{i.rate ?? 0}%</b>
-    </li>)}</ul>}
+    {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
+    <ItemRates projectId={projectId} items={items} />
 
     <dl className="v2-30d-report-facts">
       {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요</dd></>}
