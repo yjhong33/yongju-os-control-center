@@ -36,3 +36,7 @@ Completed — 구현·최종 통합 로컬 검증 완료. 사용자 요청에 �
 ## 외부 영향 / 남은 위험
 
 DB/schema/IDB upgrade/secret/권한/새 자원·요금 변경 없음. 실제 계정 이전·원격 DB 직접 작업 없음. 기존 기록이 있는 게스트에게 새 wizard를 강제로 띄우지 않는다. 기기 이름/주간 한 줄은 기기 metadata로 보존하고 계정 설정을 자동 덮어쓰지 않는다. 브라우저 저장소 삭제/기기 분실 시 로컬 데이터 손실 가능성은 그대로이며 backup export를 제공한다. 실기기 Safari/PWA 및 실제 OAuth 검증은 합성 fixture 결과와 별개다. 이전 배포와 마찬가지로 이 환경의 GitHub API/workers.dev 접속이 차단되어 배포 성공을 branch push만으로 주장하지 않는다.
+
+## 배포 요청 기록
+
+검증 후 `0f847ec`를 작업 브랜치와 `codex/mobile-deploy`, `claude/friends-edition`에 push했다. 두 배포 브랜치 모두54f6ddc에서 fast-forward 성공했고 ls-remote로 재확인했다. main/force push/원격 DB 직접 작업 없음. 기존 push-triggered 배포 경로에 반영했으며 CI run/활성 Worker/운영 응답 확인은 네트워크 정책 때문에 미완료다. 이 기록 후속 commit은 작업 브랜치에만 반영한다.
