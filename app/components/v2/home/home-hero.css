@@ -194,3 +194,10 @@ html[data-motion="reduce"] :is(.home-hero-sky > span, .home-hero-sky::after) { a
 .home-hero:is([data-period="evening"], [data-period="night"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .home-hero-sky > .hh-bokeh { display: block; }
 /* Scrolling (2026-11-25): Home shows the top blur only once the page has moved, in both themes. */
 html[data-theme="light"][data-scrolled] .v2-root[data-home] .v2-top-fade { display: block; }
+
+/* This week's theme, typed in place (2026-11-30, user: "that box doesn't fit — write without a box"): the field itself
+   draws nothing (no focus outline); while typing, the whole card brightens a little and the caret is the warm accent. */
+.home-hero .hh-week-form input:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; }
+.home-hero .hh-week-form input { caret-color: var(--v2-warm, #F2B46C); }
+.home-hero .home-hero-week { transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.home-hero .home-hero-week:focus-within { border-color: color-mix(in srgb, var(--hh-ink) 42%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hh-ink) 8%, transparent); }
