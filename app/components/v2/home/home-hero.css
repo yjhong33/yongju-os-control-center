@@ -19,10 +19,14 @@ html[data-theme="dark"] .home-hero { --hh-ink: #F4F2FB; --hh-sub: #D6D3EA; --hh-
    the light palette made morning, day and evening the same grey dusk as night. Night mode now has its own deeper sky per
    period — still blue by day, periwinkle in the morning, violet in the evening — that runs down into the dark page, with
    white text ≥ 3:1 on the sky's top. Night keeps its own palette, slightly dimmed. */
-html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #6F7CBE; --hh-bottom: #3A3564; --hh-glow: #FFE6C4;
-  --sc-far: #8A88BE; --sc-mid: #6B69A4; --sc-near: #47457E; --sc-city: #63619C; }
-html[data-theme="dark"] .home-hero[data-period="day"] { --hh-top: #5E86C8; --hh-bottom: #2C3566; --hh-glow: #FFF4D6;
-  --sc-far: #7A90C8; --sc-mid: #5C70AE; --sc-near: #3D4A86; --sc-city: #5869A6; }
+/* Morning and day brighter (2026-11-29, user screenshot at 10:30: "it's morning, why isn't it bright?"): the periwinkle
+   sky over a dark violet foot still read as dusk. Now a clear blue sky with a warm sunrise horizon in the morning and a
+   clear blue day; the sky's own mask fades it into the dark page under the first card, and white text stays ≥ 3:1 on
+   the sky's top. */
+html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #5C8BDA; --hh-bottom: #CFA595; --hh-glow: #FFE6BE; --hh-cloud: rgb(255 255 255 / .5);
+  --sc-far: #A9B3E0; --sc-mid: #8893CC; --sc-near: #5E68AA; --sc-city: #7D88C8; }
+html[data-theme="dark"] .home-hero[data-period="day"] { --hh-top: #4F86D6; --hh-bottom: #8FB1E3; --hh-glow: #FFF4D6; --hh-cloud: rgb(255 255 255 / .55);
+  --sc-far: #9CB4E4; --sc-mid: #7C95D2; --sc-near: #5370B4; --sc-city: #7390CF; }
 html[data-theme="dark"] .home-hero[data-period="evening"] { --hh-top: #6A5FA6; --hh-bottom: #3A2E5C; --hh-glow: #FFCFAE;
   --sc-far: #7D6FAC; --sc-mid: #615390; --sc-near: #42376C; --sc-city: #594B88; }
 html[data-theme="dark"] .home-hero[data-period="night"] .home-hero-sky { filter: brightness(.82); }
