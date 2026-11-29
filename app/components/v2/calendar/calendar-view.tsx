@@ -180,21 +180,22 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
 
   // Month fills the screen down to the tab bar (phones) or the window (desktop): each row gets an equal share, and the number
   // of event lines per day follows from that height. Measured, not guessed, so it holds for any header or alert above.
-  const [fit, setFit] = useState<{ rowH: number; lanes: number } | null>(null);
+  const [fit, setFit] = useState<{ rowH: number; lanes: number; spare: number } | null>(null);
   useClientLayoutEffect(() => {
     if (view !== "month") return;
     const measure = () => {
       const el = monthRef.current;
       if (!el || document.documentElement.dataset.keyboard === "open") return;
       const css = getComputedStyle(el), num = (name: string, fallback: number) => parseFloat(css.getPropertyValue(name)) || fallback;
-      const head = num("--cal-head", 28), lane = num("--cal-lane", 16), min = num("--cal-row-min", 72), gap = num("--cal-bottom", 8);
+      const head = num("--cal-head", 28), lane = num("--cal-lane", 16), min = num("--cal-row-min", 72), gap = num("--cal-bottom", 8), week = num("--cal-week", 13);
       const weekdays = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
       const top = el.getBoundingClientRect().top + window.scrollY + weekdays;
       const tabs = document.querySelector<HTMLElement>(".v2-tabs");
       const floor = tabs && getComputedStyle(tabs).display !== "none" ? tabs.getBoundingClientRect().top : window.innerHeight;
       const rowH = Math.max(min, Math.floor((floor - gap - top) / grid.length));
-      const next = { rowH, lanes: Math.max(1, Math.floor((rowH - head) / lane)) };
-      setFit(prev => prev && prev.rowH === next.rowH && prev.lanes === next.lanes ? prev : next);
+      const lanes = Math.max(1, Math.floor((rowH - head) / lane));
+      const next = { rowH, lanes, spare: rowH - head - lanes * lane - week };
+      setFit(prev => prev && prev.rowH === next.rowH && prev.lanes === next.lanes && prev.spare === next.spare ? prev : next);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -206,6 +207,9 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, [view, grid.length, narrow]);
   const laneCount = fit?.lanes ?? (narrow ? 2 : 3);
+  // The week label (W49) sits bottom-left in each row's first cell (its height is --cal-week); that cell gives up its last
+  // title line when the row has no room left under the titles, so the label never covers one.
+  const firstLaneCount = fit && fit.spare >= 0 ? laneCount : Math.max(1, laneCount - 1);
 
   // Swipe the calendar: the period follows the finger, then the next / previous one slides in (or it springs back).
   // Mostly-vertical drags stay a page scroll.
@@ -346,7 +350,8 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                     const inMonth = iso.slice(0, 7) === month;
                     const cellLanes = lanes[r][c];
                     // Every lane fits, or all but one and a "+N" for the rest.
-                    const shown = cellLanes.length <= laneCount ? cellLanes : cellLanes.slice(0, Math.max(0, laneCount - 1));
+                    const cap = c === 0 ? firstLaneCount : laneCount;
+                    const shown = cellLanes.length <= cap ? cellLanes : cellLanes.slice(0, Math.max(0, cap - 1));
                     const more = cellLanes.length - shown.length > 0 ? cellLanes.slice(shown.length).filter(Boolean).length : 0;
                     return (
                       <button key={iso} type="button" role="gridcell" data-date={iso} tabIndex={iso === date ? 0 : -1} aria-selected={iso === date} aria-current={iso === todayIso ? "date" : undefined}

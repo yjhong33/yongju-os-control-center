@@ -361,11 +361,11 @@ html[data-theme="light"] .v2-root .v2-cal-cell[aria-current="date"] .v2-cal-cell
 .v2-cal-month-day[data-tone="sat"] { color: var(--v2-cal-blue) !important; }
 .v2-cal-month-day[data-today] { color: var(--v2-on-primary) !important; }
 
-/* Week of the year at the left edge of each month row's first cell (2026-11-29): stacked (W over 48), the same in Korean and English so it stays narrow and clear
-   of the centred day number and today's circle. */
+/* Week of the year (W49) bottom-left in each month row's first cell (2026-11-29), on one line, quiet. calendar-view.tsx keeps
+   that cell's titles clear of it (--cal-week). */
 .v2-cal-cell { position: relative; }
-.v2-cal-wk { position: absolute; top: 5px; left: 2px; display: flex; flex-direction: column; align-items: center; min-width: 11px; font-size: 8.5px; font-weight: 600; line-height: 10px; color: var(--v2-text-3); opacity: 0.8; pointer-events: none; }
+.v2-cal-main .v2-cal-month { --cal-week: 13px; }
+.v2-cal-wk { position: absolute; bottom: 3px; left: 4px; font-size: 9px; font-weight: 600; line-height: 10px; letter-spacing: 0.1px; color: var(--v2-text-3); opacity: 0.8; pointer-events: none; }
 .v2-cal-wk b { font-weight: 700; }
 .v2-cal-cell[aria-selected="true"] .v2-cal-wk { color: var(--v2-primary); }
-/* Desktop puts the day number top-left, so the week sits top-right on one line there. */
-@media (min-width: 1024px) { .v2-cal-wk { top: 11px; left: auto; right: 10px; flex-direction: row; align-items: baseline; gap: 0; font-size: 11px; line-height: 14px; } }
+@media (min-width: 1024px) { .v2-cal-main .v2-cal-month { --cal-week: 18px; } .v2-cal-wk { bottom: 6px; left: 8px; font-size: 11px; line-height: 12px; } }
