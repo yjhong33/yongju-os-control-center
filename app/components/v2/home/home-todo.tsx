@@ -120,7 +120,7 @@ function TodoWait() {
   const h = typeof window === "undefined" ? 0 : lastHeight();
   if (!h) return null;
   return <section className="v2-home-sec v2-home-todo v2-home-todo-wait" aria-busy="true" style={{ minHeight: h }}>
-    <span className="v2-skel v2-home-todo-wait-head" /><span className="v2-skel v2-home-todo-wait-body" />
+    <span className="v2-skel v2-home-todo-wait-head" /><span className="v2-home-todo-card"><span className="v2-skel v2-home-todo-wait-body" /></span>
   </section>;
 }
 function readList(): { date: string; list: Challenge[] } | null {
@@ -429,6 +429,8 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
         <button type="button" className="v2-home-todo-arrow" aria-label={isToday ? t("Next day", "다음 날") : t("Next day (towards today)", "다음 날 (오늘 쪽으로)")} disabled={!canNextDay} onClick={() => goDay(1)}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
       </span>
     </div>
+    {/* Title above, content in the card — the same as 오늘 일정 and 프로젝트 below (2026-11-29, user). */}
+    <div className="v2-home-todo-card">
     {/* Many challenges slide sideways (2026-11-26): the row scrolls on its own (no tab swipe) and keeps the chosen chip in view. */}
     {switcher && <div ref={whichRow} className="v2-home-todo-which-row" data-no-swipe="" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
       onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
@@ -487,5 +489,6 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
       <span className="v2-home-todo-match-actions"><button type="button" className="v2-link-btn" disabled={savingItem} onPointerDown={event => event.preventDefault()} onClick={() => void (match.id ? restore(match.id) : create(match.label))}>{match.id ? t("Turn back on", "다시 켜기") : t(`Add as “${match.label}”`, `‘${match.label}’(으)로 추가`)}</button>
 <button type="button" className="v2-link-btn" disabled={savingItem} onPointerDown={event => event.preventDefault()} onClick={() => void create(match.typed)}>{t(`Add “${match.typed}” as typed`, `‘${match.typed}’ 그대로 추가`)}</button></span>
     </p>}
+    </div>
   </section>;
 }

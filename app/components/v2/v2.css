@@ -2088,3 +2088,11 @@ html[data-motion="reduce"] .v2-marquee[data-run] .v2-marquee-track { animation: 
 .v2-home-todo-wait { display: flex; flex-direction: column; gap: 12px; }
 .v2-home-todo-wait-head { width: 46%; height: 22px; border-radius: 8px; }
 .v2-home-todo-wait-body { flex: 1 1 auto; min-height: 96px; border-radius: 14px; }
+
+/* 오늘 지킨 일: the title row sits above the card like 오늘 일정 and 프로젝트 (2026-11-29, user: "here the title is in
+   the box, below it isn't — make them the same"). The section is plain; the card is the inner block. */
+html[data-theme] .v2-root section.v2-home-sec.v2-home-todo { background: transparent; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; }
+html[data-theme] .v2-root section.v2-home-sec.v2-home-todo::before { content: none; }
+html[data-theme] .v2-root .v2-home-todo .v2-home-todo-card { display: flex; flex-direction: column; gap: inherit; background: var(--v2-surface); border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; box-shadow: var(--card-shadow); }
+.v2-home-todo-card > .v2-home-todo-bar:first-child { margin-top: 2px; }
+.v2-home-todo-wait .v2-home-todo-card { flex: 1 1 auto; }
