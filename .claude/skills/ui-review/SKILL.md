@@ -1,12 +1,24 @@
 ---
 name: ui-review
-description: YONGJU OS / Curlio UI direction and review checklist. Use before designing, changing or reviewing any screen, form, sheet or copy in this app (Home, Calendar, Mail, Projects, 30 Days, Weekly, Tasks, Settings), and when the user asks for a design pass, a cleanup, or "more polished" UI.
+description: YONGJU OS / 30 Days UI direction, the user's polish rules and the review/audit routine. Use before designing, changing or reviewing any screen, form, sheet, menu, dialog or copy in this app (Home, Calendar, Mail, Projects, 30 Days, Weekly, Profile, Settings, onboarding), for any CSS or colour change, and when the user asks for a design pass, a cleanup, or "more polished" UI. Also use after any UI change, before reporting it done, to find small slips the user would otherwise have to point out.
 ---
 
-# YONGJU OS UI direction (set by the user, 2026-11-22)
+# YONGJU OS UI direction (set by the user, 2026-11-22; polish rules 2026-11-30)
 
-The app is used daily on an iPhone. Every screen should feel like a well-made iOS app: calm, compact, obvious.
+The app is used daily on an iPhone. Every screen should feel like a well-made iOS app: calm, compact, obvious — and
+like a mentor beside the person: warm, never careless.
 Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); history in `docs/results/IOS-LOOK.md`.
+
+**Read [`rules.md`](rules.md) before any UI work.** It holds every polish rule the user has had to ask for (copy,
+layout, colour, interaction, stability, motion) with stable IDs, and how to work so the user never has to point at
+the same kind of slip twice. The basics below are the summary; `rules.md` wins where they differ.
+
+**Definition of done for UI work** (user, 2026-11-30: "find and fix these yourself, even when I don't look"):
+1. Look at the change at 390 and 430 px, Light and Dark, in Korean, with dense realistic data, menus/sheets open.
+2. `tests/ui-polish-audit.browser.mjs` passes (palette leftovers, English in Korean, boxed inline fields, layout shift),
+   with `tests/ui-spacing-audit.browser.mjs` and `tests/design-audit.browser.mjs`.
+3. Any slip found is fixed everywhere it occurs, not only where it was seen; a new kind of slip gets a check in the
+   polish audit and a line in `rules.md`.
 
 ## 1. Copy: say only what the user needs to act
 
@@ -17,7 +29,8 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
   state, dates/times/counts/status ("Synced 12:17", "Day 17/30", "2/5"), and confirmation text inside a destructive
   dialog.
 - Empty states: one short line, no tutorial. Labels: one or two words. No "(optional)" notes; placeholders instead.
-- Language: Korean by default (Settings › 언어 (영어) switches to English); every string in a t(English, Korean) pair. Never mix in internal terms (API, contract,
+- Language: Korean by default (Settings › 언어 (영어) switches to English); every string in a t(English, Korean) pair —
+  including ⋯ menus, sheets, dialogs, toasts and errors (rules C2/C3). Never mix in internal terms (API, contract,
   server, scope, lease, OAuth) on everyday screens; Settings › Connections may name a service, nothing more.
 
 ## 2. Layout: no control alone on a row
@@ -39,7 +52,8 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
   today), lavender, cream and a cool mist page; Dark is night indigo, never black. Tokens: Round 7 in `theme-ios.css`.
   Cards are solid on every screen (Light: white on mist with a violet-tinted hairline; Dark: indigo surface). Section
   tiles stay inside the family: violet (habits · done), periwinkle (schedule), heather (projects), cream (mail · notes),
-  sage (this week). No pink/rose, no vivid blue/red.
+  sage (this week). No pink surfaces, no vivid blue/red. One meaning per colour (rules V1): violet = action, sunrise
+  gold = numbers worth noticing, a dusk rose = destructive only. Nothing neutral grey or brown from older rounds.
 - Home hero: sky + vector landscape (`home/scenery.tsx`) that follows time of day and weather, animated; project
   covers reuse the landscape still. Motion only on Home.
 - Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone). One exception (user, 2026-11-25): the onboarding is
@@ -63,3 +77,4 @@ Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); hist
    has an even border and halo (no offset outline, no underline-only field). Add a check there for any new kind of slip.
 6. Language: switch Settings › 언어 and look at the screen in Korean — no English sentence left (brand names stay).
 7. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.
+8. Run `tests/ui-polish-audit.browser.mjs` (rules P1–P4 in `rules.md`) and walk `rules.md` §W for the changed screens.
