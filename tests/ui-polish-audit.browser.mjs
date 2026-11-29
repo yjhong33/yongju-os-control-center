@@ -17,13 +17,14 @@ const out=process.env.OUT??'.sites-runtime/ui-polish';mkdirSync(out,{recursive:t
 const port=5531,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port,bindings:{ONBOARDING_GATE:'off'}});let b;
 const kst=n=>new Date(Date.now()+9*3600e3+n*864e5).toISOString().slice(0,10);
 
-// P1: a colour is "off palette" when it is a visible neutral grey (no tint) or a warm grey/brown, between near-black and
-// near-white. Warm accents (gold, apricot) are bright and saturated, so they pass.
+// P1: a colour is "off palette" when it is a visible neutral grey (no tint) or a dark warm grey/brown, between near-black
+// and near-white. Warm accents (gold, apricot) are saturated and light creams are bright, so they pass. The whole page is
+// scanned, not only the first screen (2026-11-30: a brown segment below the fold in Settings got through).
 function scanPalette(){
- const off=v=>{const m=v&&v.match(/[\d.]+/g);if(!m)return false;const [r,g,bb,a=1]=m.map(Number);if(a<.35)return false;const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<=30||mn>=236)return false;return mx-mn<6||(bb<r-6&&mx-mn<30&&!(r>200&&g>150));};
+ const off=v=>{const m=v&&v.match(/[\d.]+/g);if(!m)return false;const k=/^color\(srgb/.test(v)?255:1;const [r,g,bb]=m.slice(0,3).map(x=>Number(x)*k),a=m[3]===undefined?1:Number(m[3]);if(a<.35)return false;const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<=30||mn>=236)return false;return mx-mn<8||(bb<r&&mx-mn<30&&mx<200);};
  const found=new Set();
  for(const el of document.querySelectorAll('.v2-root *, .v2-sheet-layer *, dialog, dialog *, .v2-pop, .v2-pop *')){
-  const r=el.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)===0)continue;
+  const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)===0)continue;
   const ownText=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
   for(const [k,v] of [['background',cs.backgroundColor],['text',ownText?cs.color:''],['border',cs.borderTopStyle!=='none'&&parseFloat(cs.borderTopWidth)>0?cs.borderTopColor:'']])
    if(off(v))found.add(`${k} ${v} on ${el.tagName.toLowerCase()}.${String(el.className).split(' ').filter(Boolean).slice(0,2).join('.')}`);

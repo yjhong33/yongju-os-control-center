@@ -604,3 +604,25 @@ html[data-theme] .v2-root .v2-btn.v2-cal-delete:not(:disabled) { color: var(--v2
 /* Dark: a tinted rose well with rose text instead of a bright pink slab. */
 html[data-theme="dark"] .v2-root .v2-weekly-form .v2-form-actions .v2-btn.v2-btn-danger, html[data-theme="dark"] .v2-root .v2-btn.v2-btn-danger { background: rgb(240 147 156 / .2); color: var(--v2-danger) !important; }
 html[data-theme="dark"] .v2-root .v2-btn.v2-btn-danger:hover:not(:disabled) { background: rgb(240 147 156 / .28); }
+
+/* ---------- Top scroll blur, glass edition (2026-11-30, user: "not that grey band — I meant a transparent blur") ----------
+   Earlier rounds stacked a solid page-colour gradient (76 px) and a 6 px blur: on Home it laid a pale mist slab over the
+   sky and smeared the dark landscape into a grey band below the date. Now it is iOS material: only the status-bar strip
+   plus a short 22 px feather, frosted (blur + saturation) so whatever scrolls under keeps its colour, with a faint tint
+   of the page for contrast behind the clock — none at all over Home's sky. Still shown only once scrolled. */
+html .v2-top-fade { height: calc(env(safe-area-inset-top) + 22px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--v2-bg) 42%, transparent) 0, color-mix(in srgb, var(--v2-bg) 26%, transparent) env(safe-area-inset-top), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 env(safe-area-inset-top), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 env(safe-area-inset-top), transparent 100%); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html .v2-top-fade { -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+}
+html .v2-root[data-home] .v2-top-fade { background: linear-gradient(to bottom, rgb(255 255 255 / .06), transparent); }
+html[data-scrolled] .v2-top-fade { transform: none; }
+@media (prefers-reduced-transparency: reduce) { html .v2-top-fade { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--v2-bg); } }
+/* The same glass on every screen in both themes (Light had hidden it outside Home). */
+html[data-theme="light"][data-scrolled] .v2-top-fade { display: block; }
+/* More leftovers (2026-11-30): the selected segment in Settings/My page (낮·밤, 글자 크기, 주 시작) was Round 5's brown
+   #4A4844 in Dark; Light's disabled buttons were neutral grey; the past-day tone on Home was neutral grey. */
+html[data-theme="dark"] .v2-root .v2-st-seg > button[aria-pressed="true"] { background: color-mix(in srgb, var(--v2-primary) 26%, var(--v2-surface-2)); color: var(--v2-text); }
+html[data-theme="light"] .v2-root :is(.v2-btn, .v2-btn-primary, .v2-btn-soft):disabled { border-color: var(--v2-line); background: var(--v2-seg-bg); color: var(--v2-placeholder) !important; }
+html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: var(--v2-text-3); }
