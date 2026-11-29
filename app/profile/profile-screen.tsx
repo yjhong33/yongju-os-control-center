@@ -25,7 +25,7 @@ import "./profile.css";
  * 배지·스탬프 = one stamp per fully kept day of the 30 days, and milestone badges. Everything comes from existing APIs
  * (profile, 30 Days, weekly theme, weather); nothing is invented or shown as connected when it is not.
  */
-import { badgeList, topBadge, type Badge } from "./badges";
+import { badgeList, keepEarned, rememberBadges, seenBadges, topBadge, type Badge } from "./badges";
 import { profileMemo, readJson, readPlace, readProfile, readProgress, readWeekTitle, rememberProfile, type AvatarStyle, type Profile, type Progress } from "./profile-data";
 
 /** Profile image (2026-11-24): the name's first letter, a sprout, or a photo the person chose. */
@@ -117,7 +117,7 @@ export default function ProfileScreen() {
 
   // Personal app: no onboarding name yet, so the header name (Settings › Name) stands in.
   const name = profile?.displayName ?? (IS_FRIENDS ? null : shownName(prefs) || null);
-  const badges = badgeList(progress, weekTitle, calendarValue === "On");
+  const badges = keepEarned(badgeList(progress, weekTitle, calendarValue === "On"));
   const earnedBadges = badges?.filter(b => b.on) ?? [];
   const top = badges ? topBadge(badges) : null;
   const fresh = useNewBadges(badges, added => notify(added.length === 1 ? `새 배지를 받았어요 · ${added[0].label} ${added[0].mark}` : `새 배지 ${added.length}개를 받았어요 ${added.map(b => b.mark).join("")}`));
@@ -285,8 +285,6 @@ function WeekRow({ title, label, none }: { title: string | null | undefined; lab
   return <p className="pf-week" data-empty={title ? undefined : ""}><span>{label}</span>{title === undefined ? <i className="v2-skel pf-skel-week" aria-hidden="true" /> : title ?? none}</p>;
 }
 
-const SEEN_KEY = "yj-badges-seen";
-
 /**
  * Badges on the profile (2026-11-28, user: "when a badge is earned, let it decorate the profile"): the highest streak badge
  * sits on the avatar's corner like a pin, and every earned badge lines up under the name as a small shelf that opens the
@@ -298,9 +296,9 @@ function useNewBadges(badges: Badge[] | null, onNew: (fresh: Badge[]) => void) {
   const earned = badges?.filter(b => b.on).map(b => b.id).join(",") ?? null;
   useEffect(() => {
     if (!badges || earned === null) return;
-    let seen: string[] | null = null;
-    try { const raw = localStorage.getItem(SEEN_KEY); seen = raw ? JSON.parse(raw) as string[] : null; } catch { /* nothing saved */ }
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(earned.split(","))); } catch { /* private mode */ }
+    // The list only grows (badges.ts › rememberBadges), so a badge that lapses and comes back is not announced again.
+    const seen = seenBadges();
+    rememberBadges(earned.split(",").filter(Boolean));
     if (!seen) return; // first visit: everything already earned counts as seen, no fanfare
     const added = badges.filter(b => b.on && !seen!.includes(b.id));
     if (!added.length) return;
@@ -321,7 +319,7 @@ function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | unde
   const { view } = progress;
   const cells = view.calendar;
   const stamps = cells.filter(cell => cell.rate === 100).length;
-  const badges = badgeList(progress, weekTitle, calendarOn) ?? [];
+  const badges = keepEarned(badgeList(progress, weekTitle, calendarOn)) ?? [];
   return <>
     <section className="pf-card" aria-labelledby="pf-stamps-h">
       <div className="pf-section-head"><h2 id="pf-stamps-h">스탬프</h2><p><b>{stamps}</b> / {view.experiment.totalDays}</p></div>

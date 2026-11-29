@@ -15,7 +15,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C3 Prefer universal tokens** over two translations when a short code reads in both languages: `W49`, `Day 19/30`,
   `2/5`. (2026-11-29)
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
-- **C9 Plain words over jargon**: say what a number means to a person ("몸에 밴 정도 42%", "성공까지 17번"), not a model
+- **C9 Plain words over jargon**: say what a number means to a person ("체득 정도 42%", "성공까지 17번"), not a model
   term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
 - **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, specific to the hour, the
   weekday and the sky; never curt ("푹 쉬어요" alone). Greeting = small name line + one mood line (≤ 2 lines). The name is
@@ -79,6 +79,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   and cards; swipe for previous/next period or view.
 - **I4 Nothing optional gates a feature**: the calendar and events work without Google; Google only adds.
 - **I5 Rare actions hide in ⋯** (rename, archive, delete); frequent actions are one tap.
+- **I7 Rewards are given once.** A badge, once earned, stays earned and is announced only the first time — even if
+  its condition lapses and returns (a calendar reconnecting, a new challenge). (2026-11-30)
 - **I6 Weather and place stay fresh**: city-level label, refreshed on open and hourly.
 
 ## S — Stability and speed

@@ -93,7 +93,7 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
 
     {(weeks || grown) && <dl className="v2-30d-report-grow" aria-label="처음과 지금">
       {weeks && <div><dt>주간 달성률</dt><dd className="v2-num"><span>{weeks.first}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{weeks.last}%</b></dd></div>}
-      {grown && <div><dt>몸에 밴 정도 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}%</b></dd></div>}
+      {grown && <div><dt>체득 정도 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}%</b></dd></div>}
     </dl>}
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}

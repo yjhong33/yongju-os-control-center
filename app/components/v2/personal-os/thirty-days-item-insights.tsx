@@ -67,7 +67,7 @@ function useArrive(value: number) {
 /** Habit strength: a full ring with the stage marks at 30 / 60 / 80. */
 function StrengthRing({ value }: { value: number }) {
   const r = 46, c = 2 * Math.PI * r, v = useArrive(value);
-  return <div className="ii-ring" role="img" aria-label={`몸에 밴 정도 ${value}%`}>
+  return <div className="ii-ring" role="img" aria-label={`체득 정도 ${value}%`}>
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs><linearGradient id="ii-ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--ii-ring-a)" /><stop offset="1" stopColor="var(--ii-ring-b)" /></linearGradient></defs>
       <circle cx="60" cy="60" r={r} className="ii-ring-track" />
@@ -98,7 +98,7 @@ function StrengthCurve({ series }: { series: Array<{ date: string; value: number
   const aheadPts = ahead.map((v, i) => [(past.length + i) * step, y(v)] as const);
   const aheadLine = `M${today[0].toFixed(1)},${today[1].toFixed(1)} ` + aheadPts.map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
   const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
-  const label = (series.length >= 3 ? `몸에 밴 정도 변화: ${md(series[0].date)} ${series[0].value}%에서 오늘 ${now}%` : `몸에 밴 정도 오늘 ${now}%`)
+  const label = (series.length >= 3 ? `체득 정도 변화: ${md(series[0].date)} ${series[0].value}%에서 오늘 ${now}%` : `체득 정도 오늘 ${now}%`)
     + (ahead.length ? `. 계속 지키면 ${ahead.length}번 뒤 성공 단계` : "");
   return <figure className="ii-curve-box" aria-label={label}>
     {/* 2026-11-30 (user: "is 80 a percentage? say it better"): the change in %, then how many more keeps reach 성공 (80%). */}
@@ -246,7 +246,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         <div className="ii-strength-top">
           <StrengthRing value={strength.value} />
           <div className="ii-strength-text">
-            <p className="ii-k" id="ii-strength-h">몸에 밴 정도{s.todayDone && <span className="ii-today-done"><Check size={12} strokeWidth={3} aria-hidden="true" />오늘 완료</span>}</p>
+            <p className="ii-k" id="ii-strength-h">체득 정도{s.todayDone && <span className="ii-today-done"><Check size={12} strokeWidth={3} aria-hidden="true" />오늘 완료</span>}</p>
             <p className="ii-stage"><span data-stage={strength.stage}>{stage.name}</span> 단계</p>
             <p className="ii-stage-line">{stage.line}</p>
           </div>

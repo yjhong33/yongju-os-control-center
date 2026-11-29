@@ -39,3 +39,23 @@ export function badgeList(progress: Progress | undefined, weekTitle: string | nu
 /** The avatar's emblem: the highest streak / completion badge earned (user, 2026-11-30: keep it this way). */
 const TIERS = ["done", "s21", "s14", "s7", "s3", "start"];
 export const topBadge = (badges: Badge[]) => TIERS.map(id => badges.find(b => b.id === id && b.on)).find(Boolean) ?? null;
+
+/**
+ * Once earned, always earned (2026-11-30, user: "a badge received once shouldn't be received again — 캘린더 연결 came back
+ * every time it reconnected"). Every badge ever earned on this device is kept in "yj-badges-seen" (only added to, never
+ * replaced), and a badge in that list stays on even when its condition lapses (a calendar briefly not connected, a new
+ * challenge with no stamps yet). Kept on this device only; losing it just replays the first-time pop.
+ */
+export const SEEN_KEY = "yj-badges-seen";
+export function seenBadges(): string[] | null {
+  try { const raw = localStorage.getItem(SEEN_KEY); return raw ? (JSON.parse(raw) as string[]).filter(x => typeof x === "string" && x) : null; } catch { return null; }
+}
+export function rememberBadges(ids: string[]) {
+  const all = new Set([...(seenBadges() ?? []), ...ids]);
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...all])); } catch { /* private mode */ }
+}
+export function keepEarned(badges: Badge[] | null): Badge[] | null {
+  if (!badges) return badges;
+  const seen = new Set(typeof window === "undefined" ? [] : seenBadges() ?? []);
+  return badges.map(b => (b.on || !seen.has(b.id) ? b : { ...b, on: true }));
+}

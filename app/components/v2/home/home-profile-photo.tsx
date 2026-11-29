@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePrivateRead } from "../private-read";
-import { badgeList, topBadge } from "@/app/profile/badges";
+import { badgeList, keepEarned, topBadge } from "@/app/profile/badges";
 import { profileMemo, warmProfile, type Progress } from "@/app/profile/profile-data";
 
 /**
@@ -27,7 +27,7 @@ export default function HomeProfilePhoto() {
     return () => { live = false; };
   }, [hasPhoto]);
   if (!hasPhoto) return null;
-  const badges = badgeList(progress, null, false);
+  const badges = keepEarned(badgeList(progress, null, false));
   const top = badges ? topBadge(badges) : null;
   return <Link href="/profile" className="v2-home-avatar-wrap" aria-label={top ? `My page · ${top.label}` : "My page"}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a private, owner-only image served by the Worker */}
