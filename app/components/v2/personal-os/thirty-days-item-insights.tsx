@@ -76,24 +76,32 @@ function StrengthRing({ value }: { value: number }) {
     <span className="ii-ring-num v2-num"><CountUp value={value} /></span>
   </div>;
 }
-/** The strength over time as a soft area that draws itself left to right. */
+/** The strength over time as a soft area that draws itself left to right. Axes (2026-11-29, user: "what are the axes?"):
+ *  across, the days from the first counted day to today; up, the strength 0–100 with the stage lines named on the right. */
 function StrengthCurve({ series }: { series: Array<{ date: string; value: number }> }) {
   if (series.length < 3) return null;
-  const w = 300, h = 64, step = w / (series.length - 1);
-  const pts = series.map((p, i) => [i * step, h - 4 - (p.value / 100) * (h - 8)] as const);
-  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  return <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
-    {[30, 60, 80].map(m => <line key={m} x1="0" x2={w} y1={h - 4 - (m / 100) * (h - 8)} y2={h - 4 - (m / 100) * (h - 8)} className="ii-curve-guide" />)}
-    <path d={`${line} L${w},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />
-    <path d={line} className="ii-curve-line" pathLength={1} />
-    <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="3.5" className="ii-curve-dot" />
-  </svg>;
+  const w = 300, h = 100, y = (v: number) => h - 4 - (v / 100) * (h - 8), step = w / (series.length - 1);
+  const pts = series.map((p, i) => [i * step, y(p.value)] as const);
+  const line = pts.map(([x, yy], i) => `${i ? "L" : "M"}${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
+  return <figure className="ii-curve-box" aria-label={`습관 강도 변화: ${md(series[0].date)} ${series[0].value}에서 오늘 ${series.at(-1)!.value}`}>
+    <figcaption className="ii-curve-cap"><span>습관 강도 변화</span><span className="v2-num">{series[0].value} → {series.at(-1)!.value}</span></figcaption>
+    <div className="ii-curve-plot">
+      <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
+        {[30, 60, 80].map(m => <line key={m} x1="0" x2={w} y1={y(m)} y2={y(m)} className="ii-curve-guide" />)}
+        <path d={`${line} L${w},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />
+        <path d={line} className="ii-curve-line" pathLength={1} />
+        <circle cx={pts.at(-1)![0]} cy={pts.at(-1)![1]} r="3.5" className="ii-curve-dot" />
+      </svg>
+      <span className="ii-curve-y" aria-hidden="true">{([[80, "자동화"], [60, "뿌리"], [30, "새싹"]] as const).map(([m, name]) => <i key={m} style={{ top: `${(y(m) / h) * 100}%` }}>{name}</i>)}</span>
+    </div>
+    <div className="ii-curve-x v2-num" aria-hidden="true"><span>{md(series[0].date)}</span><span>{md(series[Math.floor(series.length / 2)].date)}</span><span>오늘</span></div>
+  </figure>;
 }
 function Gauge({ rate, done, eligible }: { rate: number | null; done: number; eligible: number }) {
   const len = 2 * Math.PI * 52 * (240 / 360), fill = useArrive((rate ?? 0) / 100);
   return <div className="ii-gauge" role="img" aria-label={rate === null ? "아직 집계 전" : `달성률 ${rate}%, ${eligible}번 중 ${done}번`}>
-    <svg viewBox="0 0 140 124" aria-hidden="true">
+    <svg viewBox="0 12 140 98" aria-hidden="true">
       <path d="M 24.97 100 A 52 52 0 1 1 115.03 100" className="ii-gauge-track" />
       <path d="M 24.97 100 A 52 52 0 1 1 115.03 100" className="ii-gauge-fill" style={{ strokeDasharray: len, strokeDashoffset: len * (1 - fill) }} />
     </svg>

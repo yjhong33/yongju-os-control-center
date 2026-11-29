@@ -2073,3 +2073,14 @@ html[data-theme] .v2-root .v2-today-list > li > .v2-today-time { flex: 0 0 44px;
 .v2-root .v2-home-todo-more .v2-item-more:hover:not(:disabled) { background: transparent; color: var(--v2-text); }
 @media (prefers-reduced-motion: reduce) { .v2-root .v2-home-todo .v2-home-todo-cell > .v2-home-todo-item, .v2-home-todo-cell > .v2-home-todo-item::before { transition: none; } }
 html[data-motion="reduce"] .v2-home-todo-cell > .v2-home-todo-item, html[data-motion="reduce"] .v2-home-todo-cell > .v2-home-todo-item::before { transition: none !important; }
+
+/* One-line names that scroll when too long (marquee-text.tsx, 2026-11-29). */
+.v2-marquee { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.v2-marquee-track { display: inline-flex; white-space: nowrap; }
+.v2-marquee[data-run] { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent); }
+.v2-marquee[data-run] .v2-marquee-track { animation: v2-marquee var(--mq-time, 8s) linear 1.4s infinite; will-change: transform; }
+@keyframes v2-marquee { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(var(--mq-shift)); } }
+@media (prefers-reduced-motion: reduce) { .v2-marquee[data-run] .v2-marquee-track { animation: none; } .v2-marquee[data-run] { text-overflow: ellipsis; } }
+html[data-motion="reduce"] .v2-marquee[data-run] .v2-marquee-track { animation: none; }
+/* The line-through of a checked name follows the scrolling text (decorations don't reach into an inline-flex box). */
+.v2-home-todo-item[aria-pressed="true"] .v2-home-todo-label .v2-marquee-track > span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--v2-text-3) 60%, transparent); }

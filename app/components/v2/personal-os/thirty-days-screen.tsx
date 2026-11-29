@@ -32,6 +32,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ItemInsightsScreen from "./thirty-days-item-insights";
 import ItemMenu, { itemInsightsHref } from "./item-actions";
+import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
 import { ProgressCells } from "../home/thirty-days-home-card";
@@ -284,22 +285,30 @@ function ThirtyDaysScreen() {
 
   // Checks are optimistic and independent per item, so several items can be ticked in a row. The summary, calendar and
   // history reload once after the last check settles.
+  // Quick taps (2026-11-29): every tap flips at once; one save loop per item sends the latest wanted state in order.
+  const wantedChecks = useRef(new Map<string, { done: boolean; saved: boolean }>());
   const saveCheck = async (item: ThirtyDayItem) => {
-    if (!view || !canEditDate || pendingChecks.has(item.id)) return;
-    const next = !item.done; const selected = view.date;
+    if (!view || !canEditDate) return;
+    const next = !item.done; const selected = view.date, key = `${selected}:${item.id}`;
     // The tile and its column in 항목별 기록 change together, at once; the re-read after the last check confirms both.
     const flip = (done: boolean) => setView(current => current ? {
       ...current,
       items: current.items.map(row => row.id === item.id ? { ...row, done } : row),
       history: current.history.map(row => row.itemId !== item.id ? row : { ...row, days: row.days.map((status, index) => index !== row.days.length - 1 || status === "na" ? status : done ? "done" : selected >= todayOf(current) ? "pending" : "missed") }),
     } : current);
-    flip(next); checksInFlight.current += 1;
+    flip(next);
+    const entry = wantedChecks.current.get(key);
+    if (entry) { entry.done = next; return; }
+    const state = { done: next, saved: item.done };
+    wantedChecks.current.set(key, state);
+    checksInFlight.current += 1;
     setPendingChecks(current => new Set(current).add(item.id));
     try {
-      await thirtyDaysApi.check(item.id, selected, next);
+      while (state.done !== state.saved) { const target = state.done; await thirtyDaysApi.check(item.id, selected, target); state.saved = target; }
     } catch (error) {
-      flip(item.done); showNotice(`‘${item.label}’을 저장하지 못했어요. ${error instanceof Error ? error.message : "다시 시도해 주세요."}`);
+      flip(state.saved); showNotice(`‘${item.label}’을 저장하지 못했어요. ${error instanceof Error ? error.message : "다시 시도해 주세요."}`);
     } finally {
+      wantedChecks.current.delete(key);
       checksInFlight.current -= 1;
       setPendingChecks(current => { const copy = new Set(current); copy.delete(item.id); return copy; });
       if (checkRefreshTimer.current) clearTimeout(checkRefreshTimer.current);
@@ -423,7 +432,7 @@ function ThirtyDaysScreen() {
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
       <ItemIcon label={item.label} id={item.id} size={15} />
-      <span className="v2-30d-item-label" lang="ko">{item.label}</span>
+      <MarqueeText className="v2-30d-item-label" lang="ko" text={item.label} />
     </button>
     {/* ⋮ 현황 보기 / 수정 / 삭제, as on Home (2026-11-29). */}
     <span className="v2-30d-more" onPointerDown={event => event.stopPropagation()}>

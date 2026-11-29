@@ -845,3 +845,5 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-meter-link { display: flex; flex-direction: column; gap: 6px; color: inherit !important; text-decoration: none !important; -webkit-tap-highlight-color: transparent; }
 .v2-30d-meter-go { margin-left: 4px; vertical-align: -1px; color: var(--v2-text-3); }
 @media (prefers-reduced-motion: reduce) { .v2-30d-item > .v2-30d-check, .v2-30d-item > .v2-30d-check::before { transition: none; } }
+/* A new challenge has nothing to list yet: no empty divider and gap under the report's number (2026-11-29). */
+.v2-30d-report-facts:empty { display: none; }

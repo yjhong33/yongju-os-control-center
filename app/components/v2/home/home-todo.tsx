@@ -13,6 +13,7 @@ import { setHeroLine } from "../mentor/mentor-note";
 import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "../mentor/mentor";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ItemMenu from "../personal-os/item-actions";
+import MarqueeText from "../marquee-text";
 
 /** First-run guide (2026-11-26, user: "easy to start, with a guide"): in the friends' app, one bubble on the first to-do
  *  until the first check (or a tap on it); then never again on this device. */
@@ -232,27 +233,40 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   };
 
   const editable = Boolean(today && viewDate && (viewDate === today.today || viewDate === addDays(today.today, -1)));
+  // Quick taps (2026-11-29, user: "tapping again quickly only animates; the check doesn't change"): a tap used to be
+  // ignored while the previous save was in flight. Now every tap flips the box at once, and one save loop per item sends
+  // the latest wanted state in order (a double tap that ends where it began sends nothing more).
+  const wanted = useRef(new Map<string, { date: string; done: boolean; saved: boolean }>());
   const toggle = async (item: ThirtyDayItem) => {
-    if (!data || !editable || pending.has(item.id)) return;
+    if (!data || !editable) return;
     endCoach();
-    const next = !item.done, date = data.date;
+    const next = !item.done, date = data.date, key = `${date}:${item.id}`;
     const flip = (done: boolean) => {
       const apply = (d: Data) => ({ ...d, items: d.items.map(row => row.id === item.id ? { ...row, done } : row) });
       if (today && date === today.date) setToday(d => d ? apply(d) : d); else setDays(map => map[date] ? { ...map, [date]: apply(map[date]) } : map);
     };
     flip(next); setError(null);
+    const entry = wanted.current.get(key);
+    if (entry) { entry.done = next; return; } // the running loop picks up the latest tap
+    const state = { date, done: next, saved: item.done };
+    wanted.current.set(key, state);
     setPending(s => new Set(s).add(item.id));
     try {
-      await thirtyDaysApi.check(item.id, date, next); notifyThirtyDaysChanged();
+      while (state.done !== state.saved) {
+        const target = state.done;
+        await thirtyDaysApi.check(item.id, date, target);
+        state.saved = target;
+      }
+      notifyThirtyDaysChanged();
       // The mentor (2026-11-25): a word on the day's first box and on the last one — each at most once a day.
-      if (next && today && date === today.today) {
+      if (state.saved && today && date === today.today) {
         const doneAfter = data.items.filter(row => row.id === item.id ? true : row.done).length;
         if (doneAfter === data.items.length) { if (onceToday("all", date)) { const l = allDoneLine(date); notify(t(l.en, l.ko)); } }
         else if (doneAfter === 1 && onceToday("first", date)) { const l = daily(FIRST_CHECK, date); notify(t(l.en, l.ko)); }
       }
     }
-    catch { flip(item.done); setError(t(`Couldn’t save “${item.label}”. Tap it again.`, `‘${item.label}’을 저장하지 못했어요. 다시 눌러 주세요.`)); }
-    finally { setPending(s => { const c = new Set(s); c.delete(item.id); return c; }); }
+    catch { flip(state.saved); setError(t(`Couldn’t save “${item.label}”. Tap it again.`, `‘${item.label}’을 저장하지 못했어요. 다시 눌러 주세요.`)); }
+    finally { wanted.current.delete(key); setPending(s => { const c = new Set(s); c.delete(item.id); return c; }); }
   };
 
   // Add an item (user request 2026-11-13): the last cell of today's list turns into a field.
@@ -414,7 +428,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
             <button type="button" className="v2-home-todo-item" aria-pressed={cell.done} aria-busy={pending.has(cell.id) || undefined} disabled={!editable} onClick={() => void toggle(cell)}>
               <span className="v2-home-todo-box" aria-hidden="true">{cell.done && <Check size={11} weight="bold" />}</span>
               <ItemIcon label={cell.label} id={cell.id} size={15} />
-              <span className="v2-home-todo-label" lang="ko">{cell.label}</span>
+              <MarqueeText className="v2-home-todo-label" lang="ko" text={cell.label} />
             </button>
             {/* ⋮ 현황 보기 / 수정 / 삭제 (2026-11-29). */}
             <span className="v2-home-todo-more" data-no-swipe="" onPointerDown={event => event.stopPropagation()}>
