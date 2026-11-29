@@ -2,6 +2,7 @@
 
 ## Culio guest onboarding — local implementation (2026-11-29)
 
+- 2026-11-30 guest alignment: Google first, guest second, storage below; preview entry removed. Account and new guests share the same six-screen onboarding with device-only guest writes. Latest home/calendar54f6ddc preserved, final820/820 plus wizard/account/offline/transfer/browser checks Pass. Result: `docs/results/GUEST-ONBOARDING-ALIGN.md`.
 - Deployment requested by user: latest app510372c preserved; both deployment branches fast-forward to `a651970`. Final integrated816/816/build/types/bundle/browser Pass. CI/active Worker verification blocked by current environment network policy; do not treat push as deployment success. `docs/results/CULIO-ONBOARDING-RELEASE.md`.
 - Follow-up refinement: one primary guest start, small preview/login links, and the existing account insight charts reused by local/demo data without account API calls. Actual screen evidence and verification: `docs/results/CULIO-ONBOARDING-REFINEMENT.md`.
 - User confirmed this repository is Culio with its previous name. Independent `codex/culio-value-first-onboarding`, based on friends edition `6278b05`; guest local-first CRUD, isolated read-only examples and opt-in authenticated import. No production deployment, migration, real account import or deployment-branch push.

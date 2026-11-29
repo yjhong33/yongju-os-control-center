@@ -2,7 +2,7 @@
 
 ## Outcome
 
-로컬 구현·최종 검사 중. 사용자 요청에 따라 Google 우선, 게스트 다음, 기기 저장 안내 순서로 바꾸고 미리보기 노출을 제거했다. 게스트도 기존 Google 온보딩 컴포넌트를 그대로 사용한다.
+Completed — 구현·최종 통합 로컬 검증 완료. 사용자 요청에 따라 Google 우선, 게스트 다음, 기기 저장 안내 순서로 바꾸고 미리보기 노출을 제거했다. 게스트도 기존 Google 온보딩 컴포넌트를 그대로 사용한다.
 
 ## 변경 파일
 
@@ -24,14 +24,14 @@
 - 같은 browser에서 정상 합성 OIDC 로그인 후 기존 account wizard·프로필 저장 Pass.
 -320/390/430/1440 기기 setup/건너뛰기 Pass. 기존 guest 전체 browser(오프라인·2탭·계정 이전 응답 유실·원본 보존·Light/Dark8 viewport) Pass.
 - 실제 애니메이션이 끝난 뒤 찍은 화면: `docs/evidence/guest-onboarding-align/`. 정지 캡처이며 운영 화면이 아니다. 온보딩은 기존 Google 화면처럼 항상 Light, 이후 앱은 사용자 테마를 유지한다.
-- 온보딩 소스 전체Node820/820 Pass(303.3초), 개인/친구 build Pass, lint 오류0/기존 경고51, docs13파일 Pass, 친구 gateway/OIDC/Kakao15/15 및 owner-content bundle check Pass. 배포 브랜치 최신54f6ddc의 홈/달력/색상 변경도 보존하여 최종 통합을 재검증한다.
+- 온보딩 소스 전체Node820/820 Pass(303.3초), 개인/친구 build Pass, lint 오류0/기존 경고51, docs13파일 Pass, 친구 gateway/OIDC/Kakao15/15 및 owner-content bundle check Pass. 배포 브랜치 최신54f6ddc의 홈/달력/색상 변경도 보존했다. 최종 통합39632f3에서 types/개인·친구 build/lint/docs 및 전체Node820/820(299.7초), 공통 wizard·기존 guest 전체 브라우저·친구 bundle 검사를 다시 통과했다.
 
 ## 완료조건
 
 - [x] Google → guest → 기기 저장 안내, preview 노출 제거.
 - [x] 게스트도 공통 온보딩과 local persistence. 로그인 없이 끝까지 진행.
 - [x] 계정/기존 로컬 기록 보존, 기기 실패·중복·개인정보 경계 검증.
-- [ ] 최종 검사·작업 브랜치 push.
+- [x] 최종 검사·증거 정리. 작업 브랜치 및 기존 두 배포 브랜치에 같은 검증 소스를 fast-forward 요청한다.
 
 ## 외부 영향 / 남은 위험
 
