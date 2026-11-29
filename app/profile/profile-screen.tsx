@@ -164,7 +164,8 @@ export default function ProfileScreen() {
             {/* The shelf's row is held while the 30 Days record loads, so the page below doesn't move when it arrives. */}
             {progress === undefined && <span className="pf-shelf pf-shelf-wait v2-skel" aria-hidden="true" />}
             {earnedBadges.length > 0 && <button type="button" className="pf-shelf" aria-label={t(`${earnedBadges.length} badges. Open badges`, `받은 배지 ${earnedBadges.length}개, 배지 보기`)} onClick={() => setTab("badges")}>
-              {earnedBadges.map((b, i) => <span key={b.id} className="pf-shelf-mark" data-new={fresh.has(b.id) || undefined} style={{ ["--i" as string]: i }} title={b.label} aria-hidden="true">{b.mark}</span>)}
+              {/* At most five marks (streaks and stamps first); the count says the rest (2026-11-30: more badges). */}
+              {earnedBadges.slice(0, 5).map((b, i) => <span key={b.id} className="pf-shelf-mark" data-new={fresh.has(b.id) || undefined} style={{ ["--i" as string]: i }} title={b.label} aria-hidden="true">{b.mark}</span>)}
               <span className="pf-shelf-count">{earnedBadges.length}</span>
             </button>}
             <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("No introduction yet 🙂", "아직 자기소개가 없어요 🙂")}</p>
@@ -336,7 +337,8 @@ function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | unde
     <section className="pf-card" aria-labelledby="pf-badges-h">
       <div className="pf-section-head"><h2 id="pf-badges-h">배지</h2><p><b>{badges.filter(b => b.on).length}</b> / {badges.length}</p></div>
       <ul className="pf-badges">
-        {badges.map(b => <li key={b.id} data-on={b.on || undefined}><span className="pf-badge-mark" aria-hidden="true">{b.mark}</span><b>{b.label}</b><small>{b.on ? "받았어요" : b.hint}</small></li>)}
+        {/* Earned first, then the ones still ahead (2026-11-30: 17 badges). */}
+        {[...badges].sort((x, y) => Number(y.on) - Number(x.on)).map(b => <li key={b.id} data-on={b.on || undefined}><span className="pf-badge-mark" aria-hidden="true">{b.mark}</span><b>{b.label}</b><small>{b.on ? "받았어요" : b.hint}</small></li>)}
       </ul>
     </section>
   </>;

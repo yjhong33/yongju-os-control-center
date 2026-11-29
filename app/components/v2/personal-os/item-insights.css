@@ -262,3 +262,6 @@ html[data-motion="reduce"] .ii-plan { animation: none; }
 .ii-curve-x-end { right: 0; }
 @media (prefers-reduced-motion: reduce) { .ii-curve-ahead, .ii-curve-goal { opacity: 1; animation: none; } }
 html[data-motion="reduce"] :is(.ii-curve-ahead, .ii-curve-goal) { opacity: 1; animation: none; }
+/* The ring reads as a percentage (2026-11-30: "몸에 밴 정도 42%"). */
+.ii-ring-num { display: flex; align-items: center; justify-content: center; }
+.ii-ring-num small { align-self: center; margin: 8px 0 0 1px; font-size: 14px; font-weight: 700; color: var(--v2-text-3); }

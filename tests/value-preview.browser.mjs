@@ -71,7 +71,7 @@ try{
  for(let i=1;i<xs.length;i++)assert.ok(xs[i][0]>=xs[i-1][1],'axis labels do not overlap');
  await p.locator('.ii-strength').screenshot({path:`${out}/05-strength-history-ahead.png`});
  // Facts only (user, 2026-11-29): no citation, no 근거 lines, no tap hints on the habit page.
- const cite=p.locator('.ii-cite');assert.match(await cite.innerText(),/^\d+일째 · 66일이면 몸에 붙어요 — Lally$/);
+ const cite=p.locator('.ii-cite');assert.match(await cite.innerText(),/^\d+일째 · \S[^\n]{1,20}( — [A-Za-z. ]+)?$/,'one line: day count, a situational line, its author (habitLine, 2026-11-30)');
  assert.ok((await cite.boundingBox()).height<=20,'citation stays on one line');
  for(const [name,file] of [['한눈에','09-habit-glance'],['패턴','10-habit-pattern'],['다음 행동','11-habit-next']]){
   await p.getByRole('tab',{name:new RegExp('^'+name)}).click();await p.waitForTimeout(900);
@@ -84,7 +84,7 @@ try{
  // shows its facts without hedge notes (user, 2026-11-29: facts only).
  await p.goto(origin+'/projects/30days?id='+encodeURIComponent(longer.challenge.id));await p.getByRole('tab',{name:'인사이트',exact:true}).click();
  const grow=p.locator('.v2-30d-report-grow');await grow.waitFor();
- assert.match(await grow.innerText(),/주간 달성률[\s\S]*%[\s\S]*습관 강도 · Stretch/);
+ assert.match(await grow.innerText(),/주간 달성률[\s\S]*%[\s\S]*몸에 밴 정도 · Stretch/);
  assert.doesNotMatch(await p.locator('.v2-30d-report-facts').innerText(),/참고/);
  await p.evaluate(()=>document.documentElement.dataset.theme='light');await p.locator('.v2-30d-report').screenshot({path:`${out}/06-report-grow.png`});
  const trend20=p.locator('section').filter({has:p.locator('#ins-trend')});await trend20.getByRole('tab',{name:/요일별/}).click();await p.waitForTimeout(300);

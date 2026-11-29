@@ -22,13 +22,13 @@ import { chosenIconFor, IconPicker, setItemIcon } from "./item-icon";
 export const WEEKDAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 export const SETS = [
   { key: "daily", name: "매일", days: "요일 상관없이", mask: EVERY_DAY },
-  { key: "routine", name: "Routine", days: "월–금", mask: WEEKDAYS_ONLY },
-  { key: "weekend", name: "Weekend", days: "토·일", mask: WEEKEND_ONLY },
+  { key: "routine", name: "평일", days: "월–금", mask: WEEKDAYS_ONLY },
+  { key: "weekend", name: "주말", days: "토·일", mask: WEEKEND_ONLY },
 ] as const;
 type SetName = (typeof SETS)[number]["key"];
 type SetKey = SetName | "custom";
 export const setOf = (mask = EVERY_DAY): SetKey => SETS.find(set => set.mask === mask)?.key ?? "custom";
-/** "매일" / "Routine" / "Weekend", or the days themselves ("월·수·금"). */
+/** "매일" / "평일" / "주말" (2026-11-30: were Routine / Weekend), or the days themselves ("월·수·금"). */
 export const weekdaySummary = (mask = EVERY_DAY) => SETS.find(set => set.mask === mask)?.name ?? WEEKDAY_NAMES.filter((_, index) => mask & (1 << index)).join("·");
 const countOn = (items: ThirtyDayListItem[], bit: number) => items.filter(item => item.weekdays & bit).length;
 /** Above this many items a day, a gentle note (most habit guidance: a few you keep beat many you skip). Never a limit. */
@@ -92,7 +92,7 @@ export default function ThirtyDaysManage({ view, listed, projectId, refresh, not
   return <div className="v2-30d-manage v2-30d-fade">
     <div className="v2-30d-load" role="status">
       <p><span>평일</span><b className="v2-num">{weekday}개</b><span className="v2-30d-load-sep" aria-hidden="true" /><span>주말</span><b className="v2-num">{weekend}개</b></p>
-      {heaviest > HEAVY_DAY && <p className="v2-30d-hint">하루 {heaviest}개는 많은 편이에요. 핵심만 매일에 두고 나머지는 Routine·Weekend로 나눠 보세요.</p>}
+      {heaviest > HEAVY_DAY && <p className="v2-30d-hint">하루 {heaviest}개는 많은 편이에요. 핵심만 매일에 두고 나머지는 평일·주말로 나눠 보세요.</p>}
     </div>
 
     {behind.length > 0 && <div className="v2-30d-match" role="status">

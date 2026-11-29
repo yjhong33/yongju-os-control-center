@@ -15,6 +15,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C3 Prefer universal tokens** over two translations when a short code reads in both languages: `W49`, `Day 19/30`,
   `2/5`. (2026-11-29)
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
+- **C9 Plain words over jargon**: say what a number means to a person ("몸에 밴 정도 42%", "성공까지 17번"), not a model
+  term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
 - **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, specific to the hour, the
   weekday and the sky; never curt ("푹 쉬어요" alone). Greeting = small name line + one mood line (≤ 2 lines). The name is
   exactly what the person set in their profile.
@@ -102,5 +104,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
    open the menus, sheets and dialogs on that screen.
 2. Run the audits: `tests/ui-polish-audit.browser.mjs` (P1–P4), `tests/ui-spacing-audit.browser.mjs`,
    `tests/design-audit.browser.mjs`. When a new class of slip is reported, add a check for it to ui-polish-audit.
+   The same audits run in GitHub Actions on every push to the deploy and claude/** branches
+   (`.github/workflows/ui-polish-audit.yml`, no secrets, reports without blocking a deploy): check its result after a
+   deploy, including after Codex pushes.
 3. When the user reports one instance, find every other instance of the same class before replying.
 4. Record each new rule here with its date and the user's words, in the right section.

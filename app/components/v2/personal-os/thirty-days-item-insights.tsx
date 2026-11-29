@@ -11,7 +11,7 @@ import ItemMenu from "./item-actions";
 import { CAUSES } from "./thirty-days-misses";
 import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
 import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
-import { computeItemInsights, finishLine, habitLinks, habitStrength, milestones, nextPlans, STRENGTH_HALF_LIFE, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
+import { computeItemInsights, finishLine, habitLine, habitLinks, habitStrength, milestones, nextPlans, STRENGTH_HALF_LIFE, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
 import "./item-insights.css";
 
 /**
@@ -67,14 +67,14 @@ function useArrive(value: number) {
 /** Habit strength: a full ring with the stage marks at 30 / 60 / 80. */
 function StrengthRing({ value }: { value: number }) {
   const r = 46, c = 2 * Math.PI * r, v = useArrive(value);
-  return <div className="ii-ring" role="img" aria-label={`습관 강도 ${value}`}>
+  return <div className="ii-ring" role="img" aria-label={`몸에 밴 정도 ${value}%`}>
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs><linearGradient id="ii-ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--ii-ring-a)" /><stop offset="1" stopColor="var(--ii-ring-b)" /></linearGradient></defs>
       <circle cx="60" cy="60" r={r} className="ii-ring-track" />
       <circle cx="60" cy="60" r={r} className="ii-ring-fill" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - v / 100) }} />
       {[30, 60, 80].map(m => { const a = (m / 100) * 2 * Math.PI - Math.PI / 2; return <circle key={m} cx={60 + r * Math.cos(a)} cy={60 + r * Math.sin(a)} r="2.6" className="ii-ring-mark" data-on={value >= m || undefined} />; })}
     </svg>
-    <span className="ii-ring-num v2-num"><CountUp value={value} /></span>
+    <span className="ii-ring-num v2-num"><CountUp value={value} /><small>%</small></span>
   </div>;
 }
 /** The strength over time as a soft area that draws itself left to right. Axes (2026-11-29, user: "what are the axes?"):
@@ -98,10 +98,11 @@ function StrengthCurve({ series }: { series: Array<{ date: string; value: number
   const aheadPts = ahead.map((v, i) => [(past.length + i) * step, y(v)] as const);
   const aheadLine = `M${today[0].toFixed(1)},${today[1].toFixed(1)} ` + aheadPts.map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
   const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
-  const label = (series.length >= 3 ? `습관 강도 변화: ${md(series[0].date)} ${series[0].value}에서 오늘 ${now}` : `습관 강도 오늘 ${now}`)
+  const label = (series.length >= 3 ? `몸에 밴 정도 변화: ${md(series[0].date)} ${series[0].value}%에서 오늘 ${now}%` : `몸에 밴 정도 오늘 ${now}%`)
     + (ahead.length ? `. 계속 지키면 ${ahead.length}번 뒤 성공 단계` : "");
   return <figure className="ii-curve-box" aria-label={label}>
-    <figcaption className="ii-curve-cap"><span>습관 강도 변화</span><span className="v2-num">{series.length >= 3 ? `${series[0].value} → ${now}` : now}{ahead.length > 0 && <span className="ii-curve-cap-ahead"> → {AUTO_STAGE}</span>}</span></figcaption>
+    {/* 2026-11-30 (user: "is 80 a percentage? say it better"): the change in %, then how many more keeps reach 성공 (80%). */}
+    <figcaption className="ii-curve-cap"><span>변화</span><span className="v2-num">{series.length >= 3 ? `${series[0].value}% → ${now}%` : `${now}%`}{ahead.length > 0 && <span className="ii-curve-cap-ahead"> · 성공까지 {ahead.length}번</span>}</span></figcaption>
     <div className="ii-curve-plot">
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
@@ -217,6 +218,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
 
   const { insights: s, strength, links, weatherRates, finish, own, causes, outlook, goals, plans, misses } = model;
   const stage = STAGES[strength.stage as keyof typeof STAGES];
+  const line = habitLine({ insights: s, strength, today, itemId });
   const weekNames = sun ? SUN_FIRST : WD;
   const causeName = (key: string) => CAUSES.find(([k]) => k === key)?.[1] ?? "기타";
   const causeTotal = causes.reduce((n, c) => n + c.count, 0);
@@ -244,15 +246,15 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         <div className="ii-strength-top">
           <StrengthRing value={strength.value} />
           <div className="ii-strength-text">
-            <p className="ii-k" id="ii-strength-h">습관 강도{s.todayDone && <span className="ii-today-done"><Check size={12} strokeWidth={3} aria-hidden="true" />오늘 완료</span>}</p>
+            <p className="ii-k" id="ii-strength-h">몸에 밴 정도{s.todayDone && <span className="ii-today-done"><Check size={12} strokeWidth={3} aria-hidden="true" />오늘 완료</span>}</p>
             <p className="ii-stage"><span data-stage={strength.stage}>{stage.name}</span> 단계</p>
             <p className="ii-stage-line">{stage.line}</p>
           </div>
         </div>
         <StrengthCurve series={strength.series} />
         <ol className="ii-stages" aria-label="단계">{(["seed", "sprout", "rooted", "auto"] as const).map(k => <li key={k} data-on={k === strength.stage || undefined} data-past={["seed", "sprout", "rooted", "auto"].indexOf(k) < ["seed", "sprout", "rooted", "auto"].indexOf(strength.stage) || undefined}>{STAGES[k].name}</li>)}</ol>
-        {/* One line (user, 2026-11-29): the day count and the 66-day figure with just the author's name. */}
-        <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · 66일이면 몸에 붙어요 — Lally</p>
+        {/* One line (user, 2026-11-29); the line fits the situation and changes daily (2026-11-30, habitLine). */}
+        <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · {line.text}{line.by && <> — {line.by}</>}</p>
       </section>
 
       {pin && <section className="ii-pin ii-rise" style={delay()} aria-label="나의 규칙"><PushPin size={16} weight="fill" aria-hidden="true" /><div><b>{pin.title}</b><span>{pin.body}</span></div>
@@ -306,7 +308,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <h2 id="ii-goal-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />다음 이정표</h2>
           <ul className="ii-goals">{goals.map(g => <li key={g.kind}>
             <span className="ii-goal-icon" aria-hidden="true">{g.kind === "streak" ? <Fire size={16} weight="fill" /> : g.kind === "total" ? <Trophy size={16} weight="fill" /> : <Lightning size={16} weight="fill" />}</span>
-            <span className="ii-goal-text"><b>{g.kind === "streak" ? `연속 ${g.goal}일` : g.kind === "total" ? `누적 ${g.goal}회` : `강도 ${g.goal} · ${g.goal >= 80 ? "성공" : g.goal >= 60 ? "뿌리" : "새싹"}`}</b><small>{g.kind === "stage" ? `연달아 ${g.left}일 지키면` : `${g.left}${g.kind === "streak" ? "일" : "회"} 남음`}</small></span>
+            <span className="ii-goal-text"><b>{g.kind === "streak" ? `연속 ${g.goal}일` : g.kind === "total" ? `누적 ${g.goal}회` : `${g.goal >= 80 ? "성공" : g.goal >= 60 ? "뿌리" : "새싹"} ${g.goal}%`}</b><small>{g.kind === "stage" ? `연달아 ${g.left}일 지키면` : `${g.left}${g.kind === "streak" ? "일" : "회"} 남음`}</small></span>
           </li>)}</ul>
         </section>}
       </div>}

@@ -1,6 +1,6 @@
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 import {skipDeviceSetup} from './guest-onboarding-browser-helper.mjs';
@@ -10,7 +10,7 @@ const stored=p=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.
 const step=(p,s)=>p.locator(`.cf-root[data-onboarding-step="${s}"]`).waitFor();
 const shot=async(p,n)=>{await p.waitForTimeout(2700);await p.screenshot({path:out+'/'+n+'.png',fullPage:true});};
 try{
- browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const guest=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await guest.addInitScript(()=>{sessionStorage.setItem('curlio-onboarding',JSON.stringify({step:'habits',name:'Account draft'}));localStorage.setItem('yj-prefs',JSON.stringify({displayName:'Account name'}));});
  const p=await guest.newPage(),api=[];p.on('pageerror',e=>issues.push(String(e)));p.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))api.push(new URL(r.url()).pathname);});
  await p.goto(origin+'/');await p.getByRole('link',{name:'Google로 로그인하기',exact:true}).waitFor();await p.waitForTimeout(3300);

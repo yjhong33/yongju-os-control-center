@@ -1,13 +1,13 @@
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 const out=process.env.OUT??'.sites-runtime/onboarding-refinement';mkdirSync(out,{recursive:true});
 const origin='http://127.0.0.1:5533',h=await oidcWorkerFixture({origin,port:5533,bindings:{OIDC_INVITE_CODE:'refinement-browser-fixture-12345'}});let b;
 const issues=[],checks=[],requests=[];
 try{
- b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ b=await chromium.launch({executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:390,height:900},isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>issues.push(String(e)));p.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests.push(new URL(r.url()).pathname);});
  await p.goto(origin+'/');await p.locator('.guest').waitFor();await p.waitForTimeout(3300);
  assert.equal(await p.locator('.guest').count(),1);assert.equal(await p.locator('.preview-link').count(),0);

@@ -1,13 +1,13 @@
 // Synthetic OIDC + isolated local D1; measures request orchestration, not production phone latency.
 import assert from 'node:assert/strict';import{mkdirSync,writeFileSync}from'node:fs';
 import{oidcWorkerFixture}from'./oidc-worker-fixture.mjs';import{createPersonalOsStore}from'../lib/personal-os/store.mjs';
-const{chromium}=await import('playwright');const port=5487,origin=`http://127.0.0.1:${port}`,out='docs/evidence/backend-performance';mkdirSync(out,{recursive:true});
+const{chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');const port=5487,origin=`http://127.0.0.1:${port}`,out='docs/evidence/backend-performance';mkdirSync(out,{recursive:true});
 const h=await oidcWorkerFixture({origin,port});let browser;
 try{
  assert.equal((await h.login()).status,303);const owner='google:synthetic-google-owner';const {projectId}=await createPersonalOsStore(h.db(),owner).bootstrap({clientMutationId:crypto.randomUUID()});
  const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10),add=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
  await h.db().prepare('UPDATE life_projects SET period_start=?,period_end=? WHERE user_id=? AND id=?').bind(add(today,-20),add(today,9),owner,projectId).run();
- browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const report=[];
+ browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE??'/usr/bin/chromium',args:['--no-sandbox']});const report=[];
  for(const width of [1440,390]){
   const c=await browser.newContext({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390});const cookie=h.session().split(';')[0],at=cookie.indexOf('=');await c.addCookies([{name:cookie.slice(0,at),value:cookie.slice(at+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   const p=await c.newPage();let release,secondary=false;const gate=new Promise(resolve=>release=resolve),requests=[];

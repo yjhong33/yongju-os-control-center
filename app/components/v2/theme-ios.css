@@ -39,27 +39,11 @@ html[data-theme="light"] .v2-root, .v2-root {
   accent-color: #4A6A9C;
 }
 html[data-theme="dark"] .v2-root {
-  --v2-bg: #1B1B1D; --v2-surface: #252528; --v2-surface-2: #2F2F33; --v2-elevated: #2F2F33;
-  --v2-line: #3A3A3F; --v2-line-soft: #313135; --v2-input-line: #4B4B51;
-  --v2-text: #ECECEE; --v2-text-2: #C8C8CD; --v2-text-3: #9B9BA2;
-  --v2-primary: #8EA6D0; --v2-primary-hover: #A2B7DB; --v2-primary-soft: #2C3443; --v2-primary-ink: #AEC0E2;
-  --v2-primary-line: #405069; --v2-primary-soft-hover: #333D4F; --v2-on-primary: #17191E; --v2-spin-track: #405069;
-  --v2-done: #93C2A4; --v2-done-bg: #25302A; --v2-check: #7FAF90; --v2-on-check: #16201A;
-  --v2-danger: #E8A070; --v2-danger-bg: #3A2D24; --v2-danger-line: #5B4232; --v2-danger-hover: #F0B488;
-  --v2-seg-bg: #2F2F33; --v2-hover: #2F2F33; --v2-row-hover: #2A2A2D; --v2-placeholder: #7E7E85; --v2-dash: #4B4B51;
-  --v2-today-bg: rgb(142 166 208 / .10); --v2-selection: rgb(142 166 208 / .28);
-  --v2-toast-bg: #ECECEE; --v2-toast-ink: #1B1B1D; --v2-toast-link: #3D5C8C;
   --v2-shadow: rgb(0 0 0 / .45); --v2-shadow-card: none;
   --v2-shadow-pop: 0 18px 48px rgb(0 0 0 / .45), 0 0 0 .5px rgb(255 255 255 / .08);
   --v2-glow-1: transparent; --v2-glow-2: transparent; --v2-glow-3: transparent;
-  --v2-role-week: #9B9BA2; --v2-role-weather: #9B9BA2; --v2-role-attention: #9B9BA2; --v2-role-project: #9B9BA2;
-  --v2-role-learn: #9B9BA2; --v2-role-schedule: #9B9BA2;
-  --v2-cal-event: #8EA6D0; --v2-cal-event-ink: #AEC0E2; --v2-cal-learn: #B2A1D6; --v2-cal-learn-ink: #C9BCE5;
   --v2-cal-project: #D3AA72; --v2-cal-project-ink: #E3C497;
-  --v2-label-blue: #AEC0E2; --v2-label-violet: #C9BCE5; --v2-label-amber: #DDB77E; --v2-label-rose: #E8A070; --v2-label-sky: #9CC3D6;
-  --v2-pop-bg: rgb(47 47 51 / .98); --v2-tabbar-bg: rgb(37 37 40 / .86); --v2-glass-bar: rgb(37 37 40 / .86);
-  --v2-room: #1B1B1D; --v2-room-floor: #1B1B1D;
-  --na-sheet: #252528;
+  --v2-label-blue: #AEC0E2; --v2-label-violet: #C9BCE5; --v2-label-amber: #DDB77E; --v2-label-sky: #9CC3D6;
   accent-color: #8EA6D0;
 }
 
@@ -106,11 +90,8 @@ html[data-theme] .v2-root .v2-weekly-card .v2-icon-btn { color: var(--v2-primary
 
 /* 오늘 지킨 일 (user: dark/light colours "too cute"): a neutral card; only the date pill carries the day (today blue,
    yesterday orange, earlier grey); cells are grey fills; done = iOS green check + muted text. */
-html[data-theme] .v2-root .v2-home-todo { --day-tone: var(--v2-primary); background: var(--v2-surface); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
-html[data-theme="light"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #8A6430; }
-html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: #D6AD72; }
+html[data-theme] .v2-root .v2-home-todo { background: var(--v2-surface); box-shadow: none; border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; }
 html[data-theme="light"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #6D6D74; }
-html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: #9B9BA2; }
 html[data-theme] .v2-root .v2-home-todo::before { display: none; }
 html[data-theme] .v2-root .v2-home-todo .v2-home-sec-head h2 > span[aria-live] { color: var(--v2-text); }
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-bar { background: var(--v2-seg-bg); }
@@ -135,8 +116,6 @@ html[data-theme] .v2-root .v2-na-avatar { background: var(--v2-seg-bg); color: v
 .v2-root :is(.v2-tabs, .v2-tab, button, .v2-chip, .v2-na-labeltab, .v2-30d-check, .v2-home-todo-item) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
 /* Round 2 (2026-11-22). */
-html[data-theme="light"] .v2-root { --v2-todo-cell: #FFFFFF; }
-html[data-theme="dark"] .v2-root { --v2-todo-cell: rgb(255 255 255 / .05); }
 /* Checked marks sit on the soft accent, so the tick uses the paired ink instead of white (dark accent is light). */
 html[data-theme] .v2-root .v2-event-check[aria-pressed="true"] > span { border-color: var(--v2-check); background: var(--v2-check); color: var(--v2-on-check); }
 
@@ -162,45 +141,18 @@ html[data-theme] .v2-root .v2-home-na-subject { font-size: 14px; font-weight: 50
 html[data-theme] .v2-root .v2-home-na-count { background: var(--v2-seg-bg); color: var(--v2-text-2); }
 .v2-home-todo-pages { overflow-y: hidden; overscroll-behavior: none; }
 /* Project colours in the same muted family (dark used neon sky/teal). */
-html[data-theme="light"] .v2-root {
-  --v2-pc-blue: #5A7BAE; --v2-pc-blue-ink: #3D5C8C; --v2-pc-green: #5F9A78; --v2-pc-green-ink: #3E7656;
-  --v2-pc-amber: #B08447; --v2-pc-amber-ink: #7D5A2B; --v2-pc-violet: #8A74B5; --v2-pc-violet-ink: #654F91;
-  --v2-pc-rose: #C7764E; --v2-pc-rose-ink: #8F4C2C;
-}
 html[data-theme="dark"] .v2-root {
   --v2-pc-blue: #8EA6D0; --v2-pc-blue-ink: #AEC0E2; --v2-pc-green: #7FAF90; --v2-pc-green-ink: #A3CBB1;
   --v2-pc-amber: #D3AA72; --v2-pc-amber-ink: #E3C497; --v2-pc-violet: #B2A1D6; --v2-pc-violet-ink: #C9BCE5;
-  --v2-pc-rose: #E8A070; --v2-pc-rose-ink: #F0BE98;
 }
 /* "Missed" and deadline marks: muted sand instead of bright orange. */
-html[data-theme="light"] .v2-root { --v2-deadline: #A9773A; --v2-deadline-bg: #F6EEE2; }
-html[data-theme="dark"] .v2-root { --v2-deadline: #CDA26C; --v2-deadline-bg: #362F26; }
+html[data-theme="dark"] .v2-root { --v2-deadline: #CDA26C; }
 
 /* Round 3 (2026-11-22, user: "no pink; dark 오늘 지킨 일 looks hazy, use pastel colours common in iPhone apps; Light is all
    white, give cards depth or colour labels; vary the colour in both themes").
    Design: neutral cards (white with a soft shadow in Light, graphite in Dark) and one pastel hue per section, shown the
    iOS way: a tinted icon tile next to the title, plus that section's chips, checks and progress. Hues: mint (오늘 지킨 일,
    할 일), sky (schedule), lavender (projects, records), butter (mail, notes), peach (this week, yesterday). No pink/rose. */
-html[data-theme="light"] .v2-root {
-  --hue-mint: #2C8564; --hue-mint-bg: #DDF2E8; --hue-mint-fill: #4FB38C;
-  --hue-sky: #2B72AB; --hue-sky-bg: #DCECF9; --hue-sky-fill: #4C98D3;
-  --hue-lav: #6253B8; --hue-lav-bg: #E9E6FA; --hue-lav-fill: #8A7EDB;
-  --hue-butter: #876510; --hue-butter-bg: #F8EDC6; --hue-butter-fill: #D8B03E;
-  --hue-peach: #A35C1E; --hue-peach-bg: #FBE8D6; --hue-peach-fill: #E09552;
-  --v2-check: #4FB38C; --v2-on-check: #FFFFFF; --v2-done: #2C8564; --v2-done-bg: #E6F5EE;
-  --v2-todo-cell: #F4F5F7;
-  --card-shadow: 0 1px 2px rgb(20 24 40 / .05), 0 3px 12px rgb(20 24 40 / .06);
-}
-html[data-theme="dark"] .v2-root {
-  --hue-mint: #86D9B8; --hue-mint-bg: rgb(134 217 184 / .16); --hue-mint-fill: #6CC7A2;
-  --hue-sky: #91C9F2; --hue-sky-bg: rgb(145 201 242 / .16); --hue-sky-fill: #7DB8E6;
-  --hue-lav: #B7AEF5; --hue-lav-bg: rgb(183 174 245 / .16); --hue-lav-fill: #A399EE;
-  --hue-butter: #EDD27F; --hue-butter-bg: rgb(237 210 127 / .15); --hue-butter-fill: #E2C266;
-  --hue-peach: #F3BD8E; --hue-peach-bg: rgb(243 189 142 / .15); --hue-peach-fill: #EBA873;
-  --v2-check: #6CC7A2; --v2-on-check: #10241B; --v2-done: #86D9B8; --v2-done-bg: rgb(134 217 184 / .14);
-  --v2-todo-cell: #2F2F33;
-  --card-shadow: inset 0 .5px 0 rgb(255 255 255 / .05);
-}
 
 /* Cards: depth in Light, a faint top edge in Dark. */
 html[data-theme] .v2-root :is(.v2-panel, .v2-weekly-card, .v2-home-todo, .v2-today-allday, .v2-today-list, .v2-home-na-list, .v2-list, .v2-mail-msg) { box-shadow: var(--card-shadow); }
@@ -256,7 +208,6 @@ html[data-theme] .v2-root .v2-30d-prompts b { color: var(--hue-butter); }
 html[data-theme] .v2-root .v2-home-sec-head { border-bottom: 0; padding-bottom: 2px; }
 /* Critic pass 2: in Dark the heat cells read muddy green and the miss mark disappeared; Confirm in Mail is "handled",
    so it takes the same mint as done (Delete stays terracotta, never red or pink). */
-html[data-theme="dark"] .v2-root { --hue-peach-bg: rgb(243 189 142 / .22); }
 html[data-theme="dark"] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="medium"] { background: rgb(108 199 162 / .42); }
 html[data-theme="dark"] .v2-root :is(.v2-30d-calendar-day, .v2-30d-scale i)[data-rate="low"] { background: rgb(108 199 162 / .16); }
 html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(--hue-mint-bg); color: var(--hue-mint); }
@@ -265,26 +216,6 @@ html[data-theme] .v2-root .v2-swipe-btn[data-kind="confirm"] { background: var(-
    use more varied icons, icons work as labels").
    Neutrals are warm (Claude-like charcoal and cream) and solid: no white-alpha overlays, no light top edges, no
    frosted greys. Light: cream page, white cards with a soft warm shadow. Dark: warm charcoal page, cards one step up. */
-html[data-theme="light"] .v2-root {
-  --v2-bg: #F5F4EF; --v2-surface: #FFFFFF; --v2-surface-2: #F5F4EF; --v2-elevated: #FFFFFF;
-  --v2-line: #E3E1D8; --v2-line-soft: #ECEAE3; --v2-input-line: #CFCCC2;
-  --v2-text: #1F1E1D; --v2-text-2: #3D3C39; --v2-text-3: #73716B;
-  --v2-seg-bg: #ECEAE3; --v2-hover: #F5F4EF; --v2-row-hover: #F8F7F3; --v2-placeholder: #8F8C84; --v2-dash: #CFCCC2;
-  --v2-todo-cell: #F6F5F0; --v2-room: #F5F4EF; --v2-room-floor: #F5F4EF;
-  --v2-glass-bar: rgb(252 251 248 / .9); --v2-tabbar-bg: rgb(252 251 248 / .9);
-  --card-shadow: 0 1px 2px rgb(60 50 30 / .05), 0 3px 12px rgb(60 50 30 / .06);
-}
-html[data-theme="dark"] .v2-root {
-  --v2-bg: #1F1E1C; --v2-surface: #292826; --v2-surface-2: #32312E; --v2-elevated: #32312E;
-  --v2-line: #3B3A36; --v2-line-soft: #31302D; --v2-input-line: #4B4944;
-  --v2-text: #EFEDE6; --v2-text-2: #C9C6BC; --v2-text-3: #9D9A90;
-  --v2-seg-bg: #33322F; --v2-hover: #32312E; --v2-row-hover: #2D2C2A; --v2-placeholder: #807D75; --v2-dash: #4B4944;
-  --v2-todo-cell: #31302D; --v2-room: #1F1E1C; --v2-room-floor: #1F1E1C;
-  --v2-pop-bg: #32312E; --v2-tabbar-bg: rgb(41 40 38 / .92); --v2-glass-bar: rgb(41 40 38 / .92);
-  --v2-primary-soft: #2D3340; --v2-primary-soft-hover: #343B4A; --v2-primary-line: #44506A;
-  --v2-toast-bg: #EFEDE6; --v2-toast-ink: #1F1E1C;
-  --card-shadow: none; --na-sheet: #292826;
-}
 html[data-theme="light"], html[data-theme="light"] body { background: #F5F4EF; }
 html[data-theme="dark"], html[data-theme="dark"] body { background: #1F1E1C; }
 /* Inputs and chips sit on solid warm fills, not translucent white. */
@@ -306,18 +237,7 @@ html[data-theme] .v2-root .v2-na-labeltab svg { flex: none; opacity: .8; }
    Light moves off the warm cream (with peach it read pinkish) to a cool, clean mist grey with white cards. Peach is not
    used in Light: This week is ocean teal, yesterday butter, misses a neutral sand; destructive is a clear brick orange on
    a neutral fill. Misses use their own tokens so Dark keeps its peach. */
-html[data-theme="dark"] .v2-root { --miss-bg: var(--hue-peach-bg); --miss-ink: var(--hue-peach); --miss-fill: var(--hue-peach-fill); }
 html[data-theme="light"] .v2-root {
-  --v2-bg: #F1F3F5; --v2-surface: #FFFFFF; --v2-surface-2: #F4F6F8; --v2-elevated: #FFFFFF;
-  --v2-line: #E1E5EA; --v2-line-soft: #EAEDF1; --v2-input-line: #CBD2DA;
-  --v2-text: #1C1F24; --v2-text-2: #3A4049; --v2-text-3: #687180;
-  --v2-seg-bg: #E9ECF0; --v2-hover: #F4F6F8; --v2-row-hover: #F7F9FA; --v2-placeholder: #8B939F; --v2-dash: #CBD2DA;
-  --v2-todo-cell: #F4F6F8; --v2-room: #F1F3F5; --v2-room-floor: #F1F3F5;
-  --v2-glass-bar: rgb(250 251 252 / .9); --v2-tabbar-bg: rgb(250 251 252 / .9);
-  --card-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 3px 12px rgb(16 24 40 / .06);
-  --hue-peach: #1D6F7C; --hue-peach-bg: #D9EFF2; --hue-peach-fill: #3C9DAD;
-  --miss-bg: #EEE9DD; --miss-ink: #7D6235; --miss-fill: #C9AE7A;
-  --v2-danger: #B0502A; --v2-danger-bg: #F4EEE7; --v2-danger-line: #E5D3C2; --v2-danger-hover: #93421F;
   --v2-deadline: #946A1E; --v2-deadline-bg: #F5EEDC;
   --v2-label-rose: #B0502A; --v2-pc-rose: #C46E3C; --v2-pc-rose-ink: #8F4A24;
 }
@@ -342,32 +262,11 @@ html[data-theme] .v2-root :is(.v2-project-tabs, .v2-settings-tabs, .v2-pos-stick
    heather (projects), manilla (mail, notes, yesterday), cactus (this week); misses are oat. No peach anywhere —
    Dark keeps its neutrals and only swaps peach for cactus/manilla/oat and an ochre destructive. */
 html[data-theme="light"] .v2-root {
-  --v2-bg: #FAF9F5; --v2-surface: #FFFFFF; --v2-surface-2: #F5F4EE; --v2-elevated: #FFFFFF;
-  --v2-line: #E4E1D7; --v2-line-soft: #EDEBE4; --v2-input-line: #D3D0C5;
-  --v2-text: #141413; --v2-text-2: #3D3D3A; --v2-text-3: #6F6E69;
-  --v2-seg-bg: #EFEDE6; --v2-hover: #F5F4EE; --v2-row-hover: #F8F7F2; --v2-placeholder: #8E8C85; --v2-dash: #D3D0C5;
-  --v2-todo-cell: #F5F4EE; --v2-room: #FAF9F5; --v2-room-floor: #FAF9F5;
-  --v2-glass-bar: rgb(252 251 248 / .92); --v2-tabbar-bg: rgb(252 251 248 / .92);
-  --card-shadow: 0 0 0 1px rgb(20 20 19 / .06), 0 2px 6px rgb(20 20 19 / .04);
-  --v2-primary: #3F6E9C; --v2-primary-hover: #345D86; --v2-primary-soft: #E6EEF6; --v2-primary-ink: #345F8A; --v2-primary-line: #C7D7E8;
-  --v2-primary-soft-hover: #DAE6F2; --v2-spin-track: #C7D7E8; --v2-today-bg: rgb(106 155 204 / .08); --v2-selection: rgb(106 155 204 / .22);
-  --hue-mint: #55663C; --hue-mint-bg: #E8EDDF; --hue-mint-fill: #788C5D;
-  --hue-sky: #3F6E9C; --hue-sky-bg: #E3ECF5; --hue-sky-fill: #6A9BCC;
-  --hue-lav: #57557E; --hue-lav-bg: #E9E8F1; --hue-lav-fill: #8E8BB2;
-  --hue-butter: #765C25; --hue-butter-bg: #F3EBD8; --hue-butter-fill: #C4A060;
-  --hue-peach: #3D6964; --hue-peach-bg: #E0ECE9; --hue-peach-fill: #6E9E97;
-  --v2-check: #788C5D; --v2-on-check: #FFFFFF; --v2-done: #55663C; --v2-done-bg: #E8EDDF;
-  --miss-bg: #EDE8DE; --miss-ink: #75664C; --miss-fill: #BCAD90;
-  --v2-cal-event: #6A9BCC; --v2-cal-event-ink: #3F6E9C;
-  --v2-pc-blue: #6A9BCC; --v2-pc-blue-ink: #3F6E9C; --v2-pc-green: #788C5D; --v2-pc-green-ink: #55663C;
-  --v2-pc-violet: #8E8BB2; --v2-pc-violet-ink: #57557E; --v2-pc-amber: #C4A060; --v2-pc-amber-ink: #765C25;
   accent-color: #3F6E9C;
 }
 html[data-theme="light"], html[data-theme="light"] body { background: #FAF9F5; }
 html[data-theme="dark"] .v2-root {
-  --hue-peach: #9CC9C1; --hue-peach-bg: rgb(156 201 193 / .16); --hue-peach-fill: #7FB3AB;
   --miss-bg: rgb(205 187 152 / .18); --miss-ink: #CDBB98; --miss-fill: #B5A27F;
-  --v2-danger: #DA8F4E; --v2-danger-bg: #3A2F24; --v2-danger-line: #5A4532; --v2-danger-hover: #E6A469;
   --v2-label-rose: #DA8F4E; --v2-pc-rose: #DA8F4E; --v2-pc-rose-ink: #EBB27E;
 }
 html[data-theme="dark"] .v2-root .v2-home-todo[data-day="yesterday"] { --day-tone: var(--hue-butter); --day-fill: var(--hue-butter-fill); --day-bg: var(--hue-butter-bg); }
@@ -429,11 +328,11 @@ html[data-theme="light"] .v2-root {
   --v2-toast-bg: #2A2740; --v2-toast-ink: #FFFFFF; --v2-toast-link: #C9C0F2;
   --v2-glass-bar: rgb(250 249 253 / .9); --v2-tabbar-bg: rgb(250 249 253 / .9); --v2-pop-bg: rgb(255 255 255 / .98);
   --card-shadow: 0 0 0 1px rgb(60 45 110 / .05), 0 4px 16px rgb(60 45 110 / .06);
-  --hue-mint: #574B90; --hue-mint-bg: #ECE9F6; --hue-mint-fill: #7B6FBF;
-  --hue-sky: #3F5C9C; --hue-sky-bg: #E5EAF6; --hue-sky-fill: #7189C6;
-  --hue-lav: #6B5583; --hue-lav-bg: #F0E9F4; --hue-lav-fill: #A28DBA;
-  --hue-butter: #775B32; --hue-butter-bg: #F4ECDF; --hue-butter-fill: #C8A472;
-  --hue-peach: #436862; --hue-peach-bg: #E4EEEB; --hue-peach-fill: #7EA69F;
+    --hue-mint-fill: #7B6FBF;
+    --hue-sky-fill: #7189C6;
+    --hue-lav-fill: #A28DBA;
+    --hue-butter-fill: #C8A472;
+    --hue-peach-fill: #7EA69F;
   --v2-check: #7B6FBF; --v2-on-check: #FFFFFF; --v2-done: #574B90; --v2-done-bg: #ECE9F6;
   --miss-bg: #F1EBE1; --miss-ink: #73603F; --miss-fill: #C3AE8A;
   --v2-cal-event: #7189C6; --v2-cal-event-ink: #3F5C9C; --v2-cal-learn: #A28DBA; --v2-cal-learn-ink: #6B5583;

@@ -1,0 +1,55 @@
+name: UI polish audit
+# The machine-checkable half of .claude/skills/ui-review/rules.md (palette leftovers, English in Korean, boxed inline fields,
+# layout shift) plus the spacing audit, on every push to the deploy branches and Claude's work branches (2026-11-30, user:
+# "find these slips yourself, even when I don't look"). Separate from the deploy workflows on purpose: no secrets, read-only,
+# it reports rather than blocks, so a flaky screen never holds up a deploy. Screenshots are kept as an artifact.
+on:
+  push:
+    branches: [codex/mobile-deploy, claude/friends-edition, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-polish-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    if: github.repository == 'yjhong33/yongju-os-control-center'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Build the personal app
+        run: pnpm build
+      - name: Install isolated browser runtime
+        run: pnpm exec playwright install chromium
+      - name: UI polish audit (palette, Korean copy, inline fields, layout shift)
+        env:
+          OUT: .sites-runtime/ui-polish
+        run: node tests/ui-polish-audit.browser.mjs
+      - name: UI spacing audit
+        if: always()
+        env:
+          OUT: .sites-runtime/ui-spacing
+        run: node tests/ui-spacing-audit.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-polish-screens
+          path: |
+            .sites-runtime/ui-polish
+            .sites-runtime/ui-spacing
+          retention-days: 7

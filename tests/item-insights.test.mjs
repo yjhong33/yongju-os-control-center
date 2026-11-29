@@ -77,3 +77,17 @@ test('weather effect, finish line, tomorrow, milestones and plans', () => {
   assert.deepEqual(plans.map(p => p.id), ['anchor', 'rain']);
   assert.ok(plans.every(p => p.evidence));
 });
+
+test('habitLine picks a line that fits the situation and stays put for the day', async () => {
+  const { habitLine } = await import('../lib/personal-os/item-insights.mjs');
+  const base = { daysSince: 20, todayDone: false, lastMissed: null, streak: { current: 3, best: 5 } };
+  const sprout = { stage: 'sprout' };
+  assert.equal(habitLine({ insights: { ...base, lastMissed: '2026-11-29' }, strength: sprout, today: '2026-11-30' }).situation, 'missed');
+  assert.equal(habitLine({ insights: { ...base, streak: { current: 0, best: 6 } }, strength: sprout, today: '2026-11-30' }).situation, 'broken');
+  assert.equal(habitLine({ insights: { ...base, daysSince: 4 }, strength: sprout, today: '2026-11-30' }).situation, 'early');
+  assert.equal(habitLine({ insights: { ...base, streak: { current: 9, best: 9 } }, strength: sprout, today: '2026-11-30' }).situation, 'streak');
+  assert.equal(habitLine({ insights: base, strength: { stage: 'auto' }, today: '2026-11-30' }).situation, 'settled');
+  const a = habitLine({ insights: base, strength: sprout, today: '2026-11-30', itemId: 'x' });
+  assert.deepEqual(habitLine({ insights: base, strength: sprout, today: '2026-11-30', itemId: 'x' }), a, 'same day, same line');
+  assert.ok(a.text.length <= 16, 'fits one line after "N일째 ·"');
+});
