@@ -80,6 +80,8 @@ const NOT_UI = new Map([
   ['lib/projects/project-modules.mjs', 'intended Korean (2026-11-26): Korean names and summaries of the project workspaces beside the English ones'],
   ['lib/integrations/weather.mjs', 'intended Korean (user handoff 2026-11-24): Home weather summary, WMO labels, stale and unavailable states must be Korean; settings describeWeather remains English'],
   ['app/components/v2/calendar/home-calendar.tsx', 'intended Korean (2026-11-24 first-run review): Home 오늘 일정 in t(English, Korean) pairs'],
+  ['app/components/v2/calendar/home-event-actions.tsx', 'intended Korean (2026-11-29, user: "in the Korean edition these should be Korean"): event edit/delete dialog in t(English, Korean) pairs'],
+  ['app/components/v2/calendar/calendar-live.tsx', 'intended Korean (2026-11-29): calendar load and sync notices in t(English, Korean) pairs'],
   ['app/components/v2/attention/home-attention.tsx', 'intended Korean (2026-11-24 first-run review): Home 확인할 메일 in t(English, Korean) pairs'],
   ['app/components/v2/confirm-dialog.tsx', 'intended Korean (user screenshot 2026-11-25): confirmation dialogs in t(English, Korean) pairs'],
   ['app/components/v2/project/project-mail-labels.tsx', 'intended Korean (2026-11-25): the unlink-label confirmation in t(English, Korean) pairs'],

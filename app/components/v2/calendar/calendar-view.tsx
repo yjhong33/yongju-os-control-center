@@ -130,7 +130,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   const selected = visible.find(item => item.id === selectedId) ?? null;
   const dayItems = byDate.get(date) ?? [];
   // Empty-day copy says why: still loading / failed, Google not connected, or nothing scheduled.
-  const emptyText = sourceState === "loading" ? "Loading Google Calendar…" : sourceState === "error" ? "Couldn’t load Google Calendar, so this day can’t be shown."
+  const emptyText = sourceState === "loading" ? t("Loading Google Calendar…", "Google 캘린더를 불러오는 중…") : sourceState === "error" ? t("Couldn’t load Google Calendar, so this day can’t be shown.", "Google 캘린더를 불러오지 못해 이 날을 보여 줄 수 없어요.")
     : t("Nothing on this day.", "일정이 없어요"); // events kept in the app show without Google (2026-11-28)
   const state = CALENDAR_STATE[connection.state];
 
@@ -264,7 +264,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
   // Not connected (2026-11-28): the calendar works on its own, so no warning badge — only a quiet link to connect Google,
   // and nothing at all when Google isn't set up on this server.
   const quietStatus = connection.state === "connected" && Boolean(actions.createEvent) && !actions.createReason || connection.state === "not_connected" && connection.configured === false;
-  const syncText = syncing ? "Updating from Google…" : connection.lastSuccessAt ? `Synced ${hhmm(connection.lastSuccessAt)}` : "Not synced yet";
+  const syncText = syncing ? t("Updating from Google…", "Google에서 받는 중…") : connection.lastSuccessAt ? t(`Synced ${hhmm(connection.lastSuccessAt)}`, `${hhmm(connection.lastSuccessAt)} 동기화`) : t("Not synced yet", "아직 동기화 전");
 
   // The detail: the event form, a selected item, or (desktop) the chosen day's summary. Phones show it in a bottom sheet.
   const showEditor = Boolean(editor && actions.renderEditor);
@@ -273,14 +273,14 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
     {showEditor ? null : selected ? (
       <>
         <div className="v2-cal-detail-head">
-          <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? (selected.google.calendarId === "local" ? t("My calendar", "내 일정") : "Google Calendar") : selected.label}</p>
-          <button type="button" className="v2-icon-btn" aria-label="Close details" onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
+          <p className="v2-meta" style={{ margin: 0, fontWeight: 700, color: selected.google ? "var(--v2-primary)" : undefined }}>{selected.google ? (selected.google.calendarId === "local" ? t("My calendar", "내 일정") : t("Google Calendar", "Google 캘린더")) : selected.label}</p>
+          <button type="button" className="v2-icon-btn" aria-label={t("Close details", "닫기")} onClick={closeDetail}><X size={18} aria-hidden="true" /></button>
         </div>
         {selected.google ? <GoogleDetail event={selected.google} date={selected.date} time={selected.time} canWrite={Boolean(actions.editEvent) || selected.google.calendarId === "local"} canDelete={Boolean(actions.deleteEvent) || selected.google.calendarId === "local"} reconnectAction={actions.editPermissionAction} onEdit={() => openEditor({ mode: "edit", date: selected.date, event: selected.google! })} onDelete={actions.renderDelete ? () => setDeleting({ event: selected.google!, date: selected.date }) : undefined} /> : (
           <>
             <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{selected.title}</h2>
-            <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? " · done" : ""}</p>
-            <Link href={selected.href} className="v2-btn" style={{ alignSelf: "flex-start" }}>Open where it’s saved</Link>
+            <p className="v2-text v2-num">{formatDay(selected.date)} · {selected.label}{selected.done ? t(" · done", " · 완료") : ""}</p>
+            <Link href={selected.href} className="v2-btn" style={{ alignSelf: "flex-start" }}>{t("Open where it’s saved", "저장된 곳 열기")}</Link>
           </>
         )}
       </>
@@ -322,12 +322,12 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
                 <button type="button" className="v2-cal-month-chip" aria-pressed={ym === month} aria-label={formatMonth(`${ym}-01`)} data-today={ym === todayIso.slice(0, 7) || undefined} onClick={() => jumpToMonth(ym)}>{monthShort(Number(ym.slice(5)) - 1)}</button>
               </Fragment>)}
             </div>
-            {googleShown && <p className="v2-meta v2-num v2-cal-months-sync">Google Calendar · {syncText}{connection.state === "cached" ? " · out of date" : ""}</p>}
+            {googleShown && <p className="v2-meta v2-num v2-cal-months-sync">{t("Google Calendar", "Google 캘린더")} · {syncText}{connection.state === "cached" ? t(" · out of date", " · 예전 정보") : ""}</p>}
           </div>
         </div>
 
         {!quietStatus && <p id={pendingId} className="v2-cal-status" role="note">
-            {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? "Connected · can add events" : "Connected · read only"}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? " · out of date" : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
+            {googleShown && connection.state !== "configured" ? <><StatusBadge tone={actions.createEvent ? "done" : "unverified"}>{actions.createEvent ? t("Connected · can add events", "연결됨 · 일정 추가 가능") : t("Connected · read only", "연결됨 · 읽기 전용")}</StatusBadge><span className="v2-meta v2-num">{syncText}{connection.state === "cached" ? t(" · out of date", " · 예전 정보") : ""}{actions.createReason ? <> · <Link href="/settings#gcal-h" className="v2-inline-target">Manage access</Link></> : ""}</span></>
               : connection.state === "not_connected" ? <Link href="/settings#gcal-h" className="v2-meta v2-inline-target v2-cal-connect">{t("Connect Google Calendar", "Google 캘린더 연결")}</Link>
               : <><StatusBadge tone={state.tone as BadgeTone}>{state.label}</StatusBadge><span className="v2-meta">{connection.state === "error" ? t("Saving is blocked.", "지금은 저장할 수 없어요.") : t("Not synced yet.", "아직 동기화 전이에요.")} <Link href="/settings#gcal-h" className="v2-inline-target">{t("Settings", "설정")}</Link></span></>}
         </p>}
@@ -412,7 +412,7 @@ export default function CalendarView({ todayIso, initialDate, initialView, initi
 
         {!narrow && <aside ref={detailRef} className="v2-panel v2-cal-detail" aria-label="Selected item" data-empty={!showEditor && !selected || undefined}>{detail}</aside>}
       </div>
-      {sheetOpen && <CalendarSheet label={showEditor ? (editor?.mode === "edit" ? "Edit event" : "Add event") : "Selected item"} locked={showEditor && editorLocked} onClose={showEditor ? closeEditor : closeDetail}>{detail}</CalendarSheet>}
+      {sheetOpen && <CalendarSheet label={showEditor ? (editor?.mode === "edit" ? t("Edit event", "일정 수정") : t("Add event", "일정 추가")) : t("Selected item", "선택한 일정")} locked={showEditor && editorLocked} onClose={showEditor ? closeEditor : closeDetail}>{detail}</CalendarSheet>}
       {deleting && actions.renderDelete?.(deleting.event, deleting.date, () => setDeleting(null), () => setSelectedId(null))}
     </div>
   );
@@ -487,7 +487,7 @@ function DayList({ items, date, selectedId, onSelect, emptyText = "Nothing on th
         {time !== null && <b className="v2-cal-day-time v2-num">{time}</b>}
         <span className={`v2-cal-day-box v2-cal-item-${item.category}`} data-google={item.kind === "google" || undefined} data-deadline={item.deadline || undefined}>
           <span className="v2-cal-item-title">{item.title}</span>
-          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : ""}` : item.kind === "lam_review" ? `Revisit${item.material ? "" : " · materials not linked"}` : item.label}{item.done ? " · done" : ""}</span>}
+          {item.kind !== "google" && <span className="v2-meta">{item.kind === "lesson" ? `Lesson${item.lesson?.supplement ? " · supplement" : ""}${item.lesson?.studiedOn.length ? " · studied" : ""}` : item.kind === "lam_review" ? `Revisit${item.material ? "" : " · materials not linked"}` : item.label}{item.done ? t(" · done", " · 완료") : ""}</span>}
         </span>
       </button>
     </li>
@@ -513,29 +513,30 @@ function formatDay(iso: string) { return fmt(iso, { weekday: "short", month: "sh
 function formatShort(iso: string) { return fmt(iso, { month: "short", day: "numeric" }); }
 
 function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction, onEdit, onDelete }: { event: GoogleEvent; date: string; time?: string; canWrite: boolean; canDelete: boolean; reconnectAction?: {href:string;label:string}; onEdit: () => void; onDelete?: () => void }) {
+  const t = useT();
   // Edit and delete share the event-level limits (organizer, recurring, guests); the connection may allow one and not the other.
-  const blocked = !event.organizerSelf ? "You’re not the organizer, so this event is view-only." : event.recurring ? "Edit or delete recurring events in Google Calendar." : event.otherAttendeeCount > 0 ? "Edit or delete events with guests in Google Calendar." : null;
-  const reason = blocked ?? (!canWrite ? "The current connection can’t save changes." : null);
-  const deleteReason = blocked ?? (!canDelete ? "The current connection can’t delete events." : null);
+  const blocked = !event.organizerSelf ? t("You’re not the organizer, so this event is view-only.", "내가 만든 일정이 아니라 보기만 할 수 있어요.") : event.recurring ? t("Edit or delete recurring events in Google Calendar.", "반복 일정은 Google 캘린더에서 수정·삭제해 주세요.") : event.otherAttendeeCount > 0 ? t("Edit or delete events with guests in Google Calendar.", "참석자가 있는 일정은 Google 캘린더에서 수정·삭제해 주세요.") : null;
+  const reason = blocked ?? (!canWrite ? t("The current connection can’t save changes.", "지금 연결로는 변경을 저장할 수 없어요.") : null);
+  const deleteReason = blocked ?? (!canDelete ? t("The current connection can’t delete events.", "지금 연결로는 일정을 삭제할 수 없어요.") : null);
   const note = reason ?? (onDelete ? deleteReason : null);
   return (
     <>
-      <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{event.title || "(No title)"}</h2>
-      <p className="v2-text v2-num">{formatDay(date)} · {time}</p>
+      <h2 className="v2-h2" style={{ fontSize: 20, lineHeight: "28px" }}>{event.title || t("(No title)", "(제목 없음)")}</h2>
+      <p className="v2-text v2-num">{formatDay(date)} · {time === ALL_DAY ? t("All day", "종일") : time}</p>
       {event.location && <p className="v2-meta" style={{ margin: 0 }}>{event.location}</p>}
       {event.description && <p className="v2-body v2-plain">{event.description}</p>}
       <div className="v2-cal-actions">
-        <button type="button" className="v2-btn" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}><Pencil size={15} aria-hidden="true" />Edit</button>
-        {onDelete && <button type="button" className="v2-btn v2-cal-delete" onClick={onDelete} disabled={Boolean(deleteReason)} aria-describedby={deleteReason ? "gcal-edit-reason" : undefined}><Trash2 size={15} aria-hidden="true" />Delete</button>}
-        {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer" aria-label="Open in Google Calendar (new tab)"><ExternalLink size={15} aria-hidden="true" />Google</a>}
+        <button type="button" className="v2-btn" onClick={onEdit} disabled={Boolean(reason)} aria-describedby={reason ? "gcal-edit-reason" : undefined}><Pencil size={15} aria-hidden="true" />{t("Edit", "수정")}</button>
+        {onDelete && <button type="button" className="v2-btn v2-cal-delete" onClick={onDelete} disabled={Boolean(deleteReason)} aria-describedby={deleteReason ? "gcal-edit-reason" : undefined}><Trash2 size={15} aria-hidden="true" />{t("Delete", "삭제")}</button>}
+        {event.htmlLink && <a href={event.htmlLink} className="v2-btn" target="_blank" rel="noopener noreferrer" aria-label={t("Open in Google Calendar (new tab)", "Google 캘린더에서 열기 (새 탭)")}><ExternalLink size={15} aria-hidden="true" />Google</a>}
       </div>
       {note && <p id="gcal-edit-reason" className="v2-meta" style={{ margin: 0 }}>{note} {!blocked && (!canWrite || !canDelete) && reconnectAction && <a className="v2-btn v2-btn-soft" href={reconnectAction.href} target="_blank" rel="noopener noreferrer">{reconnectAction.label}</a>}</p>}
       <details className="v2-details">
-        <summary>Details</summary>
+        <summary>{t("Details", "자세히")}</summary>
         <dl className="v2-cal-facts">
-          <div><dt>Guests</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : "None"}</dd></div>
-          <div><dt>Time zone</dt><dd>Asia/Seoul (KST)</dd></div>
-          <div><dt>Calendar</dt><dd>{event.calendarId === "local" ? "This app" : event.calendarId && event.calendarId !== "primary" ? event.calendarId : "Primary"}{event.source === "local_fixture" ? " · sample" : ""}</dd></div>
+          <div><dt>{t("Guests", "참석자")}</dt><dd>{event.otherAttendeeCount ? event.otherAttendeeCount : t("None", "없음")}</dd></div>
+          <div><dt>{t("Time zone", "시간대")}</dt><dd>{t("Asia/Seoul (KST)", "한국 표준시 (KST)")}</dd></div>
+          <div><dt>{t("Calendar", "캘린더")}</dt><dd>{event.calendarId === "local" ? t("This app", "이 앱") : event.calendarId && event.calendarId !== "primary" ? event.calendarId : t("Primary", "기본 캘린더")}{event.source === "local_fixture" ? t(" · sample", " · 예시") : ""}</dd></div>
         </dl>
       </details>
     </>
@@ -544,10 +545,11 @@ function GoogleDetail({ event, date, time, canWrite, canDelete, reconnectAction,
 
 /** The chosen date with no item selected: what the day holds, or plainly that it holds nothing. */
 function DaySummary({ date, items, emptyText = "Nothing on this day." }: { date: string; items: AppDateItem[]; emptyText?: string }) {
+  const t = useT();
   const google = items.filter(i => i.kind === "google").length;
   return <div className="v2-cal-daysum">
     <h2 className="v2-h2 v2-num">{formatDay(date)}{holidayOn(date) && <span className="v2-cal-holiday-name"> · {holidayOn(date)}</span>}</h2>
     {items.length === 0 ? <p className="v2-meta" style={{ margin: 0 }}>{emptyText}</p>
-      : <p className="v2-meta" style={{ margin: 0 }}>{google === 1 ? "1 event" : `${google} events`}</p>}
+      : <p className="v2-meta" style={{ margin: 0 }}>{t(google === 1 ? "1 event" : `${google} events`, `일정 ${google}개`)}</p>}
   </div>;
 }

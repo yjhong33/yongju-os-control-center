@@ -123,7 +123,7 @@ export default function CalendarLive(props: Props) {
   // A Google error never hides the app's own events; only "loading" waits for both.
   const sourceState=status?.state==="error"&&!mine.length?"error":(!status||connected&&eventRead.month!==month||localRead.month!==month?"loading":connected&&eventRead.error&&!mine.length?"error":"ready");
   const syncing = monthSync?.month === month ? monthSync.phase : null;
-  return <>{connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">Couldn’t load Google Calendar events. <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}
-    {syncing === "failed" && <p role="status" className="v2-alert">Couldn’t update this month from Google; showing what was saved. <button type="button" className="v2-btn" onClick={() => { syncedAt.current.clear(); setMonthSync(null); setSyncRetry(n => n + 1); }}>Try again</button></p>}
+  return <>{connected&&eventRead.month===month&&eventRead.error&&<p role="alert" className="v2-alert v2-alert-danger">{t("Couldn’t load Google Calendar events.", "Google 캘린더 일정을 불러오지 못했어요.")} <button type="button" className="v2-btn" onClick={()=>setReload(n=>n+1)}>{t("Try again", "다시 시도")}</button></p>}
+    {syncing === "failed" && <p role="status" className="v2-alert">{t("Couldn’t update this month from Google; showing what was saved.", "이번 달을 Google에서 새로 받지 못해 저장된 일정을 보여 드려요.")} <button type="button" className="v2-btn" onClick={() => { syncedAt.current.clear(); setMonthSync(null); setSyncRetry(n => n + 1); }}>{t("Try again", "다시 시도")}</button></p>}
     <CalendarView {...props} sourceState={sourceState} syncing={syncing === "syncing"} items={[...google, ...mine]} connection={connection} actions={actions} /></>;
 }
