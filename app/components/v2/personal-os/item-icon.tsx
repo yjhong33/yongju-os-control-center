@@ -132,7 +132,7 @@ export function IconPicker({ label, value, onChange }: { label: string; value: s
     <span id="v2-icon-pick-label">아이콘</span>
     <button type="button" className="v2-icon-pick-toggle" aria-expanded={open} aria-controls="v2-icon-pick-grid" onClick={() => setOpen(v => !v)}>
       <span className="v2-icon-pick-face">{createElement(itemIcon(label, value), { size: 20, weight: "duotone", "aria-hidden": true })}</span>
-      <span className="v2-icon-pick-name">{value ? ITEM_ICONS[value]?.name : "자동 (이름으로 고름)"}</span>
+      <span className="v2-icon-pick-name">{value ? ITEM_ICONS[value]?.name : "자동"}</span>
       <CaretDown size={14} weight="bold" aria-hidden="true" className="v2-icon-pick-caret" />
     </button>
     {open && <div id="v2-icon-pick-grid" className="v2-icon-pick-grid" role="radiogroup" aria-labelledby="v2-icon-pick-label">

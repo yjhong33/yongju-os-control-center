@@ -17,8 +17,10 @@ export const itemInsightsHref = (projectId: string, itemId: string) => `/project
  * ⋮ on a habit (2026-11-29, user: "a three-dot menu on each habit: 현황 보기 / 수정 / 삭제"), on Home and in the project.
  * 수정 opens the same sheet as the project's list (name, icon, days); 삭제 asks first, keeps the record and offers undo.
  */
-export default function ItemMenu({ projectId, item, canDelete = true, onChanged, className = "v2-item-more" }: {
+export default function ItemMenu({ projectId, item, canDelete = true, onChanged, className = "v2-item-more", insights = true }: {
   projectId: string; item: { id: string; label: string; weekdays?: number }; canDelete?: boolean; onChanged: () => Promise<void> | void; className?: string;
+  /** false on the 현황 screen itself, where "현황 보기" would lead nowhere (2026-11-30). */
+  insights?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -37,7 +39,7 @@ export default function ItemMenu({ projectId, item, canDelete = true, onChanged,
   // Touching ⋮ starts 현황 보기's reads, so the page is usually ready when it opens (2026-11-29).
   return <span className="v2-item-menu" onPointerDown={() => warmChallenge(projectId)} onFocus={() => warmChallenge(projectId)}>
     <PopoverMenu label={`${item.label} 메뉴`} title={item.label} triggerClassName={`v2-icon-btn ${className}`} items={[
-      { key: "insights", label: "현황 보기", icon: BarChart3, onSelect: () => { rememberReturn(); router.push(itemInsightsHref(projectId, item.id)); } },
+      ...(insights ? [{ key: "insights", label: "현황 보기", icon: BarChart3, onSelect: () => { rememberReturn(); router.push(itemInsightsHref(projectId, item.id)); } }] : []),
       { key: "edit", label: "수정", icon: Pencil, onSelect: () => setEditing(true) },
       { key: "delete", label: "삭제", icon: Trash2, danger: true, separatorBefore: true, disabled: !canDelete, onSelect: () => setConfirming(true) },
     ]}><MoreVertical size={16} aria-hidden="true" /></PopoverMenu>

@@ -626,3 +626,20 @@ html[data-theme="light"][data-scrolled] .v2-top-fade { display: block; }
 html[data-theme="dark"] .v2-root .v2-st-seg > button[aria-pressed="true"] { background: color-mix(in srgb, var(--v2-primary) 26%, var(--v2-surface-2)); color: var(--v2-text); }
 html[data-theme="light"] .v2-root :is(.v2-btn, .v2-btn-primary, .v2-btn-soft):disabled { border-color: var(--v2-line); background: var(--v2-seg-bg); color: var(--v2-placeholder) !important; }
 html[data-theme="dark"] .v2-root .v2-home-todo[data-day="past"] { --day-tone: var(--v2-text-3); }
+
+/* ---------- Popover menu, compact (2026-11-30, user: "popups like this don't need to be that big — simple") ----------
+   Sized to its words, not 224 px; 42 px rows (still a comfortable tap), 14 px labels, the icon bare in its colour instead
+   of a 30 px tinted tile, a 14 px radius. Same look for every ⋯/⋮/+ menu. */
+html .v2-root .v2-pop, html .v2-pop { min-width: 148px; max-width: min(260px, calc(100vw - 24px)); padding: 4px; border-radius: 14px; }
+html .v2-pop-item { min-height: 42px; gap: 10px; padding: 0 16px 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500; }
+html .v2-pop-tile, html .v2-pop-item[data-danger] .v2-pop-tile { width: 18px; height: 18px; border-radius: 0; background: transparent; }
+html .v2-pop-item[aria-checked="true"] .v2-pop-tile { width: 18px; height: 18px; border-radius: 50%; }
+html .v2-pop-sep { margin: 3px 10px; }
+/* A sheet or dialog moves focus to its title so screen readers start there; that focus is not a field and draws no box
+   (2026-11-30: "항목 바꾸기" sat in a violet rectangle, like the week theme field before). */
+html .v2-root :is(h1, h2, h3, p, div, section)[tabindex="-1"]:focus, html :is(.v2-sheet, dialog) :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+/* Sheets sized to their content (2026-11-30, user: "settings popups don't need to be that big"): a 17 px title, 12 px
+   rhythm, 44 px actions. */
+html .v2-root .v2-30d-sheet-title { font-size: 17px; font-weight: 700; }
+html .v2-root .v2-30d-sheet-form { gap: 12px; }
+html .v2-root .v2-30d-sheet-actions .v2-btn { min-height: 44px; }

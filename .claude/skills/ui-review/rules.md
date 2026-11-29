@@ -39,6 +39,10 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   same top padding as every other sheet; nothing leaves a blank band.
 - **L8 Merge duplicates.** Two blocks showing the same numbers become one (report + 항목별 달성률 → one list in the
   report's place).
+- **L10 Popups are sized to their content.** ⋯/⋮/+ menus: as wide as their words (≥ 148 px), 42 px rows, 14 px labels,
+  bare icons (no 30 px tiles), 14 px radius. Sheets: 17 px title, 12 px rhythm, 44 px actions. Nothing in a popup is big
+  "because there is room". (2026-11-30)
+- **L11 No action that leads to where you are**: a menu drops the item for the current screen (no 현황 보기 on 현황).
 - **L9 Touch targets ≥ 44 px; no sideways scroll at 320–430 px; no pinch-zoom of the app shell (Android).**
 
 ## V — Colour and visuals
@@ -48,7 +52,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   blue in calendars. No neutral greys or warm browns left from earlier rounds (2026-11-29: the sheet was #292826).
 - **V2 Real data keeps its real colour** (an event shows its Google calendar's colour).
 - **V3 No boxes that don't belong** ⚙ P3. Inline text typed in place (week theme) draws no field box or focus rectangle;
-  the container responds instead. Quotes/mentor lines are bare text, no card.
+  the container responds instead. A sheet's or dialog's title that receives focus on open draws no box either. Quotes/mentor lines are bare text, no card.
 - **V4 Translucent over decoration**: today's cell, chips over the month watermark — never an opaque block hiding it.
 - **V5 Dark mode ≠ night.** The Home sky follows the real hour and weather in both themes; Dark only dims it. Night
   must look like night; morning must be bright.

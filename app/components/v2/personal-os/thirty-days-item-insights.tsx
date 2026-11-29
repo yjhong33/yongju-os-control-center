@@ -212,7 +212,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <h1 className="ii-title" lang="ko">{data.label}</h1>
           <p className="ii-sub v2-num">{data.title} · {md(data.startDate)}–{md(data.endDate)}</p>
         </div>
-        <ItemMenu projectId={projectId} item={{ id: itemId, label: data.label, weekdays: data.weekdays }} onChanged={() => { setReload(k => k + 1); }} />
+        <ItemMenu projectId={projectId} insights={false} item={{ id: itemId, label: data.label, weekdays: data.weekdays }} onChanged={() => { setReload(k => k + 1); }} />
       </header>
 
       {/* Habit strength: the page's headline. */}

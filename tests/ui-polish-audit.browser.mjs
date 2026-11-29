@@ -5,7 +5,8 @@
 //   P1 palette  — no visible colour left from an older palette: neutral greys or warm browns on backgrounds, text or
 //                 borders (the dusk palette is violet-tinted; 2026-11-29 the bottom sheet was still #292826).
 //   P2 language — in Korean, no visible English words except names (Google, Gmail, 30 Days, Day N, W49…).
-//   P3 inline fields — a borderless field typed in place (the week theme) draws no box when focused (2026-11-30).
+//   P3 inline fields — a borderless field typed in place (the week theme) draws no box when focused, nor does the title a
+//                 sheet or dialog focuses on opening (2026-11-30).
 //   P4 stability — opening Home, My page and 30 Days does not push content around (layout shift ≤ 0.05).
 // Fails with the list of offenders; screenshots in OUT.
 import '../scripts/sites-env.mjs';
@@ -50,6 +51,9 @@ async function scanInlineFields(p){
  return found;
 }
 // P4: layout shift while a screen opens (shifts without recent input, first 4 s).
+// P3b: a sheet or dialog that moves focus to its title (not a field) draws no box around it (2026-11-30, "항목 바꾸기").
+const focusBox=p=>p.evaluate(()=>{const e=document.activeElement;if(!e||e===document.body||e.matches('input,textarea,select,button,a,[role=button],[role=menuitem]'))return null;const c=getComputedStyle(e);
+ return (c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0)||c.boxShadow!=='none'?`${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0,20)}"`:null;});
 async function shiftOf(p,path){
  await p.goto(origin+path);await p.evaluate(()=>{window.__cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__cls+=e.value;}).observe({type:'layout-shift',buffered:true});});
  await p.waitForTimeout(4000);return p.evaluate(()=>window.__cls);
@@ -81,9 +85,11 @@ try{await h.login();
    await p.locator('.v2-pop-item').last().click();await p.locator('.v2-home-event-dialog').waitFor();await look('delete dialog');await p.screenshot({path:`${out}/${theme}-delete.png`});await p.keyboard.press('Escape');}
   else problems.push(`[${theme}] seed: the home event ⋯ menu was not found`);
   await p.goto(origin+'/calendar');await p.waitForTimeout(2200);await p.locator(`[data-date="${kst(0)}"]`).first().click();await p.waitForTimeout(600);
-  const row=p.locator('.v2-cal-day-row').first();if(await row.count()){await row.click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(400);await look('calendar sheet');await p.screenshot({path:`${out}/${theme}-cal-sheet.png`});}
+  const row=p.locator('.v2-cal-day-row').first();if(await row.count()){await row.click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(400);await look('calendar sheet');{const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 calendar sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-cal-sheet.png`});}
   await p.goto(origin+'/projects/30days');await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
-  if(await dots.count()){await dots.click();await p.waitForTimeout(500);await look('habit ⋮ menu');await p.keyboard.press('Escape');}
+  if(await dots.count()){await dots.click();await p.waitForTimeout(500);await look('habit ⋮ menu');
+   await p.locator('.v2-pop-item',{hasText:'수정'}).click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(500);await look('habit edit sheet');
+   {const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 habit edit sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-habit-edit.png`});await p.keyboard.press('Escape');}
   if(theme==='light')for(const path of ['/','/profile','/projects/30days']){const v=await shiftOf(p,path);if(v>0.05)problems.push(`P4 ${path}: layout shift ${v.toFixed(3)} while opening`);}
   await c.close();
  }

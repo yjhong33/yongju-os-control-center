@@ -191,7 +191,7 @@ export function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify 
       {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
       <div className="v2-30d-sheet-actions"><button type="button" className="v2-btn v2-30d-btn" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={!changed || saving}>{saving ? "저장 중…" : "저장"}</button></div>
       <button type="button" className="v2-30d-sheet-delete" disabled={!canDelete || saving} onClick={() => void onDelete()}><Trash2 size={15} aria-hidden="true" />이 항목 삭제</button>
-      <p className="v2-30d-hint">{canDelete ? "삭제해도 지난 기록은 인사이트에 남고, 바로 되돌릴 수 있어요." : "항목은 하나 이상 있어야 해요."}</p>
+      {!canDelete && <p className="v2-30d-hint">항목은 하나 이상 있어야 해요.</p>}
     </form>
   </CalendarSheet>;
 }
