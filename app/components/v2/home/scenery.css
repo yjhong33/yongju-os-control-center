@@ -44,3 +44,6 @@ html[data-motion="reduce"] .sc-scenery * { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .fx-bokeh > i { animation: none; opacity: .6; } }
 html[data-motion="reduce"] .fx-bokeh > i { animation: none; opacity: .6; }
+/* Flocks, the plane, red tower lights and the beacon halo (2026-11-30) are Home's (home-hero.css turns them on by time and
+   weather); everywhere else the animated scenery stays as it was. */
+.sc-flock, .sc-plane, .sc-red, .sc-halo { display: none; }

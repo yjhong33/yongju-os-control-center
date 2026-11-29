@@ -201,3 +201,63 @@ html[data-theme="light"][data-scrolled] .v2-root[data-home] .v2-top-fade { displ
 .home-hero .hh-week-form input { caret-color: var(--v2-warm, #F2B46C); }
 .home-hero .home-hero-week { transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
 .home-hero .home-hero-week:focus-within { border-color: color-mix(in srgb, var(--hh-ink) 42%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hh-ink) 8%, transparent); }
+
+/* ---------- Livelier sky (2026-11-30, user: "the background animation is too slow or faint — birds flying often, buildings
+   lighting up, anything that fits") ----------
+   Each effect belongs to a time and a weather, all transform/opacity only (no layout), all off with 동작 줄이기:
+   day/evening → two flocks with beating wings cross every 14–22 s; clouds drift further and faster; the sun breathes more;
+   evening/night → the city's windows flicker in four sets, red aircraft lights blink on the two tallest towers, the tower
+   beacon pulses a halo; clear night → stars twinkle in two phases, a shooting star every ~12 s, a plane's lights cross. */
+.home-hero .sc-flock, .home-hero .sc-plane, .home-hero .sc-red, .home-hero .sc-halo { display: none; }
+.home-hero .sc-bird { fill: none; stroke: var(--sc-bird, rgb(46 50 88 / .62)); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round;
+  transform-box: fill-box; transform-origin: 50% 100%; animation: sc-flap .46s ease-in-out infinite alternate; }
+.home-hero[data-period="evening"] { --sc-bird: rgb(40 30 70 / .7); }
+.home-hero:is([data-period="morning"], [data-period="day"], [data-period="evening"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .sc-flock { display: block; }
+.home-hero .sc-flock-a { animation: sc-cross-a 14s linear infinite; }
+.home-hero .sc-flock-b { animation: sc-cross-b 22s linear -9s infinite; }
+@keyframes sc-flap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+@keyframes sc-cross-a { 0% { transform: translate(430px, 70px); opacity: 0; } 4% { opacity: 1; } 62% { transform: translate(790px, 54px); opacity: 1; } 66%, 100% { transform: translate(800px, 53px); opacity: 0; } }
+@keyframes sc-cross-b { 0% { transform: translate(800px, 64px) scaleX(-1); opacity: 0; } 4% { opacity: .85; } 55% { transform: translate(440px, 78px) scaleX(-1); opacity: .85; } 59%, 100% { transform: translate(430px, 79px) scaleX(-1); opacity: 0; } }
+/* Windows: lit in the evening and at night, four sets out of step, with a soft glow. */
+.home-hero .sc-wins { filter: drop-shadow(0 0 1.2px var(--sc-light, #FFE2A6)); }
+.home-hero .sc-win { animation: none; }
+.home-hero:is([data-period="evening"], [data-period="night"]) .sc-win-0 { animation: sc-flicker 3.2s ease-in-out infinite alternate; }
+.home-hero:is([data-period="evening"], [data-period="night"]) .sc-win-1 { animation: sc-flicker 4.6s ease-in-out -1.2s infinite alternate; }
+.home-hero:is([data-period="evening"], [data-period="night"]) .sc-win-2 { animation: sc-flicker 5.8s ease-in-out -3s infinite alternate; }
+.home-hero:is([data-period="evening"], [data-period="night"]) .sc-win-3 { animation: sc-flicker 2.6s steps(2, jump-none) -.8s infinite; }
+@keyframes sc-flicker { 0% { opacity: var(--sc-lit, 0); } 60% { opacity: calc(var(--sc-lit, 0) * .25); } 100% { opacity: var(--sc-lit, 0); } }
+/* Red aircraft lights and the tower beacon's halo, evening and night. */
+.home-hero:is([data-period="evening"], [data-period="night"]) :is(.sc-red, .sc-halo) { display: block; }
+.home-hero .sc-red { fill: #FF5A5A; animation: sc-red 1.8s ease-in-out infinite; }
+.home-hero .sc-red-b { animation-delay: -.9s; }
+@keyframes sc-red { 0%, 100% { opacity: .15; } 45%, 55% { opacity: 1; } }
+.home-hero .sc-halo { fill: #FFC57A; opacity: 0; transform-box: fill-box; transform-origin: center; animation: sc-halo 2.4s ease-out infinite; }
+@keyframes sc-halo { 0% { opacity: .55; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+/* A plane's lights crossing high, clear or cloudy nights. */
+.home-hero[data-period="night"]:is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .sc-plane { display: block; animation: sc-plane 38s linear infinite; }
+.home-hero .sc-plane-w { fill: #FFFFFF; animation: sc-blink 1.1s steps(2, jump-none) infinite; }
+.home-hero .sc-plane-r { fill: #FF6B6B; animation: sc-blink 1.1s steps(2, jump-none) -.55s infinite; }
+@keyframes sc-plane { from { transform: translate(800px, 12px); } to { transform: translate(400px, 24px); } }
+/* Shooting star, clear nights. */
+.hh-meteor { z-index: 1; top: 120px; left: 70%; width: 90px; height: 1.6px; border-radius: 2px; opacity: 0; display: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .95)); transform: rotate(-24deg); }
+.home-hero[data-period="night"]:is([data-weather="clear"], [data-weather="none"]) .hh-meteor { display: block; animation: hh-meteor 12s ease-in 3s infinite; }
+@keyframes hh-meteor { 0%, 88% { opacity: 0; transform: rotate(-24deg) translateX(0); } 90% { opacity: 1; } 96% { opacity: 0; transform: rotate(-24deg) translateX(-260px); } 100% { opacity: 0; transform: rotate(-24deg) translateX(-260px); } }
+/* Stars twinkle in two phases; the sun breathes more; clouds drift further and faster. */
+.hh-stars::after { content: ""; position: absolute; inset: 0; background-image:
+  radial-gradient(1.3px 1.3px at 19% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 37% 22%, #fff 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 67% 16%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 81% 28%, #fff 50%, transparent 51%),
+  radial-gradient(1.2px 1.2px at 93% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 4% 34%, #fff 50%, transparent 51%);
+  animation: hh-twinkle 2.6s ease-in-out -1.3s infinite alternate; }
+.home-hero[data-period="night"]:is([data-weather="clear"], [data-weather="none"], [data-weather="cloud"]) .hh-stars { animation-duration: 3s; }
+@keyframes hh-twinkle { to { opacity: .25; } }
+.hh-glow { animation-duration: 7s; }
+@keyframes hh-breathe { 50% { transform: scale(1.12); opacity: 1; } }
+.hh-cloud { animation-duration: 26s; }
+.hh-c2 { animation-duration: 32s; }
+.hh-c3 { animation-duration: 38s; }
+@keyframes hh-drift { from { transform: translateX(-70px); } to { transform: translateX(90px); } }
+@media (prefers-reduced-motion: reduce) { .home-hero :is(.sc-bird, .sc-flock, .sc-win, .sc-red, .sc-halo, .sc-plane, .sc-plane-w, .sc-plane-r, .hh-meteor, .hh-stars::after) { animation: none !important; } .home-hero :is(.sc-flock, .sc-plane, .hh-meteor) { display: none !important; } }
+html[data-motion="reduce"] .home-hero :is(.sc-bird, .sc-flock, .sc-win, .sc-red, .sc-halo, .sc-plane, .sc-plane-w, .sc-plane-r, .hh-meteor) { animation: none !important; }
+html[data-motion="reduce"] .home-hero :is(.sc-flock, .sc-plane, .hh-meteor) { display: none !important; }
+html[data-motion="reduce"] .home-hero .hh-stars::after { animation: none !important; }

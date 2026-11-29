@@ -226,7 +226,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
   const weatherOff = !weather || weather.state === "not_connected";
   return <section ref={heroRef} className="home-hero" data-period={period} data-weather={kind} aria-labelledby="home-hero-greeting">
     <div className="home-hero-sky" aria-hidden="true">
-      <span className="hh-glow" /><span className="hh-stars" />
+      <span className="hh-glow" /><span className="hh-stars" /><span className="hh-meteor" />
       <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
       <Scenery className="hh-scenery" animated /><span className="hh-mist" />
       <span className="fx-bokeh hh-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>

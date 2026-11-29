@@ -18,6 +18,18 @@ export const SCENERY = {
   windows: "M601 98h1.1v1.2h-1.1ZM601 106h1.1v1.2h-1.1ZM607 102h1.1v1.2h-1.1ZM610 106h1.1v1.2h-1.1ZM624 105h1.1v1.2h-1.1ZM618 109h1.1v1.2h-1.1ZM624 109h1.1v1.2h-1.1ZM635 101h1.1v1.2h-1.1ZM635 109h1.1v1.2h-1.1ZM646 91h1.1v1.2h-1.1ZM649 99h1.1v1.2h-1.1ZM646 103h1.1v1.2h-1.1ZM649 103h1.1v1.2h-1.1ZM643 107h1.1v1.2h-1.1ZM646 107h1.1v1.2h-1.1ZM663 105h1.1v1.2h-1.1ZM663 109h1.1v1.2h-1.1ZM674 95h1.1v1.2h-1.1ZM671 107h1.1v1.2h-1.1ZM674 107h1.1v1.2h-1.1ZM682 98h1.1v1.2h-1.1ZM679 102h1.1v1.2h-1.1ZM682 106h1.1v1.2h-1.1ZM700 98h1.1v1.2h-1.1ZM700 106h1.1v1.2h-1.1ZM707 91h1.1v1.2h-1.1ZM710 91h1.1v1.2h-1.1ZM716 104h1.1v1.2h-1.1ZM739 86h1.1v1.2h-1.1ZM736 98h1.1v1.2h-1.1ZM739 98h1.1v1.2h-1.1ZM739 102h1.1v1.2h-1.1ZM745 90h1.1v1.2h-1.1ZM751 90h1.1v1.2h-1.1ZM751 94h1.1v1.2h-1.1ZM748 98h1.1v1.2h-1.1ZM745 102h1.1v1.2h-1.1ZM751 102h1.1v1.2h-1.1ZM745 106h1.1v1.2h-1.1ZM759 95h1.1v1.2h-1.1ZM768 95h1.1v1.2h-1.1ZM768 107h1.1v1.2h-1.1ZM771 107h1.1v1.2h-1.1ZM779 95h1.1v1.2h-1.1ZM799 95h1.1v1.2h-1.1ZM799 99h1.1v1.2h-1.1ZM799 107h1.1v1.2h-1.1ZM140 130h1.6v1.6h-1.6ZM330 132h1.6v1.6h-1.6ZM360 128h1.6v1.6h-1.6ZM880 130h1.6v1.6h-1.6ZM905 126h1.6v1.6h-1.6ZM1040 131h1.6v1.6h-1.6ZM470 128h1.6v1.6h-1.6ZM560 131h1.6v1.6h-1.6Z",
 } as const;
 
+/** Birds in a loose V: [x, y, wing-beat delay in ms]. */
+const FLOCK_A: Array<[number, number, number]> = [[0, 0, 0], [-9, 4, 120], [-17, 7, 260], [-8, -4, 60], [-15, -7, 200]];
+const FLOCK_B: Array<[number, number, number]> = [[0, 0, 90], [-7, 3, 0], [-13, -2, 180]];
+/** The windows in four sets that light and dim out of step, so the city flickers like a real one at night. */
+const WINDOW_SETS = (() => {
+  const rects = SCENERY.windows.split("Z").filter(Boolean).map(r => `${r.replace("h1.1v1.2h-1.1", "h1.6v1.8h-1.6")}Z`);
+  return [0, 1, 2, 3].map(k => rects.filter((_, i) => (i * 3 + Math.floor(i / 4)) % 4 === k).join(""));
+})();
+function WindowGroups() {
+  return <g className="sc-wins">{WINDOW_SETS.map((d, k) => <path key={k} className={`sc-win sc-win-${k}`} d={d} />)}</g>;
+}
+
 export default function Scenery({ className, animated = false, view = "0 0 1200 200" }: { className?: string; animated?: boolean; /** viewBox: which part of the panorama to show. */ view?: string }) {
   const clip = `sc-clip-${useId().replace(/:/g, "")}`;
   return <svg className={`sc-scenery${className ? ` ${className}` : ""}`} data-animated={animated || undefined} viewBox={view} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -27,9 +39,17 @@ export default function Scenery({ className, animated = false, view = "0 0 1200 
     <path className="sc-caps" d={SCENERY.caps} clipPath={`url(#${clip})`} />
     <path className="sc-mid" d={SCENERY.mid} />
     <path className="sc-city" d={`${SCENERY.city} ${SCENERY.tower}`} />
-    <path className="sc-win" d={SCENERY.windows} />
+    {animated ? <WindowGroups /> : <path className="sc-win" d={SCENERY.windows} />}
+    {animated && <circle className="sc-halo" cx="500" cy="42" r="4" />}
     <circle className="sc-beacon" cx="500" cy="42" r="1.1" />
-    {animated && <g className="sc-birds"><path d="M0 0q3-3 6 0q3-3 6 0" /><path d="M16 -6q2.4-2.4 4.8 0q2.4-2.4 4.8 0" /></g>}
+    {animated && <>
+      {/* Night: red aircraft-warning lights on the two tallest towers, and a plane's blinking light crossing high up. */}
+      <circle className="sc-red sc-red-a" cx="692.5" cy="81.6" r="1.2" /><circle className="sc-red sc-red-b" cx="739" cy="81.6" r="1.2" />
+      <g className="sc-plane"><circle r="1" className="sc-plane-w" /><circle r="1" cx="-3" className="sc-plane-r" /></g>
+      {/* Day and evening: two flocks crossing every so often, wings beating (2026-11-30, user: "birds flying often"). */}
+      <g className="sc-flock sc-flock-a">{FLOCK_A.map(([x, y, d], i) => <g key={i} transform={`translate(${x} ${y})`}><path className="sc-bird" style={{ animationDelay: `${d}ms` }} d="M-4 0q2-2.6 4 0q2-2.6 4 0" /></g>)}</g>
+      <g className="sc-flock sc-flock-b">{FLOCK_B.map(([x, y, d], i) => <g key={i} transform={`translate(${x} ${y})`}><path className="sc-bird" style={{ animationDelay: `${d}ms` }} d="M-3 0q1.5-2 3 0q1.5-2 3 0" /></g>)}</g>
+    </>}
     <path className="sc-near" d={`${SCENERY.near} ${SCENERY.trees}`} />
   </svg>;
 }
