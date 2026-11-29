@@ -251,7 +251,6 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         </div>
         <StrengthCurve series={strength.series} />
         <ol className="ii-stages" aria-label="단계">{(["seed", "sprout", "rooted", "auto"] as const).map(k => <li key={k} data-on={k === strength.stage || undefined} data-past={["seed", "sprout", "rooted", "auto"].indexOf(k) < ["seed", "sprout", "rooted", "auto"].indexOf(strength.stage) || undefined}>{STAGES[k].name}</li>)}</ol>
-        <p className="ii-cite">시작한 지 <b className="v2-num">{s.daysSince}일</b> · 새 습관은 보통 66일쯤 몸에 붙어요 — Lally et al., 2010</p>
       </section>
 
       {pin && <section className="ii-pin ii-rise" style={delay()} aria-label="나의 규칙"><PushPin size={16} weight="fill" aria-hidden="true" /><div><b>{pin.title}</b><span>{pin.body}</span></div>
@@ -284,9 +283,9 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         {/* Finish line: where the challenge lands at the recent pace, and what the target still needs. */}
         <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-finish-h">
           <div className="ii-row"><h2 id="ii-finish-h" className="ii-h"><Target size={16} weight="duotone" aria-hidden="true" />결승선 예측</h2><span className="ii-meta v2-num">{md(data.endDate)}까지 {finish.remaining}일 남음</span></div>
-          <p className="ii-finish-line">{finish.secured ? <>목표 {finish.target}%는 이미 <b>확정</b>이에요. 남은 날은 보너스예요.</>
-            : finish.reachable ? <>지금 속도면 <b className="v2-num">{finish.projectedRate}%</b>로 끝나요. 남은 {finish.remaining}일 중 <b className="v2-num">{finish.needed}일</b>만 더 지키면 {finish.target}%예요.</>
-            : <>남은 날을 모두 지켜도 {finish.target}%엔 조금 모자라요. 지금 속도면 <b className="v2-num">{finish.projectedRate}%</b> — 마지막까지 최고 기록을 노려 봐요.</>}</p>
+          <p className="ii-finish-line v2-num">{finish.secured ? <>목표 {finish.target}% <b>달성</b></>
+            : finish.reachable ? <><b>{finish.needed}일</b> 더 지키면 {finish.target}%</>
+            : <>예상 <b>{finish.projectedRate}%</b></>}</p>
           <FinishBar finish={finish} />
         </section>
 
@@ -311,14 +310,13 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       </div>}
 
       {tab === "pattern" && <div className="ii-pane" key="pattern">
-        {links && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-link-h">
+        {links && links.kept.rate !== null && links.missed.rate !== null && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-link-h">
           <div className="ii-row"><h2 id="ii-link-h" className="ii-h"><LinkSimple size={16} weight="bold" aria-hidden="true" />다른 습관과의 연결</h2>{links.keystone && <span className="ii-pill" data-tone="up">핵심 습관</span>}</div>
           {links.kept.rate !== null && links.missed.rate !== null ? <>
-            <p className="ii-lead">{links.keystone ? <>이 습관을 지킨 날엔 다른 습관도 <b>{links.lift}%p</b> 더 지켰어요. 하루를 끌어올리는 습관이에요.</> : links.lift !== null && links.lift <= -10 ? <>이 습관을 지킨 날 다른 습관은 오히려 덜 지켰어요. 시간이 겹치는지 살펴보세요.</> : <>이 습관은 다른 습관과 크게 상관없이 움직여요.</>}</p>
+            {links.keystone && <p className="ii-lead">지킨 날, 다른 습관도 <b>+{links.lift}%p</b></p>}
             <Compare label="이 습관을 지킨 날" rate={links.kept.rate} days={links.kept.days} tone="good" />
             <Compare label="놓친 날" rate={links.missed.rate} days={links.missed.days} tone="weak" />
-            <p className="ii-meta">다른 습관들의 달성률</p>
-          </> : <p className="ii-meta">지킨 날과 놓친 날이 모두 쌓이면 비교해 드려요.</p>}
+          </> : null}
           {(links.partner || links.domino) && <ul className="ii-links">
             {links.partner && <li><b>‘{links.partner.label}’</b>과 함께 움직여요<small className="v2-num">{links.partner.days}일 중 {links.partner.agree}% 같은 결과</small></li>}
             {links.domino && <li data-tone="weak"><b>‘{links.domino.label}’</b>도 함께 무너져요<small className="v2-num">이 습관을 놓친 날의 {links.domino.missedTogether}%</small></li>}
@@ -332,10 +330,10 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
             {weatherRates.cloudy && <Compare label="흐린 날" rate={weatherRates.cloudy.rate} days={weatherRates.cloudy.days} icon={<Cloud size={14} weight="duotone" aria-hidden="true" />} />}
             {weatherRates.wet && <Compare label="비·눈" rate={weatherRates.wet.rate} days={weatherRates.wet.days} icon={<CloudRain size={14} weight="duotone" aria-hidden="true" />} />}
             {weatherRates.cold && <Compare label="추운 날 (3°C 이하)" rate={weatherRates.cold.rate} days={weatherRates.cold.days} icon={<Snowflake size={14} weight="duotone" aria-hidden="true" />} />}
-          </div> : <p className="ii-meta">{weather === null ? "날씨 위치를 정하면 날씨별 달성률도 보여요." : "날씨 기록이 쌓이면 보여요."}</p>}
+          </div> : null}
           <div className="ii-grid2 ii-grid2-even">
-            <div className="ii-mini"><span className="ii-k"><ArrowsClockwise size={15} weight="bold" aria-hidden="true" />놓친 다음 날</span><b className="ii-big v2-num">{s.recovery.rate === null ? "–" : <><CountUp value={s.recovery.rate} /><small>%</small></>}</b><span className="ii-meta">{s.recovery.cases ? `${s.recovery.cases}번 중 ${s.recovery.back}번 다시 지킴` : "아직 놓친 날이 없어요"}</span></div>
-            <div className="ii-mini"><span className="ii-k"><Clock size={15} weight="bold" aria-hidden="true" />보통 체크 시간</span><b className="ii-big v2-num">{own?.medianCheckTime && (own.checkTimeSamples ?? 0) >= 3 ? own.medianCheckTime : "–"}</b><span className="ii-meta">{(own?.checkTimeSamples ?? 0) >= 3 ? `${own?.checkTimeSamples}번의 체크 기준` : "3번 이상 체크하면 보여요"}</span></div>
+            <div className="ii-mini"><span className="ii-k"><ArrowsClockwise size={15} weight="bold" aria-hidden="true" />놓친 다음 날</span><b className="ii-big v2-num">{s.recovery.rate === null ? "–" : <><CountUp value={s.recovery.rate} /><small>%</small></>}</b></div>
+            <div className="ii-mini"><span className="ii-k"><Clock size={15} weight="bold" aria-hidden="true" />보통 체크 시간</span><b className="ii-big v2-num">{own?.medianCheckTime && (own.checkTimeSamples ?? 0) >= 3 ? own.medianCheckTime : "–"}</b></div>
           </div>
         </section>
 
@@ -368,7 +366,6 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
               <span className="v2-num">{Number(c.date.slice(8))}</span>{miss && <i className="ii-cell-mark" aria-hidden="true" />}{w && weatherGroup(w) === "wet" && <i className="ii-cell-rain" aria-hidden="true" />}
             </button></li>;
           })}</ol>
-          <p className="ii-meta">날짜를 누르면 그날의 날씨·이유·회고를 볼 수 있어요.</p>
         </section>
       </div>}
 
@@ -379,24 +376,21 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
               <p className="ii-outlook-word">{outlook.level === "high" ? "안정적이에요" : outlook.level === "mid" ? "보통이에요" : "흔들리기 쉬운 날"}</p></div>
             <b className="ii-outlook-num v2-num"><CountUp value={outlook.chance} /><small>%</small></b>
           </div>
-          <ul className="ii-reasons">{outlook.reasons.map(r => <li key={r.kind}>{r.kind === "pace" ? `최근 2주 달성률 ${r.value}%` : r.kind === "weekday" ? `${WD[(r as { weekday?: number }).weekday ?? 0]}요일 평소 ${r.value}%` : `놓친 다음 날 다시 지킨 비율 ${r.value}%`}</li>)}</ul>
-          <p className="ii-meta">지금까지의 기록으로 계산한 추정치예요.</p>
         </section>}
 
         <section className="ii-rise" style={delay()} aria-labelledby="ii-plan-h">
           <h2 id="ii-plan-h" className="ii-h ii-h-out">이렇게 해 보세요</h2>
           {plans.length ? <ol className="ii-plans">{plans.map((p, i) => <li key={p.id} className="ii-card ii-plan" style={{ ["--i" as string]: i }}>
             <span className="ii-plan-n v2-num" aria-hidden="true">{i + 1}</span>
-            <div className="ii-plan-text"><b>{p.title}</b><p>{p.body}</p><small>근거 · {p.evidence}</small></div>
+            <div className="ii-plan-text"><b>{p.title}</b><p>{p.body}</p></div>
             <button type="button" className="v2-btn ii-plan-pin" aria-pressed={pin?.title === p.title} onClick={() => choosePin(pin?.title === p.title ? null : { title: p.title, body: p.body })}><PushPin size={14} weight={pin?.title === p.title ? "fill" : "regular"} aria-hidden="true" />{pin?.title === p.title ? "나의 규칙" : "규칙으로 정하기"}</button>
           </li>)}</ol> : <p className="ii-card ii-meta">기록이 더 쌓이면 이 습관에 맞는 방법을 찾아 드려요.</p>}
         </section>
 
-        <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-note-h">
+        {mentions.length > 0 && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-note-h">
           <h2 id="ii-note-h" className="ii-h"><NotePencil size={16} weight="duotone" aria-hidden="true" />회고 속 이 습관</h2>
-          {mentions.length ? <ul className="ii-notes">{mentions.map(m => <li key={m.date}><span className="ii-note-date v2-num">{md(m.date)}</span><p lang="ko">{highlight(m.body, m.words)}</p></li>)}</ul>
-            : <p className="ii-meta">회고에 ‘{data.label}’ 이야기를 남기면 여기에 모여요.</p>}
-        </section>
+          <ul className="ii-notes">{mentions.map(m => <li key={m.date}><span className="ii-note-date v2-num">{md(m.date)}</span><p lang="ko">{highlight(m.body, m.words)}</p></li>)}</ul>
+        </section>}
       </div>}
 
       <button type="button" className="v2-btn ii-back-btn" onClick={() => router.push(challengeHref(projectId))}>챌린지로 돌아가기</button>

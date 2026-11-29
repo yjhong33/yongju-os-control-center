@@ -1,7 +1,7 @@
 "use client";
 import InsightSummary from "./insight-summary";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Info, Lightbulb } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
@@ -20,8 +20,6 @@ const ExampleInsights = lazy(() => import("./thirty-days-example"));
 export type ExampleFocus = "trend" | "weekday" | "recovery" | "streak";
 // computeThirtyDayInsights compares the last 3 recorded days with the 3 before once 4 days are recorded.
 const TREND_MIN_DAYS = 4;
-// Below four of each weekday, the weekday rates carry a "참고만" note, as recovery does below LOW_CONFIDENCE_DAYS.
-const LOW_WEEKDAY_DAYS = 4;
 
 type Period = "all" | "week" | "d7";
 type Merged = ReturnType<typeof mergeDayViews>;
@@ -110,8 +108,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     return () => cancelAnimationFrame(frame);
   }, [opened, experiment.id, today]);
   const freshLabel = (key: string) => (fresh.includes(key) ? t("New", "새로 열림") : undefined);
-  // Each weekday's rate rests on few days until about four weeks are recorded.
-  const weekdayFewest = weekday ? Math.min(...weekday.filter(w => w.days > 0).map(w => w.days)) : 0;
+
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
 
   return <div className="v2-30d-stack">
@@ -161,7 +158,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         {!weekday ? <Gate have={observedDays ?? insights.weekdayDays} need={WEEKDAY_MIN_DAYS} label={t("Weekday pattern", "요일별 패턴")} onExample={showExample?.("weekday")} />
           : (() => { const ranked = weekday.filter(w => w.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0)); const best = ranked[0], worst = ranked.at(-1);
             return best && worst && best !== worst ? <p className="v2-30d-trend-note" data-dir="flat"><span>가장 잘 지킨 요일은 <b>{WEEKDAYS[best.weekday]}요일</b>({best.rate}%), 가장 약한 요일은 <b>{WEEKDAYS[worst.weekday]}요일</b>({worst.rate}%)이에요.</span></p> : null; })()}
-        {weekday && weekdayFewest < LOW_WEEKDAY_DAYS && <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{t(`Only ${weekdayFewest} days per weekday so far; take it as a hint.`, `요일마다 아직 ${weekdayFewest}번뿐이라 참고만 하세요.`)}</span></p>}
       </>}
       </div>
     </section>
@@ -190,7 +186,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
           <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
           <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
         </li>)}</ul>
-        {recovery.lowConfidence && <p className="v2-30d-caveat"><Info size={14} aria-hidden="true" /><span>{`아직 ${recovery.cases}번뿐이라 참고만 하세요.`}</span></p>}
       </>}
     </section>
 
@@ -235,7 +230,7 @@ function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ d
       <span className="v2-30d-meter" aria-hidden="true"><i data-level={(g.rate ?? 0) >= TARGET_RATE ? "high" : "low"} style={{ width: `${g.days >= 3 ? Math.max(g.rate ?? 0, 3) : 0}%` }} /></span>
       <b className="v2-num">{g.days >= 3 && g.rate !== null ? `${g.rate}%` : "–"}</b>
     </li>; })}</ul>
-    <p className="v2-30d-hint">{best && worst && best !== worst ? <>{best.label}인 날 가장 잘 지켰고({best.rate}%), {worst.label}인 날 가장 낮았어요({worst.rate}%).</> : "날씨마다 3일 이상 쌓이면 어떤 날씨에 잘 지키는지 비교해 드려요."}</p>
+    {best && worst && best !== worst && <p className="v2-30d-hint">{best.label}인 날 가장 잘 지켰고({best.rate}%), {worst.label}인 날 가장 낮았어요({worst.rate}%).</p>}
   </>;
 }
 

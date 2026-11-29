@@ -2,7 +2,7 @@
 
 ## VALUE-PREVIEW-02 — locked insights and 예시 보기 (2026-11-29)
 
-- VALUE-PREVIEW-04: 새로 열림 on just-unlocked insights (this browser, the day first seen), a 참고만 note while each weekday has under 4 days, and the report's first week → latest week and most-grown habit strength. Same insights read, no API change. `TASKS/VALUE-PREVIEW-04.md`.
+- VALUE-PREVIEW-04: 새로 열림 on just-unlocked insights (this browser, the day first seen) and the report's first week → latest week and most-grown habit strength. Facts only, per user: hedge notes, citation and 근거 lines removed from insights and the habit page; cards a little tighter. Same insights read, no API change. `TASKS/VALUE-PREVIEW-04.md`.
 
 - Frontend only on `claude/stoic-hopper-5olx2y` from friends edition `0f847ec`. Locked insight cards show days recorded toward them and open a read-only sheet of the same panels on the fictional demo records; no API, schema or onboarding change. First-screen preview stays removed. Verification and follow-ups: `TASKS/VALUE-PREVIEW-02.md`.
 - Deployed at user request (2026-11-29): `f3fd8d4` fast-forwarded to `codex/mobile-deploy` and `claude/friends-edition`; Actions Mobile trial deployment #228 (46292616235) and Friends Worker deployment #67 (46292617736) both success. No migration. Phone check of the live screens not done from this session.

@@ -70,16 +70,23 @@ try{
  const xs=await curve2.locator('.ii-curve-x-ahead > span').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right];}));
  for(let i=1;i<xs.length;i++)assert.ok(xs[i][0]>=xs[i-1][1],'axis labels do not overlap');
  await p.locator('.ii-strength').screenshot({path:`${out}/05-strength-history-ahead.png`});
+ // Facts only (user, 2026-11-29): no citation, no 근거 lines, no tap hints on the habit page.
+ for(const [name,file] of [['한눈에','09-habit-glance'],['패턴','10-habit-pattern'],['다음 행동','11-habit-next']]){
+  await p.getByRole('tab',{name:new RegExp('^'+name)}).click();await p.waitForTimeout(900);
+  const text=await p.locator('main').innerText();
+  assert.doesNotMatch(text,/근거 ·|Lally|날짜를 누르면|추정치예요|비교해 드려요|이야기를 남기면/,`${name}: explanatory copy removed`);
+  await p.screenshot({path:`${out}/${file}.png`,fullPage:true});
+ }
  checks.push({strengthWithHistory:await curve2.getAttribute('aria-label')});
  // VALUE-PREVIEW-04: the report compares the first and latest week and the habit that grew most; the weekday pattern
- // carries a 참고만 note while each weekday has fewer than 4 days.
+ // shows its facts without hedge notes (user, 2026-11-29: facts only).
  await p.goto(origin+'/projects/30days?id='+encodeURIComponent(longer.challenge.id));await p.getByRole('tab',{name:'인사이트',exact:true}).click();
  const grow=p.locator('.v2-30d-report-grow');await grow.waitFor();
  assert.match(await grow.innerText(),/주간 달성률[\s\S]*%[\s\S]*습관 강도 · Stretch/);
- assert.match(await p.locator('.v2-30d-report-facts').innerText(),/가장 낮아요 · 아직 참고만/);
+ assert.doesNotMatch(await p.locator('.v2-30d-report-facts').innerText(),/참고/);
  await p.evaluate(()=>document.documentElement.dataset.theme='light');await p.locator('.v2-30d-report').screenshot({path:`${out}/06-report-grow.png`});
  const trend20=p.locator('section').filter({has:p.locator('#ins-trend')});await trend20.getByRole('tab',{name:/요일별/}).click();await p.waitForTimeout(300);
- assert.match(await trend20.locator('.v2-30d-caveat').innerText(),/요일마다 아직 [123]번뿐이라 참고만 하세요/);
+ assert.equal(await trend20.locator('.v2-30d-caveat').count(),0,'no hedge note under the weekday pattern');
  assert.equal(await trend20.locator('.v2-30d-new').count(),0,'20 recorded days is not a new unlock');
  await trend20.screenshot({path:`${out}/07-weekday-caveat.png`});
  // A record that just reached 5 scored days marks 달성률 추이 as 새로 열림 today, and not on a later day.

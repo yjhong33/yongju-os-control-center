@@ -100,7 +100,7 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
     <ItemRates projectId={projectId} items={items} />
 
     <dl className="v2-30d-report-facts">
-      {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요{Math.min(...week.map(w => w.days)) < 4 && <span className="v2-30d-sub"> · 아직 참고만</span>}</dd></>}
+      {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요</dd></>}
       {data.recovery && data.recovery.cases > 0 && data.recovery.rate !== null && <><dt>회복력</dt><dd>놓친 다음 날 다시 지킨 비율 {data.recovery.rate}%</dd></>}
       {longest && <><dt>연속</dt><dd lang="ko">{longest.label} {longest.days}일 연속</dd></>}
     </dl>
