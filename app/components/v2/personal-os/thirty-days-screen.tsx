@@ -32,7 +32,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ItemInsightsScreen from "./thirty-days-item-insights";
 import ItemMenu, { itemInsightsHref } from "./item-actions";
-import { warmChallenge } from "./item-insights-data";
+import { takeReturnScroll, warmChallenge } from "./item-insights-data";
 import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
@@ -123,7 +123,9 @@ function ThirtyDaysScreen() {
   const [projectTitle, setTitleState] = useState<string | null>(() => memo ? titles.get(memo.id) ?? null : null);
   const setProjectTitle = (id: string, title: string) => { titles.set(id, title); setTitleState(title); };
   const [date, setDate] = useState(memo?.data.date ?? "");
-  const [tab, setTab] = useState<Tab>("log");
+  // The tab in the address from the first frame (it used to open on 기록 and switch after loading — a visible detour
+  // when coming back from 현황, 2026-11-29).
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && new URL(window.location.href).searchParams.get("tab") === "insights" ? "insights" : "log"));
   const [pageError, setPageError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingChecks, setPendingChecks] = useState<Set<string>>(() => new Set());
@@ -145,7 +147,16 @@ function ThirtyDaysScreen() {
   const panes = useRef<HTMLDivElement | null>(null);
   // Insights is mounted (hidden) shortly after the log loads, so switching tabs shows ready data instead of a spinner.
   // refreshKey re-reads it quietly after anything that changes the record.
-  const [insightsMounted, setInsightsMounted] = useState(false);
+  const [insightsMounted, setInsightsMounted] = useState(() => tab === "insights");
+  // Back from 현황: the same scroll position (once the content is there).
+  useEffect(() => {
+    if (pageState !== "ready") return;
+    const y = takeReturnScroll();
+    if (y === null) return;
+    const go = () => window.scrollTo({ top: y, behavior: "auto" });
+    go(); const a = window.setTimeout(go, 120), b = window.setTimeout(go, 450);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, [pageState]);
   // 현황 보기 is the next likely step from here: once the screen is idle, read it ahead (2026-11-29).
   useEffect(() => {
     if (pageState !== "ready" || !projectId) return;

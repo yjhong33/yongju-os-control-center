@@ -9,8 +9,8 @@ import { usePrefs } from "../settings/preferences";
 import { ItemIcon } from "./item-icon";
 import ItemMenu from "./item-actions";
 import { CAUSES } from "./thirty-days-misses";
-import { challengeHref, EVERY_DAY, isLegacyExperiment, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
-import { forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
+import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
+import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
 import { computeItemInsights, finishLine, habitLinks, habitStrength, milestones, nextPlans, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
 import "./item-insights.css";
 
@@ -185,7 +185,9 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
     return notes.filter(n => words.some(w => n.body.includes(w))).slice(0, 3).map(n => ({ ...n, words }));
   }, [notes, data]);
 
-  const back = { href: projectId ? challengeHref(projectId) : "/projects/30days", label: data?.title && !isLegacyExperiment(projectId) ? data.title : undefined };
+  // Named after where it was opened: Home, or the challenge itself (going back returns there, same tab and place).
+  const [from] = useState(() => cameFrom.href);
+  const back = { href: projectId ? challengeHref(projectId) : "/projects/30days", label: from === "/" ? "홈" : from?.startsWith("/projects/30days") && data?.title ? data.title : undefined };
   if (failed) return <AppShell active="projects" maxWidth={720} back={back}><section className="v2-panel ii-card"><p className="v2-meta" role="alert">현황을 불러오지 못했어요.</p><button type="button" className="v2-btn" onClick={() => setReload(n => n + 1)}>다시 시도</button></section></AppShell>;
   if (!data || !model) return <AppShell active="projects" maxWidth={720} back={back}><div className="ii-stack" aria-busy="true"><p className="v2-sr-only" role="status">현황 불러오는 중…</p><span className="v2-skel ii-skel-hero" /><span className="v2-skel ii-skel-card" /><span className="v2-skel ii-skel-card" /></div></AppShell>;
 

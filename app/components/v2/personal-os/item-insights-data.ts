@@ -41,3 +41,20 @@ export function warmChallenge(projectId: string) {
   void readChallenge(projectId).catch(() => undefined);
 }
 export function forgetChallenge(projectId: string) { memo.delete(projectId); }
+
+/**
+ * Back to exactly where you were (2026-11-29, user: "back should return to the previous screen, not detour through the
+ * project"). Opening 현황 remembers the address and scroll position it was opened from; going back, that screen opens on
+ * the same tab and scrolls to the same place, and 현황's back button is named after it.
+ */
+export const cameFrom: { href: string | null; y: number; at: number } = { href: null, y: 0, at: 0 };
+export function rememberReturn() {
+  if (typeof window === "undefined") return;
+  cameFrom.href = window.location.pathname + window.location.search; cameFrom.y = window.scrollY; cameFrom.at = Date.now();
+}
+/** The scroll position to restore on this address, once. */
+export function takeReturnScroll(): number | null {
+  if (typeof window === "undefined" || !cameFrom.href || Date.now() - cameFrom.at > 10 * 60_000) return null;
+  if (cameFrom.href !== window.location.pathname + window.location.search) return null;
+  const y = cameFrom.y; cameFrom.href = null; return y;
+}
