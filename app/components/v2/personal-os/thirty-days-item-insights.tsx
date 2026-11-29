@@ -42,7 +42,7 @@ const weatherGroup = (w: DayWeather) => {
   if (share === null && w.cloudCoverMean === null) return w.code <= 2 ? "clear" : "cloudy";
   return (share !== null && share >= 0.5) || (w.cloudCoverMean !== null && w.cloudCoverMean <= 40) ? "clear" : "cloudy";
 };
-const STAGES = { seed: { name: "씨앗", line: "막 심었어요. 지금은 매일이 의미 있어요." }, sprout: { name: "새싹", line: "싹이 났어요. 흔들려도 다시 서는 연습 중이에요." }, rooted: { name: "뿌리", line: "뿌리를 내렸어요. 하루 놓쳐도 쉽게 뽑히지 않아요." }, auto: { name: "자동화", line: "몸이 먼저 기억해요. 생각하지 않아도 하는 단계예요." } } as const;
+const STAGES = { seed: { name: "씨앗", line: "막 심었어요. 지금은 매일이 의미 있어요." }, sprout: { name: "새싹", line: "싹이 났어요. 흔들려도 다시 서는 연습 중이에요." }, rooted: { name: "뿌리", line: "뿌리를 내렸어요. 하루 놓쳐도 쉽게 뽑히지 않아요." }, auto: { name: "나무", line: "나무로 자랐어요. 생각하지 않아도 몸이 먼저 움직여요." } } as const;
 const PIN_KEY = (id: string) => `yj-habit-plan:${id}`;
 const readPin = (id: string): { title: string; body: string } | null => { try { const v = localStorage.getItem(PIN_KEY(id)); return v ? JSON.parse(v) : null; } catch { return null; } };
 
@@ -79,7 +79,7 @@ function StrengthRing({ value }: { value: number }) {
 }
 /** The strength over time as a soft area that draws itself left to right. Axes (2026-11-29, user: "what are the axes?"):
  *  across, the days from the first counted day to today; up, the strength 0–100 with the stage lines named on the right.
- *  예상 (VALUE-PREVIEW-03, 2026-11-29): below 자동화, a dotted line continues from today along the same formula as if every
+ *  예상 (VALUE-PREVIEW-03, 2026-11-29): below 나무 (80), a dotted line continues from today along the same formula as if every
  *  counted day from here is kept, up to 80. A new habit (fewer than 3 counted days) shows just that line from today. */
 const AUTO_STAGE = 80, AHEAD_MAX = 60;
 function strengthAhead(value: number) {
@@ -99,7 +99,7 @@ function StrengthCurve({ series }: { series: Array<{ date: string; value: number
   const aheadLine = `M${today[0].toFixed(1)},${today[1].toFixed(1)} ` + aheadPts.map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
   const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
   const label = (series.length >= 3 ? `습관 강도 변화: ${md(series[0].date)} ${series[0].value}에서 오늘 ${now}` : `습관 강도 오늘 ${now}`)
-    + (ahead.length ? `. 계속 지키면 ${ahead.length}번 뒤 자동화 단계` : "");
+    + (ahead.length ? `. 계속 지키면 ${ahead.length}번 뒤 나무 단계` : "");
   return <figure className="ii-curve-box" aria-label={label}>
     <figcaption className="ii-curve-cap"><span>습관 강도 변화</span><span className="v2-num">{series.length >= 3 ? `${series[0].value} → ${now}` : now}{ahead.length > 0 && <span className="ii-curve-cap-ahead"> → {AUTO_STAGE}</span>}</span></figcaption>
     <div className="ii-curve-plot">
@@ -112,7 +112,7 @@ function StrengthCurve({ series }: { series: Array<{ date: string; value: number
         {ahead.length > 0 && <circle cx={aheadPts.at(-1)![0]} cy={aheadPts.at(-1)![1]} r="3" className="ii-curve-goal" />}
         <circle cx={today[0]} cy={today[1]} r="3.5" className="ii-curve-dot" />
       </svg>
-      <span className="ii-curve-y" aria-hidden="true">{([[80, "자동화"], [60, "뿌리"], [30, "새싹"]] as const).map(([m, name]) => <i key={m} style={{ top: `${(y(m) / h) * 100}%` }}>{name}</i>)}</span>
+      <span className="ii-curve-y" aria-hidden="true">{([[80, "나무"], [60, "뿌리"], [30, "새싹"]] as const).map(([m, name]) => <i key={m} style={{ top: `${(y(m) / h) * 100}%` }}>{name}</i>)}</span>
     </div>
     {ahead.length === 0
       ? <div className="ii-curve-x v2-num" aria-hidden="true"><span>{md(series[0].date)}</span><span>{md(series[Math.floor(series.length / 2)].date)}</span><span>오늘</span></div>
@@ -305,7 +305,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <h2 id="ii-goal-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />다음 이정표</h2>
           <ul className="ii-goals">{goals.map(g => <li key={g.kind}>
             <span className="ii-goal-icon" aria-hidden="true">{g.kind === "streak" ? <Fire size={16} weight="fill" /> : g.kind === "total" ? <Trophy size={16} weight="fill" /> : <Lightning size={16} weight="fill" />}</span>
-            <span className="ii-goal-text"><b>{g.kind === "streak" ? `연속 ${g.goal}일` : g.kind === "total" ? `누적 ${g.goal}회` : `강도 ${g.goal} · ${g.goal >= 80 ? "자동화" : g.goal >= 60 ? "뿌리" : "새싹"}`}</b><small>{g.kind === "stage" ? `연달아 ${g.left}일 지키면` : `${g.left}${g.kind === "streak" ? "일" : "회"} 남음`}</small></span>
+            <span className="ii-goal-text"><b>{g.kind === "streak" ? `연속 ${g.goal}일` : g.kind === "total" ? `누적 ${g.goal}회` : `강도 ${g.goal} · ${g.goal >= 80 ? "나무" : g.goal >= 60 ? "뿌리" : "새싹"}`}</b><small>{g.kind === "stage" ? `연달아 ${g.left}일 지키면` : `${g.left}${g.kind === "streak" ? "일" : "회"} 남음`}</small></span>
           </li>)}</ul>
         </section>}
       </div>}

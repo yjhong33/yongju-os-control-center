@@ -50,12 +50,12 @@ try{
  assert.equal(await p.evaluate(async()=>(await indexedDB.databases()).some(d=>d.name==='culio-guest')),false,'the example creates no device records');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
  checks.push({buttons,trend:'2/4',weekdaySheet:true,recoverySheet:true,backgroundApi:api.length});
- // VALUE-PREVIEW-03: a habit with 2 counted days has no history curve yet; it shows today and the dotted line to 자동화.
+ // VALUE-PREVIEW-03: a habit with 2 counted days has no history curve yet; it shows today and the dotted line to 나무 (80).
  await p.goto(origin+`/projects/30days?id=${encodeURIComponent(created.challenge.id)}&item=${encodeURIComponent(created.items[0].id)}`);
  const curve=p.locator('.ii-curve-box');await curve.waitFor();await p.waitForTimeout(2300);
  assert.equal(await curve.locator('.ii-curve-ahead').count(),1,'projection line');
  assert.equal(await curve.locator('.ii-curve-line').count(),0,'no history line before 3 counted days');
- assert.match(await curve.getAttribute('aria-label'),/계속 지키면 \d+번 뒤 자동화 단계/);
+ assert.match(await curve.getAttribute('aria-label'),/계속 지키면 \d+번 뒤 나무 단계/);
  assert.match(await curve.locator('.ii-curve-x-today').innerText(),/오늘/);
  for(const theme of ['light','dark']){await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);await p.waitForTimeout(200);await p.locator('.ii-strength').screenshot({path:`${out}/04-strength-ahead-${theme}.png`});}
  checks.push({strengthAhead:await curve.getAttribute('aria-label')});
