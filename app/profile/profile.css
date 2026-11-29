@@ -125,3 +125,4 @@
 @media (prefers-reduced-motion: reduce) { .pf-avatar-badge[data-new], .pf-shelf-mark[data-new] { animation: none; } }
 html[data-motion="reduce"] .pf-avatar-badge[data-new], html[data-motion="reduce"] .pf-shelf-mark[data-new] { animation: none; }
 .pf-card > .pf-shelf { align-self: flex-start; width: auto; max-width: 100%; }
+.pf-card > .pf-shelf-wait { width: 118px; height: 36px; border: 0; padding: 0; }

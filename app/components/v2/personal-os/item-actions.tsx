@@ -6,10 +6,12 @@ import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { notify } from "../notice";
 import { ItemSheet } from "./thirty-days-manage";
-import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDayListItem } from "./thirty-days-data";
+import { EVERY_DAY, thirtyDaysApi, type ThirtyDayListItem } from "./thirty-days-data";
+import { warmChallenge } from "./item-insights-data";
 
 /** 현황 보기: one habit's own insights (thirty-days-item-insights.tsx), on the challenge's own address. */
-export const itemInsightsHref = (projectId: string, itemId: string) => `${challengeHref(projectId)}${challengeHref(projectId).includes("?") ? "&" : "?"}item=${encodeURIComponent(itemId)}`;
+// Always with the challenge's id (also the original one), so the page finds what ⋮ read ahead under that id.
+export const itemInsightsHref = (projectId: string, itemId: string) => `/projects/30days?id=${encodeURIComponent(projectId)}&item=${encodeURIComponent(itemId)}`;
 
 /**
  * ⋮ on a habit (2026-11-29, user: "a three-dot menu on each habit: 현황 보기 / 수정 / 삭제"), on Home and in the project.
@@ -32,7 +34,8 @@ export default function ItemMenu({ projectId, item, canDelete = true, onChanged,
     } catch (error) { notify(error instanceof Error ? error.message : "삭제하지 못했어요."); }
     finally { setBusy(false); }
   };
-  return <>
+  // Touching ⋮ starts 현황 보기's reads, so the page is usually ready when it opens (2026-11-29).
+  return <span className="v2-item-menu" onPointerDown={() => warmChallenge(projectId)} onFocus={() => warmChallenge(projectId)}>
     <PopoverMenu label={`${item.label} 메뉴`} title={item.label} triggerClassName={`v2-icon-btn ${className}`} items={[
       { key: "insights", label: "현황 보기", icon: BarChart3, onSelect: () => router.push(itemInsightsHref(projectId, item.id)) },
       { key: "edit", label: "수정", icon: Pencil, onSelect: () => setEditing(true) },
@@ -42,5 +45,5 @@ export default function ItemMenu({ projectId, item, canDelete = true, onChanged,
       onDelete={async () => { setEditing(false); setConfirming(true); }} />}
     <ConfirmDialog open={confirming} title={`‘${item.label}’을(를) 삭제할까요?`} confirmLabel="삭제" cancelLabel="취소" tone="danger" busy={busy}
       onConfirm={() => void remove()} onCancel={() => setConfirming(false)}>지난 기록은 인사이트에 남고, 바로 되돌릴 수 있어요.</ConfirmDialog>
-  </>;
+  </span>;
 }

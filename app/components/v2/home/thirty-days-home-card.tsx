@@ -10,6 +10,7 @@ import { appearanceFor, useDisplaySettings } from "./display-settings";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { useT } from "../settings/preferences";
 import { challengeHref, challengesApi, clampToPeriod, isLegacyExperiment, thirtyDaysApi, type ThirtyDayView } from "../personal-os/thirty-days-data";
+import IntentLink from "../intent-link";
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error"; message: string } | { kind: "ready"; data: ThirtyDayView; todayDay: number };
 
@@ -155,12 +156,12 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
     </span>
     <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
   </>;
-  if (variant === "projects") return <Link href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
+  if (variant === "projects") return <IntentLink href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
     <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><span className="v2-kind-tag" data-kind="habit">습관</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
     {body}
-  </Link>;
+  </IntentLink>;
   return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
-    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></Link><span className="v2-kind-tag" data-kind="habit">습관</span></span></span></div>
-    <Link href={href} className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</Link>
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><IntentLink href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></IntentLink><span className="v2-kind-tag" data-kind="habit">습관</span></span></span></div>
+    <IntentLink href={href} className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</IntentLink>
   </article>;
 }

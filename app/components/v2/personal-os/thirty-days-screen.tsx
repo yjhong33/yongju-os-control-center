@@ -32,6 +32,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
 import ItemInsightsScreen from "./thirty-days-item-insights";
 import ItemMenu, { itemInsightsHref } from "./item-actions";
+import { warmChallenge } from "./item-insights-data";
 import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
@@ -76,6 +77,28 @@ const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul"
 /** The day endpoint's title for the original experiment is fixed ("30 Days Project"); the project's own name is shown. */
 const SERVER_DEFAULT_TITLE = "30 Days Project";
 const titles = new Map<string, string>(); // project names read this visit, so a return shows the name at once
+
+/**
+ * Read a challenge ahead (2026-11-29, user: "load ahead so screens don't fill in late"). Touching a link to it (Home's
+ * card and Day link, the Projects card) starts the same chain the screen runs on opening — the challenge, today's day
+ * with its history, the project's name — and leaves the result in this tab's 5-minute memory the screen opens with.
+ */
+const warming = new Map<string, Promise<void>>();
+export function warmThirtyDays(wanted: string | null) {
+  const key = wanted ?? "";
+  if (warming.has(key) || (lastToday && Date.now() - lastToday.at < 60_000 && (wanted ? lastToday.id === wanted : isLegacyExperiment(lastToday.id)))) return;
+  const task = (async () => {
+    const other = wanted && !isLegacyExperiment(wanted) ? await challengesApi.get(wanted) : null;
+    const active = other ? { date: kstToday(), experiment: { id: other.id, startDate: other.start, endDate: other.end, dayNumber: other.dayNumber } } : await thirtyDaysApi.active();
+    if (other) titles.set(other.id, other.title);
+    else void fetch(`/api/projects/${encodeURIComponent(active.experiment.id)}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ item?: { title?: string } }> : null)
+      .then(r => { if (r?.item?.title) titles.set(active.experiment.id, r.item.title); }, () => undefined);
+    const date = clampToPeriod(active.date, active.experiment.startDate, active.experiment.endDate, addDays);
+    const data = await thirtyDaysApi.day(active.experiment.id, date, HISTORY_DAYS);
+    if (data.date === active.date) lastToday = { at: Date.now(), id: active.experiment.id, data, today: active.date, dayNumber: active.experiment.dayNumber };
+  })().catch(() => undefined).finally(() => warming.delete(key));
+  warming.set(key, task);
+}
 
 /** One screen per challenge: moving between ?id= values starts a fresh screen (2026-11-25, several challenges). */
 export default function ThirtyDaysRoute() {
@@ -123,6 +146,13 @@ function ThirtyDaysScreen() {
   // Insights is mounted (hidden) shortly after the log loads, so switching tabs shows ready data instead of a spinner.
   // refreshKey re-reads it quietly after anything that changes the record.
   const [insightsMounted, setInsightsMounted] = useState(false);
+  // 현황 보기 is the next likely step from here: once the screen is idle, read it ahead (2026-11-29).
+  useEffect(() => {
+    if (pageState !== "ready" || !projectId) return;
+    const idle = (fn: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 5000 }) : window.setTimeout(fn, 1500));
+    const timer = window.setTimeout(() => idle(() => warmChallenge(projectId)), 2000);
+    return () => window.clearTimeout(timer);
+  }, [pageState, projectId]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [tabDir, setTabDir] = useState<1 | -1>(1);
   // Real KST today and its Day number from /active; the day view's own numbers follow the requested date, which is

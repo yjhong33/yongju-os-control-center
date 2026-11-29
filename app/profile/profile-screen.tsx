@@ -10,9 +10,6 @@ import { useCalendarValue, useGmailValue } from "../components/v2/settings/accou
 import { connectionWord, setPref, shownName, usePrefs, useT } from "../components/v2/settings/preferences";
 import { notify } from "../components/v2/notice";
 import { saveCurrentLocation, upgradeGenericLabel } from "../components/v2/weather/current-location";
-import { thirtyDaysApi, type ThirtyDayView } from "../components/v2/personal-os/thirty-days-data";
-import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
-import { kstToday } from "@/lib/personal-os/model.mjs";
 import { IS_FRIENDS, THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import { dateLocale } from "@/lib/ui-locale.mjs";
 
@@ -28,8 +25,7 @@ import "./profile.css";
  * 배지·스탬프 = one stamp per fully kept day of the 30 days, and milestone badges. Everything comes from existing APIs
  * (profile, 30 Days, weekly theme, weather); nothing is invented or shown as connected when it is not.
  */
-type AvatarStyle = "initial" | "sprout" | "photo";
-type Profile = { displayName: string | null; bio: string | null; avatarColor: string; joinedAt: number | null; avatarStyle?: AvatarStyle; photoVersion?: number | null };
+import { profileMemo, readJson, readPlace, readProfile, readProgress, readWeekTitle, rememberProfile, type AvatarStyle, type Profile, type Progress } from "./profile-data";
 
 /** Profile image (2026-11-24): the name's first letter, a sprout, or a photo the person chose. */
 function Avatar({ style, color, name, photo }: { style: AvatarStyle; color: string; name: string | null; photo: string | null }) {
@@ -53,27 +49,23 @@ async function squarePhoto(file: File): Promise<string> {
   }
   throw new Error("too_large");
 }
-type Progress = { view: ThirtyDayView; reflections: number } | null;
 const COLORS: Array<{ id: string; name: string }> = [
   { id: "sage", name: "세이지" }, { id: "clay", name: "테라코타" }, { id: "sky", name: "하늘" },
   { id: "plum", name: "자두" }, { id: "sand", name: "모래" }, { id: "ink", name: "먹" },
 ];
 const NAME_MAX = 12, BIO_MAX = 80;
 
-async function readJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...init });
-  if (!response.ok) throw Object.assign(new Error(String(response.status)), { status: response.status });
-  return response.json() as Promise<T>;
-}
 const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
 
 export default function ProfileScreen() {
   const [tab, setTab] = useState<"me" | "badges">("me");
-  const [profile, setProfile] = useState<Profile | null>(null);
+  // Opens with what this tab last read (profile-data.ts), then reads again — no blank card, no late jump.
+  const [memo] = useState(profileMemo);
+  const [profile, setProfile] = useState<Profile | null>(memo.profile ?? null);
   const [failed, setFailed] = useState(false);
-  const [progress, setProgress] = useState<Progress | undefined>(undefined);
-  const [weekTitle, setWeekTitle] = useState<string | null | undefined>(undefined);
-  const [place, setPlace] = useState<string | null | undefined>(undefined);
+  const [progress, setProgress] = useState<Progress | undefined>(memo.progress);
+  const [weekTitle, setWeekTitle] = useState<string | null | undefined>(memo.weekTitle);
+  const [place, setPlace] = useState<string | null | undefined>(memo.place === undefined ? undefined : memo.place?.label ?? null);
   const [placeBusy, setPlaceBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const calendarValue = useCalendarValue();
@@ -83,14 +75,10 @@ export default function ProfileScreen() {
 
   const load = useCallback(async () => {
     setFailed(false);
-    readJson<{ profile: Profile }>("/api/profile").then(data => setProfile(data.profile)).catch(() => setFailed(true));
-    readJson<{ location?: { label: string; latitude: number; longitude: number; version: number } | null }>("/api/weather/location").then(async data => setPlace(data.location ? await upgradeGenericLabel(data.location) : null)).catch(() => setPlace(null));
-    readJson<{ item?: { title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStartOf(kstToday()))}`).then(data => setWeekTitle(data.item?.title ?? null)).catch(() => setWeekTitle(null));
-    try {
-      const active = await thirtyDaysApi.active();
-      const [view, notes] = await Promise.all([thirtyDaysApi.day(active.experiment.id, undefined, 4), thirtyDaysApi.reflections(active.experiment.id).catch(() => ({ reflections: [] }))]);
-      setProgress({ view, reflections: notes.reflections.length });
-    } catch { setProgress(null); }
+    readProfile().then(setProfile).catch(() => { if (!profileMemo().profile) setFailed(true); });
+    readPlace().then(async location => setPlace(location ? await upgradeGenericLabel(location) : null)).catch(() => setPlace(null));
+    readWeekTitle().then(setWeekTitle).catch(() => setWeekTitle(null));
+    setProgress(await readProgress());
   }, []);
   useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
 
@@ -153,7 +141,7 @@ export default function ProfileScreen() {
             <span className="v2-skel pf-skel-bio" />
             <WeekRow title={undefined} label={t("This week", "이번 주")} none="" />
           </div>
-          : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
+          : editing ? <ProfileEditor profile={profile} onCancel={() => setEditing(false)} onSaved={next => { setProfile(next); rememberProfile({ profile: next }); setEditing(false); notify(t("Profile saved", "프로필을 저장했어요")); }} />
           : <>
             {/* Edit profile: a round gear button in the card's top-right corner (2026-11-24, user choice). */}
             <button type="button" className="pf-edit" aria-label={t("Edit profile", "프로필 편집")} onClick={() => setEditing(true)}><GearSix size={18} weight="duotone" aria-hidden="true" /></button>
@@ -172,6 +160,8 @@ export default function ProfileScreen() {
                 </dl>
               </div>
             </div>
+            {/* The shelf's row is held while the 30 Days record loads, so the page below doesn't move when it arrives. */}
+            {progress === undefined && <span className="pf-shelf pf-shelf-wait v2-skel" aria-hidden="true" />}
             {earnedBadges.length > 0 && <button type="button" className="pf-shelf" aria-label={t(`${earnedBadges.length} badges. Open badges`, `받은 배지 ${earnedBadges.length}개, 배지 보기`)} onClick={() => setTab("badges")}>
               {earnedBadges.map((b, i) => <span key={b.id} className="pf-shelf-mark" data-new={fresh.has(b.id) || undefined} style={{ ["--i" as string]: i }} title={b.label} aria-hidden="true">{b.mark}</span>)}
               <span className="pf-shelf-count">{earnedBadges.length}</span>

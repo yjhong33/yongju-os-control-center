@@ -14,6 +14,9 @@ import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "..
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import ItemMenu from "../personal-os/item-actions";
 import MarqueeText from "../marquee-text";
+import IntentLink from "../intent-link";
+import { prepareNavigation } from "../navigation-intent";
+import { useRouter } from "next/navigation";
 
 /** First-run guide (2026-11-26, user: "easy to start, with a guide"): in the friends' app, one bubble on the first to-do
  *  until the first check (or a tap on it); then never again on this device. */
@@ -105,11 +108,27 @@ const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-mo
  */
 type Switcher = { list: Challenge[]; index: number; go: (index: number, dir: 1 | -1, swiped?: boolean) => void };
 const LIST_CACHE = "yj-home-challenges";
+/**
+ * No jump while loading (2026-11-29, user: "things appear late and push the screen down"). The card used to render nothing
+ * until its data arrived — every first open of a day, since the cache is per day — and then pushed everything below it
+ * down by its full height. The last height it had is remembered on this device and held by a quiet placeholder while
+ * the day loads, so the card fills in place.
+ */
+const HEIGHT_KEY = "yj-home-todo-h";
+const lastHeight = () => { try { const v = Number(localStorage.getItem(HEIGHT_KEY)); return Number.isFinite(v) && v > 80 && v < 900 ? v : 0; } catch { return 0; } };
+function TodoWait() {
+  const h = typeof window === "undefined" ? 0 : lastHeight();
+  if (!h) return null;
+  return <section className="v2-home-sec v2-home-todo v2-home-todo-wait" aria-busy="true" style={{ minHeight: h }}>
+    <span className="v2-skel v2-home-todo-wait-head" /><span className="v2-skel v2-home-todo-wait-body" />
+  </section>;
+}
 function readList(): { date: string; list: Challenge[] } | null {
   try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 1 ? v : null; } catch { return null; }
 }
 export default function HomeTodos() {
   const [state, setState] = useState(readList);
+  const [listDone, setListDone] = useState(() => readList() !== null);
   const [index, setIndex] = useState(0);
   const [entry, setEntry] = useState<{ dir: "next" | "prev" | null; last: boolean }>({ dir: null, last: false });
   const [dayLine, setDayLine] = useState<ReturnType<typeof lineFor> | null>(null);
@@ -127,14 +146,16 @@ export default function HomeTodos() {
         const main = [...(running.length ? running : r.challenges)].sort((a, b) => b.dayNumber - a.dayNumber)[0];
         setDayLine(r.items.length ? lineFor({ date: r.date, dayNumber: main.dayNumber, totalDays: main.totalDays, done: r.items.filter(i => i.done).length, total: r.items.length, hour: kstHour(), yesterdayMissed: false }) : null);
       }
-      setState(next);
+      setState(next); setListDone(true);
       try { if (next) localStorage.setItem(LIST_CACHE, JSON.stringify(next)); else localStorage.removeItem(LIST_CACHE); } catch { /* optional */ }
-    }, () => undefined);
+    }, () => { if (alive) setListDone(true); });
     const timer = window.setTimeout(run, 0);
     window.addEventListener("yongju-private-refresh", run);
     return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", run); setHeroLine(null); };
   }, []);
-  if (!state) return <HomeTodo />;
+  // Until we know whether there are several challenges, hold the card's place (one swap, not two).
+  // (On the very first visit nothing is remembered yet, so the card loads as before rather than waiting.)
+  if (!state) return listDone || !lastHeight() ? <HomeTodo /> : <TodoWait />;
   const at = Math.min(index, state.list.length - 1), c = state.list[at];
   // A swipe back lands on the previous challenge's last page (its 회고), like the days used to.
   const go = (i: number, dir: 1 | -1, swiped = false) => { setEntry({ dir: dir > 0 ? "next" : "prev", last: swiped && dir < 0 }); setIndex((i + state.list.length) % state.list.length); };
@@ -158,6 +179,25 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const [page, setPage] = useState(landLast ? -1 : 0);
   const [enter, setEnter] = useState<"next" | "prev" | null>(enterFrom);
   const [failed, setFailed] = useState(false);
+  const [settled, setSettled] = useState(() => readCache(challenge?.id) !== null);
+  const router = useRouter();
+  // The challenge on this card is the likeliest next screen: once Home is idle, read it ahead (2026-11-29).
+  const warmId = today?.projectId ?? null;
+  useEffect(() => {
+    if (!warmId) return;
+    const idle = (fn: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 5000 }) : window.setTimeout(fn, 1500));
+    const timer = window.setTimeout(() => idle(() => { const href = challengeHref(warmId); try { router.prefetch(href); } catch { /* best effort */ } prepareNavigation(href); }), 2500);
+    return () => window.clearTimeout(timer);
+  }, [warmId, router]);
+  const card = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const node = card.current;
+    if (!node) return;
+    const save = () => { try { if (node.offsetHeight > 80) localStorage.setItem(HEIGHT_KEY, String(node.offsetHeight)); } catch { /* optional */ } };
+    save();
+    const observer = new ResizeObserver(save); observer.observe(node);
+    return () => observer.disconnect();
+  });
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   const [coach, setCoach] = useState(() => IS_FRIENDS && typeof window !== "undefined" && !coachSeen());
   const endCoach = () => { if (coach) { markCoach(); setCoach(false); } };
@@ -171,6 +211,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
       const next = own && challengeDate ? await fetchChallenge(own, challengeDate) : await (takePrimed() ?? fetchTodo());
       setToday(next); writeCache(next, challenge?.id); setFailed(false);
     } catch { setFailed(true); setToday(null); }
+    finally { setSettled(true); }
   }, [own, challengeDate, challenge]);
   useEffect(() => { if (today) writeCache(today); }, [today]);
   useEffect(() => {
@@ -360,7 +401,8 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   };
 
   if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">{t("To do", "오늘 지킨 일")}</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
-  if (!today || today.items.length === 0 || !viewDate) return null;
+  if (!today && !settled) return <TodoWait />;
+  if (!today || today.items.length === 0 || !viewDate) { if (settled) { try { localStorage.removeItem(HEIGHT_KEY); } catch { /* optional */ } } return null; }
   const shown = data;
   const items = shown?.items ?? [];
   const done = items.filter(item => item.done).length;
@@ -377,10 +419,10 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   // The title opens the 30 Days project (2026-11-24, user: "tapping 오늘 지킨 일 should go straight to its project").
   // Each day has its own colour (user request 2026-11-18): today teal, yesterday amber, earlier days slate.
   const dayKind = isToday ? "today" : viewDate === addDays(today.today, -1) ? "yesterday" : "past";
-  return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
+  return <section ref={card} className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
-        <Link href={challengeHref(today.projectId)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></Link>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
+        <IntentLink href={challengeHref(today.projectId)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></IntentLink>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
         {/* ‹ › move by day only (swipe also pages); › is also the way back to today, so there is no separate 오늘 button. */}
         <button type="button" className="v2-home-todo-arrow" aria-label={t("Previous day", "이전 날")} disabled={!canPrevDay} onClick={() => goDay(-1)}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
@@ -394,7 +436,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
     <div className="v2-home-todo-meta">
       <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? "Weekend" : "Routine"}</>}</span>
-      <Link href={challengeHref(today.projectId)} className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></Link>
+      <IntentLink href={challengeHref(today.projectId)} className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></IntentLink>
     </div>
     {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
     <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>

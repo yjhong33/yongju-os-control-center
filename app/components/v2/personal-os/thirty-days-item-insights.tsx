@@ -10,6 +10,7 @@ import { ItemIcon } from "./item-icon";
 import ItemMenu from "./item-actions";
 import { CAUSES } from "./thirty-days-misses";
 import { challengeHref, EVERY_DAY, isLegacyExperiment, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
+import { forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
 import { computeItemInsights, finishLine, habitLinks, habitStrength, milestones, nextPlans, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
 import "./item-insights.css";
 
@@ -124,7 +125,13 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const sun = usePrefs().weekStart === "sun";
   const [projectId, setProjectId] = useState(given);
   const [tab, setTab] = useState<Tab>("glance");
-  const [data, setData] = useState<{ insights: ThirtyDaysInsightsResponse; title: string; startDate: string; endDate: string; weekdays: number; label: string } | null>(null);
+  const shape = (read: ChallengeRead) => {
+    const row = read.insights.record.items.find(i => i.itemId === itemId);
+    const listed = (read.view.listItems ?? []).find(i => i.id === itemId);
+    return { insights: read.insights, title: read.title || read.view.experiment.title, startDate: read.view.experiment.startDate, endDate: read.view.experiment.endDate, weekdays: listed?.weekdays ?? EVERY_DAY, label: listed?.label ?? row?.label ?? "" };
+  };
+  // Opens with what was read ahead (item-insights-data.ts) and reads again behind it.
+  const [data, setData] = useState<ReturnType<typeof shape> | null>(() => { const hit = rememberedChallenge(given); return hit ? shape(hit) : null; });
   const [weather, setWeather] = useState<Record<string, DayWeather> | null>(null);
   const [notes, setNotes] = useState<Array<{ date: string; body: string }>>([]);
   const [failed, setFailed] = useState(false);
@@ -137,16 +144,12 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
     let alive = true;
     (async () => {
       try {
-        const id = given || (await thirtyDaysApi.active()).experiment.id;
-        const [insights, view, project] = await Promise.all([
-          thirtyDaysApi.insights(id), thirtyDaysApi.day(id),
-          fetch(`/api/projects/${encodeURIComponent(id)}`, { credentials: "same-origin", cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ item?: { title?: string } } | null>,
-        ]);
+        if (reload) forgetChallenge(given);
+        const read = await readChallenge(given);
         if (!alive) return;
-        const row = insights.record.items.find(i => i.itemId === itemId);
-        const listed = (view.listItems ?? []).find(i => i.id === itemId);
+        const id = read.id, view = read.view;
         setProjectId(id);
-        setData({ insights, title: project?.item?.title || view.experiment.title, startDate: view.experiment.startDate, endDate: view.experiment.endDate, weekdays: listed?.weekdays ?? EVERY_DAY, label: listed?.label ?? row?.label ?? "" });
+        setData(shape(read));
         setFailed(false);
         // Weather and reflections are extras: the page shows without them.
         const today = kstToday(), to = today < view.experiment.endDate ? today : view.experiment.endDate;

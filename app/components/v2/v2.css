@@ -2084,3 +2084,7 @@ html[data-motion="reduce"] .v2-home-todo-cell > .v2-home-todo-item, html[data-mo
 html[data-motion="reduce"] .v2-marquee[data-run] .v2-marquee-track { animation: none; }
 /* The line-through of a checked name follows the scrolling text (decorations don't reach into an inline-flex box). */
 .v2-home-todo-item[aria-pressed="true"] .v2-home-todo-label .v2-marquee-track > span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--v2-text-3) 60%, transparent); }
+/* The card's place while its day loads (home-todo.tsx TodoWait). */
+.v2-home-todo-wait { display: flex; flex-direction: column; gap: 12px; }
+.v2-home-todo-wait-head { width: 46%; height: 22px; border-radius: 8px; }
+.v2-home-todo-wait-body { flex: 1 1 auto; min-height: 96px; border-radius: 14px; }

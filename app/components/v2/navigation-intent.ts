@@ -7,10 +7,11 @@ const forgetError = () => undefined;
 export function prepareNavigation(href: string) {
   if (typeof window === "undefined") return;
   const pathname = new URL(href, window.location.origin).pathname;
-  if (pathname === window.location.pathname) return;
-  const now = Date.now();
-  if (now - (lastPreparedAt.get(pathname) ?? 0) < 250) return;
-  lastPreparedAt.set(pathname, now);
+  const target = new URL(href, window.location.origin);
+  if (target.pathname === window.location.pathname && target.search === window.location.search) return;
+  const now = Date.now(), key = target.pathname + target.search;
+  if (now - (lastPreparedAt.get(key) ?? 0) < 250) return;
+  lastPreparedAt.set(key, now);
 
   if (pathname === "/") {
     // Same chunk as HomeDeferred; omit Calendar, whose request may contact Google.
@@ -42,6 +43,14 @@ export function prepareNavigation(href: string) {
   } else if (pathname === "/calendar") {
     // Code only; its event read may contact Google, so it starts when the screen mounts.
     void import("./calendar/calendar-live").catch(forgetError);
+  } else if (pathname === "/projects/30days") {
+    // A challenge: its screen code and its first reads (this app's own records), kept for this tab (2026-11-29).
+    const id = new URL(href, window.location.origin).searchParams.get("id");
+    void import("./personal-os/thirty-days-screen").then(screen => screen.warmThirtyDays(id)).catch(forgetError);
+  } else if (pathname === "/profile") {
+    // My page's own records (profile, weather place, this week's theme, the 30 Days day), kept for this tab (2026-11-29).
+    void import("@/app/profile/profile-screen").catch(forgetError);
+    void import("@/app/profile/profile-data").then(data => data.warmProfile()).catch(forgetError);
   } else if (pathname === "/settings") {
     void import("@/app/settings/settings-screen").catch(forgetError);
     // These two reads are local account data. Provider status and connection checks begin only after Settings mounts.

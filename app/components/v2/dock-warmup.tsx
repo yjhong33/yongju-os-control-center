@@ -35,6 +35,8 @@ export default function DockWarmup({ hrefs }: { hrefs: string[] }) {
           const path = new URL(href, window.location.origin).pathname;
           // The mailbox's first page is this app's own D1 rows (no Gmail call); it is the slowest first open otherwise.
           if (path === "/attention") prepareNavigation(href);
+          // My page's own records too (2026-11-29, user: "load ahead so badges don't appear late"): no provider calls.
+          if (path === "/profile") void import("@/app/profile/profile-data").then(data => data.warmProfile()).catch(() => undefined);
           const load = SCREENS[path];
           if (load) void load().catch(() => undefined);
         }, index * 250);
