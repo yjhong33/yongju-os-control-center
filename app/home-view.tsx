@@ -119,7 +119,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
       {editing ? <HomeEditor sections={order} cards={activeProjects.map(p => ({ id: p.id, title: p.title }))} onClose={() => setEditing(false)} onReset={setResetFrom} />
         : <div className="v2-home-grid" data-today-first={order[0] === "today" || undefined}>{order.map(key => sections[key])}</div>}
       {!editing && <HomeEditEntry onEdit={() => { setResetFrom(null); setEditing(true); }} previous={resetFrom} clearPrevious={() => setResetFrom(null)} />}
-      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">Welcome</h2><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">New project</Link></span></section>}
+      {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">{t("Welcome", "환영해요")}</h2><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">{t("New project", "새 프로젝트")}</Link></span></section>}
     </AppShell>
   );
 }

@@ -123,14 +123,15 @@ export default function HomeCalendar({today,dayWord="today",read,mine=[],onActio
  * tooltip. A longer explanation appears below only when the connection itself needs attention (HomeCalendar).
  */
 function SyncStatus({read}:{read:HomeCalendarRead}) {
+ const t=useT();
  const [phase,setPhase]=useState<CalendarSyncPhase|null>(()=>calendarSyncState.phase);
  useEffect(()=>{const on=(e:Event)=>setPhase((e as CustomEvent<CalendarSyncPhase>).detail);window.addEventListener('yongju-calendar-sync',on);return()=>window.removeEventListener('yongju-calendar-sync',on);},[]);
  const c=read.data?.connection;
  if(!c||!['connected','cached','error'].includes(c.state))return null;
  const at=c.lastSuccessAt?hhmm(new Date(c.lastSuccessAt).toISOString()):null;
  const failed=phase==='failed'||c.state==='error';
- const [kind,short,full]:[string,string,string]=phase==='syncing'?['syncing','Syncing',`Syncing Google Calendar${at?` · last synced ${at}`:''}`]
-  :failed?['failed','Failed',at?`Couldn’t update Google Calendar · showing events synced at ${at}`:'Couldn’t sync Google Calendar']
+ const [kind,short,full]:[string,string,string]=phase==='syncing'?['syncing',t('Syncing','동기화 중'),t(`Syncing Google Calendar${at?` · last synced ${at}`:''}`,`Google 캘린더 동기화 중${at?` · 마지막 동기화 ${at}`:''}`)]
+  :failed?['failed',t('Failed','실패'),at?t(`Couldn’t update Google Calendar · showing events synced at ${at}`,`Google 캘린더를 새로 받지 못했어요 · ${at} 기준 일정이에요`):t('Couldn’t sync Google Calendar','Google 캘린더를 동기화하지 못했어요')]
   // 2026-11-24: a normal sync shows nothing (no "✓ 12:38" time); only syncing or a failure is worth a chip.
   :['none','',''];
  if(kind==='none')return null;
@@ -140,10 +141,11 @@ function SyncStatus({read}:{read:HomeCalendarRead}) {
 
 /** One quiet ⋯ per event (the same menu as the Next Actions cards) instead of two icons on every row. */
 function EventButtons({event,onAction}:{event:GoogleEvent;onAction?:(event:GoogleEvent,mode:"edit"|"delete")=>void}) {
+ const t=useT();
  if(!onAction)return null;
- const title=event.title||"(No title)";
- return <span className="v2-home-event-tools" data-no-swipe><PopoverMenu label={`Actions for ${title}`} title="Event actions" triggerClassName="v2-icon-btn v2-home-event-more" items={[
-  {key:"edit",label:"Edit event",icon:Pencil,onSelect:()=>onAction(event,"edit")},
-  {key:"delete",label:"Delete…",icon:Trash2,danger:true,separatorBefore:true,onSelect:()=>onAction(event,"delete")},
+ const title=event.title||t("(No title)","(제목 없음)");
+ return <span className="v2-home-event-tools" data-no-swipe><PopoverMenu label={t(`Actions for ${title}`,`${title} 메뉴`)} title={t("Event actions","일정 메뉴")} triggerClassName="v2-icon-btn v2-home-event-more" items={[
+  {key:"edit",label:t("Edit event","수정"),icon:Pencil,onSelect:()=>onAction(event,"edit")},
+  {key:"delete",label:t("Delete…","삭제"),icon:Trash2,danger:true,separatorBefore:true,onSelect:()=>onAction(event,"delete")},
  ]}><MoreHorizontal size={18} aria-hidden="true"/></PopoverMenu></span>;
 }

@@ -570,3 +570,37 @@ html[data-theme] .v2-root .v2-input:focus-within { background-color: var(--v2-su
 html[data-theme="dark"] .v2-root :is(.v2-control, .v2-field > input, .v2-field > select, .v2-field > textarea):focus,
 html[data-theme="dark"] .v2-root .v2-input:focus-within { background-color: var(--v2-elevated, var(--v2-surface)) !important; }
 html[data-theme="dark"] .v2-root .v2-input input { background-color: transparent !important; }
+
+/* ---------- Colour pass (2026-11-29, user: "the colours look a little off — think the palette through carefully") ----------
+   Leftovers from earlier rounds that Round 7 (dusk) never re-pointed: the bottom sheet kept Round 6's warm graphite (#292826,
+   a grey slab under the violet page), muted roles stayed neutral grey, and destructive stayed an ochre that read as the same
+   family as the sunrise gold used for Day N and streaks. Now every surface is in the dusk family and colour keeps one
+   meaning: gold = progress worth noticing, rose = destructive, violet = action. */
+html[data-theme="light"] .v2-root {
+  --v2-danger: #B23A48; --v2-danger-hover: #962F3C; --v2-danger-bg: #FBECEE; --v2-danger-line: #F0CDD2;
+  --na-danger-fill: #B23A48; --na-danger-tint: #FBECEE;
+  --v2-role-week: #8A869E; --v2-role-weather: #8A869E; --v2-role-attention: #8A869E; --v2-role-project: #8A869E; --v2-role-learn: #8A869E; --v2-role-schedule: #8A869E;
+  --na-general-fg: #45425A; --pos-na-bg: #E3E0EC; --pos-na-ink: #1E1C2B; --v2-ink-dark: #1E1C2B;
+  --na-sheet: #FFFFFF;
+}
+html[data-theme="dark"] .v2-root {
+  --v2-danger: #F0939C; --v2-danger-hover: #F5AAB1; --v2-danger-bg: rgb(240 147 156 / .14); --v2-danger-line: rgb(240 147 156 / .32);
+  --na-danger-fill: #C24A57; --na-danger-tint: rgb(240 147 156 / .14);
+  --v2-role-week: #A09CB5; --v2-role-weather: #A09CB5; --v2-role-attention: #A09CB5; --v2-role-project: #A09CB5; --v2-role-learn: #A09CB5; --v2-role-schedule: #A09CB5;
+  --v2-deadline-bg: rgb(231 207 163 / .14); --v2-30d-miss-bg: rgb(231 207 163 / .12);
+  --na-sheet: var(--v2-elevated);
+}
+html[data-theme] .v2-root .v2-swipe[data-long] .v2-swipe-btn[data-kind="delete"] { background: color-mix(in srgb, var(--v2-danger) 22%, var(--v2-surface)); color: var(--v2-danger); }
+/* Any other dark field (a bare select or input outside .v2-control) takes the same indigo well, not Round 5's brown. */
+html[data-theme="dark"] .v2-root :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { background-color: var(--v2-field-bg); }
+/* A destructive action reads as one (2026-11-29): the form-actions outline rule had turned 삭제 into a plain button. */
+html[data-theme] .v2-root .v2-weekly-form .v2-form-actions .v2-btn.v2-btn-danger, html[data-theme] .v2-root .v2-btn.v2-btn-danger {
+  border: 0; background: var(--v2-danger); color: var(--v2-on-danger, #fff) !important; font-weight: 650; }
+html[data-theme="dark"] .v2-root { --v2-on-danger: #17152A; }
+html[data-theme] .v2-root .v2-btn.v2-btn-danger:hover:not(:disabled) { background: var(--v2-danger-hover); }
+html[data-theme] .v2-root .v2-btn.v2-btn-danger:disabled { background: var(--v2-seg-bg); color: var(--v2-text-3) !important; }
+/* The sheet's 삭제 keeps the outline pill but says what it does in the destructive rose. */
+html[data-theme] .v2-root .v2-btn.v2-cal-delete:not(:disabled) { color: var(--v2-danger) !important; border-color: color-mix(in srgb, var(--v2-danger) 40%, var(--v2-line)); }
+/* Dark: a tinted rose well with rose text instead of a bright pink slab. */
+html[data-theme="dark"] .v2-root .v2-weekly-form .v2-form-actions .v2-btn.v2-btn-danger, html[data-theme="dark"] .v2-root .v2-btn.v2-btn-danger { background: rgb(240 147 156 / .2); color: var(--v2-danger) !important; }
+html[data-theme="dark"] .v2-root .v2-btn.v2-btn-danger:hover:not(:disabled) { background: rgb(240 147 156 / .28); }
