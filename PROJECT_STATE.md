@@ -3,6 +3,7 @@
 ## VALUE-PREVIEW-02 — locked insights and 예시 보기 (2026-11-29)
 
 - Frontend only on `claude/stoic-hopper-5olx2y` from friends edition `0f847ec`. Locked insight cards show days recorded toward them and open a read-only sheet of the same panels on the fictional demo records; no API, schema or onboarding change. First-screen preview stays removed. Verification and follow-ups: `TASKS/VALUE-PREVIEW-02.md`.
+- Deployed at user request (2026-11-29): `f3fd8d4` fast-forwarded to `codex/mobile-deploy` and `claude/friends-edition`; Actions Mobile trial deployment #228 (46292616235) and Friends Worker deployment #67 (46292617736) both success. No migration. Phone check of the live screens not done from this session.
 - VALUE-PREVIEW-03: the habit strength curve continues as a dotted line to 성공 (same formula, every counted day kept); a new habit shows that line from today instead of nothing. `TASKS/VALUE-PREVIEW-03.md`.
 
 ## Culio guest onboarding — local implementation (2026-11-29)
