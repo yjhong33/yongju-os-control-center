@@ -1,4 +1,5 @@
 "use client";
+import InsightSummary from "./insight-summary";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Info, Lightbulb, RefreshCw } from "lucide-react";
 import { ArrowCounterClockwise, CalendarCheck, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, Sparkle, Sun } from "@phosphor-icons/react/ssr";
@@ -125,13 +126,7 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
 
     <section className="v2-panel v2-30d-panel" aria-labelledby="ins-summary">
       <Head id="ins-summary" title="요약" icon={Sparkle} tone="teal" />
-      <div className="v2-30d-stats">
-        <div><span>평균 달성률</span><strong className="v2-num" data-tone="teal">{summary.rate ?? "–"}<small>{summary.rate === null ? "" : "%"}</small></strong></div>
-        <div><span>완료 / 전체</span><strong className="v2-num">{summary.done}<small>/{summary.eligible}</small></strong></div>
-        <div><span>기록한 날</span><strong className="v2-num">{summary.recordedDays}<small>일</small></strong></div>
-      </div>
-      {summary.lowest ? <p className="v2-30d-callout"><Lightbulb size={16} aria-hidden="true" /><span>가장 낮았던 날은 <b>{short(summary.lowest.date)}</b> ({summary.lowest.rate}%){summary.lowest.missed.length > 0 && <> · 놓친 항목: <span lang="ko">{summary.lowest.missed.join(", ")}</span></>}</span></p>
-        : <p className="v2-30d-hint">아직 집계된 날이 없어요.</p>}
+      <InsightSummary summary={summary} />
     </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}

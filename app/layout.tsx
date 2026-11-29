@@ -6,7 +6,8 @@ import "./components/v2/theme-light.css";
 import "./components/v2/personal-os/personal-os.css";
 import "./components/v2/attention/attention.css";
 import "./components/v2/theme-ios.css";
-import TaskComposer from "./components/v2/tasks/task-composer";
+import "./components/v2/guest/guest.css";
+import TaskComposer from "./components/v2/guest/account-composer";
 
 export const metadata: Metadata = {
   title: "30 Days",

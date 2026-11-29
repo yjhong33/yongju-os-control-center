@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
-const out=process.env.OUT??'.sites-runtime/design-audit';mkdirSync(out,{recursive:true});const port=5511,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port});let b;
+const out=process.env.OUT??'.sites-runtime/design-audit';mkdirSync(out,{recursive:true});const port=5511,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port,bindings:{OIDC_INVITE_CODE:'design-guest-fixture-12345'}});let b;
 const api=async(path,method='GET',body)=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)});return r.json().catch(()=>null);};
 const kst=(d=0)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(Date.now()+d*86400000));
 try{await h.login();
@@ -19,7 +19,7 @@ try{await h.login();
  await api(`/api/projects/${pid}/steps`,'POST',{clientId:crypto.randomUUID(),title:'영상/릴스 AI 공부'});
  let cid=null;for(const [k,title] of ['아침 루틴','꾸준한 공부','인스타 키우기','물 마시기','저녁 산책'].entries()){const r=await api('/api/life/30days/projects','POST',{clientMutationId:crypto.randomUUID(),title,start:kst(-k-1),end:kst(28),items:[{label:'항목 '+k}]});cid??=r?.challenge?.id;}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',`/projects?id=${pid}`,`/projects/30days?id=${encodeURIComponent(cid)}`,'/calendar','/attention','/profile','/settings','/weekly','/search'];
+ const pages=['/','/projects',`/projects?id=${pid}`,`/projects/30days?id=${encodeURIComponent(cid)}`,'/calendar','/attention','/profile','/settings','/weekly','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'];
  const all=[];
  for(const theme of ['light','dark']){
   const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
@@ -55,5 +55,5 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual([...new Set(all)],[],'design audit:\n'+[...new Set(all)].join('\n'));
- console.log('PASS design audit: no scroller flush with the screen edge or scrolled on load, every focused field has an even border and halo, 10 screens × Light/Dark');
+ console.log('PASS design audit: no scroller flush with the screen edge or scrolled on load, every focused field has an even border and halo, 13 screens × Light/Dark');
 }finally{await b?.close();await h.close?.();}process.exit(0);

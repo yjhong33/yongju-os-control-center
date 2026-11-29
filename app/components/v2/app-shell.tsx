@@ -1,3 +1,5 @@
+import ContextHelp from "./guest/context-help";
+import BrandLockup from "./brand";
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
 import DockWarmup from "./dock-warmup";
@@ -32,7 +34,7 @@ const ICONS: Record<string, PhosphorIcon> = { home: House, calendar: CalendarDot
  * Search is a fixed icon in the mobile top bar and a menu row on desktop; Sign out sits beside it (⋯ on phones).
  * UX-11: the tabs stay pinned while scrolling, and a top fade appears once the page has scrolled.
  * UX-15: the brand slot is the YH manager lockup (Y icon + serif wordmark), and the same shell is the loading frame. */
-export default function AppShell({ active, children, maxWidth = 1100, skeleton = false, back }: { active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean; /** A screen below a tab: top-left back (top-back.tsx). */ back?: BackTarget; /** Kept for callers; the top bar "+" now offers Task on every screen. */ newTask?: boolean }) {
+export default function AppShell({ active, children, maxWidth = 1100, skeleton = false, back, local = false, guestQuery = "", localActions }: { local?: boolean; guestQuery?: string; localActions?: ReactNode; active: NavKey; children: ReactNode; maxWidth?: number; skeleton?: boolean; /** A screen below a tab: top-left back (top-back.tsx). */ back?: BackTarget; /** Kept for callers; the top bar "+" now offers Task on every screen. */ newTask?: boolean }) {
   const primary = V2_PRIMARY_NAV as readonly NavItem[];
   const current = (V2_NAV_PARENT as Record<string, NavKey>)[active] ?? active;
   // Tabs that have a page, in bar order, so a swipe moves to the neighbouring tab.
@@ -40,53 +42,57 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root" data-home={current === "home" || undefined}>
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
-      {!skeleton && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
+      {!skeleton && !local && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />
       <NavFeedback />
-      {!skeleton && <GmailReturnNotice />}
+      {!skeleton && !local && <GmailReturnNotice />}
       <VisibleNavigation />
       <ScrollState />
       <div className="v2-top-fade" aria-hidden="true" />
       <div className="v2-bottom-fade" aria-hidden="true" />
       <div className="v2-shell">
         <nav className="v2-sidebar" aria-label="Main">
-          <BrandHome className="v2-brand" />
-          <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" /><NavLabel k="search" en="Search" /></Link>
-          {primary.map(item => <SideLink key={item.key} item={item} active={current} />)}
+          {local ? <a href="/guest" className="v2-brand"><BrandLockup name="30 Days" /></a> : <BrandHome className="v2-brand" />}
+          {!local && <Link href="/search" className="v2-nav v2-nav-search"><Search size={20} aria-hidden="true" /><NavLabel k="search" en="Search" /></Link>}
+          {primary.map(item => <SideLink key={item.key} item={item} active={current} local={local} guestQuery={guestQuery} />)}
           <div className="v2-sidebar-spacer" />
-          <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" /><NavLabel k="signout" en="Sign out" /></button></form>
+          {!local && <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" /><NavLabel k="signout" en="Sign out" /></button></form>}
+          {local ? localActions : __APP_EDITION__ === "friends" ? <ContextHelp active={active} /> : null}
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
-            <TopBarLead back={back}><BrandHome className="v2-brand v2-brand-compact" /></TopBarLead>
-            <Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link>
+            <TopBarLead back={back}>{local ? <a href={"/guest?tab=home"+guestQuery} className="v2-brand v2-brand-compact"><BrandLockup name="30 Days" /></a> : <BrandHome className="v2-brand v2-brand-compact" />}</TopBarLead>
+            {local ? localActions : <>{__APP_EDITION__ === "friends" && <ContextHelp active={active} />}<Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link></>}
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
             {/* Calendar has its own "+" for a new event beside Today, so the top bar's is left out there (2026-11-25, user). */}
-            {current === "calendar" ? null : skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
+            {local || current === "calendar" ? null : skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}
           </div>
           <div className="v2-content" style={{ maxWidth }}><TopBarLead back={back} desktop />{children}</div>
         </main>
-        <Notice />
-        <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
-          {primary.map(item => <TabLink key={item.key} item={item} active={current} />)}
-        </TabBarSwipe>
+        {!local && <Notice />}
+        {local ? <nav className="v2-tabs" aria-label="Main">{primary.map(item=><TabLink key={item.key} item={item} active={current} local guestQuery={guestQuery}/>)}</nav> : <TabBarSwipe hrefs={tabs.map(tab => tab.href)} index={tabs.findIndex(tab => tab.key === current)}>
+          {primary.map(item => <TabLink key={item.key} item={item} active={current} local={local} guestQuery={guestQuery} />)}
+        </TabBarSwipe>}
+
       </div>
     </div>
   );
 }
 
-function SideLink({ item, active }: { item: NavItem; active: NavKey }) {
+function SideLink({ item, active, local = false, guestQuery = "" }: { item: NavItem; active: NavKey; local?: boolean; guestQuery?: string }) {
   const Icon = ICONS[item.key];
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
+  if(local)return <a className="v2-nav" data-nav={item.key} href={"/guest?tab="+item.key+guestQuery} aria-current={current}><Icon size={20} weight={current?"duotone":"regular"} aria-hidden="true"/><NavLabel k={item.key} en={item.label}/></a>;
   if (!href) return <span className="v2-nav" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-soon">Soon</span></span>;
   return <IntentLink className="v2-nav" data-nav={item.key} href={href} aria-current={current} title={item.pendingReason}><Icon size={20} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /></IntentLink>;
 }
 
-function TabLink({ item, active }: { item: NavItem; active: NavKey }) {
+function TabLink({ item, active, local = false, guestQuery = "" }: { item: NavItem; active: NavKey; local?: boolean; guestQuery?: string }) {
   const Icon = ICONS[item.key];
   const href = resolveNavHref(item);
   const current = active === item.key ? "page" : undefined;
+  if(local)return <a className="v2-tab" data-nav={item.key} href={"/guest?tab="+item.key+guestQuery} aria-current={current}><Icon size={22} weight={current?"duotone":"regular"} aria-hidden="true"/><NavLabel k={item.key} en={item.label}/></a>;
   if (!href) return <span className="v2-tab" aria-disabled="true" title={item.pendingReason}><Icon size={20} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /><span className="v2-sr-only"> (coming soon)</span></span>;
   if (item.key === "attention") return <IntentLink className="v2-tab" data-nav="attention" href={href} aria-current={current}><span className="v2-tab-icon-wrap"><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /></span><NavLabel k={item.key} en={item.label} /></IntentLink>;
   return <IntentLink className="v2-tab" href={href} aria-current={current}><Icon size={22} weight={current ? "duotone" : "regular"} aria-hidden="true" /><NavLabel k={item.key} en={item.label} /></IntentLink>;

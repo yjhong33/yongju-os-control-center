@@ -1,0 +1,63 @@
+{
+  "metrics": [
+    {
+      "case": "end-to-end",
+      "privateRequests": 3,
+      "records": 1,
+      "transferred": true
+    },
+    {
+      "width": 320,
+      "overflow": 0,
+      "theme": "light"
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "theme": "light"
+    },
+    {
+      "width": 430,
+      "overflow": 0,
+      "theme": "light"
+    },
+    {
+      "width": 1440,
+      "overflow": 0,
+      "theme": "light"
+    },
+    {
+      "width": 320,
+      "overflow": 0,
+      "theme": "dark"
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "theme": "dark"
+    },
+    {
+      "width": 430,
+      "overflow": 0,
+      "theme": "dark"
+    },
+    {
+      "width": 1440,
+      "overflow": 0,
+      "theme": "dark"
+    },
+    {
+      "case": "indexeddb-transactions",
+      "wins": 1,
+      "conflicts": 1,
+      "records": 1,
+      "stale": true,
+      "locked": true,
+      "other": true,
+      "freshId": true,
+      "freshRecords": 0,
+      "archiveRecords": 1
+    }
+  ],
+  "issues": []
+}
