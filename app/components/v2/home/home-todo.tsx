@@ -12,6 +12,7 @@ import { notify } from "../notice";
 import { setHeroLine } from "../mentor/mentor-note";
 import { FIRST_CHECK, REFLECT, allDoneLine, daily, lineFor, onceToday } from "../mentor/mentor";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
+import ItemMenu from "../personal-os/item-actions";
 
 /** First-run guide (2026-11-26, user: "easy to start, with a guide"): in the friends' app, one bubble on the first to-do
  *  until the first check (or a tap on it); then never again on this device. */
@@ -408,12 +409,17 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
                     <button type="submit" className="v2-home-todo-add-ok" aria-label={t("Add", "추가")} aria-busy={savingItem || undefined} onPointerDown={event => event.preventDefault()}><Check size={14} weight="bold" aria-hidden="true" /></button>
                   </form>
                 : <button type="button" className="v2-home-todo-item v2-home-todo-add" onClick={() => { setAdding(true); setError(null); }}><span className="v2-home-todo-box" aria-hidden="true"><Plus size={11} weight="bold" /></span><span className="v2-home-todo-label">{t("Add item", "추가하기")}</span></button>}</li>
-            : <li key={cell.id}>
+            : <li key={cell.id} className="v2-home-todo-cell">
+            {/* Checked: the tile's top-right corner folds over like a ticked-off card (2026-11-29, user reference). */}
             <button type="button" className="v2-home-todo-item" aria-pressed={cell.done} aria-busy={pending.has(cell.id) || undefined} disabled={!editable} onClick={() => void toggle(cell)}>
               <span className="v2-home-todo-box" aria-hidden="true">{cell.done && <Check size={11} weight="bold" />}</span>
               <ItemIcon label={cell.label} id={cell.id} size={15} />
               <span className="v2-home-todo-label" lang="ko">{cell.label}</span>
             </button>
+            {/* ⋮ 현황 보기 / 수정 / 삭제 (2026-11-29). */}
+            <span className="v2-home-todo-more" data-no-swipe="" onPointerDown={event => event.stopPropagation()}>
+              <ItemMenu projectId={today.projectId} item={{ id: cell.id, label: cell.label, weekdays: cell.weekdays }} canDelete={items.length > 1} onChanged={async () => { await load(); }} />
+            </span>
           </li>)}
         </ul>}
     </div>

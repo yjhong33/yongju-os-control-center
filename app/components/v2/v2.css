@@ -2054,3 +2054,22 @@ html[data-motion="reduce"] .v2-coach { animation: none; }
 /* Today's events (2026-11-26, user): time (or 종일), then the check, then the title in every row; the time column is as
    wide as the 종일 label so checks and titles line up down the card. */
 html[data-theme] .v2-root .v2-today-list > li > .v2-today-time { flex: 0 0 44px; margin-right: 4px; }
+
+/* ---------- 오늘 지킨 일: corner fold + ⋮ menu (2026-11-29, user reference) ----------
+   Checked: the tile's top-right corner folds over like a ticked-off card — the corner is cut away (clip-path) and a small
+   paper flap in the day's colour unfolds into it. ⋮ on the right opens 현황 보기 / 수정 / 삭제 (item-actions.tsx). */
+.v2-home-todo-cell { position: relative; }
+.v2-root .v2-home-todo .v2-home-todo-cell > .v2-home-todo-item { padding-right: 30px;
+  clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 0 100%);
+  transition: transform 120ms var(--v2-spring), background-color 200ms var(--v2-ease), border-color 200ms var(--v2-ease), clip-path 380ms cubic-bezier(.3, 1.4, .5, 1); }
+.v2-root .v2-home-todo .v2-home-todo-cell > .v2-home-todo-item[aria-pressed="true"] { clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%); }
+.v2-home-todo-cell > .v2-home-todo-item::before { content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px; pointer-events: none;
+  background: linear-gradient(45deg, color-mix(in srgb, var(--day-fill, var(--v2-primary)) 75%, #000 8%) 0%, color-mix(in srgb, var(--day-fill, var(--v2-primary)) 45%, #fff) 70%);
+  clip-path: polygon(0 0, 0 100%, 100% 100%); border-bottom-left-radius: 4px;
+  transform: scale(0); transform-origin: 100% 0; transition: transform 380ms cubic-bezier(.3, 1.4, .5, 1); }
+.v2-home-todo-cell > .v2-home-todo-item[aria-pressed="true"]::before { transform: scale(1); }
+.v2-home-todo-more { position: absolute; z-index: 1; right: 1px; top: calc(50% + 3px); transform: translateY(-50%); }
+.v2-root .v2-home-todo-more .v2-item-more { width: 30px; height: 30px; min-width: 30px; min-height: 30px; border-radius: 50%; color: var(--v2-text-3); }
+.v2-root .v2-home-todo-more .v2-item-more:hover:not(:disabled) { background: transparent; color: var(--v2-text); }
+@media (prefers-reduced-motion: reduce) { .v2-root .v2-home-todo .v2-home-todo-cell > .v2-home-todo-item, .v2-home-todo-cell > .v2-home-todo-item::before { transition: none; } }
+html[data-motion="reduce"] .v2-home-todo-cell > .v2-home-todo-item, html[data-motion="reduce"] .v2-home-todo-cell > .v2-home-todo-item::before { transition: none !important; }

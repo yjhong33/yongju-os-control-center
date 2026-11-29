@@ -153,7 +153,7 @@ function ScheduleField({ mask, onChange }: { mask: number; onChange: (mask: numb
   </fieldset>;
 }
 
-function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { item: ThirtyDayListItem; canDelete: boolean; onClose: () => void; onDelete: () => Promise<void>; refresh: () => Promise<void>; notify: (text: string) => void }) {
+export function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify }: { item: ThirtyDayListItem; canDelete: boolean; onClose: () => void; onDelete: () => Promise<void>; refresh: () => Promise<void>; notify: (text: string) => void }) {
   const [label, setLabel] = useState(item.label);
   const [mask, setMask] = useState(item.weekdays);
   const [icon, setIcon] = useState<string | null>(() => chosenIconFor(item.id));

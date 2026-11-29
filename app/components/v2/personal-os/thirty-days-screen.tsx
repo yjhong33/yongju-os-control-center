@@ -30,6 +30,8 @@ import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import { useRouter, useSearchParams } from "next/navigation";
 import ThirtyDaysManage from "./thirty-days-manage";
+import ItemInsightsScreen from "./thirty-days-item-insights";
+import ItemMenu, { itemInsightsHref } from "./item-actions";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
 import { ProgressCells } from "../home/thirty-days-home-card";
@@ -76,7 +78,13 @@ const titles = new Map<string, string>(); // project names read this visit, so a
 
 /** One screen per challenge: moving between ?id= values starts a fresh screen (2026-11-25, several challenges). */
 export default function ThirtyDaysRoute() {
-  const id = useSearchParams().get("id") ?? "";
+  const params = useSearchParams();
+  // On a full page load the static shell's first render has no search params; this screen only runs in the browser, so the
+  // address itself is read too (otherwise the challenge screen mounted first and rewrote the URL without ?item=).
+  const address = typeof window === "undefined" ? null : new URL(window.location.href).searchParams;
+  const id = params.get("id") ?? address?.get("id") ?? "", item = params.get("item") ?? address?.get("item");
+  // 현황 보기 (2026-11-29): ?item= opens one habit's insights on the challenge's own address.
+  if (item) return <ItemInsightsScreen key={`${id}:${item}`} projectId={id} itemId={item} />;
   return <ThirtyDaysScreen key={id} />;
 }
 
@@ -417,6 +425,10 @@ function ThirtyDaysScreen() {
       <ItemIcon label={item.label} id={item.id} size={15} />
       <span className="v2-30d-item-label" lang="ko">{item.label}</span>
     </button>
+    {/* ⋮ 현황 보기 / 수정 / 삭제, as on Home (2026-11-29). */}
+    <span className="v2-30d-more" onPointerDown={event => event.stopPropagation()}>
+      <ItemMenu projectId={projectId} item={{ id: item.id, label: item.label, weekdays: item.weekdays }} canDelete={listed.length > 1} onChanged={async () => { await refreshDay(projectId, view.date); }} />
+    </span>
   </li>;
   const head = (id: string, title: string, Icon: PhosphorIcon, tone: string, extra?: React.ReactNode, aside?: React.ReactNode) =>
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
