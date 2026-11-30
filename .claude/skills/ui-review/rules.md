@@ -60,8 +60,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **V3 No boxes that don't belong** ⚙ P3. Inline text typed in place (week theme) draws no field box or focus rectangle;
   the container responds instead. A sheet's or dialog's title that receives focus on open draws no box either. Quotes/mentor lines are bare text, no card.
 - **V4 Translucent over decoration**: today's cell, chips over the month watermark — never an opaque block hiding it.
-- **V5 Dark mode ≠ night.** The Home sky follows the real hour and weather in both themes; Dark only dims it. Night
-  must look like night; morning must be bright.
+- **V5 Dark mode is always the night scene; the moon tells the time** (2026-11-30, supersedes "Dark ≠ night"). By day a large,
+  bright moon and the lightest moonlit sky; morning a lower, softer moon; evening smaller, windows on; night a small glow,
+  deepest sky, most stars. Light mode follows the real sky (night must look like night, morning bright).
 - **V6 Marks on plain grounds**: logo, app icon and splash use the lavender mark, never a black tile; Android shows no
   extra splash.
 - **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under

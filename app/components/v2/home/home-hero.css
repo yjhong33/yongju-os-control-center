@@ -278,9 +278,6 @@ html[data-motion="reduce"] .home-hero .hh-stars::after { animation: none !import
    --hh-dim-b / --hh-dim-s (home-hero.tsx gives the strip above the page the same values). A clear morning is the bright,
    whitish sunrise of the challenge covers (no dimming, dark text); clouds, rain and fog dim and grey it step by step;
    snow stays light. Day, evening and night are calmer versions of their own colours. */
-html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #AEC7EF; --hh-bottom: #F5EBE2; --hh-glow: #FFF7E6; --hh-cloud: rgb(255 255 255 / .72);
-  --sc-far: #C4CDEB; --sc-mid: #A5B3DD; --sc-near: #7E8DC2; --sc-city: #9CAAD8;
-  --hh-ink: #1E1C2B; --hh-sub: #3F3C58; --hh-glass: rgb(255 255 255 / .5); --hh-line: rgb(255 255 255 / .78); --hh-strong: rgb(255 255 255 / .7); }
 html[data-theme="dark"] .home-hero { --hh-dim-b: .82; --hh-dim-s: .7; }
 html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-dim-b: 1; --hh-dim-s: .9; }
 html[data-theme="dark"] .home-hero[data-period="morning"][data-weather="cloud"] { --hh-dim-b: .92; --hh-dim-s: .75; }
@@ -297,10 +294,7 @@ html[data-theme="dark"] .home-hero[data-period="night"] { --hh-dim-b: .82; --hh-
 html[data-theme="dark"] .home-hero[data-period="night"]:not([data-weather="clear"]):not([data-weather="none"]) { --hh-dim-b: .74; --hh-dim-s: .58; }
 html[data-theme="dark"] .home-hero[data-weather="snow"]:not([data-period="night"]) { --hh-dim-b: .92; --hh-dim-s: .6; }
 html[data-theme="dark"] .home-hero :is(.home-hero-sky), html[data-theme="dark"] .home-hero::before { filter: brightness(var(--hh-dim-b, 1)) saturate(var(--hh-dim-s, 1)); }
-/* A bright dark-mode morning takes the light controls: the top buttons and the week tag read on a pale sky. */
-html[data-theme="dark"] .v2-root[data-home]:has(.home-hero[data-period="morning"]) .v2-mobile-top .v2-icon-link { background: rgb(255 255 255 / .62); border-color: rgb(255 255 255 / .85); color: #1E1C2B !important; }
-html[data-theme="dark"] .v2-root[data-home]:has(.home-hero[data-period="morning"]) .v2-mobile-top .v2-icon-link :is(svg, svg *) { color: #1E1C2B !important; stroke: currentColor; }
-html[data-theme="dark"] .home-hero[data-period="morning"] .hh-week-label { background: #FBEBD8; color: #B4661A; }
+
 
 /* ---------- Sky to sheet, one light (2026-11-30, user: "it still feels apart, and the gap looks tight") ----------
    Even dimmed, a lit sky ended on lit hills right at the charcoal sheet. Now, in Dark, the ground darkens the way real
@@ -315,3 +309,46 @@ html[data-theme="dark"] .home-hero[data-period="morning"] .hh-week-label { backg
     background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .28) 40%, rgb(22 23 25 / .72) 78%, #161719 100%); }
   html[data-theme="dark"] .home-hero[data-period="morning"] .hh-ground { height: 150px; background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .2) 45%, rgb(22 23 25 / .7) 82%, #161719 100%); }
 }
+
+/* ---------- Dark = always night, the moon tells the time (2026-11-30, user: "dark mode always night; split day to night
+   by the moon's brightness; mind the edge; don't let this week's box go hazy") ----------
+   Dark mode shows the night scene at every hour. The hour reads in the moon and the light it casts: by day a large,
+   bright moon washes the sky to its lightest moonlit blue and the city is mostly dark; in the morning a setting moon
+   sits lower and softer; by evening it is smaller and the windows come on; at night it is a small glow, the sky is
+   deepest and the stars and windows are brightest. The moon hangs in the open sky between the date and the top buttons
+   (the photo sits where the sun's glow does in Light). No dimming filter (the palettes are night already); the ground still
+   darkens into the charcoal sheet; this week's box is a solid card, not hazy glass. */
+html[data-theme="dark"] .home-hero[data-period][data-weather] { --hh-dim-b: 1 !important; --hh-dim-s: 1 !important; }
+html[data-theme="dark"] .home-hero :is(.home-hero-sky), html[data-theme="dark"] .home-hero::before { filter: none; }
+html[data-theme="dark"] .home-hero { --hh-ink: #F6F5FB; --hh-sub: #D8D6EC; --hh-cloud: rgb(220 224 245 / .2); --sc-snow: #D9DBF0;
+  --moon-size: 120px; --moon-top: 45px; --moon-right: 90px; --moon-op: .55; --moon-disc: .82; --star-op: .9; }
+html[data-theme="dark"] .home-hero[data-period="day"] { --hh-top: #34417E; --hh-bottom: #7277B4; --hh-glow: #EEF2FF;
+  --sc-far: #5A5F98; --sc-mid: #464A82; --sc-near: #2D3060; --sc-city: #3E4278; --sc-lit: .35;
+  --moon-size: 230px; --moon-top: -5px; --moon-right: 55px; --moon-op: 1; --moon-disc: 1; --star-op: .28; }
+html[data-theme="dark"] .home-hero[data-period="morning"] { --hh-top: #2E3870; --hh-bottom: #6B6EA8; --hh-glow: #F3EEFF;
+  --sc-far: #545890; --sc-mid: #42457C; --sc-near: #2A2C5B; --sc-city: #3A3D72; --sc-lit: .5;
+  --moon-size: 190px; --moon-top: 30px; --moon-right: 95px; --moon-op: .85; --moon-disc: .95; --star-op: .4; }
+html[data-theme="dark"] .home-hero[data-period="evening"] { --hh-top: #2A2B5E; --hh-bottom: #5E5C96; --hh-glow: #FFF1DF;
+  --sc-far: #4F4F88; --sc-mid: #3D3D72; --sc-near: #282853; --sc-city: #36366A; --sc-lit: .9;
+  --moon-size: 160px; --moon-top: 30px; --moon-right: 80px; --moon-op: .7; --moon-disc: .9; --star-op: .65; }
+html[data-theme="dark"] .home-hero[data-period="night"] { --hh-top: #1F2149; --hh-bottom: #4E4E86; --hh-glow: #EEF0FF;
+  --sc-far: #45467C; --sc-mid: #35366A; --sc-near: #23244B; --sc-city: #303163; --sc-lit: 1;
+  --moon-size: 120px; --moon-top: 45px; --moon-right: 90px; --moon-op: .5; --moon-disc: .8; --star-op: .95; }
+/* The moon: a soft glow and a full disc, sized and lit by the hour (rain and fog keep it hidden, as before). */
+html[data-theme="dark"] .home-hero .hh-glow { top: var(--moon-top); right: var(--moon-right); left: auto; width: var(--moon-size); height: var(--moon-size); opacity: var(--moon-op);
+  background: radial-gradient(circle, rgb(238 242 255 / .85) 0%, rgb(200 208 255 / .35) 34%, transparent 66%); }
+html[data-theme="dark"] .home-hero .hh-glow::after { content: ""; position: absolute; top: calc(50% - 15px); left: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50%;
+  box-shadow: none; transform: none; opacity: var(--moon-disc);
+  background: radial-gradient(circle at 38% 35%, #FFFDF4 0 45%, #ECE8D6 70%, #D9D4BE 100%); }
+html[data-theme="dark"] .home-hero:is([data-weather="rain"], [data-weather="storm"], [data-weather="fog"]) .hh-glow::after { display: none; }
+/* Stars at every hour, fainter under a bright moon; birds don't fly in the night scene. */
+html[data-theme="dark"] .home-hero:is([data-weather="clear"], [data-weather="none"], [data-weather="cloud"]) .hh-stars { opacity: var(--star-op); animation: hh-twinkle 3s ease-in-out infinite alternate; }
+html[data-theme="dark"] .home-hero[data-weather="cloud"] .hh-stars { opacity: calc(var(--star-op) * .45); }
+html[data-theme="dark"] .home-hero .sc-flock { display: none !important; }
+html[data-theme="dark"] .home-hero:is([data-period="day"], [data-period="morning"]) :is(.sc-red, .sc-halo) { display: block; }
+html[data-theme="dark"] .home-hero:is([data-period="day"], [data-period="morning"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .hh-bokeh { display: block; opacity: .5; }
+html[data-theme="dark"] .home-hero:is([data-period="day"], [data-period="morning"]) .sc-win { animation: sc-flicker 5s ease-in-out infinite alternate; }
+/* This week's theme: a solid card that stays crisp over the darkening ground. */
+html[data-theme="dark"] .home-hero .home-hero-week { background: rgb(33 34 37 / .9); border-color: rgb(255 255 255 / .14); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .28); }
+html[data-theme="dark"] .home-hero .home-hero-week:focus-within { border-color: rgb(255 255 255 / .34); box-shadow: 0 0 0 4px rgb(255 255 255 / .06), 0 8px 24px rgb(0 0 0 / .28); }
