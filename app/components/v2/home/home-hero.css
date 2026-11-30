@@ -109,9 +109,6 @@ html[data-motion="reduce"] .home-hero .v2-home-avatar-badge { animation: none; }
 .home-hero summary.hh-chip::-webkit-details-marker { display: none; }
 .home-hero .hh-chip[data-tone="danger"] { color: var(--v2-danger); }
 .home-hero a.hh-chip-link { color: var(--hh-ink) !important; text-decoration: none !important; cursor: pointer; }
-.home-hero .hh-more { position: relative; }
-.home-hero .hh-detail { position: absolute; z-index: 5; left: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 80vw); padding: 8px 12px; border: 1px solid var(--hh-line); border-radius: 14px; background: var(--hh-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: block; margin: 0; font-size: 12.5px; line-height: 18px; color: var(--hh-sub); }
-.home-hero .hh-detail a { color: inherit; }
 .home-hero-week { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 52px; padding: 8px 8px 8px 12px; border: 1px solid var(--hh-line); border-radius: 18px;
   background: var(--hh-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .home-hero .hh-week-label { flex: none; padding: 3px 9px; border-radius: 10px; background: var(--hh-strong); color: var(--hh-sub); font-size: 12px; line-height: 18px; font-weight: 700; }

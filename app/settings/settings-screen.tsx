@@ -125,6 +125,8 @@ export default function SettingsScreen() {
         <NavRow icon={SquaresFour} tone="mint" label={t("Home layout", "홈 화면 편집")} href="/?edit=layout" />
         <WeatherRow />
       </Group>
+      {/* The weather source's credit (CC BY 4.0) lives here since Home's weather chip no longer opens a detail (2026-11-30). */}
+      <p className="v2-st-note">{t("Weather", "날씨")}: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0)</p>
 
       <Group title={t("Calendar", "캘린더")} id="calendar-group-h">
         <NavRow icon={CalendarDots} tone="sky" label={t("Google Calendar", "Google 캘린더")} value={connectionWord(calendarValue, t)} onClick={() => openPage("calendar")} />

@@ -244,8 +244,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       <div className="home-hero-weather">
         {!weather ? <span className="hh-chip"><Cloud size={14} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
           : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={14} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
-          : weather.detail ? <details className="hh-more"><summary className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</summary>
-              <span className="hh-detail">{weather.detail}{weather.attribution && <> · <a href={weather.attribution.url} target="_blank" rel="noopener noreferrer">{weather.attribution.name}</a> (CC BY 4.0)</>}</span></details>
+          // Plain chip: tapping it no longer opens details (2026-11-30, user); the source credit is in Settings › 일반.
           : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
       </div>
     </div>
