@@ -6,8 +6,8 @@ import PopoverMenu from "../popover-menu";
 import ConfirmDialog from "../confirm-dialog";
 import { notify } from "../notice";
 import { ItemSheet } from "./thirty-days-manage";
-import { EVERY_DAY, thirtyDaysApi, type ThirtyDayListItem } from "./thirty-days-data";
-import { rememberReturn, warmChallenge } from "./item-insights-data";
+import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDayListItem } from "./thirty-days-data";
+import { cameFrom, forgetChallenge, rememberReturn, warmChallenge } from "./item-insights-data";
 
 /** 현황 보기: one habit's own insights (thirty-days-item-insights.tsx), on the challenge's own address. */
 // Always with the challenge's id (also the original one), so the page finds what ⋮ read ahead under that id.
@@ -31,8 +31,17 @@ export default function ItemMenu({ projectId, item, canDelete = true, onChanged,
     setBusy(true);
     try {
       await thirtyDaysApi.archiveItem(item.id);
-      setConfirming(false); await onChanged();
-      notify(`‘${item.label}’ 삭제됨`, { label: "되돌리기", run: () => { void thirtyDaysApi.restoreItem(item.id).then(() => onChanged(), () => notify("삭제를 되돌리지 못했어요.")); } });
+      setConfirming(false);
+      forgetChallenge(projectId);
+      window.dispatchEvent(new Event("curlio-30d-changed"));
+      window.dispatchEvent(new Event("yongju-private-refresh"));
+      if (!insights) {
+        const previous = cameFrom.href;
+        const safe = previous?.startsWith("/") && !previous.startsWith("//") && Date.now() - cameFrom.at < 10 * 60_000 && !new URL(previous, window.location.origin).searchParams.has("item");
+        router.replace(safe && previous ? previous : challengeHref(projectId));
+      }
+      await onChanged();
+      notify(`‘${item.label}’ 삭제됨`, { label: "되돌리기", run: () => { void thirtyDaysApi.restoreItem(item.id).then(() => { forgetChallenge(projectId); window.dispatchEvent(new Event("curlio-30d-changed")); window.dispatchEvent(new Event("yongju-private-refresh")); return onChanged(); }, () => notify("삭제를 되돌리지 못했어요.")); } });
     } catch (error) { notify(error instanceof Error ? error.message : "삭제하지 못했어요."); }
     finally { setBusy(false); }
   };

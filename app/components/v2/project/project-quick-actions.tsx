@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
+import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { Check, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
@@ -90,6 +91,8 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </span>
 
       </div>
+      {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
+      {pace && !completed && <GoalCells pace={pace} compact />}
       {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
         : tasks && tasks.length > 0 ? <TaskList projectId={projectId} name={name} tasks={tasks} disabled={busy} />
         : actionTitle ? <div className="v2-pj-step">
@@ -97,7 +100,6 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           <MarqueeTitle text={actionTitle} className="v2-pj-action" />
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
-      {pace && !completed && <GoalCells pace={pace} compact />}
       {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
     </article>
   );

@@ -2100,3 +2100,14 @@ html[data-theme] .v2-root .v2-home-todo .v2-home-todo-card { display: flex; flex
 /* Keep the full-bleed Home sky within the viewport without creating a scroll container. */
 .v2-root[data-home] { min-width: 0; max-width: 100%; overflow-x: clip; }
 .v2-root[data-home] .v2-shell { min-width: 0; }
+
+/* Home cards: title, progress, then tasks. Period badges share one format in both languages. */
+.v2-pj-stack .v2-pj-card, .v2-project-card.v2-30d-pj { position: relative; }
+.v2-period-badge { position: absolute; top: 10px; right: 10px; padding: 2px 6px; border-radius: 7px; background: var(--v2-primary-soft); color: var(--v2-text-2); font-size: 10px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.v2-pj-stack .v2-pj-card:has(.v2-period-badge) .v2-pj-top { padding-right: 38px; }
+.v2-project-card.v2-30d-pj:has(.v2-period-badge) .v2-project-card-top { padding-right: 42px; }
+.v2-pj-stack .v2-pj-card:has(.v2-goal-cells-row) { gap: 6px; }
+.v2-pj-stack .v2-pj-card .v2-goal-cells-row { flex-shrink: 0; margin: 2px 0 4px; }
+.v2-project-card:has(.v2-period-badge) { position: relative; }
+.v2-project-card:has(.v2-period-badge) .v2-project-card-top { padding-right: 42px; }
+.v2-pj-stack .v2-pj-card .v2-goal-cells-row, .v2-project-card .v2-goal-cells-row { width: 100%; align-self: stretch; }

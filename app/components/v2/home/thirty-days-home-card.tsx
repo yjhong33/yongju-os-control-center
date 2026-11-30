@@ -2,6 +2,7 @@
 import { homeBootThirtyDays } from "@/app/home-reads";
 import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import Link from "next/link";
+import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, ChevronRight, RefreshCw } from "lucide-react";
@@ -149,19 +150,22 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
   const status = summary ? dayText(summary) : null;
   const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
   const body = <>
+    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
     <span className="v2-30d-pj-row">
       {summary ? <span className="v2-30d-pj-day v2-num">{status ? <b>{status}</b> : <><small>Day</small><b>{summary.dayNumber}</b><small>/{summary.totalDays}</small></>}</span>
         : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
       {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />할 일 <b>{summary.done}/{summary.total}</b></span>}
     </span>
-    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
+
   </>;
   if (variant === "projects") return <IntentLink href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>
-    <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><span className="v2-kind-tag" data-kind="habit">습관</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
+    {summary && <span className="v2-period-badge">{periodLabel(summary.totalDays)}</span>}
+    <span className="v2-project-card-top"><ProjectSwatch projectId={projectId} size={16} /><span className="v2-project-card-title" lang="ko">{name}</span><ChevronRight size={16} aria-hidden="true" className="v2-30d-pj-chev" /></span>
     {body}
   </IntentLink>;
   return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
-    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><IntentLink href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></IntentLink><span className="v2-kind-tag" data-kind="habit">습관</span></span></span></div>
+    {summary && <span className="v2-period-badge">{periodLabel(summary.totalDays)}</span>}
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><IntentLink href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></IntentLink></span></span></div>
     <IntentLink href={href} className="v2-30d-home-card v2-30d-pj-body" aria-label={label}>{body}</IntentLink>
   </article>;
 }

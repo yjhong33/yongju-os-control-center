@@ -37,7 +37,6 @@ import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
 import { ProgressCells } from "../home/thirty-days-home-card";
-import { ObservationsPanel } from "./thirty-days-misses";
 import ThirtyDaysReport from "./thirty-days-report";
 import { CalendarDensityPanel } from "./thirty-days-calendar";
 import { useTabSwipe } from "../tab-swipe";
@@ -591,7 +590,6 @@ function ThirtyDaysScreen() {
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
         <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-        <ObservationsPanel projectId={projectId} refreshKey={refreshKey} />
         <CalendarDensityPanel projectId={projectId} startDate={view.experiment.startDate} endDate={view.experiment.endDate} today={today} refreshKey={refreshKey} />
       </div>}
       </div>

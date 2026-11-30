@@ -878,3 +878,14 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-report-grow dd span { color: var(--v2-text-3); }
 .v2-30d-report-grow dd svg { color: var(--v2-text-3); }
 .v2-30d-report-grow dd b { font-weight: 650; color: var(--v2-primary-ink); }
+
+/* A taller 0–100% chart makes differences legible without truncating the baseline. */
+.v2-30d-weekday { height: 152px; margin-top: 28px; background: repeating-linear-gradient(to top, var(--v2-line) 0 1px, transparent 1px 25%); }
+.v2-30d-weekday > span { position: relative; }
+.v2-30d-weekday-value { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--v2-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2-30d-focus-questions { display: flex; flex-wrap: wrap; gap: 6px; }
+.v2-30d-focus-questions button { min-height: 44px; }
+.v2-30d-focus-result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 48px; }
+.v2-30d-focus-result ul { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.v2-30d-focus-result li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.v2-30d-focus-result li span { font-size: 12px; color: var(--v2-text-2); }

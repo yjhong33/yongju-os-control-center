@@ -3,6 +3,7 @@ import { useT } from "@/app/components/v2/settings/preferences";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { ProjectTrash, useProjectDelete } from "@/app/components/v2/project/project-trash";
+import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { GoalCells, paceOf, type Pace } from "@/app/components/v2/project/goal-cells";
 import PopoverMenu from "@/app/components/v2/popover-menu";
 import AppShell from "@/app/components/v2/app-shell";
@@ -211,16 +212,16 @@ function ProjectCard({ project, journal, library, linked, nextAction, pace = nul
   const taskCount = !nextAction && progress && progress.total > 0 ? progress : null;
   const empty = !project.description && !mod && !nextAction && !latest && !counts.length && !taskCount;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
+    {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span><span className="v2-kind-tag" data-kind="goal">{t("Project", "프로젝트")}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
+    {pace && <GoalCells pace={pace} compact />}
     {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
     {kind && kind !== title && <span className="v2-meta v2-project-card-kind">{kind}</span>}
     {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
     {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
     {counts.length > 0 && <span className="v2-meta v2-num">{counts.join(" · ")}</span>}
     {/* An empty card (U2, 2026-11-26) says what to do next instead of staying blank; the tap opens the project's 할 일. */}
-    {/* Progress cells for a goal with a deadline (U3, 2026-11-26): compact, "N칸 늦음" only when behind. */}
     {taskCount && <span className="v2-meta v2-project-card-line v2-num"><ListTodo size={13} aria-hidden="true" />{t(`Tasks ${taskCount.done}/${taskCount.total}`, `할 일 ${taskCount.done}/${taskCount.total}`)}</span>}
-    {pace && <GoalCells pace={pace} compact />}
     {empty && <span className="v2-project-card-line v2-project-card-empty"><Plus size={14} aria-hidden="true" /><span>{t("Set the next task", "다음 할 일 정하기")}</span></span>}
   </NavLink>;
 }
