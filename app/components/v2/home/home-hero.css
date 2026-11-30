@@ -352,3 +352,17 @@ html[data-theme="dark"] .home-hero:is([data-period="day"], [data-period="morning
 html[data-theme="dark"] .home-hero .home-hero-week { background: rgb(33 34 37 / .9); border-color: rgb(255 255 255 / .14); -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: 0 8px 24px rgb(0 0 0 / .28); }
 html[data-theme="dark"] .home-hero .home-hero-week:focus-within { border-color: rgb(255 255 255 / .34); box-shadow: 0 0 0 4px rgb(255 255 255 / .06), 0 8px 24px rgb(0 0 0 / .28); }
+
+/* ---------- The photo is the moon (2026-11-30, user: "the moon and the photo are two circles side by side; make it softer
+   and let the profile glow") ----------
+   With a profile photo on Home, Dark draws no separate moon: the photo carries a soft moonlight halo and ring, as bright as
+   the hour's moon (--moon-op: day strongest, night faintest), breathing slowly. Without a photo the moon stays, softer. */
+html[data-theme="dark"] .home-hero:has(.v2-home-avatar-wrap) .hh-glow { display: none; }
+html[data-theme="dark"] .home-hero:not(:has(.v2-home-avatar-wrap)) .hh-glow { opacity: calc(var(--moon-op) * .6); }
+html[data-theme="dark"] .home-hero:not(:has(.v2-home-avatar-wrap)) .hh-glow::after { opacity: calc(var(--moon-disc) * .75); }
+html[data-theme="dark"] .home-hero .v2-home-avatar-wrap::before { content: ""; position: absolute; z-index: -1; inset: -34px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(238 242 255 / calc(var(--moon-op) * .42)) 0%, rgb(206 212 255 / calc(var(--moon-op) * .18)) 46%, transparent 70%);
+  animation: hh-breathe 7s ease-in-out infinite; }
+html[data-theme="dark"] .home-hero .v2-home-avatar { box-shadow: 0 0 0 3px rgb(255 255 255 / calc(.22 + var(--moon-op) * .2)), 0 0 24px 2px rgb(232 236 255 / calc(var(--moon-op) * .45)); }
+@media (prefers-reduced-motion: reduce) { html[data-theme="dark"] .home-hero .v2-home-avatar-wrap::before { animation: none; } }
+html[data-motion="reduce"] html[data-theme="dark"] .home-hero .v2-home-avatar-wrap::before { animation: none; }
