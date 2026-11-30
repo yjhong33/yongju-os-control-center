@@ -175,7 +175,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     // The status bar colour (theme-color) follows too: iOS tints the soft edge under the status bar with it, which still
     // read as a pale haze over the sky (2026-11-25). Sky colour at the top of Home; the page colour once scrolled or away.
     const meta = document.querySelector<HTMLMetaElement>("meta[name=theme-color]");
-    const pageColour = () => root.dataset.theme === "dark" ? "#15141E" : "#F5F4F9";
+    const pageColour = () => root.dataset.theme === "dark" ? "#161719" : "#F5F4F9";
     const setBar = (colour: string) => {
       if (!meta) return;
       if (typeof launch.bar === "string") launch.bar = colour; // the start screen is up: it hands this back when it leaves
@@ -185,8 +185,13 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       const hex = getComputedStyle(el).getPropertyValue("--hh-top").trim();
       const m = /^#([0-9a-f]{6})$/i.exec(hex);
       if (!m) return;
-      const f = root.dataset.theme === "dark" && period === "night" ? .82 : 1; // night mode has its own day palette (home-hero.css)
-      const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f));
+      // Dark mode dims the sky per time and weather (home-hero.css › --hh-dim-b / --hh-dim-s); the strip above the page
+      // takes the same brightness and saturation so it meets the sky without a step.
+      const css = getComputedStyle(el), dark = root.dataset.theme === "dark";
+      const b = dark ? parseFloat(css.getPropertyValue("--hh-dim-b")) || 1 : 1, s = dark ? parseFloat(css.getPropertyValue("--hh-dim-s")) || 1 : 1;
+      const n = parseInt(m[1], 16), lit = [n >> 16, (n >> 8) & 255, n & 255].map(v => v * b);
+      const lum = .2126 * lit[0] + .7152 * lit[1] + .0722 * lit[2];
+      const c = lit.map(v => Math.max(0, Math.min(255, Math.round(lum + (v - lum) * s))));
       const top = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
       root.style.setProperty("--home-top", top);
       root.setAttribute("data-home-top", "");
@@ -196,7 +201,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     const watch = new MutationObserver(apply);
     watch.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-scrolled"] });
     return () => { watch.disconnect(); root.removeAttribute("data-home-top"); root.style.removeProperty("--home-top"); setBar(pageColour()); };
-  }, [period]);
+  }, [period, weather?.code]); // the dim follows the weather too
   const kind = weatherKind(weather?.code ?? null);
   // The sky for the greeting is read once (the last one seen), so the headline never changes under the reader.
   const [sky] = useState<Kind>(() => typeof window === "undefined" ? "none" : lastSky());

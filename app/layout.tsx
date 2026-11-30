@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 /** viewport-fit=cover so env(safe-area-inset-*) is real on iPhone (UX-09). The app does not zoom (user request, 2026-10-26):
  * maximum-scale=1 + user-scalable=no, plus touch-action and the gesturestart guard below for iOS, which ignores the meta. */
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: __APP_EDITION__ === "friends" ? "#F5F4F9" : "#15141E", colorScheme: "dark light" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: __APP_EDITION__ === "friends" ? "#F5F4F9" : "#161719", colorScheme: "dark light" };
 
 // UX-10: Midnight (data-theme="dark") is the default; a stored "light" choice is respected (UX-15: also the status bar colour).
 // No zoom on Galaxy (2026-11-28, user): besides the viewport lock and touch-action, a two-finger touchmove is cancelled, so a
@@ -65,7 +65,7 @@ const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#
 // wordmark exists, so a half-streamed logo never shows. Since the 30 Days rename (2026-11-24) the wordmark is text in
 // the system font, so it is there as soon as its element is.
 const LAUNCH_WHOLE = ".yh-launch-lockup:not(:has(.yh-launch-word)){visibility:hidden}";
-const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#15141E;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#ACA1D4 linear-gradient(180deg,#ACA1D4 0%,#D8CBE8 52%,#F6E6DC 100%)!important;color:#2A2540!important;color-scheme:light!important;--curlio-accent:#D9824A!important;--curlio-quiet:#5E5878}" + LAUNCH_MOTION;
+const PAINT_BOOT = LAUNCH_WHOLE + LAUNCH_ROOT + "html{background:#161719;color-scheme:dark}html[data-theme=light]{background:#F5F4F9;color-scheme:light}html[data-theme=light] .yh-launch{background:#ACA1D4 linear-gradient(180deg,#ACA1D4 0%,#D8CBE8 52%,#F6E6DC 100%)!important;color:#2A2540!important;color-scheme:light!important;--curlio-accent:#D9824A!important;--curlio-quiet:#5E5878}" + LAUNCH_MOTION;
 
 export default function RootLayout({
   children,

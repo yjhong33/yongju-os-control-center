@@ -22,7 +22,10 @@ const kst=n=>new Date(Date.now()+9*3600e3+n*864e5).toISOString().slice(0,10);
 // and near-white. Warm accents (gold, apricot) are saturated and light creams are bright, so they pass. The whole page is
 // scanned, not only the first screen (2026-11-30: a brown segment below the fold in Settings got through).
 function scanPalette(){
- const off=v=>{const m=v&&v.match(/[\d.]+/g);if(!m)return false;const k=/^color\(srgb/.test(v)?255:1;const [r,g,bb]=m.slice(0,3).map(x=>Number(x)*k),a=m[3]===undefined?1:Number(m[3]);if(a<.35)return false;const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<=30||mn>=236)return false;return mx-mn<8||(bb<r&&mx-mn<30&&mx<200);};
+ // Dark is charcoal since 2026-11-30: near-neutral greys are its palette there; Light stays violet-tinted, so a neutral
+ // grey in Light (and a warm brown in either) is still a leftover.
+ const dark=document.documentElement.dataset.theme==='dark';
+ const off=v=>{const m=v&&v.match(/[\d.]+/g);if(!m)return false;const k=/^color\(srgb/.test(v)?255:1;const [r,g,bb]=m.slice(0,3).map(x=>Number(x)*k),a=m[3]===undefined?1:Number(m[3]);if(a<.35)return false;const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<=30||mn>=236)return false;return (!dark&&mx-mn<8)||(bb<r&&mx-mn<30&&mx<200);};
  const found=new Set();
  for(const el of document.querySelectorAll('.v2-root *, .v2-sheet-layer *, dialog, dialog *, .v2-pop, .v2-pop *')){
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)===0)continue;

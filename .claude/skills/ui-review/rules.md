@@ -51,7 +51,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 ## V — Colour and visuals
 
-- **V1 One palette, one meaning per colour** ⚙ P1. Dusk family (Round 7, `theme-ios.css`): violet = action, selection,
+- **V1 One palette, one meaning per colour** ⚙ P1. Light: dusk family (Round 7); Dark: charcoal page and cards (2026-11-30)
+  with the same accents, and Home's sky dimmed per time and weather to meet it (a clear morning stays bright and whitish).
+  `theme-ios.css`: violet = action, selection,
   check; sunrise gold = numbers worth noticing (Day N, streaks); rose = destructive only; Sunday/holidays red, Saturday
   blue in calendars. No neutral greys or warm browns left from earlier rounds (2026-11-29: the sheet was #292826).
 - **V2 Real data keeps its real colour** (an event shows its Google calendar's colour).
