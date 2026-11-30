@@ -2096,3 +2096,7 @@ html[data-theme] .v2-root section.v2-home-sec.v2-home-todo::before { content: no
 html[data-theme] .v2-root .v2-home-todo .v2-home-todo-card { display: flex; flex-direction: column; gap: inherit; background: var(--v2-surface); border-radius: var(--v2-r-lg); padding: 12px 12px 8px 14px; box-shadow: var(--card-shadow); }
 .v2-home-todo-card > .v2-home-todo-bar:first-child { margin-top: 2px; }
 .v2-home-todo-wait .v2-home-todo-card { flex: 1 1 auto; }
+
+/* Keep the full-bleed Home sky within the viewport without creating a scroll container. */
+.v2-root[data-home] { min-width: 0; max-width: 100%; overflow-x: clip; }
+.v2-root[data-home] .v2-shell { min-width: 0; }

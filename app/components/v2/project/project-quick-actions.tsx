@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { CalendarClock, Check, CheckCheck, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
@@ -11,11 +11,8 @@ import { keepDots } from "../text";
 import ProjectSwatch from "./project-swatch";
 import { appearanceFor, useDisplaySettings } from "../home/display-settings";
 import { useT } from "../settings/preferences";
-import PopoverMenu from "../popover-menu";
-import ConfirmDialog from "../confirm-dialog";
 import { GoalCells, paceOf } from "./goal-cells";
-import { useProjectDelete } from "./project-trash";
-import { projectExecutionSource as source, refreshProjects, useProjects, type ExecutionItem } from "./project-store";
+import { projectExecutionSource as source, refreshProjects, useProjects } from "./project-store";
 
 type Step = { id: string; title: string; version: string };
 /** One open task from GET /api/tasks?status=open (project_steps, never a copy). */
@@ -24,11 +21,11 @@ export type HomeTask = { id: string; projectId: string; title: string; status: s
 const HOLD_MS = 450, SLOP = 8;
 
 /**
- * Home project card (UX-10). Header: project icon · project name · short date · ⋯ (popover). Body: a check
+ * Home project card (UX-10). Header: project icon and project name. Body: a check
  * and the real next task. "Done" finishes that one action only:
  *  - with a next step, that step becomes done (PATCH /api/projects/:id/steps/:stepId) and the server clears the next action;
  *  - with only a next-action sentence, the sentence is cleared (PATCH /api/projects/:id nextAction:null).
- * The project status never changes here; completing the whole project is a separate confirmed action in ⋯.
+ * The project status never changes here; project management is on the project page.
  * Push to tomorrow changes the planned date only. Goal dates, Notion and Google stay as they are.
  * UX-18: one of two cards per row. The project is told apart by the card's colour and surface (its chosen preset, with
  * the name always shown); the icon is small. No pin (Home order is set in "Edit Home"; the stored pin value is left
@@ -46,14 +43,9 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
   const { state, items } = useProjects();
   const item = items[projectId];
   const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
-  const [undo, setUndo] = useState<ExecutionItem | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const ready = state === "ready" && Boolean(item);
   const pace = paceOf(item);
-  const remover = useProjectDelete(() => void refreshProjects());
   const completed = item?.status === "completed";
   const { item: settings } = useDisplaySettings();
   const color = appearanceFor(settings, projectId).color;
@@ -87,31 +79,6 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
     finally { setBusy(false); }
   };
 
-  const run = (action: "complete" | "tomorrow") => {
-    if (!item) return;
-    setBusy(true); setConfirming(false); setNote(null);
-    const before = item;
-    source.action(projectId, { expectedVersion: item.version, action, pinned: undefined })
-      .then(() => refreshAll())
-      .then(() => {
-        setNote({ text: action === "complete" ? "Whole project marked complete." : "Planned for tomorrow." });
-        setUndo(before); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 5000);
-      })
-      .catch(fail)
-      .finally(() => setBusy(false));
-  };
-
-  const revert = () => {
-    if (!undo) return;
-    const previous = undo; setUndo(null); setBusy(true);
-    const current = items[projectId];
-    source.update(projectId, { expectedVersion: current.version, status: previous.status, plannedOn: previous.plannedOn })
-      .then(() => refreshAll())
-      .then(() => setNote({ text: "Undone." }))
-      .catch(() => setNote({ text: "Couldn’t undo. Please check the project.", error: true }))
-      .finally(() => setBusy(false));
-  };
-
   return (
     <article className="v2-pj-card" data-pc={color} data-project-row={projectId} aria-busy={busy || undefined}>
       <div className="v2-pj-top">
@@ -119,14 +86,9 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
           <span className="v2-pj-headline">
             <ProjectSwatch projectId={projectId} size={13} />
             <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
-            <span className="v2-kind-tag" data-kind="goal">{t("Project", "프로젝트")}</span>
           </span>
         </span>
-        {ready && !completed && <PopoverMenu label={t("Project actions", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-pj-more" items={[
-          { key: "tomorrow", label: t("Push to tomorrow", "내일로 미루기"), icon: CalendarClock, onSelect: () => run("tomorrow"), disabled: busy },
-          { key: "complete", label: t("Complete whole project…", "프로젝트 전체 완료…"), icon: CheckCheck, separatorBefore: true, onSelect: () => setConfirming(true), disabled: busy },
-          { key: "delete", label: t("Delete", "삭제"), icon: Trash2, danger: true, separatorBefore: true, disabled: busy, onSelect: () => item && remover.ask({ id: projectId, title: name, updatedAt: item.version }) },
-        ]}><MoreHorizontal size={18} aria-hidden="true" /></PopoverMenu>}
+
       </div>
       {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
         : tasks && tasks.length > 0 ? <TaskList projectId={projectId} name={name} tasks={tasks} disabled={busy} />
@@ -136,11 +98,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {pace && !completed && <GoalCells pace={pace} compact />}
-      {(note || undo) && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note?.error ? "var(--v2-danger)" : undefined }}>{note?.text}{undo && <> <button type="button" className="v2-link-btn" onClick={revert}>Undo</button></>}</p>}
-      {remover.dialog}
-      <ConfirmDialog open={confirming} title={t("Complete the whole project?", "프로젝트 전체를 완료할까요?")} confirmLabel={t("Complete project", "프로젝트 완료")} busy={busy} onCancel={() => setConfirming(false)} onConfirm={() => run("complete")}>
-        {t(`“${name}” will be marked complete. You can undo it right after.`, `‘${name}’ 프로젝트가 완료로 표시돼요. 바로 되돌릴 수 있어요.`)}
-      </ConfirmDialog>
+      {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
     </article>
   );
 }

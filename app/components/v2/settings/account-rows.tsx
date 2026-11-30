@@ -6,7 +6,7 @@ import { notify } from "../notice";
 import { gmailErrorText } from "./gmail-errors";
 import { Group, SelectRow, SwitchRow, Tile } from "./settings-list";
 import { useT } from "./preferences";
-import { setFollowLocation } from "../weather/current-location";
+import { saveCurrentLocation, setFollowLocation } from "../weather/current-location";
 
 /* Rows of the Settings main list and the Mail page that read or save account data through the existing APIs. */
 
@@ -81,6 +81,13 @@ export function WeatherRow() {
     return () => { alive = false; };
   }, [attempt]);
   const save = (label: string) => {
+    if (label === "__current_location__") {
+      setBusy(true);
+      void saveCurrentLocation().then(({ result }) => {
+        if (result !== "saved") notify(result === "denied" ? t("Allow location access in your browser settings.", "브라우저 설정에서 위치 접근을 허용해주세요.") : t("Couldn’t get your location. Try again.", "현재 위치를 확인하지 못했어요. 다시 시도해주세요."));
+      }).finally(() => { setBusy(false); setAttempt(n => n + 1); });
+      return;
+    }
     const picked = locations?.find(l => l.label === label);
     if (!picked) return;
     setFollowLocation(false); // a city picked here stays put (Home stops following the phone's position)
@@ -90,7 +97,7 @@ export function WeatherRow() {
       .catch(() => notify(t("Couldn’t save the weather location.", "날씨 위치를 저장하지 못했어요.")))
       .finally(() => { setBusy(false); setAttempt(n => n + 1); });
   };
-  return <SelectRow icon={CloudSun} tone="sky" label={t("Weather", "날씨")} value={current?.label ?? ""} placeholder={locations === null ? "" : t("Off", "꺼짐")} disabled={busy || !locations?.length}
+  return <SelectRow icon={CloudSun} tone="sky" label={t("Weather", "날씨")} value={current?.label ?? ""} placeholder={locations === null ? "" : t("Off", "꺼짐")} disabled={busy || locations === null}
     // A place saved from "use my location" (onboarding, My page) is not in the city list; it still shows as chosen.
-    options={[...(current && !(locations ?? []).some(l => l.label === current.label) ? [{ id: current.label, label: current.label }] : []), ...(locations ?? []).map(l => ({ id: l.label, label: l.label }))]} onChange={save} />;
+    options={[{ id: "__current_location__", label: t("Use current location", "현재 위치 사용") }, ...(current && !(locations ?? []).some(l => l.label === current.label) ? [{ id: current.label, label: current.label }] : []), ...(locations ?? []).map(l => ({ id: l.label, label: l.label }))]} onChange={save} />;
 }

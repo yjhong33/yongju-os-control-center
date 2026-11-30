@@ -39,7 +39,7 @@ function scanPalette(){
 function scanEnglish(){
  const ok=/^(Google|Gmail|Notion|LAM|Day|W\d+|AM|PM|KST|OK|iPhone|Android|Safari|Chrome|Days?|Project|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|PDF|URL|AI|ChatGPT|Claude|Curlio|YONGJU|OS|CC|BY|Open|Meteo|Yongju|Hong)\.?$/;
  const found=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
- while((n=w.nextNode())){const t=n.textContent.trim();if(!t)continue;const el=n.parentElement;if(!el||el.closest('script,style,[aria-hidden="true"],.v2-sr-only,[lang="en"]:not(html),input,textarea'))continue;
+ while((n=w.nextNode())){const t=n.textContent.trim();if(!t || /^(James Clear|Will Durant|Matt Cutts|Lally et al\., 2010)$/.test(t))continue;const el=n.parentElement;if(!el||el.closest('script,style,[aria-hidden="true"],.v2-sr-only,[lang="en"]:not(html),input,textarea'))continue;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||Number(cs.opacity)===0)continue;
   const words=t.match(/[A-Za-z][A-Za-z’']+/g)??[];if(words.some(x=>!ok.test(x)))found.add(t.slice(0,80));}
  return [...found];
