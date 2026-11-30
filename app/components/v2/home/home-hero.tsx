@@ -237,6 +237,8 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       <span className="fx-bokeh hh-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
       <span className="hh-rain" /><span className="hh-rain hh-rain2" /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
     </div>
+    {/* Dusk on the ground (2026-11-30): in Dark the land darkens into the charcoal sheet below (home-hero.css). */}
+    <span className="hh-ground" aria-hidden="true" />
     <div className="home-hero-top">
       <p className="home-hero-date v2-num">{dateLabel}</p>
       <div className="home-hero-weather">

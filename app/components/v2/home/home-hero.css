@@ -301,3 +301,17 @@ html[data-theme="dark"] .home-hero :is(.home-hero-sky), html[data-theme="dark"] 
 html[data-theme="dark"] .v2-root[data-home]:has(.home-hero[data-period="morning"]) .v2-mobile-top .v2-icon-link { background: rgb(255 255 255 / .62); border-color: rgb(255 255 255 / .85); color: #1E1C2B !important; }
 html[data-theme="dark"] .v2-root[data-home]:has(.home-hero[data-period="morning"]) .v2-mobile-top .v2-icon-link :is(svg, svg *) { color: #1E1C2B !important; stroke: currentColor; }
 html[data-theme="dark"] .home-hero[data-period="morning"] .hh-week-label { background: #FBEBD8; color: #B4661A; }
+
+/* ---------- Sky to sheet, one light (2026-11-30, user: "it still feels apart, and the gap looks tight") ----------
+   Even dimmed, a lit sky ended on lit hills right at the charcoal sheet. Now, in Dark, the ground darkens the way real
+   land does below a bright sky: from the ridges down, a long gradient into the page colour, so the sheet rises out of
+   the dark foreground instead of cutting across a lit one. It sits outside the dimmed sky (not filtered), so it ends on
+   exactly the sheet's colour. The hero also keeps 14 px more below this week's theme, so the card doesn't crowd the
+   sheet's edge. */
+.hh-ground { display: none; }
+@media (max-width: 1023px) {
+  .home-hero { padding-bottom: 20px; }
+  html[data-theme="dark"] .home-hero .hh-ground { display: block; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: -4px; height: 190px; pointer-events: none;
+    background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .28) 40%, rgb(22 23 25 / .72) 78%, #161719 100%); }
+  html[data-theme="dark"] .home-hero[data-period="morning"] .hh-ground { height: 150px; background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .2) 45%, rgb(22 23 25 / .7) 82%, #161719 100%); }
+}
