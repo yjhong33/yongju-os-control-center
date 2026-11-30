@@ -305,8 +305,8 @@ html[data-theme="dark"] .home-hero :is(.home-hero-sky), html[data-theme="dark"] 
 .hh-ground { display: none; }
 @media (max-width: 1023px) {
   .home-hero { padding-bottom: 20px; }
-  html[data-theme="dark"] .home-hero .hh-ground { display: block; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: -4px; height: 190px; pointer-events: none;
-    background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .28) 40%, rgb(22 23 25 / .72) 78%, #161719 100%); }
+  html[data-theme="dark"] .home-hero .hh-ground { display: block; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: -40px; height: 226px; pointer-events: none;
+    background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .28) 34%, rgb(22 23 25 / .72) 66%, #161719 84%); } /* runs 40px under the sheet so its rounded corners show charcoal, not sky */
   html[data-theme="dark"] .home-hero[data-period="morning"] .hh-ground { height: 150px; background: linear-gradient(180deg, rgb(22 23 25 / 0) 0%, rgb(22 23 25 / .2) 45%, rgb(22 23 25 / .7) 82%, #161719 100%); }
 }
 
