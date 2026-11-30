@@ -889,3 +889,9 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-focus-result ul { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .v2-30d-focus-result li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
 .v2-30d-focus-result li span { font-size: 12px; color: var(--v2-text-2); }
+
+/* Only the current cell breathes; completed periods have no today cell. */
+@keyframes v2-today-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
+.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"] { animation: v2-today-breathe 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"] { animation: none; } }
+html[data-motion="reduce"] :is(.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"]) { animation: none; }

@@ -32,7 +32,7 @@ const nextTitle = (title: string) => { const m = /^(.*?)\s*(\d+)기$/.exec(title
 
 const readReport = (projectId:string):Promise<Report> => thirtyDaysApi.insights(projectId);
 
-export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number }) {
+export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey, prepareNext = false }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number; prepareNext?: boolean }) {
   const router = useRouter();
   const [data, setData] = useState<Report | null>(null);
   const [failed, setFailed] = useState(false);
@@ -93,7 +93,7 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
 
     {(weeks || grown) && <dl className="v2-30d-report-grow" aria-label="처음과 지금">
       {weeks && <div><dt>주간 달성률</dt><dd className="v2-num"><span>{weeks.first}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{weeks.last}%</b></dd></div>}
-      {grown && <div><dt>체득 정도 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}%</b></dd></div>}
+      {grown && <div><dt>습관 지수 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}점</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}점</b></dd></div>}
     </dl>}
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
@@ -105,7 +105,7 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
       {longest && <><dt>연속</dt><dd lang="ko">{longest.label} {longest.days}일 연속</dd></>}
     </dl>
 
-    {(lastDay || ended) && items.length > 0 && <div className="v2-30d-next">
+    {(lastDay || ended || prepareNext) && items.length > 0 && <div className="v2-30d-next">
       <h3 className="v2-30d-next-title">다음 {length}일</h3>
       <ul className="v2-30d-next-items">{items.map(i => { const c = choiceOf(i.itemId, i.rate); return <li key={i.itemId}>
         <span className="v2-30d-next-label" lang="ko" data-drop={c === "drop" || undefined}>{i.label}</span>
