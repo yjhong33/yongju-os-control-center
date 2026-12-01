@@ -1,1 +1,36 @@
-{"id":"/","name":"30 Days","short_name":"30 Days","start_url":"/","scope":"/","display":"standalone","background_color":"#D8CBE8","theme_color":"#ACA1D4","icons":[{"src":"/app-icon-192.png?v=splash-20261125","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/app-icon-512.png?v=splash-20261125","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/app-icon-maskable-192.png?v=lavender-20261128","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"/app-icon-maskable-512.png?v=lavender-20261128","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+  "id": "/",
+  "name": "30 Days",
+  "short_name": "30 Days",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#30265B",
+  "theme_color": "#101b20",
+  "icons": [
+    {
+      "src": "/app-icon-192.png?v=splash-20261125",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-512.png?v=splash-20261125",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-maskable-192.png?v=lavender-20261128",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/app-icon-maskable-512.png?v=lavender-20261128",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

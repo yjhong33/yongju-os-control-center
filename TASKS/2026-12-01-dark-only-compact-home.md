@@ -1,0 +1,7 @@
+# Dark-only app and compact centered Home
+
+Status: Ready — owner explicitly requests removing Day/Auto and their settings, moving the existing photo to Home's upper-right below the action icons, one-line centered Korean/English greetings, 20/40/60/80 gauge marks, and reduced excessive whitespace.
+
+Remove appearance choice and automatic sunset/OS theme logic rather than merely hiding it. Force dark before first paint and retire old device choices, including onboarding's former light override. Retain text-size, language, reduced-motion and source data. Move the existing private photo/profile link without changing photo data or badge behavior. Shorten independent warm greeting pools to fit a single readable line; do not truncate with ellipses. Place gauge marks by path length so they match actual percentage positions. Reduce empty gaps between working sections while retaining 44px targets and intentional photo/chart height.
+
+Validation: theme boot with old light/auto choices and unavailable storage; no theme selection on profile/settings; all greeting variants one line at 320/360/390/430 and with large-text preference; actual avatar placement and center alignment; gauge positions against SVG path length; real completion updates, menus, native calendar/growth paging, no horizontal overflow; repository polish/spacing/design audits, TypeScript, docs and build. Deploy the final checked source to the previously authorized private Worker only. No data migration, new service/cost/permission or external messaging.

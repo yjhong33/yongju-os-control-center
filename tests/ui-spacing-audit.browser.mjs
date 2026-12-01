@@ -50,5 +50,5 @@ try{await h.login();
  }
  await c.close();}
  assert.deepEqual(all,[],'controls touching their card edge or off screen:\n'+all.join('\n'));
- console.log('PASS UI spacing: no control flush with its card edge or off screen, 13 screens × Light/Dark at 390px with iPhone safe area');
+ console.log('PASS UI spacing: no control flush with its card edge or off screen, 13 screens × dark-only with retired Light/Dark inputs at 390px with iPhone safe area');
 }finally{await b?.close();await h.close?.();}process.exit(0);

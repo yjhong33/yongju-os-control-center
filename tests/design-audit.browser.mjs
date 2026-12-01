@@ -55,5 +55,5 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual([...new Set(all)],[],'design audit:\n'+[...new Set(all)].join('\n'));
- console.log('PASS design audit: no scroller flush with the screen edge or scrolled on load, every focused field has an even border and halo, 13 screens × Light/Dark');
+ console.log('PASS design audit: no scroller flush with the screen edge or scrolled on load, every focused field has an even border and halo, 13 screens × dark-only with retired Light/Dark inputs');
 }finally{await b?.close();await h.close?.();}process.exit(0);

@@ -82,14 +82,6 @@
 .v2-settings-section + .v2-settings-section { margin-top: 10px; }
 .v2-settings-section-title { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--v2-line); font-size: 15px; line-height: 22px; font-weight: 700; color: var(--v2-text); }
 .v2-settings-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.v2-theme-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
-.v2-theme-option { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--v2-input-line); border-radius: var(--v2-r-md); background: var(--v2-surface); cursor: pointer; font-size: 14px; font-weight: 500; }
-.v2-theme-option[data-checked] { border-color: var(--v2-primary); box-shadow: 0 0 0 1px var(--v2-primary); }
-.v2-theme-option input { position: absolute; opacity: 0; pointer-events: none; }
-.v2-theme-option:has(input:focus-visible) { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
-.v2-theme-swatch { height: 44px; border-radius: 8px; border: 1px solid var(--v2-line); }
-.v2-theme-swatch[data-theme-preview="light"] { background: linear-gradient(135deg, #F3EFE8 0 55%, #FFFDFA 55% 80%, #00753F 80%); }
-.v2-theme-swatch[data-theme-preview="dark"] { background: radial-gradient(80% 90% at 0% 0%, rgb(255 255 255 / .08), transparent 70%), linear-gradient(135deg, #141A2E 0 30%, #212B4D 30% 55%, #1B1D25 55% 80%, #3CC6B2 80%); }
 /* 설정 › 메모 already has a 메모 보관함 button in its header. */
 #records .v2-notes-archive { display: none !important; }
 /* UX-08 tabs: one area at a time; the tab row stays reachable while scrolling a long area. */

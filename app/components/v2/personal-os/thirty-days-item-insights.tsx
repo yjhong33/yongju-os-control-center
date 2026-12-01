@@ -1,4 +1,6 @@
 "use client";
+import {STRENGTH_ARC,STRENGTH_ARC_PATH,gaugeTicks} from "@/lib/ui/gauge-arc.mjs";
+const STRENGTH_TICKS=gaugeTicks(STRENGTH_ARC);
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
@@ -72,8 +74,9 @@ function StrengthRing({ value }: { value: number }) {
   const v = useArrive(value);
   return <div className="ii-ring" role="img" aria-label={t(`Habit index ${value} points`, `습관 지수 ${value}점`)}>
     <svg viewBox="0 0 200 140" aria-hidden="true">
-      <path d="M16 116C20-22 180-22 184 116" pathLength="100" className="ii-ring-track" />
-      <path d="M16 116C20-22 180-22 184 116" pathLength="100" className="ii-ring-fill" style={{strokeDasharray:100,strokeDashoffset:100-v}} />
+      <path d={STRENGTH_ARC_PATH} pathLength="100" className="ii-ring-track" />
+      <path d={STRENGTH_ARC_PATH} pathLength="100" className="ii-ring-fill" style={{strokeDasharray:100,strokeDashoffset:100-v}} />
+      {STRENGTH_TICKS.map(tick=><circle key={tick.value} className="ii-ring-tick" data-scale={tick.value} cx={tick.x} cy={tick.y} r="1.6"/>)}
     </svg>
     <span className="ii-ring-num v2-num"><CountUp value={value} /><small>{t("pts", "점")}</small></span>
   </div>;

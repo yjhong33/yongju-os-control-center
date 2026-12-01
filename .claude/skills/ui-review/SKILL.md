@@ -7,14 +7,14 @@ description: YONGJU OS / 30 Days UI direction, the user's polish rules and the r
 
 The app is used daily on an iPhone. Every screen should feel like a well-made iOS app: calm, compact, obvious — and
 like a mentor beside the person: warm, never careless.
-Colours and tokens live in `app/components/v2/theme-ios.css` (loaded last); history in `docs/results/IOS-LOOK.md`.
+Current tokens and spacing live in `app/components/v2/landscape-design.css`, loaded after the legacy `theme-ios.css`; current direction is in `docs/design/LANDSCAPE_DESIGN.md`.
 
 **Read [`rules.md`](rules.md) before any UI work.** It holds every polish rule the user has had to ask for (copy,
 layout, colour, interaction, stability, motion) with stable IDs, and how to work so the user never has to point at
 the same kind of slip twice. The basics below are the summary; `rules.md` wins where they differ.
 
 **Definition of done for UI work** (user, 2026-11-30: "find and fix these yourself, even when I don't look"):
-1. Look at the change at 390 and 430 px, Light and Dark, in Korean, with dense realistic data, menus/sheets open.
+1. Look at the change at 320/390/430 px, dark only, in Korean and English, with dense realistic data, menus/sheets open.
 2. `tests/ui-polish-audit.browser.mjs` passes (palette leftovers, English in Korean, boxed inline fields, layout shift),
    with `tests/ui-spacing-audit.browser.mjs` and `tests/design-audit.browser.mjs`.
 3. Any slip found is fixed everywhere it occurs, not only where it was seen; a new kind of slip gets a check in the
@@ -53,14 +53,14 @@ the same kind of slip twice. The basics below are the summary; `rules.md` wins w
 - Fonts: platform sans for body/data/Korean. English hero headlines use locally hosted, OFL Instrument Serif (owner's “Go get ’em” reference). Onboarding retains Gowun Dodum. Do not use a display serif for controls or axes.
 - Onboarding motion: slow and ordered (eyebrow → title → friendly line written in → content → action, ~2 s), not all at once;
   glass cards float a few px; buttons are soft pills that squish on press, the primary one with a nudging arrow.
-- Type: section titles 15/600, rows 14/400, meta 12–13. One weight step between levels, never two bold items side by side.
+- Type: section titles 15/500, rows 14/400, meta 11–13. One weight step between levels, never two bold items side by side.
 - Icons label things (Phosphor duotone in tiles; to-do items get one from their words via `item-icon.tsx`).
 
 ## 4. Review checklist (run on every UI change)
 
 1. Grep the changed screens for helper copy (`v2-meta`, `v2-hint`, `v2-30d-hint`, `*-note`) — delete what §1 says to.
 2. Find rows holding one control; move the control inline (§2).
-3. Screenshot Light and Dark at 390 px (`tests/ios-look.browser.mjs` pattern) and look: alignment, empty space,
+3. Screenshot dark at 390 and 430 px (including retired Light/Auto device choices) (`tests/ios-look.browser.mjs` pattern) and look: alignment, empty space,
    anything that reads pink or hazy, any text that explains instead of labels.
 4. Run `tests/ui-spacing-audit.browser.mjs` (10 screens × Light/Dark, iPhone safe area): it fails on any control closer
    than 6 px to its card edge or off screen. Add the screen you changed to its page list if it is not there.
@@ -70,3 +70,5 @@ the same kind of slip twice. The basics below are the summary; `rules.md` wins w
 6. Language: switch Settings › 언어 and look at the screen in Korean — no English sentence left (brand names stay).
 7. Update tests that asserted removed copy; keep assertions on behaviour, not on prose.
 8. Run `tests/ui-polish-audit.browser.mjs` (rules P1–P4 in `rules.md`) and walk `rules.md` §W for the changed screens.
+
+Owner update 2026-12-01: dark only, no appearance picker or automatic switching, including startup/onboarding/guest pages. Home photo is independently positioned below the upper-right actions. Korean and English mood lines fit one complete centered line; shorten copy rather than truncate it. Add subtle 20/40/60/80 arc-length dots. Compact excessive working gaps while preserving 44px targets.

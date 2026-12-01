@@ -15,11 +15,10 @@ async function checkGreetingLayout(page,locale) {
  if(locale==='en'){await page.evaluate(()=>document.fonts.ready);assert.equal(await page.evaluate(()=>document.fonts.check('32px "Instrument Serif"')),true);assert.match(await page.locator('.hh-line').evaluate(el=>getComputedStyle(el).fontFamily),/Instrument Serif/);}
  const failures=await page.evaluate(lines=>{
   const head=document.querySelector('.home-hero-head'),line=document.querySelector('.hh-line'),old=line.textContent;
-  let avatar=null;if(!head.querySelector('.v2-home-avatar')){avatar=document.createElement('span');avatar.className='v2-home-avatar-wrap';avatar.innerHTML='<span class="v2-home-avatar"></span>';head.append(avatar);}
-  const bad=[];for(const text of lines){line.textContent=text;const size=line.getBoundingClientRect(),height=parseFloat(getComputedStyle(line).lineHeight);if(size.height>height*2+1)bad.push(text);}
-  line.textContent=old;avatar?.remove();return bad;
+  const bad=[];for(const text of lines){line.textContent=text;const size=line.getBoundingClientRect(),height=parseFloat(getComputedStyle(line).lineHeight);if(size.height>height+1||line.scrollWidth>line.clientWidth+1)bad.push(text);}
+  line.textContent=old;return bad;
  },lines);
- assert.deepEqual(failures,[],`${locale} greetings fit two lines beside the profile photo`);
+ assert.deepEqual(failures,[],`${locale} greetings fit one centered line`);
 }
 try{
  await h.login();await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});

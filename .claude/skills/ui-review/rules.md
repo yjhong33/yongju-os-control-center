@@ -17,12 +17,14 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
 - **C9 Plain words over jargon**: say what a number means to a person ("습관 지수 42점", "이번 기간 최대 24/30"), not a model
   term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
-- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, mostly encouraging rather than time/weather descriptions (2026-12-01); never curt ("푹 쉬어요" alone). Greeting = small name line + one mood line (≤ 2 lines). The name is
+- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, mostly encouraging rather than time/weather descriptions (2026-12-01); never curt ("푹 쉬어요" alone). Greeting = small centered name + one complete centered mood line. The photo sits independently at the upper right (2026-12-01). The name is
   exactly what the person set in their profile.
 - **C6 Say what a tap does when it is not obvious** — with a small chip ("눌러서 현황 보기"), never a paragraph.
 - **C7 Charts say what their axes are** (short axis labels or unit words); weekday stats show weekday names.
 - **C8 No statistic without enough data**: weekday patterns need ≥ 14 days; nothing "by weekday" after day 1; a
   caveat line only when the data is thin.
+
+- **C10 One-line Home mood** (2026-12-01): keep Korean and English greetings short and readable, centered independently of the photo; no wrapping, marquee or ellipsis. Check every pool string at 320px and with Large text.
 
 ## L — Layout and spacing
 
@@ -47,14 +49,16 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L11 No action that leads to where you are**: a menu drops the item for the current screen (no 현황 보기 on 현황).
 - **L9 Touch targets ≥ 44 px; no sideways scroll at 320–430 px; no pinch-zoom of the app shell (Android).**
 
+- **L13 Compact working rhythm** (2026-12-01): Home theme-to-checklist gap ≤30px on phones; working groups generally 8–16px apart. Preserve photo/chart composition and 44px hit areas.
+
 ## V — Colour and visuals
 
-- **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Light uses mist/green-white surfaces and dark uses deep blue-green. Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.
+- **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Dark only uses deep blue-green surfaces (2026-12-01). Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.
 - **V2 Real data keeps its real colour** (an event shows its Google calendar's colour).
 - **V3 No boxes that don't belong** ⚙ P3. Inline text typed in place (week theme) draws no field box or focus rectangle;
   the container responds instead. A sheet's or dialog's title that receives focus on open draws no box either. Quotes/mentor lines are bare text, no card.
 - **V4 Translucent over decoration**: today's cell, chips over the month watermark — never an opaque block hiding it.
-- **V5 Landscape mode** (2026-12-01, supersedes the illustrated moon clock): the mountain scene is quieter in Dark and mistier in Light; weather effects remain. Scenery and data share a backdrop, while semantic checks and calendar dates stay readable.
+- **V5 Landscape mode** (2026-12-01, supersedes the illustrated moon clock): the mountain scene stays dark; no Day/Auto choice or sunset-driven theme switch. Weather effects remain. Scenery and data share a backdrop, while semantic checks and calendar dates stay readable.
 - **V6 Marks on plain grounds**: logo, app icon and splash use the lavender mark, never a black tile; Android shows no
   extra splash.
 - **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under
@@ -66,6 +70,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   well in Dark), Cancel focused first; the sheet's 삭제 in rose text.
 
 - **V10 Editorial hierarchy and quiet controls** (2026-12-01, Oura reference): bare header glyphs with 44px targets, translucent capsule controls, light 48–62px hero metrics, selective English display serif. Charts sit on scenery or the page; actual lines remain distinct from conditional forecasts. Follow reduced motion and reduced transparency.
+
+- **V11 Dark only** (2026-12-01): no Day/Auto picker, persisted mode choice, sunset listener or onboarding light override. Retired stored settings and OS light preference cannot change the app appearance. Gauge dots indicate actual path-length percentages 20/40/60/80.
 
 ## I — Interaction
 
@@ -95,12 +101,12 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **M1 Motion with purpose**: Home sky (time/weather) animates; other screens are still. Small rewards play once
   (corner fold on check, badge pop, bar fill). Everything honours Reduce motion.
-- **M2 Onboarding is slow and ordered**, soft and friendly (floating cards, squishy pill buttons), always light theme.
+- **M2 Onboarding is slow and ordered**, soft and friendly (floating cards, squishy pill buttons), dark like the app (2026-12-01).
 
 ## W — How to work (so the user doesn't have to point)
 
-1. Before calling UI work done, look at it the way the user does: iPhone width 390 **and** 430, Light **and** Dark,
-   Korean, with **realistic dense data** (long labels, many events, empty and full states, low and high rates) — and
+1. Before calling UI work done, look at it the way the user does: iPhone width 320/390/430, dark only (also with retired Light/Auto settings),
+   Korean and English, with **realistic dense data** (long labels, many events, empty and full states, low and high rates) — and
    open the menus, sheets and dialogs on that screen.
 2. Run the audits: `tests/ui-polish-audit.browser.mjs` (P1–P4), `tests/ui-spacing-audit.browser.mjs`,
    `tests/design-audit.browser.mjs`. When a new class of slip is reported, add a check for it to ui-polish-audit.

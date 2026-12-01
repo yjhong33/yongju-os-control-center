@@ -130,7 +130,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     // The status bar colour (theme-color) follows too: iOS tints the soft edge under the status bar with it, which still
     // read as a pale haze over the sky (2026-11-25). Sky colour at the top of Home; the page colour once scrolled or away.
     const meta = document.querySelector<HTMLMetaElement>("meta[name=theme-color]");
-    const pageColour = () => root.dataset.theme === "dark" ? "#101b20" : "#eef3f1";
+    const pageColour = () => "#101b20";
     const setBar = (colour: string) => {
       if (!meta) return;
       if (typeof launch.bar === "string") launch.bar = colour; // the start screen is up: it hands this back when it leaves
@@ -203,11 +203,11 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
           : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
       </div>
     </div>
+    <div className="home-hero-profile"><HomeProfilePhoto /></div>
     <HomeMomentum />
     <div className="home-hero-head">
-      {/* 2026-11-29: the name sits small above, the line below carries the mood (at most two lines). */}
+      {/* 2026-11-29: the name sits small above, the line below carries one short, centered mood line. */}
       <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{name && <span className="hh-name">{t(`${name},`, `${name}님,`)}</span>}<span className="hh-line" lang={t("en", "ko")}>{greeting}</span></>}</h1>
-      <HomeProfilePhoto />
     </div>
     <HeroMentor className="hh-mentor" />
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>

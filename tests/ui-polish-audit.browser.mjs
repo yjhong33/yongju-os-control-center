@@ -39,6 +39,11 @@ function scanPalette(){
 function scanLandscape(){
  const root=document.querySelector('.v2-root[data-design="landscape"]');if(!root)return [];
  const bad=[];
+ if(document.documentElement.dataset.theme!=='dark')bad.push('non-dark appearance became active');
+ const line=root.querySelector('.hh-line');
+ if(line&&(line.scrollWidth>line.clientWidth+1||line.offsetHeight>parseFloat(getComputedStyle(line).lineHeight)+1))bad.push('greeting wrapped or clipped');
+ const gauge=root.querySelector('.home-momentum');
+ if(gauge&&gauge.querySelectorAll('.hm-tick').length!==4)bad.push('20/40/60/80 gauge marks missing');
  for(const el of root.querySelectorAll('.v2-mobile-top .v2-icon-link')){
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
   const s=getComputedStyle(el);
@@ -114,6 +119,6 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual(problems,[],`UI polish audit:\n${problems.join('\n')}`);
- console.log('PASS UI polish: palette (Light/Dark), Korean copy, inline fields without boxes, no layout shift, bare icons and continuous scenes — 8 screens + menu, dialog, sheet');
+ console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, one-line greetings and gauge marks — 8 screens + menu, dialog, sheet');
 }finally{await b?.close();await h.close?.();}
 process.exit(0);

@@ -20,3 +20,7 @@ Implementation: `app/components/v2/landscape-design.css` scopes tokens and prese
 Home's arc is the selected challenge's actual checked-items percentage, using the existing list through React context. It does not fetch another endpoint or create a readiness score. Its challenge title identifies the denominator. Historical/future browsing never reinterprets it as today's completion. No eligible items display a dash, not a fake score.
 
 Verification: compare dense mobile Light/Dark at 360/390/430 and desktop at 1440, plus English, actual checkbox updates and reversal, menus/editors, calendar-first paging/swipes, fixed-height growth transitions, true forecast ceilings, source colours, no horizontal overflow, no page errors, reduced motion and the repository polish/spacing/design audits.
+
+## Dark-only and compact Home update — 2026-12-01
+
+Dark is the only active appearance, including boot, onboarding and guest settings; previous Light/Auto choices are retired. Home profile photo sits below the upper-right actions independently of the centered name/greeting. Both language pools use short full one-line messages, not truncation. Large gauge marks sit at actual arc-length 20/40/60/80 positions. Home bottom padding/margin drops from 26+14px to 10+0px, working stacks from 24px to 16px and Home groups from 20px to 14px, without reducing touch targets or meaningful chart height.

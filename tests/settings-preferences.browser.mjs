@@ -25,7 +25,7 @@ try{
  // No mail badge (2026-11-25): its count scanned the whole mailbox, so neither the badge nor its switch exists.
  assert.equal(await p.locator('.v2-tab-badge').count(),0,'no mail badge');
  assert.equal(await p.getByRole('switch',{name:'Badge on Attention tab'}).count(),0,'no badge switch');
- await p.goto(origin+'/profile');await p.getByRole('group',{name:'Appearance'}).waitFor();
+ await p.goto(origin+'/profile');await p.getByRole('group',{name:'Text size'}).waitFor();assert.equal(await p.getByRole('group',{name:'Appearance'}).count(),0,'appearance selection removed');
  assert.equal(await p.getByRole('group',{name:'Text size'}).getByRole('button').count(),2,'two text sizes');
  assert.ok(await p.getByRole('switch',{name:'Language (Korean)'}).isVisible());
  // text size large → html data-text

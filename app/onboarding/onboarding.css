@@ -21,7 +21,7 @@
   font-family: var(--cf-sans-kr);
   font-synthesis: none; /* Gowun Dodum has one weight: hierarchy comes from size and colour, never a fake bold */
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  color-scheme: dark;
   z-index: 50;
 }
 html[data-theme="dark"] .cf-root {

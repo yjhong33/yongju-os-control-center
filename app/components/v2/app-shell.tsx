@@ -11,8 +11,6 @@ import GmailReturnNotice from "./attention/gmail-return-notice";
 import KeyboardAwareTabs from "./keyboard-tabs";
 import TabBarSwipe from "./tab-bar-swipe";
 import ScrollState from "./scroll-state";
-import AutoTheme from "./settings/auto-theme";
-import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import Notice from "./notice";
 import { StartMarkInner as StartMark } from "./settings/start-redirect";
 import type { ReactNode } from "react";
@@ -50,7 +48,6 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
       {!skeleton && !local && <GmailReturnNotice />}
       <VisibleNavigation />
       <ScrollState />
-      <AutoTheme friends={IS_FRIENDS} />
       {/* No top scroll fade (2026-11-30, user: "remove the top blur"); scroll-state.tsx still marks data-scrolled. */}
       <div className="v2-bottom-fade" aria-hidden="true" />
       <div className="v2-shell">

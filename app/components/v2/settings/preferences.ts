@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Settings preferences (2026-11-22, user: "Settings should hold things a user actually sets, not developer status").
- * Kept on this device (localStorage "yj-prefs"), like Dark mode ("yj-theme"): text size and motion are per-device on iOS
+ * Kept on this device (localStorage "yj-prefs"), text size and motion are per-device on iOS
  * too. Account-wide storage is proposed in docs/contracts/settings-preferences.md (Codex).
  * Text size and motion are applied to <html> before first paint by app/layout.tsx (THEME_BOOT) and again on change here.
  */
