@@ -13,3 +13,16 @@ test('most missed uses missed count, not lowest rate, and preserves ties',()=>{
  assert.deepEqual(mostMissedItems([{itemId:'done',done:3,eligible:3},{itemId:'off',done:0,eligible:0}]),[]);
  assert.deepEqual(mostMissedItems([]),[]);
 });
+
+test('card grid is consistently 10 by 3 for 30, 37, 72 and long periods',async()=>{
+ const {compactProgressShape,progressEndIndex}=await import('../lib/projects/progress-grid.mjs');
+ for(const days of [30,37,72,90,180,365])assert.deepEqual(compactProgressShape(days),{count:30,cols:10});
+ assert.deepEqual(compactProgressShape(7),{count:30,cols:10});
+ assert.equal(progressEndIndex(20,30),19);assert.equal(progressEndIndex(0,30),0);assert.equal(progressEndIndex(30,30),29);
+});
+
+test('aggregated day progress marks its final filled cell, including a day crossing a bucket',async()=>{
+ const {periodProgress}=await import('../lib/projects/progress-grid.mjs');
+ const value=periodProgress(72,20,30);assert.equal(value.current,8);assert.ok(Math.abs(value.units-8.3333333333)<.0001);
+ assert.equal(periodProgress(30,20,30).current,19);assert.equal(periodProgress(30,30,30).current,29);
+});

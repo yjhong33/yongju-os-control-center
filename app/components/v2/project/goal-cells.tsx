@@ -1,19 +1,20 @@
 "use client";
 import { useT } from "../settings/preferences";
+import { compactProgressShape, progressEndIndex } from "@/lib/projects/progress-grid.mjs";
 import { gridShape } from "../home/thirty-days-home-card";
 import "./goal-summary.css";
 
 /**
  * Progress cells for a goal project (2026-11-26, owner decision ③ in docs/contracts/project-delete-and-period.md): the
- * same rows as a habit challenge (gridShape: one cell a day up to 90 days, then 180 shared cells). Tint = time gone
- * (today's cell outlined), solid = work done (done ÷ tasks of the cells, from the left). The label compares the two.
+ * detail rows retain day-level resolution; compact cards use a consistent 10×3 grid. Tint = time gone,
+ * solid = work done (done ÷ tasks from the left). The final filled cell marks current completion, not today's date.
  * `goalPace` is shared by the detail summary, the Projects cards and Home (behind projects first, N4).
  */
 const DAY = 86_400_000;
 const dayMs = (iso: string) => Date.parse(`${iso}T00:00:00+09:00`);
 export const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 
-export type Pace = { days: number; count: number; cols: number; day: number; elapsed: number; filled: number; gap: number; total: number };
+export type Pace = { days: number; count: number; cols: number; day: number; elapsed: number; filled: number; gap: number; done: number; total: number };
 export function goalPace({ start, end, today, done, total }: { start: string; end: string; today: string; done: number; total: number }): Pace | null {
   if (!start || !end || start > end) return null;
   const days = Math.round((dayMs(end) - dayMs(start)) / DAY) + 1;
@@ -22,7 +23,7 @@ export function goalPace({ start, end, today, done, total }: { start: string; en
   const elapsed = Math.max(0, Math.min(count, (day - 1) / per)); // cells fully gone before today
   const filled = total ? Math.round((done / total) * count) : 0;
   const gap = total ? filled - Math.ceil(elapsed) : 0;
-  return { days, count, cols, day, elapsed, filled, gap, total };
+  return { days, count, cols, day, elapsed, filled, gap, done, total };
 }
 /** Pace of a project-list item (GET /api/projects: periodStart, targetDate, progress), or null when it has no period. */
 export function paceOf(item: { kind?: string; periodStart?: string | null; targetDate?: string | null; progress?: { done: number; total: number } | null } | undefined, today = kstToday()) {
@@ -35,15 +36,20 @@ export const behindBy = (p: Pace | null) => p && p.total && p.gap < 0 && p.day >
 // The progress chart alone (2026-11-26, user: "몇 칸 늦음은 필요 없어, 진도표만"): no ahead/behind label.
 export function GoalCells({ pace, compact = false }: { pace: Pace; compact?: boolean }) {
   const t = useT();
-  const { count, cols, day, days, elapsed, filled, total } = pace;
-  const timePct = Math.min(100, Math.round((elapsed / count) * 100)), workPct = total ? Math.round((filled / count) * 100) : 0;
+  const { day, days, total, done } = pace;
+  const { count, cols } = compact ? compactProgressShape(days) : pace;
+  const elapsed = pace.elapsed / pace.count * count;
+  const filled = total ? Math.round(done / total * count) : 0;
+  const current = progressEndIndex(filled, count);
+  const workPct = total ? Math.round(done / total * 100) : 0;
   return <span className="v2-goal-cells-row" data-compact={compact || undefined}>
-    <span className="v2-goal-cells" role="img" style={{ gridTemplateColumns: `repeat(${compact ? Math.min(cols, 30) : cols}, minmax(1px, 1fr))` }}
-      aria-label={t(`Time ${timePct}%, work ${workPct}%`, `시간 ${timePct}% · 완료 ${workPct}%`)}>
+    <span className="v2-goal-cells" role="img" style={{ gridTemplateColumns: `repeat(${cols}, minmax(1px, 1fr))` }}
+      aria-label={t(`Completed ${workPct}%. The outlined cell marks current progress.`, `완료 ${workPct}%. 테두리 칸은 현재 진척이에요.`)}>
       {Array.from({ length: count }, (_, i) => {
         const time = i + 1 <= elapsed ? "past" : i < elapsed + 1 && day >= 1 && day <= days ? "today" : "future";
-        return <i key={i} data-time={time} data-done={i < filled || undefined} />;
+        return <i key={i} title={i === current ? t("Current progress", "현재 진척") : undefined} data-progress-current={i === current || undefined} data-time={time} data-done={i < filled || undefined} />;
       })}
     </span>
+    {!compact && <span className="v2-goal-progress-key"><i aria-hidden="true" />{t("Current progress", "현재 진척")}</span>}
   </span>;
 }

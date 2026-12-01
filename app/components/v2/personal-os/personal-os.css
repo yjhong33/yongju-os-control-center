@@ -892,6 +892,10 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 
 /* Only the current cell breathes; completed periods have no today cell. */
 @keyframes v2-today-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
-.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"] { animation: v2-today-breathe 3.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"] { animation: none; } }
-html[data-motion="reduce"] :is(.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-time="today"]) { animation: none; }
+.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-progress-current] { animation: v2-today-breathe 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-progress-current] { animation: none; } }
+html[data-motion="reduce"] :is(.v2-30d-home-progress i[data-state="today"], .v2-goal-cells i[data-progress-current]) { animation: none; }
+/* One consistent, larger grid in Home and Projects cards regardless of period length. */
+.v2-root .v2-30d-home-progress[data-grid][data-compact],
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells { grid-auto-rows: 8px; column-gap: 3px; row-gap: 4px; width: 100%; margin: 6px 0; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells i { border-radius: 2px; }

@@ -26,13 +26,16 @@
 .v2-root .v2-goal-cells { flex: 1; min-width: 0; display: grid; grid-auto-rows: 7px; gap: 3px; }
 .v2-root .v2-goal-cells i { border-radius: 2px; background: var(--v2-seg-bg); }
 .v2-root .v2-goal-cells i[data-time="past"] { background: color-mix(in srgb, var(--v2-primary) 26%, var(--v2-seg-bg)); }
-.v2-root .v2-goal-cells i[data-time="today"] { background: color-mix(in srgb, var(--v2-primary) 26%, var(--v2-seg-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 55%, transparent); }
+.v2-root .v2-goal-cells i[data-progress-current] { background: color-mix(in srgb, var(--v2-primary) 26%, var(--v2-seg-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-primary) 55%, transparent); }
 .v2-root .v2-goal-cells i[data-done] { background: var(--v2-primary); box-shadow: none; }
 .v2-root .v2-goal-cells-label { flex: none; font-size: 12px; font-weight: 600; color: var(--v2-primary-ink, var(--v2-primary)); }
 .v2-root .v2-goal-cells-label[data-behind] { color: var(--v2-warm, #C9741F); }
 
 /* Compact cells on project cards (U3): one row height, no label unless behind. */
 .v2-root .v2-goal-cells-row[data-compact] { gap: 8px; margin-top: 2px; }
-.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells { grid-auto-rows: 5px; gap: 2px; }
-.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells i { border-radius: 1.5px; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells { grid-auto-rows: 8px; column-gap: 3px; row-gap: 4px; width: 100%; margin: 6px 0; }
+.v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells i { border-radius: 2px; }
 .v2-root .v2-goal-cells-row[data-compact] .v2-goal-cells-label { font-size: 11.5px; }
+.v2-root .v2-goal-cells i[data-progress-current] { outline: 1px solid var(--v2-text); outline-offset: 1px; }
+.v2-goal-progress-key { display: inline-flex; flex: none; align-items: center; gap: 5px; font-size: 11px; color: var(--v2-text-2); }
+.v2-goal-progress-key i { width: 7px; height: 7px; border: 1px solid var(--v2-text); border-radius: 2px; }

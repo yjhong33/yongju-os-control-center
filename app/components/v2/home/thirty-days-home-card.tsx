@@ -2,6 +2,7 @@
 import { homeBootThirtyDays } from "@/app/home-reads";
 import { THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import Link from "next/link";
+import { compactProgressShape, periodProgress } from "@/lib/projects/progress-grid.mjs";
 import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -126,16 +127,16 @@ const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumb
  *  longer ones 30×6 = 180 cells, each a share of the days (6 months ≈ a day, a year ≈ 2 days). */
 export const gridShape = (total: number) => total <= 90 ? { count: Math.max(1, total), cols: Math.max(1, Math.ceil(total / 3)) } : { count: 180, cols: 30 };
 export const daysPerCell = (total: number) => total / gridShape(total).count;
-export function ProgressCells({ total, day, grid = false }: { total: number; day: number; grid?: boolean }) {
-  const shape = grid ? gridShape(total) : null;
+export function ProgressCells({ total, day, grid = false, compact = false }: { total: number; day: number; grid?: boolean; compact?: boolean }) {
+  const shape = grid ? (compact ? compactProgressShape(total) : gridShape(total)) : null;
   const count = shape ? shape.count : Math.max(1, Math.min(30, total)), per = total / count;
+  const progress = periodProgress(total, day, count);
   // Grid cells are sized in whole pixels by CSS (personal-os.css › whole-pixel cells): --cols and --rows only.
-  return <span className="v2-30d-home-progress" data-grid={grid || undefined} data-cols={shape ? (shape.cols > 20 ? "wide" : shape.cols > 10 ? "mid" : undefined) : undefined} data-rows={shape && shape.count / shape.cols > 3 ? "six" : undefined} data-line={shape ? undefined : ""} aria-hidden="true"
+  return <span className="v2-30d-home-progress" data-grid={grid || undefined} data-compact={compact || undefined} data-cols={shape ? (shape.cols > 20 ? "wide" : shape.cols > 10 ? "mid" : undefined) : undefined} data-rows={shape && shape.count / shape.cols > 3 ? "six" : undefined} data-line={shape ? undefined : ""} aria-hidden="true"
     style={{ ["--cols" as string]: shape ? shape.cols : count }}>
     {Array.from({ length: count }, (_, i) => {
-      const start = i * per, end = (i + 1) * per; // days [start, end) of the challenge, 0-based
-      const state = day - 1 >= end ? "past" : day > 0 && day - 1 >= start ? "today" : "future";
-      const fill = state === "today" && per > 1 ? Math.min(1, (day - start) / per) : null;
+      const state = day > total ? "past" : day > 0 && i === progress.current ? "today" : i < progress.units ? "past" : "future";
+      const fill = state === "today" && per > 1 ? Math.min(1, progress.units - i) : null;
       return <i key={i} data-state={state} style={fill !== null ? { ["--fill" as string]: `${Math.round(fill * 100)}%` } : undefined} data-partial={fill !== null || undefined} />;
     })}
   </span>;
@@ -150,7 +151,7 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
   const status = summary ? dayText(summary) : null;
   const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
   const body = <>
-    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid />
+    <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid compact />
     <span className="v2-30d-pj-row">
       {summary ? <span className="v2-30d-pj-day v2-num">{status ? <b>{status}</b> : <><small>Day</small><b>{summary.dayNumber}</b><small>/{summary.totalDays}</small></>}</span>
         : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
