@@ -29,3 +29,9 @@ test('appearance validates ownership and presets independently from module links
  const original=h.binding.batch.bind(h.binding);h.binding.batch=async statements=>{h.sqlite.exec("UPDATE life_projects SET archived_at='racing' WHERE id='b'");return original(statements);};
  assert.equal((await h.call('PUT',value(reset.item))).status,409);h.binding.batch=original;assert.equal((await h.call()).item.version,2);
  }finally{h.sqlite.close();}});
+
+
+ test('default scenic symbols vary by project without changing explicitly saved choices',()=>{
+ const symbols=new Set(Array.from({length:20},(_,i)=>defaultAppearance(`project-${i}`).iconPreset));
+ assert.ok(symbols.size>=8);assert.deepEqual(defaultAppearance('stable'),defaultAppearance('stable'));
+ });

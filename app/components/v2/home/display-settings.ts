@@ -94,7 +94,8 @@ export function fallbackColor(id: string): ColorPreset {
 }
 export function appearanceFor(settings: DisplaySettings | null, id: string): { icon: IconPreset; color: ColorPreset } {
   const a = settings?.projectAppearance?.[id];
-  return { icon: a?.iconPreset ?? "folder", color: a?.colorPreset ?? fallbackColor(id) };
+  let hash = 0; for (const c of id) hash = (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0;
+  return { icon: a?.iconPreset ?? ICON_PRESETS[hash % ICON_PRESETS.length], color: a?.colorPreset ?? fallbackColor(id) };
 }
 
 /** Saved order first (ids that still exist), then anything new in its incoming order. */

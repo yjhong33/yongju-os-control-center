@@ -51,6 +51,20 @@ function scanLandscape(){
   if(s.backdropFilter&&s.backdropFilter!=='none')bad.push('header hit area blurs the backdrop');
   if(r.width<44||r.height<44)bad.push('header target below 44px');
  }
+ // P6: short Home headings may never fold under their own icon or actions.
+ for(const title of root.querySelectorAll('.v2-home-sec-head h2')){
+  for(const n of title.childNodes)if(n.nodeType===3&&n.textContent.trim()){
+   const range=document.createRange();range.selectNodeContents(n);
+   if(range.getClientRects().length>1)bad.push('short Home heading wrapped: '+n.textContent.trim());
+  }
+ }
+ const cards=[...root.querySelectorAll('.v2-pj-stack .v2-pj-card')].filter(c=>c.querySelector('.v2-goal-cells,.v2-30d-home-progress'));
+ const gaps=cards.map(c=>c.querySelector('.v2-goal-cells,.v2-30d-home-progress').getBoundingClientRect().top-c.querySelector('.v2-pj-top').getBoundingClientRect().bottom);
+ if(gaps.length>1&&Math.max(...gaps)-Math.min(...gaps)>1.1)bad.push('inconsistent project header-to-grid gaps');
+ for(const badge of root.querySelectorAll('.v2-period-badge'))if(/\d+d$/.test(badge.textContent))bad.push('lowercase day duration');
+ if(document.documentElement.hasAttribute('data-dock-min'))for(const tab of root.querySelectorAll('.v2-tab')){
+  if(tab.getBoundingClientRect().width&&parseFloat(getComputedStyle(tab).fontSize)>0)bad.push('collapsed dock retains overlapping labels');
+ }
  const hero=root.querySelector('.home-hero');
  if(hero&&getComputedStyle(hero,'::after').content!=='none')bad.push('Home regained a sheet seam');
  const chart=root.querySelector('.ii-hero-carousel[data-page="growth"]');

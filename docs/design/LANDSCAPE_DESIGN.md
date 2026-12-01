@@ -24,3 +24,7 @@ Verification: compare dense mobile Light/Dark at 360/390/430 and desktop at 1440
 ## Dark-only and compact Home update — 2026-12-01
 
 Dark is the only active appearance, including boot, onboarding and guest settings; previous Light/Auto choices are retired. Home profile photo sits below the upper-right actions independently of the centered name/greeting. Both language pools use short full one-line messages, not truncation. Large gauge marks sit at actual arc-length 20/40/60/80 positions. Home bottom padding/margin drops from 26+14px to 10+0px, working stacks from 24px to 16px and Home groups from 20px to 14px, without reducing touch targets or meaningful chart height.
+
+## Shared card and type rhythm — 2026-12-01
+
+Home section headings never split into two lines beside their actions. Long mentor prose prefers native sentence boundaries, retaining decimals and punctuation; sentences too wide for the screen can wrap at words. Greetings remain one full centered line. Compact cards share a 28px scenic icon/period row, full-width 22px title, 8px gap and 32px-high 10×3 progress grid. Local authored SVG landscapes diversify the ten existing meaningful icon presets without changing saved choices or adding network requests. Standard durations use uppercase M/Y; exact nonstandard day counts use uppercase D. Dock labels retain 5px separation below their icons.

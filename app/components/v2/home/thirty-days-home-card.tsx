@@ -112,7 +112,7 @@ function useSummary(projectId: string) {
   }, [projectId]);
   return { summary, failed };
 }
-const dayText = (s: Summary) => s.dayNumber > s.totalDays ? "종료" : s.dayNumber < 1 ? `${1 - s.dayNumber}일 후 시작` : null;
+
 
 /**
  * The 30-day experiment as an ordinary project card (user request 2026-11-12): same size, colour and order rules as the
@@ -143,19 +143,20 @@ export function ProgressCells({ total, day, grid = false, compact = false }: { t
 }
 
 export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId: string; name: string; variant: "home" | "projects" }) {
+  const t = useT();
   const { summary, failed } = useSummary(projectId);
   const href = challengeHref(projectId);
   const { item: layout } = useDisplaySettings();
   const color = appearanceFor(layout, projectId).color;
   const day = summary ? Math.max(0, Math.min(summary.totalDays, summary.dayNumber)) : 0;
-  const status = summary ? dayText(summary) : null;
+  const status = summary ? summary.dayNumber > summary.totalDays ? t("Ended", "종료") : summary.dayNumber < 1 ? t(`Starts in ${1 - summary.dayNumber} days`, `${1 - summary.dayNumber}일 후 시작`) : null : null;
   const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
   const body = <>
     <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid compact />
     <span className="v2-30d-pj-row">
       {summary ? <span className="v2-30d-pj-day v2-num">{status ? <b>{status}</b> : <><small>Day</small><b>{summary.dayNumber}</b><small>/{summary.totalDays}</small></>}</span>
-        : <span className="v2-30d-pj-day v2-meta">{failed ? "불러오지 못했어요" : "불러오는 중…"}</span>}
-      {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />할 일 <b>{summary.done}/{summary.total}</b></span>}
+        : <span className="v2-30d-pj-day v2-meta">{failed ? t("Couldn’t load", "불러오지 못했어요") : t("Loading…", "불러오는 중…")}</span>}
+      {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />{t("To do", "할 일")} <b>{summary.done}/{summary.total}</b></span>}
     </span>
 
   </>;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {periodLabel} from '../lib/projects/period-label.mjs';
 import {mostMissedItems} from '../lib/personal-os/focused-insights.mjs';
 test('period labels cover fixed and calendar periods without changing arbitrary lengths',()=>{
- for(const [days,label] of [[30,'30d'],[60,'2M'],[90,'3M'],[92,'3M'],[180,'6M'],[184,'6M'],[365,'1Y'],[366,'1Y'],[730,'2Y'],[45,'45d'],[7,'7d']]) assert.equal(periodLabel(days),label);
+ for(const [days,label] of [[30,'30D'],[60,'2M'],[90,'3M'],[92,'3M'],[180,'6M'],[184,'6M'],[365,'1Y'],[366,'1Y'],[730,'2Y'],[37,'37D'],[72,'72D'],[45,'45D'],[7,'7D']]) assert.equal(periodLabel(days),label);
  for(const days of [0,-1,NaN,1.5]) assert.equal(periodLabel(days),null);
 });
 test('most missed uses missed count, not lowest rate, and preserves ties',()=>{

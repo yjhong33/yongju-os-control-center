@@ -26,6 +26,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **C10 One-line Home mood** (2026-12-01): keep Korean and English greetings short and readable, centered independently of the photo; no wrapping, marquee or ellipsis. Check every pool string at 320px and with Large text.
 
+- **C11 Uppercase durations** (2026-12-01): `30D`, calendar/fixed `3M`, `6M`, `1Y`; arbitrary exact periods retain `37D`/`72D` rather than misrepresenting them as months.
+
 ## L — Layout and spacing
 
 - **L1 Nothing touches an edge** ⚙ (ui-spacing-audit). Equal insets on both sides of a corner control; equal gaps between
@@ -50,6 +52,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L9 Touch targets ≥ 44 px; no sideways scroll at 320–430 px; no pinch-zoom of the app shell (Android).**
 
 - **L13 Compact working rhythm** (2026-12-01): Home theme-to-checklist gap ≤30px on phones; working groups generally 8–16px apart. Preserve photo/chart composition and 44px hit areas.
+
+- **L14 Short headings never wrap** (2026-12-01): Today, Needs Attention and peer section names stay together beside counts/actions. Long Home prose prefers sentence boundaries after punctuation; keep the one-line mood rule. ⚙ P5
+- **L15 Shared compact card anatomy** (2026-12-01): same icon/period row, full-width title, 8px gap and 10×3 progress geometry across habit/goal Home and Projects cards. Dock labels keep a visible gap below icons. ⚙ P5
 
 ## V — Colour and visuals
 
