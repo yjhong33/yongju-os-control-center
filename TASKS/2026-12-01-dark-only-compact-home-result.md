@@ -37,3 +37,5 @@ Screenshots: ignored `.sites-runtime/dark-compact-home`. Large text tests normal
 ## Limits and authorization
 
 Dormant legacy light CSS may remain in historical sources, but it is not an available mode; the legacy light stylesheet is no longer imported. Time/weather and weekly-theme features are separate and retained. No record deletion, production DB migration, new service, paid resource, permission or external message. Existing private Worker deployment only; source/version, activation and private-access evidence are recorded after the workflow finishes. No secrets saved.
+
+CI follow-up: the full run found one pre-existing fixture whose fixed 2026-12-01 deadline expired when project creation moved into 2026-12-02 KST. The milestone test now explicitly supplies both period boundaries and additionally asserts rejection of end-before-start. Its six project-v2 cases pass locally; no production date validation was relaxed. Final full-run and activation evidence follow separately.

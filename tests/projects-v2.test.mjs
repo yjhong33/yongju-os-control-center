@@ -63,7 +63,10 @@ test('challenge validation, failed transaction, origin and mutation idempotency 
 
 test('goal milestones CRUD, parallel CAS, ownership, weekly review and targetDate null',async t=>{
  const f=await fixture(t),pid=await f.goal();let p=(await f.call('projects/'+pid)).body.item;
- assert.equal(p.kind,'goal');let patch=await f.call('projects/'+pid,'PATCH',{expectedVersion:p.version,targetDate:'2026-12-01'});assert.equal(patch.status,200);
+ assert.equal(p.kind,'goal');
+ // Project creation uses the real clock; specify both period boundaries rather than letting this fixture expire.
+ const invalid=await f.call('projects/'+pid,'PATCH',{expectedVersion:p.version,periodStart:'2026-11-25',targetDate:'2026-11-24'});assert.equal(invalid.status,400,'end before start is still rejected');
+ let patch=await f.call('projects/'+pid,'PATCH',{expectedVersion:p.version,periodStart:'2026-11-25',targetDate:'2026-12-01'});assert.equal(patch.status,200,JSON.stringify(patch.body));
  patch=await f.call('projects/'+pid,'PATCH',{expectedVersion:patch.body.item.version,targetDate:null});assert.equal(patch.status,200);assert.equal(patch.body.item.targetDate,null);
  const base=`projects/${pid}/milestones`;const created=await f.call(base,'POST',{title:'Prototype',dueOn:null,position:2});assert.equal(created.status,200,JSON.stringify(created));const mid=created.body.item.id;
  const race=await Promise.all([f.call(base+'/'+mid,'PATCH',{expectedVersion:1,done:true}),f.call(base+'/'+mid,'PATCH',{expectedVersion:1,title:'Changed'})]);
