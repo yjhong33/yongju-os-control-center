@@ -1,0 +1,7 @@
+# Home first-screen density and an open weekly theme
+
+Status: Ready — owner requests tighter top/hero/theme/todo spacing, a shorter card, untruncated “오늘 지킨 일”, and a better weekly concept presentation inspired by the supplied scenic references.
+
+Keep the mountain, Home/growth gauge path and readable one-line greeting. Reduce reserved hero height and group spacing before shrinking type. Replace the large weekly capsule with a quiet editable line on the scene; preserve weekly saving, editing and real data. Related project links remain on the Weekly page rather than adding a second Home row. Reserve intrinsic width for the short todo title and counter, keep day arrows accessible, and use compact date labels for historical days. Reduce checklist card padding without removing items or navigation.
+
+Validation: dense 11-item challenge, real photo, long two-sentence mentor and saved/empty weekly concept, actual safe-area insets, 320/360/390/430/1440 ko/en plus Large; full short heading, no overlap/sideways overflow, first six checks above the dock on standard 390×844 and 430×932 screens; keyboard/edit/save/reload and day navigation; Home completion and existing dark-only/greeting/gauge tests; repository UI/spacing/design audits, docs/types/build. Same already-authorized private Worker deployment and source/activation proof; no data deletion/migration, new permission/service/cost or external messages.

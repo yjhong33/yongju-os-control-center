@@ -58,6 +58,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L14 Short headings never wrap** (2026-12-01): Today, Needs Attention and peer section names stay together beside counts/actions. Long Home prose prefers sentence boundaries after punctuation; keep the one-line mood rule. ⚙ P5
 - **L15 Shared compact card anatomy** (2026-12-01): same icon/period row, full-width title, 8px gap and 10×3 progress geometry across habit/goal Home and Projects cards. Dock labels keep a visible gap below icons. ⚙ P5
 
+- **L16 Home first-screen budget** (2026-12-01): compact top/hero/group spacing before reducing readable type. On 390×844 with iPhone safe areas, a photo, a long mentor and 11 tasks, the full short todo title and the first six checks/card clear the dock. Weekly thought is an open editable line, not a large capsule; related projects stay on Weekly. Preserve expanded touch areas and day navigation. ⚙ P5 and home-first-screen.browser.mjs
+
 ## V — Colour and visuals
 
 - **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Dark only uses deep blue-green surfaces (2026-12-01). Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.

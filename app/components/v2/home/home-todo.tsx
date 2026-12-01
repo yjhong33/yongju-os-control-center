@@ -89,7 +89,7 @@ const dayTitle = (date: string, today: string, en = false) => {
   // Titles read as what was kept (user request 2026-11-17): 오늘 지킨 일, 어제 지킨 일, 11월 10일 지킨 일.
   if (date === addDays(today, -1)) return en ? "Yesterday" : "어제 지킨 일";
   const [, m, d] = date.split("-").map(Number);
-  return en ? `${MONTH_EN[m - 1]} ${d}` : `${m}월 ${d}일 지킨 일`;
+  return en ? `${MONTH_EN[m - 1]} ${d}` : `${m}.${d} 지킨 일`;
 };
 
 /**

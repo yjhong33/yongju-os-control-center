@@ -42,6 +42,10 @@ function scanLandscape(){
  if(document.documentElement.dataset.theme!=='dark')bad.push('non-dark appearance became active');
  const line=root.querySelector('.hh-line');
  if(line&&(line.scrollWidth>line.clientWidth+1||line.offsetHeight>parseFloat(getComputedStyle(line).lineHeight)+1))bad.push('greeting wrapped or clipped');
+ const todoTitle=root.querySelector('.v2-home-todo-title-link > span');
+ if(todoTitle&&todoTitle.scrollWidth>todoTitle.clientWidth+1)bad.push('short todo title is clipped');
+ const theme=root.querySelector('.home-hero-week');
+ if(theme){const s=getComputedStyle(theme);if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(s.borderTopWidth)>0||s.boxShadow!=='none')bad.push('weekly thought regained a large framed capsule');}
  const gauge=root.querySelector('.home-momentum');
  if(gauge&&gauge.querySelectorAll('.hm-tick').length!==4)bad.push('20/40/60/80 gauge marks missing');
  for(const el of root.querySelectorAll('.v2-mobile-top .v2-icon-link')){
