@@ -47,7 +47,7 @@ try{
   assert.equal(await p.locator('.ii-history-calendar svg').count(),0,'plain date cells without checkmark decoration');
   const cell=p.locator('.ii-history-calendar button').first();assert.match(await cell.getAttribute('aria-label'),/완료/);await cell.click();await p.getByRole('dialog',{name:/기록/}).waitFor();await p.keyboard.press('Escape');
   const height=(await hero.boundingBox()).height;await growth.click();await p.locator('.ii-growth-content').waitFor();assert.ok(Math.abs((await hero.boundingBox()).height-height)<2,'carousel keeps its height');
-  assert.equal(await p.getByText(/성공까지.*번/).count(),0);assert.match(await p.locator('.ii-curve-cap').innerText(),/기간 내 최대/);assert.match(await p.locator('#ii-finish-h').innerText(),/이번 기간/);
+  assert.equal(await p.getByText(/성공까지.*번/).count(),0);assert.match(await p.locator('.ii-curve-cap').innerText(),/남은 \d+회 다 지키면 \d+점/);assert.match(await p.locator('#ii-finish-h').innerText(),/이번 기간/);
   assert.match(await p.locator('.ii-forecast-facts').innerText(),/24\/30 \(80%\)/);await p.waitForTimeout(2100);assert.equal(await p.locator('.ii-curve-ahead').evaluate(el=>getComputedStyle(el).opacity),'1');await p.screenshot({path:`${out}/growth-${width}-${theme}.png`,fullPage:true});
   await cal.click();await cal.press('ArrowRight');assert.equal(await growth.getAttribute('aria-selected'),'true');await growth.press('ArrowLeft');assert.equal(await cal.getAttribute('aria-selected'),'true');
   if(width===390&&theme==='dark'){

@@ -44,7 +44,7 @@ import { habitStrength, habitLinks, weatherEffect, finishLine, tomorrowOutlook, 
 test('habit strength rises with kept days, dips on a miss and ignores off days', () => {
   const all = days('2026-11-01', Array(20).fill('done'));
   const s = habitStrength({ byDate: all, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
-  assert.equal(s.series.length, 20); assert.ok(s.value > 60 && s.value < 70, `20 kept days ≈ 66, got ${s.value}`); assert.equal(s.stage, 'rooted');
+  assert.equal(s.series.length, 20); assert.ok(s.value > 60 && s.value < 70, `20 kept days ≈ 66, got ${s.value}`); assert.equal(s.stage, 'fruit');
   const dipped = habitStrength({ byDate: { ...all, '2026-11-20': 'missed' }, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
   assert.ok(dipped.value < s.value && dipped.value > 50, 'one miss dents it, not erases it');
   const off = habitStrength({ byDate: { ...all, '2026-11-10': 'na' }, startDate: '2026-11-01', endDate: '2026-11-30', today: '2026-11-21' });
@@ -86,7 +86,7 @@ test('habitLine picks a line that fits the situation and stays put for the day',
   assert.equal(habitLine({ insights: { ...base, streak: { current: 0, best: 6 } }, strength: sprout, today: '2026-11-30' }).situation, 'broken');
   assert.equal(habitLine({ insights: { ...base, daysSince: 4 }, strength: sprout, today: '2026-11-30' }).situation, 'early');
   assert.equal(habitLine({ insights: { ...base, streak: { current: 9, best: 9 } }, strength: sprout, today: '2026-11-30' }).situation, 'streak');
-  assert.equal(habitLine({ insights: base, strength: { stage: 'auto' }, today: '2026-11-30' }).situation, 'settled');
+  assert.equal(habitLine({ insights: base, strength: { stage: 'rooted' }, today: '2026-11-30' }).situation, 'settled');
   const a = habitLine({ insights: base, strength: sprout, today: '2026-11-30', itemId: 'x' });
   assert.deepEqual(habitLine({ insights: base, strength: sprout, today: '2026-11-30', itemId: 'x' }), a, 'same day, same line');
   assert.ok(a.text.length <= 16, 'fits one line after "N일째 ·"');

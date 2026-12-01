@@ -65,6 +65,14 @@ function scanLandscape(){
  if(document.documentElement.hasAttribute('data-dock-min'))for(const tab of root.querySelectorAll('.v2-tab')){
   if(tab.getBoundingClientRect().width&&parseFloat(getComputedStyle(tab).fontSize)>0)bad.push('collapsed dock retains overlapping labels');
  }
+ const growth=root.querySelector('.ii-growth-content');
+ if(growth){
+  if(growth.querySelector('.ii-curve-line')&&getComputedStyle(growth.querySelector('.ii-curve-line')).strokeDasharray!=='none')bad.push('observed growth curve is dashed or truncated');
+  if(growth.querySelectorAll('.ii-stages li').length!==5)bad.push('growth stages are not the five garden stages');
+  if(growth.querySelector('.ii-ring-track')?.getAttribute('d')!=='M20 132C28-20 292-20 300 132')bad.push('habit gauge differs from Home curve');
+  if(!getComputedStyle(root).backgroundImage.includes('rooted-tree.webp'))bad.push('habit growth lost its tree scene');
+  if(/기간 내 최대|남은 실천을 모두 지킨 경우의 상한/.test(growth.textContent))bad.push('ambiguous forecast helper returned');
+ }
  const hero=root.querySelector('.home-hero');
  if(hero&&getComputedStyle(hero,'::after').content!=='none')bad.push('Home regained a sheet seam');
  const chart=root.querySelector('.ii-hero-carousel[data-page="growth"]');
@@ -129,6 +137,8 @@ try{await h.login();
   if(await dots.count()){await dots.click();await p.waitForTimeout(500);await look('habit ⋮ menu');
    await p.locator('.v2-pop-item',{hasText:'수정'}).click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(500);await look('habit edit sheet');
    {const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 habit edit sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-habit-edit.png`});await p.keyboard.press('Escape');}
+  await p.goto(origin+'/projects/30days');await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
+  await p.getByRole('tab',{name:'성장 단계',exact:true}).click();await p.locator('.ii-stages').waitFor();await look('five-stage habit growth');await p.screenshot({path:`${out}/${theme}-growth.png`});
   if(theme==='light')for(const path of ['/','/profile','/projects/30days']){const v=await shiftOf(p,path);if(v>0.05)problems.push(`P4 ${path}: layout shift ${v.toFixed(3)} while opening`);}
   await c.close();
  }

@@ -28,6 +28,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **C11 Uppercase durations** (2026-12-01): `30D`, calendar/fixed `3M`, `6M`, `1Y`; arbitrary exact periods retain `37D`/`72D` rather than misrepresenting them as months.
 
+- **C12 Concrete conditional forecast** (2026-12-01): say “남은 N회 다 지키면 X점” / “Keep all N remaining: X pts”, with the actual available dates and weighted score. No vague “기간 내 최대” or repeated upper-bound helper below the curve.
+
 ## L — Layout and spacing
 
 - **L1 Nothing touches an edge** ⚙ (ui-spacing-audit). Equal insets on both sides of a corner control; equal gaps between
@@ -77,6 +79,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **V10 Editorial hierarchy and quiet controls** (2026-12-01, Oura reference): bare header glyphs with 44px targets, translucent capsule controls, light 48–62px hero metrics, selective English display serif. Charts sit on scenery or the page; actual lines remain distinct from conditional forecasts. Follow reduced motion and reduced transparency.
 
 - **V11 Dark only** (2026-12-01): no Day/Auto picker, persisted mode choice, sunset listener or onboarding light override. Retired stored settings and OS light preference cannot change the app appearance. Gauge dots indicate actual path-length percentages 20/40/60/80.
+
+- **V12 One growth language** (2026-12-01): seed 0–19, sprout 20–39, flower 40–59, fruit 60–79, roots 80–100; use the same thresholds in model, graph and milestones. Habit and Home gauges share the same path/viewBox/arc marks. Actual history is a continuous solid line at every width; only the future is dotted (avoid normalized draw-dashes with non-scaling strokes). Habit insights have a local tree scene; Home retains mountains. ⚙ P5
 
 ## I — Interaction
 

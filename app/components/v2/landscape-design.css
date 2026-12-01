@@ -93,7 +93,7 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-30d-title p 
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-30d-title p b { color:var(--v2-warm); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-icon-btn { color:var(--v2-text)!important; filter:none; }
 /* Habit growth: the graph is ink on the scene, with a restrained, actual-data line. */
-html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { background-image:linear-gradient(180deg,var(--v2-bg) 0%,color-mix(in srgb,var(--v2-bg) 48%,transparent) 120px,var(--v2-bg) 740px),url('/scenes/alpine-dusk.webp'); background-repeat:no-repeat; background-size:100% 800px,100% 800px; background-position:top center; background-color:var(--v2-bg); }
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { background-image:linear-gradient(180deg,var(--v2-bg) 0%,color-mix(in srgb,var(--v2-bg) 35%,transparent) 120px,color-mix(in srgb,var(--v2-bg) 30%,transparent) 420px,var(--v2-bg) 900px),linear-gradient(90deg,var(--v2-bg) calc(50% - 300px),transparent calc(50% - 200px),transparent calc(50% + 200px),var(--v2-bg) calc(50% + 300px)),url('/scenes/rooted-tree.webp'); background-repeat:no-repeat; background-size:100% 900px,100% 900px,auto 900px; background-position:top center; background-color:var(--v2-bg); }
 html[data-theme] .v2-root[data-design="landscape"] .ii-head-icon { background:transparent; width:36px; height:44px; color:var(--v2-primary); }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-hero-carousel { background:var(--at-surface); border:1px solid var(--at-glass-line); border-radius:22px; box-shadow:none; padding:18px 16px 14px; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-hero-carousel[data-page="growth"] { background:transparent; border-color:transparent; }
@@ -102,15 +102,15 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-strength-text { align-ite
 html[data-theme] .v2-root[data-design="landscape"] .ii-stage { font-size:26px; line-height:34px; font-weight:400; letter-spacing:-.03em; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-stage span { color:var(--v2-text); background:none; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-stage-line { color:var(--v2-text-2); font-weight:400; }
-html[data-theme] .v2-root[data-design="landscape"] .ii-ring { width:190px; height:134px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-ring { width:100%; max-width:340px; height:160px; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-ring svg { transform:none; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-ring-track { fill:none; stroke:color-mix(in srgb,var(--v2-text) 14%,transparent); stroke-width:2; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-ring-fill { fill:none; stroke:var(--v2-text); stroke-width:3; filter:none; stroke-linecap:round; }
-html[data-theme] .v2-root[data-design="landscape"] .ii-ring-num { top:48px; bottom:auto; display:block; font-size:48px; line-height:60px; font-weight:300; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-ring-num { top:58px; bottom:auto; display:block; font-size:62px; line-height:62px; font-weight:300; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-ring-num small { font-size:13px; font-weight:400; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve { height:152px; overflow:visible; }
-html[data-theme] .v2-root[data-design="landscape"] .ii-curve-line { stroke:var(--at-chart); stroke-width:1.8; }
-html[data-theme] .v2-root[data-design="landscape"] .ii-curve-ahead { stroke:var(--at-blue); stroke-width:1.3; opacity:.65; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-line { stroke:var(--at-chart); stroke-width:1.8; stroke-dasharray:none; stroke-dashoffset:0; animation:none; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-ahead { stroke:var(--at-blue); stroke-width:1.3; opacity:.8; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-guide { stroke:color-mix(in srgb,var(--v2-text) 12%,transparent); stroke-dasharray:2 6; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-dot { fill:var(--v2-text); stroke:var(--v2-bg); stroke-width:1.5; }
 html[data-theme] .v2-root[data-design="landscape"] :is(.ii-big,.ii-gauge-num) { font-weight:300; letter-spacing:-.04em; color:var(--v2-text); }
@@ -219,3 +219,12 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-30d-pj-row {
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-headline .v2-pj-name { height:44px; min-height:44px; margin:-11px 0; padding:11px 0; }
 /* Labels must disappear with their line box, without a shrinking-font overlap during dock collapse. */
 html[data-theme] .v2-root[data-design="landscape"] .v2-tab { transition:background-color 150ms ease,color 150ms ease; }
+
+/* The five garden stages share index boundaries, forecast guides and milestones. */
+html[data-theme] .v2-root[data-design="landscape"] .ii-stages { grid-template-columns:repeat(5,minmax(0,1fr)); }
+html[data-theme] .v2-root[data-design="landscape"] .ii-stages li { white-space:nowrap; font-size:11px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-cap { flex-wrap:wrap; gap:4px 8px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-cap-ahead { flex-basis:100%; color:var(--v2-text-2); font-weight:400; text-wrap:pretty; }
+
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-y i { color:var(--v2-text-2); font-weight:400; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-strength-text .ii-k { margin:0; }

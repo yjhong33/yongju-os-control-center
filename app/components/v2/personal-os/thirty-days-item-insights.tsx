@@ -1,6 +1,7 @@
 "use client";
-import {STRENGTH_ARC,STRENGTH_ARC_PATH,gaugeTicks} from "@/lib/ui/gauge-arc.mjs";
-const STRENGTH_TICKS=gaugeTicks(STRENGTH_ARC);
+import {HOME_ARC,HOME_ARC_PATH,gaugeTicks} from "@/lib/ui/gauge-arc.mjs";
+const STRENGTH_TICKS=gaugeTicks(HOME_ARC);
+import {HABIT_STAGES,habitStageAt} from "@/lib/personal-os/habit-stages.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
@@ -46,7 +47,7 @@ const weatherGroup = (w: DayWeather) => {
   if (share === null && w.cloudCoverMean === null) return w.code <= 2 ? "clear" : "cloudy";
   return (share !== null && share >= 0.5) || (w.cloudCoverMean !== null && w.cloudCoverMean <= 40) ? "clear" : "cloudy";
 };
-const STAGES = { seed: { name: "씨앗", line: "막 심었어요. 지금은 매일이 의미 있어요." }, sprout: { name: "새싹", line: "싹이 났어요. 흔들려도 다시 서는 연습 중이에요." }, rooted: { name: "뿌리", line: "뿌리를 내렸어요. 하루 놓쳐도 쉽게 뽑히지 않아요." }, auto: { name: "안정", line: "최근 실천이 꾸준히 쌓이고 있어요." } } as const;
+
 const PIN_KEY = (id: string) => `yj-habit-plan:${id}`;
 const readPin = (id: string): { title: string; body: string } | null => { try { const v = localStorage.getItem(PIN_KEY(id)); return v ? JSON.parse(v) : null; } catch { return null; } };
 
@@ -68,15 +69,15 @@ function useArrive(value: number) {
   return v;
 }
 
-/** Habit strength: a full ring with the stage marks at 30 / 60 / 80. */
+/** Same open arc and 20/40/60/80 marks as Home; this value is the habit index. */
 function StrengthRing({ value }: { value: number }) {
   const t = useT();
   const v = useArrive(value);
   return <div className="ii-ring" role="img" aria-label={t(`Habit index ${value} points`, `습관 지수 ${value}점`)}>
-    <svg viewBox="0 0 200 140" aria-hidden="true">
-      <path d={STRENGTH_ARC_PATH} pathLength="100" className="ii-ring-track" />
-      <path d={STRENGTH_ARC_PATH} pathLength="100" className="ii-ring-fill" style={{strokeDasharray:100,strokeDashoffset:100-v}} />
-      {STRENGTH_TICKS.map(tick=><circle key={tick.value} className="ii-ring-tick" data-scale={tick.value} cx={tick.x} cy={tick.y} r="1.6"/>)}
+    <svg viewBox="0 0 320 150" aria-hidden="true">
+      <path d={HOME_ARC_PATH} pathLength="100" className="ii-ring-track" />
+      <path d={HOME_ARC_PATH} pathLength="100" className="ii-ring-fill" style={{strokeDasharray:100,strokeDashoffset:100-v}} />
+      {STRENGTH_TICKS.map(tick=><circle key={tick.value} className="ii-ring-tick" data-scale={tick.value} cx={tick.x} cy={tick.y} r="1.8"/>)}
     </svg>
     <span className="ii-ring-num v2-num"><CountUp value={value} /><small>{t("pts", "점")}</small></span>
   </div>;
@@ -94,21 +95,21 @@ function StrengthCurve({ series, forecast, endDate }: { series: Array<{ date: st
   const aheadPts = ahead.map((v, i) => [(past.length + i) * step, y(v)] as const);
   const aheadLine = `M${today[0].toFixed(1)},${today[1].toFixed(1)} ` + aheadPts.map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join(" ");
   const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
-  const label = (series.length >= 3 ? `습관 지수 변화: ${md(series[0].date)} ${series[0].value}점에서 현재 ${now}점` : `습관 지수 현재 ${now}점`)
-    + (ahead.length ? `. 남은 ${ahead.length}회 모두 지키면 ${md(endDate)} 최대 ${forecast.maxValue}점` : "");
+  const label = (series.length >= 3 ? t(`Habit index: ${md(series[0].date)} ${series[0].value} points to ${now} now`, `습관 지수 변화: ${md(series[0].date)} ${series[0].value}점에서 현재 ${now}점`) : t(`Habit index ${now} points`, `습관 지수 현재 ${now}점`))
+    + (ahead.length ? t(`. Keep all ${ahead.length} remaining to reach ${forecast.maxValue} points on ${md(endDate)}`, `. 남은 ${ahead.length}회 다 지키면 ${md(endDate)} ${forecast.maxValue}점`) : "");
   return <figure className="ii-curve-box" aria-label={label}>
-    <figcaption className="ii-curve-cap"><span>{t("Index change", "지수 변화")}</span><span className="v2-num">{series.length >= 3 ? `${series[0].value} → ${now}점` : `${now}점`}{ahead.length > 0 && <span className="ii-curve-cap-ahead"> · {t("Period maximum", "기간 내 최대")} {forecast.maxValue}점</span>}</span></figcaption>
+    <figcaption className="ii-curve-cap"><span>{t("Index change", "지수 변화")}</span><span className="v2-num">{series.length >= 3 ? t(`${series[0].value} → ${now} pts`, `${series[0].value} → ${now}점`) : t(`${now} pts`, `${now}점`)}</span>{ahead.length > 0 && <span className="ii-curve-cap-ahead">{t(`Keep all ${ahead.length} remaining: ${forecast.maxValue} pts`, `남은 ${ahead.length}회 다 지키면 ${forecast.maxValue}점`)}</span>}</figcaption>
     <div className="ii-curve-plot">
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
-        {[30, 60, 80].map(m => <line key={m} x1="0" x2={w} y1={y(m)} y2={y(m)} className="ii-curve-guide" />)}
+        {HABIT_STAGES.slice(1).map(stage => stage.min).map(m => <line key={m} x1="0" x2={w} y1={y(m)} y2={y(m)} className="ii-curve-guide" />)}
         {pts.length > 1 && <path d={`${line} L${today[0]},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />}
         {pts.length > 1 && <path d={line} className="ii-curve-line" pathLength={1} />}
         {ahead.length > 0 && <path d={aheadLine} className="ii-curve-ahead" />}
         {ahead.length > 0 && <circle cx={aheadPts.at(-1)![0]} cy={aheadPts.at(-1)![1]} r="3" className="ii-curve-goal" />}
         <circle cx={today[0]} cy={today[1]} r="3.5" className="ii-curve-dot" />
       </svg>
-      <span className="ii-curve-y" aria-hidden="true">{([[80, "안정"], [60, "뿌리"], [30, "새싹"]] as const).map(([m, name]) => <i key={m} style={{ top: `${(y(m) / h) * 100}%` }}>{name}</i>)}</span>
+      <span className="ii-curve-y" aria-hidden="true">{HABIT_STAGES.slice(1).map(stage => <i key={stage.key} style={{ top: `${(y(stage.min) / h) * 100}%` }}>{t(stage.en,stage.ko)}</i>)}</span>
     </div>
     {ahead.length === 0
       ? <div className="ii-curve-x v2-num" aria-hidden="true"><span>{md(series[0]?.date ?? endDate)}</span><span>{md(series[Math.floor(series.length / 2)]?.date ?? endDate)}</span><span>{t("Current", "현재")}</span></div>
@@ -215,7 +216,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   if (!data || !model) return <AppShell active="projects" maxWidth={720} back={back}><div className="ii-stack" aria-busy="true"><p className="v2-sr-only" role="status">현황 불러오는 중…</p><span className="v2-skel ii-skel-hero" /><span className="v2-skel ii-skel-card" /><span className="v2-skel ii-skel-card" /></div></AppShell>;
 
   const { insights: s, strength, links, weatherRates, finish, forecast, own, causes, outlook, goals, plans, misses } = model;
-  const stage = STAGES[strength.stage as keyof typeof STAGES];
+  const stage = habitStageAt(strength.value);
   const line = habitLine({ insights: s, strength, today, itemId });
   const weekNames = sun ? SUN_FIRST : WD;
   const causeName = (key: string) => CAUSES.find(([k]) => k === key)?.[1] ?? "기타";
@@ -246,15 +247,14 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <StrengthRing value={strength.value} />
           <div className="ii-strength-text">
             <p className="ii-k" id="ii-strength-h">{t("Habit index", "습관 지수")}{s.todayDone && <span className="ii-today-done"><Check size={12} strokeWidth={3} aria-hidden="true" />오늘 완료</span>}</p>
-            <p className="ii-stage"><span data-stage={strength.stage}>{stage.name}</span> 단계</p>
-            <p className="ii-stage-line">{stage.line}</p>
+            <p className="ii-stage"><span data-stage={strength.stage}>{t(stage.en,stage.ko)}</span>{t(" stage", " 단계")}</p>
+            <p className="ii-stage-line">{t(stage.lineEn,stage.lineKo)}</p>
           </div>
         </div>
         <StrengthCurve series={strength.series} forecast={forecast} endDate={data.endDate} />
-        <p className="ii-meta">{t("Upper bound if every remaining occasion is kept", "남은 실천을 모두 지킨 경우의 상한")} · {finish.remaining}{t(" times", "회")}</p>
-        <ol className="ii-stages" aria-label="단계">{(["seed", "sprout", "rooted", "auto"] as const).map(k => <li key={k} data-on={k === strength.stage || undefined} data-past={["seed", "sprout", "rooted", "auto"].indexOf(k) < ["seed", "sprout", "rooted", "auto"].indexOf(strength.stage) || undefined}>{STAGES[k].name}</li>)}</ol>
+        <ol className="ii-stages" aria-label={t("Growth stages", "성장 단계")}>{HABIT_STAGES.map(k => <li key={k.key} data-on={k.key === strength.stage || undefined} data-past={k.min < stage.min || undefined} title={t(`${k.en}: ${k.min}–${k.min===80?100:k.min+19} points`, `${k.ko}: ${k.min}–${k.min===80?100:k.min+19}점`)}>{t(k.en,k.ko)}</li>)}</ol>
         {/* One line (user, 2026-11-29); the line fits the situation and changes daily (2026-11-30, habitLine). */}
-        <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · {line.text}{line.by && <> — {line.by}</>}</p>
+        <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · {line.text}{line.by && <span lang="en"> — {line.by}</span>}</p>
       </div>
       </HabitHeroCarousel>
 
@@ -313,7 +313,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <h2 id="ii-goal-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />다음 이정표</h2>
           <ul className="ii-goals">{goals.map(g => <li key={g.kind}>
             <span className="ii-goal-icon" aria-hidden="true">{g.kind === "streak" ? <Fire size={16} weight="fill" /> : g.kind === "total" || g.kind === "finish" ? <Trophy size={16} weight="fill" /> : <Lightning size={16} weight="fill" />}</span>
-            <span className="ii-goal-text"><b>{g.kind === "streak" ? t(`Keep ${g.goal} times in a row`, `연속 ${g.goal}회 실천`) : g.kind === "total" ? `누적 ${g.goal}회` : g.kind === "finish" ? `이번 기간 ${g.goal}회까지` : `${g.goal >= 80 ? "안정" : g.goal >= 60 ? "뿌리" : "새싹"} ${g.goal}점`}</b><small>{g.kind === "stage" ? t(`Keep the next ${g.left} occasions in a row`, `다음 ${g.left}회 연속 실천 시`) : `${g.left}회 남음`}</small></span>
+            <span className="ii-goal-text"><b>{g.kind === "streak" ? t(`Keep ${g.goal} times in a row`, `연속 ${g.goal}회 실천`) : g.kind === "total" ? `누적 ${g.goal}회` : g.kind === "finish" ? `이번 기간 ${g.goal}회까지` : t(`${habitStageAt(g.goal).en} · ${g.goal} pts`, `${habitStageAt(g.goal).ko} ${g.goal}점`)}</b><small>{g.kind === "stage" ? t(`Keep the next ${g.left} occasions in a row`, `다음 ${g.left}회 연속 실천 시`) : `${g.left}회 남음`}</small></span>
           </li>)}</ul>
         </section>}
       </div>}

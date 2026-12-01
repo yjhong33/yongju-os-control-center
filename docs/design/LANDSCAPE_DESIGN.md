@@ -28,3 +28,9 @@ Dark is the only active appearance, including boot, onboarding and guest setting
 ## Shared card and type rhythm — 2026-12-01
 
 Home section headings never split into two lines beside their actions. Long mentor prose prefers native sentence boundaries, retaining decimals and punctuation; sentences too wide for the screen can wrap at words. Greetings remain one full centered line. Compact cards share a 28px scenic icon/period row, full-width 22px title, 8px gap and 32px-high 10×3 progress grid. Local authored SVG landscapes diversify the ten existing meaningful icon presets without changing saved choices or adding network requests. Standard durations use uppercase M/Y; exact nonstandard day counts use uppercase D. Dock labels retain 5px separation below their icons.
+
+## Rooted growth scene — 2026-12-01
+
+Habit detail uses an original locally hosted tree photograph (`rooted-tree.webp`, ~92KB WebP), retaining mineral teal dusk, a soft horizon and a fade into the exact page token. Home retains its mountain. The habit-index gauge now shares Home's actual Bézier path, viewBox and 20/40/60/80 path-length dots. Five stages partition the existing weighted index: seed 0–19, sprout 20–39, flower 40–59, fruit 60–79, roots 80–100. Graph guides and milestone crossing counts share that definition. The forecast caption says “남은 N회 다 지키면 X점” / “Keep all N remaining: X pts”; N includes only available scheduled occasions and X keeps the actual weighted formula. Remove the repeated upper-bound helper line; the dotted future curve remains conditional and bounded by the period end.
+
+Observed history stays solid at all scales: the old normalized dash-draw animation combined with non-scaling strokes left half the trace missing on wide screens. Remove the historical draw dashes; keep the future conditional line dotted and the thin stroke constant.
