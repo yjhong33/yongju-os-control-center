@@ -35,6 +35,23 @@ function scanPalette(){
  }
  return [...found];
 }
+// P5: continuous scenery and bare header symbols (owner's Oura direction, 2026-12-01).
+function scanLandscape(){
+ const root=document.querySelector('.v2-root[data-design="landscape"]');if(!root)return [];
+ const bad=[];
+ for(const el of root.querySelectorAll('.v2-mobile-top .v2-icon-link')){
+  const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  const s=getComputedStyle(el);
+  if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none'||parseFloat(s.borderTopWidth)>0||s.boxShadow!=='none')bad.push('header icon regained a container');
+  if(s.backdropFilter&&s.backdropFilter!=='none')bad.push('header hit area blurs the backdrop');
+  if(r.width<44||r.height<44)bad.push('header target below 44px');
+ }
+ const hero=root.querySelector('.home-hero');
+ if(hero&&getComputedStyle(hero,'::after').content!=='none')bad.push('Home regained a sheet seam');
+ const chart=root.querySelector('.ii-hero-carousel[data-page="growth"]');
+ if(chart&&getComputedStyle(chart).backgroundColor!=='rgba(0, 0, 0, 0)')bad.push('growth graph regained a card');
+ return [...new Set(bad)];
+}
 // P2: visible English in the Korean UI. Names and universal tokens are allowed.
 function scanEnglish(){
  const ok=/^(Google|Gmail|Notion|LAM|Day|W\d+|AM|PM|KST|OK|iPhone|Android|Safari|Chrome|Days?|Project|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|PDF|URL|AI|ChatGPT|Claude|Curlio|YONGJU|OS|CC|BY|Open|Meteo|Yongju|Hong)\.?$/;
@@ -76,7 +93,7 @@ try{await h.login();
   if(theme==='light'){await p.goto(origin+'/');await p.waitForTimeout(1500);await p.evaluate(async start=>{
     await fetch('/api/life/personal-os/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
     await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});},kst(-9));}
-  const look=async tag=>{for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
+  const look=async tag=>{for(const x of await p.evaluate(scanLandscape))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
   for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly']){
    await p.goto(origin+path);await p.waitForTimeout(2200);await look(path);await p.screenshot({path:`${out}/${theme}${path.replace(/\W+/g,'-')||'-home'}.png`});
    if(theme==='light')for(const x of await scanInlineFields(p))problems.push(`P3 ${path}: ${x}`);
@@ -97,6 +114,6 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual(problems,[],`UI polish audit:\n${problems.join('\n')}`);
- console.log('PASS UI polish: palette (Light/Dark), Korean copy, inline fields without boxes, no layout shift — 8 screens + menu, dialog, sheet');
+ console.log('PASS UI polish: palette (Light/Dark), Korean copy, inline fields without boxes, no layout shift, bare icons and continuous scenes — 8 screens + menu, dialog, sheet');
 }finally{await b?.close();await h.close?.();}
 process.exit(0);

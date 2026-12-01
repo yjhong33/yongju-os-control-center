@@ -122,7 +122,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
-    <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-trend")}>
+    <section className="v2-panel v2-30d-panel v2-landscape-chart" aria-labelledby={sid("ins-trend")}>
       <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
         <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => pickTrend("date")}>날짜별</button>

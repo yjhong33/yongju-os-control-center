@@ -42,7 +42,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   // Tabs that have a page, in bar order, so a swipe moves to the neighbouring tab.
   const tabs = primary.flatMap(item => { const href = resolveNavHref(item); return href ? [{ key: item.key, href }] : []; });
   return (
-    <div className="v2-root" data-home={current === "home" || undefined}>
+    <div className="v2-root" data-design="landscape" data-screen={current} data-home={current === "home" || undefined}>
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
       {!skeleton && !local && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />

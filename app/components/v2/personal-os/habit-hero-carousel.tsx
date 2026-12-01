@@ -20,7 +20,7 @@ export default function HabitHeroCarousel({children,startDate,endDate,today,byDa
  const statusLabel=(date:string)=>({future:t('Planned','예정'),done:t('Done','완료'),off:t('Rest day','쉬는 날'),today:t('Today','오늘'),missed:t('Missed','미완료'),unknown:t('No record','기록 없음')})[status(date)];
  const change=(next:number)=>{setPage(Math.max(0,Math.min(1,next)));};
  const swipe=useTabSwipe(area,true,dir=>{suppress.current=Date.now()+400;change(page+dir);},dir=>page+dir>=0&&page+dir<=1);
- return <section className="ii-strength ii-rise ii-hero-carousel" style={style} aria-label={t('Habit records and growth','습관 기록과 성장')}>
+ return <section className="ii-strength ii-rise ii-hero-carousel" data-page={page===1?"growth":"calendar"} style={style} aria-label={t('Habit records and growth','습관 기록과 성장')}>
   <div ref={area} className="ii-hero-viewport" {...swipe} onClickCapture={event=>{if(Date.now()<suppress.current){event.preventDefault();event.stopPropagation();}}}>
    <div id={id+'-calendar'} role="tabpanel" aria-labelledby={id+'-tab-0'} aria-hidden={page!==0} inert={page!==0} className="ii-hero-page ii-history-page">
     <div className="ii-row" data-no-swipe=""><div className="ii-history-heading"><h2 className="ii-h"><span className="v2-30d-ico" data-tone="blue"><CalendarDays size={15} aria-hidden="true"/></span>{t('Calendar','달력')}</h2><span className="ii-meta v2-num">{short(startDate)}–{short(endDate)}</span></div><span className="v2-30d-scale ii-history-scale" aria-label={t('Missed / done','미완료·완료')}><i data-rate="low"/><i data-rate="high"/></span></div>

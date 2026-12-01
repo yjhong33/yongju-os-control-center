@@ -26,7 +26,7 @@ export function paintTheme(theme: "light" | "dark") {
   const root = document.documentElement;
   if (root.dataset.theme === theme) return;
   root.setAttribute("data-theme", theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#161719" : "#F5F4F9");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#101b20" : "#eef3f1");
 }
 export function applyThemeChoice(choice: ThemeChoice) {
   if (location.pathname.startsWith("/onboarding")) return; // onboarding is always light

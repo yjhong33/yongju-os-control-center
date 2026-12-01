@@ -48,17 +48,9 @@ the same kind of slip twice. The basics below are the summary; `rules.md` wins w
 
 ## 3. Visual
 
-- Colour mood (user, 2026-11-24, reference "컬리오 홈 화면 리디자인 컨셉"): one dusk family — deep violet (actions, checks,
-  today), lavender, cream and a cool mist page; Dark is night indigo, never black. Tokens: Round 7 in `theme-ios.css`.
-  Cards are solid on every screen (Light: white on mist with a violet-tinted hairline; Dark: indigo surface). Section
-  tiles stay inside the family: violet (habits · done), periwinkle (schedule), heather (projects), cream (mail · notes),
-  sage (this week). No pink surfaces, no vivid blue/red. One meaning per colour (rules V1): violet = action, sunrise
-  gold = numbers worth noticing, a dusk rose = destructive only. Nothing neutral grey or brown from older rounds.
-- Home hero: sky + vector landscape (`home/scenery.tsx`) that follows time of day and weather, animated; project
-  covers reuse the landscape still. Motion only on Home.
-- Font: the system stack everywhere (SF Pro + Apple SD Gothic Neo on iPhone). One exception (user, 2026-11-25): the onboarding is
-  set entirely in Gowun Dodum (one font, one weight — hierarchy by size and colour, `font-synthesis: none`), self-hosted
-  in `public/fonts/gowun-dodum` via `app/onboarding/fonts.css`, never loaded from a third party.
+- Current design direction (owner, 2026-12-01): see `docs/design/LANDSCAPE_DESIGN.md`. Oura-inspired continuous scenic backgrounds, graphs directly on the backdrop, restrained mineral teal/mint/blue/lavender, selective translucent surfaces and capsules. Earlier all-solid-card and sheet-lip rules are superseded. Editing overlays stay legible and distinct.
+- Home's locally hosted, generated alpine landscape fades into the page; project covers keep their identity and flow into summaries. Weather layers remain; no decorative status-bar overlay.
+- Fonts: platform sans for body/data/Korean. English hero headlines use locally hosted, OFL Instrument Serif (owner's “Go get ’em” reference). Onboarding retains Gowun Dodum. Do not use a display serif for controls or axes.
 - Onboarding motion: slow and ordered (eyebrow → title → friendly line written in → content → action, ~2 s), not all at once;
   glass cards float a few px; buttons are soft pills that squish on press, the primary one with a nudging arrow.
 - Type: section titles 15/600, rows 14/400, meta 12–13. One weight step between levels, never two bold items side by side.

@@ -15,10 +15,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C3 Prefer universal tokens** over two translations when a short code reads in both languages: `W49`, `Day 19/30`,
   `2/5`. (2026-11-29)
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
-- **C9 Plain words over jargon**: say what a number means to a person ("체득 정도 42%", "성공까지 17번"), not a model
+- **C9 Plain words over jargon**: say what a number means to a person ("습관 지수 42점", "이번 기간 최대 24/30"), not a model
   term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
-- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, specific to the hour, the
-  weekday and the sky; never curt ("푹 쉬어요" alone). Greeting = small name line + one mood line (≤ 2 lines). The name is
+- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, mostly encouraging rather than time/weather descriptions (2026-12-01); never curt ("푹 쉬어요" alone). Greeting = small name line + one mood line (≤ 2 lines). The name is
   exactly what the person set in their profile.
 - **C6 Say what a tap does when it is not obvious** — with a small chip ("눌러서 현황 보기"), never a paragraph.
 - **C7 Charts say what their axes are** (short axis labels or unit words); weekday stats show weekday names.
@@ -30,7 +29,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L1 Nothing touches an edge** ⚙ (ui-spacing-audit). Equal insets on both sides of a corner control; equal gaps between
   repeated items. (2026-11-25)
 - **L2 Same thing, same structure.** Section titles are either all inside or all outside their cards on a screen (Home:
-  outside). Equal-count grids use equal cell sizes and gaps (30/60/90-day grids: 10/20/30 per row × 3; no uneven gaps).
+  outside). Equal-count grids use equal cell sizes and gaps. Compact cards normalize to 10×3; detailed calendars retain actual dates (2026-12-01).
 - **L3 Affordances sit at the end of their line**: a › chevron is at the far right, vertically centred on the first
   line, never wrapped under a number. ⋮/⋯ sits in the same spot on every tile.
 - **L4 One control never takes a row alone**; pairs share a row (Date | End, Save | Cancel).
@@ -41,8 +40,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   same top padding as every other sheet; nothing leaves a blank band.
 - **L8 Merge duplicates.** Two blocks showing the same numbers become one (report + 항목별 달성률 → one list in the
   report's place).
-- **L12 Layers meet on purpose.** Where a mood area (Home's sky) meets the working area, the working area is a sheet
-  that rises over it (rounded top, soft upward shadow) — never a colour seam or a long smear. (2026-11-30)
+- **L12 A scene flows into its content** (2026-12-01, supersedes the rounded-sheet boundary). Background and charts form one scene; fade into the exact page token. No card edge, hard seam or sheet lip between Home scenery and the working content. Keep real content groups readable.
 - **L10 Popups are sized to their content.** ⋯/⋮/+ menus: as wide as their words (≥ 148 px), 42 px rows, 14 px labels,
   bare icons (no 30 px tiles), 14 px radius. Sheets: 17 px title, 12 px rhythm, 44 px actions. Nothing in a popup is big
   "because there is room". (2026-11-30)
@@ -51,18 +49,12 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 ## V — Colour and visuals
 
-- **V1 One palette, one meaning per colour** ⚙ P1. Light: dusk family (Round 7); Dark: charcoal page and cards (2026-11-30)
-  with the same accents, and Home's sky dimmed per time and weather to meet it (a clear morning stays bright and whitish).
-  `theme-ios.css`: violet = action, selection,
-  check; sunrise gold = numbers worth noticing (Day N, streaks); rose = destructive only; Sunday/holidays red, Saturday
-  blue in calendars. No neutral greys or warm browns left from earlier rounds (2026-11-29: the sheet was #292826).
+- **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Light uses mist/green-white surfaces and dark uses deep blue-green. Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.
 - **V2 Real data keeps its real colour** (an event shows its Google calendar's colour).
 - **V3 No boxes that don't belong** ⚙ P3. Inline text typed in place (week theme) draws no field box or focus rectangle;
   the container responds instead. A sheet's or dialog's title that receives focus on open draws no box either. Quotes/mentor lines are bare text, no card.
 - **V4 Translucent over decoration**: today's cell, chips over the month watermark — never an opaque block hiding it.
-- **V5 Dark mode is always the night scene; the moon tells the time** (2026-11-30, supersedes "Dark ≠ night"). By day a large,
-  bright moon and the lightest moonlit sky; morning a lower, softer moon; evening smaller, windows on; night a small glow,
-  deepest sky, most stars. Light mode follows the real sky (night must look like night, morning bright).
+- **V5 Landscape mode** (2026-12-01, supersedes the illustrated moon clock): the mountain scene is quieter in Dark and mistier in Light; weather effects remain. Scenery and data share a backdrop, while semantic checks and calendar dates stay readable.
 - **V6 Marks on plain grounds**: logo, app icon and splash use the lavender mark, never a black tile; Android shows no
   extra splash.
 - **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under
@@ -72,6 +64,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   first screen.
 - **V7 Destructive looks destructive**: confirm dialog's main button in the danger style (solid rose in Light, tinted rose
   well in Dark), Cancel focused first; the sheet's 삭제 in rose text.
+
+- **V10 Editorial hierarchy and quiet controls** (2026-12-01, Oura reference): bare header glyphs with 44px targets, translucent capsule controls, light 48–62px hero metrics, selective English display serif. Charts sit on scenery or the page; actual lines remain distinct from conditional forecasts. Follow reduced motion and reduced transparency.
 
 ## I — Interaction
 
@@ -115,3 +109,5 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
    deploy, including after Codex pushes.
 3. When the user reports one instance, find every other instance of the same class before replying.
 4. Record each new rule here with its date and the user's words, in the right section.
+
+P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the continuous Home scene and unboxed growth graphs. `tests/landscape-design.browser.mjs` additionally checks the hero metric against real checkbox changes and captures both themes and English.

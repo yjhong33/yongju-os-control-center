@@ -14,6 +14,7 @@ import { buildNowList } from "./components/v2/home/focus.mjs";
 import HomeProjectCard, { type HomeTask } from "./components/v2/project/project-quick-actions";
 import { useEffect, useState, type ReactNode } from "react";
 import { HomeSchedule, type HomeCalendarRead } from "./components/v2/calendar/home-calendar";
+import { HomeMomentumProvider } from "./components/v2/home/home-momentum";
 import HomeHero from "./components/v2/home/home-hero";
 import HomeEditor from "./components/v2/home/home-editor";
 import { applyOrder, saveDisplaySettings, sectionOrder, useDisplaySettings, type DisplaySettings, type SectionKey } from "./components/v2/home/display-settings";
@@ -103,7 +104,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
   };
 
   return (
-    <AppShell active="home" maxWidth={1160}>
+    <HomeMomentumProvider><AppShell active="home" maxWidth={1160}>
       {/* Hero (2026-11-24): date, greeting with the name, real weather and this week's theme on a sky that follows the
           time of day and the weather (home-hero.tsx). */}
       <HomeHero today={today} dateLabel={formatKoreanDate(today)} projects={projects.map(({ id, title }) => ({ id, title }))} />
@@ -120,7 +121,7 @@ export default function HomeView({ life, lamEntries, mail, mailError = null, ret
         : <div className="v2-home-grid" data-today-first={order[0] === "today" || undefined}>{order.map(key => sections[key])}</div>}
       {!editing && <HomeEditEntry onEdit={() => { setResetFrom(null); setEditing(true); }} previous={resetFrom} clearPrevious={() => setResetFrom(null)} />}
       {isFirstRun && <section className="v2-panel"><h2 className="v2-h2">{t("Welcome", "환영해요")}</h2><span className="v2-quick-row"><Link href="/projects?new=1" className="v2-btn v2-btn-primary">{t("New project", "새 프로젝트")}</Link></span></section>}
-    </AppShell>
+    </AppShell></HomeMomentumProvider>
   );
 }
 

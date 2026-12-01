@@ -69,13 +69,11 @@ function useArrive(value: number) {
 /** Habit strength: a full ring with the stage marks at 30 / 60 / 80. */
 function StrengthRing({ value }: { value: number }) {
   const t = useT();
-  const r = 46, c = 2 * Math.PI * r, v = useArrive(value);
+  const v = useArrive(value);
   return <div className="ii-ring" role="img" aria-label={t(`Habit index ${value} points`, `습관 지수 ${value}점`)}>
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <defs><linearGradient id="ii-ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--ii-ring-a)" /><stop offset="1" stopColor="var(--ii-ring-b)" /></linearGradient></defs>
-      <circle cx="60" cy="60" r={r} className="ii-ring-track" />
-      <circle cx="60" cy="60" r={r} className="ii-ring-fill" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - v / 100) }} />
-      {[30, 60, 80].map(m => { const a = (m / 100) * 2 * Math.PI - Math.PI / 2; return <circle key={m} cx={60 + r * Math.cos(a)} cy={60 + r * Math.sin(a)} r="2.6" className="ii-ring-mark" data-on={value >= m || undefined} />; })}
+    <svg viewBox="0 0 200 140" aria-hidden="true">
+      <path d="M16 116C20-22 180-22 184 116" pathLength="100" className="ii-ring-track" />
+      <path d="M16 116C20-22 180-22 184 116" pathLength="100" className="ii-ring-fill" style={{strokeDasharray:100,strokeDashoffset:100-v}} />
     </svg>
     <span className="ii-ring-num v2-num"><CountUp value={value} /><small>{t("pts", "점")}</small></span>
   </div>;

@@ -1,0 +1,22 @@
+# Landscape design — benchmark translated into this app
+
+Owner direction, 2026-12-01: benchmark the complete Oura experience rather than copying only the serif. This is the current visual contract and supersedes the older all-solid-card/sheet-boundary direction. The photographic alpine background was generated for this app; Instrument Serif approximates the supplied display font, without claiming it is Oura's original face.
+
+| Reference technique | Product application | Rule |
+|---|---|---|
+| A landscape carries both mood and information | Home's real daily-completion arc and habit-growth graph sit directly over the scenic layer | Decoration has no border, radius or hit area; fade to the page's exact token, never to a hardcoded near-match |
+| The background grows quiet as content appears | Full-width mountain scene fades into the reading area; no sheet lip below Home | Text remains legible in both themes; no fixed image layer or overlay over the status bar |
+| Large metric, quiet explanation | Main number 48–62 px/300, section title 15–17 px/500, row 14 px/400, meta 11–13 px | Units are smaller, labels stay explicit, only one hero metric dominates |
+| Editorial English headline | Self-hosted Instrument Serif, 32–42 px/400, for English greetings | Interface labels, Korean and numerical data use the existing platform sans; no decorative serif on checkboxes or axes |
+| Minimal top controls | Bare search/add/back glyphs, 23 px stroke icons | Invisible target at least 44×44; preserve keyboard focus, accessible names and menus |
+| A restrained glass layer | Capsule theme controls, segments, buttons and dock | Thin border and moderate translucency; editors and dialogs have solid, readable surfaces; reduced transparency removes glass |
+| A small related colour family | Mineral teal page, mint progress, blue forecast, lavender supporting accents, muted gold milestones | Destructive remains rose; imported calendar colours stay original; no rainbow gradient or glow on every card |
+| Charts as precise marks | Thin arc, solid actual-data line, dotted conditional forecast, smaller bars | Never smooth away observations or invent data; keep real percentage scale and units; forecast is an upper bound, not a promise |
+| Selective grouping | Task/event/project lists keep low-contrast surfaces; key charts lose their boxes | Do not turn every surface transparent; maintain row separators and stable content geometry |
+| Deliberate whitespace | 12–16 px rhythm within working groups, 20–32 px between major sections | No empty blocks to simulate premium design; dense task names still fit without collisions |
+
+Implementation: `app/components/v2/landscape-design.css` scopes tokens and presentation through `data-design="landscape"`. All app-shell views inherit controls, surfaces and palette. Home and habit insights add scenic composition; project covers reuse the photographic scene and flow into their summaries, with project identity retained in their colour swatches.
+
+Home's arc is the selected challenge's actual checked-items percentage, using the existing list through React context. It does not fetch another endpoint or create a readiness score. Its challenge title identifies the denominator. Historical/future browsing never reinterprets it as today's completion. No eligible items display a dash, not a fake score.
+
+Verification: compare dense mobile Light/Dark at 360/390/430 and desktop at 1440, plus English, actual checkbox updates and reversal, menus/editors, calendar-first paging/swipes, fixed-height growth transitions, true forecast ceilings, source colours, no horizontal overflow, no page errors, reduced motion and the repository polish/spacing/design audits.

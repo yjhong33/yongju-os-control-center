@@ -1,4 +1,5 @@
 "use client";
+import {useHomeMomentum} from "./home-momentum";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@phosphor-icons/react/ssr";
@@ -239,6 +240,12 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     }
   }, [today, viewDate, days]);
 
+  const momentum = useHomeMomentum();
+  const setMomentum = momentum?.set;
+  useEffect(() => {
+    if (!setMomentum) return;
+    setMomentum(today ? {done:today.items.filter(item=>item.done).length,total:today.items.length,title:challenge?.title ?? t("Daily project", "매일의 기록"),href:challengeHref(today.projectId)} : null);
+  }, [today, challenge?.title, setMomentum, en]);
   const isTodayView = Boolean(today && viewDate === today.today);
   // Today's mentor line goes to the hero, above this week's line (mentor-note.tsx › HeroMentor).
   useEffect(() => {

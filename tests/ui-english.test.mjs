@@ -96,6 +96,8 @@ const NOT_UI = new Map([
   ['app/components/v2/project/project-trash.tsx', 'intended Korean (2026-11-26): project delete, undo and trash in t(English, Korean) pairs'],
   ['app/lam-journal/lam-journal-form.tsx', 'intended Korean (2026-11-25): the reload-record confirmation in t(English, Korean) pairs'],
 ]);
+// The scene's completion labels follow the same t(English, Korean) contract as Home.
+NOT_UI.set('app/components/v2/home/home-momentum.tsx', 'intended Korean: localized live completion labels in t(English, Korean) pairs');
 const NOT_UI_DIRS = ['app/api/', 'app/v2-preview/'];
 // Lines that hold source data rather than UI text: Notion document titles linked from the dev log.
 const DATA_LINE = /notion\.so\//;

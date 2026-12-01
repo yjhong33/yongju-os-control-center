@@ -9,6 +9,7 @@ import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { usePrivateRead } from "../private-read";
 import ProjectSwatch from "../project/project-swatch";
 import { WEEKLY_PROJECT_LIMIT } from "../weekly/weekly-limits";
+import HomeMomentum from "./home-momentum";
 import HomeProfilePhoto from "./home-profile-photo";
 import Scenery from "./scenery";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
@@ -129,7 +130,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
     // The status bar colour (theme-color) follows too: iOS tints the soft edge under the status bar with it, which still
     // read as a pale haze over the sky (2026-11-25). Sky colour at the top of Home; the page colour once scrolled or away.
     const meta = document.querySelector<HTMLMetaElement>("meta[name=theme-color]");
-    const pageColour = () => root.dataset.theme === "dark" ? "#161719" : "#F5F4F9";
+    const pageColour = () => root.dataset.theme === "dark" ? "#101b20" : "#eef3f1";
     const setBar = (colour: string) => {
       if (!meta) return;
       if (typeof launch.bar === "string") launch.bar = colour; // the start screen is up: it hands this back when it leaves
@@ -146,7 +147,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
       const n = parseInt(m[1], 16), lit = [n >> 16, (n >> 8) & 255, n & 255].map(v => v * b);
       const lum = .2126 * lit[0] + .7152 * lit[1] + .0722 * lit[2];
       const c = lit.map(v => Math.max(0, Math.min(255, Math.round(lum + (v - lum) * s))));
-      const top = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+      const top = getComputedStyle(heroRef.current!).getPropertyValue("--at-status").trim() || "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
       root.style.setProperty("--home-top", top);
       root.setAttribute("data-home-top", "");
       setBar(root.hasAttribute("data-scrolled") ? pageColour() : top);
@@ -202,6 +203,7 @@ export default function HomeHero({ today, dateLabel, projects = [] }: { today: s
           : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
       </div>
     </div>
+    <HomeMomentum />
     <div className="home-hero-head">
       {/* 2026-11-29: the name sits small above, the line below carries the mood (at most two lines). */}
       <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{name && <span className="hh-name">{t(`${name},`, `${name}님,`)}</span>}<span className="hh-line" lang={t("en", "ko")}>{greeting}</span></>}</h1>
