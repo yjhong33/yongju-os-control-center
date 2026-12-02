@@ -58,7 +58,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L14 Short headings never wrap** (2026-12-01): Today, Needs Attention and peer section names stay together beside counts/actions. Long Home prose prefers sentence boundaries after punctuation; keep the one-line mood rule. ⚙ P5
 - **L15 Shared compact card anatomy** (2026-12-01): same icon/period row, full-width title, 8px gap and 10×3 progress geometry across habit/goal Home and Projects cards. Dock labels keep a visible gap below icons. ⚙ P5
 
-- **L16 Home first-screen budget** (2026-12-01): compact top/hero/group spacing before reducing readable type. On 390×844 with iPhone safe areas, a photo, a long mentor and 11 tasks, the full short todo title and the first six checks/card clear the dock. Weekly thought is an open editable line, not a large capsule; related projects stay on Weekly. Preserve expanded touch areas and day navigation. ⚙ P5 and home-first-screen.browser.mjs
+- **L16 Home composition** (2026-12-02 owner revision): pre-a913fdd spacing is restored; do not force the earlier dense first-screen budget. Keep the title clipping fix. Center the weekly thought and its label independently of the edit icon; retain an unframed line and real editing. ⚙ P5
+- **L17 Stable reflection surface** (2026-12-02): no date/weekday/Day strip or bottom dots row in Home checks. Swipe and keyboard paging plus a compact header reflection toggle retain access. Task/reflection pages share the same card height; the reflection title is top-centered and the field stays transparent on focus, scrolling long text inside. ⚙ P5 and home-first-screen.browser.mjs
 
 ## V — Colour and visuals
 

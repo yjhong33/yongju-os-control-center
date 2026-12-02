@@ -62,9 +62,8 @@ try{
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert.equal(sw,0,'no sideways scroll');
 
  // 6. Home quick add: same rule.
- await p.goto(origin+'/');await p.locator('.v2-home-todo-dots').first().waitFor({timeout:20000}).catch(()=>{});
- const dots=p.getByRole('group',{name:'할 일 쪽 이동'}).getByRole('button');
- for(let k=0;k<await dots.count()&&!(await p.locator('.v2-home-todo-add').count());k++){if(await dots.nth(k).getAttribute('aria-label')==='회고')break;await dots.nth(k).click();await p.waitForTimeout(300);}
+ await p.goto(origin+'/');await p.locator('.v2-home-todo-stage').waitFor();
+ for(let k=0;k<3&&!(await p.locator('.v2-home-todo-add').count());k++){await p.locator('.v2-home-todo-stage').focus();await p.locator('.v2-home-todo-stage').press('ArrowRight');await p.waitForTimeout(300);}
  const addCell=p.locator('.v2-home-todo-add').first();
  if(await addCell.count()){
   await addCell.click();const input=p.locator('.v2-home-todo-add-input');await input.fill('달리기');await p.locator('.v2-home-todo-add-ok').click();

@@ -79,11 +79,8 @@ function readCache(id?: string): Data | null {
 }
 function writeCache(d: Data | null, id?: string) { try { if (d) localStorage.setItem(cacheKey(id ?? d.projectId), JSON.stringify(d)); else localStorage.removeItem(cacheKey(id)); } catch { /* optional */ } }
 
-const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
-const WEEKDAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // English follows the language setting (2026-11-24, user: "the English version shows 오늘 지킨 일 in Korean").
-const shortDay = (date: string, en = false) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))} ${(en ? WEEKDAY_EN : WEEKDAY_KO)[new Date(`${date}T00:00:00Z`).getUTCDay()]}`;
 const dayTitle = (date: string, today: string, en = false) => {
   if (date === today) return en ? "To do" : "오늘 지킨 일"; // English "To do" (2026-11-25, user)
   // Titles read as what was kept (user request 2026-11-17): 오늘 지킨 일, 어제 지킨 일, 11월 10일 지킨 일.
@@ -178,6 +175,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const [days, setDays] = useState<Record<string, Data>>({});
   const [view, setView] = useState<string | null>(null); // null = today
   const [page, setPage] = useState(landLast ? -1 : 0);
+  const previousItemPage = useRef(-1);
   const [enter, setEnter] = useState<"next" | "prev" | null>(enterFrom);
   const [failed, setFailed] = useState(false);
   const [settled, setSettled] = useState(() => readCache(challenge?.id) !== null);
@@ -274,6 +272,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   // With several challenges a swipe past the pages goes to the next or previous challenge; ‹ › move the day.
   const canStep = (dir: 1 | -1) => dir > 0 ? currentPage < pages - 1 || (switcher ? true : canNextDay) : currentPage > 0 || (switcher ? true : canPrevDay);
   const step = (dir: 1 | -1) => {
+    if (currentPage < itemPages) previousItemPage.current = currentPage;
     if (dir > 0 && currentPage < pages - 1) { setPage(currentPage + 1); setEnter("next"); return; }
     if (dir < 0 && currentPage > 0) { setPage(currentPage - 1); setEnter("prev"); return; }
     if (switcher) { switcher.go(switcher.index + dir, dir, true); return; }
@@ -431,6 +430,10 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
         <IntentLink href={challengeHref(today.projectId)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></IntentLink>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
+        <button type="button" className="v2-home-todo-arrow v2-home-todo-reflect-toggle" aria-label={onNotePage ? t("Back to habits", "할 일 목록 보기") : t("Open reflection", "회고 열기")} aria-pressed={onNotePage} onClick={() => {
+          if (onNotePage) { setPage(Math.max(0, Math.min(previousItemPage.current < 0 ? itemPages - 1 : previousItemPage.current, itemPages - 1))); setEnter("prev"); }
+          else { previousItemPage.current = current; setPage(itemPages); setEnter("next"); }
+        }}>{onNotePage ? <ListChecks size={16} weight="duotone" aria-hidden="true" /> : <NotePencil size={16} weight="duotone" aria-hidden="true" />}</button>
         {/* ‹ › move by day only (swipe also pages); › is also the way back to today, so there is no separate 오늘 button. */}
         <button type="button" className="v2-home-todo-arrow" aria-label={t("Previous day", "이전 날")} disabled={!canPrevDay} onClick={() => goDay(-1)}><CaretLeft size={14} weight="bold" aria-hidden="true" /></button>
         <button type="button" className="v2-home-todo-arrow" aria-label={isToday ? t("Next day", "다음 날") : t("Next day (towards today)", "다음 날 (오늘 쪽으로)")} disabled={!canNextDay} onClick={() => goDay(1)}><CaretRight size={14} weight="bold" aria-hidden="true" /></button>
@@ -442,18 +445,19 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     {switcher && <div ref={whichRow} className="v2-home-todo-which-row" data-no-swipe="" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
       onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
-    {/* The day's date chip in its colour, and the experiment day (opens 30 Days). */}
-    <div className="v2-home-todo-meta">
-      <span className="v2-home-todo-date v2-num">{dayKind === "today" ? t("Today", "오늘") : dayKind === "yesterday" ? t("Yesterday", "어제") : t("Earlier", "지난 기록")} · {shortDay(viewDate, en)}{today.usesSets && <> · {[0, 6].includes(new Date(`${viewDate}T00:00:00Z`).getUTCDay()) ? t("Weekend", "주말") : t("Weekdays", "평일")}</>}</span>
-      <IntentLink href={challengeHref(today.projectId)} className="v2-home-todo-link"><span className="v2-num">Day {shown?.dayNumber ?? today.dayNumber}/{today.totalDays}</span><CaretRight size={11} weight="bold" aria-hidden="true" /></IntentLink>
-    </div>
     {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
-    <div className="v2-home-todo-stage" data-no-swipe="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
+    <div className="v2-home-todo-stage" data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
+      if ((event.target as Element).closest("input,textarea,[contenteditable=true]")) return;
+      if (event.key === "ArrowRight" && canStep(1)) { event.preventDefault(); step(1); }
+      else if (event.key === "ArrowLeft" && canStep(-1)) { event.preventDefault(); step(-1); }
+    }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
+      <div className="v2-home-todo-sizer" aria-hidden="true" inert>{Array.from({ length: Math.max(1, Math.min(PAGE, cells.length)) }, (_, i) => <i key={i} />)}</div>
+      <span className="v2-sr-only" role="status">{onNotePage ? t("Reflection", "회고") : t(`Habits page ${current + 1} of ${itemPages}`, `할 일 ${itemPages}쪽 중 ${current + 1}쪽`)}</span>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>
         : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>
-          <label htmlFor="home-todo-note" className="v2-home-todo-note-head"><NotePencil size={16} weight="duotone" aria-hidden="true" />{isToday ? t("Today’s reflection", "오늘의 회고") : viewDate === addDays(today.today, -1) ? t("Yesterday’s reflection", "어제의 회고") : t("That day’s reflection", "그날의 회고")}
-            <span className="v2-home-todo-note-state" role="status">{noteState === "saving" ? t("Saving…", "저장 중…") : noteState === "saved" ? t("Saved", "저장됨") : noteState === "failed" ? t("Couldn’t save", "저장하지 못했어요") : ""}</span></label>
-          {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" lang="ko" maxLength={5000} rows={5}
+          <label htmlFor="home-todo-note" className="v2-home-todo-note-head"><NotePencil size={16} weight="duotone" aria-hidden="true" />{isToday ? t("Today’s reflection", "오늘의 회고") : viewDate === addDays(today.today, -1) ? t("Yesterday’s reflection", "어제의 회고") : t("That day’s reflection", "그날의 회고")}</label>
+          <span className="v2-home-todo-note-state" role="status" data-error={noteState === "failed" || undefined}>{noteState === "saving" ? t("Saving…", "저장 중…") : noteState === "saved" ? t("Saved", "저장됨") : noteState === "failed" ? t("Couldn’t save", "저장하지 못했어요") : ""}</span>
+          {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" lang="ko" maxLength={5000} rows={1}
               placeholder={isToday ? (l => t(l.en, l.ko))(daily(REFLECT, viewDate)) : t("A note looking back on yesterday", "어제를 돌아보며 남길 말을 적어 보세요.")}
               value={noteBody}
               onChange={event => { const body = event.target.value, date = viewDate; setNote({ date, body }); setNoteState("idle"); window.clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => void saveNote(date, body), 900); }}
@@ -488,8 +492,6 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
           </li>)}
         </ul>}
     </div>
-    {<div className="v2-30d-page-dots v2-home-todo-dots" role="group" aria-label={t("Pages", "할 일 쪽 이동")}>{Array.from({ length: pages }, (_, index) => <button key={index} type="button" aria-label={index === itemPages ? t("Reflection", "회고") : t(`Page ${index + 1}`, `${index + 1}쪽`)} aria-current={index === current || undefined} data-note={index === itemPages || undefined}
-      onClick={() => { setEnter(index > current ? "next" : "prev"); setPage(index); }}>{index === itemPages ? <NotePencil size={11} weight="bold" aria-hidden="true" /> : <span aria-hidden="true" />}</button>)}</div>}
     {error && <p className="v2-home-todo-hint" role="alert">{error}</p>}
     {match && adding && <p className="v2-home-todo-hint v2-home-todo-match" role="alert">
       {match.id ? <>{t(`Turn the earlier “${match.label}” back on to keep its history. `, `예전 ‘${match.label}’을 다시 켜면 지난 기록이 이어져요. `)}</> : <>{t(`Usually logged as “${match.label}”. `, `보통 ‘${match.label}’(으)로 기록해요. `)}</>}

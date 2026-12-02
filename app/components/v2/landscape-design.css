@@ -47,7 +47,7 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-tabs { background:var(--v
 html[data-theme] .v2-root[data-design="landscape"] .v2-tab { font-size:10px; font-weight:500; color:var(--v2-text-2)!important; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-tab[aria-current="page"] { color:var(--v2-text)!important; background:color-mix(in srgb,var(--v2-text) 11%,transparent); box-shadow:none; }
 /* Home: the scene continues under the working content; no sheet lip, framed hero or seam. */
-html[data-theme] .v2-root[data-design="landscape"] .home-hero { --hh-ink:var(--v2-text); --hh-sub:var(--v2-text-2); color:var(--hh-ink); padding:4px 0 6px; margin-bottom:0; gap:4px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero { --hh-ink:var(--v2-text); --hh-sub:var(--v2-text-2); color:var(--hh-ink); padding:8px 0 10px; margin-bottom:0; gap:10px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero::after { content:none; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-sky {
  top:-130px; bottom:-200px; background-image:linear-gradient(180deg,rgb(14 36 47 / .12),rgb(14 36 47 / .04) 25%,var(--v2-bg) 88%),url('/scenes/alpine-dusk.webp');
@@ -60,15 +60,15 @@ html[data-theme] .v2-root[data-design="landscape"] .home-hero-sky > :is(.hh-scen
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-top { margin-top:-56px; min-height:44px; padding-right:104px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-head { position:relative; justify-content:center; gap:12px; margin-top:0; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-greeting { text-align:center; flex:1; font-weight:400; }
-html[data-theme] .v2-root[data-design="landscape"] .hh-name { font-size:13px; line-height:18px; margin-bottom:2px; font-weight:400; color:var(--v2-text-2); }
+html[data-theme] .v2-root[data-design="landscape"] .hh-name { font-size:13px; font-weight:400; color:var(--v2-text-2); }
 html[data-theme] .v2-root[data-design="landscape"] .hh-line { font-size:clamp(20px,5.8vw,24px); font-weight:400; line-height:1.3; letter-spacing:-.035em; white-space:nowrap; text-wrap:nowrap; word-break:normal; }
 html[data-theme] .v2-root[data-design="landscape"] .hh-line:lang(en) { font-family:"Instrument Serif",Georgia,serif; font-size:clamp(29px,8vw,36px); line-height:1.12; letter-spacing:-.015em; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-avatar { width:44px; height:44px; box-shadow:0 0 0 1px var(--at-glass-line); }
-html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-mentor { align-self:center; margin:3px 0 0; max-width:340px; color:var(--v2-text-2); text-align:center; text-shadow:none; font-size:12px; line-height:18px; font-weight:400; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-mentor { align-self:center; margin:3px 0 0; max-width:340px; color:var(--v2-text-2); text-align:center; text-shadow:none; font-size:12px; line-height:19px; font-weight:400; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-week { margin-top:8px; padding:10px 15px; min-height:46px; border-radius:999px; border:1px solid var(--at-glass-line); background:var(--at-glass); box-shadow:none; }
 html[data-theme] .v2-root[data-design="landscape"] .hh-week-label { background:transparent; color:var(--v2-text-3); font-size:11px; padding:0; }
 html[data-theme] .v2-root[data-design="landscape"] .hh-week-title { font-weight:400; font-size:13px; }
-.home-momentum { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:188px; width:100%; max-width:380px; margin:0 auto; padding:0 12px 14px; text-align:center; text-decoration:none!important; color:var(--v2-text)!important; }
+.home-momentum { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:208px; width:100%; max-width:380px; margin:8px auto 0; padding:0 12px 14px; text-align:center; text-decoration:none!important; color:var(--v2-text)!important; }
 .home-momentum svg { position:absolute; top:0; width:100%; max-width:340px; height:160px; overflow:visible; }
 .home-momentum path { fill:none; stroke-width:2; stroke-linecap:round; }
 .home-momentum .hm-track { stroke:color-mix(in srgb,var(--v2-text) 20%,transparent); }
@@ -231,16 +231,16 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-strength-text .ii-k { mar
 
 /* L16: the weekly thought belongs to the scene, not another large capsule. */
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-week {
- display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:center; min-height:44px; margin-top:0; padding:0 2px;
+ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; max-width:420px; align-self:center; min-height:60px; margin-top:8px; padding:0 4px;
  border:0!important; border-radius:0; background:transparent!important; box-shadow:none!important;
  -webkit-backdrop-filter:var(--at-no-filter)!important; backdrop-filter:var(--at-no-filter)!important;
 }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-label { padding:0; background:transparent; font-size:10px; line-height:16px; font-weight:400; }
-html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title { min-height:44px; font-size:13px; line-height:18px; font-weight:400; gap:8px; }
-html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title > svg { margin-right:0; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title { position:relative; width:100%; min-height:44px; padding:0 38px; justify-content:center; text-align:center; font-size:13px; line-height:18px; font-weight:400; gap:0; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title > svg { position:absolute; right:4px; top:50%; transform:translateY(-50%); margin:0; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form { width:100%; gap:6px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form :is(input,button) { min-height:44px; height:44px; }
-html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form input { font-size:16px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form input { font-size:16px; text-align:center; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form button { font-size:13px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-wait { min-height:44px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-week:focus-within .hh-week-label { color:var(--v2-primary); }
@@ -251,14 +251,27 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-title-link > sp
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-glyph { width:18px; min-width:18px; height:24px; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-nav { gap:0; margin:-4px 0; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-arrow { width:44px; height:44px; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-home-todo-card { padding:10px 12px 6px; gap:5px; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-home-todo-list { gap:6px; }
-@media (max-width:1023px) {
- html[data-theme] .v2-root[data-home][data-design="landscape"] .v2-main { padding-top:max(8px,env(safe-area-inset-top)); }
-}
-@media (display-mode:standalone) and (max-width:1023px) {
- html[data-theme] .v2-root[data-home][data-design="landscape"] .v2-main { padding-top:calc(env(safe-area-inset-top) + 18px); }
-}
+html[data-theme] .v2-root[data-design="landscape"] .hh-week-error { width:100%; text-align:center; }
 
-html[data-theme] .v2-root[data-home][data-design="landscape"] .v2-content { gap:12px; }
-html[data-theme] .v2-root[data-design="landscape"] .hh-week-error { grid-column:1 / -1; }
+/* L17: one stable working surface for habit pages and reflection, without a footer row. */
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-stage { position:relative; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-sizer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; min-height:124px; align-content:start; visibility:hidden; pointer-events:none; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-sizer i { min-height:38px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-stage > :is(.v2-home-todo-list,.v2-home-todo-note,.v2-home-todo-loading) { position:absolute; inset:4px 0; height:calc(100% - 8px); min-height:0; margin:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-stage > .v2-home-todo-list { align-content:start; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note { padding:4px 0; border:0; border-radius:0; background:transparent!important; box-shadow:none; overflow:hidden; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note-head { flex:none; justify-content:center; margin:0; line-height:20px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note-state { position:absolute; right:2px; bottom:2px; margin:0; font-size:10.5px; line-height:14px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note-state[data-error] { color:var(--v2-danger); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-home-todo-note-field { flex:1 1 0; min-height:0; height:100%; max-height:100%; resize:none; field-sizing:fixed; overflow:auto; padding:0 0 18px; border:0!important; border-radius:0; background:transparent!important; outline:none!important; box-shadow:none!important; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note-read { flex:1 1 0; min-height:0; margin:0; overflow:auto; padding-bottom:18px; }
+@media (max-width:340px) {
+ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-sizer { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:720px) {
+ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-sizer { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:360px) {
+ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-glyph { display:none; }
+ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-section-label { gap:4px; }
+}
