@@ -93,11 +93,12 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-30d-title p 
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-30d-title p b { color:var(--v2-warm); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-icon-btn { color:var(--v2-text)!important; filter:none; }
 /* Habit growth: the graph is ink on the scene, with a restrained, actual-data line. */
-html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { background-image:linear-gradient(180deg,var(--v2-bg) 0%,color-mix(in srgb,var(--v2-bg) 35%,transparent) 120px,color-mix(in srgb,var(--v2-bg) 30%,transparent) 420px,var(--v2-bg) 900px),linear-gradient(90deg,var(--v2-bg) calc(50% - 300px),transparent calc(50% - 200px),transparent calc(50% + 200px),var(--v2-bg) calc(50% + 300px)),url('/scenes/rooted-tree.webp'); background-repeat:no-repeat; background-size:100% 900px,100% 900px,auto 900px; background-position:top center; background-color:var(--v2-bg); }
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { --ii-scene:linear-gradient(180deg,var(--v2-bg) 0%,color-mix(in srgb,var(--v2-bg) 35%,transparent) 120px,color-mix(in srgb,var(--v2-bg) 30%,transparent) 420px,var(--v2-bg) 900px),linear-gradient(90deg,var(--v2-bg) calc(50% - 300px),transparent calc(50% - 200px),transparent calc(50% + 200px),var(--v2-bg) calc(50% + 300px)),url('/scenes/rooted-tree.webp'); background-image:none; background-color:var(--v2-bg); }
 html[data-theme] .v2-root[data-design="landscape"] .ii-head-icon { background:transparent; width:36px; height:44px; color:var(--v2-primary); }
 /* Soften only the tree backdrop; typography and interactive surfaces stay sharp. */
 html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { position:relative; isolation:isolate; }
-html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack)::before { content:""; position:absolute; top:0; left:0; right:0; height:900px; z-index:0; pointer-events:none; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); background:rgb(16 27 32 / .08); }
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack)::before { content:""; position:absolute; top:0; left:0; right:0; height:900px; z-index:0; pointer-events:none; background-image:var(--ii-scene); background-repeat:no-repeat; background-size:100% 900px,100% 900px,auto 900px; background-position:top center; filter:blur(2px) brightness(.92); }
+
 html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) > .v2-shell { position:relative; z-index:1; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-growth-hero { background:transparent; border:0; border-radius:0; box-shadow:none; padding:18px 16px 14px; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength-top { flex-direction:column; gap:8px; text-align:center; }
@@ -278,3 +279,25 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-note-read { fle
  html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-glyph { display:none; }
  html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-section-label { gap:4px; }
 }
+
+/* Owner 2026-12-02: full-width surfaces and one reading order. */
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-project-grid,.v2-pj-stack,.ii-grid2) { grid-template-columns:minmax(0,1fr)!important; width:100%; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-panel,.v2-project-card,.v2-pj-card,.ii-card,.ii-tabs,.ii-back-btn) { box-sizing:border-box; width:100%; min-width:0; align-self:stretch; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-project-grid :is(.v2-project-card,.v2-project-add) { min-height:0; height:auto; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-project-add { padding:20px 16px; }
+.v2-project-facts { display:flex; flex-direction:column; gap:8px; width:100%; min-width:0; }
+.v2-project-fact { display:flex; align-items:center; gap:8px; min-width:0; font-size:14px; line-height:20px; font-weight:400; color:var(--v2-text-2); }
+.v2-project-fact svg { flex:none; color:var(--v2-text-3); }
+.v2-project-fact > span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.v2-project-fact[data-fact="status"] { color:var(--v2-text); font-weight:500; }
+.v2-project-fact[data-fact="resources"] { font-size:12px; color:var(--v2-text-3); }
+.v2-project-progress-empty { display:block; height:32px; flex:none; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-30d-home-progress i[data-state="today"],.v2-goal-cells i[data-progress-current]) { outline:none; outline-offset:0; box-shadow:inset 0 0 0 1px var(--v2-text); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-bottom-fade { display:none!important; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-stack { font-family:var(--v2-font); font-size:14px; line-height:1.5; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.ii-h,.ii-plan-text > b) { font-size:15px; line-height:21px; font-weight:500; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-plan-text p { font-size:14px; line-height:22px; color:var(--v2-text-2); }
+html[data-theme] .v2-root[data-design="landscape"] .ii-plan-text mark { background:transparent; color:var(--v2-primary); font-weight:600; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-plan-evidence { display:block; margin-top:8px; color:var(--v2-text-3); font-size:12px; line-height:18px; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.ii-big,.ii-outlook-num,.ii-gauge-num) { font-weight:400; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-back-btn { justify-content:center; }

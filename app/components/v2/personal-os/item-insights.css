@@ -147,10 +147,7 @@ html[data-motion="reduce"] .ii-gauge-fill { transition: none; }
 .ii-cite { margin: 0; overflow: hidden; font-size: 11.5px; line-height: 16px; color: var(--v2-text-3); white-space: nowrap; text-overflow: ellipsis; }
 .ii-cite b { color: var(--v2-text-2); }
 
-.ii-pin { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--v2-primary) 12%, var(--v2-surface)); border: 1px dashed color-mix(in srgb, var(--v2-primary) 45%, transparent); color: var(--v2-primary); }
-.ii-pin > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ii-pin b { color: var(--v2-text); font-size: 14px; }
-.ii-pin span { font-size: 12.5px; line-height: 17px; color: var(--v2-text-2); }
+
 
 .ii-tabs { position: sticky; top: calc(env(safe-area-inset-top) + 4px); z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--v2-seg-bg) 55%, var(--v2-bg)); box-shadow: 0 6px 16px -10px rgb(0 0 0 / .35); scroll-margin-top: 12px; }
 .ii-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--v2-text-2); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
@@ -210,8 +207,7 @@ html[data-motion="reduce"] .ii-gauge-fill { transition: none; }
 .ii-plan-text b { display: block; font-size: 15.5px; line-height: 21px; color: var(--v2-text); }
 .ii-plan-text p { margin: 4px 0 0; font-size: 13.5px; line-height: 20px; color: var(--v2-text-2); }
 .ii-plan-text small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--v2-text-3); }
-.ii-plan-pin { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; }
-.ii-plan-pin[aria-pressed="true"] { background: var(--v2-primary); border-color: var(--v2-primary); color: var(--v2-on-primary); }
+
 
 .ii-notes { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ii-notes li { display: flex; gap: 10px; }

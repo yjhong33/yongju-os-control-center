@@ -77,11 +77,13 @@ function scanLandscape(expectedArc){
  }
  const growth=root.querySelector('.ii-growth-content');
  if(growth){
+  if(root.querySelector('.ii-plan-pin,.ii-pin'))bad.push('removed rule-pinning returned');
+  if(getComputedStyle(root,'::before').backdropFilter!=='none')bad.push('scene blur filters content or dock');
   if(root.querySelector('.ii-history-calendar,.ii-hero-tabs,.ii-hero-indicator'))bad.push('removed habit calendar tab returned');
   if(growth.querySelector('.ii-curve-line')&&getComputedStyle(growth.querySelector('.ii-curve-line')).strokeDasharray!=='none')bad.push('observed growth curve is dashed or truncated');
   if(growth.querySelectorAll('.ii-stages li').length!==5)bad.push('growth stages are not the five garden stages');
   if(growth.querySelector('.ii-ring-track')?.getAttribute('d')!==expectedArc)bad.push('habit gauge differs from Home curve');
-  if(!getComputedStyle(root).backgroundImage.includes('rooted-tree.webp'))bad.push('habit growth lost its tree scene');
+  if(!getComputedStyle(root,'::before').backgroundImage.includes('rooted-tree.webp'))bad.push('habit growth lost its tree scene');
   if(/기간 내 최대|남은 실천을 모두 지킨 경우의 상한/.test(growth.textContent))bad.push('ambiguous forecast helper returned');
  }
  const hero=root.querySelector('.home-hero');

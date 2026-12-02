@@ -1,6 +1,6 @@
 "use client";
 import { useT } from "@/app/components/v2/settings/preferences";
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Archive, ChevronRight, FolderKanban, ListTodo, MoreHorizontal, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { ProjectTrash, useProjectDelete } from "@/app/components/v2/project/project-trash";
 import { periodLabel } from "@/lib/projects/period-label.mjs";
@@ -29,10 +29,11 @@ import { EmptyState } from "@/app/components/v2/icon-tile";
 import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "@/app/components/v2/shell-skeleton";
-import { ThirtyDaysProjectCard } from "@/app/components/v2/home/thirty-days-home-card";
+import ProjectCardFacts from "@/app/components/v2/project/project-card-facts";
+import { ThirtyDaysProjectCard, type ChallengeCardSummary } from "@/app/components/v2/home/thirty-days-home-card";
 import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
-import { isChallengeId, thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data";
+import { isChallengeId, thirtyDaysApi, type Challenge, type TodayItem } from "@/app/components/v2/personal-os/thirty-days-data";
 // Personal OS (30-day experiment) lives in this shell as ?view=experiment, so no new worker route is needed.
 const PersonalOsScreen = dynamic(() => import("@/app/components/v2/personal-os/personal-os-screen"), { ssr: false, loading: ({ error, retry }) => <ShellSkeleton active="projects" error={error} retry={retry} /> });
 
@@ -74,7 +75,13 @@ export default function ProjectsScreen() {
     setParams(readParams());
     if (!replace) window.scrollTo({ top: 0 });
   }, []);
+  useProjects(); // Start goal summaries alongside the page and habit summary reads.
   const life = usePrivateRead<LifeRead>("/api/life?view=life");
+  const habitToday = usePrivateRead<{date:string; challenges:Challenge[]; items:TodayItem[]}>("/api/life/30days/today");
+  const habitSummaries = useMemo(() => Object.fromEntries((habitToday.data?.challenges ?? []).map(c => {
+    const items = habitToday.data!.items.filter(i => i.challengeId === c.id);
+    return [c.id, { dayNumber:c.dayNumber, totalDays:c.totalDays, startDate:c.start, endDate:c.end, done:items.filter(i=>i.done).length, total:items.length, nextAction:items.find(i=>!i.done)?.label ?? null }];
+  })), [habitToday.data]);
   const library = usePrivateRead<{ items: LibraryItem[] }>("/api/library");
   const moduleLinksRead=usePrivateRead<{ok:boolean;links:ModuleLink[]}>('/api/project-modules');
   const moduleLinks=moduleLinksRead.data?.links??null;
@@ -91,7 +98,7 @@ export default function ProjectsScreen() {
 
   // Active Curlio project names, offered as the experiment task's project label (it stays a label until the API links ids).
   if (params.view === "experiment") return <PersonalOsScreen onBack={() => navigate({})} projectTitles={(life.data?.life.projects ?? []).filter(p => !p.archivedAt && p.status === "active").map(p => p.title)} />;
-  if (!life.data) return <AppShell active="projects"><PrivateReadState read={life} /></AppShell>;
+  if (!life.data || (!params.id && !params.module && life.data.life.projects.some(p=>isChallengeId(p.id)) && habitToday.loading && !habitToday.data)) return <AppShell active="projects"><PrivateReadState read={life.data ? habitToday : life} /></AppShell>;
   const { goals, journal } = life.data.life;
   const projects = withOverrides(life.data.life.projects);
   const libraryItems = library.data?.items ?? [];
@@ -112,7 +119,7 @@ export default function ProjectsScreen() {
       {params.id && !project ? <MissingProject />
         : project ? <ProjectDetail key={project.id} project={project} journal={journal} library={libraryItems} lamEntries={life.data.lamEntries} moduleId={moduleId} params={params} navigate={navigate} />
         : params.module && moduleId ? <ModulePage moduleId={moduleId} linkedProjectId={linkedProject?.projectId??null} projects={projects} journal={journal} lamEntries={life.data.lamEntries} library={libraryItems} params={params} navigate={navigate} />
-        : <ProjectsList projects={projects} goals={goals} journal={journal} library={libraryItems} moduleLinks={moduleLinks??[]} openNew={params.new === "1"} navigate={navigate} />}
+        : <ProjectsList habitSummaries={habitSummaries} projects={projects} goals={goals} journal={journal} library={libraryItems} moduleLinks={moduleLinks??[]} openNew={params.new === "1"} navigate={navigate} />}
     </AppShell>
   );
 }
@@ -125,7 +132,7 @@ export function NavLink({ to, navigate, className, children, label, pc }: { to: 
   return <a href={href(to)} className={className} onClick={onClick} aria-label={label} data-pc={pc}>{children}</a>;
 }
 
-function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew, navigate }: { projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
+function ProjectsList({ habitSummaries, projects, goals, journal, library, moduleLinks, openNew, navigate }: { habitSummaries: Record<string,ChallengeCardSummary>; projects: Project[]; goals: Goal[]; journal: Journal[]; library: LibraryItem[]; moduleLinks:ModuleLink[]; openNew: boolean; navigate: (p: Params) => void }) {
   const [adding, setAdding] = useState(openNew);
   const t = useT();
   // Open the new-project flow and bring it into view (2026-11-26, user: "새 프로젝트를 누르면 상단으로"). The scroll runs
@@ -176,7 +183,7 @@ function ProjectsList({ projects, goals, journal, library, moduleLinks, openNew,
   };
   const { gridRef, shown: dragShown, lifted, pressing, onPointerDown } = useGridDrag(ordered.map(p => p.id), commitOrder);
   const byId = new Map(ordered.map(p => [p.id, p]));
-  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} pace={paceOf(execution[project.id])} progress={execution[project.id]?.progress ?? null} navigate={navigate}/>;
+  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" summary={habitSummaries[project.id]} materials={library.filter(i=>i.projectId===project.id).length} notes={journal.filter(i=>i.projectId===project.id).length} />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} pace={paceOf(execution[project.id])} progress={execution[project.id]?.progress ?? null} navigate={navigate}/>;
   return <>
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
@@ -201,28 +208,14 @@ function ProjectCard({ project, journal, library, linked, nextAction, pace = nul
   const { item: layout } = useDisplaySettings();
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
-  const latest = memos[0];
   const t = useT();
-  // Korean by default (2026-11-26, user screenshot: "Patent progress…", "LAM Onboarding", "10 materials").
-  const mod = linked ? PROJECT_MODULES[linked] : null;
-  const kind = mod ? t(mod.label, mod.labelKo) : null;
   const title = projectDisplayTitle(project.title);
-  const counts = [memos.length ? t(`${memos.length} ${memos.length === 1 ? "note" : "notes"}`, `메모 ${memos.length}개`) : null, materials.length ? t(`${materials.length} ${materials.length === 1 ? "material" : "materials"}`, `자료 ${materials.length}개`) : null].filter(Boolean);
-  // With tasks but no chosen next one, the card shows the count (C5) rather than asking to set one up.
-  const taskCount = !nextAction && progress && progress.total > 0 ? progress : null;
-  const empty = !project.description && !mod && !nextAction && !latest && !counts.length && !taskCount;
   return <NavLink to={{ id: project.id }} navigate={navigate} className="v2-project-card" pc={appearanceFor(layout, project.id).color}>
     {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
-    {pace && <GoalCells pace={pace} compact />}
-    {project.description ? <span className="v2-project-card-desc">{project.description}</span> : mod && <span className="v2-project-card-desc">{t(mod.summary, mod.summaryKo)}</span>}
-    {kind && kind !== title && <span className="v2-meta v2-project-card-kind">{kind}</span>}
-    {nextAction && <span className="v2-project-card-line"><ListTodo size={14} aria-hidden="true" /><span>{nextAction}</span></span>}
-    {!nextAction && latest && <span className="v2-meta v2-project-card-line"><NotebookPen size={13} aria-hidden="true" />{latest.title}</span>}
-    {counts.length > 0 && <span className="v2-meta v2-num">{counts.join(" · ")}</span>}
-    {/* An empty card (U2, 2026-11-26) says what to do next instead of staying blank; the tap opens the project's 할 일. */}
-    {taskCount && <span className="v2-meta v2-project-card-line v2-num"><ListTodo size={13} aria-hidden="true" />{t(`Tasks ${taskCount.done}/${taskCount.total}`, `할 일 ${taskCount.done}/${taskCount.total}`)}</span>}
-    {empty && <span className="v2-project-card-line v2-project-card-empty"><Plus size={14} aria-hidden="true" /><span>{t("Set the next task", "다음 할 일 정하기")}</span></span>}
+    {pace ? <GoalCells pace={pace} compact /> : <span className="v2-project-progress-empty" aria-hidden="true"/>}
+    <ProjectCardFacts status={progress ? t(`Tasks ${progress.done}/${progress.total}`, `할 일 ${progress.done}/${progress.total}`) : t("Loading…", "불러오는 중…")} next={nextAction} materials={materials.length} notes={memos.length}/>
+
   </NavLink>;
 }
 

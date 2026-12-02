@@ -7,6 +7,7 @@ import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, ChevronRight, RefreshCw } from "lucide-react";
+import ProjectCardFacts from "../project/project-card-facts";
 import ProjectSwatch from "../project/project-swatch";
 import { appearanceFor, useDisplaySettings } from "./display-settings";
 import { addDays } from "@/lib/personal-os/model.mjs";
@@ -72,10 +73,10 @@ export default function ThirtyDaysHomeCard() {
 export const notifyThirtyDaysChanged = () => window.dispatchEvent(new Event("curlio-30d-changed"));
 /** One shared read per challenge for every card on the page (Home grid, Projects list). The original experiment reuses the
  *  Home bootstrap; other challenges (Projects v2) read their period, then today's day. */
-type Summary = { dayNumber: number; totalDays: number; done: number; total: number; startDate: string; endDate: string };
-const summaryCache = new Map<string, { at: number; promise: Promise<Summary> }>();
+export type ChallengeCardSummary = { nextAction?: string | null; dayNumber: number; totalDays: number; done: number; total: number; startDate: string; endDate: string };
+const summaryCache = new Map<string, { at: number; promise: Promise<ChallengeCardSummary> }>();
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-async function readLegacy(): Promise<Summary> {
+async function readLegacy(): Promise<ChallengeCardSummary> {
   // Reuse the Home bootstrap's active + day when it covers today (HOME-BOOTSTRAP-01).
   const boot = await homeBootThirtyDays()?.catch(() => null);
   const section = boot && !boot.failed ? boot.section as { active: Awaited<ReturnType<typeof thirtyDaysApi.active>>; day: Awaited<ReturnType<typeof thirtyDaysApi.day>> } | null : null;
@@ -83,13 +84,13 @@ async function readLegacy(): Promise<Summary> {
   const { startDate, endDate } = active.experiment;
   const target = clampToPeriod(active.date, startDate, endDate, addDays);
   const day = section && section.day.date === target ? section.day : await thirtyDaysApi.day(active.experiment.id, target);
-  return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate, endDate };
+  return { dayNumber: active.experiment.dayNumber, totalDays: day.experiment.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, nextAction: day.items.find(item => !item.done)?.label ?? null, startDate, endDate };
 }
-async function readChallenge(id: string): Promise<Summary> {
+async function readChallenge(id: string): Promise<ChallengeCardSummary> {
   const c = await challengesApi.get(id);
   if (!c) throw new Error("unavailable");
   const day = await thirtyDaysApi.day(id, clampToPeriod(kstToday(), c.start, c.end, addDays));
-  return { dayNumber: c.dayNumber, totalDays: c.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, startDate: c.start, endDate: c.end };
+  return { dayNumber: c.dayNumber, totalDays: c.totalDays, done: day.items.filter(item => item.done).length, total: day.items.length, nextAction: day.items.find(item => !item.done)?.label ?? null, startDate: c.start, endDate: c.end };
 }
 function readSummary(projectId: string) {
   const hit = summaryCache.get(projectId);
@@ -99,18 +100,19 @@ function readSummary(projectId: string) {
   promise.catch(() => { summaryCache.delete(projectId); });
   return promise;
 }
-function useSummary(projectId: string) {
-  const [summary, setSummary] = useState<Summary | null>(null);
+function useSummary(projectId: string, provided?: ChallengeCardSummary) {
+  const [summary, setSummary] = useState<ChallengeCardSummary | null>(provided ?? null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (provided) return;
     let alive = true;
     const run = () => { readSummary(projectId).then(s => { if (alive) { setSummary(s); setFailed(false); } }, () => { if (alive) setFailed(true); }); };
     const timer = window.setTimeout(run, 0);
     const refresh = () => { summaryCache.delete(projectId); run(); };
     window.addEventListener("yongju-private-refresh", refresh); window.addEventListener("curlio-30d-changed", refresh);
     return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); window.removeEventListener("curlio-30d-changed", refresh); };
-  }, [projectId]);
-  return { summary, failed };
+  }, [projectId, provided]);
+  return { summary: provided ?? summary, failed: !provided && failed };
 }
 
 
@@ -142,9 +144,9 @@ export function ProgressCells({ total, day, grid = false, compact = false }: { t
   </span>;
 }
 
-export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId: string; name: string; variant: "home" | "projects" }) {
+export function ThirtyDaysProjectCard({ projectId, name, variant, summary: provided, materials, notes }: { projectId: string; name: string; variant: "home" | "projects"; summary?: ChallengeCardSummary; materials?: number; notes?: number }) {
   const t = useT();
-  const { summary, failed } = useSummary(projectId);
+  const { summary, failed } = useSummary(projectId, provided);
   const href = challengeHref(projectId);
   const { item: layout } = useDisplaySettings();
   const color = appearanceFor(layout, projectId).color;
@@ -153,11 +155,8 @@ export function ThirtyDaysProjectCard({ projectId, name, variant }: { projectId:
   const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
   const body = <>
     <ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid compact />
-    <span className="v2-30d-pj-row">
-      {summary ? <span className="v2-30d-pj-day v2-num">{status ? <b>{status}</b> : <><small>Day</small><b>{summary.dayNumber}</b><small>/{summary.totalDays}</small></>}</span>
-        : <span className="v2-30d-pj-day v2-meta">{failed ? t("Couldn’t load", "불러오지 못했어요") : t("Loading…", "불러오는 중…")}</span>}
-      {summary && <span className="v2-30d-pj-chip v2-num"><CalendarCheck size={12} aria-hidden="true" />{t("To do", "할 일")} <b>{summary.done}/{summary.total}</b></span>}
-    </span>
+    <ProjectCardFacts status={summary ? <>{status ?? `Day ${summary.dayNumber}/${summary.totalDays}`} · {t("To do", "할 일")} {summary.done}/{summary.total}</> : failed ? t("Couldn’t load", "불러오지 못했어요") : t("Loading…", "불러오는 중…")} next={summary?.nextAction || (summary && summary.total > 0 && summary.done === summary.total ? t("All done today", "오늘 실천 완료") : summary && summary.total === 0 ? t("No habits today", "오늘은 실천이 없어요") : null)} materials={materials} notes={notes}/>
+
 
   </>;
   if (variant === "projects") return <IntentLink href={href} className="v2-project-card v2-30d-pj" data-pc={color} aria-label={label}>

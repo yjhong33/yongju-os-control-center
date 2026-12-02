@@ -5,7 +5,7 @@ import {HABIT_STAGES,habitStageAt} from "@/lib/personal-os/habit-stages.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
-import { ArrowsClockwise, CalendarCheck, ChartLineUp, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, PushPin, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
+import { ArrowsClockwise, CalendarCheck, ChartLineUp, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
 import AppShell from "../app-shell";
 import CalendarSheet from "../calendar/calendar-sheet";
 import ThirtyDaysReport from "./thirty-days-report";
@@ -26,7 +26,7 @@ import "./item-insights.css";
  *    it), when it breaks (weekday, weather, cold days, the day after a miss, the reasons recorded), weekly rates and the
  *    whole period — each day opens its own record (weather, reasons, the day's reflection);
  *  - 다음 행동: tomorrow's outlook, one to three plans chosen from what the record shows (each with its evidence; one
- *    can be pinned as "나의 규칙"), and what the reflections said about this habit.
+ *    is shown as a read-only suggestion), and what the reflections said about this habit.
  * The second round (user: "go beyond the reference; think about what this app is for"): the app is a self-observation
  * experiment, so the page answers why and what next, not only how many. Counts and fixed templates over the existing
  * insights record, daily weather and reflections — no new API and no model call.
@@ -47,8 +47,6 @@ const weatherGroup = (w: DayWeather) => {
   return (share !== null && share >= 0.5) || (w.cloudCoverMean !== null && w.cloudCoverMean <= 40) ? "clear" : "cloudy";
 };
 
-const PIN_KEY = (id: string) => `yj-habit-plan:${id}`;
-const readPin = (id: string): { title: string; body: string } | null => { try { const v = localStorage.getItem(PIN_KEY(id)); return v ? JSON.parse(v) : null; } catch { return null; } };
 
 function CountUp({ value, ms = 900 }: { value: number; ms?: number }) {
   const [shown, setShown] = useState(() => (motionOff() ? value : 0));
@@ -159,7 +157,6 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
   const [day, setDay] = useState<string | null>(null);
-  const [pin, setPin] = useState<{ title: string; body: string } | null>(() => (typeof window === "undefined" ? null : readPin(itemId)));
   const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -223,7 +220,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const maxWeek = Math.max(1, ...s.weeks.map(w => w.rate ?? 0));
   const order = sun ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
   let n = 0; const delay = () => ({ ["--d" as string]: `${(n++) * 70}ms` });
-  const choosePin = (plan: { title: string; body: string } | null) => { setPin(plan); try { if (plan) localStorage.setItem(PIN_KEY(itemId), JSON.stringify(plan)); else localStorage.removeItem(PIN_KEY(itemId)); } catch { /* this visit only */ } };
+
   const switchTab = (next: Tab) => { setTab(next); tabsRef.current?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }); };
   const dayMiss = day ? misses.find(m => m.date === day) : null, dayNote = day ? notes.find(x => x.date === day) : null, dayWeather = day && weather ? weather[day] : null;
   const dayState = day ? model.row.byDate[day] === undefined ? "unknown" : s.grid.find(c => c.date === day)?.state : null;
@@ -256,9 +253,6 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · {line.text}{line.by && <span lang="en"> — {line.by}</span>}</p>
       </div>
       </section>
-
-      {pin && <section className="ii-pin ii-rise" style={delay()} aria-label="나의 규칙"><PushPin size={16} weight="fill" aria-hidden="true" /><div><b>{pin.title}</b><span>{pin.body}</span></div>
-        <button type="button" className="v2-icon-btn" aria-label="규칙 내리기" onClick={() => choosePin(null)}><X size={15} aria-hidden="true" /></button></section>}
 
       <div ref={tabsRef} className="ii-tabs ii-rise" style={delay()} role="tablist" aria-label="현황 보기">
         {([["glance", "한눈에"], ["pattern", "패턴"], ["next", "다음 행동"]] as const).map(([key, name]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTab(key)}>{name}{key === "next" && plans.length > 0 && <i className="v2-num">{plans.length}</i>}</button>)}
@@ -390,8 +384,8 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <h2 id="ii-plan-h" className="ii-h ii-h-out">이렇게 해 보세요</h2>
           {plans.length ? <ol className="ii-plans">{plans.map((p, i) => <li key={p.id} className="ii-card ii-plan" style={{ ["--i" as string]: i }}>
             <span className="ii-plan-n v2-num" aria-hidden="true">{i + 1}</span>
-            <div className="ii-plan-text"><b>{p.title}</b><p>{p.body}</p></div>
-            <button type="button" className="v2-btn ii-plan-pin" aria-pressed={pin?.title === p.title} onClick={() => choosePin(pin?.title === p.title ? null : { title: p.title, body: p.body })}><PushPin size={14} weight={pin?.title === p.title ? "fill" : "regular"} aria-hidden="true" />{pin?.title === p.title ? "나의 규칙" : "규칙으로 정하기"}</button>
+            <div className="ii-plan-text"><b>{p.title}</b><p>{highlight(p.body, ["가장 작은 단위", "바로 뒤", "2분", "먼저", "다음 날", "쉬운 쪽부터", "강도를 조금", "새 습관", "하나만"], 0)}</p><small className="ii-plan-evidence">{p.evidence}</small></div>
+
           </li>)}</ol> : <p className="ii-card ii-meta">기록이 더 쌓이면 이 습관에 맞는 방법을 찾아 드려요.</p>}
         </section>
 
@@ -430,8 +424,8 @@ function FinishBar({ finish }: { finish: ReturnType<typeof finishLine> }) {
 }
 
 /** The body with this habit's words marked. */
-function highlight(body: string, words: string[]) {
-  const text = body.length > 140 ? `${body.slice(0, 140)}…` : body;
+function highlight(body: string, words: string[], limit = 140) {
+  const text = limit && body.length > limit ? `${body.slice(0, limit)}…` : body;
   const re = new RegExp(`(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
   return text.split(re).map((part, i) => (words.includes(part) ? <mark key={i}>{part}</mark> : part));
 }

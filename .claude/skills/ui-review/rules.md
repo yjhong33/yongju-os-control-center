@@ -63,6 +63,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **L18 Direct habit growth** (2026-12-02): habit detail opens directly on its growth index without the dedicated calendar tab, pager or dots. Slightly soften only the tree backdrop for readability. Lift Home checks 8px by reducing hero bottom padding.
 
+- **L19 Full-width project surfaces** (2026-12-02): use shared page gutters and one full-width card per row; project summaries read status → next task → resources. Habit and goal current cells share the same inset border and pulse. Load active habit summaries in parallel with the list, without per-card serial reads.
+- **L20 Readable suggestions** (2026-12-02): no habit rule-pinning action or pinned block; suggestions emphasize an actionable phrase and their existing evidence. Home supplies the font/body/meta scale. Blur only the painted scene, never a backdrop covering dock or text; no bottom haze layer.
+
 ## V — Colour and visuals
 
 - **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Dark only uses deep blue-green surfaces (2026-12-01). Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.

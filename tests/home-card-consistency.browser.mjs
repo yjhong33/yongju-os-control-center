@@ -27,7 +27,7 @@ try{
  for(const {width,locale,large} of cases){
   const c=await b.newContext({viewport:{width,height:950},isMobile:width<500,hasTouch:true});
   await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
-  await c.addInitScript(({locale,large})=>localStorage.setItem('yj-prefs',JSON.stringify({english:locale==='en',textSize:large?'large':'default'})),{locale,large});
+  await c.addInitScript(({locale,large})=>location.protocol==='http:'&&localStorage.setItem('yj-prefs',JSON.stringify({english:locale==='en',textSize:large?'large':'default'})),{locale,large});
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(origin);await p.locator(`.v2-pj-card[data-project-row="${goalId}"] .v2-goal-cells i`).first().waitFor();await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-period-badge`).waitFor();
   const bad=await p.evaluate(()=>{
@@ -44,11 +44,19 @@ try{
   const geometry=await p.evaluate(ids=>ids.map(id=>{const card=document.querySelector(`.v2-pj-card[data-project-row="${id}"]`),top=card.querySelector('.v2-pj-top').getBoundingClientRect(),grid=card.querySelector('.v2-30d-home-progress,.v2-goal-cells').getBoundingClientRect(),cell=card.querySelector('.v2-30d-home-progress i,.v2-goal-cells i').getBoundingClientRect();return{offset:grid.top-top.top,gap:grid.top-top.bottom,cellWidth:cell.width,cellHeight:cell.height};}),[pid,goalId]);
   for(const key of ['offset','gap','cellWidth','cellHeight'])assert.ok(Math.abs(geometry[0][key]-geometry[1][key])<1.1,`${key}: ${JSON.stringify(geometry)}`);
   assert.equal(await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-period-badge`).innerText(),'30D');
-  assert.ok((await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-30d-pj-chip`).innerText()).includes(locale==='en'?'To do':'할 일'));
+  assert.ok((await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-fact[data-fact="status"]`).innerText()).includes(locale==='en'?'To do':'할 일'));
   // The mentor wraps complete short sentences first, but a long sentence still fits the viewport.
   const prose=await p.evaluate(()=>{const el=document.querySelector('.v2-mentor-text');if(!el)return null;el.innerHTML='<span class="v2-sentence">오늘도 한 걸음이면 충분해요. </span><span class="v2-sentence">내일도 함께해요.</span>';const spans=[...el.children];return spans.map(x=>({w:x.clientWidth,scroll:x.scrollWidth,display:getComputedStyle(x).display}));});if(prose)assert.ok(prose.every(x=>x.w>=x.scroll&&x.display==='inline-block'));
   await p.locator('.v2-pj-stack').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/home-${width}-${locale}${large?'-large':''}.png`,fullPage:true});
-  await p.goto(origin+'/projects');await p.locator('.v2-project-card .v2-goal-cells i').first().waitFor();
+  await p.goto('about:blank');
+  const projectReads=[];let onProjects=true;p.on('request',request=>{if(onProjects&&request.method()==='GET')projectReads.push(new URL(request.url()).pathname);});
+  if(width===390&&locale==='ko')await p.route('**/api/life/30days/today',async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
+  await p.goto(origin+'/projects');await p.locator('.v2-project-card .v2-goal-cells i').first().waitFor();await p.locator('.v2-30d-pj .v2-period-badge').first().waitFor();onProjects=false;
+  assert.ok(projectReads.includes('/api/life/30days/today'),'aggregate habit read starts with list');assert.equal(projectReads.filter(path=>/\/30days\/(active|projects\/[^/]+(?:\/day)?)$/.test(path)).length,0,`active cards require no per-card period/day waterfall: ${JSON.stringify(projectReads)}`);
+  const anatomy=await p.locator('.v2-project-card').evaluateAll(cards=>cards.map(card=>({facts:[...card.querySelectorAll('[data-fact]')].map(el=>el.dataset.fact),width:card.getBoundingClientRect().width,parent:card.closest('.v2-project-grid').getBoundingClientRect().width,status:card.querySelector('[data-fact=status]')?.textContent})));
+  for(const card of anatomy){assert.deepEqual(card.facts,['status','next','resources']);assert.ok(Math.abs(card.width-card.parent)<1,'one full-width card per row');assert.doesNotMatch(card.status,/Loading|불러오는/);}
+  const markers=await p.locator('.v2-project-card .v2-30d-home-progress i[data-state=today],.v2-project-card .v2-goal-cells i[data-progress-current]').evaluateAll(cells=>cells.map(el=>{const c=getComputedStyle(el);return{outline:c.outlineStyle,shadow:c.boxShadow,animation:c.animationDuration};}));assert.ok(markers.length>=2);for(const marker of markers){assert.equal(marker.outline,'none');assert.equal(marker.animation,'2.4s');assert.match(marker.shadow,/inset/);}
+
   const cards=p.locator('.v2-project-card');const sampled=[];for(let i=0;i<await cards.count();i++){const card=cards.nth(i);if(!await card.locator('.v2-goal-cells,.v2-30d-home-progress').count())continue;sampled.push(await card.evaluate(el=>{const top=el.querySelector('.v2-project-card-top').getBoundingClientRect(),grid=el.querySelector('.v2-goal-cells,.v2-30d-home-progress').getBoundingClientRect();return grid.top-top.bottom;}));}
   assert.ok(sampled.length>=2);assert.ok(Math.max(...sampled)-Math.min(...sampled)<1.1,`Projects gaps ${sampled}`);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.screenshot({path:`${out}/projects-${width}-${locale}${large?'-large':''}.png`,fullPage:true});await c.close();console.log(width,locale,large?'large':'default','headers, dock and card geometry passed');
