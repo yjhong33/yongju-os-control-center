@@ -2,8 +2,8 @@
 
 ## Outcome
 
-- 상태: Implementation and final local verification complete; exact personal activation proof follows CI.
-- Habit and goal cards now show calendar-period elapsed, with a clear label, percentage and inclusive day fraction. Their Home footers share label/number/day baselines and bottom insets. Friends deployment remains excluded.
+- 상태: Period metric deployed; compact chapter tabs implemented and locally verified, with final activation proof to follow CI.
+- Habit and goal cards now show calendar-period elapsed, with a clear label, percentage and inclusive day fraction. Their Home footers share label/number/day baselines and bottom insets. Friends deployment remains excluded. Records/Insights now use unframed icon/label tabs, a soft selected tint and a 44px touch row (previously 66px).
 
 ## 변경 파일
 
@@ -27,6 +27,12 @@
 | Check independence | Pass | Actual synthetic check count changes 0/3 → 1/3 → 0/3 while period stays 20/30 = 67%; goal day 1/90 = 1% or 90/90 = 100% despite 4/6 completed tasks |
 | Polish / spacing / design browsers | Pass | Cross-screen audit including safe areas, dark-only, copy, focus and controls |
 | Visual review | Pass | Mobile, English Large and 100% screenshots; synthetic fixtures only |
+
+## First personal activation
+
+- Source `6e257c45c1b6bbbb6a8ce4a3d5ab1d5e7e751d89`, Actions `46991334804`: success; 857 tests passed, 0 failed.
+- Active Worker `6b88159e-05fd-4f4e-bc88-db98fb3fc43b`; exact-source Secret/D1 binding checks passed. UI run `46991334884` also succeeded.
+- Compact-tab follow-up removes only the large frame; keyboard, swipe, selection and motion remain. Production build/types and all three UI audits passed. The full Home → Insights → Habit → Back flow passed at 390px Korean and 320px English Large, including unframed geometry, selected tint and retained gestures/motion.
 
 ## 완료조건 판정
 

@@ -124,11 +124,12 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-30d-pj-body 
  .v2-pj-stack .v2-project-percent > strong { font-size:32px; }
 }
 
-/* Chapters hang from the scenery like bookmarks; the duplicate period sticks are gone. */
+/* Unframed chapter labels with a soft selected tint; keep the 44px invisible touch area. */
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover.v2-30d-cover { min-height:clamp(250px,38svh,340px); }
-html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs { gap:8px; margin:0; padding:0 0 8px; border:0; background:var(--v2-bg); }
-html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs > button { min-height:58px; padding:10px 12px 18px; border:0; border-top:1px solid var(--v2-line); background:color-mix(in srgb,var(--v2-surface) 55%,transparent); border-radius:10px 10px 0 0; clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%); transition:background-color 220ms ease,color 220ms ease; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs > button[aria-selected="true"] { background:var(--v2-surface-2); color:var(--v2-primary); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs { gap:4px; margin:0; padding:0; border:0; background:transparent; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs > button { min-height:44px; height:44px; padding:0 12px; border:0; background:transparent; border-radius:0; clip-path:none; transition:color 220ms ease; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-tabs > button[aria-selected="true"] { background:radial-gradient(ellipse 60px 18px at center,color-mix(in srgb,var(--v2-primary) 14%,transparent),transparent 100%); color:var(--v2-primary); }
+.v2-30d-panes .record-discovery { scroll-margin-top:50px; }
 .v2-30d-tabs > button[aria-selected="true"] svg { animation:culio-tab-pop 460ms cubic-bezier(.2,1.4,.4,1); }
 .v2-30d-tabs .v2-30d-tab-ink { display:none; }
 
