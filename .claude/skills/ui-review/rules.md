@@ -146,3 +146,5 @@ P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the conti
 - **L27 Aligned period metric** (2026-12-03): mixed Home habit/goal cards share label, number and day-fraction baselines at the same bottom inset. Growing habit bodies push the shared footer to the bottom; extra task rows or a missing period cannot shift the number. Verify ko/en and narrow Large text, including 100%.
 
 - **L28 Unframed chapter tabs** (2026-12-03 owner revision): Records / Insights keep only icon and label with a small soft selected tint. Remove bookmark cuts, borders and large filled surfaces; 44px row/touch targets, keyboard focus and swipe behavior remain. This supersedes L25’s bookmark shape.
+
+- **L29 Portrait insight previews** (2026-12-03 owner): insight topic cards stack vertically, each with a real scenic image and overlaid representative graph/data. Use portrait proportions, app-scale sans typography (22px titles, 32px metrics), legible dark gradients, no carousel arrows/count. Supersedes the horizontal-preview collection in earlier rules; tap-to-detail and Back/focus remain.

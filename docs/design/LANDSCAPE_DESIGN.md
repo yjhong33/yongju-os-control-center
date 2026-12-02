@@ -66,3 +66,7 @@ Rain refinement: deterministic random per-drop channels provide independently ph
 Owner clarification: the card's large percentage is calendar period elapsed, for both habit and goal projects. Day 10 of 30 = 33%, with an explicit Period elapsed label and 10/30-day fraction; future/finished periods clamp to 0/100 and missing dates remain unknown. Daily/task completion counts retain their separate meaning. All mixed Home card footers share label/number/fraction baselines and bottom insets regardless of body length.
 
 Latest chapter-tab revision: remove the bookmark shape and all framing. Keep icon/label in a 44px row (formerly 66px including padding), with only a narrow soft radial tint around the selected label; preserve accessible focus, arrow keys and swipe navigation.
+
+### Portrait insight cards — owner revision 2026-12-03
+
+Insight previews now form one vertical list of portrait 4:5 cards, with 16px gaps and a readable 560px maximum desktop width. Locally hosted alpine dusk, rooted tree and newly generated meadow dawn scenes carry the app’s quiet mineral palette. A dark gradient supports chart/text contrast without replacing the image. Titles use 22px/500, data 32px/400, units 14px, copy 12px in the platform font. No carousel arrows/count; each entire card opens its existing focused detail chapter. Existing chart/press animation and reduced-motion settings remain. Meadow art was generated for this app from a landscape-only prompt; no reference screenshot/UI or third-party branding is embedded.

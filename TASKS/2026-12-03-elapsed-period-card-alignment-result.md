@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Period metric deployed; compact chapter tabs implemented and locally verified, with final activation proof to follow CI.
+- 상태: Complete: period metric and compact chapter tabs deployed to the personal app.
 - Habit and goal cards now show calendar-period elapsed, with a clear label, percentage and inclusive day fraction. Their Home footers share label/number/day baselines and bottom insets. Friends deployment remains excluded. Records/Insights now use unframed icon/label tabs, a soft selected tint and a 44px touch row (previously 66px).
 
 ## 변경 파일
@@ -55,6 +55,12 @@
 - Existing personal app only; friends remains untouched. No API/schema/resource/cost/permission changes, real record writes/deletion or external messages.
 - Verification writes only to isolated synthetic D1 fixtures. No secret values stored; no additional approval needed.
 
+## Final personal activation
+
+- Compact-tab source `c12b6bc818df326584f682b0b3b50d9adb2f9d92`, deployment run `46993390502`, job `143866150336`: success; 857/857 tests, 0 failed.
+- Worker `95a4b905-18ce-4e5d-a565-6f3afa7a0493` passed exact-source Secret/D1 binding checks; private access check succeeded. UI run `46993390497` succeeded.
+- Friends retained `ad0c7f693cfd43500c648278f56678fa9b964085`. Owner notified immediately after activation.
+
 ## 후속 작업
 
-- Record exact-source personal CI and activation, then always notify the owner of completion.
+- None for this scope. The owner subsequently requested portrait scenic insight previews in a separate Ready task.
