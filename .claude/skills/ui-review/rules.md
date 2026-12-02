@@ -148,3 +148,7 @@ P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the conti
 - **L28 Unframed chapter tabs** (2026-12-03 owner revision): Records / Insights keep only icon and label with a small soft selected tint. Remove bookmark cuts, borders and large filled surfaces; 44px row/touch targets, keyboard focus and swipe behavior remain. This supersedes L25’s bookmark shape.
 
 - **L29 Portrait insight previews** (2026-12-03 owner): insight topic cards stack vertically, each with a real scenic image and overlaid representative graph/data. Use portrait proportions, app-scale sans typography (22px titles, 32px metrics), legible dark gradients, no carousel arrows/count. Supersedes the horizontal-preview collection in earlier rules; tap-to-detail and Back/focus remain.
+
+- **L30 Quiet project marks** (2026-12-03 owner): project icon graphics are original thin-line abstract glyphs on soft circles, not vivid square mini-scenes/emoji. Use only four visible low-chroma families (mist/moss/sand/stone), clear selected/focus states and 44px targets. Preserve legacy stored keys; retired rose renders in the sand family.
+
+- P1 mineral exception under L30: the exact approved low-chroma project colour and its existing past-cell 55% mix are intentional, including sand/stone. Keep rejecting unrelated warm surfaces. The audit checks the actual approved token and exact computed blend rather than exempting whole cards/screens.

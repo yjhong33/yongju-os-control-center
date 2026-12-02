@@ -85,10 +85,10 @@ html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-c
  --project-tint:#1e3746; --project-glow:#7daac3;
  background:radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--project-glow) 17%,transparent),transparent 70%),linear-gradient(130deg,#1b2a30 5%,var(--project-tint));
 }
-html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="green"] { --project-tint:#203d37; --project-glow:#9bcab7; }
-html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="amber"] { --project-tint:#393b2b; --project-glow:#d0c695; }
-html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="violet"] { --project-tint:#30364a; --project-glow:#b6b1d0; }
-html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="rose"] { --project-tint:#3a3037; --project-glow:#c1a4ad; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="green"] { --project-tint:#243834; --project-glow:#b3c2b9; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="amber"] { --project-tint:#34352f; --project-glow:#c7bead; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="violet"] { --project-tint:#30343b; --project-glow:#c0bec8; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card)[data-pc="rose"] { --project-tint:#34352f; --project-glow:#c7bead; }
 .v2-project-facts { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; }
 .v2-project-fact { grid-column:1; }
 .v2-project-fact[data-fact="status"] { grid-column:1/-1; }
@@ -192,3 +192,23 @@ html[data-motion="reduce"] .insight-teaser:active { scale:1; }
 
 @media (prefers-reduced-motion:reduce) { .insight-teaser-scene { transition:none; transform:none!important; } }
 html[data-motion="reduce"] .insight-teaser-scene { transition:none; transform:none!important; }
+
+/* Four low-chroma mineral families; retired rose retains its saved key in the sand family. */
+html[data-theme] .v2-root[data-design="landscape"] {
+ --v2-pc-blue:#81969e; --v2-pc-blue-ink:#becdd1;
+ --v2-pc-green:#879c92; --v2-pc-green-ink:#bfcec5;
+ --v2-pc-amber:#a99c86; --v2-pc-amber-ink:#d1c9bb;
+ --v2-pc-violet:#96929f; --v2-pc-violet-ink:#ccc8d1;
+ --v2-pc-rose:var(--v2-pc-amber); --v2-pc-rose-ink:var(--v2-pc-amber-ink);
+}
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-row:not(.v2-preset-scroll) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset { min-width:44px; border-color:transparent; background:transparent; box-shadow:none; padding:8px 2px; gap:8px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face {
+ width:34px; height:34px; border-radius:50%; background:color-mix(in srgb,var(--pc) 14%,var(--v2-bg)); color:var(--pc-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 12%,transparent); transition:background-color 220ms ease,box-shadow 220ms ease;
+}
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-color { background:color-mix(in srgb,var(--pc) 58%,var(--v2-bg)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-face { box-shadow:0 0 0 2px var(--v2-surface),0 0 0 3px var(--pc-ink); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-name { font-weight:500; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face > svg { stroke-width:1.35; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-tile[data-icon] { border-radius:50%; color:var(--pc-ink); background:color-mix(in srgb,var(--pc) 12%,var(--v2-bg)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 10%,transparent); }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pc-symbol,.v2-tile[data-icon]>svg) { filter:drop-shadow(0 2px 4px rgb(0 0 0 / .14)); stroke-width:1.35; }

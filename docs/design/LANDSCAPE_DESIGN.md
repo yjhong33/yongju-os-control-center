@@ -70,3 +70,7 @@ Latest chapter-tab revision: remove the bookmark shape and all framing. Keep ico
 ### Portrait insight cards — owner revision 2026-12-03
 
 Insight previews now form one vertical list of portrait 4:5 cards, with 16px gaps and a readable 560px maximum desktop width. Locally hosted alpine dusk, rooted tree and newly generated meadow dawn scenes carry the app’s quiet mineral palette. A dark gradient supports chart/text contrast without replacing the image. Titles use 22px/500, data 32px/400, units 14px, copy 12px in the platform font. No carousel arrows/count; each entire card opens its existing focused detail chapter. Existing chart/press animation and reduced-motion settings remain. Meadow art was generated for this app from a landscape-only prompt; no reference screenshot/UI or third-party branding is embedded.
+
+### Quiet project glyphs — owner revision 2026-12-03
+
+Projects share ten original 24px SVG line marks, kept intentionally symbolic and drawn with 1.35px round strokes. Cards, headers and all three project appearance pickers use soft circular surfaces close to the scenic background, without bright miniature landscape tiles. Four visible mineral colours are mist (#81969e), moss (#879c92), sand (#a99c86), stone (#96929f), with lighter desaturated ink. Selection is a fine circular ring; keyboard focus remains distinct. Stored rose values remain valid and visually join sand without migration or automatic writes. Icon keys/labels and stable default hashing are unchanged.

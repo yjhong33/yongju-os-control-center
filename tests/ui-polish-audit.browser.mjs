@@ -27,12 +27,21 @@ function scanPalette(){
  // grey in Light (and a warm brown in either) is still a leftover.
  const dark=document.documentElement.dataset.theme==='dark';
  const off=v=>{const m=v&&v.match(/[\d.]+/g);if(!m)return false;const k=/^color\(srgb/.test(v)?255:1;const [r,g,bb]=m.slice(0,3).map(x=>Number(x)*k),a=m[3]===undefined?1:Number(m[3]);if(a<.35)return false;const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);if(mx<=30||mn>=236)return false;return (!dark&&mx-mn<8)||(bb<r&&mx-mn<30&&mx<200);};
+ // Owner 2026-12-03 explicitly chose muted mineral project colours. Permit only the
+ // exact approved project-cell mix, never arbitrary warm surfaces elsewhere.
+ const mineralPast=(el,v)=>{
+  if(!el.matches('.v2-30d-home-progress i[data-state="past"]'))return false;
+  const card=el.closest('.v2-30d-pj[data-pc]');if(!card)return false;
+  const expected={blue:'#81969e',green:'#879c92',amber:'#a99c86',violet:'#96929f',rose:'#a99c86'};
+  if(getComputedStyle(el).getPropertyValue('--pc').trim().toLowerCase()!==expected[card.dataset.pc])return false;
+  const probe=document.createElement('span');probe.style.cssText='display:none;background:color-mix(in srgb,var(--pc) 55%,var(--v2-line))';el.parentElement.append(probe);const match=getComputedStyle(probe).backgroundColor===v;probe.remove();return match;
+ };
  const found=new Set();
  for(const el of document.querySelectorAll('.v2-root *, .v2-sheet-layer *, dialog, dialog *, .v2-pop, .v2-pop *')){
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)===0)continue;
   const ownText=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
   for(const [k,v] of [['background',cs.backgroundColor],['text',ownText?cs.color:''],['border',cs.borderTopStyle!=='none'&&parseFloat(cs.borderTopWidth)>0?cs.borderTopColor:'']])
-   if(off(v))found.add(`${k} ${v} on ${el.tagName.toLowerCase()}.${String(el.className).split(' ').filter(Boolean).slice(0,2).join('.')}`);
+   if(off(v)&&!(k==='background'&&mineralPast(el,v)))found.add(`${k} ${v} on ${el.tagName.toLowerCase()}.${String(el.className).split(' ').filter(Boolean).slice(0,2).join('.')}`);
  }
  return [...found];
 }

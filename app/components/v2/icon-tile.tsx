@@ -17,7 +17,7 @@ export default function IconTile({ icon: Icon, tone = 1, size = "md" }: { icon: 
 export function ProjectTile({ projectId, size = "md" }: { projectId: string; size?: "sm" | "md" | "lg" }) {
   const look = appearanceFor(useDisplaySettings().item, projectId);
   const Icon = ICONS[look.icon].icon;
-  return <span className={`v2-tile v2-tile-${size}`} data-color={look.color} data-icon={look.icon} aria-hidden="true"><Icon size={size === "sm" ? 15 : size === "lg" ? 24 : 18} strokeWidth={2} /></span>;
+  return <span className={`v2-tile v2-tile-${size}`} data-color={look.color} data-pc={look.color} data-icon={look.icon} aria-hidden="true"><Icon size={size === "sm" ? 15 : size === "lg" ? 24 : 18} strokeWidth={2} /></span>;
 }
 
 /** Project kind → icon and tone. Based on the explicit module link (never on the title). */

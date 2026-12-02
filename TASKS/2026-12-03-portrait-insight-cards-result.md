@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: implemented and locally verified; personal activation in progress.
+- Status: Complete: implemented, verified and deployed to the personal app.
 - Horizontal previews become a vertical stack of portrait cards with actual image backdrops, representative data/graphics and tap-to-detail. Large data shrinks from 54px to 32px; titles/units/meta follow the app's sans typography. Compact chapter tabs and elapsed-period card metrics remain.
 
 ## 변경 파일
@@ -19,7 +19,7 @@
 - Native vertical scrolling, modal charts, browser Back, habit drill-in/return and retained/reduced motion passed.
 - Polish, spacing and design browser audits passed across their existing screen/dialog/sheet matrix.
 - Visual review: 320px card and complete 390px four-card collection; background contrast, bar/meter/arc composition and smaller typography checked. Newly generated meadow asset is served successfully.
-- Exact-source personal activation proof follows CI.
+- Personal Actions `46994772165` / job `143871071348` succeeded: 857 tests passed, 0 failed. Exact source `97a55f1db82c7e35990d1f49fa6b8f189d677ff4` activated as Worker `53d6098f-8f1c-4fb4-b404-2f9d58a7565d`; Secret/D1 binding and private-access checks passed. UI run `46994772249` also succeeded.
 
 ## 완료조건 판정
 
@@ -28,7 +28,7 @@
 - [x] Data/title sizes and fonts are consistent with the app.
 - [x] Detail chapters, animations, reduced-motion and Back/focus behaviour preserved in implementation.
 - [x] Final mobile/desktop visual/interaction checks.
-- [ ] Exact-source personal activation proof.
+- [x] Exact-source personal activation proof.
 
 ## 가정
 
@@ -44,4 +44,4 @@
 
 ## 후속 작업
 
-- Complete verification and exact-source personal activation, notify owner immediately after deployment.
+- Owner notified after activation. Friends retained `ad0c7f693cfd43500c648278f56678fa9b964085`. Subsequent muted project glyph request is tracked separately.

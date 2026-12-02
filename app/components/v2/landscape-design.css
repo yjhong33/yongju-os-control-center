@@ -176,7 +176,7 @@ html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-stack .v2-pj-card,
 html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-top,.v2-project-grid .v2-project-card-top) { min-height:56px; padding:0; margin:0; gap:6px; align-items:flex-start; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-head { padding:0; width:100%; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-headline { display:flex; flex-wrap:wrap; gap:6px; padding:0; }
-html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-headline,.v2-project-card-top) > .v2-pc-swatch { width:28px; height:28px; border-radius:9px; margin:0; }
+html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-headline,.v2-project-card-top) > .v2-pc-swatch { width:28px; height:28px; border-radius:50%; margin:0; }
 html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-headline .v2-pj-name,.v2-project-grid .v2-project-card-title) { flex:1 0 100%; order:2; min-width:0; max-width:100%; height:22px; min-height:22px; margin:0; padding:0; display:block; overflow:hidden; white-space:nowrap; text-wrap:nowrap; text-overflow:ellipsis; font-size:14px; font-weight:500; line-height:22px; -webkit-line-clamp:unset; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pj-name-text { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-period-badge { top:12px; right:12px; }
@@ -191,26 +191,12 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-tab { gap:5px; white-spac
  html[data-dock-min] .v2-root[data-design="landscape"] .v2-tab { gap:0; }
 }
 
-/* Original miniature landscapes: sky, forest, tidal water, dusk; saved glyphs remain meaningful. */
+/* Quiet original glyphs on circular mineral surfaces. */
 html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch {
- --scene-light:#789eac; --scene-dark:#254857; --scene-haze:#d5e4db;
- position:relative; isolation:isolate; overflow:hidden; color:#f0f4f3; background:var(--scene-dark); box-shadow:inset 0 0 0 1px rgb(240 244 243 / .16);
+ position:relative; isolation:isolate; overflow:visible; border-radius:50%; color:var(--pc-ink); background:color-mix(in srgb,var(--pc) 12%,var(--v2-bg)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 10%,transparent);
 }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="briefcase"] { --scene-light:#b3a082; --scene-dark:#42525b; --scene-haze:#ede3c8; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="book"] { --scene-light:#a598b9; --scene-dark:#3e465e; --scene-haze:#e0d9ea; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="flask"] { --scene-light:#89b2bd; --scene-dark:#294859; --scene-haze:#d8ebee; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="target"] { --scene-light:#a1b6c7; --scene-dark:#465973; --scene-haze:#e8e9db; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="sprout"] { --scene-light:#8aaf9c; --scene-dark:#284f4d; --scene-haze:#d7e9c9; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="heart"] { --scene-light:#b49aab; --scene-dark:#595267; --scene-haze:#ecd8de; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="dumbbell"] { --scene-light:#7eada9; --scene-dark:#305b63; --scene-haze:#d0e4e0; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="lightbulb"] { --scene-light:#b5aa84; --scene-dark:#4b5260; --scene-haze:#eee5c9; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch[data-scene="plane"] { --scene-light:#88afc4; --scene-dark:#335c79; --scene-haze:#dfebed; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch > svg.v2-pc-scene { position:absolute; inset:0; width:100%; height:100%; z-index:-1; stroke:none; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch > svg.v2-pc-symbol { width:65%; height:65%; stroke-width:1.6; }
-.v2-pc-swatch[data-scene="book"] .v2-pc-ridge { transform:translate(-10px,8px); }
-.v2-pc-swatch[data-scene="sprout"] .v2-pc-ridge { transform:scale(.8,1.4); }
-.v2-pc-swatch:is([data-scene="heart"],[data-scene="flask"],[data-scene="dumbbell"]) .v2-pc-ridge { display:none; }
-.v2-pc-swatch:is([data-scene="target"],[data-scene="briefcase"],[data-scene="lightbulb"]) .v2-pc-water { display:none; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pc-swatch > svg.v2-pc-symbol { width:65%; height:65%; stroke-width:1.35; }
+
 html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-card) .v2-goal-cells-row[data-compact] .v2-goal-cells { margin:0; }
 @media (max-width:360px) {
  html[data-theme] .v2-root[data-design="landscape"] .v2-today-headline .v2-sync-chip > span { display:none; }

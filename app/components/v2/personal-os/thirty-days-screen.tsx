@@ -10,10 +10,10 @@ import AppShell from "../app-shell";
 import ProjectCover from "../project/project-cover";
 import MentorNote from "../mentor/mentor-note";
 import { lineForDay } from "../mentor/mentor";
-import { COLOR_PRESETS, ICONS, ICON_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset, type IconPreset } from "../home/display-settings";
+import { COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset, type IconPreset } from "../home/display-settings";
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
 // Korean colour names, as in Edit project (project-form.tsx).
-const COLOR_KO: Record<ColorPreset, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
+const COLOR_KO: Record<ColorPreset, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
 
 /** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 60 days replaces
  *  66 (2026-11-26, user: "기간이 66일이 아니라 60일"). Months count calendar months from the start. */
@@ -513,7 +513,7 @@ function ThirtyDaysScreen() {
         <div className="v2-preset-row v2-preset-scroll v2-30d-icons" role="radiogroup" aria-label="아이콘">{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={colorDraft ?? undefined}>
           <input type="radio" name="challenge-icon" value={key} checked={iconDraft === key} onChange={() => setIconDraft(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{ICON_KO[key] ?? ICONS[key].label}</span></label>; })}</div>
         <div className="v2-preset-row v2-30d-colors" role="radiogroup" aria-label="색">{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
-          <input type="radio" name="challenge-color" value={key} checked={colorDraft === key} onChange={() => setColorDraft(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLOR_KO[key]}</span></label>)}</div>
+          <input type="radio" name="challenge-color" value={key} checked={colorDraft !== null && visibleColor(colorDraft) === key} onChange={() => setColorDraft(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{COLOR_KO[key]}</span></label>)}</div>
         {(periodProblem || periodError) && <p className="v2-30d-hint v2-danger-text" role="alert">{periodError || periodProblem}</p>}
         <div className="v2-30d-actions"><button type="button" className="v2-link-btn v2-30d-delete" disabled={!projectId} onClick={() => remover.ask({ id: projectId, title: name })}>챌린지 삭제</button><button type="button" className="v2-btn v2-btn-ghost v2-30d-btn" onClick={() => setPeriodOpen(false)}>취소</button><button type="submit" className="v2-btn v2-btn-primary v2-30d-btn" disabled={periodSaving || Boolean(periodProblem) || (periodDraft.start === view.experiment.startDate && periodDraft.end === view.experiment.endDate && (titleDraft.trim() || THIRTY_DAYS_NAME) === name && colorDraft === appearanceFor(display, projectId).color && iconDraft === appearanceFor(display, projectId).icon)}>{periodSaving ? "저장 중…" : "저장"}</button></div>
       </form>}

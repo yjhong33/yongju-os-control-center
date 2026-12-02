@@ -6,7 +6,7 @@ import { useT } from "../settings/preferences";
 import { notify } from "../notice";
 import ProjectCover from "./project-cover";
 import {
-  COLORS, COLOR_PRESETS, ICONS, ICON_PRESETS, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings,
+  COLORS, COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings,
   type ColorPreset, type IconPreset,
 } from "../home/display-settings";
 import HabitChallengeFlow from "./habit-challenge-flow";
@@ -21,7 +21,7 @@ import "./new-project-flow.css";
  * The habit card opens the challenge set-up (habit-challenge-flow.tsx): name, length, daily habits, start.
  */
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
-const COLOR_KO: Record<string, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
+const COLOR_KO: Record<string, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const plusMonths = (iso: string, months: number) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10); };
 
@@ -124,7 +124,7 @@ export default function NewProjectFlow({ onCancel, onDone }: { onCancel: () => v
         <h3 id="npf-title" className="v2-npf-title">{t("Its colour", "색을 골라 주세요")}</h3>
         <ProjectCover seed={title || "new"} tone={color} className="v2-npf-preview"><p className="v2-npf-preview-title">{title || t("New project", "새 프로젝트")}</p>{deadline && <p className="v2-npf-preview-sub v2-num">D-{Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000)}</p>}</ProjectCover>
         <div className="v2-preset-row" role="radiogroup" aria-label={t("Colour", "색")}>{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
-          <input type="radio" name="npf-color" value={key} checked={color === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{t(COLORS[key], COLOR_KO[key] ?? COLORS[key])}</span></label>)}</div>
+          <input type="radio" name="npf-color" value={key} checked={visibleColor(color) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{t(COLORS[key], COLOR_KO[key] ?? COLORS[key])}</span></label>)}</div>
         <div className="v2-preset-row v2-preset-scroll" role="radiogroup" aria-label={t("Icon", "아이콘")}>{ICON_PRESETS.map(key => { const I = ICONS[key].icon; return <label key={key} className="v2-preset" data-pc={color}>
           <input type="radio" name="npf-icon" value={key} checked={icon === key} onChange={() => setIcon(key)} /><span className="v2-preset-face"><I size={18} aria-hidden="true" /></span><span className="v2-preset-name">{t(ICONS[key].label, ICON_KO[key] ?? ICONS[key].label)}</span></label>; })}</div>
         {settings.phase !== "ready" && <p className="v2-meta" role="status">{t("Colour and icon load…", "색·아이콘을 불러오는 중…")}</p>}

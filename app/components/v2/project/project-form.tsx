@@ -6,9 +6,9 @@ import { useT } from "../settings/preferences";
 
 // Korean names for the presets (2026-11-25: the form read in English in the Korean app).
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
-const COLOR_KO: Record<string, string> = { blue: "하늘", green: "청록", amber: "앰버", violet: "보라", rose: "노을" };
+const COLOR_KO: Record<string, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
 import {
-  COLORS, COLOR_PRESETS, ICONS, ICON_PRESETS, appearanceFor, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
+  COLORS, COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, appearanceFor, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
   DisplaySettingsError, SAVE_ERROR, readDisplaySettings, type ColorPreset, type IconPreset,
 } from "../home/display-settings";
 
@@ -16,8 +16,8 @@ type Goal = { id: string; title: string; archivedAt: string | null };
 type Existing = { id: string; title: string; description: string | null; updatedAt: string; targetDate?: string | null };
 
 /**
- * Create / edit a project (UX-18): name, a short description, and how it looks on Home — one of five icons and one of
- * five colours. The icon is only a picture; it never changes which project screen (Lam, Patent, Dev log) is linked.
+ * Create / edit a project (UX-18): name, a short description, and how it looks on Home — one of ten glyphs and one of
+ * four visible mineral colours (legacy stored colours remain valid). The icon is only a picture; it never changes which project screen (Lam, Patent, Dev log) is linked.
  * Name/description use the existing project APIs; icon/colour are account display settings (PUT /api/display-settings),
  * saved after the project exists. When those settings can't be saved, the pickers say so and nothing pretends to save.
  */
@@ -114,7 +114,7 @@ export default function ProjectForm({ project, goals = [], onDone, onCancel }: {
     <fieldset className="v2-preset-set" disabled={!canStyle || saving}>
       <legend className="v2-label">{t("Colour", "색")}</legend>
       <div className="v2-preset-row" role="radiogroup" aria-label={t("Colour", "색")}>{COLOR_PRESETS.map(key => <label key={key} className="v2-preset" data-pc={key}>
-        <input type="radio" name="color" value={key} checked={(color ?? (project ? current.color : null)) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{t(COLORS[key], COLOR_KO[key] ?? COLORS[key])}</span></label>)}</div>
+        <input type="radio" name="color" value={key} checked={(color !== null ? visibleColor(color) : project ? visibleColor(current.color) : null) === key} onChange={() => setColor(key)} /><span className="v2-preset-face v2-preset-color" /><span className="v2-preset-name">{t(COLORS[key], COLOR_KO[key] ?? COLORS[key])}</span></label>)}</div>
     </fieldset>
     {styleNote && <p className="v2-meta" role="note" style={{ margin: 0 }}>{styleNote}</p>}
     <div className="v2-form-actions">

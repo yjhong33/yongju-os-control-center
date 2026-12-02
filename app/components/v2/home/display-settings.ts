@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { BookOpen, Briefcase, Dumbbell, FlaskConical, Folder, Heart, Lightbulb, Plane, Sprout, Target, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { ProjectGlyphs } from "../project/project-glyphs";
 
 /**
  * Account display settings (UX-18, Codex contract docs/contracts/ux-18-home-projects.md): Home section order, the order
@@ -18,20 +19,22 @@ export const SECTION_LABEL: Record<SectionKey, string> = { today: "Today", "next
 export const SECTION_LABEL_KO: Record<SectionKey, string> = { today: "오늘 일정", "next-actions": "프로젝트", "needs-attention": "확인할 메일" };
 // Ten icons (2026-11-23, user request): the project form shows them in a row that scrolls sideways.
 export const ICON_PRESETS = ["folder", "briefcase", "book", "flask", "target", "sprout", "heart", "dumbbell", "lightbulb", "plane"] as const;
-export const COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
+const STORED_COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
+export const COLOR_PRESETS = ["blue", "green", "amber", "violet"] as const;
+export const visibleColor = (color:ColorPreset):ColorPreset => color === "rose" ? "amber" : color;
 export type IconPreset = (typeof ICON_PRESETS)[number];
-export type ColorPreset = (typeof COLOR_PRESETS)[number];
+export type ColorPreset = (typeof STORED_COLOR_PRESETS)[number];
 export type Appearance = { iconPreset: IconPreset | null; colorPreset: ColorPreset | null };
 export type DisplaySettings = { version: number; sectionOrder: SectionKey[]; projectOrder: string[]; projectAppearance: Record<string, Appearance> };
 
 export const ICONS: Record<IconPreset, { icon: LucideIcon; label: string }> = {
-  folder: { icon: Folder, label: "Folder" }, briefcase: { icon: Briefcase, label: "Briefcase" }, book: { icon: BookOpen, label: "Book" },
-  flask: { icon: FlaskConical, label: "Flask" }, target: { icon: Target, label: "Target" },
-  sprout: { icon: Sprout, label: "Sprout" }, heart: { icon: Heart, label: "Health" }, dumbbell: { icon: Dumbbell, label: "Fitness" },
-  lightbulb: { icon: Lightbulb, label: "Idea" }, plane: { icon: Plane, label: "Travel" },
+  folder: { icon: ProjectGlyphs.folder, label: "Folder" }, briefcase: { icon: ProjectGlyphs.briefcase, label: "Briefcase" }, book: { icon: ProjectGlyphs.book, label: "Book" },
+  flask: { icon: ProjectGlyphs.flask, label: "Flask" }, target: { icon: ProjectGlyphs.target, label: "Target" },
+  sprout: { icon: ProjectGlyphs.sprout, label: "Sprout" }, heart: { icon: ProjectGlyphs.heart, label: "Health" }, dumbbell: { icon: ProjectGlyphs.dumbbell, label: "Fitness" },
+  lightbulb: { icon: ProjectGlyphs.lightbulb, label: "Idea" }, plane: { icon: ProjectGlyphs.plane, label: "Travel" },
 };
 /** Colour names as shown to people (the stored enum stays the contract's). */
-export const COLORS: Record<ColorPreset, string> = { blue: "Sky", green: "Teal", amber: "Amber", violet: "Violet", rose: "Rose" };
+export const COLORS: Record<ColorPreset, string> = { blue: "Mist", green: "Moss", amber: "Sand", violet: "Stone", rose: "Sand" };
 
 type Phase = "idle" | "loading" | "ready" | "missing" | "schema_required" | "failed";
 type Snapshot = { phase: Phase; item: DisplaySettings | null; code?: string };
@@ -90,7 +93,7 @@ export const unavailableReason = (phase: Phase) => phase === "missing" || phase 
 /** Stable fallback colour while the server's own default isn't available (a hash of the id, not the title or module). */
 export function fallbackColor(id: string): ColorPreset {
   let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return COLOR_PRESETS[h % COLOR_PRESETS.length];
+  return STORED_COLOR_PRESETS[h % STORED_COLOR_PRESETS.length];
 }
 export function appearanceFor(settings: DisplaySettings | null, id: string): { icon: IconPreset; color: ColorPreset } {
   const a = settings?.projectAppearance?.[id];
