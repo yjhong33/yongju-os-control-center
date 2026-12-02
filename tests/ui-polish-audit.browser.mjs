@@ -77,6 +77,7 @@ function scanLandscape(expectedArc){
  }
  const growth=root.querySelector('.ii-growth-content');
  if(growth){
+  if(root.querySelector('.ii-history-calendar,.ii-hero-tabs,.ii-hero-indicator'))bad.push('removed habit calendar tab returned');
   if(growth.querySelector('.ii-curve-line')&&getComputedStyle(growth.querySelector('.ii-curve-line')).strokeDasharray!=='none')bad.push('observed growth curve is dashed or truncated');
   if(growth.querySelectorAll('.ii-stages li').length!==5)bad.push('growth stages are not the five garden stages');
   if(growth.querySelector('.ii-ring-track')?.getAttribute('d')!==expectedArc)bad.push('habit gauge differs from Home curve');
@@ -85,7 +86,7 @@ function scanLandscape(expectedArc){
  }
  const hero=root.querySelector('.home-hero');
  if(hero&&getComputedStyle(hero,'::after').content!=='none')bad.push('Home regained a sheet seam');
- const chart=root.querySelector('.ii-hero-carousel[data-page="growth"]');
+ const chart=root.querySelector('.ii-growth-hero');
  if(chart&&getComputedStyle(chart).backgroundColor!=='rgba(0, 0, 0, 0)')bad.push('growth graph regained a card');
  return [...new Set(bad)];
 }
@@ -149,7 +150,7 @@ try{await h.login();
    await p.locator('.v2-pop-item',{hasText:'수정'}).click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(500);await look('habit edit sheet');
    {const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 habit edit sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-habit-edit.png`});await p.keyboard.press('Escape');}
   await p.goto(origin+'/projects/30days');await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
-  await p.getByRole('tab',{name:'성장 단계',exact:true}).click();await p.locator('.ii-stages').waitFor();await look('five-stage habit growth');await p.screenshot({path:`${out}/${theme}-growth.png`});
+  await p.locator('.ii-stages').waitFor();await look('five-stage habit growth');await p.screenshot({path:`${out}/${theme}-growth.png`});
   if(theme==='light')for(const path of ['/','/profile','/projects/30days']){const v=await shiftOf(p,path);if(v>0.05)problems.push(`P4 ${path}: layout shift ${v.toFixed(3)} while opening`);}
   await c.close();
  }

@@ -47,7 +47,7 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-tabs { background:var(--v
 html[data-theme] .v2-root[data-design="landscape"] .v2-tab { font-size:10px; font-weight:500; color:var(--v2-text-2)!important; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-tab[aria-current="page"] { color:var(--v2-text)!important; background:color-mix(in srgb,var(--v2-text) 11%,transparent); box-shadow:none; }
 /* Home: the scene continues under the working content; no sheet lip, framed hero or seam. */
-html[data-theme] .v2-root[data-design="landscape"] .home-hero { --hh-ink:var(--v2-text); --hh-sub:var(--v2-text-2); color:var(--hh-ink); padding:8px 0 10px; margin-bottom:0; gap:10px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero { --hh-ink:var(--v2-text); --hh-sub:var(--v2-text-2); color:var(--hh-ink); padding:8px 0 2px; margin-bottom:0; gap:10px; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero::after { content:none; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-sky {
  top:-130px; bottom:-200px; background-image:linear-gradient(180deg,rgb(14 36 47 / .12),rgb(14 36 47 / .04) 25%,var(--v2-bg) 88%),url('/scenes/alpine-dusk.webp');
@@ -95,8 +95,11 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-cover .v2-icon-btn { c
 /* Habit growth: the graph is ink on the scene, with a restrained, actual-data line. */
 html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { background-image:linear-gradient(180deg,var(--v2-bg) 0%,color-mix(in srgb,var(--v2-bg) 35%,transparent) 120px,color-mix(in srgb,var(--v2-bg) 30%,transparent) 420px,var(--v2-bg) 900px),linear-gradient(90deg,var(--v2-bg) calc(50% - 300px),transparent calc(50% - 200px),transparent calc(50% + 200px),var(--v2-bg) calc(50% + 300px)),url('/scenes/rooted-tree.webp'); background-repeat:no-repeat; background-size:100% 900px,100% 900px,auto 900px; background-position:top center; background-color:var(--v2-bg); }
 html[data-theme] .v2-root[data-design="landscape"] .ii-head-icon { background:transparent; width:36px; height:44px; color:var(--v2-primary); }
-html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-hero-carousel { background:var(--at-surface); border:1px solid var(--at-glass-line); border-radius:22px; box-shadow:none; padding:18px 16px 14px; }
-html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-hero-carousel[data-page="growth"] { background:transparent; border-color:transparent; }
+/* Soften only the tree backdrop; typography and interactive surfaces stay sharp. */
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) { position:relative; isolation:isolate; }
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack)::before { content:""; position:absolute; top:0; left:0; right:0; height:900px; z-index:0; pointer-events:none; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); background:rgb(16 27 32 / .08); }
+html[data-theme] .v2-root[data-design="landscape"]:has(.ii-stack) > .v2-shell { position:relative; z-index:1; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-strength.ii-growth-hero { background:transparent; border:0; border-radius:0; box-shadow:none; padding:18px 16px 14px; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength-top { flex-direction:column; gap:8px; text-align:center; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-strength-text { align-items:center; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-stage { font-size:26px; line-height:34px; font-weight:400; letter-spacing:-.03em; }

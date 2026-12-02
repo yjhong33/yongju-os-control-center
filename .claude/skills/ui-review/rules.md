@@ -61,6 +61,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L16 Home composition** (2026-12-02 owner revision): pre-a913fdd spacing is restored; do not force the earlier dense first-screen budget. Keep the title clipping fix. Center the weekly thought and its label independently of the edit icon; retain an unframed line and real editing. ⚙ P5
 - **L17 Stable reflection surface** (2026-12-02): no date/weekday/Day strip or bottom dots row in Home checks. Swipe and keyboard paging plus a compact header reflection toggle retain access. Task/reflection pages share the same card height; the reflection title is top-centered and the field stays transparent on focus, scrolling long text inside. ⚙ P5 and home-first-screen.browser.mjs
 
+- **L18 Direct habit growth** (2026-12-02): habit detail opens directly on its growth index without the dedicated calendar tab, pager or dots. Slightly soften only the tree backdrop for readability. Lift Home checks 8px by reducing hero bottom padding.
+
 ## V — Colour and visuals
 
 - **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Dark only uses deep blue-green surfaces (2026-12-01). Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.

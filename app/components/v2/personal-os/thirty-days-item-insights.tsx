@@ -8,7 +8,6 @@ import { Check, X } from "lucide-react";
 import { ArrowsClockwise, CalendarCheck, ChartLineUp, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, PushPin, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
 import AppShell from "../app-shell";
 import CalendarSheet from "../calendar/calendar-sheet";
-import HabitHeroCarousel from "./habit-hero-carousel";
 import ThirtyDaysReport from "./thirty-days-report";
 import { usePrefs, useT } from "../settings/preferences";
 import { ItemIcon } from "./item-icon";
@@ -241,7 +240,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       </header>
 
       {/* Habit strength: the page's headline. */}
-      <HabitHeroCarousel key={`${projectId}:${itemId}`} startDate={data.startDate} endDate={data.endDate} today={today} byDate={model.row.byDate} sunday={sun} onOpenDay={setDay} style={delay()}>
+      <section className="ii-strength ii-rise ii-growth-hero" style={delay()} aria-label={t("Habit growth", "습관 성장")}>
         <div className="ii-growth-content" aria-labelledby="ii-strength-h">
         <div className="ii-strength-top">
           <StrengthRing value={strength.value} />
@@ -256,7 +255,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         {/* One line (user, 2026-11-29); the line fits the situation and changes daily (2026-11-30, habitLine). */}
         <p className="ii-cite"><b className="v2-num">{s.daysSince}일째</b> · {line.text}{line.by && <span lang="en"> — {line.by}</span>}</p>
       </div>
-      </HabitHeroCarousel>
+      </section>
 
       {pin && <section className="ii-pin ii-rise" style={delay()} aria-label="나의 규칙"><PushPin size={16} weight="fill" aria-hidden="true" /><div><b>{pin.title}</b><span>{pin.body}</span></div>
         <button type="button" className="v2-icon-btn" aria-label="규칙 내리기" onClick={() => choosePin(null)}><X size={15} aria-hidden="true" /></button></section>}
