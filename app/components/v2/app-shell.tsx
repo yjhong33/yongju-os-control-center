@@ -11,7 +11,9 @@ import GmailReturnNotice from "./attention/gmail-return-notice";
 import KeyboardAwareTabs from "./keyboard-tabs";
 import TabBarSwipe from "./tab-bar-swipe";
 import SurfaceNavigation from "./surface-navigation";
+import SurfaceMotion from "./surface-motion";
 import "./insight-editorial.css";
+import "./expressive-motion.css";
 import ScrollState from "./scroll-state";
 import Notice from "./notice";
 import { StartMarkInner as StartMark } from "./settings/start-redirect";
@@ -44,6 +46,7 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
   return (
     <div className="v2-root" data-design="landscape" data-screen={current} data-home={current === "home" || undefined}>
       <SurfaceNavigation enabled={!skeleton} local={local} hrefs={tabs.map(tab=>local?`/guest?tab=${tab.key}${guestQuery}`:tab.href)} index={tabs.findIndex(tab=>tab.key===current)}/>
+      <SurfaceMotion enabled={!skeleton} />
       {/* UX-15: the loading frame (skeleton) is the same shell, without starting background syncs a second time. */}
       {!skeleton && !local && <><StartMark /><CalendarAutoSync /><GmailAutoSync /><DockWarmup hrefs={tabs.map(tab => tab.href)} /><SaveFeedback /><SessionGuard /></>}
       <KeyboardAwareTabs />

@@ -12,11 +12,11 @@ import { rememberReturn, warmChallenge } from "./item-insights-data";
  * 50 %). The whole row opens that habit's 현황; the header says so.
  */
 export type ItemRate = { itemId: string; label: string; rate: number | null; done: number; eligible: number };
-export default function ItemRates({ projectId, items }: { projectId: string; items: ItemRate[] }) {
+export default function ItemRates({ projectId, items, expanded=false }: { projectId: string; items: ItemRate[];expanded?:boolean }) {
   const t=useT();
   if (!items.length) return null;
   const lowest = items.length > 1 && (items.at(-1)!.rate ?? 0) < (items.at(-2)!.rate ?? 0) ? items.at(-1)!.itemId : null;
-  return <details className="v2-30d-rates insight-records">
+  return <details className="v2-30d-rates insight-records" open={expanded||undefined}>
     <summary className="v2-30d-rates-head"><span>{t("Habit records", "습관별 기록")}</span><span className="v2-num">{items.length}<CaretRight size={16} aria-hidden="true"/></span></summary>
     <ul className="v2-30d-rates-list">{items.map((item, index) => <li key={item.itemId}>
       <Link href={itemInsightsHref(projectId, item.itemId)} className="v2-30d-rate" onPointerDown={() => warmChallenge(projectId)} onClick={() => rememberReturn()}

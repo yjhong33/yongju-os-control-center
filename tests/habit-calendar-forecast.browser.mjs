@@ -39,7 +39,7 @@ try{
   assert.equal(await p.getByText(/성공까지.*번/).count(),0);assert.match(await p.locator('.ii-curve-cap').innerText(),/남은 \d+회 다 지키면 \d+점/);assert.match(await p.locator('#ii-finish-h').innerText(),/이번 기간/);
   assert.match(await p.locator('.ii-finish-story').innerText(),/24\/30/);await p.waitForTimeout(2100);assert.equal(await p.locator('.ii-curve-ahead').evaluate(el=>getComputedStyle(el).opacity),'1');await p.screenshot({path:`${out}/growth-${width}-${theme}.png`,fullPage:true});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await p.goto(origin+href(pid));const pulse=p.locator('.v2-30d-home-progress i[data-state="today"]').first();await pulse.waitFor();assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),'v2-today-breathe');assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationDuration),'2.4s');
+  await p.goto(origin+'/projects');const pulse=p.locator(`.v2-project-card[href*="${pid}"] .v2-30d-home-progress i[data-state="today"]`).first();await pulse.waitFor();assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),'v2-today-breathe');assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationDuration),'2.4s');
   await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),'none');await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>document.documentElement.dataset.motion='reduce');assert.equal(await pulse.evaluate(el=>getComputedStyle(el).animationName),'none');
   console.log(width,theme,'direct growth view, no calendar tab, real forecast and reduced motion passed');await c.close();
  }

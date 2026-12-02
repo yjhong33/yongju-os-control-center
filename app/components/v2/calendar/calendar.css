@@ -260,7 +260,7 @@
 .v2-cal-main .v2-cal-month .v2-cal-more { display: block; flex: 0 0 auto; padding-left: 4px; font-size: 11px; line-height: 16px; }
 /* Phones and tablets: edge to edge under the header, light column lines, numbers centred, tighter title lines. */
 @media (max-width: 1023px) {
-  .v2-root .v2-cal[data-view="month"] .v2-cal-main.v2-panel { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right)));
+  .v2-root .v2-cal[data-view="month"] .v2-cal-main.v2-panel { margin-inline: calc(-1 * var(--culio-content-left, max(16px, env(safe-area-inset-left)))) calc(-1 * var(--culio-content-right, max(16px, env(safe-area-inset-right))));
     padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .v2-cal-main .v2-cal-month { --cal-head: 27px; --cal-lane: 16px; --cal-row-min: 72px; --cal-bottom: 6px; --cal-pad-x: 2px; }
   .v2-cal-main .v2-cal-month .v2-cal-cell { gap: 1px; padding: 3px var(--cal-pad-x) 1px; border-radius: 0; }
@@ -294,7 +294,7 @@
   .v2-cal-add-label { display: none; }
   .v2-cal-months { grid-column: 1 / -1; grid-row: 2; }
   .v2-cal-months:not([data-open]) { margin-block: -4px; }
-  .v2-cal-months-scroll { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left))) calc(-1 * max(16px, env(safe-area-inset-right))); padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .v2-cal-months-scroll { margin-inline: calc(-1 * var(--culio-content-left, max(16px, env(safe-area-inset-left)))) calc(-1 * var(--culio-content-right, max(16px, env(safe-area-inset-right)))); padding-inline: var(--culio-content-left, max(16px, env(safe-area-inset-left))) var(--culio-content-right, max(16px, env(safe-area-inset-right))); }
   .v2-cal-status { grid-column: 1 / -1; grid-row: 3; }
   /* Month / Week / Day sits at the top of the panel under the title. */
   .v2-cal-months .v2-cal-seg { display: flex; margin: 2px 0 8px; }
@@ -331,7 +331,7 @@
 @media (prefers-reduced-motion: reduce) { .v2-cal-main[data-syncing]::before { width: 100%; opacity: .5; animation: none; } }
 /* 2026-11-26 (design audit): snapping must respect the row's padding, or the first month lands on the screen edge. */
 .v2-cal-months-scroll { scroll-padding-inline: 2px; }
-@media (max-width: 1023px) { .v2-cal-months-scroll { scroll-padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); } }
+@media (max-width: 1023px) { .v2-cal-months-scroll { scroll-padding-inline: var(--culio-content-left, max(16px, env(safe-area-inset-left))) var(--culio-content-right, max(16px, env(safe-area-inset-right))); } }
 
 /* ---------- Red days and a see-through selection (2026-11-28, user) ----------
    Sundays and Korean public holidays (lib/calendar-holidays.ts) read red and Saturdays blue, like a Korean wall calendar:

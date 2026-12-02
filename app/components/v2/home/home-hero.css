@@ -160,11 +160,21 @@ html[data-theme="dark"] .home-hero .hh-week-form button, .home-hero[data-period=
 .home-hero[data-period="night"] .hh-mist { background: rgb(200 200 235 / .1); }
 /* Birds glide over the ridge on fair mornings and afternoons. */
 .home-hero:is([data-period="morning"], [data-period="day"]):is([data-weather="clear"], [data-weather="cloud"], [data-weather="none"]) .sc-birds { display: block; }
-/* Rain: two layers of slanted streaks; storm adds an occasional flash. */
-.hh-rain { z-index: 4; inset: -40px 0 0; display: none; opacity: .55;
-  background-image: repeating-linear-gradient(104deg, transparent 0 26px, rgb(255 255 255 / .55) 26px 27px, transparent 27px 52px);
-  background-size: 160px 180px; animation: hh-rain .7s linear infinite; }
-.hh-rain2 { opacity: .3; background-size: 110px 140px; animation-duration: 1.05s; }
+/* Rain: individually phased foreground/background drops with uneven wind, lengths and speeds. */
+.hh-rain { z-index:4; inset:-60px -40px 0; display:none; overflow:hidden; opacity:1; pointer-events:none; --rain-distance:max(720px,calc(100svh + 240px)); }
+.hh-rain-particles > i { position:absolute; top:-40px; left:var(--rain-x); width:var(--rain-width); height:var(--rain-length); opacity:0; border-radius:999px; background:linear-gradient(180deg,transparent,rgb(195 221 238 / .55) 72%,rgb(224 239 246 / .9)); }
+.hh-rain-particles > i[data-storm-only] { display:none; }
+.home-hero:is([data-weather="rain"],[data-weather="storm"]) .hh-rain-particles > i { animation:hh-rain-drop var(--rain-speed) linear var(--rain-delay) infinite; }
+.home-hero[data-weather="storm"] .hh-rain-particles > i[data-storm-only] { display:block; }
+@keyframes hh-rain-drop {
+ 0% { transform:translate3d(0,-48px,0) rotate(var(--rain-angle)); opacity:0; }
+ 10% { opacity:var(--rain-alpha); }
+ 48% { transform:translate3d(calc(var(--rain-wind) * .46 + var(--rain-sway)),calc(var(--rain-distance) * .48),0) rotate(calc(var(--rain-angle) - 1deg)); }
+ 88% { opacity:var(--rain-alpha); }
+ 100% { transform:translate3d(var(--rain-wind),var(--rain-distance),0) rotate(var(--rain-angle)); opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) { .home-hero .hh-rain-particles { display:none!important; } }
+html[data-motion="reduce"] .home-hero .hh-rain-particles { display:none!important; }
 .home-hero:is([data-weather="rain"], [data-weather="storm"]) .home-hero-sky > .hh-rain { display: block; }
 .home-hero[data-weather="storm"] .home-hero-sky::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; animation: hh-flash 7s linear infinite; }
 /* Snow: two layers of flakes falling and drifting. */
@@ -181,7 +191,6 @@ html[data-theme="dark"] .home-hero .hh-week-form button, .home-hero[data-period=
 @keyframes hh-breathe { 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes hh-twinkle { to { opacity: .45; } }
 @keyframes hh-drift { from { transform: translateX(-34px); } to { transform: translateX(44px); } }
-@keyframes hh-rain { to { background-position: -48px 180px; } }
 @keyframes hh-snow { to { background-position: 40px 320px; } }
 @keyframes hh-flash { 0%, 90%, 93%, 96%, 100% { opacity: 0; } 91.5% { opacity: .35; } 94.5% { opacity: .18; } }
 @media (prefers-reduced-motion: reduce) { .home-hero-sky > span, .home-hero-sky::after { animation: none !important; } }

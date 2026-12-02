@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { recordDiscovery } from "@/lib/personal-os/record-discovery.mjs";
+import { recordWave } from "@/lib/personal-os/record-wave.mjs";
+import RecordWave from "./record-wave";
 import { itemInsightsHref } from "./item-actions";
 import { rememberReturn, warmChallenge } from "./item-insights-data";
 import { useT, usePrefs } from "../settings/preferences";
@@ -20,7 +22,8 @@ export default function RecordDiscovery({items,today,startDate,endDate,projectId
   <h2 className="discovery-title" lang={en?"en":"ko"}>{title}</h2>
   {d?.kind==='change'&&<p className="discovery-period v2-num">{md(d.before.from)}–{md(d.before.to)} → {md(d.after.from)}–{md(d.after.to)}</p>}
   {d?.kind==='weekday'&&<p className="discovery-period v2-num">{md(d.from)}–{md(d.to)} · {t('closed days','마감된 날 기준')}</p>}
-  {rails.length>0?<div className="discovery-comparison">{rails.map((r,i)=><div className="discovery-rail" key={r.label} data-current={i===1||undefined}><span>{r.label}</span><strong className="v2-num">{r.rate}%<small>{r.done}/{r.total}</small></strong><i aria-hidden="true"><b style={{width:`${r.rate}%`}}/></i></div>)}</div>:summary&&<div className="discovery-completion"><strong className="v2-num">{summary.rate??'–'}<small>{summary.rate===null?'':'%'}</small></strong><span>{t('Completed / scheduled','완료 / 예정')} <b className="v2-num">{summary.done}/{summary.eligible}</b><br/>{t(`${summary.recordedDays} recorded days`,`${summary.recordedDays}일의 기록`)}</span></div>}
+  <RecordWave points={recordWave({items,today,startDate,endDate,itemId:d?.kind==='change'?d.itemId:itemId,activeItemIds})}/>
+  {rails.length>0?<div className="discovery-comparison">{rails.map((r,i)=><div className="discovery-rail" key={r.label} data-current={i===1||undefined}><span>{r.label}</span><strong className="v2-num">{r.rate}%<small>{r.done}/{r.total}</small></strong></div>)}</div>:summary&&<div className="discovery-completion"><strong className="v2-num">{summary.rate??'–'}<small>{summary.rate===null?'':'%'}</small></strong><span>{t('Completed / scheduled','완료 / 예정')} <b className="v2-num">{summary.done}/{summary.eligible}</b><br/>{t(`${summary.recordedDays} recorded days`,`${summary.recordedDays}일의 기록`)}</span></div>}
   {d?.kind==='change'&&projectId&&!itemId&&!local&&<Link className="discovery-open" href={itemInsightsHref(projectId,d.itemId)} onPointerDown={()=>warmChallenge(projectId)} onClick={()=>rememberReturn()}>{t('Explore this habit','이 습관 살펴보기')}<ArrowUpRight size={17} aria-hidden="true"/></Link>}
  </section>;
 }

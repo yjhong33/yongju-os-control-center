@@ -1,6 +1,9 @@
 "use client";
 import RecordDiscovery from "./record-discovery";
 import InsightSummary from "./insight-summary";
+import InsightExplorer,{dismissInsight} from "./insight-explorer";
+import ItemRates from "./item-rates";
+import {CalendarDensityPanel} from "./thirty-days-calendar";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
 import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Sparkle, Sun } from "@phosphor-icons/react/ssr";
@@ -114,17 +117,18 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    {!local && <div className="v2-30d-chips" role="group" aria-label="기간">
+    <InsightExplorer data={{summary,daily,items,recovery}} local={local} disabled={example} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label="기간">
       {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}
     </div>}
 
-    <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-summary")}>
+    <section data-insight="recovery" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-summary")}>
       <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
-      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : onOpenDay} />
+      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
     </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
-    <section className="v2-panel v2-30d-panel v2-landscape-chart" aria-labelledby={sid("ins-trend")}>
+    <section data-insight="trend" className="v2-panel v2-30d-panel v2-landscape-chart" aria-labelledby={sid("ins-trend")}>
       <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
         <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => pickTrend("date")}>날짜별</button>
@@ -164,7 +168,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
-    {local && <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
+    {local && <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
       <Head id={sid("ins-items")} title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
         {/* Each habit opens its own 현황 (2026-11-29). */}
@@ -176,7 +180,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>}
 
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
-    <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-recovery")}>
+    <section data-insight="recovery" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-recovery")}>
       <Head id={sid("ins-recovery")} title="회복력" icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
       <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b></p>
       {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
@@ -191,7 +195,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </>}
     </section>
 
-    <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-streak")}>
+    <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-streak")}>
       <Head id={sid("ins-streak")} title="연속 기록" icon={Fire} tone="amber" />
       {streaks.length === 0 && slipping.length === 0 && <Gate label={t("No streak yet.", "2일 이상 이어진 기록이 아직 없어요.")} onExample={showExample?.("streak")} />}
       {streaks.length > 0 && <ul className="v2-30d-streaks">{streaks.slice(0, 4).map(s => <li key={s.itemId}><span className="v2-30d-streak-k">이어지는 중</span><span lang="ko" className="v2-30d-streak-name">{s.label}</span><strong className="v2-num">{s.days}<small>일 연속</small></strong></li>)}</ul>}
@@ -199,15 +203,19 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
 
-    {!local && <ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={onOpenDay}
-      from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} />}
+    {!local && <div data-insight="notes"><ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
+      from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} /></div>}
 
-    {suggestion && !local && <section className="v2-30d-next" aria-labelledby={sid("ins-next")}>
+    {suggestion && !local && <section data-insight="habits" className="v2-30d-next" aria-labelledby={sid("ins-next")}>
       <span className="v2-30d-next-k"><Lightbulb size={13} aria-hidden="true" />다음 실험 제안</span>
       <h2 id={sid("ins-next")}>‘<span lang="ko">{suggestion.label}</span>’을 시간과 장소가 정해진 행동으로 바꿔 보기</h2>
       <p>지금까지 {suggestion.rate}% 달성했어요. 예: “퇴근 후 바로 스쿼트 20개”. 다른 항목과 묶으면 함께 지키기 쉬워요.</p>
-      <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" onClick={onEditItems}>할 일 수정</button>
+      <button type="button" className="v2-btn v2-btn-primary v2-30d-btn" onClick={()=>{dismissInsight();onEditItems();}}>할 일 수정</button>
     </section>}
+
+    {!local && <section data-insight="habits"><ItemRates projectId={experiment.id} items={items} expanded/></section>}
+    {!local && <div data-insight="recovery"><CalendarDensityPanel projectId={experiment.id} startDate={experiment.startDate} endDate={experiment.endDate} today={today} refreshKey={refreshKey}/></div>}
+    </InsightExplorer>
 
     {!example && <Sheet open={peek !== null} title={t("Example · a fictional 30 days", "예시 · 가상의 30일")} closeLabel={t("Close", "닫기")} onClose={() => setPeek(null)}>
       {peek && <Suspense fallback={<div className="v2-30d-notes-skel" aria-hidden="true"><span /></div>}><ExampleInsights focus={peek} /></Suspense>}

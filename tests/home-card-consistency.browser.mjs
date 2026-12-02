@@ -47,6 +47,7 @@ try{
   assert.ok((await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-fact[data-fact="status"]`).innerText()).includes(locale==='en'?'To do':'할 일'));
   // The mentor wraps complete short sentences first, but a long sentence still fits the viewport.
   const prose=await p.evaluate(()=>{const el=document.querySelector('.v2-mentor-text');if(!el)return null;el.innerHTML='<span class="v2-sentence">오늘도 한 걸음이면 충분해요. </span><span class="v2-sentence">내일도 함께해요.</span>';const spans=[...el.children];return spans.map(x=>({w:x.clientWidth,scroll:x.scrollWidth,display:getComputedStyle(x).display}));});if(prose)assert.ok(prose.every(x=>x.w>=x.scroll&&x.display==='inline-block'));
+  assert.equal(await p.locator('.v2-pj-stack').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'Home retains two columns');
   await p.locator('.v2-pj-stack').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/home-${width}-${locale}${large?'-large':''}.png`,fullPage:true});
   await p.goto('about:blank');
   const projectReads=[];let onProjects=true;p.on('request',request=>{if(onProjects&&request.method()==='GET')projectReads.push(new URL(request.url()).pathname);});
@@ -54,11 +55,20 @@ try{
   await p.goto(origin+'/projects');await p.locator('.v2-project-card .v2-goal-cells i').first().waitFor();await p.locator('.v2-30d-pj .v2-period-badge').first().waitFor();onProjects=false;
   assert.ok(projectReads.includes('/api/life/30days/today'),'aggregate habit read starts with list');assert.equal(projectReads.filter(path=>/\/30days\/(active|projects\/[^/]+(?:\/day)?)$/.test(path)).length,0,`active cards require no per-card period/day waterfall: ${JSON.stringify(projectReads)}`);
   const anatomy=await p.locator('.v2-project-card').evaluateAll(cards=>cards.map(card=>({facts:[...card.querySelectorAll('[data-fact]')].map(el=>el.dataset.fact),width:card.getBoundingClientRect().width,parent:card.closest('.v2-project-grid').getBoundingClientRect().width,status:card.querySelector('[data-fact=status]')?.textContent})));
+  const goalRate=p.locator(`.v2-project-card[href*="${goalId}"] .v2-project-percent`);await goalRate.waitFor();assert.equal(await goalRate.getAttribute('data-rate'),'67','four of six tasks, not elapsed days');
+  const habitRate=p.locator(`.v2-project-card[href*="${pid}"] .v2-project-percent`);assert.equal(await habitRate.getAttribute('data-rate'),'0','no habits checked today');
   for(const card of anatomy){assert.deepEqual(card.facts,['status','next','resources']);assert.ok(Math.abs(card.width-card.parent)<1,'one full-width card per row');assert.doesNotMatch(card.status,/Loading|불러오는/);}
   const markers=await p.locator('.v2-project-card .v2-30d-home-progress i[data-state=today],.v2-project-card .v2-goal-cells i[data-progress-current]').evaluateAll(cells=>cells.map(el=>{const c=getComputedStyle(el);return{outline:c.outlineStyle,shadow:c.boxShadow,animation:c.animationDuration};}));assert.ok(markers.length>=2);for(const marker of markers){assert.equal(marker.outline,'none');assert.equal(marker.animation,'2.4s');assert.match(marker.shadow,/inset/);}
 
   const cards=p.locator('.v2-project-card');const sampled=[];for(let i=0;i<await cards.count();i++){const card=cards.nth(i);if(!await card.locator('.v2-goal-cells,.v2-30d-home-progress').count())continue;sampled.push(await card.evaluate(el=>{const top=el.querySelector('.v2-project-card-top').getBoundingClientRect(),grid=el.querySelector('.v2-goal-cells,.v2-30d-home-progress').getBoundingClientRect();return grid.top-top.bottom;}));}
   assert.ok(sampled.length>=2);assert.ok(Math.max(...sampled)-Math.min(...sampled)<1.1,`Projects gaps ${sampled}`);
-  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.screenshot({path:`${out}/projects-${width}-${locale}${large?'-large':''}.png`,fullPage:true});await c.close();console.log(width,locale,large?'large':'default','headers, dock and card geometry passed');
+  const style=await cards.first().evaluate(el=>getComputedStyle(el).backgroundImage);assert.match(style,/radial-gradient/);assert.match(style,/linear-gradient/);
+  for(const card of await cards.all()){const boxes=await card.evaluate(el=>{const c=el.getBoundingClientRect(),p=el.querySelector('.v2-project-percent').getBoundingClientRect(),r=el.querySelector('[data-fact=resources]').getBoundingClientRect();return{inset:c.right-p.right,bottom:c.bottom-p.bottom,clear:p.left-r.right};});assert.ok(boxes.inset>=10&&boxes.bottom>=10&&boxes.clear>=8,JSON.stringify(boxes));}
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.screenshot({path:`${out}/projects-${width}-${locale}${large?'-large':''}.png`,fullPage:true});if(width===390&&locale==='ko'&&!large){
+   await p.goto(origin);const live=p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent`);await live.waitFor();
+   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:true,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="33"]`).waitFor();
+   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:false,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="0"]`).waitFor();
+  }
+  await c.close();console.log(width,locale,large?'large':'default','headers, dock, gradients, live percentages and two-column card geometry passed');
  }
 }finally{await b?.close();await h.close();}

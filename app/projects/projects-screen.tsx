@@ -214,7 +214,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, pace = nul
     {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {pace ? <GoalCells pace={pace} compact /> : <span className="v2-project-progress-empty" aria-hidden="true"/>}
-    <ProjectCardFacts status={progress ? t(`Tasks ${progress.done}/${progress.total}`, `할 일 ${progress.done}/${progress.total}`) : t("Loading…", "불러오는 중…")} next={nextAction} materials={materials.length} notes={memos.length}/>
+    <ProjectCardFacts progress={progress} status={progress ? t(`Tasks ${progress.done}/${progress.total}`, `할 일 ${progress.done}/${progress.total}`) : t("Loading…", "불러오는 중…")} next={nextAction} materials={materials.length} notes={memos.length}/>
 
   </NavLink>;
 }

@@ -85,7 +85,7 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
     <div className="report-context"><h2 id="report-title">{ended || lastDay ? t(`${view.experiment.totalDays} days in review`, `${view.experiment.totalDays}일의 기록`) : t("Your record so far", "지금까지의 기록")}</h2><span className="v2-num">{data.summary?.done ?? 0}/{data.summary?.eligible ?? 0} · {data.summary?.recordedDays ?? 0}일</span></div>
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
-    <ItemRates projectId={projectId} items={items} />
+    {(lastDay || ended || prepareNext) && <ItemRates projectId={projectId} items={items} />}
 
 
 

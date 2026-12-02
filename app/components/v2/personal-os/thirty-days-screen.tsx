@@ -36,9 +36,7 @@ import { takeReturnScroll, warmChallenge } from "./item-insights-data";
 import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { useProjectDelete } from "../project/project-trash";
-import { ProgressCells } from "../home/thirty-days-home-card";
 import ThirtyDaysReport from "./thirty-days-report";
-import { CalendarDensityPanel } from "./thirty-days-calendar";
 import { useTabSwipe } from "../tab-swipe";
 
 type PageState = "loading" | "ready" | "missing" | "error";
@@ -122,6 +120,8 @@ function ThirtyDaysScreen() {
   const [projectTitle, setTitleState] = useState<string | null>(() => memo ? titles.get(memo.id) ?? null : null);
   const setProjectTitle = (id: string, title: string) => { titles.set(id, title); setTitleState(title); };
   const [date, setDate] = useState(memo?.data.date ?? "");
+  const selectedDate = useRef(memo?.data.date ?? "");
+  const dayRequest = useRef(0);
   // The tab in the address from the first frame (it used to open on 기록 and switch after loading — a visible detour
   // when coming back from 현황, 2026-11-29).
   const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && new URL(window.location.href).searchParams.get("tab") === "insights" ? "insights" : "log"));
@@ -186,6 +186,7 @@ function ThirtyDaysScreen() {
   const canEditDate = Boolean(view && (view.date === todayOf(view) || view.date === addDays(todayOf(view), -1)));
 
   const applyView = (id: string, data: ThirtyDayView) => {
+    selectedDate.current = data.date;
     setProjectId(id); setDate(data.date); setView(data);
     let draft = data.reflection.body;
     try { const cached = localStorage.getItem(draftKey(id, data.date)); if (cached !== null) draft = cached; } catch { /* local draft storage is optional */ }
@@ -193,6 +194,7 @@ function ThirtyDaysScreen() {
   };
 
   const loadDay = useCallback(async (selected?: string) => {
+    const request = ++dayRequest.current;
     try {
       const params = new URL(window.location.href).searchParams;
       const wanted = params.get("id");
@@ -208,8 +210,10 @@ function ThirtyDaysScreen() {
       const { startDate, endDate } = active.experiment;
       const nextDate = clampToPeriod(requested && isIsoDate(requested) && requested <= active.date ? requested : active.date, startDate, endDate, addDays);
       setRealToday(active.date); setTodayDay(active.experiment.dayNumber);
-      applyView(active.experiment.id, await thirtyDaysApi.day(active.experiment.id, nextDate, HISTORY_DAYS));
+      const data = await thirtyDaysApi.day(active.experiment.id, nextDate, HISTORY_DAYS);
+      if (request === dayRequest.current) applyView(active.experiment.id, data);
     } catch (error) {
+      if (request !== dayRequest.current) return;
       const status = (error as { status?: number }).status;
       if (status === 401) lastToday = null;
       if (status === 404) setPageState("missing");
@@ -231,7 +235,8 @@ function ThirtyDaysScreen() {
   const refreshDay = async (id: string, selected: string) => {
     try {
       const data = await thirtyDaysApi.day(id, selected, HISTORY_DAYS);
-      setDate(data.date); setView(data);
+      dayCache.current.set(data.date, data);
+      if (selectedDate.current === selected) { setDate(data.date); setView(data); }
       setRefreshKey(key => key + 1);
       return data;
     } catch {
@@ -265,7 +270,6 @@ function ThirtyDaysScreen() {
   // Picking a date updates the screen in place (user report 2026-11-15: the whole screen blinked to a skeleton). A day
   // seen before shows at once from memory and is then refreshed; a new one dims the content until it arrives.
   const dayCache = useRef(new Map<string, ThirtyDayView>());
-  const dayRequest = useRef(0);
   const [switching, setSwitching] = useState(false);
   useEffect(() => {
     if (!view) return;
@@ -273,16 +277,17 @@ function ThirtyDaysScreen() {
     if (realToday && view.date === realToday && projectId) lastToday = { at: Date.now(), id: projectId, data: view, today: realToday, dayNumber: todayDay };
   }, [view, realToday, todayDay, projectId]);
   const changeDate = (next: string) => {
-    if (!view || !isIsoDate(next) || next === view.date) return;
+    if (!view || !isIsoDate(next) || next === selectedDate.current) return;
     const today = todayOf(view);
     if (next < addDays(view.experiment.startDate, -3) || next > today || next > view.experiment.endDate) return;
+    selectedDate.current = next;
     setDate(next); setUrl({ date: next === today ? null : next });
     const cached = dayCache.current.get(next);
     if (cached) applyView(projectId, cached);
     const request = ++dayRequest.current;
     setSwitching(!cached);
     thirtyDaysApi.day(projectId, next, HISTORY_DAYS).then(data => { if (request === dayRequest.current) applyView(projectId, data); })
-      .catch(error => { if (request === dayRequest.current) showNotice(error instanceof Error ? error.message : "그날 기록을 불러오지 못했어요."); })
+      .catch(error => { if (request === dayRequest.current) { if (!cached) { selectedDate.current = view.date; setDate(view.date); setUrl({date:view.date===today?null:view.date}); } showNotice(error instanceof Error ? error.message : "그날 기록을 불러오지 못했어요."); } })
       .finally(() => { if (request === dayRequest.current) setSwitching(false); });
   };
 
@@ -437,7 +442,7 @@ function ThirtyDaysScreen() {
   const done = view.items.filter(item => item.done).length;
   const listed = listOf(view);
   const resting = listed.filter(item => !item.scheduled);
-  const readOnly = !canEditDate;
+  const readOnly = !canEditDate || switching;
   const isToday = view.date === today;
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
   // 항목별 기록: Mon–Sun of the selected day (2026-11-23). Days before the experiment's start, or before an item existed,
@@ -491,21 +496,11 @@ function ThirtyDaysScreen() {
           <button type="button" className="v2-icon-btn v2-30d-back" aria-label="챌린지 설정 (이름·기간)" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>
-      {/* The mentor (2026-11-25): a line for where you are in the 30 days; at the end, an invitation to keep going. */}
-      <div className="v2-30d-mentor-row">
-        <MentorNote line={lineForDay(view.date, view.experiment.dayNumber, view.experiment.totalDays)} className="v2-30d-mentor" />
-        {view.experiment.dayNumber >= view.experiment.totalDays && !periodOpen && <button type="button" className="v2-30d-chip v2-30d-extend" onClick={openPeriod}>이어가기</button>}
+      <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>
+        {TABS.map(({ id, label, icon: Icon }) => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}><Icon size={16} weight={tab === id ? "duotone" : "regular"} aria-hidden="true" />{label}</button>)}
+        <span className="v2-30d-tab-ink" aria-hidden="true" />
       </div>
 
-      {/* 진도표 (2026-11-26, user: "the chart should show inside the habit challenge by default"): the same rows as the
-          challenge cards, from the first day to the last; today's cell marked. */}
-      <div className="v2-panel v2-30d-panel v2-30d-progress-panel" role="img"
-        aria-label={`진도 ${Math.max(0, Math.min(view.experiment.totalDays, view.experiment.dayNumber))}/${view.experiment.totalDays}일`}>
-        <ProgressCells grid total={view.experiment.totalDays} day={view.experiment.dayNumber > view.experiment.totalDays ? view.experiment.totalDays + 1 : Math.max(0, view.experiment.dayNumber)} />
-      </div>
-
-      {/* 30일 리포트 (2026-11-26): on the last day and after, first thing on the record tab. */}
-      {view.experiment.dayNumber >= view.experiment.totalDays && tab === "log" && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
 
       {periodOpen && <form id="thirty-period" className="v2-panel v2-30d-panel v2-30d-period v2-30d-fade" onSubmit={savePeriod} aria-labelledby="period-title">
         {head("period-title", "챌린지 설정", CalendarDot, "blue", undefined, draftDays !== null ? <span className="v2-30d-pill v2-num">{draftDays}일</span> : undefined)}
@@ -524,13 +519,15 @@ function ThirtyDaysScreen() {
       </form>}
       {remover.dialog}
 
-      <div className="v2-30d-tabs" role="tablist" aria-label="30 Days Project 보기" data-active={tab}>
-        {TABS.map(({ id, label, icon: Icon }) => <button key={id} ref={node => { tabRefs.current[id] = node; }} type="button" role="tab" id={`thirty-tab-${id}`} aria-controls={`thirty-panel-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onKeyDown={onTabKey} onClick={() => selectTab(id)}><Icon size={16} weight={tab === id ? "duotone" : "regular"} aria-hidden="true" />{label}</button>)}
-        <span className="v2-30d-tab-ink" aria-hidden="true" />
-      </div>
-
       <div ref={panes} className="v2-30d-panes" {...swipe}>
       <div role="tabpanel" id="thirty-panel-log" aria-labelledby="thirty-tab-log" className="v2-30d-stack v2-30d-pane" data-dir={tabDir} data-switching={switching || undefined} aria-busy={switching || undefined} hidden={tab !== "log"}>
+      {/* The mentor (2026-11-25): a line for where you are in the 30 days; at the end, an invitation to keep going. */}
+      <div className="v2-30d-mentor-row">
+        <MentorNote line={lineForDay(view.date, view.experiment.dayNumber, view.experiment.totalDays)} className="v2-30d-mentor" />
+        {view.experiment.dayNumber >= view.experiment.totalDays && !periodOpen && <button type="button" className="v2-30d-chip v2-30d-extend" onClick={openPeriod}>이어가기</button>}
+      </div>
+
+      {view.experiment.dayNumber >= view.experiment.totalDays && tab === "log" && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
 
       {!isToday && <div className="v2-30d-viewing" role="status"><span>{todayDay > totalDays ? <><b>{short(view.experiment.endDate)}</b>에 실험이 끝났어요. 기록은 읽기 전용이에요.</> : todayDay < 1 ? <><b>{short(view.experiment.startDate)}</b>에 시작해요. 첫날부터 체크할 수 있어요.</> : <><b>{dayName}</b> 기록 · {readOnly ? "읽기 전용 (오늘과 어제만 수정 가능)" : "아직 수정할 수 있어요"}</>}</span>{todayInWindow && <button type="button" className="v2-link-btn" onClick={() => changeDate(today)}>오늘로</button>}</div>}
 
@@ -590,7 +587,6 @@ function ThirtyDaysScreen() {
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
         <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-        <CalendarDensityPanel projectId={projectId} startDate={view.experiment.startDate} endDate={view.experiment.endDate} today={today} refreshKey={refreshKey} />
       </div>}
       </div>
 
@@ -635,7 +631,7 @@ function MonthCalendar({ cells, selected, onPick }: { cells: ThirtyDayView["cale
       {dates.map(iso => {
         const cell = byDate.get(iso), n = Number(iso.slice(8));
         if (!cell) return <span key={iso} className="v2-30d-calendar-day v2-num" data-outside="" aria-hidden="true">{n}</span>;
-        return <button key={iso} type="button" className="v2-30d-calendar-day v2-num" data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={iso === selected || undefined} disabled={cell.isFuture} aria-current={iso === selected ? "date" : undefined}
+        return <button key={iso} type="button" className="v2-30d-calendar-day v2-num" data-date={iso} data-rate={cell.rate === null ? "none" : cell.rate >= 80 ? "high" : cell.rate >= 60 ? "medium" : "low"} data-today={cell.isToday || undefined} data-selected={iso === selected || undefined} disabled={cell.isFuture} aria-pressed={iso === selected} aria-current={cell.isToday ? "date" : undefined}
           aria-label={`${short(iso)}, ${cell.isFuture ? "예정" : cell.isToday ? "오늘, 진행 중" : cell.rate === null ? "대상 항목 없음" : `달성률 ${cell.rate}%`}`} onClick={() => onPick(iso)}>{n}</button>;
       })}
     </div>

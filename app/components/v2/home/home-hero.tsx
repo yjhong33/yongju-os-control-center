@@ -10,6 +10,7 @@ import { usePrivateRead } from "../private-read";
 import HomeMomentum from "./home-momentum";
 import HomeProfilePhoto from "./home-profile-photo";
 import Scenery from "./scenery";
+import RainParticles from "./rain-particles";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
 import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -187,7 +188,7 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
       <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
       <Scenery className="hh-scenery" animated /><span className="hh-mist" />
       <span className="fx-bokeh hh-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
-      <span className="hh-rain" /><span className="hh-rain hh-rain2" /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
+      <RainParticles /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
     </div>
     {/* Dusk on the ground (2026-11-30): in Dark the land darkens into the charcoal sheet below (home-hero.css). */}
     <span className="hh-ground" aria-hidden="true" />

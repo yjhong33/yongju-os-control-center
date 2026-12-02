@@ -119,8 +119,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 ## M — Motion
 
-- **M1 Motion with purpose**: Home sky (time/weather) animates; other screens are still. Small rewards play once
-  (corner fold on check, badge pop, bar fill). Everything honours Reduce motion.
+- **M1 Rich motion by default** (2026-12-02 owner correction, supersedes static other screens): restore expressive screen/tab arrivals, scroll-triggered card reveals, gauge and continuous-history reveals, live point breathing and tactile press/check feedback across the app. Only explicit app/system Reduce Motion suppresses movement. No broad haze, layout shift or repeated rewards.
 - **M2 Onboarding is slow and ordered**, soft and friendly (floating cards, squishy pill buttons), dark like the app (2026-12-01).
 
 ## W — How to work (so the user doesn't have to point)
@@ -137,3 +136,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 4. Record each new rule here with its date and the user's words, in the right section.
 
 P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the continuous Home scene and unboxed growth graphs. `tests/landscape-design.browser.mjs` additionally checks the hero metric against real checkbox changes and captures both themes and English.
+
+- **L23 Half gutters / Home grid** (2026-12-02 owner correction): use shared 8px mobile / 18px desktop page gutters with safe-area maxima and synchronized bleed offsets. Home project cards return to two columns; Projects stays a full-width list. Card inner controls retain safe insets. Saved-colour mineral gradients and lower-right actual task completion percentages share one anatomy; daily habit percentages are labeled as today's completion, never elapsed time.
+- **L24 One selected record date** (2026-12-02): actual today is a subtle date marker, never a second selection. Calendar selection, loaded checklist/reflection and URL follow the last tap; late loads/save refreshes for another day cannot override them. Disable old-day writes during an uncached switch.
+- **L25 Chapter bookmarks / record waves** (2026-12-02): remove duplicate period sticks from the challenge header, keep Home/project cells. Records / Insights hang directly under the landscape title as two bookmarks. The dark blue grain/wave lead depicts actual closed daily completion with unknown dates left as gaps and concrete comparison counts.
+- **L26 Preview → focused chapter** (2026-12-02): below the main insight, avoid a long stack of all analysis. Use a sideways topic collection with representative real graphs, short concrete copy, visible next-card affordance and 44px arrow/keyboard alternatives. Open only the chosen details in an accessible native modal; preserve Back/Escape/focus and drill-in return. Local examples remain API-free and unknown values remain unknown.
+- **M3 Natural rain** (2026-12-03 owner request): use independently phased foreground/background droplets with varied positions, lengths, speeds and gentle wind drift. No repeated stripe sheet or synchronized curtain. Keep effects behind text, non-interactive, weather-driven, and off under explicit motion reduction.

@@ -14,6 +14,7 @@ import { appearanceFor, useDisplaySettings } from "../home/display-settings";
 import { useT } from "../settings/preferences";
 import { GoalCells, paceOf } from "./goal-cells";
 import { projectExecutionSource as source, refreshProjects, useProjects } from "./project-store";
+import ProjectCardProgress from "./project-card-progress";
 
 type Step = { id: string; title: string; version: string };
 /** One open task from GET /api/tasks?status=open (project_steps, never a copy). */
@@ -101,6 +102,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
+      <span className="v2-project-progress-footer"><ProjectCardProgress progress={item?.progress}/></span>
     </article>
   );
 }
