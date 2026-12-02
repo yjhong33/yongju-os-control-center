@@ -16,6 +16,8 @@ import { CAUSES } from "./thirty-days-misses";
 import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
 import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
 import { computeItemInsights, finishLine, habitLine, habitLinks, habitStrength, milestones, nextPlans, strengthForecast, targetCompletionRate, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
+import RecordDiscovery from "./record-discovery";
+import { useTabSwipe } from "../tab-swipe";
 import "./item-insights.css";
 
 /**
@@ -158,6 +160,9 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const [reload, setReload] = useState(0);
   const [day, setDay] = useState<string | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const detailPanes = useRef<HTMLDivElement>(null);
+  const detailOrder:Tab[]=["glance","pattern","next"];
+  const detailSwipe=useTabSwipe(detailPanes,!day&&!planning,dir=>{const next=detailOrder[detailOrder.indexOf(tab)+dir];if(next)setTab(next);},dir=>Boolean(detailOrder[detailOrder.indexOf(tab)+dir]));
 
   useEffect(() => {
     let alive = true;
@@ -254,43 +259,17 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       </div>
       </section>
 
-      <div ref={tabsRef} className="ii-tabs ii-rise" style={delay()} role="tablist" aria-label="현황 보기">
-        {([["glance", "한눈에"], ["pattern", "패턴"], ["next", "다음 행동"]] as const).map(([key, name]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => switchTab(key)}>{name}{key === "next" && plans.length > 0 && <i className="v2-num">{plans.length}</i>}</button>)}
+      <div ref={tabsRef} className="ii-tabs ii-rise" style={delay()} role="tablist" aria-label={t("Insight views", "현황 보기")} onKeyDown={event=>{const index=detailOrder.indexOf(tab),next=event.key==="ArrowRight"?detailOrder[index+1]:event.key==="ArrowLeft"?detailOrder[index-1]:event.key==="Home"?detailOrder[0]:event.key==="End"?detailOrder[2]:null;if(next){event.preventDefault();switchTab(next);document.getElementById(`ii-tab-${next}`)?.focus();}}}>
+        {([["glance", "한눈에"], ["pattern", "패턴"], ["next", "다음 행동"]] as const).map(([key, name]) => <button key={key} id={`ii-tab-${key}`} type="button" role="tab" aria-controls="ii-detail-pane" tabIndex={tab===key?0:-1} aria-selected={tab === key} onClick={() => switchTab(key)}>{key==="glance"?t("At a glance",name):key==="pattern"?t("Patterns",name):t("Next step",name)}{key === "next" && plans.length > 0 && <i className="v2-num">{plans.length}</i>}</button>)}
       </div>
 
+      <div ref={detailPanes} className="ii-detail-panes" id="ii-detail-pane" role="tabpanel" aria-labelledby={`ii-tab-${tab}`} {...detailSwipe}>
       {tab === "glance" && <div className="ii-pane" key="glance">
-        <div className="ii-grid2 ii-rise" style={delay()}>
-          <section className="ii-card ii-streaks" aria-label="연속 기록">
-            <div><span className="ii-k"><Fire size={15} weight="fill" aria-hidden="true" />현재 연속</span><b className="ii-big v2-num" data-tone="accent"><CountUp value={s.streak.current} /><small>일</small></b></div>
-            <div><span className="ii-k"><Trophy size={15} weight="fill" aria-hidden="true" />최장 연속</span><b className="ii-big v2-num"><CountUp value={s.streak.best} /><small>일</small></b></div>
-          </section>
-          <section className="ii-card ii-dates" aria-label="최근 기록">
-            <div><span className="ii-k">최근 지킨 날</span><b className="v2-num">{md(s.lastDone)}</b></div>
-            <div><span className="ii-k">최근 놓친 날</span><b className="v2-num">{md(s.lastMissed)}</b></div>
-          </section>
-        </div>
-
-        <section className="ii-card ii-total ii-rise" style={delay()} aria-labelledby="ii-total-h">
-          <div className="ii-total-text">
-            <h2 id="ii-total-h" className="ii-h">전체 누적 달성</h2>
-            <p className="ii-counts v2-num"><span data-tone="done">{s.done}회 달성</span><span>{s.missed}회 놓침</span></p>
-          </div>
-          <Gauge rate={targetCompletionRate(s.done, s.eligible)} done={s.done} eligible={s.eligible} />
+        <RecordDiscovery items={data.insights.record.items} today={today} startDate={data.startDate} endDate={data.endDate} projectId={projectId} itemId={itemId}/>
+        <section className="ii-continuity" aria-label={t("Current rhythm", "지금의 흐름")}>
+          <span className="discovery-kicker">{t("KEEPING YOUR RHYTHM", "조금씩, 이어지는 힘")}</span>
+          <p><strong className="v2-num">{s.streak.current}</strong><span>{t("in a row", "회 연속 실천")}<small>{t(`Best ${s.streak.best}`, `최장 ${s.streak.best}회`)}</small></span></p>
         </section>
-
-        {/* Finish line: where the challenge lands at the recent pace, and what the target still needs. */}
-        <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-finish-h">
-          <div className="ii-row"><h2 id="ii-finish-h" className="ii-h"><Target size={16} weight="duotone" aria-hidden="true" />{t("This period", "이번 기간 전망")}</h2><span className="ii-meta v2-num">{md(data.endDate)} · {finish.includesToday ? t("Including today", "오늘 포함") : ""} {finish.remaining}{t(" remaining", "회 남음")}</span></div>
-          <p className="ii-finish-line v2-num">{finish.total === 0 ? t("No scheduled records yet.", "아직 집계할 기록이 없어요.") : finish.remaining === 0 ? <>{t("Final completion", "최종 달성률")} <b>{finish.maxRate}%</b> · {finish.done}/{finish.total}</> : finish.secured ? <>{t("Target secured", "목표 확보")} <b>{finish.target}%</b></> : <>{t("Maximum this period", "이번 기간 최대")} <b>{finish.maxRate}%</b> · {finish.maxDone}/{finish.total}</>}</p>
-          {finish.total > 0 && <FinishBar finish={finish} />}
-          <div className="ii-forecast-facts">
-            {finish.remaining > 0 && finish.total > 0 && <p>{t(`If all ${finish.remaining} remaining occasions are kept`, `남은 ${finish.remaining}회를 모두 지키면`)} · {finish.maxDone}/{finish.total} ({finish.maxRate}%)</p>}
-            {finish.remaining > 0 && !finish.secured && <p>{finish.reachable ? t(`${finish.needed} of ${finish.remaining} remaining occasions to reach ${finish.target}%`, `남은 ${finish.remaining}회 중 ${finish.needed}회면 누적 ${finish.target}%`) : t(`The ${finish.target}% target is beyond this period's maximum.`, `누적 ${finish.target}% 목표는 이번 기간 상한을 넘어요.`)}</p>}
-            {finish.remaining > 0 && finish.projectedRate !== null && <p>{t("At your recent pace", "최근 실천 속도 기준 예상")} · {finish.projected}/{finish.total} ({finish.projectedRate}%)</p>}
-          </div>
-          {(!finish.reachable || forecast.maxValue < 80 || finish.remaining === 0) && <button type="button" className="v2-btn ii-plan-next" onClick={() => setPlanning(true)}>{t("Plan the next period", "다음 기간 계획")}</button>}
-        </section>
-
         <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-week-h">
           <div className="ii-row"><h2 id="ii-week-h" className="ii-h"><CalendarCheck size={16} weight="duotone" aria-hidden="true" />이번 주 흐름</h2><span className="ii-meta v2-num">이번 주 <b>{s.weekDone}일</b> 지켰어요</span></div>
           <ol className="ii-week">{s.week.map((d, i) => <li key={d.date} data-state={d.state} style={{ ["--i" as string]: i }}>
@@ -302,6 +281,20 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           </li>)}</ol>
         </section>
 
+        {/* Finish line: where the challenge lands at the recent pace, and what the target still needs. */}
+        <section className="ii-card ii-rise ii-finish-story insight-bleed" style={delay()} aria-labelledby="ii-finish-h">
+          <div className="ii-row"><h2 id="ii-finish-h" className="ii-h"><Target size={16} weight="duotone" aria-hidden="true" />{t("This period", "이번 기간 전망")}</h2><span className="ii-meta v2-num">{md(data.endDate)} · {finish.includesToday ? t("Including today", "오늘 포함") : ""} {finish.remaining}{t(" remaining", "회 남음")}</span></div>
+          <p className="ii-finish-action">{finish.total===0?t("Your next record is waiting", "다음 실천을 기다리고 있어요"):finish.remaining===0?t("This period is complete", "이번 기간을 마쳤어요"):finish.reachable&&!finish.secured?t(`Just ${finish.needed} more to reach ${finish.target}%`, `${finish.target}% 목표까지 ${finish.needed}회`):finish.secured?t("Your target is already secured", "목표를 이미 채웠어요"):t(`Keep all ${finish.remaining} remaining: ${finish.maxRate}%`, `${finish.remaining}회 다 지키면 ${finish.maxRate}%`)}</p>
+          <p className="ii-finish-line v2-num">{finish.total === 0 ? t("No scheduled records yet.", "아직 집계할 기록이 없어요.") : finish.remaining === 0 ? <>{t("Final completion", "최종 달성률")} <b>{finish.maxRate}%</b> · {finish.done}/{finish.total}</> : finish.secured ? <>{t("Target secured", "목표 확보")} <b>{finish.target}%</b></> : <>{t("If you keep every remaining occasion", "남은 실천을 다 지키면")} <b>{finish.maxRate}%</b> · {finish.maxDone}/{finish.total}</>}</p>
+          {finish.total > 0 && <FinishBar finish={finish} />}
+          <div className="ii-forecast-facts">
+            {finish.remaining > 0 && !finish.secured && !finish.reachable && <p>{finish.reachable ? t(`${finish.needed} of ${finish.remaining} remaining occasions to reach ${finish.target}%`, `남은 ${finish.remaining}회 중 ${finish.needed}회면 누적 ${finish.target}%`) : t(`The ${finish.target}% target is beyond this period's maximum.`, `누적 ${finish.target}% 목표는 이번 기간 상한을 넘어요.`)}</p>}
+            {finish.remaining > 0 && finish.projectedRate !== null && finish.projected !== finish.maxDone && <p>{t("At your recent pace", "최근 실천 속도 기준 예상")} · {finish.projected}/{finish.total} ({finish.projectedRate}%)</p>}
+          </div>
+          {(!finish.reachable || forecast.maxValue < 80 || finish.remaining === 0) && <button type="button" className="v2-btn ii-plan-next" onClick={() => setPlanning(true)}>{t("Plan the next period", "다음 기간 계획")}</button>}
+        </section>
+
+
         {goals.length > 0 && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-goal-h">
           <h2 id="ii-goal-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />다음 이정표</h2>
           <ul className="ii-goals">{goals.map(g => <li key={g.kind}>
@@ -309,6 +302,27 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
             <span className="ii-goal-text"><b>{g.kind === "streak" ? t(`Keep ${g.goal} times in a row`, `연속 ${g.goal}회 실천`) : g.kind === "total" ? `누적 ${g.goal}회` : g.kind === "finish" ? `이번 기간 ${g.goal}회까지` : t(`${habitStageAt(g.goal).en} · ${g.goal} pts`, `${habitStageAt(g.goal).ko} ${g.goal}점`)}</b><small>{g.kind === "stage" ? t(`Keep the next ${g.left} occasions in a row`, `다음 ${g.left}회 연속 실천 시`) : `${g.left}회 남음`}</small></span>
           </li>)}</ul>
         </section>}
+        <details className="ii-history-disclosure"><summary>{t("Detailed record", "상세 기록")}<span className="v2-num">{s.done}/{s.eligible}</span></summary>
+        <div className="ii-grid2">
+          <section className="ii-card ii-streaks" aria-label="연속 기록">
+            <div><span className="ii-k"><Fire size={15} weight="fill" aria-hidden="true" />현재 연속</span><b className="ii-big v2-num" data-tone="accent"><CountUp value={s.streak.current} /><small>일</small></b></div>
+            <div><span className="ii-k"><Trophy size={15} weight="fill" aria-hidden="true" />최장 연속</span><b className="ii-big v2-num"><CountUp value={s.streak.best} /><small>일</small></b></div>
+          </section>
+          <section className="ii-card ii-dates" aria-label="최근 기록">
+            <div><span className="ii-k">최근 지킨 날</span><b className="v2-num">{md(s.lastDone)}</b></div>
+            <div><span className="ii-k">최근 놓친 날</span><b className="v2-num">{md(s.lastMissed)}</b></div>
+          </section>
+        </div>
+
+        <section className="ii-card ii-total" aria-labelledby="ii-total-h">
+          <div className="ii-total-text">
+            <h2 id="ii-total-h" className="ii-h">전체 누적 달성</h2>
+            <p className="ii-counts v2-num"><span data-tone="done">{s.done}회 달성</span><span>{s.missed}회 놓침</span></p>
+          </div>
+          <Gauge rate={targetCompletionRate(s.done, s.eligible)} done={s.done} eligible={s.eligible} />
+        </section>
+
+        </details>
       </div>}
 
       {tab === "pattern" && <div className="ii-pane" key="pattern">
@@ -394,6 +408,8 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           <ul className="ii-notes">{mentions.map(m => <li key={m.date}><span className="ii-note-date v2-num">{md(m.date)}</span><p lang="ko">{highlight(m.body, m.words)}</p></li>)}</ul>
         </section>}
       </div>}
+
+      </div>
 
       <button type="button" className="v2-btn ii-back-btn" onClick={() => router.push(challengeHref(projectId))}>챌린지로 돌아가기</button>
     </div>

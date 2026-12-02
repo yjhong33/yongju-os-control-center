@@ -12,6 +12,7 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/components/v2/personal-os/record-discovery.tsx', 'Bilingual evidence-based narrative; t(English, Korean), browser locale coverage'],
   ['app/components/v2/project/project-card-facts.tsx', 'Shared bilingual card facts with t(English, Korean) pairs; browser locale coverage'],
   ['app/components/v2/guest/context-help.tsx', 'Culio onboarding: Korean-default contextual help with t(English, Korean) pairs; browser locale coverage'],
   ['app/components/v2/guest/dialog.tsx', 'Culio onboarding: bilingual accessible dialog close label in t(English, Korean)'],

@@ -17,7 +17,7 @@ const EDGE = 24, LOCK = 10, MIN = 56, FLICK = 0.45;
  */
 export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolean, go: (dir: 1 | -1) => void, canGo: (dir: 1 | -1) => boolean = () => true) {
   const g = useRef<{ x: number; y: number; t: number; lock: "x" | "y" | null; dx: number } | null>(null);
-  const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = () => typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce");
   const sideways = (el: Element | null) => {
     for (let node = el; node && node !== area.current; node = node.parentElement) {
       const style = getComputedStyle(node);
@@ -37,11 +37,13 @@ export function useTabSwipe(area: RefObject<HTMLElement | null>, enabled: boolea
       if (!enabled || event.touches.length !== 1) return;
       const p = event.touches[0], target = event.target as Element;
       if (p.clientX < EDGE || p.clientX > window.innerWidth - EDGE) return;
-      if (target.closest("input, textarea, select, [contenteditable='true'], [role='slider'], [role='switch'], [data-no-swipe]") || sideways(target)) return;
+      if (document.querySelector('dialog[open],[role=dialog][aria-modal=true],[role=menu]')) return;
+      if (target.closest("a, button, summary, label, input, textarea, select, [role=button], [role=tab], [contenteditable='true'], [role='slider'], [role='switch'], [data-no-swipe]") || sideways(target)) return;
       g.current = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null, dx: 0 };
     },
     onTouchMove: (event: TouchEvent<HTMLElement>) => {
-      const s = g.current; if (!s || event.touches.length !== 1) return;
+      const s = g.current; if (!s) return;
+      if(event.touches.length !== 1){g.current=null;setDrag(null);return;}
       const p = event.touches[0], dx = p.clientX - s.x, dy = p.clientY - s.y;
       if (!s.lock && (Math.abs(dx) > LOCK || Math.abs(dy) > LOCK)) s.lock = Math.abs(dx) > 1.5 * Math.abs(dy) ? "x" : "y";
       if (s.lock !== "x") return;

@@ -5,6 +5,9 @@ import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { habitStrength } from "@/lib/personal-os/item-insights.mjs";
 import { thirtyDaysApi, challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
+import RecordDiscovery from "./record-discovery";
+import { rememberedChallenge } from "./item-insights-data";
+import { useT } from "../settings/preferences";
 import ItemRates from "./item-rates";
 
 /**
@@ -34,7 +37,8 @@ const readReport = (projectId:string):Promise<Report> => thirtyDaysApi.insights(
 
 export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey, prepareNext = false }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number; prepareNext?: boolean }) {
   const router = useRouter();
-  const [data, setData] = useState<Report | null>(null);
+  const t = useT();
+  const [data, setData] = useState<Report | null>(()=>rememberedChallenge(projectId)?.insights ?? null);
   const [failed, setFailed] = useState(false);
   useEffect(() => { let alive = true; readReport(projectId).then(d => { if (alive) { setData(d); setFailed(false); } }, () => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [projectId, refreshKey]);
 
@@ -48,8 +52,8 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (failed) return null;
-  if (!data) return <section className="v2-panel v2-30d-panel v2-30d-report" aria-busy="true"><p className="v2-30d-hint">리포트를 불러오는 중…</p></section>;
+  if (failed && !data) return null;
+  if (!data) return <section className="v2-30d-report editorial-report" aria-busy="true"><p className="v2-30d-hint">리포트를 불러오는 중…</p></section>;
 
   const items = data.items ?? [];
   // Weekdays compared only after two weeks of closed days (the insights' WEEKDAY_MIN_DAYS), so a 2-day challenge never
@@ -59,15 +63,6 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   const best = week.length ? week.reduce((a, b) => (b.rate! > a.rate! ? b : a)) : null;
   const worst = week.length ? week.reduce((a, b) => (b.rate! < a.rate! ? b : a)) : null;
   const longest = (data.streaks ?? [])[0] ?? null;
-  // 처음 → 지금 (VALUE-PREVIEW-04): the first recorded week against the latest one, and the habit whose strength grew the
-  // most. Both from the same insights read (daily rates and the record); shown once two weeks are recorded.
-  const scored = (data.daily ?? []).filter(d => d.rate !== null);
-  const mean = (list: typeof scored) => Math.round(list.reduce((sum, d) => sum + (d.rate ?? 0), 0) / list.length);
-  const weeks = scored.length >= 14 ? { first: mean(scored.slice(0, 7)), last: mean(scored.slice(-7)) } : null;
-  const grown = (data.record?.items ?? []).map(item => {
-    const { series } = habitStrength({ byDate: item.byDate, startDate: view.experiment.startDate, endDate: view.experiment.endDate, today });
-    return series.length >= 7 ? { label: item.label, from: series[0].value, to: series.at(-1)!.value } : null;
-  }).filter(g => g !== null).sort((a, b) => (b.to - b.from) - (a.to - a.from))[0] ?? null;
   const choiceOf = (id: string, rate: number | null): Choice => choices[id] ?? (rate !== null && rate < 30 ? "edit" : "keep");
   const start = ended ? today : addDays(view.experiment.endDate, 1);
   const nextItems = items.filter(i => choiceOf(i.itemId, i.rate) !== "drop").map(i => ({
@@ -85,25 +80,14 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
     } catch { setError("다음 챌린지를 만들지 못했어요. 다시 시도해 주세요."); setBusy(false); }
   };
 
-  return <section className="v2-panel v2-30d-panel v2-30d-report" aria-labelledby="report-title">
-    <div className="v2-30d-section-head"><h2 id="report-title" className="v2-30d-h2"><span className="v2-30d-ico" data-tone="amber" aria-hidden="true"><Trophy size={15} weight="duotone" /></span>{ended || lastDay ? `${view.experiment.totalDays}일 리포트` : "지금까지 리포트"}</h2>
-      <span className="v2-30d-sub v2-num">{data.summary?.recordedDays ?? 0}일 기록</span></div>
-
-    <div className="v2-30d-report-hero"><b className="v2-num">{data.summary?.rate ?? 0}<small>%</small></b><span>전체 달성 · {data.summary?.done ?? 0}/{data.summary?.eligible ?? 0}</span></div>
-
-    {(weeks || grown) && <dl className="v2-30d-report-grow" aria-label="처음과 지금">
-      {weeks && <div><dt>주간 달성률</dt><dd className="v2-num"><span>{weeks.first}%</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{weeks.last}%</b></dd></div>}
-      {grown && <div><dt>습관 지수 · <span lang="ko">{grown.label}</span></dt><dd className="v2-num"><span>{grown.from}점</span><ArrowRight size={13} weight="bold" aria-hidden="true" /><i className="v2-sr-only">에서</i><b>{grown.to}점</b></dd></div>}
-    </dl>}
+  return <section className="v2-30d-report editorial-report" aria-labelledby="report-title">
+    {!prepareNext && <RecordDiscovery activeItemIds={(view.listItems ?? view.items).map(item=>item.id)} items={data.record?.items ?? []} today={today} startDate={view.experiment.startDate} endDate={view.experiment.endDate} projectId={projectId} summary={data.summary ?? {rate:null,done:0,eligible:0,recordedDays:0}}/>}
+    <div className="report-context"><h2 id="report-title">{ended || lastDay ? t(`${view.experiment.totalDays} days in review`, `${view.experiment.totalDays}일의 기록`) : t("Your record so far", "지금까지의 기록")}</h2><span className="v2-num">{data.summary?.done ?? 0}/{data.summary?.eligible ?? 0} · {data.summary?.recordedDays ?? 0}일</span></div>
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
     <ItemRates projectId={projectId} items={items} />
 
-    <dl className="v2-30d-report-facts">
-      {best && worst && best.weekday !== worst.weekday && <><dt>요일</dt><dd>{WEEK[best.weekday]} {best.rate}% 가장 높고 · {WEEK[worst.weekday]} {worst.rate}% 가장 낮아요</dd></>}
-      {data.recovery && data.recovery.cases > 0 && data.recovery.rate !== null && <><dt>회복력</dt><dd>놓친 다음 날 다시 지킨 비율 {data.recovery.rate}%</dd></>}
-      {longest && <><dt>연속</dt><dd lang="ko">{longest.label} {longest.days}일 연속</dd></>}
-    </dl>
+
 
     {(lastDay || ended || prepareNext) && items.length > 0 && <div className="v2-30d-next">
       <h3 className="v2-30d-next-title">다음 {length}일</h3>

@@ -26,7 +26,7 @@ try{await h.login();
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  const p=await c.newPage();
  await p.goto(`${origin}/projects/30days?id=${encodeURIComponent(cid)}`);
- const rep=p.locator('section.v2-30d-report');await rep.waitFor({timeout:20000});await rep.getByText('30일 리포트').waitFor();
+ const rep=p.locator('section.v2-30d-report');await rep.waitFor({timeout:20000});await rep.getByText('30일의 기록').waitFor();
  const rates=await rep.locator('.v2-30d-rate').evaluateAll(ls=>ls.map(l=>[l.querySelector('.v2-30d-rate-label').firstChild.textContent,l.querySelector('.v2-30d-rate-num b').textContent]));
  const rate=l=>rates.find(r=>r[0]===l)?.[1];
  assert.equal(rate('기상 6:35'),'100%');assert.equal(rate('손톱 안 물기'),'0%');assert.ok(/^\d+%$/.test(rate('물 마시기')),JSON.stringify(rates));

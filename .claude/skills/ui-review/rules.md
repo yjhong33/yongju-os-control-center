@@ -66,6 +66,9 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **L19 Full-width project surfaces** (2026-12-02): use shared page gutters and one full-width card per row; project summaries read status → next task → resources. Habit and goal current cells share the same inset border and pulse. Load active habit summaries in parallel with the list, without per-card serial reads.
 - **L20 Readable suggestions** (2026-12-02): no habit rule-pinning action or pinned block; suggestions emphasize an actionable phrase and their existing evidence. Home supplies the font/body/meta scale. Blur only the painted scene, never a backdrop covering dock or text; no bottom haze layer.
 
+- **L21 Discovery before inventory** (2026-12-02): insights lead with one closed-record finding and exact comparison counts/dates. Long habit/history lists disclose below it. Immersive story and forecast surfaces bleed to the mobile viewport; text/controls retain 24px insets. Check painted clipping ancestors, not just element dimensions. Keep existing Home and habit growth illustrations.
+- **L22 Gesture ownership** (2026-12-02): free screen space shares the dock order; local pagers/charts/calendars, controls, input, selected text, multi-touch, modals and browser-edge gestures take precedence. Vertical scrolling stays native. Short arrivals and disclosures honor both system and app Reduce Motion.
+
 ## V — Colour and visuals
 
 - **V1 One palette, one meaning per colour** ⚙ P1 (2026-12-01): mineral teal/charcoal and muted mint for primary/progress, blue forecast, lavender supporting accents, soft gold milestones. Dark only uses deep blue-green surfaces (2026-12-01). Rose remains destructive. Source calendar colours retain their original meaning. See `docs/design/LANDSCAPE_DESIGN.md`.

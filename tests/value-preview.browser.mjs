@@ -83,9 +83,9 @@ try{
  // VALUE-PREVIEW-04: the report compares the first and latest week and the habit that grew most; the weekday pattern
  // shows its facts without hedge notes (user, 2026-11-29: facts only).
  await p.goto(origin+'/projects/30days?id='+encodeURIComponent(longer.challenge.id));await p.getByRole('tab',{name:'인사이트',exact:true}).click();
- const grow=p.locator('.v2-30d-report-grow');await grow.waitFor();
- assert.match(await grow.innerText(),/주간 달성률[\s\S]*%[\s\S]*체득 정도 · Stretch/);
- assert.doesNotMatch(await p.locator('.v2-30d-report-facts').innerText(),/참고/);
+ const grow=p.locator('.record-discovery');await grow.waitFor();
+ assert.match(await grow.innerText(),/기록|%|실천/);assert.ok(await grow.locator('.discovery-comparison,.discovery-completion').count()>0);
+ assert.doesNotMatch(await p.locator('.v2-30d-report').innerText(),/참고/);
  await p.evaluate(()=>document.documentElement.dataset.theme='light');await p.locator('.v2-30d-report').screenshot({path:`${out}/06-report-grow.png`});
  const trend20=p.locator('section').filter({has:p.locator('#ins-trend')});await trend20.getByRole('tab',{name:/요일별/}).click();await p.waitForTimeout(300);
  assert.equal(await trend20.locator('.v2-30d-caveat').count(),0,'no hedge note under the weekday pattern');

@@ -1,0 +1,9 @@
+# Culio insight hierarchy and gesture continuity
+
+Status: Ready — owner requests reference-led insight hierarchy, immersive edge-to-edge sections with safe inner insets, restrained motion, a better habit-detail lower half, and primary-tab swipes on unused screen surfaces. Preserve the existing upper composition and illustrations.
+
+Use one evidence-backed lead finding, then its numerators/denominators and dates, then supporting metrics and expandable detailed records. Derive the strongest recent closed-seven-day habit change versus the preceding seven closed days only with enough scheduled observations; otherwise show an honest completion fallback. Habit detail preserves its growth hero and reorders the lower half around discovery, this week, the bounded finish line and expandable history. Use tree-inspired mineral mint, warm clay, thin comparison rails, larger light numbers and fewer repeated icon boxes.
+
+Add a clear Home habit-card insight entry. Apply brief directional panel transitions, reduced-motion-safe reveals, press feedback and disclosure expansion. Add primary-tab surface gestures while yielding to local pagers, charts, horizontally scrollable regions, controls, dialogs, text selection, multi-touch and browser edge gestures; never interfere with vertical scrolling. Current attachment contains still images only; no video-specific observation is claimed.
+
+Verify calculation boundaries with meaningful fixtures and real UI flow Home → Insights → Habit detail → Back, mobile widths/large text/ko/en, nested/global gesture arbitration, reduced motion, disclosure and existing polish/spacing/design checks. No new APIs, migrations, AI calls, resource/cost/permission changes or data deletion. Deliver through the established personal beta then the same tested friends source.

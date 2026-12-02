@@ -39,7 +39,7 @@ try{
  assert.equal(await ap.locator('.v2-30d-bar').count(),30);await ap.getByRole('tab',{name:'요일별',exact:true}).click();assert.equal(await ap.locator('.v2-30d-weekday>span').count(),7);
  await ap.getByRole('tab',{name:'날씨별',exact:true}).click();await ap.getByText('설정에서 날씨 위치를 정하면 날씨별 패턴을 보여드려요.',{exact:true}).waitFor();
  await ap.getByRole('button',{name:'최근 7일',exact:true}).click();await ap.getByRole('tab',{name:'날짜별',exact:true}).click();assert.equal(await ap.locator('.v2-30d-bar').count(),7);
- await ap.getByRole('tab',{name:'기록',exact:true}).click();await ap.locator('a.v2-30d-rate').first().waitFor();assert.equal(await ap.locator('a.v2-30d-rate').count(),3);checks.push({case:'authenticated-account',rate:79,allDays:30,recentDays:7,weatherTab:true});await account.close();
+ await ap.getByRole('tab',{name:'기록',exact:true}).click();await ap.locator('.insight-records > summary').click();await ap.locator('a.v2-30d-rate').first().waitFor();assert.equal(await ap.locator('a.v2-30d-rate').count(),3);checks.push({case:'authenticated-account',rate:79,allDays:30,recentDays:7,weatherTab:true});await account.close();
  assert.deepEqual(issues,[]);
  const board=await b.newPage({viewport:{width:1800,height:1250},deviceScaleFactor:1});
  const labels=['첫 화면 · 시작 버튼 하나','실제 컴포넌트 · 날짜별 그래프','같은 화면 · 요일별 전환','항목별 달성률 · 회복력'];

@@ -1,4 +1,5 @@
 "use client";
+import RecordDiscovery from "./record-discovery";
 import InsightSummary from "./insight-summary";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
@@ -111,13 +112,14 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
 
-  return <div className="v2-30d-stack">
+  return <div className="v2-30d-stack insight-support">
+    {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
     {!local && <div className="v2-30d-chips" role="group" aria-label="기간">
       {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}
     </div>}
 
     <section className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-summary")}>
-      <Head id={sid("ins-summary")} title="요약" icon={Sparkle} tone="teal" />
+      <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
       <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : onOpenDay} />
     </section>
 
