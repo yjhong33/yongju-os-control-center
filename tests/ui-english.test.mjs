@@ -14,7 +14,7 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 const NOT_UI = new Map([
   ['app/components/v2/personal-os/insight-explorer.tsx', 'Bilingual summary/detail explorer, all labels paired through t(English, Korean)'],
   ['app/components/v2/personal-os/record-wave.tsx', 'Bilingual data-driven wave figure with t(English, Korean) axis/caption labels'],
-  ['app/components/v2/project/project-card-progress.tsx', 'Bilingual real completion metric with t(English, Korean) labels and mobile locale coverage'],
+  ['app/components/v2/project/project-card-progress.tsx', 'Bilingual elapsed-period metric with t(English, Korean) labels and mobile locale coverage'],
   ['app/components/v2/personal-os/record-discovery.tsx', 'Bilingual evidence-based narrative; t(English, Korean), browser locale coverage'],
   ['app/components/v2/project/project-card-facts.tsx', 'Shared bilingual card facts with t(English, Korean) pairs; browser locale coverage'],
   ['app/components/v2/guest/context-help.tsx', 'Culio onboarding: Korean-default contextual help with t(English, Korean) pairs; browser locale coverage'],

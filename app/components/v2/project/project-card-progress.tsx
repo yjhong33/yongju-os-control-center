@@ -1,11 +1,15 @@
 "use client";
 import { useT } from "../settings/preferences";
+import {elapsedPeriod} from "@/lib/projects/elapsed-period.mjs";
 
-/** Work completion, never elapsed calendar time. Zero scheduled tasks has no percentage. */
-export default function ProjectCardProgress({ progress, daily = false }: { progress?: { done:number; total:number } | null; daily?:boolean }) {
- const t=useT(),rate=progress&&progress.total>0?Math.round(progress.done/progress.total*100):null;
- const label=daily?t("Today’s habits","오늘 실천"):t("Tasks complete","할 일 완료");
- return <span className="v2-project-percent" data-rate={rate??undefined} aria-label={progress&&progress.total>0?t(`${label}: ${progress.done} of ${progress.total}, ${rate}%`,`${label} ${progress.total}개 중 ${progress.done}개, ${rate}%`):t(`${label}: no scheduled tasks`,`${label}, 집계할 할 일 없음`)}>
-  <small>{label}</small><strong className="v2-num">{rate??'—'}{rate!==null&&<i>%</i>}</strong>
+export type CardPeriod={startDate?:string|null;endDate?:string|null};
+/** One shared meaning across habit and goal cards: elapsed calendar days, never completed work. */
+export default function ProjectCardProgress({period}:{period?:CardPeriod|null}) {
+ const t=useT(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+ const elapsed=elapsedPeriod({startDate:period?.startDate,endDate:period?.endDate,today});
+ const label=t('Period elapsed','기간 경과');
+ return <span className="v2-project-percent" data-rate={elapsed?.rate??undefined} aria-label={elapsed?t(`${label}: day ${elapsed.day} of ${elapsed.totalDays}, ${elapsed.rate}%`,`${label} ${elapsed.totalDays}일 중 ${elapsed.day}일, ${elapsed.rate}%`):t('Period not set','기간 미설정')}>
+  <small>{label}</small><strong className="v2-num">{elapsed?.rate??'—'}{elapsed&&<i>%</i>}</strong>
+  <span className="v2-project-period-days v2-num">{elapsed?t(`${elapsed.day}/${elapsed.totalDays} days`,`${elapsed.day}/${elapsed.totalDays}일`):t('Period not set','기간 미설정')}</span>
  </span>;
 }

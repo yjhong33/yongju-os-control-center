@@ -18,12 +18,15 @@ try{
  assert.ok((await api(`/api/life/30days/projects/${pid}/insights?period=all`)).summary.eligible>0,'historical synthetic records are eligible');
  const goal=await api('/api/life','POST',{type:'project',title:'특허 사업화 검증'});
  const goalId=goal.item.id,execution=await api(`/api/projects/${goalId}`);
- await api(`/api/projects/${goalId}`,'PATCH',{expectedVersion:execution.item.version,periodStart:today,targetDate:shift(89)});
+ await api(`/api/projects/${goalId}`,'PATCH',{expectedVersion:execution.item.version,periodStart:process.env.CARD_EDGE==='1'?shift(-89):today,targetDate:process.env.CARD_EDGE==='1'?today:shift(89)});
  for(let i=0;i<6;i++)await api(`/api/projects/${goalId}/steps`,'POST',{clientId:crypto.randomUUID(),title:`계획서 검토 ${i+1}`,makeNext:i===0});
  await h.db().prepare("UPDATE project_steps SET status='done' WHERE project_id=? AND id IN (SELECT id FROM project_steps WHERE project_id=? ORDER BY position LIMIT 4)").bind(goalId,goalId).run();
+ const noPeriod=await api('/api/life','POST',{type:'project',title:'기간 없는 프로젝트'}),noPeriodId=noPeriod.item.id;
+ const display=(await api('/api/display-settings')).item;
+ await api('/api/display-settings','PUT',{expectedVersion:display.version,sectionOrder:display.sectionOrder,projectOrder:[pid,goalId,noPeriodId,...display.projectOrder.filter(id=>![pid,goalId,noPeriodId].includes(id))],projectAppearance:display.projectAppearance});
  b=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE??'/usr/bin/chromium'});
  const ck=h.session().split(';')[0],ci=ck.indexOf('=');
- const cases=[320,390,430,1440].flatMap(width=>['ko','en'].map(locale=>({width,locale,large:false}))).concat(['ko','en'].map(locale=>({width:320,locale,large:true})));
+ const cases=[320,390,430,1440].flatMap(width=>['ko','en'].map(locale=>({width,locale,large:false}))).concat(['ko','en'].map(locale=>({width:320,locale,large:true}))).filter(c=>process.env.CARD_EDGE!=='1'||c.large||(c.width===390&&c.locale==='ko'));
  for(const {width,locale,large} of cases){
   const c=await b.newContext({viewport:{width,height:950},isMobile:width<500,hasTouch:true});
   await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
@@ -48,15 +51,18 @@ try{
   // The mentor wraps complete short sentences first, but a long sentence still fits the viewport.
   const prose=await p.evaluate(()=>{const el=document.querySelector('.v2-mentor-text');if(!el)return null;el.innerHTML='<span class="v2-sentence">오늘도 한 걸음이면 충분해요. </span><span class="v2-sentence">내일도 함께해요.</span>';const spans=[...el.children];return spans.map(x=>({w:x.clientWidth,scroll:x.scrollWidth,display:getComputedStyle(x).display}));});if(prose)assert.ok(prose.every(x=>x.w>=x.scroll&&x.display==='inline-block'));
   assert.equal(await p.locator('.v2-pj-stack').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'Home retains two columns');
-  await p.locator('.v2-pj-stack').scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/home-${width}-${locale}${large?'-large':''}.png`,fullPage:true});
+  await p.locator('.v2-pj-stack').scrollIntoViewIfNeeded();await p.waitForTimeout(850);
+  const footers=await p.locator('.v2-pj-stack .v2-pj-card').evaluateAll(cards=>cards.map(card=>{const c=card.getBoundingClientRect(),metric=card.querySelector('.v2-project-percent'),n=metric.querySelector('strong').getBoundingClientRect(),d=metric.querySelector('.v2-project-period-days').getBoundingClientRect();return{top:c.top,number:n.bottom,days:d.bottom,inset:c.bottom-d.bottom};}));
+  for(const footer of footers){const peers=footers.filter(other=>Math.abs(other.top-footer.top)<1);for(const peer of peers){assert.ok(Math.abs(peer.number-footer.number)<1,`mixed card number baseline: ${JSON.stringify(peers)}`);assert.ok(Math.abs(peer.days-footer.days)<1,`mixed card date baseline: ${JSON.stringify(peers)}`);}assert.ok(footer.inset>=10&&footer.inset<=16,JSON.stringify(footer));}
+  assert.equal(await p.locator(`.v2-pj-card[data-project-row="${noPeriodId}"] .v2-project-percent`).getAttribute('data-rate'),null,'no period never falls back to task completion');await p.screenshot({path:`${out}/home-${width}-${locale}${large?'-large':''}.png`,fullPage:true});
   await p.goto('about:blank');
   const projectReads=[];let onProjects=true;p.on('request',request=>{if(onProjects&&request.method()==='GET')projectReads.push(new URL(request.url()).pathname);});
   if(width===390&&locale==='ko')await p.route('**/api/life/30days/today',async route=>{await new Promise(resolve=>setTimeout(resolve,300));await route.continue();});
   await p.goto(origin+'/projects');await p.locator('.v2-project-card .v2-goal-cells i').first().waitFor();await p.locator('.v2-30d-pj .v2-period-badge').first().waitFor();onProjects=false;
   assert.ok(projectReads.includes('/api/life/30days/today'),'aggregate habit read starts with list');assert.equal(projectReads.filter(path=>/\/30days\/(active|projects\/[^/]+(?:\/day)?)$/.test(path)).length,0,`active cards require no per-card period/day waterfall: ${JSON.stringify(projectReads)}`);
   const anatomy=await p.locator('.v2-project-card').evaluateAll(cards=>cards.map(card=>({facts:[...card.querySelectorAll('[data-fact]')].map(el=>el.dataset.fact),width:card.getBoundingClientRect().width,parent:card.closest('.v2-project-grid').getBoundingClientRect().width,status:card.querySelector('[data-fact=status]')?.textContent})));
-  const goalRate=p.locator(`.v2-project-card[href*="${goalId}"] .v2-project-percent`);await goalRate.waitFor();assert.equal(await goalRate.getAttribute('data-rate'),'67','four of six tasks, not elapsed days');
-  const habitRate=p.locator(`.v2-project-card[href*="${pid}"] .v2-project-percent`);assert.equal(await habitRate.getAttribute('data-rate'),'0','no habits checked today');
+  const goalRate=p.locator(`.v2-project-card[href*="${goalId}"] .v2-project-percent`);await goalRate.waitFor();assert.equal(await goalRate.getAttribute('data-rate'),process.env.CARD_EDGE==='1'?'100':'1','period position is independent of four completed tasks');
+  const habitRate=p.locator(`.v2-project-card[href*="${pid}"] .v2-project-percent`);assert.equal(await habitRate.getAttribute('data-rate'),'67','day twenty of thirty, independent of checks');
   for(const card of anatomy){assert.deepEqual(card.facts,['status','next','resources']);assert.ok(Math.abs(card.width-card.parent)<1,'one full-width card per row');assert.doesNotMatch(card.status,/Loading|불러오는/);}
   const markers=await p.locator('.v2-project-card .v2-30d-home-progress i[data-state=today],.v2-project-card .v2-goal-cells i[data-progress-current]').evaluateAll(cells=>cells.map(el=>{const c=getComputedStyle(el);return{outline:c.outlineStyle,shadow:c.boxShadow,animation:c.animationDuration};}));assert.ok(markers.length>=2);for(const marker of markers){assert.equal(marker.outline,'none');assert.equal(marker.animation,'2.4s');assert.match(marker.shadow,/inset/);}
 
@@ -66,9 +72,9 @@ try{
   for(const card of await cards.all()){const boxes=await card.evaluate(el=>{const c=el.getBoundingClientRect(),p=el.querySelector('.v2-project-percent').getBoundingClientRect(),r=el.querySelector('[data-fact=resources]').getBoundingClientRect();return{inset:c.right-p.right,bottom:c.bottom-p.bottom,clear:p.left-r.right};});assert.ok(boxes.inset>=10&&boxes.bottom>=10&&boxes.clear>=8,JSON.stringify(boxes));}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.screenshot({path:`${out}/projects-${width}-${locale}${large?'-large':''}.png`,fullPage:true});if(width===390&&locale==='ko'&&!large){
    await p.goto(origin);const live=p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent`);await live.waitFor();
-   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:true,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="33"]`).waitFor();
-   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:false,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="0"]`).waitFor();
+   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:true,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.waitForFunction(id=>document.querySelector(`.v2-pj-card[data-project-row="${id}"] [data-fact=status]`)?.textContent.includes('1/3'),pid);await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="67"]`).waitFor();
+   await api(`/api/life/30days/items/${items[0].id}/checks/${today}`,'PUT',{done:false,clientMutationId:crypto.randomUUID()});await p.evaluate(()=>window.dispatchEvent(new Event('curlio-30d-changed')));await p.waitForFunction(id=>document.querySelector(`.v2-pj-card[data-project-row="${id}"] [data-fact=status]`)?.textContent.includes('0/3'),pid);await p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent[data-rate="67"]`).waitFor();
   }
-  await c.close();console.log(width,locale,large?'large':'default','headers, dock, gradients, live percentages and two-column card geometry passed');
+  await c.close();console.log(width,locale,large?'large':'default','headers, dock, gradients, elapsed percentages, aligned footers and two-column card geometry passed');
  }
 }finally{await b?.close();await h.close();}

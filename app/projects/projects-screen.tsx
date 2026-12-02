@@ -30,6 +30,7 @@ import { PROJECT_MODULES } from "@/lib/projects/project-modules.mjs";
 import dynamic from "next/dynamic";
 import ShellSkeleton from "@/app/components/v2/shell-skeleton";
 import ProjectCardFacts from "@/app/components/v2/project/project-card-facts";
+import type {CardPeriod} from "@/app/components/v2/project/project-card-progress";
 import { ThirtyDaysProjectCard, type ChallengeCardSummary } from "@/app/components/v2/home/thirty-days-home-card";
 import { InactiveProjects, ProjectStateBanner, useProjectOverrides, withOverrides, type ProjectState } from "@/app/components/v2/project/project-status-manager";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -183,7 +184,7 @@ function ProjectsList({ habitSummaries, projects, goals, journal, library, modul
   };
   const { gridRef, shown: dragShown, lifted, pressing, onPointerDown } = useGridDrag(ordered.map(p => p.id), commitOrder);
   const byId = new Map(ordered.map(p => [p.id, p]));
-  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" summary={habitSummaries[project.id]} materials={library.filter(i=>i.projectId===project.id).length} notes={journal.filter(i=>i.projectId===project.id).length} />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} pace={paceOf(execution[project.id])} progress={execution[project.id]?.progress ?? null} navigate={navigate}/>;
+  const card=(project:Project)=>isExperiment(project)?<ThirtyDaysProjectCard key={project.id} projectId={project.id} name={project.title} variant="projects" summary={habitSummaries[project.id]} materials={library.filter(i=>i.projectId===project.id).length} notes={journal.filter(i=>i.projectId===project.id).length} />:<ProjectCard key={project.id} project={project} journal={journal} library={library} linked={moduleFor(project)} nextAction={execution[project.id]?.nextAction??null} pace={paceOf(execution[project.id])} period={{startDate:execution[project.id]?.periodStart,endDate:execution[project.id]?.targetDate??project.targetDate}} progress={execution[project.id]?.progress ?? null} navigate={navigate}/>;
   return <>
     {/* Title alone (2026-11-24): the header pill crowded the top bar's round buttons; a new project starts from the
         grid's last tile or the top bar's "+" menu (yj-new-project). */}
@@ -204,7 +205,7 @@ function ProjectsList({ habitSummaries, projects, goals, journal, library, modul
   </>;
 }
 
-function ProjectCard({ project, journal, library, linked, nextAction, pace = null, progress = null, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; linked:ModuleKind|null; nextAction:string|null; pace?: Pace | null; progress?: { done: number; total: number } | null; navigate: (p: Params) => void }) {
+function ProjectCard({ project, journal, library, linked, nextAction, pace = null, period = null, progress = null, navigate }: { project: Project; journal: Journal[]; library: LibraryItem[]; linked:ModuleKind|null; nextAction:string|null; pace?: Pace | null; period?:CardPeriod|null; progress?: { done: number; total: number } | null; navigate: (p: Params) => void }) {
   const { item: layout } = useDisplaySettings();
   const memos = journal.filter(j => j.projectId === project.id);
   const materials = library.filter(l => l.projectId === project.id);
@@ -214,7 +215,7 @@ function ProjectCard({ project, journal, library, linked, nextAction, pace = nul
     {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
     <span className="v2-project-card-top"><ProjectSwatch projectId={project.id} size={16} /><span className="v2-project-card-title" title={title}>{keepDots(title)}</span>{(project.archivedAt || STATUS[project.status]) && <StatusBadge tone="neutral">{project.archivedAt ? t("Archived", "보관됨") : project.status === "paused" ? t("On hold", "보류") : t("Complete", "완료")}</StatusBadge>}<ChevronRight size={18} aria-hidden="true" className="v2-row-chevron" /></span>
     {pace ? <GoalCells pace={pace} compact /> : <span className="v2-project-progress-empty" aria-hidden="true"/>}
-    <ProjectCardFacts progress={progress} status={progress ? t(`Tasks ${progress.done}/${progress.total}`, `할 일 ${progress.done}/${progress.total}`) : t("Loading…", "불러오는 중…")} next={nextAction} materials={materials.length} notes={memos.length}/>
+    <ProjectCardFacts period={period} status={progress ? t(`Tasks ${progress.done}/${progress.total}`, `할 일 ${progress.done}/${progress.total}`) : t("Loading…", "불러오는 중…")} next={nextAction} materials={materials.length} notes={memos.length}/>
 
   </NavLink>;
 }

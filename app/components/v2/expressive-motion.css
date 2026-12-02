@@ -96,6 +96,7 @@ html[data-theme] .v2-root[data-design="landscape"] :is(.v2-pj-card,.v2-project-c
 .v2-project-percent > small { font-size:10px; line-height:16px; font-weight:400; color:var(--v2-text-3); }
 .v2-project-percent > strong { display:block; font-size:44px; line-height:1.1; font-weight:300; letter-spacing:-.045em; white-space:nowrap; }
 .v2-project-percent > strong > i { font-size:17px; margin-left:2px; font-style:normal; letter-spacing:0; }
+.v2-project-period-days { display:block; min-height:14px; font-size:10px; line-height:14px; white-space:nowrap; color:var(--v2-text-3); }
 .v2-project-facts > .v2-project-percent { grid-column:2; grid-row:2/4; align-self:end; }
 .v2-project-progress-footer { display:flex; justify-content:flex-end; margin-top:auto; }
 /* Home returns to its original two-column collection. Projects remains a full-width list. */
@@ -111,6 +112,12 @@ html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-card { wi
 .v2-pj-stack .v2-project-percent { min-width:60px; }
 .v2-pj-stack .v2-project-percent > strong { font-size:36px; }
 .v2-pj-stack .v2-project-fact[data-fact="resources"] { font-size:10px; }
+/* Habit bodies grow with the card, placing the common metric on the same bottom baseline as goals. */
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-30d-pj-body { flex:1 1 auto; }
+.v2-pj-stack .v2-project-facts { flex:1 1 auto; grid-template-rows:auto auto auto minmax(min-content,1fr); column-gap:4px; }
+.v2-pj-stack .v2-project-percent { gap:2px; }
+.v2-pj-stack .v2-project-percent > strong { line-height:1; }
+.v2-pj-stack .v2-project-percent > strong > i { font-size:13px; margin-left:1px; }
 @media (max-width:360px) {
  .v2-pj-stack .home-insight-entry svg { display:none; }
  .v2-pj-stack .v2-project-facts > .home-insight-entry { font-size:10px; }
