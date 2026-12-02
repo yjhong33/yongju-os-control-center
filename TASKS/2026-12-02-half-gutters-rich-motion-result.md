@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Implementation and final personal-app local verification complete. Exact-source activation is recorded separately after CI.
+- 상태: Completed. Personal source `e580b6ddaa923a044c0ac9356808034a0d4ffbe9` is activated and verified; friends remains untouched.
 - Half horizontal page gutters, restored Home two-column projects, mineral gradient cards with actual completion percentages, expressive motion, single-date record selection, bookmark chapters and an insight preview/detail collection. Rain now uses individually phased droplets instead of a stripe texture.
 - Delivery scope: personal app only. The owner explicitly excluded friends deployment; `claude/friends-edition` / curlio are not updated.
 
@@ -65,3 +65,12 @@
 ## 후속 작업
 
 - Record the exact-source personal deployment and automatic audit result. Friends remains at its previous source.
+
+## 배포 증거
+
+- Personal deployment run `46985552178`, job `143838168976`: success; 854 tests / 854 pass / 0 fail.
+- Activated Worker version `cb680c88-cf3d-4a3a-b0aa-81c44dd802e1` for exact source `e580b6ddaa923a044c0ac9356808034a0d4ffbe9`. Secret/D1 binding checks, activation and private-access checks all succeeded.
+- Automatic UI audit run `46985552278`, job `143838169126`: success; polish and 13-screen spacing audit passed.
+- App: https://yongju-os-private-trial.yongju5138.workers.dev/
+- Remote friends branch remains `ad0c7f693cfd43500c648278f56678fa9b964085`; no friends deployment was requested or triggered.
+- The owner's standing request to always announce deployment completion is recorded in `docs/MOBILE_DEPLOY.md`. This evidence/notification-policy update is documentation only; the deployed runtime source above is unchanged.
