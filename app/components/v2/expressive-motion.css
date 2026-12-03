@@ -291,3 +291,53 @@ html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-wait,.hom
 .weekly-history-reflection { color:var(--v2-text-3); }
 @media (prefers-reduced-motion:reduce) { .weekly-history-month summary > svg { transition:none; } }
 html[data-motion="reduce"] .weekly-history-month summary > svg { transition:none; }
+
+/* Clear comparisons and compact working rhythm — owner, 2026-12-03. */
+html[data-theme] .v2-root[data-design="landscape"] .home-hero { padding-bottom:0; margin-bottom:-16px; }
+html[data-theme] .v2-root[data-design="landscape"] .hh-line { font-size:clamp(20px,5.4vw,22px); line-height:1.45; white-space:normal; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero-greeting .hh-line:lang(en) { font-size:clamp(25px,7vw,30px); line-height:1.2; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo { gap:2px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-home-sec-head { padding-bottom:0; min-height:44px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo-nav { margin:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-project-stack { gap:4px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-project-stack .v2-pj-cover.v2-30d-cover { min-height:clamp(230px,calc(38svh - 20px),320px); padding-bottom:8px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-project-stack .v2-pj-cover-body { padding-bottom:0; }
+.v2-30d-project-stack #thirty-panel-log { gap:6px; }
+.v2-30d-project-stack .v2-30d-mentor-row { margin:0 4px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-30d-checklist-panel { padding-top:10px; }
+html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:24px; background:radial-gradient(ellipse at 90% 5%,rgb(123 166 178 / .12),transparent 65%),linear-gradient(155deg,#1b3038,#102129); }
+.record-discovery .discovery-title { margin-top:8px; font-family:inherit; font-size:22px; line-height:1.4; max-width:none; }
+.discovery-change { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; margin:10px 0 0; font-size:13px; color:var(--v2-text-2); }
+.discovery-change > span { color:var(--discovery-ink); font-size:28px; font-weight:400; line-height:1.2; }
+.discovery-change small { font-size:13px; margin-left:3px; }
+.record-discovery .discovery-comparison { grid-template-columns:minmax(0,1fr); gap:18px; margin-top:20px; padding-top:18px; }
+.record-discovery .discovery-rail { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:baseline; }
+.record-discovery .discovery-rail strong { font-size:23px; line-height:28px; }
+.record-discovery .discovery-rail strong small { display:inline-block; min-width:3ch; font-size:12px; text-align:right; }
+.record-discovery .discovery-rail > i { height:6px; }
+.record-discovery .discovery-rail > i b { background:linear-gradient(90deg,#66818d,#9aafbb); }
+.record-discovery .discovery-rail[data-current] > i b { background:linear-gradient(90deg,#688f91,var(--discovery-ink)); }
+.discovery-evidence { margin:10px 0 0; font-size:10px; line-height:16px; color:var(--v2-text-3); }
+.record-discovery .discovery-open { margin-top:14px; }
+.record-discovery .discovery-completion > strong { font-size:32px; }
+
+/* All insight chapters use the same top-aligned popup, independent of content length. */
+.v2-pos-sheet:has(.insight-chapter-detail) { margin:max(4px,env(safe-area-inset-top)) auto 0; height:calc(100dvh - max(4px,env(safe-area-inset-top))); max-height:calc(100dvh - max(4px,env(safe-area-inset-top))); }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-box { height:100%; max-height:100%; padding-top:0; }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-zone { flex-shrink:0; margin:0 -16px; padding-bottom:10px; background:linear-gradient(180deg,rgb(13 30 35 / .86),rgb(13 30 35 / .72) 78%,rgb(13 30 35 / 0)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-handle { align-items:start; padding-top:10px; }
+@media (min-width:640px) {
+ .v2-pos-sheet:has(.insight-chapter-detail) { margin:16px auto 0; height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); border-radius:var(--v2-r-xl); }
+}
+
+/* Reference atmosphere: charcoal with one muted rose horizon behind the finding. */
+html[data-theme] .v2-root[data-design="landscape"] .record-discovery { background:radial-gradient(ellipse at 65% -15%,rgb(117 80 80 / .18),transparent 65%),#17181d; }
+.record-discovery::before { content:""; position:absolute; z-index:-1; pointer-events:none; top:20px; left:-15%; width:145%; height:250px; border-radius:50%; border-top:1px solid rgb(209 163 151 / .25); background:radial-gradient(ellipse at 65% 0%,rgb(182 132 126 / .26),rgb(87 65 72 / .08) 40%,transparent 68%); box-shadow:0 -9px 0 -8px rgb(188 146 136 / .16); transform:rotate(8deg); }
+
+/* Pattern rhythm: the actual textured fluctuation becomes the full card landscape. */
+.insight-teaser[data-topic="trend"] .insight-teaser-scene { background:radial-gradient(ellipse at 70% 95%,#263148,transparent 80%),#191a1e; }
+.insight-teaser[data-topic="trend"]::before { background:linear-gradient(180deg,rgb(17 23 28 / .5),transparent 42%,rgb(10 23 27 / .8)); }
+.insight-teaser > .insight-wave-immersive { position:absolute; z-index:-1; inset:42px 0 0; width:100%; height:calc(100% - 42px); margin:0!important; pointer-events:none; }
+.insight-teaser > .insight-wave-immersive svg { width:100%; height:100%; }
+.insight-teaser > .insight-wave-immersive figcaption { position:absolute; left:16px; right:16px; bottom:48px; padding:0; color:#c5cfda; text-shadow:0 1px 3px #121d27; }
+.insight-teaser[data-topic="trend"] .insight-teaser-open { text-shadow:0 1px 3px #121d27; }

@@ -17,14 +17,14 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
 - **C9 Plain words over jargon**: say what a number means to a person ("습관 지수 42점", "이번 기간 최대 24/30"), not a model
   term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
-- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, mostly encouraging rather than time/weather descriptions (2026-12-01); never curt ("푹 쉬어요" alone). Greeting = small centered name + one complete centered mood line. The photo sits independently at the upper right (2026-12-01). The name is
+- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, weather-first and time-specific with a complete supporting sentence (2026-12-03); never curt ("푹 쉬어요" alone). Greeting = small centered name + complete centered greeting. The photo sits independently at the upper right (2026-12-01). The name is
   exactly what the person set in their profile.
 - **C6 Say what a tap does when it is not obvious** — with a small chip ("눌러서 현황 보기"), never a paragraph.
 - **C7 Charts say what their axes are** (short axis labels or unit words); weekday stats show weekday names.
 - **C8 No statistic without enough data**: weekday patterns need ≥ 14 days; nothing "by weekday" after day 1; a
   caveat line only when the data is thin.
 
-- **C10 One-line Home mood** (2026-12-01): keep Korean and English greetings short and readable, centered independently of the photo; no wrapping, marquee or ellipsis. Check every pool string at 320px and with Large text.
+- **C10 Contextual Home greeting** (2026-12-03 owner revision): weather/time greeting plus a gentle complete sentence; naturally wrap up to four lines at 320px/Large. Center independently of the photo; never truncate or marquee. Fresh weather supersedes cached weather; unknown conditions must not invent a sky.
 
 - **C11 Uppercase durations** (2026-12-01): `30D`, calendar/fixed `3M`, `6M`, `1Y`; arbitrary exact periods retain `37D`/`72D` rather than misrepresenting them as months.
 
@@ -55,7 +55,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **L13 Compact working rhythm** (2026-12-01): Home theme-to-checklist gap ≤30px on phones; working groups generally 8–16px apart. Preserve photo/chart composition and 44px hit areas.
 
-- **L14 Short headings never wrap** (2026-12-01): Today, Needs Attention and peer section names stay together beside counts/actions. Long Home prose prefers sentence boundaries after punctuation; keep the one-line mood rule. ⚙ P5
+- **L14 Short headings never wrap** (2026-12-01): Today, Needs Attention and peer section names stay together beside counts/actions. Long Home prose prefers sentence boundaries after punctuation; keep complete, unclipped greeting copy. ⚙ P5
 - **L15 Shared compact card anatomy** (2026-12-01): same icon/period row, full-width title, 8px gap and 10×3 progress geometry across habit/goal Home and Projects cards. Dock labels keep a visible gap below icons. ⚙ P5
 
 - **L16 Home composition** (2026-12-02 owner revision): pre-a913fdd spacing is restored; do not force the earlier dense first-screen budget. Keep the title clipping fix. Center the weekly thought and its label independently of the edit icon; retain an unframed line and real editing. ⚙ P5
@@ -113,8 +113,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   the last height; never push content down after paint.
 - **S2 Load ahead.** Warm the next likely screen (dock idle warm-up, pointer-down prefetch, tab memory ≤ 5 min) so it
   opens with content, not a skeleton.
-- **S3 Text doesn't change under the reader**: a headline chosen from late data (weather) uses the last known value
-  and stays fixed.
+- **S3 Fresh contextual copy** (2026-12-03 revision): cached weather fills only pending reads; fresh weather and hourly time slots refresh the greeting. Keep selection stable within that context.
 - **S4 No flicker** on launch or splash; Home's top blur appears only once scrolled.
 
 ## M — Motion
@@ -158,3 +157,6 @@ P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the conti
 - **L32 Sheet grip focus** (2026-12-03 owner screenshot): a full-width invisible grip hit area must never inherit a giant rectangular focus outline. Place its keyboard focus indicator on the small rounded pill only, keep a >=44px target and blend the sticky header edge-to-edge into the sheet with a soft lower fade. Never globally disable focus indicators.
 
 - **L33 Home concept and journal** (2026-12-03 owner): remove the secondary gauge context line and reclaim its 19px above the greeting. Weekly label and concept share one compact row; separate pencil edits transparently in place, Enter saves and Escape cancels. Concept text opens a read-only scenic date/title history at /weekly, with existing details expandable; no title/body editing boxes there. Saves use CAS and preserve body/project/reflection metadata. Supersedes the centred stacked label/title layout.
+
+- **L34 Clear finding anatomy** (2026-12-03): habit identity first, small direction/delta, exact date range, aligned previous/recent percentage-and-count rails on a shared 0–100 scale. No oversized disconnected daily wave competing with the comparison. Compact Home/project working gaps while preserving 44px targets.
+- **L35 One insight popup** (2026-12-03): every topic uses the same top-aligned full-height popup and translucent sticky header; the grip sits near its top, inside the safe area. Content length never changes the opening position or dismissal. Preserve scroll, Back, Escape, focus restoration and pull-to-dismiss.

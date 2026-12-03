@@ -51,7 +51,8 @@ function scanLandscape(expectedArc){
  const bad=[];
  if(document.documentElement.dataset.theme!=='dark')bad.push('non-dark appearance became active');
  const line=root.querySelector('.hh-line');
- if(line&&(line.scrollWidth>line.clientWidth+1||line.offsetHeight>parseFloat(getComputedStyle(line).lineHeight)+1))bad.push('greeting wrapped or clipped');
+ if(line&&(line.scrollWidth>line.clientWidth+1||line.offsetHeight>parseFloat(getComputedStyle(line).lineHeight)*4+1))bad.push('greeting clipped or exceeds four readable lines');
+ const chapter=document.querySelector('dialog[open]:has(.insight-chapter-detail)');if(chapter){const r=chapter.getBoundingClientRect(),grip=chapter.querySelector('.v2-pos-sheet-grip').getBoundingClientRect();if(r.top>48||grip.top-r.top>16)bad.push('insight popup/header grip no longer begins near the top safe area');}
  const todoTitle=root.querySelector('.v2-home-todo-title-link > span');
  if(todoTitle&&todoTitle.scrollWidth>todoTitle.clientWidth+1)bad.push('short todo title is clipped');
  const theme=root.querySelector('.home-hero-week');
@@ -167,6 +168,6 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual(problems,[],`UI polish audit:\n${problems.join('\n')}`);
- console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, one-line greetings and gauge marks — 8 screens + menu, dialog, sheet');
+ console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, complete contextual greetings and gauge marks — 8 screens + menu, dialog, sheet');
 }finally{await b?.close();await h.close?.();}
 process.exit(0);

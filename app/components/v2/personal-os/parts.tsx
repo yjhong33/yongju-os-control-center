@@ -154,6 +154,7 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
  */
 export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", dragToDismiss = false, background }: { open: boolean; title: string; onClose: () => void; children: ReactNode; closeLabel?: string; dragToDismiss?: boolean; background?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), returnTo = useRef<HTMLElement | null>(null);
+  const pageScroll = useRef({x:0,y:0});
   const drag = useRef<{id:number;x:number;y:number;dy:number;dx:number;captured:boolean}|null>(null), suppressClick = useRef(0);
   const titleId = useId();
   const finishDrag = (cancelled = false) => {
@@ -166,8 +167,8 @@ export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", d
   };
   useEffect(() => {
     const d = ref.current; if (!d) return;
-    if (open && !d.open) { returnTo.current = document.activeElement as HTMLElement | null; d.showModal(); }
-    if (!open && d.open) { d.close(); returnTo.current?.focus(); }
+    if (open && !d.open) { returnTo.current = document.activeElement as HTMLElement | null; pageScroll.current={x:window.scrollX,y:window.scrollY}; d.showModal(); }
+    if (!open && d.open) { d.close(); returnTo.current?.focus({preventScroll:true}); if(dragToDismiss)window.scrollTo({left:pageScroll.current.x,top:pageScroll.current.y,behavior:"instant"}); }
   }, [open]);
   return <dialog ref={ref} className="v2-pos-sheet" data-drag-dismiss={dragToDismiss||undefined} aria-labelledby={titleId}
     onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>

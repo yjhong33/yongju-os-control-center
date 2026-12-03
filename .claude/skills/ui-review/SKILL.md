@@ -72,3 +72,5 @@ the same kind of slip twice. The basics below are the summary; `rules.md` wins w
 8. Run `tests/ui-polish-audit.browser.mjs` (rules P1–P4 in `rules.md`) and walk `rules.md` §W for the changed screens.
 
 Owner update 2026-12-01: dark only, no appearance picker or automatic switching, including startup/onboarding/guest pages. Home photo is independently positioned below the upper-right actions. Korean and English mood lines fit one complete centered line; shorten copy rather than truncate it. Add subtle 20/40/60/80 arc-length dots. Compact excessive working gaps while preserving 44px targets.
+
+Owner revision 2026-12-03: Home greetings now prioritize current weather/time and a complete gentle sentence, naturally wrapping without clipping. This supersedes the earlier one-line mood requirement; follow rules C10/L34/L35. Insight topics share one top-aligned popup and high translucent grip header.

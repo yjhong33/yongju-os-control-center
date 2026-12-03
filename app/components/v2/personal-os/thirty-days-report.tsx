@@ -80,9 +80,8 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
     } catch { setError("다음 챌린지를 만들지 못했어요. 다시 시도해 주세요."); setBusy(false); }
   };
 
-  return <section className="v2-30d-report editorial-report" aria-labelledby="report-title">
+  return <section className="v2-30d-report editorial-report" aria-label={t("Project insights", "프로젝트 인사이트")}>
     {!prepareNext && <RecordDiscovery activeItemIds={(view.listItems ?? view.items).map(item=>item.id)} items={data.record?.items ?? []} today={today} startDate={view.experiment.startDate} endDate={view.experiment.endDate} projectId={projectId} summary={data.summary ?? {rate:null,done:0,eligible:0,recordedDays:0}}/>}
-    <div className="report-context"><h2 id="report-title">{ended || lastDay ? t(`${view.experiment.totalDays} days in review`, `${view.experiment.totalDays}일의 기록`) : t("Your record so far", "지금까지의 기록")}</h2><span className="v2-num">{data.summary?.done ?? 0}/{data.summary?.eligible ?? 0} · {data.summary?.recordedDays ?? 0}일</span></div>
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
     {(lastDay || ended || prepareNext) && <ItemRates projectId={projectId} items={items} />}

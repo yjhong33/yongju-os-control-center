@@ -18,31 +18,34 @@ export default function InsightExplorer({data,children,local=false,disabled=fals
  const readAllowed=()=>{const value=readTopic();return local&&value==='notes'?null:value;};
  const [topic,setTopic]=useState<Topic|null>(()=>disabled?null:readAllowed());
  const pushed=useRef<number|null>(null);
- const title=(k:Topic)=>k==='trend'?t('Your completion rhythm','달성률의 흐름'):k==='habits'?t('Habits taking root','자라는 습관'):k==='recovery'?t('Finding your way back','다시 돌아오는 힘'):t('A moment to reflect','하루를 돌아보는 순간');
- const replaceClose=()=>{const u=new URL(location.href);u.searchParams.delete('insight');history.replaceState(history.state,'',u);pushed.current=null;setTopic(null);};
+ const returnSpot=useRef<{x:number;y:number;href:string}|null>(null);
+ // Native history may restore its own older scroll after the dialog has closed.
+ // Restore this collection only after that traversal, never after a day/habit navigation.
+ const restoreCollection=()=>{const spot=returnSpot.current;if(!spot)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(location.pathname+location.search===spot.href)window.scrollTo({left:spot.x,top:spot.y,behavior:'instant'});}));};
+ const title=(k:Topic)=>k==='trend'?t('Pattern rhythm','패턴 리듬'):k==='habits'?t('Habits taking root','자라는 습관'):k==='recovery'?t('Finding your way back','다시 돌아오는 힘'):t('A moment to reflect','하루를 돌아보는 순간');
+ const replaceClose=()=>{const u=new URL(location.href);u.searchParams.delete('insight');history.replaceState(history.state,'',u);pushed.current=null;setTopic(null);restoreCollection();};
  const close=()=>{if(pushed.current!==null&&pushed.current===history.length){pushed.current=null;setTopic(null);history.back();}else replaceClose();};
  useEffect(()=>{
   if(disabled)return;
-  const pop=()=>{pushed.current=null;setTopic(readAllowed());};
+  const pop=()=>{pushed.current=null;const next=readAllowed();setTopic(next);if(!next)restoreCollection();};
   window.addEventListener('popstate',pop);window.addEventListener('culio-insight-dismiss',replaceClose);
   return()=>{window.removeEventListener('popstate',pop);window.removeEventListener('culio-insight-dismiss',replaceClose);};
  },[disabled]);
- const open=(next:Topic)=>{const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
+ const open=(next:Topic)=>{returnSpot.current={x:scrollX,y:scrollY,href:location.pathname+location.search};const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
  if(disabled)return <>{children}</>;
  const {summary,daily,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1)),bars=daily.filter(d=>d.state!=='future').slice(-14);
  const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||child.props['data-insight']==='controls'));
- return <section className="insight-explorer" aria-label={t('Explore your insights','인사이트 둘러보기')}>
-  <div className="insight-explorer-head"><h2>{t('A closer look','리듬 살펴보기')}</h2><span>{rangeLabel}</span></div>
+ return <section className="insight-explorer" aria-label={`${t('Explore your insights','인사이트 둘러보기')}${rangeLabel?` · ${rangeLabel}`:''}`}>
   <div className="insight-explorer-rail" role="region" aria-label={t('Insight topics','인사이트 주제')}>
    {topics.map(key=><button type="button" key={key} className="insight-teaser" aria-haspopup="dialog" aria-expanded={topic===key} data-topic={key} onClick={()=>open(key)} aria-label={t(`Open ${title(key)}`,`${title(key)} 자세히 보기`)}>
     <span className="insight-teaser-scene" aria-hidden="true"/>
     <span className="insight-teaser-kicker">{key==='trend'?t('COMPLETION','실천의 흐름'):key==='habits'?t('GROWTH','습관의 성장'):key==='recovery'?t('RETURN','다시 시작하기'):t('REFLECTION','나의 회고')}</span>
     <strong className="insight-teaser-title">{title(key)}</strong>
-    {key==='trend'?<><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span>{bars.some(d=>d.rate!==null)?<RecordWave points={bars} compact/>:<span className="insight-teaser-copy">{t('No records yet','아직 기록이 없어요')}</span>}</>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<><span className="insight-teaser-copy">{t('After a missed day, a fresh start','하루 놓친 다음, 다시 이어가는 힘')}</span><span className="insight-teaser-gauge"><svg className="insight-teaser-arc" viewBox="0 0 320 150" aria-hidden="true"><path d={HOME_ARC_PATH} pathLength="100"/><path d={HOME_ARC_PATH} pathLength="100" style={{strokeDasharray:`${recovery.rate??0} 100`}}/></svg><span className="insight-teaser-return v2-num">{recovery.rate??'—'}{recovery.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{recovery.cases?t(`${recovery.recovered}/${recovery.cases} returns`,`${recovery.cases}번 중 ${recovery.recovered}번 다시 실천`):t('Your record is still growing','기록이 쌓이면 보여드려요')}</span></>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
+    {key==='trend'?<><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span>{bars.some(d=>d.rate!==null)?<RecordWave points={bars} compact immersive/>:<span className="insight-teaser-copy">{t('No records yet','아직 기록이 없어요')}</span>}</>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<><span className="insight-teaser-copy">{t('After a missed day, a fresh start','하루 놓친 다음, 다시 이어가는 힘')}</span><span className="insight-teaser-gauge"><svg className="insight-teaser-arc" viewBox="0 0 320 150" aria-hidden="true"><path d={HOME_ARC_PATH} pathLength="100"/><path d={HOME_ARC_PATH} pathLength="100" style={{strokeDasharray:`${recovery.rate??0} 100`}}/></svg><span className="insight-teaser-return v2-num">{recovery.rate??'—'}{recovery.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{recovery.cases?t(`${recovery.recovered}/${recovery.cases} returns`,`${recovery.cases}번 중 ${recovery.recovered}번 다시 실천`):t('Your record is still growing','기록이 쌓이면 보여드려요')}</span></>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
     <span className="insight-teaser-open">{t('Explore','자세히 보기')}<ChevronRight size={17} aria-hidden="true"/></span>
    </button>)}
   </div>
-  <Sheet open={topic!==null} title={topic?title(topic):''} closeLabel={t('Close details','상세 닫기')} dragToDismiss background={<span className="insight-detail-scene" data-topic={topic??undefined}>{topic==='trend'&&<RecordWave points={bars} compact/>}</span>} onClose={close}>
+  <Sheet open={topic!==null} title={topic?title(topic):''} closeLabel={t('Close details','상세 닫기')} dragToDismiss background={<span className="insight-detail-scene" data-topic={topic??undefined}>{topic==='trend'&&<RecordWave points={bars} compact immersive/>}</span>} onClose={close}>
    <div className="insight-chapter-detail" data-chapter={topic??undefined}>{panels}</div>
   </Sheet>
  </section>;

@@ -157,10 +157,10 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
     return () => { watch.disconnect(); root.removeAttribute("data-home-top"); root.style.removeProperty("--home-top"); setBar(pageColour()); };
   }, [period, weather?.code]); // the dim follows the weather too
   const kind = weatherKind(weather?.code ?? null);
-  // The sky for the greeting is read once (the last one seen), so the headline never changes under the reader.
-  const [sky] = useState<Kind>(() => typeof window === "undefined" ? "none" : lastSky());
+  // Cached weather fills the pending state; a fresh response, including unknown, takes precedence.
+  const [cachedSky] = useState<Kind>(() => typeof window === "undefined" ? "none" : lastSky());
   useEffect(() => { rememberSky(kind); }, [kind]);
-  const greeting = hour === null ? "" : t(...greetingFor(hour, today, sky));
+  const greeting = hour === null ? "" : t(...greetingFor(hour, today, weather ? kind : cachedSky));
 
   // This week's theme: shown, or written right here when there is none yet.
   const week = weekStartOf(today);

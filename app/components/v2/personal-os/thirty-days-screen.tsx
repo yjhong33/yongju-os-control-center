@@ -488,7 +488,7 @@ function ThirtyDaysScreen() {
     <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{extra}</h2>{aside}</div>;
 
   return <AppShell active="projects" maxWidth={720} newTask={false} back={back}>
-    <div className="v2-30d-stack">
+    <div className="v2-30d-stack v2-30d-project-stack">
       {/* 2026-11-24 (user reference): the title sits on a still landscape cover, like Home's sky for the hour. */}
       <ProjectCover seed="thirty-days" tone={appearanceFor(display, projectId).color} className="v2-30d-cover">
         <header className="v2-30d-header">
@@ -531,7 +531,7 @@ function ThirtyDaysScreen() {
 
       {!isToday && <div className="v2-30d-viewing" role="status"><span>{todayDay > totalDays ? <><b>{short(view.experiment.endDate)}</b>에 실험이 끝났어요. 기록은 읽기 전용이에요.</> : todayDay < 1 ? <><b>{short(view.experiment.startDate)}</b>에 시작해요. 첫날부터 체크할 수 있어요.</> : <><b>{dayName}</b> 기록 · {readOnly ? "읽기 전용 (오늘과 어제만 수정 가능)" : "아직 수정할 수 있어요"}</>}</span>{todayInWindow && <button type="button" className="v2-link-btn" onClick={() => changeDate(today)}>오늘로</button>}</div>}
 
-      <section className="v2-panel v2-30d-panel" aria-labelledby="todo-title">
+      <section className="v2-panel v2-30d-panel v2-30d-checklist-panel" aria-labelledby="todo-title">
         {head("todo-title", "할 일", ListChecks, "teal", <><span className="v2-30d-pill v2-num" aria-label={`${view.items.length}개 중 ${done}개 완료`}><b>{done}</b>/{view.items.length}</span>{listed.some(item => item.weekdays !== EVERY_DAY) && <span className="v2-30d-daykind">{[0, 6].includes(new Date(`${view.date}T00:00:00Z`).getUTCDay()) ? "주말" : "평일"}</span>}</>,
           <button type="button" className="v2-icon-btn v2-30d-edit-btn" aria-label={editMode ? "편집 완료" : "할 일 편집"} aria-pressed={editMode} onClick={() => { setStartAdding(false); if (!editMode && !isToday && todayInWindow) changeDate(today); setEditMode(value => !value); }}>{editMode ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>)}
         {!editMode ? <div className="v2-30d-fade" key="check">
