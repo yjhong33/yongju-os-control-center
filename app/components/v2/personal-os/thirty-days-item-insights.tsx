@@ -96,7 +96,7 @@ function StrengthCurve({ series, forecast, endDate }: { series: Array<{ date: st
   const todayFrac = today[0] / w, todayAt = `${todayFrac * 100}%`;
   const label = (series.length >= 3 ? t(`Habit index: ${md(series[0].date)} ${series[0].value} points to ${now} now`, `습관 지수 변화: ${md(series[0].date)} ${series[0].value}점에서 현재 ${now}점`) : t(`Habit index ${now} points`, `습관 지수 현재 ${now}점`))
     + (ahead.length ? t(`. Keep all ${ahead.length} remaining to reach ${forecast.maxValue} points on ${md(endDate)}`, `. 남은 ${ahead.length}회 다 지키면 ${md(endDate)} ${forecast.maxValue}점`) : "");
-  return <figure className="ii-curve-box" aria-label={label}>
+  return <figure className="ii-curve-box" data-top-room={Math.max(...past, ...ahead) <= 80 || undefined} aria-label={label}>
     <figcaption className="ii-curve-cap"><span>{t("Index change", "지수 변화")}</span><span className="v2-num">{series.length >= 3 ? t(`${series[0].value} → ${now} pts`, `${series[0].value} → ${now}점`) : t(`${now} pts`, `${now}점`)}</span>{ahead.length > 0 && <span className="ii-curve-cap-ahead">{t(`Keep all ${ahead.length} remaining: ${forecast.maxValue} pts`, `남은 ${ahead.length}회 다 지키면 ${forecast.maxValue}점`)}</span>}</figcaption>
     <div className="ii-curve-plot">
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">

@@ -27,7 +27,7 @@
 | 9 focused unit checks | Pass, including outside-null trimming, internal gaps, zero/single/empty and source nonmutation |
 | Insight browser matrix | Pass on final integrated source: 10 ko/en 320/390/430/1440 + 320 Large contexts; complete wave/point bounds, contiguous field geometry, true rate positions, own-habit controls/returns and three tied 100% markers |
 | Three UI audits | Pass on final integrated source: polish (8 screens + menu/dialog/sheet), spacing/design (13 screens × retired appearance settings); hidden preloaded panels excluded from painted-point geometry checks |
-| First viewport budget | 390×844 / 430×932 ko/en passed at scroll zero, with safe-area and standalone clearance emulated |
+| First viewport budget | 390×844 / 430×932 ko/en plus 390 Large ko/en passed at scroll zero, with safe-area and standalone clearance emulated; Large CTA-to-dock 27.1px with 49.3px targets |
 
 ## 완료조건 판정
 
@@ -49,6 +49,10 @@
 ## 외부 영향과 승인
 
 - Existing personal Worker only, friends excluded. No new API/schema/permissions/cost/deletion/external messages. Synthetic fixture writes only.
+
+## Intermediate activation
+
+Source `ad70b97c5d7dcc3343a7807561de465c34a02e1a` activated as Worker `570e3ae4-a280-4a86-97d8-9cd95bdd177f`; Actions 47111570283 / 47111570228 passed, 863 tests with zero failures, exact-source Secret/D1 binding and private-access check passed. Owner notified. Final Large correction is integrated with the companion habit-detail task and pending activation.
 
 ## 후속 작업
 

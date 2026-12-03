@@ -165,3 +165,7 @@ P5 in `ui-polish-audit.browser.mjs` protects bare 44px header symbols, the conti
 - **L38 One continuous habit field** (2026-12-03): habit preview uses adjoining curved colored surfaces with no empty bands between them, a shared backing against raster seams, muted mineral gradients and quiet contours. Subdue the image rather than placing competing lines on a bright photo. Floating semantic glyphs match the legend and encode real percentage positions; keep close markers distinct, including ties at 100%, and never invent unknown values.
 
 - **L39 Insight first-viewport clearance** (2026-12-03): remove the blank band below chapter tabs and compact the main insight lead so its habit CTA clears the floating dock on a 390×844 phone. Validate 59px top / 34px bottom safe areas plus standalone status-bar clearance, at scroll zero in ko/en; preserve all 44px targets, readable type and the landscape composition.
+
+- **L40 Large-text viewport budget** (2026-12-03): test first-screen insight CTA clearance with Large text too. Content zoom must not magnify an empty landscape along with the type. Normalize only the mobile scenic cover budget, keep tab positions stable across both chapters and retain full text/control sizes.
+
+- **L41 Habit growth rhythm** (2026-12-03): habit title returns to 22px/28px; reclaim outer gauge and forecast-caption whitespace while retaining actual gauge geometry and fixed score scale. Index → stage → explanation paragraph gaps increase 20% (2px → 2.4px). High actual/forecast values keep their top paint clear of the caption.

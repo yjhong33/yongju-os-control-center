@@ -287,3 +287,12 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-plan-text mark { backgrou
 html[data-theme] .v2-root[data-design="landscape"] .ii-plan-evidence { display:block; margin-top:8px; color:var(--v2-text-3); font-size:12px; line-height:18px; }
 html[data-theme] .v2-root[data-design="landscape"] :is(.ii-big,.ii-outlook-num,.ii-gauge-num) { font-weight:400; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-back-btn { justify-content:center; }
+
+/* L41: restore habit title scale; compact outer whitespace, breathe between the three growth labels. */
+html[data-theme] .v2-root[data-design="landscape"] .ii-stack .ii-title { font-size:22px; line-height:28px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-strength-top { gap:0; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-ring { margin-bottom:-4px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-strength-text { gap:2.4px; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-curve-cap { margin-bottom:0; }
+/* The fixed 0–100 canvas has spare top room only when both histories stay below 80. */
+html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-curve-box[data-top-room] .ii-curve-cap { margin-bottom:-6px; }
