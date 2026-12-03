@@ -3,9 +3,9 @@ import Link from "next/link";
 import { greetingFor } from "@/lib/home/greetings.mjs";
 export { greetingFor, slotOf, GREETINGS } from "@/lib/home/greetings.mjs";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Cloud, CloudOff, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, MapPin, Moon, Pencil, Sun } from "lucide-react";
+import { Check, LoaderCircle, Cloud, CloudOff, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, MapPin, Moon, Pencil, Sun } from "lucide-react";
 import { summarizeWeather } from "@/lib/integrations/weather.mjs";
-import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
+import { LIMITS, weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { usePrivateRead } from "../private-read";
 import HomeMomentum from "./home-momentum";
 import HomeProfilePhoto from "./home-profile-photo";
@@ -31,7 +31,7 @@ import { SEOUL, periodAt, type Period } from "./sun";
  * The weather never shows a sample value: off or unavailable is said as such, with the place to set it.
  */
 type Summary = { state: string; text: string; detail: string | null; code: number | null; attribution: { name: string; url: string } | null; tone: string };
-type Concept = { title: string; body: string; projectIds?: string[]; version?: number };
+type Concept = { title: string; body: string; projectIds?: string[]; retrospective?:string; version?: number };
 type Kind = "clear" | "cloud" | "rain" | "snow" | "fog" | "storm" | "none";
 
 /** The position is checked on the first Home of each app launch, whatever the hourly limit says. */
@@ -165,19 +165,26 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
   // This week's theme: shown, or written right here when there is none yet.
   const week = weekStartOf(today);
   const read = usePrivateRead<{ item: Concept | null }>(`/api/weekly-concepts?weekStart=${week}`);
-  const item = read.data?.item ?? null;
+  const [saved, setSaved] = useState<{week:string;item:Concept}|null>(null);
+  const item = saved?.week===week?saved.item:read.data?.item ?? null;
+  const [editingWeek,setEditingWeek]=useState<string|null>(null);
+  const editing=editingWeek===week;
+  const inputRef=useRef<HTMLInputElement>(null),editRef=useRef<HTMLButtonElement>(null),wasEditing=useRef(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [conflict,setConflict]=useState(false);
+  useEffect(()=>{if(editing){inputRef.current?.focus();inputRef.current?.setSelectionRange(draft.length,draft.length);}else if(wasEditing.current)editRef.current?.focus({preventScroll:true});wasEditing.current=editing;},[editing]);
+  useEffect(()=>{if(saved?.week===week&&read.data?.item&&(read.data.item.version??0)>=(saved.item.version??0))setSaved(null);},[read.data,saved,week]);
   const saveTheme = async (event: FormEvent) => {
     event.preventDefault();
-    const title = draft.replace(/\s+/g, " ").trim().slice(0, 40);
+    const title = draft.replace(/\s+/g, " ").trim().slice(0, LIMITS.title);
     if (!title || saving) return;
-    setSaving(true); setFailed(false);
+    setSaving(true); setFailed(false);setConflict(false);
     try {
-      const r = await fetch("/api/weekly-concepts", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart: week, title, body: "", expectedVersion: 0 }) });
-      if (!r.ok) throw new Error(String(r.status));
-      setDraft(""); read.retry();
+      const r = await fetch("/api/weekly-concepts", { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart: week, title, body:item?.body??"", projectIds:item?.projectIds??[], retrospective:item?.retrospective??"", expectedVersion:item?.version??0 }) });
+      if (!r.ok) {setConflict(r.status===409);throw new Error(String(r.status));}
+      const response=await r.json() as {item:Concept};if(!response.item)throw new Error("invalid_response");setSaved({week,item:response.item});setEditingWeek(null);setDraft("");read.retry();window.dispatchEvent(new Event("yongju-private-refresh"));
     } catch { setFailed(true); } finally { setSaving(false); }
   };
 
@@ -210,17 +217,15 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
     <HeroMentor className="hh-mentor" />
     <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
       <span className="hh-week-label">{t("This week", "이번 주")}</span>
-      {item ? <>
-        <Link href={`/weekly?week=${week}`} className="hh-week-title" aria-label={`${t("This week's theme", "이번 주 테마")}: ${item.title}. ${t("Edit", "편집")}`}>
-          <span>{item.title}</span><Pencil size={14} aria-hidden="true" />
-        </Link>
-      </> : read.data ? <form className="hh-week-form" onSubmit={event => void saveTheme(event)}>
-        <label htmlFor="hh-week-input" className="v2-sr-only">{t("This week's theme", "이번 주 테마")}</label>
-        <input id="hh-week-input" value={draft} maxLength={40} enterKeyHint="done" autoComplete="off" placeholder={t("What matters this week?", "이번 주의 한 가지")} onChange={event => setDraft(event.target.value)} readOnly={saving} />
-        {draft.trim() && <button type="submit" disabled={saving}>{saving ? t("Saving…", "저장 중…") : t("Save", "저장")}</button>}
-      </form> : read.error ? <button type="button" className="hh-week-retry" onClick={() => read.retry()}>{t("Couldn’t load · Try again", "불러오지 못했어요 · 다시 시도")}</button>
-        : <span className="hh-week-wait" />}
-      {failed && <span className="hh-week-error" role="alert">{t("Couldn’t save. Try again.", "저장하지 못했어요. 다시 시도해 주세요.")}</span>}
+      {editing ? <form className="hh-week-form" onSubmit={event => void saveTheme(event)}>
+        <label htmlFor="hh-week-input" className="v2-sr-only">{t("This week's concept", "이번 주 컨셉")}</label>
+        <input ref={inputRef} id="hh-week-input" value={draft} maxLength={LIMITS.title} enterKeyHint="done" autoComplete="off" placeholder={t("What matters this week?", "이번 주의 한 가지")} onChange={event => setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Escape'&&!saving){setEditingWeek(null);setFailed(false);}}} readOnly={saving} />
+        <button type="submit" className="hh-week-edit" aria-label={t("Save concept","컨셉 저장")} disabled={saving||!draft.trim()}>{saving?<LoaderCircle size={16} className="animate-spin" aria-hidden="true"/>:<Check size={16} aria-hidden="true"/>}</button>
+      </form> : read.data ? <>
+        <Link href="/weekly" className="hh-week-title" aria-label={`${t("Concept history", "지난 컨셉 보기")}: ${item?.title??t("This week","이번 주")}`} title={item?.title}><span>{item?.title??t("What matters this week?","이번 주의 한 가지")}</span></Link>
+        <button ref={editRef} type="button" className="hh-week-edit" aria-label={t("Edit this week's concept","이번 주 컨셉 수정")} onClick={()=>{setDraft(item?.title??"");setEditingWeek(week);setFailed(false);setConflict(false);}}><Pencil size={15} aria-hidden="true"/></button>
+      </> : read.error ? <button type="button" className="hh-week-retry" onClick={() => read.retry()}>{t("Couldn’t load · Try again", "불러오지 못했어요 · 다시 시도")}</button> : <span className="hh-week-wait"/>}
+      {failed && <span className="hh-week-error" role="alert">{conflict?t("Changed elsewhere. Reload to edit.","다른 곳에서 바뀌었어요. 다시 불러와 수정해 주세요."):t("Couldn’t save. Try again.", "저장하지 못했어요. 다시 시도해 주세요.")}{conflict&&<button type="button" className="v2-link-btn" onClick={()=>{setSaved(null);read.retry();setEditingWeek(null);setFailed(false);}}>{t("Reload","다시 불러오기")}</button>}</span>}
     </div>
   </section>;
 }

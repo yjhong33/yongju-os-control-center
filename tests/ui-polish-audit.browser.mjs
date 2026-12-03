@@ -57,8 +57,9 @@ function scanLandscape(expectedArc){
  const theme=root.querySelector('.home-hero-week');
  if(theme){const s=getComputedStyle(theme);if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(s.borderTopWidth)>0||s.boxShadow!=='none')bad.push('weekly thought regained a large framed capsule');}
  if(root.querySelector('.v2-home-todo-meta,.v2-home-todo-dots'))bad.push('removed todo metadata/footer returned');
- const themeText=root.querySelector('.hh-week-title > span');
- if(themeText&&theme){const a=themeText.getBoundingClientRect(),b=theme.getBoundingClientRect();if(Math.abs(a.left+a.width/2-b.left-b.width/2)>2)bad.push('weekly thought shifted away from center');}
+ const themeText=root.querySelector('.hh-week-title > span'),weekLabel=root.querySelector('.hh-week-label');
+ if(themeText&&weekLabel){const a=themeText.getBoundingClientRect(),b=weekLabel.getBoundingClientRect();if(Math.abs(a.top+a.height/2-b.top-b.height/2)>3)bad.push('weekly label and concept no longer share a row');}
+ if(root.querySelector('.hm-context'))bad.push('removed gauge context line returned');
  const noteField=root.querySelector('.v2-home-todo-note-field');
  if(noteField&&getComputedStyle(noteField).backgroundColor!=='rgba(0, 0, 0, 0)')bad.push('reflection textarea regained a colored box');
  const gauge=root.querySelector('.home-momentum');

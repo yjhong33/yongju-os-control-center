@@ -18,6 +18,5 @@ export default function HomeMomentum(){
   <svg viewBox="0 0 320 150" aria-hidden="true"><path className="hm-track" d={HOME_ARC_PATH} pathLength="100"/><path className="hm-fill" d={HOME_ARC_PATH} pathLength="100" style={{strokeDasharray:`${rate??0} 100`}}/>{TICKS.map(tick=><circle key={tick.value} className="hm-tick" data-scale={tick.value} cx={tick.x} cy={tick.y} r="1.8"/>)}<text x="17" y="149">0</text><text x="286" y="149">100</text></svg>
   <span className="hm-value v2-num">{rate===null?"—":rate}<small>{rate===null?"":"%"}</small></span>
   <span className="hm-label">{t("Today's habits","오늘의 실천")}</span>
-  <span className="hm-context">{data?.title??t("One step at a time","하나씩, 나의 속도로")}</span>
  </a>;
 }

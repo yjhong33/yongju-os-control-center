@@ -82,3 +82,7 @@ The owner revised the tall cards to roughly half height: compact vertical cards 
 ### Sheet header focus correction — 2026-12-03
 
 The insight grip keeps its invisible full-width 44px hit area. The global button focus outline is overridden only for this handle; keyboard focus is instead drawn around its 40px pill. The sticky header extends across the sheet width with equal 16px inner insets and a transparent lower fade, removing the floating rectangular surface. Pull/tap/Escape/history behaviour remains unchanged.
+
+### Home concept row and journal — 2026-12-03
+
+Remove the secondary gauge context caption and reduce its block by the matching 19px while retaining the arc, percentage and Today label. The weekly label, concept and separate 44px pencil share one centred row. Editing replaces the text in place with a transparent 16px input and check control; it adds no container, preserves metadata with versioned saves, supports Escape and returns focus to the pencil. Text navigation opens /weekly as a read-only, date-grouped journal over muted meadow imagery. Past titles remain visible together; body/reflection details expand without reinstating the old editing form. Other project/preview editors keep their contract.

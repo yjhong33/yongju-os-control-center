@@ -258,3 +258,36 @@ html[data-motion="reduce"] .habit-ribbon { animation:none!important; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:is(:focus,:focus-visible) { outline:none; box-shadow:none; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:focus-visible .v2-pos-sheet-grip { outline:2px solid var(--v2-primary); outline-offset:4px; background:var(--v2-primary); }
 .v2-pos-sheet-drag-zone { top:0; margin:-8px -16px 0; padding:0 16px 12px; border:0; box-shadow:none; background:linear-gradient(180deg,rgb(13 30 35 / .98),rgb(13 30 35 / .94) 78%,rgb(13 30 35 / 0)); }
+
+/* One less gauge line returns its 19px to the greeting; the arc and live percentage keep their positions. */
+html[data-theme] .v2-root[data-design="landscape"] .home-momentum { min-height:189px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero-week { display:grid; grid-template-columns:auto minmax(0,auto) 44px; justify-content:center; align-items:center; column-gap:8px; row-gap:0; min-height:44px; margin-top:6px; padding:0 4px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-label { grid-column:1; white-space:nowrap; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title { grid-column:2; width:auto; min-width:0; min-height:44px; padding:0; justify-content:flex-start; text-align:left; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-title > span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:unset; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-edit { display:grid; place-items:center; width:44px; height:44px; min-width:44px; padding:0; border:0; border-radius:50%; color:var(--v2-text-2); background:transparent; cursor:pointer; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-edit:disabled { opacity:.45; cursor:default; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form { grid-column:2/4; display:flex; align-items:center; width:100%; min-width:0; gap:8px; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-form input { width:100%; min-width:0; padding:0; border:0; border-radius:0; outline:none; background:transparent!important; box-shadow:none!important; text-align:left; font-size:16px; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-error { grid-column:1/-1; }
+html[data-theme] .v2-root[data-design="landscape"] .home-hero .hh-week-wait,.home-hero .hh-week-retry { grid-column:2/4; }
+.weekly-history { position:relative; isolation:isolate; min-height:75svh; padding-bottom:24px; }
+.weekly-history::before { content:""; position:absolute; inset:0; height:min(82svh,720px); z-index:-1; pointer-events:none; background:linear-gradient(180deg,var(--v2-bg),rgb(16 27 32 / .64) 30%,rgb(16 27 32 / .72) 75%,var(--v2-bg)),url('/scenes/meadow-dawn.webp') center 60% / cover; }
+.weekly-history-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:16px 0 24px; }
+.weekly-history-head h1 { margin:0; }
+.weekly-history-month { margin:0 0 24px; }
+.weekly-history-month h2 { margin:0; padding:12px 0; font-size:12px; line-height:18px; font-weight:400; color:var(--v2-text-3); }
+.weekly-history-month ol { list-style:none; margin:0; padding:0; }
+.weekly-history-month li { border-bottom:1px solid var(--v2-line-soft); }
+.weekly-history-month summary,.weekly-history-entry { position:relative; display:flex; flex-direction:column; gap:8px; padding:18px 28px 18px 0; list-style:none; }
+.weekly-history-month summary { cursor:pointer; min-height:44px; }
+.weekly-history-month summary::-webkit-details-marker { display:none; }
+.weekly-history-date { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:11px; line-height:16px; color:var(--v2-text-3); }
+.weekly-history-date i { font-size:10px; font-style:normal; color:var(--v2-primary); }
+.weekly-history-month strong { font-size:18px; line-height:1.45; font-weight:400; letter-spacing:-.02em; overflow-wrap:anywhere; word-break:keep-all; }
+.weekly-history-month summary > svg { position:absolute; right:4px; top:50%; color:var(--v2-text-3); transform:translateY(-50%); transition:transform 220ms ease; }
+.weekly-history-month details[open] summary > svg { transform:translateY(-50%) rotate(180deg); }
+.weekly-history-body,.weekly-history-reflection { margin:0; padding:0 0 16px; max-width:60ch; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.7; color:var(--v2-text-2); }
+.weekly-history-reflection { color:var(--v2-text-3); }
+@media (prefers-reduced-motion:reduce) { .weekly-history-month summary > svg { transition:none; } }
+html[data-motion="reduce"] .weekly-history-month summary > svg { transition:none; }

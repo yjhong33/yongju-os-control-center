@@ -42,7 +42,7 @@ try{
   {
    assert.equal(measurements.titleText,locale==='ko'?'오늘 지킨 일':'To do');assert.ok(measurements.titleScroll<=measurements.titleWidth+1,'full short heading');assert.ok(measurements.title.right+3<=measurements.count.x,'counter does not overlap title');assert.ok(measurements.count.right+3<=measurements.nav.x,'arrows do not crowd count');assert.equal(measurements.overflow,false);assert.equal(measurements.themePaint,'rgba(0, 0, 0, 0)');assert.equal(parseFloat(measurements.themeBorder),0);
    assert.equal(await p.locator('.v2-home-todo-meta,.v2-home-todo-dots').count(),0,'requested metadata and footer removed');
-   const centered=await p.locator('.hh-week-title > span').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('.home-hero-week').getBoundingClientRect();return Math.abs(a.left+a.width/2-b.left-b.width/2);});assert.ok(centered<2,'weekly thought is centered independently of the pencil');
+   const centered=await p.locator('.hh-week-title > span').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('.hh-week-title').getBoundingClientRect();return Math.abs(a.left+a.width/2-b.left-b.width/2);});assert.ok(centered<2,'concept text remains centred within its own link');
    assert.equal(await p.locator('.home-hero').evaluate(el=>getComputedStyle(el).gap),'10px','restore the previous hero rhythm');
 
   }
@@ -66,10 +66,10 @@ try{
  const owner=await h.db().prepare('SELECT user_id FROM weekly_concepts WHERE week_start=?').bind(week).first();
  await h.db().prepare('DELETE FROM weekly_concepts WHERE user_id=? AND week_start=?').bind(owner.user_id,week).run();
  const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);const p=await c.newPage();
- await p.goto(origin);const input=p.locator('#hh-week-input');await input.waitFor();const draft='작게, 꾸준히 한 걸음';await input.fill(draft);
+ await p.goto(origin);await p.locator('.hh-week-edit').click();const input=p.locator('#hh-week-input');await input.waitFor();const draft='작게, 꾸준히 한 걸음';await input.fill(draft);
  assert.ok(await input.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'iOS input remains at least 16px to avoid focus zoom');assert.equal(await input.evaluate(el=>getComputedStyle(el).boxShadow),'none');assert.equal(await input.evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth)),0);
  await p.route('**/api/weekly-concepts',route=>route.request().method()==='PUT'?route.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"code":"storage_unavailable"}'}):route.continue());
  await p.locator('.hh-week-form button').click();await p.locator('.hh-week-error').waitFor();assert.equal(await input.inputValue(),draft);assert.ok((await p.locator('.hh-week-error').boundingBox()).width>250,'error uses the entire open theme line');await p.screenshot({path:`${out}/empty-theme-error.png`});
  await p.unroute('**/api/weekly-concepts');await p.locator('.hh-week-form button').click();await p.locator('.hh-week-title').waitFor();assert.equal(await p.locator('.hh-week-title > span').innerText(),draft);
- await p.reload();await p.locator('.hh-week-title').waitFor();assert.equal(await p.locator('.hh-week-title > span').innerText(),draft);assert.equal((await api('/api/weekly-concepts?weekStart='+week)).item.title,draft);await p.locator('.hh-week-title').click();await p.waitForURL(url=>url.pathname==='/weekly');await c.close();console.log('weekly theme saves, preserves drafts on failure, reloads and opens the weekly editor');
+ await p.reload();await p.locator('.hh-week-title').waitFor();assert.equal(await p.locator('.hh-week-title > span').innerText(),draft);assert.equal((await api('/api/weekly-concepts?weekStart='+week)).item.title,draft);await p.locator('.hh-week-title').click();await p.waitForURL(url=>url.pathname==='/weekly');await c.close();console.log('weekly theme saves, preserves drafts on failure, reloads and opens concept history');
 }finally{await b?.close();await h.close();}
