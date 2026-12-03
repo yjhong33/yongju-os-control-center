@@ -158,11 +158,11 @@ try{await h.login();
   await p.goto(origin+'/');await p.getByRole('button',{name:'회고 열기',exact:true}).click();await p.locator('#home-todo-note').focus();await look('Home reflection editor');await p.screenshot({path:`${out}/${theme}-home-reflection.png`});
   await p.goto(origin+'/calendar');await p.waitForTimeout(2200);await p.locator(`[data-date="${kst(0)}"]`).first().click();await p.waitForTimeout(600);
   const row=p.locator('.v2-cal-day-row').first();if(await row.count()){await row.click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(400);await look('calendar sheet');{const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 calendar sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-cal-sheet.png`});}
-  await p.goto(origin+'/projects/30days');await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
+  await p.goto(origin+'/projects/30days?tab=log');await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
   if(await dots.count()){await dots.click();await p.waitForTimeout(500);await look('habit ⋮ menu');
    await p.locator('.v2-pop-item',{hasText:'수정'}).click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(500);await look('habit edit sheet');
    {const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 habit edit sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-habit-edit.png`});await p.keyboard.press('Escape');}
-  await p.goto(origin+'/projects/30days');await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
+  await p.goto(origin+'/projects/30days?tab=log');await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
   await p.locator('.ii-stages').waitFor();await look('five-stage habit growth');await p.screenshot({path:`${out}/${theme}-growth.png`});
   if(theme==='light')for(const path of ['/','/profile','/projects/30days']){const v=await shiftOf(p,path);if(v>0.05)problems.push(`P4 ${path}: layout shift ${v.toFixed(3)} while opening`);}
   await c.close();

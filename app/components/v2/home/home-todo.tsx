@@ -124,6 +124,8 @@ function TodoWait() {
 function readList(): { date: string; list: Challenge[] } | null {
   try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 1 ? v : null; } catch { return null; }
 }
+const recordHref=(id:string,date?:string)=>`${challengeHref(id)}${challengeHref(id).includes('?')?'&':'?'}tab=log${date?`&date=${encodeURIComponent(date)}`:''}`;
+
 export default function HomeTodos() {
   const [state, setState] = useState(readList);
   const [listDone, setListDone] = useState(() => readList() !== null);
@@ -185,7 +187,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   useEffect(() => {
     if (!warmId) return;
     const idle = (fn: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 5000 }) : window.setTimeout(fn, 1500));
-    const timer = window.setTimeout(() => idle(() => { const href = challengeHref(warmId); try { router.prefetch(href); } catch { /* best effort */ } prepareNavigation(href); }), 2500);
+    const timer = window.setTimeout(() => idle(() => { const href = recordHref(warmId); try { router.prefetch(href); } catch { /* best effort */ } prepareNavigation(href); }), 2500);
     return () => window.clearTimeout(timer);
   }, [warmId, router]);
   const card = useRef<HTMLElement | null>(null);
@@ -428,7 +430,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   return <section ref={card} className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
-        <IntentLink href={challengeHref(today.projectId)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></IntentLink>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
+        <IntentLink href={recordHref(today.projectId,viewDate!==today.today?viewDate:undefined)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></IntentLink>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
       <span className="v2-home-todo-nav">
         <button type="button" className="v2-home-todo-arrow v2-home-todo-reflect-toggle" aria-label={onNotePage ? t("Back to habits", "할 일 목록 보기") : t("Open reflection", "회고 열기")} aria-pressed={onNotePage} onClick={() => {
           if (onNotePage) { setPage(Math.max(0, Math.min(previousItemPage.current < 0 ? itemPages - 1 : previousItemPage.current, itemPages - 1))); setEnter("prev"); }

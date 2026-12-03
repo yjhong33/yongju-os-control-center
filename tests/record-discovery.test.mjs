@@ -32,3 +32,20 @@ test('archived items cannot become the leading linked discovery',()=>{
  const up=row('retired',[...Array(7).fill('missed'),...Array(7).fill('done')]),steady=row('active',Array(14).fill('done'));
  assert.equal(recordDiscovery({items:[up,steady],today,startDate,endDate,activeItemIds:['active']}),null);
 });
+
+test('explicit comparison retains zero and small changes and never borrows another identity',async()=>{
+ const {recordComparison}=await import('../lib/personal-os/record-discovery.mjs');
+ const steady=row('steady',Array(14).fill('done')),up=row('up',[...Array(7).fill('missed'),...Array(7).fill('done')]);
+ const zero=recordComparison({items:[up,steady],today,startDate,endDate,itemId:'steady'});assert.equal(zero.itemId,'steady');assert.equal(zero.delta,0);assert.equal(zero.before.rate,100);assert.equal(zero.after.rate,100);
+ const small=row('small',[...Array(6).fill('done'),'missed',...Array(5).fill('done'),'missed','off']);assert.equal(recordComparison({items:[small],today,startDate,endDate,itemId:'small'}).delta,-3);
+ assert.equal(recordComparison({items:[up],today,startDate,endDate,itemId:'steady'}),null);
+ assert.equal(recordComparison({items:[steady],today,startDate,endDate,itemId:'steady',activeItemIds:[]}),null);
+});
+test('explicit comparison requires both closed windows and preserves off/unknown and period-end bounds',async()=>{
+ const {recordComparison}=await import('../lib/personal-os/record-discovery.mjs');
+ const sparse=row('sparse',[...Array(7).fill('off'),...Array(7).fill('done')]);assert.equal(recordComparison({items:[sparse],today,startDate,endDate,itemId:'sparse'}),null);
+ const done=row('done',Array(14).fill('done'));done.byDate[today]='missed';
+ assert.equal(recordComparison({items:[done],today,startDate:shift(-6),endDate,itemId:'done'}),null);
+ const d=recordComparison({items:[done],today,startDate,endDate,itemId:'done'});assert.equal(d.after.to,shift(-1));assert.equal(d.after.done,7);
+ assert.equal(recordComparison({items:[done],today,startDate,endDate:shift(-8),itemId:'done'}),null);
+});

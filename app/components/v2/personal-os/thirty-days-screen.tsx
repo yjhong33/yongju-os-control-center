@@ -53,7 +53,7 @@ const WEEKDAYS_KO = ["월", "화", "수", "목", "금", "토", "일"];
 // 항목별 기록 column heads: a small weekday over each date (user request 2026-11-22), indexed by getUTCDay().
 const WEEKDAYS_SUN_FIRST = ["일", "월", "화", "수", "목", "금", "토"]; // Korean like the rest of this screen (2026-11-26)
 const listOf = (view: ThirtyDayView): ThirtyDayListItem[] => view.listItems ?? view.items.map(item => ({ id: item.id, label: item.label, sortOrder: item.sortOrder, weekdays: item.weekdays ?? EVERY_DAY, scheduled: true }));
-const TABS = [{ id: "log", label: "기록", icon: ListChecks }, { id: "insights", label: "인사이트", icon: ChartBar }] as const;
+const TABS = [{ id: "insights", label: "인사이트", icon: ChartBar }, { id: "log", label: "기록", icon: ListChecks }] as const;
 const HISTORY_DAYS = 7;
 
 // Session memory (user decision 2026-11-17, option A): today's record from this tab's last visit, kept in memory only for
@@ -124,7 +124,7 @@ function ThirtyDaysScreen() {
   const dayRequest = useRef(0);
   // The tab in the address from the first frame (it used to open on 기록 and switch after loading — a visible detour
   // when coming back from 현황, 2026-11-29).
-  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && new URL(window.location.href).searchParams.get("tab") === "insights" ? "insights" : "log"));
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && (new URL(window.location.href).searchParams.get("tab") === "log" || (new URL(window.location.href).searchParams.has("date") && new URL(window.location.href).searchParams.get("tab") !== "insights")) ? "log" : "insights"));
   const [pageError, setPageError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingChecks, setPendingChecks] = useState<Set<string>>(() => new Set());
@@ -205,7 +205,6 @@ function ThirtyDaysScreen() {
       if (!other) void fetch(`/api/projects/${encodeURIComponent(active.experiment.id)}`, { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() as Promise<{ item?: { title?: string } }> : null)
         .then(r => { if (r?.item?.title) setProjectTitle(active.experiment.id, r.item.title); }, () => undefined);
       else setProjectTitle(other.id, other.title);
-      if (params.get("tab") === "insights") setTab("insights");
       const requested = selected ?? params.get("date") ?? undefined;
       const { startDate, endDate } = active.experiment;
       const nextDate = clampToPeriod(requested && isIsoDate(requested) && requested <= active.date ? requested : active.date, startDate, endDate, addDays);
@@ -253,19 +252,20 @@ function ThirtyDaysScreen() {
   const setUrl = (next: { date?: string | null; tab?: Tab }) => {
     const url = new URL(window.location.href);
     if (next.date !== undefined) { if (next.date) url.searchParams.set("date", next.date); else url.searchParams.delete("date"); }
-    if (next.tab) { if (next.tab === "insights") url.searchParams.set("tab", "insights"); else url.searchParams.delete("tab"); }
+    if (next.tab) url.searchParams.set("tab", next.tab);
+    else if (next.date !== undefined) url.searchParams.set("tab", "log");
     window.history.replaceState(null, "", url);
   };
   const selectTab = (next: Tab, focus = false) => {
     if (next === tab) return;
-    setTabDir(next === "insights" ? 1 : -1); setInsightsMounted(true);
+    setTabDir(next === "log" ? 1 : -1); setInsightsMounted(true);
     setTab(next); setUrl({ tab: next });
     if (focus) tabRefs.current[next]?.focus();
   };
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    selectTab(event.key === "Home" ? "log" : event.key === "End" ? "insights" : tab === "log" ? "insights" : "log", true);
+    selectTab(event.key === "Home" ? "insights" : event.key === "End" ? "log" : tab === "log" ? "insights" : "log", true);
   };
   // Picking a date updates the screen in place (user report 2026-11-15: the whole screen blinked to a skeleton). A day
   // seen before shows at once from memory and is then refreshed; a new one dims the content until it arrives.
@@ -389,7 +389,7 @@ function ThirtyDaysScreen() {
     return () => { if (reflectionTimer.current) { clearTimeout(reflectionTimer.current); reflectionTimer.current = null; } };
   }, [reflectionValue, view, canEditDate, persistReflection]);
 
-  const swipe = useTabSwipe(panes, pageState === "ready", dir => selectTab(dir === 1 ? "insights" : "log"), dir => (dir === 1 ? tab === "log" : tab === "insights"));
+  const swipe = useTabSwipe(panes, pageState === "ready", dir => selectTab(dir === 1 ? "log" : "insights"), dir => (dir === 1 ? tab === "insights" : tab === "log"));
   useEffect(() => {
     if (pageState !== "ready" || insightsMounted) return;
     const timer = window.setTimeout(() => setInsightsMounted(true), 600);
