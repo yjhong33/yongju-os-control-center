@@ -256,7 +256,7 @@ html[data-motion="reduce"] .habit-ribbon { animation:none!important; }
 
 /* Keep the 44px hit area invisible; focus belongs to the small grip, not the entire sheet width. */
 html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:is(:focus,:focus-visible) { outline:none; box-shadow:none; }
-html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:focus-visible .v2-pos-sheet-grip { outline:2px solid var(--v2-primary); outline-offset:4px; background:var(--v2-primary); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:focus-visible .v2-pos-sheet-grip { outline:none; background:rgb(226 232 235 / .8); box-shadow:0 0 8px rgb(226 232 235 / .2); }
 .v2-pos-sheet-drag-zone { top:0; margin:-8px -16px 0; padding:0 16px 12px; border:0; box-shadow:none; background:linear-gradient(180deg,rgb(13 30 35 / .98),rgb(13 30 35 / .94) 78%,rgb(13 30 35 / 0)); }
 
 /* One less gauge line returns its 19px to the greeting; the arc and live percentage keep their positions. */
@@ -367,7 +367,7 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:1
 .record-discovery .discovery-open::before { content:""; position:absolute; z-index:-1; inset:6px 0; border-radius:999px; background:rgb(237 248 243 / .07); }
 
 /* Last observed point: a small round white core, with its halo contained inside the card. */
-.insight-wave-endpoint { position:absolute; width:5px; height:5px; border-radius:50%; background:#f3fbff; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgb(183 220 239 / .15),0 0 8px 2px rgb(130 204 234 / .30); pointer-events:none; animation:culio-wave-point 2800ms ease-in-out infinite; }
+.insight-wave-endpoint { position:absolute; width:6px; height:6px; border-radius:50%; background:#f3fbff; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgb(183 220 239 / .15),0 0 16px 4px rgb(130 204 234 / .32); pointer-events:none; animation:culio-wave-point 2800ms ease-in-out infinite; }
 @keyframes culio-wave-point { 0%,100% { opacity:.82; } 50% { opacity:1; } }
 .insight-detail-scene .insight-wave-endpoint { display:none; }
 @media (prefers-reduced-motion:reduce) { .insight-wave-endpoint { animation:none!important; } }
@@ -402,3 +402,30 @@ html[data-theme] .v2-root[data-design="landscape"] #thirty-panel-insights .recor
 @media (max-width:1023px) {
  html[data-text="large"][data-theme] .v2-root[data-design="landscape"] .v2-30d-project-stack .v2-pj-cover.v2-30d-cover { min-height:clamp(188px,calc((38svh - 44px) * var(--culio-content-scale)),264px); }
 }
+
+/* L42: completed circular trails end at their floating glyph, never paint the future. */
+.habit-ribbons-plot { width:100%; max-width:440px; height:auto; aspect-ratio:320 / 176; margin:8px auto 0; container-type:inline-size; }
+.habit-ribbon-surface { stroke:none; }
+.habit-ribbon-edge { fill:none; stroke:rgb(238 246 244 / .58); stroke-width:.8; vector-effect:non-scaling-stroke; }
+.habit-ribbon-contour { stroke:#d3e5e2; stroke-width:.45; opacity:.18; vector-effect:non-scaling-stroke; }
+.habit-ribbon-marker { width:clamp(22px,8.4cqw,38px); height:clamp(22px,8.4cqw,38px); border-color:rgb(219 237 230 / .65); background:radial-gradient(circle at 35% 25%,#5d9b8a,#284c48 75%); box-shadow:0 0 9px rgb(119 185 169 / .18); }
+.habit-ribbon-marker[data-band="1"] { background:radial-gradient(circle at 35% 25%,#9f8580,#514948 75%); }
+.habit-ribbon-marker[data-band="2"] { background:radial-gradient(circle at 35% 25%,#6794ad,#2e4a5c 75%); }
+.habit-ribbon-marker > svg { width:55%; height:55%; }
+.habit-ribbon-labels { margin-top:14px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle .v2-pos-sheet-grip { border:0; outline:none; box-shadow:none; background:rgb(177 187 192 / .45); width:40px; height:4px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:focus-visible .v2-pos-sheet-grip { background:rgb(177 187 192 / .8); box-shadow:none; }
+.record-discovery .discovery-axis::before { display:none; }
+.record-discovery .discovery-axis .discovery-progress { position:absolute; left:0; top:calc(50% - 1.5px); height:3px; border-radius:2px; background:linear-gradient(90deg,#526b74,#b0c7ce); }
+.record-discovery .discovery-rail[data-current] .discovery-progress { background:linear-gradient(90deg,#467f7b,var(--discovery-ink)); }
+.discovery-progress-ends { display:flex; justify-content:space-between; font-size:10px; line-height:12px; color:var(--v2-text-3); margin-top:0; }
+@keyframes insight-bars-enter { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+.v2-pos-sheet[open] .insight-chapter-detail .v2-30d-bar[data-level] { animation:insight-bars-enter 650ms cubic-bezier(.2,.75,.25,1) both; }
+@media(prefers-reduced-motion:reduce) { .v2-pos-sheet[open] .insight-chapter-detail .v2-30d-bar[data-level] { animation:none; } }
+html[data-motion="reduce"] .v2-pos-sheet[open] .insight-chapter-detail .v2-30d-bar[data-level] { animation:none; }
+
+@keyframes culio-progress-enter { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.record-discovery .discovery-axis .discovery-progress { transform-origin:left; animation:culio-progress-enter 850ms cubic-bezier(.2,.8,.2,1) both; }
+.v2-pos-sheet[open] .insight-chapter-detail .v2-30d-bar:not([data-level]) { animation:none; }
+@media(prefers-reduced-motion:reduce) { .record-discovery .discovery-axis .discovery-progress { animation:none; } }
+html[data-motion="reduce"] .record-discovery .discovery-axis .discovery-progress { animation:none; }

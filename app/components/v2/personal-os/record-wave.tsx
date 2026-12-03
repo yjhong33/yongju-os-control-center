@@ -8,7 +8,7 @@ const md=(d:string)=>`${Number(d.slice(5,7))}.${Number(d.slice(8))}`;
 export default function RecordWave({points,compact=false,immersive=false}:{points:Pick<Point,'date'|'rate'>[];compact?:boolean;immersive?:boolean}){
  const id=useId(),t=useT(),view=immersive?observedWaveWindow(points):points,known=view.filter(p=>p.rate!==null);
  if(!known.length)return null;
- const x=(i:number)=>immersive?(view.length===1?304:i*304/(view.length-1)):12+i*296/Math.max(1,view.length-1),y=(n:number)=>142-n*1.12;
+ const x=(i:number)=>immersive?(view.length===1?292:i*292/(view.length-1)):12+i*296/Math.max(1,view.length-1),y=(n:number)=>142-n*1.12;
  const latest=known.at(-1)!,endpoint={x:x(view.length-1),y:y(latest.rate!)};
  const runs:Array<Array<{x:number;y:number}>>=[];let run:Array<{x:number;y:number}>=[];
  view.forEach((p,i)=>{if(p.rate===null){if(run.length)runs.push(run);run=[];}else run.push({x:x(i),y:y(p.rate)});});if(run.length)runs.push(run);

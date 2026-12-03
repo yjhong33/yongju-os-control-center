@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-const surfaces = '.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
+const charts='.discovery-wave-draw,.habit-ribbon,.ii-curve-line,.ii-curve-area,.hm-fill,.v2-30d-bars,.discovery-progress';
+const surfaces = '.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
 
 /** Reveal actual surfaces as they enter view. Content is never hidden while waiting for JS or an observer. */
 export default function SurfaceMotion({ enabled = true }: { enabled?: boolean }) {
@@ -29,7 +30,23 @@ export default function SurfaceMotion({ enabled = true }: { enabled?: boolean })
     animation.onfinish = animation.oncancel = () => playing.delete(el);
    }
   }, { threshold: .08 });
+  // Finite chart reveals start when the data enters view, rather than finishing off screen.
+  const chartObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries){if(!entry.isIntersecting)continue;chartObserver.unobserve(entry.target);
+    for(const animation of entry.target.getAnimations({subtree:true})){
+     if(animation.effect?.getComputedTiming().iterations===Infinity)continue;
+     if(reduced()){animation.finish();continue;}animation.currentTime=0;animation.play();playing.set(entry.target,animation);
+    }
+   }
+  },{threshold:.12});
+  const watchedCharts=new WeakSet<Element>();
+  const watchChart=(el:Element)=>{if(watchedCharts.has(el))return;watchedCharts.add(el);
+   if(!reduced())for(const animation of el.getAnimations({subtree:true}))if(animation.effect?.getComputedTiming().iterations!==Infinity)animation.pause();
+   // A clipped path starts with zero visible area: observe its stable SVG/track instead.
+   chartObserver.observe(el.closest('svg')??el.parentElement??el);
+  };
   const watch = (el: Element) => {
+   if(el.matches(charts))watchChart(el);for(const chart of el.querySelectorAll(charts))watchChart(chart);
    if (el.matches(surfaces) && !seen.has(el)) { seen.add(el); observer.observe(el); }
    for (const surface of el.querySelectorAll(surfaces)) if (!seen.has(surface)) {
     seen.add(surface); observer.observe(surface);
@@ -43,7 +60,7 @@ export default function SurfaceMotion({ enabled = true }: { enabled?: boolean })
   settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
   preference.addEventListener('change', cancelIfReduced);
   return () => {
-   content.disconnect(); settings.disconnect(); observer.disconnect();
+   content.disconnect(); settings.disconnect(); observer.disconnect(); chartObserver.disconnect();
    preference.removeEventListener('change', cancelIfReduced);
    for (const animation of playing.values()) animation.cancel();
   };

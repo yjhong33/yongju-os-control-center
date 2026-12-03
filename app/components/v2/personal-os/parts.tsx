@@ -157,26 +157,33 @@ export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", d
   const pageScroll = useRef({x:0,y:0});
   const drag = useRef<{id:number;x:number;y:number;dy:number;dx:number;captured:boolean}|null>(null), suppressClick = useRef(0);
   const titleId = useId();
+  const dragFrame=useRef(0),settling=useRef<Animation|null>(null),closing=useRef(false);
+  const motionOff=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduce';
   const finishDrag = (cancelled = false) => {
-    const gesture=drag.current,box=ref.current?.querySelector<HTMLElement>('.v2-pos-sheet-box');drag.current=null;
-    if(!gesture||!box)return;
-    const from=box.style.transform;box.style.transform='';
-    if(gesture.captured)suppressClick.current=performance.now()+350;
-    if(!cancelled&&gesture.dy>=72&&gesture.dy>Math.abs(gesture.dx)*1.3){onClose();return;}
-    if(gesture.captured&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='reduce')box.animate([{transform:from},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+    const gesture=drag.current,d=ref.current;drag.current=null;cancelAnimationFrame(dragFrame.current);
+    if(!gesture||!d)return;
+    if(gesture.captured)suppressClick.current=performance.now()+400;
+    const dismiss=!cancelled&&gesture.dy>=72&&gesture.dy>Math.abs(gesture.dx)*1.3;
+    const from=d.style.transform||'translateY(0)';
+    if(motionOff()||!gesture.captured){d.style.transform='';if(dismiss)onClose();return;}
+    settling.current?.cancel();closing.current=dismiss;
+    const animation=d.animate([{transform:from},{transform:dismiss?`translateY(${innerHeight}px)`:'translateY(0)'}],{duration:dismiss?300:320,easing:'cubic-bezier(.22,.8,.25,1)',fill:'forwards'});
+    settling.current=animation;
+    animation.onfinish=()=>{d.style.transform=dismiss?`translateY(${innerHeight}px)`:'';animation.cancel();settling.current=null;closing.current=false;if(dismiss)onClose();};
   };
+  useEffect(()=>()=>{cancelAnimationFrame(dragFrame.current);settling.current?.cancel();},[]);
   useEffect(() => {
     const d = ref.current; if (!d) return;
     if (open && !d.open) { returnTo.current = document.activeElement as HTMLElement | null; pageScroll.current={x:window.scrollX,y:window.scrollY}; d.showModal(); }
-    if (!open && d.open) { d.close(); returnTo.current?.focus({preventScroll:true}); if(dragToDismiss)window.scrollTo({left:pageScroll.current.x,top:pageScroll.current.y,behavior:"instant"}); }
+    if (!open && d.open) { cancelAnimationFrame(dragFrame.current);settling.current?.cancel();settling.current=null;closing.current=false;drag.current=null;d.style.transform='';d.close(); returnTo.current?.focus({preventScroll:true}); if(dragToDismiss)window.scrollTo({left:pageScroll.current.x,top:pageScroll.current.y,behavior:"instant"}); }
   }, [open]);
   return <dialog ref={ref} className="v2-pos-sheet" data-drag-dismiss={dragToDismiss||undefined} aria-labelledby={titleId}
     onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>
     {open && background && <div className="v2-pos-sheet-scenery" aria-hidden="true">{background}</div>}
     {open && <div className="v2-pos-sheet-box">
       {dragToDismiss ? <div className="v2-pos-sheet-drag-zone" data-no-swipe=""
-        onPointerDown={e=>{if(!e.isPrimary){finishDrag(true);return;}if(e.button!==0)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,captured:false};}}
-        onPointerMove={e=>{const g=drag.current;if(!g||g.id!==e.pointerId)return;g.dx=e.clientX-g.x;g.dy=Math.max(0,e.clientY-g.y);if(Math.abs(g.dx)>g.dy+12){finishDrag(true);return;}if(g.dy>6){if(!g.captured){e.currentTarget.setPointerCapture(e.pointerId);g.captured=true;}const box=ref.current?.querySelector<HTMLElement>('.v2-pos-sheet-box');if(box)box.style.transform=`translateY(${Math.min(g.dy*.8,220)}px)`;}}}
+        onPointerDown={e=>{if(!e.isPrimary){finishDrag(true);return;}if(e.button!==0||closing.current)return;settling.current?.cancel();settling.current=null;if(ref.current)ref.current.style.transform='';drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,captured:false};}}
+        onPointerMove={e=>{const g=drag.current;if(!g||g.id!==e.pointerId)return;g.dx=e.clientX-g.x;g.dy=Math.max(0,e.clientY-g.y);if(Math.abs(g.dx)>g.dy+12){finishDrag(true);return;}if(g.dy>6){if(!g.captured){e.currentTarget.setPointerCapture(e.pointerId);g.captured=true;}cancelAnimationFrame(dragFrame.current);dragFrame.current=requestAnimationFrame(()=>{if(ref.current&&drag.current===g)ref.current.style.transform=`translateY(${g.dy*.9/(1+g.dy/1500)}px)`;});}}}
         onPointerUp={()=>finishDrag()} onPointerCancel={()=>finishDrag(true)}
         onClickCapture={e=>{if(performance.now()<suppressClick.current){e.preventDefault();e.stopPropagation();}}}>
         <button type="button" className="v2-pos-sheet-drag-handle" aria-label={closeLabel} onClick={onClose}><span className="v2-pos-sheet-grip" aria-hidden="true"/></button>
