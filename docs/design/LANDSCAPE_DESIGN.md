@@ -78,3 +78,7 @@ Projects share ten original 24px SVG line marks, kept intentionally symbolic and
 ### Compact rhythm previews and detail continuity — 2026-12-03
 
 The owner revised the tall cards to roughly half height: compact vertical cards use a 236–320px minimum with content-driven growth for Large text. Completion uses the existing observed-data grain wave on mineral navy, without a mountain photo; missing observations remain gaps. Habits use three soft contour bands, numbered markers placed on a 0–100% horizontal scale, and real label/value rows. The remaining previews keep their scenic backgrounds. Each detail sheet repeats its topic’s artwork in a separately blurred non-interactive layer; foreground data is sharp. The visible return capsule is removed. The header grip is a 44px accessible close control and a pointer-based pull handle: 72px downward drag closes, short/cancelled pulls snap back, content scroll remains native, Escape/Back/backdrop and focus restoration stay intact. The recovery definition is inline with its heading; the day-summary section flows into it with a compact gap.
+
+### Sheet header focus correction — 2026-12-03
+
+The insight grip keeps its invisible full-width 44px hit area. The global button focus outline is overridden only for this handle; keyboard focus is instead drawn around its 40px pill. The sticky header extends across the sheet width with equal 16px inner insets and a transparent lower fade, removing the floating rectangular surface. Pull/tap/Escape/history behaviour remains unchanged.

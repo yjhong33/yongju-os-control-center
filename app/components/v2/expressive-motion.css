@@ -253,3 +253,8 @@ html[data-theme] .v2-root[data-design="landscape"] .insight-chapter-detail .insi
 @media (max-width:360px) { .insight-recovery-head { flex-wrap:wrap; row-gap:2px; } .insight-recovery-head .v2-30d-h2 { flex-basis:100%; } .insight-recovery-head > .v2-30d-sub { margin-left:auto; } }
 @media (prefers-reduced-motion:reduce) { .habit-ribbon { animation:none!important; } }
 html[data-motion="reduce"] .habit-ribbon { animation:none!important; }
+
+/* Keep the 44px hit area invisible; focus belongs to the small grip, not the entire sheet width. */
+html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:is(:focus,:focus-visible) { outline:none; box-shadow:none; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pos-sheet-drag-handle:focus-visible .v2-pos-sheet-grip { outline:2px solid var(--v2-primary); outline-offset:4px; background:var(--v2-primary); }
+.v2-pos-sheet-drag-zone { top:0; margin:-8px -16px 0; padding:0 16px 12px; border:0; box-shadow:none; background:linear-gradient(180deg,rgb(13 30 35 / .98),rgb(13 30 35 / .94) 78%,rgb(13 30 35 / 0)); }
