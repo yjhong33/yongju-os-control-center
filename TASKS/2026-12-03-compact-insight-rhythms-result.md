@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: implemented and locally verified; personal activation in progress.
+- Status: Complete: implemented, verified and deployed to the personal app.
 - Insight previews keep vertical stacking at roughly half their former height. Completion now uses the actual observed blue grain wave on a dark field. Habit completion uses layered contour ribbons, numbered markers on a 0–100% scale and a real label/value legend.
 - Detail sheets repeat each preview's softly blurred artwork behind sharp content. The screenshot-marked return capsule is removed; a 44px accessible grip supports tap/keyboard close and downward pull, while Escape/Back/backdrop and focus restoration remain.
 - The recovery definition sits by its heading and the gap below the day-summary link is reduced.
@@ -23,7 +23,8 @@
 - All three polish/spacing/design browser audits passed on final runtime source.
 - The concurrent broad flow hit an unchanged Home-swipe timing timeout under parallel browser load; the complete final suite passed when rerun alone.
 - Visual review: full 390px collection (roughly 250px cards versus the prior 460px), recovery sheet with no sideways drift/page-text bleed, and 320px English Large. Large text grows intrinsically and remains unclipped.
-- Exact-source CI and activation proof follows below.
+- Personal deployment run `47025656224`, job `143977787380`: success; 857 tests passed, 0 failed. UI run `47025656201`, job `143977786764`: success.
+- Exact source `71be5fe9fb93a9f37cf0e223a266b94cd8570e51` activated as Worker `f448c999-fdf4-4537-8d40-f7262d1f73d3`; Secret/D1 binding and private-access checks succeeded.
 
 ## 완료조건 판정
 
@@ -32,7 +33,7 @@
 - [x] Visible return capsule removed; accessible grip, pull dismissal, keyboard/Back and focus retained.
 - [x] Recovery definition inline; tighter day-link spacing.
 - [x] Final mobile/desktop/Large/empty-case verification and all UI audits.
-- [ ] Exact-source personal activation/private access checks and completion notice.
+- [x] Exact-source personal activation/private access checks and completion notice.
 
 ## 가정
 
@@ -49,4 +50,4 @@
 
 ## 후속 작업
 
-- Finish final verification, deploy only the personal app and notify after exact activation/access checks.
+- Owner notified immediately after activation. Friends remains at `ad0c7f693cfd43500c648278f56678fa9b964085`. No remaining work within this scope.

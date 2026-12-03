@@ -1,6 +1,6 @@
 # Compact insight rhythm previews
 
-Status: Ready. Owner asks to halve the large vertical insight-card heights. Completion preview should use the dark, grainy blue graph references (not an alpine photo), and the growing-habits graphic should use layered curved ribbons and small indicators from the new reference. Continue vertical layout, actual data and focused tap-to-detail; personal deployment only, notify after activation.
+Status: Done. Personal activation verified in the companion result report. Owner asks to halve the large vertical insight-card heights. Completion preview should use the dark, grainy blue graph references (not an alpine photo), and the growing-habits graphic should use layered curved ribbons and small indicators from the new reference. Continue vertical layout, actual data and focused tap-to-detail; personal deployment only, notify after activation.
 
 Design: approximately 240–280px mobile cards instead of 400–520px, retaining readable inner padding and 44px actions. Place summary metrics beside headings; compact existing scenic recovery/reflection previews. Completion uses the existing actual-data RecordWave in a compact treatment on a dark mineral field, preserving gaps for missing days and zero/100 axes. Habits use three layered contour bands, with marker positions encoding actual completion percentages and a numbered label/value legend. Unknown values remain unknown; no generated/static fake graph data. Preserve all detail/history/back/focus/gesture behaviour and motion/reduced-motion preferences.
 
