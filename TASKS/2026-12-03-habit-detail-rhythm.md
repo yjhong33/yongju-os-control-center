@@ -1,6 +1,6 @@
 # Habit detail typography and spacing
 
-Status: Ready
+Status: Done
 
 Owner: restore the earlier smaller habit title, reduce marked gauge-to-index and forecast-to-chart blank spaces; increase the two gaps between habit index, stage and stage explanation by 20%.
 

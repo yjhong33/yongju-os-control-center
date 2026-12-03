@@ -1,6 +1,6 @@
 # Reference insight graphics and first-viewport spacing
 
-Status: Ready
+Status: Done
 
 Owner: pattern rhythm wave must reach the card's right edge instead of stopping in an internal vertical cut. Add a bright final-point marker inspired by the supplied Oura reference, with a much smaller, restrained glow.
 

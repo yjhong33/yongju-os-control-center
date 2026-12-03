@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: Implementation verified; personal activation pending.
+- Status: Completed; personal activation and private-access checks passed.
 - Habit title restored to historical 22px / 28px, scoped only to habit detail. Current font family/weight retained.
 - Reclaimed 12px of gauge-to-label whitespace without scaling or reshaping the gauge. Index → stage → explanation gaps increased exactly 20%, from 2px to 2.4px.
 - Forecast caption-to-chart whitespace reduced by 10px for values within 0–80, by 4px for higher actual/forecast values. Score/date/guide geometry, actual and conditional paths remain unchanged.
@@ -35,7 +35,7 @@ Screenshots reviewed at 320/390 with low/high scores; synthetic records only. Lo
 - [x] Historical habit title size restored
 - [x] Outer spaces reduced; both paragraph gaps increased 20%
 - [x] Final geometry/browser/UI checks
-- [ ] Personal activation and owner notification
+- [x] Personal activation and owner notification
 
 ## 가정
 
@@ -49,6 +49,14 @@ Screenshots reviewed at 320/390 with low/high scores; synthetic records only. Lo
 
 Existing personal Worker only. Friends excluded; no schema/data migration, new API/cost/permission/publication, or external messages. Browser data are synthetic and isolated.
 
+## Final personal activation
+
+- Source: `a468a623829b0c4b5af3fd0e0631b792d602b312`; activated Worker: `bf3ad894-572c-4554-b180-bf3ee01f04b5`.
+- [Deployment run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47115972906): success; 863 tests / 863 passed / 0 failed; exact-source Secret and D1 binding proof and private-access check passed.
+- [UI run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47115972937): success.
+- URL: https://yongju-os-private-trial.yongju5138.workers.dev/
+- Owner notified immediately after activation verification. Friends stays at `ad0c7f693cfd43500c648278f56678fa9b964085`.
+
 ## 후속 작업
 
-Finish required checks, activate exact verified source and record proof.
+None in this scope.

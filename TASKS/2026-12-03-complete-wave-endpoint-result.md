@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: Implementation verified; personal activation pending.
+- Status: Completed; personal activation and private-access checks passed.
 - Immersive pattern uses 14 closed-day slots and a visible observed-date domain. Empty outside dates no longer leave an internal vertical strip; interior unknown gaps and real zeroes remain intact. The last continuous contour reaches the SVG/card edge, while its final observed point stays inset. Isolated readings remain points, not an invented trend.
 - The latest point has a round 5px white CSS core with a small blue halo (8px blur/2px spread); it stays round when the SVG scales. Subtle opacity breathing honors app and system Reduce Motion; blurred detail scenery hides the decorative marker.
 - Captions and accessible graphic descriptions name the actual last observation date/rate. Summary/filter calculations, grain styling, tab order, habit selection and previous behaviors remain intact.
@@ -36,7 +36,7 @@
 - [x] Unknown data, real dates/counts and reduced motion preserved
 - [x] Continuous habit surfaces, preserved real rates, legible ties and first-viewport CTA clearance
 - [x] Final browser validation
-- [ ] Personal activation / owner notification
+- [x] Personal activation / owner notification
 
 ## 가정
 
@@ -52,8 +52,16 @@
 
 ## Intermediate activation
 
-Source `ad70b97c5d7dcc3343a7807561de465c34a02e1a` activated as Worker `570e3ae4-a280-4a86-97d8-9cd95bdd177f`; Actions 47111570283 / 47111570228 passed, 863 tests with zero failures, exact-source Secret/D1 binding and private-access check passed. Owner notified. Final Large correction is integrated with the companion habit-detail task and pending activation.
+Source `ad70b97c5d7dcc3343a7807561de465c34a02e1a` activated as Worker `570e3ae4-a280-4a86-97d8-9cd95bdd177f`; Actions 47111570283 / 47111570228 passed, 863 tests with zero failures, exact-source Secret/D1 binding and private-access check passed. Owner notified. Final Large correction is integrated with the companion habit-detail task and activated in the release below.
+
+## Final personal activation
+
+- Source: `a468a623829b0c4b5af3fd0e0631b792d602b312`; activated Worker: `bf3ad894-572c-4554-b180-bf3ee01f04b5`.
+- [Deployment run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47115972906): success; 863 tests / 863 passed / 0 failed; exact-source Secret and D1 binding proof and private-access check passed.
+- [UI run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47115972937): success.
+- URL: https://yongju-os-private-trial.yongju5138.workers.dev/
+- Owner notified immediately after activation verification. Friends stays at `ad0c7f693cfd43500c648278f56678fa9b964085`.
 
 ## 후속 작업
 
-- Activate verified source and notify owner.
+- None in this scope.
