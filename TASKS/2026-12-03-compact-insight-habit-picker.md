@@ -1,6 +1,6 @@
 # Insight first, compact selectable habit comparison
 
-Status: Ready
+Status: Done. Personal activation, source/binding/private-access and deployed-source UI checks verified; see result report.
 
 Owner requests Insights first/left, Records second/right, with Insights initially shown on opening Daily project. Explicit tab=log and record-date/deep-link intents must continue to open Records; align keyboard Home/End and swipe directions with actual order. Reduce tab-to-content gap.
 

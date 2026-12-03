@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: Implementation verified; personal activation pending.
+- Status: Completed; personal source activation, bindings/private access and deployed-source UI checks verified.
 - Insights is first/left and defaults on bare project opens. Records remains explicit for tab=log, date links and Home's daily checklist title. Keyboard Home/End, swipes, arrival direction and URL persistence match the new order; late day reads no longer force a stale tab.
 - Inline native habit selector with a downward chevron switches identity, closed-window percentages/counts/delta and drill-in together. Explicit selection permits zero/small changes and has an insufficient-data state. Active identities only; local views do not change URLs or call APIs. Comparison choice persists as compare= so drill-in Back/reload can restore it.
 - Thin reference-inspired arrow axes and actual percentage markers replace filled bars. Period-to-comparison/row gaps shrink, no top divider, compact CTA visual and bottom padding. 44px picker/CTA/tab targets preserved.
@@ -31,7 +31,7 @@
 - [x] Insight-first layout/default with explicit record intents intact
 - [x] Compact thin-rail comparison and accessible own-habit picker
 - [x] Final choice-return/reload browser check
-- [ ] Personal activation and owner notification
+- [x] Personal activation and owner notification
 
 ## 가정
 
@@ -47,4 +47,12 @@
 
 ## 후속 작업
 
-- Activate verified source and notify owner.
+- None within this scope; owner notified immediately after activation.
+
+## Personal activation proof
+
+- Source `e82077686020de8b2e78d79fa3318567c62f9726`; Worker `75823c39-3eeb-45f9-943e-9a242fe3413b`.
+- Deployment run `47082776639`, job `144170765435`: success. 861 tests passed, 0 failed; exact-source Secret/D1 bindings and private-access enforcement passed.
+- Deployed-source UI audit run `47082776645`, job `144170765319`: success, including all three UI audits.
+- Personal URL https://yongju-os-private-trial.yongju5138.workers.dev/ . Friends remains `ad0c7f693cfd43500c648278f56678fa9b964085`; no friends push/deployment.
+- Prior single-line Home greeting remains active in this source; its independent deployment was already verified and announced.
