@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: Implementation verified; personal activation pending.
+- Status: Completed; final source activated and all remote checks passed.
 - Growing habits use concentric circular trails with shared boundaries where earned. Each ends at its real 0–100% position; 76% has no painted remainder. Zero/null add no fill. Dark mineral starts brighten toward semantic floating icons, with white outer/inner edges and fine contours. Icons slightly exceed radial band thickness. The taller plot and lower legend reserve room for the graphic.
 - Comparison rails fill from zero to the exact rate and point right toward a marked 100% destination; existing counts/selection/drill-in remain intact.
 - Wave point grows from 5px to 6px; blue halo blur/spread doubles to 16px/4px. The actual endpoint is inset enough for its halo, with the decorative contour still reaching the card edge.
@@ -34,7 +34,7 @@
 - [x] Rightward progress fill, larger contained wave light
 - [x] Borderless grip, frame-scheduled drag and repeated graph reveal
 - [x] Final browser/audit matrix
-- [ ] Personal activation and notification
+- [x] Personal activation and notification
 
 ## 가정
 
@@ -50,8 +50,16 @@
 
 ## Initial activation and citation follow-up
 
-Source `2e8e3f297f4fb56c0fb31e873c20c27efa73e6fe` activated as Worker `9419e9a7-925c-458f-8282-2947a64e34d9`; deployment run 47133321773 passed 867/867 tests and exact-source binding/private-access proof. Owner notified immediately. Remote UI run 47133321783 failed P2 only on the existing date-varying proper-name citation “Wood et al., 2002”; spacing passed. Shared MentorNote attribution now carries lang=en (Korean body unchanged), with a new attribution-language audit assertion. Local complete polish rerun passed at the new KST date; TypeScript/build/project/English unit checks passed. Existing unchanged geometry/spacing/design/motion evidence is retained. Final semantic follow-up activation pending.
+Source `2e8e3f297f4fb56c0fb31e873c20c27efa73e6fe` activated as Worker `9419e9a7-925c-458f-8282-2947a64e34d9`; deployment run 47133321773 passed 867/867 tests and exact-source binding/private-access proof. Owner notified immediately. Remote UI run 47133321783 failed P2 only on the existing date-varying proper-name citation “Wood et al., 2002”; spacing passed. Shared MentorNote attribution now carries lang=en (Korean body unchanged), with a new attribution-language audit assertion. Local complete polish rerun passed at the new KST date; TypeScript/build/project/English unit checks passed. Existing unchanged geometry/spacing/design/motion evidence is retained. Final semantic follow-up activated and verified below.
+
+## Final personal activation
+
+- Source: `d7e61022ac4f24a5f636ea28a7b4090d367424b0`; active Worker: `eaec7ae0-daa1-49e2-bf54-ff58e0e9fb65`.
+- [Deployment run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47136984382) / job 144361660392: success, 867 tests / 867 passed / 0 failed. Exact-source Secret/D1 binding and private-access checks passed.
+- [Final UI run](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47136984801) / job 144361661099: success, including the corrected attribution classification and spacing.
+- URL: https://yongju-os-private-trial.yongju5138.workers.dev/
+- Owner notified immediately after exact activation verification. Friends unchanged at `ad0c7f693cfd43500c648278f56678fa9b964085`.
 
 ## 후속 작업
 
-- Finish checks, activate exact source and record proof.
+- None in this scope.

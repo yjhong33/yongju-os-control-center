@@ -1,6 +1,6 @@
 # Habit flight trails and insight motion
 
-Status: Ready
+Status: Done
 
 Owner: rounder habit ribbons, show only completed portion (including 76%) as a dark-to-bright flight trail ending at an icon slightly wider than its band. White edges, stronger shading; lower legend to make room. Follow-up: borderless translucent grey popup grip, smoother pull/release, chart reveal starts on each entry. Latest: comparison rails communicate rightward progress toward 100%, not a lone point.
 
