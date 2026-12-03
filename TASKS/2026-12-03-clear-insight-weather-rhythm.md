@@ -1,6 +1,6 @@
 # Clear insight comparison, weather greetings and compact rhythm
 
-Status: Ready
+Status: Done. Personal activation and deployed-source UI audits verified; see companion result report.
 
 Owner requests: redesign the confusing lead finding with the same restrained graphic/type language as peer insights; identify the habit first and compare actual closed observations, dates, percentages and counts directly. Replace the oversized daily wave in this finding only with paired aligned progress rails. Keep compact preview wave and all details, truthful unknown/empty states and existing habit drill-in.
 
