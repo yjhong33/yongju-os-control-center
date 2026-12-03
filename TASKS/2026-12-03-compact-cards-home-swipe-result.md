@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- 상태: Partial (implementation and local verification complete; deployment activation pending)
+- 상태: Completed
 - 결과: compact Home projects, reliable reflection swipes, reversible scroll motion, keyboard-safe dock and readable swipeable Tips; authorized release to personal and friends editions.
 
 ## 변경 파일
@@ -31,13 +31,13 @@
 | Tips | Pass | 390 ko, 320 ko Large, 430 en reduced; native touch/keyboard snap and evidence; forecast remains |
 | First viewport | Pass | 6 cases, default clearance 23.7px / Large 13.7px |
 | UI polish / spacing / design | Pass | Final source: 8 screens + overlays; 13-screen spacing/design audits |
-| Personal + friends deployment | Pending | Exact source and active Worker versions to be recorded after verification |
+| Personal + friends deployment | Pass | Source 7c7757866ebd947e1fffe6727bc76ba9bf9271b4 on both remote deploy branches; personal 871/871 tests, Secret/D1 checks and private access pass; friends auth tests, bundle guard and deploy pass, no migrations to apply |
 
 ## 완료조건 판정
 
 - [x] Authorized UI and gesture changes implemented with actual data unchanged.
 - [x] Targeted mobile regression and reduced motion checks.
-- [ ] Final UI audits and both deployment activations verified.
+- [x] Final UI audits and both deployment activations verified.
 
 ## 가정
 
@@ -56,4 +56,6 @@
 
 ## 후속 작업
 
-- Record exact deployed source, workflow proofs and Worker versions; mark Done after activation.
+- Personal Worker: 52559ae5-de5f-442f-879c-904516195848, Actions run 47154492186 (job 144424656474). UI run 47154493948 success.
+- Friends Worker: 18103940-aa12-4db8-849f-3fdeacfe8bf6, Actions run 47212689304 (job 144633971870). Local friends welcome/onboarding/Home/Me/settings smoke passed and screenshots shown before deploy.
+- Both deployment branches verified at the same source. No further deployment required for this documentation-only proof.

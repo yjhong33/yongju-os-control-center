@@ -1,6 +1,6 @@
 # Compact insight cards and Home gesture fixes
 
-Status: Ready
+Status: Done
 
 Owner: visible slow brightening/return on the pattern endpoint; rename growing habits to 자리잡는 습관; fit the current earned circular trails into the same outer size as other insight cards. Home period percentages must open their own habit/goal project. Reflection card must swipe horizontally through habit/reflection/day cards with sliding feedback.
 
