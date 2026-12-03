@@ -1,6 +1,6 @@
 # One Home greeting, one line
 
-Status: Ready
+Status: Done. Exact-source personal activation and deployed-source UI audit verified; see result report.
 
 Owner revises the Home headline: either weather only OR a warm line only, never both. Choose the category deterministically by local date so it feels random across days without flicker. Prioritize actual rain/snow/storm/fog; ordinary clear/cloud days mix both categories. Missing/error weather uses warm copy, never invented conditions. Keep time-specific wording, bilingual copy, and existing refreshed weather behavior.
 

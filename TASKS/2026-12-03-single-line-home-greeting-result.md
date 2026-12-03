@@ -2,7 +2,7 @@
 
 ## Outcome
 
-- Status: Implementation verified; personal activation pending.
+- Status: Completed; personal activation/private access and deployed-source UI audit verified.
 - Home chooses weather-only or warmth-only for the local date. Ordinary clear/cloud days vary between both categories; actual rain, snow, thunderstorm or fog takes priority. Unknown/error weather uses warm copy. Both languages share the same category and selection stays stable within the context.
 - Short complete copy stays on one centered line using the existing font sizes. No concatenation, wrapping, ellipsis, marquee or clipping. Name, profile photo, compact spacing, scenery, insight designs and all other behavior retained.
 
@@ -30,7 +30,7 @@
 - [x] Weather OR warmth only, with daily stability and weather-event priority
 - [x] Complete one-line copy and fixed existing type scale
 - [x] Browser matrix and UI audits
-- [ ] Verified personal activation and owner notification
+- [x] Verified personal activation and owner notification
 
 ## 가정
 
@@ -46,4 +46,11 @@
 
 ## 후속 작업
 
-- Activate verified source and notify owner.
+- None; owner notified immediately after activation.
+
+## Personal activation proof
+
+- Source `f03a54b0a5235037e904fb0560fc10b7b4d46c0d`; Worker `6ecc30b4-785b-4ffe-a06f-e6ea05824a4b`.
+- Deployment run `47078553707`, job `144156115696`: success; 859 tests passed, 0 failed. Exact-source Secret/D1 bindings and private-access enforcement passed.
+- UI audit run `47078553650`, job `144156114709`: success.
+- Personal URL https://yongju-os-private-trial.yongju5138.workers.dev/ ; friends excluded, remains `ad0c7f693cfd43500c648278f56678fa9b964085`.
