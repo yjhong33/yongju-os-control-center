@@ -12,7 +12,7 @@ export default function MentorNote({ line, className }: { line: Line | null; cla
   if (!line) return null;
   return <p className={`v2-mentor${className ? ` ${className}` : ""}`} aria-live="polite">
     <Quotes size={14} weight="fill" aria-hidden="true" className="v2-mentor-mark" />
-    <span className="v2-mentor-text"><SentenceText text={t(line.en, line.ko)} />{line.by && <span className="v2-mentor-by"> — {line.by}</span>}</span>
+    <span className="v2-mentor-text"><SentenceText text={t(line.en, line.ko)} />{line.by && <span className="v2-mentor-by" lang="en"> — {line.by}</span>}</span>
   </p>;
 }
 

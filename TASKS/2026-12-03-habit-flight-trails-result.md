@@ -48,6 +48,10 @@
 
 - Existing personal Worker only. Friends excluded. No new API/schema/data migration/cost/permissions/external messages. Fixture writes isolated.
 
+## Initial activation and citation follow-up
+
+Source `2e8e3f297f4fb56c0fb31e873c20c27efa73e6fe` activated as Worker `9419e9a7-925c-458f-8282-2947a64e34d9`; deployment run 47133321773 passed 867/867 tests and exact-source binding/private-access proof. Owner notified immediately. Remote UI run 47133321783 failed P2 only on the existing date-varying proper-name citation “Wood et al., 2002”; spacing passed. Shared MentorNote attribution now carries lang=en (Korean body unchanged), with a new attribution-language audit assertion. Local complete polish rerun passed at the new KST date; TypeScript/build/project/English unit checks passed. Existing unchanged geometry/spacing/design/motion evidence is retained. Final semantic follow-up activation pending.
+
 ## 후속 작업
 
 - Finish checks, activate exact source and record proof.
