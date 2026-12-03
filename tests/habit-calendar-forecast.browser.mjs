@@ -15,10 +15,10 @@ async function checkGreetingLayout(page,locale) {
  if(locale==='en'){await page.evaluate(()=>document.fonts.ready);assert.equal(await page.evaluate(()=>document.fonts.check('32px "Instrument Serif"')),true);assert.match(await page.locator('.hh-line').evaluate(el=>getComputedStyle(el).fontFamily),/Instrument Serif/);}
  const failures=await page.evaluate(lines=>{
   const head=document.querySelector('.home-hero-head'),line=document.querySelector('.hh-line'),old=line.textContent;
-  const bad=[];for(const text of lines){line.textContent=text;const size=line.getBoundingClientRect(),height=parseFloat(getComputedStyle(line).lineHeight);if(size.height>height*4+1||line.scrollWidth>line.clientWidth+1)bad.push(text);}
+  const bad=[];for(const text of lines){line.textContent=text;const size=line.getBoundingClientRect(),height=parseFloat(getComputedStyle(line).lineHeight);if(size.height>height+1||line.scrollWidth>line.clientWidth+1)bad.push(text);}
   line.textContent=old;return bad;
  },lines);
- assert.deepEqual(failures,[],`${locale} greetings fit centered without clipping`);
+ assert.deepEqual(failures,[],`${locale} greetings fit one centered line without clipping`);
 }
 try{
  await h.login();await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});

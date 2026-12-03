@@ -17,14 +17,14 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **C4 No word twice in one view** ("30 days … 30일"), no duplicate controls (two + buttons on one screen).
 - **C9 Plain words over jargon**: say what a number means to a person ("습관 지수 42점", "이번 기간 최대 24/30"), not a model
   term ("습관 강도", "0 → 42 → 80"). Units always shown. (2026-11-30)
-- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, weather-first and time-specific with a complete supporting sentence (2026-12-03); never curt ("푹 쉬어요" alone). Greeting = small centered name + complete centered greeting. The photo sits independently at the upper right (2026-12-01). The name is
+- **C5 Warm voice.** The app is a mentor beside the person: greetings and lines are gentle, either weather only or warm encouragement only, selected by date, on one complete line (2026-12-03 latest revision); never curt ("푹 쉬어요" alone). Greeting = small centered name + complete centered greeting. The photo sits independently at the upper right (2026-12-01). The name is
   exactly what the person set in their profile.
 - **C6 Say what a tap does when it is not obvious** — with a small chip ("눌러서 현황 보기"), never a paragraph.
 - **C7 Charts say what their axes are** (short axis labels or unit words); weekday stats show weekday names.
 - **C8 No statistic without enough data**: weekday patterns need ≥ 14 days; nothing "by weekday" after day 1; a
   caveat line only when the data is thin.
 
-- **C10 Contextual Home greeting** (2026-12-03 owner revision): weather/time greeting plus a gentle complete sentence; naturally wrap up to four lines at 320px/Large. Center independently of the photo; never truncate or marquee. Fresh weather supersedes cached weather; unknown conditions must not invent a sky.
+- **C10 One Home greeting, one line** (2026-12-03 latest owner revision): choose either actual weather OR a warm thought for the local date, never concatenate both. Prioritize rain/snow/storm/fog; unknown weather uses encouragement. Complete centered one-line ko/en copy at 320px/Large, no wrapping, ellipsis, clipping, marquee or shrinking to hide long copy.
 
 - **C11 Uppercase durations** (2026-12-01): `30D`, calendar/fixed `3M`, `6M`, `1Y`; arbitrary exact periods retain `37D`/`72D` rather than misrepresenting them as months.
 

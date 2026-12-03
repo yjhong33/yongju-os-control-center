@@ -294,7 +294,7 @@ html[data-motion="reduce"] .weekly-history-month summary > svg { transition:none
 
 /* Clear comparisons and compact working rhythm — owner, 2026-12-03. */
 html[data-theme] .v2-root[data-design="landscape"] .home-hero { padding-bottom:0; margin-bottom:-16px; }
-html[data-theme] .v2-root[data-design="landscape"] .hh-line { font-size:clamp(20px,5.4vw,22px); line-height:1.45; white-space:normal; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+html[data-theme] .v2-root[data-design="landscape"] .hh-line { font-size:clamp(20px,5.4vw,22px); line-height:1.45; white-space:nowrap; text-wrap:nowrap; word-break:normal; overflow-wrap:normal; }
 html[data-theme] .v2-root[data-design="landscape"] .home-hero-greeting .hh-line:lang(en) { font-size:clamp(25px,7vw,30px); line-height:1.2; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo { gap:2px; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-home-todo .v2-home-sec-head { padding-bottom:0; min-height:44px; }
