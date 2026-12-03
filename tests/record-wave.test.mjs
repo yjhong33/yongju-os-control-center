@@ -12,3 +12,14 @@ test('wave respects the chosen habit, active identities, and closed period bound
  assert.equal(recordWave({...base,endDate:'2026-11-30',items,activeItemIds:['b']}).at(-1).rate,0);
  assert.deepEqual(recordWave({...base,startDate:'2026-12-02',items}),[]);
 });
+
+test('immersive visible range ends on real observations without filling interior gaps',async()=>{
+ const {observedWaveWindow}=await import('../lib/personal-os/record-wave.mjs');
+ const points=[null,20,null,60,null,null].map((rate,i)=>({date:`2026-12-0${i+1}`,rate})),original=structuredClone(points);
+ assert.deepEqual(observedWaveWindow(points),points.slice(1,4));assert.equal(observedWaveWindow(points).at(-1).date,'2026-12-04');assert.equal(observedWaveWindow(points)[1].rate,null);assert.deepEqual(points,original,'display trimming never alters saved observations');
+});
+test('zero, isolated and empty wave observations remain honest',async()=>{
+ const {observedWaveWindow}=await import('../lib/personal-os/record-wave.mjs');
+ assert.deepEqual(observedWaveWindow([{date:'a',rate:null},{date:'b',rate:0},{date:'c',rate:null}]),[{date:'b',rate:0}]);
+ assert.deepEqual(observedWaveWindow([{date:'a',rate:null}]),[]);assert.deepEqual(observedWaveWindow([]),[]);
+});

@@ -33,7 +33,7 @@ export default function InsightExplorer({data,children,local=false,disabled=fals
  },[disabled]);
  const open=(next:Topic)=>{returnSpot.current={x:scrollX,y:scrollY,href:location.pathname+location.search};const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
  if(disabled)return <>{children}</>;
- const {summary,daily,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1)),bars=daily.filter(d=>d.state!=='future').slice(-14);
+ const {summary,daily,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1)),bars=daily.filter(d=>d.state!=='future'&&d.state!=='today').slice(-14);
  const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||child.props['data-insight']==='controls'));
  return <section className="insight-explorer" aria-label={`${t('Explore your insights','인사이트 둘러보기')}${rangeLabel?` · ${rangeLabel}`:''}`}>
   <div className="insight-explorer-rail" role="region" aria-label={t('Insight topics','인사이트 주제')}>

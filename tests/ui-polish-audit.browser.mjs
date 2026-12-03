@@ -53,6 +53,8 @@ function scanLandscape(expectedArc){
  const line=root.querySelector('.hh-line');
  if(line&&(line.scrollWidth>line.clientWidth+1||line.offsetHeight>parseFloat(getComputedStyle(line).lineHeight)+1))bad.push('greeting wrapped or clipped');
  const chapter=document.querySelector('dialog[open]:has(.insight-chapter-detail)');if(chapter){const r=chapter.getBoundingClientRect(),grip=chapter.querySelector('.v2-pos-sheet-grip').getBoundingClientRect();if(r.top>48||grip.top-r.top>16)bad.push('insight popup/header grip no longer begins near the top safe area');}
+ const wavePoint=root.querySelector('.insight-teaser[data-topic="trend"] .insight-wave-endpoint');if(wavePoint){const p=wavePoint.getBoundingClientRect(),c=wavePoint.closest('.insight-teaser').getBoundingClientRect();if(p.width>0&&p.height>0&&c.width>0&&c.height>0&&(p.right+8>c.right||p.top-8<c.top||p.bottom+8>c.bottom))bad.push('pattern endpoint or its compact halo is clipped by its card');}
+ const ribbons=root.querySelector('.habit-ribbons-plot');if(ribbons&&ribbons.getBoundingClientRect().height>0){const surfaces=[...ribbons.querySelectorAll('.habit-ribbon-surface')];if(surfaces.length&&(!ribbons.querySelector('.habit-ribbons-field')||Array.from({length:surfaces.length*30-1},(_,i)=>i+5).some(y=>!surfaces.some(path=>path.isPointInFill(new DOMPoint(160,y))))))bad.push('habit ribbons regained empty gaps between their curved surfaces');}
  const todoTitle=root.querySelector('.v2-home-todo-title-link > span');
  if(todoTitle&&todoTitle.scrollWidth>todoTitle.clientWidth+1)bad.push('short todo title is clipped');
  const theme=root.querySelector('.home-hero-week');

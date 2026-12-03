@@ -365,3 +365,35 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:1
 .discovery-empty { margin:8px 0; font-size:12px; line-height:20px; color:var(--v2-text-2); }
 .record-discovery .discovery-open { position:relative; isolation:isolate; min-height:44px; margin-top:4px; padding:0 12px; background:transparent; }
 .record-discovery .discovery-open::before { content:""; position:absolute; z-index:-1; inset:6px 0; border-radius:999px; background:rgb(237 248 243 / .07); }
+
+/* Last observed point: a small round white core, with its halo contained inside the card. */
+.insight-wave-endpoint { position:absolute; width:5px; height:5px; border-radius:50%; background:#f3fbff; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgb(183 220 239 / .15),0 0 8px 2px rgb(130 204 234 / .30); pointer-events:none; animation:culio-wave-point 2800ms ease-in-out infinite; }
+@keyframes culio-wave-point { 0%,100% { opacity:.82; } 50% { opacity:1; } }
+.insight-detail-scene .insight-wave-endpoint { display:none; }
+@media (prefers-reduced-motion:reduce) { .insight-wave-endpoint { animation:none!important; } }
+html[data-motion="reduce"] .insight-wave-endpoint { animation:none!important; }
+
+/* Reference-led habit field: touching curved surfaces, subdued scenery and floating glyphs. */
+.insight-teaser[data-topic="habits"] .insight-teaser-scene { background-image:linear-gradient(180deg,rgb(9 18 23 / .92),rgb(12 28 31 / .69) 55%,rgb(9 20 24 / .94)),url('/scenes/rooted-tree.webp'); }
+.insight-teaser[data-topic="habits"]::before { background:linear-gradient(180deg,rgb(6 12 17 / .16),transparent 45%,rgb(7 17 21 / .3)); }
+.habit-ribbons-plot { height:90px; }
+.habit-ribbon-contour { stroke:#a5c1ba; stroke-width:.5; opacity:.16; }
+.habit-ribbon-marker { width:18px; height:18px; border:1px solid rgb(184 211 202 / .42); background:radial-gradient(circle at 30% 20%,rgb(151 187 171 / .24),transparent 75%),rgb(42 69 69 / .95); color:#d8e7df; box-shadow:0 2px 5px rgb(3 13 17 / .25); }
+.habit-ribbon-marker[data-band="1"] { border-color:rgb(192 162 153 / .45); background:radial-gradient(circle at 30% 20%,rgb(190 157 143 / .22),transparent 75%),rgb(62 64 69 / .95); color:#e0d4ca; }
+.habit-ribbon-marker[data-band="2"] { border-color:rgb(149 190 211 / .45); background:radial-gradient(circle at 30% 20%,rgb(140 180 207 / .23),transparent 75%),rgb(39 65 80 / .95); color:#cfdfed; }
+.habit-ribbon-marker > svg { width:11px; height:11px; }
+.habit-ribbon-axis { left:2.5%; font-size:9px; color:#b2c3c2; }
+.habit-ribbon-axis:last-child { right:2.5%; }
+.habit-ribbon-labels { gap:2px; margin-top:6px; }
+.habit-ribbon-labels > span { display:grid; grid-template-columns:16px minmax(0,1fr) auto; column-gap:7px; min-height:17px; font-size:12px; line-height:17px; }
+.habit-ribbon-labels i { display:grid; place-items:center; width:16px; height:16px; color:#b4cbbd; }
+.habit-ribbon-labels [data-band="1"] > i { color:#ccb5a7; }
+.habit-ribbon-labels [data-band="2"] > i { color:#aac8dc; }
+.habit-ribbon-labels b { margin-left:0; font-size:12px; font-weight:400; }
+
+.habit-ribbon-labels i > svg { width:13px; height:13px; }
+
+/* Recover the blank band under the chapter tabs without shrinking any hit area. */
+html[data-theme] .v2-root[data-design="landscape"] #thirty-panel-insights .record-discovery { padding-top:6px; padding-bottom:8px; }
+#thirty-panel-insights .record-discovery .discovery-comparison { margin-top:8px; }
+.v2-30d-project-stack #thirty-panel-insights > .v2-30d-report { margin-bottom:10px; }

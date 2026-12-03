@@ -1,0 +1,13 @@
+# Reference insight graphics and first-viewport spacing
+
+Status: Ready
+
+Owner: pattern rhythm wave must reach the card's right edge instead of stopping in an internal vertical cut. Add a bright final-point marker inspired by the supplied Oura reference, with a much smaller, restrained glow.
+
+Use the last 14 closed days (exclude today's incomplete/future readings), and trim outside unobserved dates from the immersive visible domain. Keep interior unknown gaps, no imputed observations. Caption ends at the actual last observation. Reserve an inset for the last actual point, let its terminal contour continue decoratively to the card edge without adding a data sample; isolated points stay points. Render a round CSS white core with a small blue halo inside the card. Preserve graph data/counts, grain, existing summary/filter meaning and all other UI. Blurred detail backdrop stays decorative with no competing endpoint light. Honor system/app Reduce Motion.
+
+Verify trimmed range/unknowns/zero/single sample and nonmutation, dense/mobile 320/390/430/1440 ko/en + Large wave bounds/point containment and last recorded date/rate, detail opening and previous behavior; three UI audits, type/build/docs. Existing personal Worker only; friends excluded. Verify activation/private access and notify owner.
+
+Owner follow-up before publication: redesign “Habits taking root” toward the supplied Oura layered-field reference, including eliminating the gaps between line bundles, color/composition and supporting details. Replace detached strips with touching filled curved surfaces over a common underlay, muted moss/clay/blue mineral gradients and finer contours. Subdue the retained tree image so it does not compete, increase the graphic's visual weight without returning to oversized cards, use floating habit-specific line glyphs with matching legend glyphs and aligned real rates. Preserve each real percentage position, unknown markers, accessible legend, card navigation and reduced motion.
+
+Owner next follow-up: reduce the blank space below Insights / Records so the habit CTA is visible from the first viewport with clear space before the dock. Scope padding compaction to the main insight lead (top 6px / bottom 8px), reduce its internal comparison/top and following section margin slightly. Preserve scenery/title size, 44px tab/picker/CTA targets and scrollable compact/large layouts. Add 390×844 and 430×932 ko/en viewport-budget checks with 59px top / 34px bottom safe areas and the existing iOS standalone status-bar clearance simulated in Chromium; require at least 12px between CTA and dock at scroll zero.
