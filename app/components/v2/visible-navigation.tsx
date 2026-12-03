@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { isAppleTouchDevice, navigationBaseGap, nextNavigationLift } from "@/lib/mobile-navigation.mjs";
+import { isAppleTouchDevice, navigationBaseGap, nextNavigationLift, configuredNavigationScale } from "@/lib/mobile-navigation.mjs";
 
 /** Some installed Android browsers retain a taller layout viewport than the visible screen.
  * Measure the actual bar instead of assuming position:fixed implies it is fully visible. */
@@ -11,6 +11,7 @@ export default function VisibleNavigation() {
     // iOS keeps a fixed bottom bar in place by itself; its visual viewport shrinks for a moment while scrolling and the
     // lift then floated the dock up the screen (2026-11-21). The dock stays fixed there.
     if (!bar || !viewport || isAppleTouchDevice(navigator)) return;
+    const baseScale=configuredNavigationScale(document.querySelector<HTMLMetaElement>('meta[name="viewport"]')?.content);
     let frame = 0, lift = 0;
     const update = () => {
       frame = 0;
@@ -24,7 +25,7 @@ export default function VisibleNavigation() {
       // mid-slide offset, or the slide reads as clipping and the bar is left floating.
       const slide = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;
       const next = nextNavigationLift({current: lift, barBottom: bar.getBoundingClientRect().bottom - slide,
-        viewportBottom: viewport.offsetTop + viewport.height, gap: baseGap, scale: viewport.scale});
+        viewportBottom: viewport.offsetTop + viewport.height, gap: baseGap, scale: viewport.scale/baseScale});
       if (next !== lift) { lift = next; bar.style.setProperty("--v2-visible-lift", `${lift}px`); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };

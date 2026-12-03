@@ -2,19 +2,18 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { Check, Plus } from "lucide-react";
 import { NotionApiError } from "@/lib/integrations/notion-settings.mjs";
 import { PROJECT_ERRORS } from "@/lib/integrations/project-execution.mjs";
 import { notify } from "../notice";
 import MarqueeTitle from "../home/marquee-title";
-import { keepDots } from "../text";
 import ProjectSwatch from "./project-swatch";
 import { appearanceFor, useDisplaySettings } from "../home/display-settings";
 import { useT } from "../settings/preferences";
 import { GoalCells, paceOf } from "./goal-cells";
 import { projectExecutionSource as source, refreshProjects, useProjects } from "./project-store";
-import ProjectCardProgress from "./project-card-progress";
+import MarqueeText from "../marquee-text";
+import ProjectCardProgress,{ProjectCardDays} from "./project-card-progress";
 
 type Step = { id: string; title: string; version: string };
 /** One open task from GET /api/tasks?status=open (project_steps, never a copy). */
@@ -87,12 +86,12 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         <span className="v2-pj-head">
           <span className="v2-pj-headline">
             <ProjectSwatch projectId={projectId} size={13} />
-            <Link href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text">{keepDots(name)}</span></Link>
+            <Link href={href} className="v2-pj-name" title={name}><MarqueeText className="v2-pj-name-text" text={name}/></Link>
           </span>
         </span>
 
       </div>
-      {pace && <span className="v2-period-badge">{periodLabel(pace.days)}</span>}
+      <ProjectCardDays period={{startDate:item?.periodStart,endDate:item?.targetDate}}/>
       {pace && !completed && <GoalCells pace={pace} compact />}
       {completed ? <p className="v2-meta" style={{ margin: 0 }}>This project is complete.</p>
         : tasks && tasks.length > 0 ? <TaskList projectId={projectId} name={name} tasks={tasks} disabled={busy} />
@@ -102,7 +101,7 @@ export default function HomeProjectCard({ projectId, name, href, hasStep, action
         </div>
         : <Link href={`${href}&pt=todo`} className="v2-text-link v2-pj-set"><Plus size={15} aria-hidden="true" />{t("Set the next task", "다음 할 일 정하기")}</Link>}
       {note && <p aria-live="polite" className="v2-meta" style={{ margin: 0, color: note.error ? "var(--v2-danger)" : undefined }}>{note.text}</p>}
-      <span className="v2-project-progress-footer"><ProjectCardProgress period={{startDate:item?.periodStart,endDate:item?.targetDate}}/></span>
+      <span className="v2-project-progress-footer"><ProjectCardProgress projectName={name} href={href} compact period={{startDate:item?.periodStart,endDate:item?.targetDate}}/></span>
     </article>
   );
 }

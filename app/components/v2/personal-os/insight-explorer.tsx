@@ -22,7 +22,7 @@ export default function InsightExplorer({data,children,local=false,disabled=fals
  // Native history may restore its own older scroll after the dialog has closed.
  // Restore this collection only after that traversal, never after a day/habit navigation.
  const restoreCollection=()=>{const spot=returnSpot.current;if(!spot)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(location.pathname+location.search===spot.href)window.scrollTo({left:spot.x,top:spot.y,behavior:'instant'});}));};
- const title=(k:Topic)=>k==='trend'?t('Pattern rhythm','패턴 리듬'):k==='habits'?t('Habits taking root','자라는 습관'):k==='recovery'?t('Finding your way back','다시 돌아오는 힘'):t('A moment to reflect','하루를 돌아보는 순간');
+ const title=(k:Topic)=>k==='trend'?t('Pattern rhythm','패턴 리듬'):k==='habits'?t('Habits taking root','자리잡는 습관'):k==='recovery'?t('Finding your way back','다시 돌아오는 힘'):t('A moment to reflect','하루를 돌아보는 순간');
  const replaceClose=()=>{const u=new URL(location.href);u.searchParams.delete('insight');history.replaceState(history.state,'',u);pushed.current=null;setTopic(null);restoreCollection();};
  const close=()=>{if(pushed.current!==null&&pushed.current===history.length){pushed.current=null;setTopic(null);history.back();}else replaceClose();};
  useEffect(()=>{

@@ -277,6 +277,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     if (currentPage < itemPages) previousItemPage.current = currentPage;
     if (dir > 0 && currentPage < pages - 1) { setPage(currentPage + 1); setEnter("next"); return; }
     if (dir < 0 && currentPage > 0) { setPage(currentPage - 1); setEnter("prev"); return; }
+    if ((dir > 0 && canNextDay) || (dir < 0 && canPrevDay)) { goDay(dir, dir < 0); return; }
     if (switcher) { switcher.go(switcher.index + dir, dir, true); return; }
     goDay(dir, dir < 0);
   };
@@ -364,6 +365,9 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const [note, setNote] = useState<{ date: string; body: string } | null>(null);
   const [noteState, setNoteState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const noteTimer = useRef(0);
+  const [editingNote,setEditingNote]=useState(false);
+  const suppressNoteClick=useRef(0);
+  useEffect(()=>setEditingNote(false),[viewDate,currentPage]);
   const saveNote = useCallback(async (date: string, body: string) => {
     if (!today) return;
     window.clearTimeout(noteTimer.current);
@@ -383,21 +387,28 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const leaveTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const down = (event: ReactPointerEvent<HTMLDivElement>) => {
+    g.current=null;
+    suppressNoteClick.current=0;
+    const active=document.activeElement;
+    if(active instanceof HTMLTextAreaElement && active.id==="home-todo-note" && !active.readOnly)return;
+    if (!event.isPrimary) { g.current=null; return; }
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const field = (event.target as Element).closest?.("textarea, input");
-    if (field && (field.tagName === "INPUT" || document.activeElement === field)) return;
+    if (field && (field.tagName === "INPUT" || (!(field as HTMLTextAreaElement).readOnly && document.activeElement === field))) return;
+    if (field?.tagName === "TEXTAREA" && (field as HTMLTextAreaElement).readOnly) event.preventDefault();
     g.current = { x: event.clientX, y: event.clientY, t: event.timeStamp, lock: null };
   };
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
     const s = g.current; if (!s || leaving) return;
     const dx = event.clientX - s.x, dy = event.clientY - s.y;
-    if (!s.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; s.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (s.lock === "x") event.currentTarget.setPointerCapture(event.pointerId); }
+    if (!s.lock) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; s.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y"; if (s.lock === "x") { setEnter(null); event.currentTarget.setPointerCapture(event.pointerId); } }
     // Follows the finger; at the very first or last page it gives way only a little.
     if (s.lock === "x") setDrag(canStep(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
   };
   const up = (event: ReactPointerEvent<HTMLDivElement>) => {
     const s = g.current; g.current = null;
     if (!s || s.lock !== "x") { setDrag(0); return; }
+    suppressNoteClick.current=performance.now()+500;
     const dx = event.clientX - s.x, speed = Math.abs(dx) / Math.max(1, event.timeStamp - s.t);
     const dir: 1 | -1 = dx < 0 ? 1 : -1;
     if ((Math.abs(dx) > 56 || (Math.abs(dx) > 20 && speed > 0.35)) && canStep(dir)) {
@@ -421,8 +432,8 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const noteBody = note && note.date === viewDate ? note.body : shown?.reflection ?? "";
   const isToday = isTodayView;
   const showCoach = coach && isToday && current === 0 && items.length > 0 && !items.some(item => item.done);
-  const panelStyle = leaving ? { transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
-    : drag ? { transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
+  const panelStyle = leaving ? { animation:"none", transform: `translateX(${leaving > 0 ? -110 : 110}%)`, opacity: 0, transition: "transform 150ms cubic-bezier(.4,0,1,1), opacity 150ms linear" }
+    : drag ? { animation:"none", transform: `translateX(${drag}px)`, opacity: Math.max(0.55, 1 - Math.abs(drag) / 600), transition: "none" } : undefined;
 
   // The title opens the 30 Days project (2026-11-24, user: "tapping 오늘 지킨 일 should go straight to its project").
   // Each day has its own colour (user request 2026-11-18): today teal, yesterday amber, earlier days slate.
@@ -449,24 +460,24 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
     <div className="v2-home-todo-stage" data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
-      if ((event.target as Element).closest("input,textarea,[contenteditable=true]")) return;
+      if ((event.target as Element).closest("input,textarea:not([readonly]),[contenteditable=true]")) return;
       if (event.key === "ArrowRight" && canStep(1)) { event.preventDefault(); step(1); }
       else if (event.key === "ArrowLeft" && canStep(-1)) { event.preventDefault(); step(-1); }
     }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; setDrag(0); }}>
       <div className="v2-home-todo-sizer" aria-hidden="true" inert>{Array.from({ length: Math.max(1, Math.min(PAGE, cells.length)) }, (_, i) => <i key={i} />)}</div>
       <span className="v2-sr-only" role="status">{onNotePage ? t("Reflection", "회고") : t(`Habits page ${current + 1} of ${itemPages}`, `할 일 ${itemPages}쪽 중 ${current + 1}쪽`)}</span>
       {!shown ? <div className="v2-home-todo-loading" aria-busy="true"><span className="v2-sr-only" role="status">{t("Loading…", "불러오는 중…")}</span></div>
-        : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" data-enter={enter ?? undefined} style={panelStyle}>
+        : onNotePage ? <div key={`${viewDate}-note`} className="v2-home-todo-note" onAnimationEnd={()=>setEnter(null)} data-enter={enter ?? undefined} style={panelStyle}>
           <label htmlFor="home-todo-note" className="v2-home-todo-note-head"><NotePencil size={16} weight="duotone" aria-hidden="true" />{isToday ? t("Today’s reflection", "오늘의 회고") : viewDate === addDays(today.today, -1) ? t("Yesterday’s reflection", "어제의 회고") : t("That day’s reflection", "그날의 회고")}</label>
           <span className="v2-home-todo-note-state" role="status" data-error={noteState === "failed" || undefined}>{noteState === "saving" ? t("Saving…", "저장 중…") : noteState === "saved" ? t("Saved", "저장됨") : noteState === "failed" ? t("Couldn’t save", "저장하지 못했어요") : ""}</span>
-          {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" lang="ko" maxLength={5000} rows={1}
+          {editable ? <textarea id="home-todo-note" className="v2-home-todo-note-field" readOnly={!editingNote} onClick={event=>{if(performance.now()<suppressNoteClick.current||!event.currentTarget.readOnly)return;if(document.activeElement===event.currentTarget)event.currentTarget.blur();event.currentTarget.readOnly=false;setEditingNote(true);event.currentTarget.focus();}} onKeyDown={event=>{if(event.key==="Enter"&&event.currentTarget.readOnly){event.preventDefault();event.currentTarget.readOnly=false;setEditingNote(true);event.currentTarget.focus();}}} lang="ko" maxLength={5000} rows={1}
               placeholder={isToday ? (l => t(l.en, l.ko))(daily(REFLECT, viewDate)) : t("A note looking back on yesterday", "어제를 돌아보며 남길 말을 적어 보세요.")}
               value={noteBody}
               onChange={event => { const body = event.target.value, date = viewDate; setNote({ date, body }); setNoteState("idle"); window.clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => void saveNote(date, body), 900); }}
-              onBlur={() => { if (note && note.date === viewDate && note.body !== (shown?.reflection ?? "")) void saveNote(viewDate, note.body); }} />
+              onBlur={() => { setEditingNote(false); if (note && note.date === viewDate && note.body !== (shown?.reflection ?? "")) void saveNote(viewDate, note.body); }} />
             : <p className="v2-home-todo-note-read" lang="ko">{noteBody || t("No reflection for this day.", "이날 남긴 회고가 없어요.")}</p>}
         </div>
-        : <ul key={`${viewDate}-${current}`} className="v2-home-todo-list" data-enter={enter ?? undefined} style={panelStyle}>
+        : <ul key={`${viewDate}-${current}`} className="v2-home-todo-list" onAnimationEnd={()=>setEnter(null)} data-enter={enter ?? undefined} style={panelStyle}>
           {pageCells.map(cell => cell === "add"
             ? <li key="add">{adding
                 ? <form className="v2-home-todo-add-form" onSubmit={event => { event.preventDefault(); void addItem(); }}>

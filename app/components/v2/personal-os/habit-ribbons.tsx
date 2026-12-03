@@ -11,7 +11,7 @@ export default function HabitRibbons({items}:{items:Habit[]}){
  const id=useId(),t=useT(),shown=items.slice(0,3);
  if(!shown.length)return <span className="insight-teaser-copy">{t('Your first small step','첫 실천을 기다려요')}</span>;
  return <span className="habit-ribbons">
-  <span className="habit-ribbons-plot"><svg viewBox="0 0 320 176" role="img" aria-label={t('Habit completion, zero to one hundred percent','습관별 달성률, 0부터 100퍼센트')}>
+  <span className="habit-ribbons-plot"><svg preserveAspectRatio="none" viewBox="0 0 320 176" role="img" aria-label={t('Habit completion, zero to one hundred percent','습관별 달성률, 0부터 100퍼센트')}>
    <defs>{shown.map((item,i)=>{const trail=habitTrail(item.rate,i);return <linearGradient key={i} id={`${id}-band-${i}`} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2={Math.max(9,trail.x)} y2="0"><stop stopColor="#101e24" stopOpacity=".3"/><stop offset=".38" stopColor={COLORS[i][0]} stopOpacity=".32"/><stop offset=".8" stopColor={COLORS[i][1]} stopOpacity=".78"/><stop offset="1" stopColor={COLORS[i][2]} stopOpacity=".98"/></linearGradient>;})}</defs>
    {shown.map((item,i)=>{const trail=habitTrail(item.rate,i);return <g key={i} data-habit-rate={item.rate??undefined} data-end-x={trail.x} className="habit-ribbon">
     {trail.surface&&<><path className="habit-ribbon-surface" d={trail.surface} fill={`url(#${id}-band-${i})`}/>{trail.contours.map((d,n)=><path key={n} d={d} className={n===0||n===4?'habit-ribbon-edge':'habit-ribbon-contour'}/>)}</>}

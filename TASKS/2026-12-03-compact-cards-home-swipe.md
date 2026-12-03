@@ -1,0 +1,21 @@
+# Compact insight cards and Home gesture fixes
+
+Status: Ready
+
+Owner: visible slow brightening/return on the pattern endpoint; rename growing habits to 자리잡는 습관; fit the current earned circular trails into the same outer size as other insight cards. Home period percentages must open their own habit/goal project. Reflection card must swipe horizontally through habit/reflection/day cards with sliding feedback.
+
+Scope: bounded glow intensity pulse, same shared preview height, compact graph/legend/footer within that budget; keep earned-only geometry and full accessible rates. Percentage is a native link only on standalone Home cards, never nested inside an existing project anchor; preserve checkboxes and existing navigation intent. Reflection defaults to swipeable read mode in the same transparent field, tap/keyboard enters editing, focused editing retains cursor/selection and vertical scrolling, blur saves. Day boundaries take priority over challenge changes when previous/next days exist. No data loss or changed reflection API.
+
+Required: project/type/build, focused desktop/mobile ko/en/Large geometry, pulse midcycle and both reduced modes, own-project percentage clicks and nested-link checks, real touch reflection swipes and save persistence; three UI audits and existing first-viewport budget. Existing personal Worker only, no friends/new API/schema/cost/permissions. Verify exact activation/private access and notify owner.
+
+Owner additions: compact Home project headers place the full name beside its icon (automatic overflow marquee), remove visible “기간 경과”, move day/total from the metric footer into the upper-right badge instead of 30D, and reclaim working whitespace/row height without shrinking targets. Preserve the newly linked percentage. Apply to both Home habit and goal cards, keep Projects full-width list contracts.
+
+Latest owner addition: initially visible effects play immediately; below-fold cards/finite charts must scrub with reveal progress and reverse as they retreat below the viewport. Extend existing shared motion layer across screens and internal scrolling, retain first-entry modal behavior, native scroll, both reduced-motion controls and no invented observations. Validate scroll-forward/backward current time and restored final styles without retaining a fixed-menu containing block.
+
+Owner dock bug: after saving a calendar event the dock can reappear at the old keyboard viewport rather than the screen bottom. Keep the pre-keyboard height while focus leaves, wait for viewport restoration (bounded fallback), then reanchor the fixed dock before showing it. Do not follow iOS rubber-band viewport shrink with a lift. Preserve scroll position, picker/hardware-keyboard/zoom behavior and Android small-clipping correction. Add actual calendar save + viewport-shrink/restore/blur checks, including iOS/Android emulation; no claim of physical iOS review.
+
+Dock validation also exposed the intentional Android 0.94 viewport scale being mistaken for pinch zoom. Normalize actual scale against the document's configured initial scale for keyboard/lift decisions. Keep geometry tests in CSS viewport units; retain Apple no-lift and ignore actual relative zoom. This restores Android's existing small-clipping correction without changing its approved viewport scale.
+
+Owner follow-ups: remove only the visible start→current numeric span beside “지수 변화”, retain the actual curve/forecast and accessible values. Rename “이렇게 해 보세요” to literal Tips and redesign guidance toward the supplied reference: clearer action hierarchy, high-contrast readable body, one swipeable tip at a time, paired navigation and optional supporting-record disclosure; retain actual advice/evidence and native vertical scroll.
+
+Latest owner authorization supersedes the earlier friends exclusion: publish the final verified changes to BOTH the existing personal Worker and the existing friends app. Preserve the friends identity/auth/data isolation and deployment controls; inspect its branch/deploy contract before integrating. No main merge/new resources/cost/permission broadening; inspect any migration differences instead of assuming publication authorizes unrelated data changes.

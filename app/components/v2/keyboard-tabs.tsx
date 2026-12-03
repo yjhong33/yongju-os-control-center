@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import {isAppleTouchDevice,pendingKeyboardRestore,configuredNavigationScale} from "@/lib/mobile-navigation.mjs";
 
 // Inputs that open an on-screen keyboard. Date/time/select/checkbox open pickers or none, so they never count.
 const TEXT_TYPES = new Set(["text", "search", "email", "url", "tel", "password", "number"]);
@@ -21,12 +22,25 @@ export function isTextEntry(el: Element | null): boolean {
 export default function KeyboardAwareTabs() {
   useEffect(() => {
     const vv = window.visualViewport;
+    const baseScale=configuredNavigationScale(document.querySelector<HTMLMetaElement>('meta[name="viewport"]')?.content);
     const coarse = window.matchMedia("(pointer: coarse)");
-    const visibleHeight = () => Math.min(window.innerHeight, vv ? vv.height * vv.scale : window.innerHeight);
+    const visibleHeight = () => Math.min(window.innerHeight, vv ? vv.height * (vv.scale/baseScale) : window.innerHeight);
     let ref = { w: window.innerWidth, h: Math.max(window.innerHeight, vv?.height ?? 0) };
+    let closeDeadline=0;
     let open = false, timer: ReturnType<typeof setTimeout> | undefined;
     const apply = (next: boolean) => {
       if (next === open) return;
+      if(open&&!next){
+        const bar=document.querySelector<HTMLElement>('.v2-tabs');
+        if(bar){
+          // Rebuild WebKit's fixed-position anchor while the dock is still hidden.
+          const oldPosition=bar.style.position;
+          bar.style.position='absolute';void bar.offsetHeight;
+          bar.style.position='fixed';void bar.offsetHeight;
+          bar.style.position=oldPosition;
+          if(isAppleTouchDevice(navigator))bar.style.removeProperty('--v2-visible-lift');
+        }
+      }
       open = next;
       if (next) document.documentElement.setAttribute("data-keyboard", "open");
       else document.documentElement.removeAttribute("data-keyboard");
@@ -36,7 +50,14 @@ export default function KeyboardAwareTabs() {
       // Settle first: keyboards animate, and toggling on every frame would make the page flicker.
       timer = setTimeout(() => {
         if (window.innerWidth !== ref.w) ref = { w: window.innerWidth, h: window.innerHeight };
-        if (!isTextEntry(document.activeElement)) { ref.h = Math.max(window.innerHeight, vv?.height ?? 0); apply(false); return; }
+        if (!isTextEntry(document.activeElement)) {
+          if(pendingKeyboardRestore({wasOpen:open,focused:false,baseline:ref.h,visible:visibleHeight(),scale:(vv?.scale??baseScale)/baseScale})){
+            if(!closeDeadline)closeDeadline=performance.now()+800;
+            if(performance.now()<closeDeadline){evaluate();return;}
+          }
+          closeDeadline=0;ref.h=Math.max(window.innerHeight,vv?.height??0);apply(false);return;
+        }
+        closeDeadline=0;
         // Pinch zoom shrinks visualViewport in CSS pixels; it is not an on-screen keyboard.
         const shrunk = ref.h - visibleHeight();
         apply(coarse.matches && shrunk > Math.max(120, ref.h * 0.2));

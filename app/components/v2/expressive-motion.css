@@ -367,8 +367,11 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:1
 .record-discovery .discovery-open::before { content:""; position:absolute; z-index:-1; inset:6px 0; border-radius:999px; background:rgb(237 248 243 / .07); }
 
 /* Last observed point: a small round white core, with its halo contained inside the card. */
-.insight-wave-endpoint { position:absolute; width:6px; height:6px; border-radius:50%; background:#f3fbff; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgb(183 220 239 / .15),0 0 16px 4px rgb(130 204 234 / .32); pointer-events:none; animation:culio-wave-point 2800ms ease-in-out infinite; }
-@keyframes culio-wave-point { 0%,100% { opacity:.82; } 50% { opacity:1; } }
+.insight-wave-endpoint { position:absolute; width:6px; height:6px; border-radius:50%; background:#f3fbff; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgb(183 220 239 / .15),0 0 16px 4px rgb(130 204 234 / .32); pointer-events:none; animation:culio-wave-point 4000ms ease-in-out infinite; }
+@keyframes culio-wave-point {
+ 0%,100% { opacity:.7; background:#c1d9e5; box-shadow:0 0 0 2px rgb(183 220 239 / .1),0 0 16px 4px rgb(130 204 234 / .15); }
+ 50% { opacity:1; background:#fff; box-shadow:0 0 0 2px rgb(217 239 255 / .36),0 0 16px 4px rgb(130 204 234 / .62); }
+}
 .insight-detail-scene .insight-wave-endpoint { display:none; }
 @media (prefers-reduced-motion:reduce) { .insight-wave-endpoint { animation:none!important; } }
 html[data-motion="reduce"] .insight-wave-endpoint { animation:none!important; }
@@ -429,3 +432,58 @@ html[data-motion="reduce"] .v2-pos-sheet[open] .insight-chapter-detail .v2-30d-b
 .v2-pos-sheet[open] .insight-chapter-detail .v2-30d-bar:not([data-level]) { animation:none; }
 @media(prefers-reduced-motion:reduce) { .record-discovery .discovery-axis .discovery-progress { animation:none; } }
 html[data-motion="reduce"] .record-discovery .discovery-axis .discovery-progress { animation:none; }
+
+/* L44: the same shared preview budget; scale the graphic within it rather than growing the card. */
+.insight-teaser[data-topic="habits"] { height:clamp(236px,62vw,320px); padding:12px 16px; gap:3px; }
+.insight-teaser[data-topic="habits"] :is(.insight-teaser-kicker,.insight-teaser-title,.insight-teaser-open) { flex-shrink:0; }
+.insight-teaser[data-topic="habits"] .insight-teaser-kicker { line-height:14px; }
+.insight-teaser[data-topic="habits"] .insight-teaser-title { line-height:24px; }
+.insight-teaser[data-topic="habits"] .insight-teaser-open { min-height:24px; }
+.insight-teaser[data-topic="habits"] .habit-ribbons { display:flex; flex-direction:column; flex:1 1 0; min-height:0; margin-top:0; }
+.insight-teaser[data-topic="habits"] .habit-ribbons-plot { flex:1 1 0; min-height:0; width:100%; max-width:none; height:auto; aspect-ratio:auto; margin:4px 0 0; container-type:size; }
+.insight-teaser[data-topic="habits"] .habit-ribbon-marker { width:clamp(12px,15cqh,24px); height:clamp(12px,15cqh,24px); }
+.insight-teaser[data-topic="habits"] .habit-ribbon-labels { flex-shrink:0; margin-top:4px; gap:1px; }
+.insight-teaser[data-topic="habits"] .habit-ribbon-labels > span { min-height:14px; font-size:11px; line-height:14px; }
+.insight-teaser[data-topic="habits"] .habit-ribbon-labels i { height:13px; }
+.insight-teaser[data-topic="habits"] .habit-ribbon-labels b { font-size:11px; }
+.insight-teaser[data-topic="habits"] .habit-ribbon-axis { font-size:8px; line-height:10px; }
+a.v2-project-percent { text-decoration:none; min-height:44px; border-radius:8px; }
+a.v2-project-percent:focus-visible { outline:2px solid var(--v2-primary); outline-offset:4px; }
+.v2-home-todo-note-field[readonly] { touch-action:pan-y; cursor:text; }
+
+/* L46: one compact Home header, with a measured scrolling name and real day/total badge. */
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-card { gap:6px; min-height:0; padding:12px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-top { min-height:32px; padding:0; margin:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-headline { flex-wrap:nowrap; align-items:center; gap:6px; min-height:32px; padding:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-card:has(.v2-project-days-badge) .v2-pj-headline { padding-right:42px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-headline > .v2-pc-swatch { width:22px; height:22px; flex-shrink:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-headline .v2-pj-name { flex:1 1 0; order:0; height:44px; min-height:44px; margin:-5px 0; padding:11px 0; font-size:13px; line-height:22px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-name-text { margin:0; padding:0; min-width:0; width:100%; line-height:22px; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-project-days-badge { top:18px; right:12px; height:20px; min-width:32px; padding:0 4px; font-size:9px; line-height:20px; }
+.v2-pj-stack .v2-project-facts { flex:1 1 auto; grid-template-rows:auto auto auto minmax(min-content,1fr); gap:4px; }
+.v2-pj-stack .v2-project-progress-footer { margin-top:auto; padding-top:4px; }
+.v2-pj-stack .v2-project-facts > .v2-project-percent { margin-top:0; }
+html[data-theme] .v2-root[data-design="landscape"] .v2-pj-stack .v2-pj-tasks { max-height:88px; }
+
+.v2-pj-stack :is(.v2-30d-home-progress,.v2-goal-cells) { animation:culio-chart-reveal 900ms cubic-bezier(.2,.8,.2,1) both; }
+@media(prefers-reduced-motion:reduce) { .v2-pj-stack :is(.v2-30d-home-progress,.v2-goal-cells) { animation:none; clip-path:none; } }
+html[data-motion="reduce"] .v2-pj-stack :is(.v2-30d-home-progress,.v2-goal-cells) { animation:none; clip-path:none; }
+
+/* L49: reference-like Tips: one action, readable prose and supporting records on demand. */
+.ii-tips-head { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:12px; margin-bottom:6px; }
+.ii-tips-head h2 { margin:0; }
+.ii-tips-pager { display:flex; align-items:center; gap:2px; }
+.ii-tips-pager > span { margin-right:4px; font-size:11px; color:var(--v2-text-3); }
+.ii-tips-pager button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--v2-text); }
+.ii-tips-pager button:disabled { opacity:.3; }
+.ii-tips-rail { position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:12px; width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scroll-padding-inline:0; scrollbar-width:none; border-radius:20px; }
+.ii-tips-rail::-webkit-scrollbar { display:none; }
+.ii-tip { position:relative; box-sizing:border-box; min-width:0; padding:18px 18px 20px; border:1px solid rgb(200 223 228 / .13); border-radius:20px; background:linear-gradient(125deg,rgb(12 24 29 / .97),rgb(17 32 37 / .94)); scroll-snap-align:start; }
+.ii-tip-kicker { display:block; padding-right:42px; font-size:11px; line-height:16px; color:#a6bec0; }
+.ii-tip-title { margin:8px 38px 0 0; color:#b5dcd1; font-size:18px; line-height:25px; font-weight:500; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.ii-tip-body { margin:12px 0 0; color:#e0e9e6; font-size:14px; line-height:23px; font-weight:400; word-break:keep-all; overflow-wrap:anywhere; }
+.ii-tip-evidence > summary { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:50%; color:#a9bec3; cursor:pointer; list-style:none; }
+.ii-tip-evidence > summary::-webkit-details-marker { display:none; }
+.ii-tip-evidence > p { margin:14px 0 0; padding-top:12px; border-top:1px solid rgb(200 223 228 / .13); font-size:12px; line-height:20px; color:#b4c8ca; overflow-wrap:anywhere; }
+.ii-tips-pager button:focus-visible,.ii-tip-evidence > summary:focus-visible,.ii-tips-rail:focus-visible { outline:2px solid var(--v2-primary); outline-offset:-3px; }
+.ii-tip-empty { margin:0; color:var(--v2-text-2); font-size:13px; line-height:20px; }

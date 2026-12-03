@@ -1,0 +1,27 @@
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {chromium} from 'playwright';
+import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
+const origin='http://127.0.0.1:5601',out='.sites-runtime/habit-tips';mkdirSync(out,{recursive:true});const h=await oidcWorkerFixture({origin,port:5601,bindings:{ONBOARDING_GATE:'off'}});let browser;
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),shift=n=>new Date(Date.parse(today+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const api=async(path,method='GET',body)=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)});assert.ok(r.ok,path);return r.json();};
+try{
+ await h.login();await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});
+ const made=await api('/api/life/30days/projects','POST',{title:'Daily project',start:shift(-27),end:shift(2),items:[{label:'책읽기'},{label:'물 마시기'}],clientMutationId:crypto.randomUUID()}),pid=made.challenge.id,item=made.items[0],owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(item.id).first();
+ await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE project_id=?').bind(shift(-27)+'T00:00:00+09:00',pid).run();const checks=[];for(let n=-27;n<0;n++)if(n%5===0)for(const row of made.items)checks.push(h.db().prepare('INSERT INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,row.id,shift(n),shift(n)+'T09:00:00+09:00'));await h.db().batch(checks);
+ await api(`/api/life/30days/projects/${pid}/day/${shift(-1)}/items/${item.id}/miss`,'PUT',{causes:['tired'],note:null});
+ browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});const ck=h.session().split(';')[0],ci=ck.indexOf('=');
+ for(const [width,locale,large] of [[390,'ko',false],[320,'ko',true],[430,'en',false]]){
+  const c=await browser.newContext({viewport:{width,height:900},isMobile:true,hasTouch:true,reducedMotion:locale==='en'?'reduce':'no-preference'});await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);await c.addInitScript(p=>localStorage.setItem('yj-prefs',JSON.stringify(p)),{english:locale==='en',textSize:large?'large':'default'});
+  const p=await c.newPage();await p.goto(origin+`/projects/30days?id=${pid}&item=${item.id}`);await p.locator('.ii-growth-content').waitFor();assert.equal(await p.locator('.ii-curve-cap > .v2-num').count(),0,'duplicate start→current number is removed');assert.ok(await p.locator('.ii-curve-ahead').count(),'real forecast remains');
+  await p.locator('#ii-tab-next').click();await p.locator('.ii-tip').first().waitFor();const n=await p.locator('.ii-tip').count();assert.ok(n>=2);assert.equal(await p.locator('#ii-plan-h').innerText(),'Tips');
+  const rail=p.locator('.ii-tips-rail');await rail.scrollIntoViewIfNeeded();await p.waitForTimeout(150);const original=await p.locator('.ii-tip-body').allTextContents();
+  const layout=await p.locator('.ii-tip').first().evaluate(el=>{const s=getComputedStyle(el.querySelector('.ii-tip-body')),t=getComputedStyle(el.querySelector('.ii-tip-title'));return {font:s.fontSize,line:s.lineHeight,title:t.fontSize,body:s.color,overflow:el.scrollWidth>el.clientWidth+1};});assert.equal(layout.font,'14px');assert.equal(layout.title,'18px');assert.equal(layout.overflow,false);
+  const proof=p.locator('.ii-tip').first().locator('.ii-tip-evidence');assert.equal(await proof.locator('p').isVisible(),false);await proof.locator('summary').click();assert.equal(await proof.locator('p').isVisible(),true);assert.match(await proof.locator('p').innerText(),/피곤|\d/);await proof.locator('summary').click();
+  const pager=p.locator('.ii-tips-pager');await pager.getByRole('button',{name:locale==='en'?'Next tip':'다음 팁',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.ii-tips-pager > span')?.textContent.startsWith('2/'));assert.equal(await p.locator('#ii-tab-next').getAttribute('aria-selected'),'true');
+  await rail.focus();await rail.press('Home');await p.waitForFunction(()=>document.querySelector('.ii-tips-pager > span')?.textContent.startsWith('1/'));await p.waitForTimeout(350);
+  const cd=await c.newCDPSession(p),r=await rail.boundingBox(),y=Math.max(100,Math.min(740,r.y+100)),a=r.x+r.width*.8,z=r.x+r.width*.2;await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a,y}]});for(let k=1;k<=5;k++){await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a+(z-a)*k/5,y}]});await p.waitForTimeout(24);}await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForFunction(()=>document.querySelector('.ii-tips-rail').scrollLeft>100);assert.equal(await p.locator('#ii-tab-next').getAttribute('aria-selected'),'true','local carousel swipe does not change detail tabs');
+  assert.deepEqual(await p.locator('.ii-tip-body').allTextContents(),original,'advice is unchanged by paging');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.waitForTimeout(700);await p.screenshot({path:`${out}/${width}-${locale}${large?'-large':''}.png`});await cd.detach();await c.close();console.log('PASS',width,locale,large?'Large':'default','readable Tips, native snap/touch/keyboard, evidence disclosure and numeric-caption removal');
+ }
+}finally{await browser?.close();await h.close();}

@@ -7,6 +7,8 @@ import { periodLabel } from "@/lib/projects/period-label.mjs";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, ChevronRight, RefreshCw } from "lucide-react";
+import {ProjectCardDays} from "../project/project-card-progress";
+import MarqueeText from "../marquee-text";
 import ProjectCardFacts from "../project/project-card-facts";
 import ProjectSwatch from "../project/project-swatch";
 import { appearanceFor, useDisplaySettings } from "./display-settings";
@@ -152,12 +154,13 @@ export function ThirtyDaysProjectCard({ projectId, name, variant, summary: provi
   const color = appearanceFor(layout, projectId).color;
   const day = summary ? Math.max(0, Math.min(summary.totalDays, summary.dayNumber)) : 0;
   const status = summary ? summary.dayNumber > summary.totalDays ? t("Ended", "종료") : summary.dayNumber < 1 ? t(`Starts in ${1 - summary.dayNumber} days`, `${1 - summary.dayNumber}일 후 시작`) : null : null;
+  const statusPrefix=variant === "home" ? status : status ?? (summary ? `Day ${summary.dayNumber}/${summary.totalDays}` : null);
   const label = summary ? `${name}, ${status ?? `Day ${summary.dayNumber} / ${summary.totalDays}`}, 할 일 ${summary.done}/${summary.total}. 기록 열기` : `${name}. 기록 열기`;
   const insightHref=href+(href.includes("?")?"&":"?")+"tab=insights";
   const grid=<ProgressCells total={summary?.totalDays ?? 30} day={!summary ? 0 : summary.dayNumber > summary.totalDays ? summary.totalDays + 1 : day} grid compact />;
   const body = <>
     {variant === "home" ? <IntentLink className="home-habit-record" href={href} aria-label={t("Open records", "기록 열기")}>{grid}</IntentLink> : grid}
-    <ProjectCardFacts period={summary} status={summary ? <>{status ?? `Day ${summary.dayNumber}/${summary.totalDays}`} · {t("To do", "할 일")} {summary.done}/{summary.total}</> : failed ? t("Couldn’t load", "불러오지 못했어요") : t("Loading…", "불러오는 중…")} next={summary?.nextAction || (summary && summary.total > 0 && summary.done === summary.total ? t("All done today", "오늘 실천 완료") : summary && summary.total === 0 ? t("No habits today", "오늘은 실천이 없어요") : null)} materials={materials} notes={notes} action={variant === "home" ? <IntentLink href={insightHref} className="home-insight-entry">{t("Insights", "인사이트")}<ChevronRight size={14} aria-hidden="true"/></IntentLink> : undefined}/>
+    <ProjectCardFacts projectName={name} progressHref={variant === "home" ? insightHref : undefined} period={summary} status={summary ? <>{statusPrefix&&<>{statusPrefix} · </>}{t("To do", "할 일")} {summary.done}/{summary.total}</> : failed ? t("Couldn’t load", "불러오지 못했어요") : t("Loading…", "불러오는 중…")} next={summary?.nextAction || (summary && summary.total > 0 && summary.done === summary.total ? t("All done today", "오늘 실천 완료") : summary && summary.total === 0 ? t("No habits today", "오늘은 실천이 없어요") : null)} materials={materials} notes={notes} action={variant === "home" ? <IntentLink href={insightHref} className="home-insight-entry">{t("Insights", "인사이트")}<ChevronRight size={14} aria-hidden="true"/></IntentLink> : undefined}/>
 
 
   </>;
@@ -167,8 +170,8 @@ export function ThirtyDaysProjectCard({ projectId, name, variant, summary: provi
     {body}
   </IntentLink>;
   return <article className="v2-pj-card v2-30d-pj" data-pc={color} data-project-row={projectId}>
-    {summary && <span className="v2-period-badge">{periodLabel(summary.totalDays)}</span>}
-    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><IntentLink href={href} className="v2-pj-name" title={name}><span className="v2-pj-name-text" lang="ko">{name}</span></IntentLink></span></span></div>
+    <ProjectCardDays period={summary}/>
+    <div className="v2-pj-top"><span className="v2-pj-head"><span className="v2-pj-headline"><ProjectSwatch projectId={projectId} size={13} /><IntentLink href={href} className="v2-pj-name" title={name}><MarqueeText className="v2-pj-name-text" lang="ko" text={name}/></IntentLink></span></span></div>
     <div className="v2-30d-home-card v2-30d-pj-body">{body}</div>
   </article>;
 }

@@ -24,7 +24,7 @@ try{
   // A real small clipping (Android installed-browser case): corrected on Android only.
   await p.evaluate(()=>{window.__vh=innerHeight-64;visualViewport.dispatchEvent(new Event('resize'));});await p.waitForTimeout(200);
   const clipped=await bottom();
-  if(kind==='ios')assert.equal(clipped,rest,'iOS: never lifted');else assert.ok(clipped<=844-64,`android: lifted into view (${clipped})`);
+  if(kind==='ios')assert.equal(clipped,rest,'iOS: never lifted');else assert.ok(clipped<=await p.evaluate(()=>innerHeight-64),`android: lifted into view (${clipped})`);
   console.log(`PASS ${kind}: dock fixed at ${rest} through a 420px transient shrink; small clipping → ${clipped}`);await c.close();
  }
 }finally{await browser?.close();await h.close();}

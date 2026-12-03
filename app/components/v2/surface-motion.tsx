@@ -1,69 +1,55 @@
 "use client";
 import { useEffect, useRef } from "react";
-
-const charts='.discovery-wave-draw,.habit-ribbon,.ii-curve-line,.ii-curve-area,.hm-fill,.v2-30d-bars,.discovery-progress';
-const surfaces = '.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
-
-/** Reveal actual surfaces as they enter view. Content is never hidden while waiting for JS or an observer. */
-export default function SurfaceMotion({ enabled = true }: { enabled?: boolean }) {
- const marker = useRef<HTMLSpanElement>(null);
- useEffect(() => {
-  const root = marker.current?.closest('.v2-root');
-  if (!root || !enabled || !('IntersectionObserver' in window)) return;
-  const preference = matchMedia('(prefers-reduced-motion: reduce)'), seen = new WeakSet<Element>();
-  const playing = new Map<Element, Animation>();
-  const reduced = () => preference.matches || document.documentElement.dataset.motion === 'reduce';
-  const observer = new IntersectionObserver(entries => {
-   let order = 0;
-   for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    const el = entry.target as HTMLElement;
-    observer.unobserve(el);
-    if (reduced() || !el.isConnected || el.closest('details:not([open])') || typeof el.animate !== 'function') continue;
-    // Avoid double movement where a real surface is already inside another animated surface.
-    if (el.parentElement?.closest(surfaces)) continue;
-    const animation = el.animate([
-     { opacity: .55, translate: '0 18px', scale: '.99' },
-     { opacity: 1, translate: '0 0', scale: '1' },
-    ], { duration: 560, delay: Math.min(order++ * 70, 210), easing: 'cubic-bezier(.2,.8,.2,1)' });
-    playing.set(el, animation);
-    animation.onfinish = animation.oncancel = () => playing.delete(el);
+const surfaces='.ii-tip,.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
+const charts='.discovery-wave-draw,.habit-ribbon,.ii-curve-line,.ii-curve-area,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells';
+/** Immediate arrivals above the fold; reversible reveal progress for content discovered by scrolling. */
+export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
+ const marker=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const root=marker.current?.closest('.v2-root');if(!root||!enabled||!('IntersectionObserver' in window))return;
+  const preference=matchMedia('(prefers-reduced-motion: reduce)'),reduced=()=>preference.matches||document.documentElement.dataset.motion==='reduce';
+  const seen=new WeakSet<Element>(),seenCharts=new WeakSet<Element>(),playing=new Set<Animation>();
+  const cards=new Map<HTMLElement,Animation|null>(),graphs=new Set<Element>();let frame=0;
+  const frames=[{opacity:.5,translate:'0 18px',scale:'.99'},{opacity:1,translate:'0 0',scale:'1'}];
+  const finite=(el:Element)=>el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity);
+  const below=(el:Element)=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=innerHeight;};
+  const progress=(el:Element)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(innerHeight-r.top)/Math.max(1,Math.min(r.height,innerHeight*.7))));};
+  const tick=()=>{
+   frame=0;const off=reduced();
+   for(const [el,old] of cards){if(!el.isConnected){old?.cancel();cards.delete(el);continue;}
+    const p=off?1:progress(el);el.dataset.scrollProgress=p.toFixed(3);
+    // A completed card must release its transform-containing block for fixed menus.
+    if(p>=1){old?.cancel();cards.set(el,null);continue;}
+    const animation=old??el.animate(frames,{duration:560,fill:'both',easing:'cubic-bezier(.2,.8,.2,1)'});animation.pause();animation.currentTime=p*560;cards.set(el,animation);
    }
-  }, { threshold: .08 });
-  // Finite chart reveals start when the data enters view, rather than finishing off screen.
-  const chartObserver=new IntersectionObserver(entries=>{
-   for(const entry of entries){if(!entry.isIntersecting)continue;chartObserver.unobserve(entry.target);
-    for(const animation of entry.target.getAnimations({subtree:true})){
-     if(animation.effect?.getComputedTiming().iterations===Infinity)continue;
-     if(reduced()){animation.finish();continue;}animation.currentTime=0;animation.play();playing.set(entry.target,animation);
-    }
+   for(const el of graphs){if(!el.isConnected){graphs.delete(el);continue;}const p=off?1:progress(el);el.setAttribute('data-scroll-progress',p.toFixed(3));
+    for(const animation of finite(el)){if(off){animation.finish();continue;}animation.pause();animation.currentTime=p*Number(animation.effect?.getComputedTiming().endTime??0);}
    }
-  },{threshold:.12});
-  const watchedCharts=new WeakSet<Element>();
-  const watchChart=(el:Element)=>{if(watchedCharts.has(el))return;watchedCharts.add(el);
-   if(!reduced())for(const animation of el.getAnimations({subtree:true}))if(animation.effect?.getComputedTiming().iterations!==Infinity)animation.pause();
-   // A clipped path starts with zero visible area: observe its stable SVG/track instead.
-   chartObserver.observe(el.closest('svg')??el.parentElement??el);
   };
-  const watch = (el: Element) => {
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(tick);};
+  const arrive=(el:Element,order:number)=>{if(reduced()||el.parentElement?.closest(surfaces))return;
+   const animation=el.animate(frames,{duration:560,delay:Math.min(order*70,210),easing:'cubic-bezier(.2,.8,.2,1)'});playing.add(animation);animation.onfinish=animation.oncancel=()=>playing.delete(animation);
+  };
+  const observer=new IntersectionObserver(entries=>{let order=0;for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);arrive(entry.target,order++);}},{threshold:.08});
+  const chartObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;chartObserver.unobserve(entry.target);for(const animation of finite(entry.target)){if(reduced())animation.finish();else{animation.currentTime=0;animation.play();}}}},{threshold:.12});
+  const watchChart=(el:Element)=>{
+   const target=el.matches('.v2-30d-bars')?el:el.closest('svg')??el.parentElement??el;
+   if(seenCharts.has(target))return;seenCharts.add(target);
+   if(below(target)){graphs.add(target);target.setAttribute('data-scroll-reveal','chart');schedule();}
+   else {const r=target.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0)return;for(const a of finite(target))if(!reduced())a.pause();chartObserver.observe(target);}
+  };
+  const watch=(el:Element)=>{
+   const list=el.matches(surfaces)?[el,...el.querySelectorAll(surfaces)]:[...el.querySelectorAll(surfaces)];
+   for(const node of list){if(seen.has(node))continue;seen.add(node);if(node.parentElement?.closest(surfaces))continue;
+    if(below(node)){cards.set(node as HTMLElement,null);node.setAttribute('data-scroll-reveal','card');schedule();}else observer.observe(node);
+   }
    if(el.matches(charts))watchChart(el);for(const chart of el.querySelectorAll(charts))watchChart(chart);
-   if (el.matches(surfaces) && !seen.has(el)) { seen.add(el); observer.observe(el); }
-   for (const surface of el.querySelectorAll(surfaces)) if (!seen.has(surface)) {
-    seen.add(surface); observer.observe(surface);
-   }
   };
-  const cancelIfReduced = () => { if (reduced()) for (const animation of playing.values()) animation.cancel(); };
-  const content = new MutationObserver(records => {
-   for (const record of records) for (const node of record.addedNodes) if (node instanceof Element) watch(node);
-  }), settings = new MutationObserver(cancelIfReduced);
-  watch(root); content.observe(root, { childList: true, subtree: true });
-  settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-  preference.addEventListener('change', cancelIfReduced);
-  return () => {
-   content.disconnect(); settings.disconnect(); observer.disconnect(); chartObserver.disconnect();
-   preference.removeEventListener('change', cancelIfReduced);
-   for (const animation of playing.values()) animation.cancel();
-  };
- }, [enabled]);
- return <span ref={marker} hidden aria-hidden="true" />;
+  const cancelIfReduced=()=>{if(reduced())for(const a of playing)a.cancel();schedule();};
+  const content=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node instanceof Element)watch(node);schedule();});
+  const settings=new MutationObserver(cancelIfReduced);watch(root);content.observe(root,{childList:true,subtree:true});settings.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+  window.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);preference.addEventListener('change',cancelIfReduced);
+  return()=>{cancelAnimationFrame(frame);content.disconnect();settings.disconnect();observer.disconnect();chartObserver.disconnect();window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);preference.removeEventListener('change',cancelIfReduced);for(const a of playing)a.cancel();for(const a of cards.values())a?.cancel();for(const el of graphs)for(const a of finite(el))a.finish();};
+ },[enabled]);
+ return <span ref={marker} hidden aria-hidden="true"/>;
 }

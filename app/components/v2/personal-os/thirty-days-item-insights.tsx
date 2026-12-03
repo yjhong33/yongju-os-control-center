@@ -17,6 +17,7 @@ import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsRespons
 import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
 import { computeItemInsights, finishLine, habitLine, habitLinks, habitStrength, milestones, nextPlans, strengthForecast, targetCompletionRate, tomorrowOutlook, weatherEffect } from "@/lib/personal-os/item-insights.mjs";
 import RecordDiscovery from "./record-discovery";
+import HabitTips from "./habit-tips";
 import { useTabSwipe } from "../tab-swipe";
 import "./item-insights.css";
 
@@ -97,7 +98,7 @@ function StrengthCurve({ series, forecast, endDate }: { series: Array<{ date: st
   const label = (series.length >= 3 ? t(`Habit index: ${md(series[0].date)} ${series[0].value} points to ${now} now`, `습관 지수 변화: ${md(series[0].date)} ${series[0].value}점에서 현재 ${now}점`) : t(`Habit index ${now} points`, `습관 지수 현재 ${now}점`))
     + (ahead.length ? t(`. Keep all ${ahead.length} remaining to reach ${forecast.maxValue} points on ${md(endDate)}`, `. 남은 ${ahead.length}회 다 지키면 ${md(endDate)} ${forecast.maxValue}점`) : "");
   return <figure className="ii-curve-box" data-top-room={Math.max(...past, ...ahead) <= 80 || undefined} aria-label={label}>
-    <figcaption className="ii-curve-cap"><span>{t("Index change", "지수 변화")}</span><span className="v2-num">{series.length >= 3 ? t(`${series[0].value} → ${now} pts`, `${series[0].value} → ${now}점`) : t(`${now} pts`, `${now}점`)}</span>{ahead.length > 0 && <span className="ii-curve-cap-ahead">{t(`Keep all ${ahead.length} remaining: ${forecast.maxValue} pts`, `남은 ${ahead.length}회 다 지키면 ${forecast.maxValue}점`)}</span>}</figcaption>
+    <figcaption className="ii-curve-cap"><span>{t("Index change", "지수 변화")}</span>{ahead.length > 0 && <span className="ii-curve-cap-ahead">{t(`Keep all ${ahead.length} remaining: ${forecast.maxValue} pts`, `남은 ${ahead.length}회 다 지키면 ${forecast.maxValue}점`)}</span>}</figcaption>
     <div className="ii-curve-plot">
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
@@ -395,12 +396,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         </section>}
 
         <section className="ii-rise" style={delay()} aria-labelledby="ii-plan-h">
-          <h2 id="ii-plan-h" className="ii-h ii-h-out">이렇게 해 보세요</h2>
-          {plans.length ? <ol className="ii-plans">{plans.map((p, i) => <li key={p.id} className="ii-card ii-plan" style={{ ["--i" as string]: i }}>
-            <span className="ii-plan-n v2-num" aria-hidden="true">{i + 1}</span>
-            <div className="ii-plan-text"><b>{p.title}</b><p>{highlight(p.body, ["가장 작은 단위", "바로 뒤", "2분", "먼저", "다음 날", "쉬운 쪽부터", "강도를 조금", "새 습관", "하나만"], 0)}</p><small className="ii-plan-evidence">{p.evidence}</small></div>
-
-          </li>)}</ol> : <p className="ii-card ii-meta">기록이 더 쌓이면 이 습관에 맞는 방법을 찾아 드려요.</p>}
+          <HabitTips plans={plans}/>
         </section>
 
         {mentions.length > 0 && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-note-h">
