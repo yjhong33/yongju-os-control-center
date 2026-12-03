@@ -152,19 +152,38 @@ export function WeekGrid({ habits, logs, selected, today, minDate, onPick }: {
  * Bottom sheet on phones, centred dialog from 640px. Native modal <dialog>: the page behind is inert, focus stays inside,
  * Escape and a backdrop tap close it, and focus returns to the control that opened it.
  */
-export function Sheet({ open, title, onClose, children, closeLabel = "Cancel" }: { open: boolean; title: string; onClose: () => void; children: ReactNode; closeLabel?: string }) {
+export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", dragToDismiss = false, background }: { open: boolean; title: string; onClose: () => void; children: ReactNode; closeLabel?: string; dragToDismiss?: boolean; background?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), returnTo = useRef<HTMLElement | null>(null);
+  const drag = useRef<{id:number;x:number;y:number;dy:number;dx:number;captured:boolean}|null>(null), suppressClick = useRef(0);
   const titleId = useId();
+  const finishDrag = (cancelled = false) => {
+    const gesture=drag.current,box=ref.current?.querySelector<HTMLElement>('.v2-pos-sheet-box');drag.current=null;
+    if(!gesture||!box)return;
+    const from=box.style.transform;box.style.transform='';
+    if(gesture.captured)suppressClick.current=performance.now()+350;
+    if(!cancelled&&gesture.dy>=72&&gesture.dy>Math.abs(gesture.dx)*1.3){onClose();return;}
+    if(gesture.captured&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='reduce')box.animate([{transform:from},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+  };
   useEffect(() => {
     const d = ref.current; if (!d) return;
     if (open && !d.open) { returnTo.current = document.activeElement as HTMLElement | null; d.showModal(); }
     if (!open && d.open) { d.close(); returnTo.current?.focus(); }
   }, [open]);
-  return <dialog ref={ref} className="v2-pos-sheet" aria-labelledby={titleId}
+  return <dialog ref={ref} className="v2-pos-sheet" data-drag-dismiss={dragToDismiss||undefined} aria-labelledby={titleId}
     onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>
+    {open && background && <div className="v2-pos-sheet-scenery" aria-hidden="true">{background}</div>}
     {open && <div className="v2-pos-sheet-box">
+      {dragToDismiss ? <div className="v2-pos-sheet-drag-zone" data-no-swipe=""
+        onPointerDown={e=>{if(!e.isPrimary){finishDrag(true);return;}if(e.button!==0)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,captured:false};}}
+        onPointerMove={e=>{const g=drag.current;if(!g||g.id!==e.pointerId)return;g.dx=e.clientX-g.x;g.dy=Math.max(0,e.clientY-g.y);if(Math.abs(g.dx)>g.dy+12){finishDrag(true);return;}if(g.dy>6){if(!g.captured){e.currentTarget.setPointerCapture(e.pointerId);g.captured=true;}const box=ref.current?.querySelector<HTMLElement>('.v2-pos-sheet-box');if(box)box.style.transform=`translateY(${Math.min(g.dy*.8,220)}px)`;}}}
+        onPointerUp={()=>finishDrag()} onPointerCancel={()=>finishDrag(true)}
+        onClickCapture={e=>{if(performance.now()<suppressClick.current){e.preventDefault();e.stopPropagation();}}}>
+        <button type="button" className="v2-pos-sheet-drag-handle" aria-label={closeLabel} onClick={onClose}><span className="v2-pos-sheet-grip" aria-hidden="true"/></button>
+        <div className="v2-pos-sheet-head"><h2 id={titleId} className="v2-h2">{title}</h2></div>
+      </div> : <>
       <span className="v2-pos-sheet-grip" aria-hidden="true" />
       <div className="v2-pos-sheet-head"><h2 id={titleId} className="v2-h2">{title}</h2><button type="button" className="v2-btn v2-btn-ghost" onClick={onClose}>{closeLabel}</button></div>
+      </>}
       {children}
     </div>}
   </dialog>;

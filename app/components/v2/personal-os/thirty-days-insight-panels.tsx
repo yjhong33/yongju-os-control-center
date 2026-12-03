@@ -56,8 +56,8 @@ function WeatherIcon({ w }: { w: DayWeather }) {
 }
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
-function Head({ id, title, icon: Icon, tone, aside, fresh }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string }) {
-  return <div className="v2-30d-section-head"><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
+function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string; hint?:string }) {
+  return <div className={`v2-30d-section-head${hint?' insight-recovery-head':''}`}><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{hint&&<small className="insight-recovery-note">{hint}</small>}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
 }
 
 
@@ -122,7 +122,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}
     </div>}
 
-    <section data-insight="recovery" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-summary")}>
+    <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
       <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
       <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
     </section>
@@ -180,9 +180,8 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>}
 
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
-    <section data-insight="recovery" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-recovery")}>
-      <Head id={sid("ins-recovery")} title="회복력" icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
-      <p className="v2-30d-hint">하루 놓친 뒤 <b>다음 날 다시 지킨 비율</b></p>
+    <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
+      <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Return after a miss","놓친 다음 날의 실천율")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
       {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
         <div className="v2-30d-recovery">
           <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
