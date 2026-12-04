@@ -103,11 +103,13 @@ function StrengthCurve({ series, forecast, endDate }: { series: Array<{ date: st
       <svg className="ii-curve" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ii-curve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".35" /><stop offset="1" stopColor="var(--v2-primary)" stopOpacity="0" /></linearGradient></defs>
         {HABIT_STAGES.slice(1).map(stage => stage.min).map(m => <line key={m} x1="0" x2={w} y1={y(m)} y2={y(m)} className="ii-curve-guide" />)}
+        <g className="ii-curve-draw">
         {pts.length > 1 && <path d={`${line} L${today[0]},${h} L0,${h} Z`} className="ii-curve-area" fill="url(#ii-curve-g)" />}
         {pts.length > 1 && <path d={line} className="ii-curve-line" pathLength={1} />}
         {ahead.length > 0 && <path d={aheadLine} className="ii-curve-ahead" />}
         {ahead.length > 0 && <circle cx={aheadPts.at(-1)![0]} cy={aheadPts.at(-1)![1]} r="3" className="ii-curve-goal" />}
         <circle cx={today[0]} cy={today[1]} r="3.5" className="ii-curve-dot" />
+        </g>
       </svg>
       <span className="ii-curve-y" aria-hidden="true">{HABIT_STAGES.slice(1).map(stage => <i key={stage.key} style={{ top: `${(y(stage.min) / h) * 100}%` }}>{t(stage.en,stage.ko)}</i>)}</span>
     </div>

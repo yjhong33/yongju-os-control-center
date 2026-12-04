@@ -167,9 +167,10 @@ export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", d
     const from=d.style.transform||'translateY(0)';
     if(motionOff()||!gesture.captured){d.style.transform='';if(dismiss)onClose();return;}
     settling.current?.cancel();closing.current=dismiss;
-    const animation=d.animate([{transform:from},{transform:dismiss?`translateY(${innerHeight}px)`:'translateY(0)'}],{duration:dismiss?300:320,easing:'cubic-bezier(.22,.8,.25,1)',fill:'forwards'});
+    const exitY=Math.max(innerHeight,(visualViewport?.height??innerHeight)+(visualViewport?.offsetTop??0))+24;
+    const animation=d.animate([{transform:from,opacity:1},{transform:dismiss?`translateY(${exitY}px)`:'translateY(0)',opacity:1}],{duration:dismiss?440:360,easing:'cubic-bezier(.22,.65,.3,1)',fill:'forwards'});
     settling.current=animation;
-    animation.onfinish=()=>{d.style.transform=dismiss?`translateY(${innerHeight}px)`:'';animation.cancel();settling.current=null;closing.current=false;if(dismiss)onClose();};
+    animation.onfinish=()=>{d.style.transform=dismiss?`translateY(${exitY}px)`:'';animation.cancel();settling.current=null;closing.current=false;if(dismiss)onClose();};
   };
   useEffect(()=>()=>{cancelAnimationFrame(dragFrame.current);settling.current?.cancel();},[]);
   useEffect(() => {
@@ -178,7 +179,7 @@ export function Sheet({ open, title, onClose, children, closeLabel = "Cancel", d
     if (!open && d.open) { cancelAnimationFrame(dragFrame.current);settling.current?.cancel();settling.current=null;closing.current=false;drag.current=null;d.style.transform='';d.close(); returnTo.current?.focus({preventScroll:true}); if(dragToDismiss)window.scrollTo({left:pageScroll.current.x,top:pageScroll.current.y,behavior:"instant"}); }
   }, [open]);
   return <dialog ref={ref} className="v2-pos-sheet" data-drag-dismiss={dragToDismiss||undefined} aria-labelledby={titleId}
-    onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }}>
+    onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if(closing.current||performance.now()<suppressClick.current){e.preventDefault();e.stopPropagation();return;}if (e.target === ref.current) onClose(); }}>
     {open && background && <div className="v2-pos-sheet-scenery" aria-hidden="true">{background}</div>}
     {open && <div className="v2-pos-sheet-box">
       {dragToDismiss ? <div className="v2-pos-sheet-drag-zone" data-no-swipe=""
