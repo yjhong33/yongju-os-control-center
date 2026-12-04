@@ -19,7 +19,7 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 마지막 명령은 이 인계 문서가 모바일 배포 브랜치에 반영된 이후 사용한다. 진행 중 작업 문서는 `codex/arrival-next-round-profile`에서도 확인할 수 있다. 로컬 작업을 지우는 reset/강제 checkout은 필요하지 않다.
 - 새 작업은 최신 개인용 배포 소스에서 독립 `claude/<task-id>` 브랜치와 전용 worktree로 시작한다. 기존 작업 폴더에 변경이 있다면 덮어쓰거나 강제 reset하지 않는다.
 - 이전 Codex 완료 작업: `codex/flying-habit-icons`, `TASKS/2026-12-04-flying-habit-icons.md`. 아이콘 비행 구현·로컬 검증·개인용 배포가 완료됐다. 같은 TASK의 result에 증거가 있다. 새 작업 전 원격 ref / Actions를 다시 확인한다.
-- 최신 확인된 개인용: `b0916e2f677bf7beda1892ff774402f7cf9ec0f7` (Worker `a3802ee4-b081-4f3f-aa60-13c6db7a9393`, Actions `47260796876`, 871/871 테스트 통과). 친구용: `7c7757866ebd947e1fffe6727bc76ba9bf9271b4`. 이 값은 인계 작성 기준이며 새로운 배포가 있으면 원격 소스가 우선한다.
+- 최신 확인된 개인용·친구용 소스: **`07016a84c7b75536d31c617e77635d93b90dcba1`**. 개인 Worker `0e3c0c0a-3a02-42ac-8cbd-7bb8910109d3`, Actions `47339225312` (873/873), UI `47339225221` 성공. 친구 Worker `813fc90b-7f47-4cf0-8dc7-7629d6d55a3b`, Actions `47340586990` (7/7 및 bundle), UI `47340586952` 성공. 새로운 배포는 원격 ref와 해당 Actions 실제 활성화 결과가 우선한다.
 
 ## 먼저 읽기
 
@@ -67,3 +67,5 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 ## Latest selected ORBIT onboarding
 
 User superseded the scenic/two-step first contact with the selected ORBIT ivory health-tech concept and original centered four-step flow, then explicitly requested small calm typography, final real screens and deployment. Current work: `codex/orbit-onboarding`, `TASKS/2026-12-04-orbit-onboarding.md` and result; full contract `docs/onboarding/ORBIT-2026-12-04.md`. Titles22/400, body13/21, meta11, fields16+, targets44+. Only welcome has the large generated ring; all text/controls are real HTML and the Google action is white. Keep authenticated app dark and preserve7e0e2c1 editorial/trend/profile/settings changes. Do not revert to either large headings or the repeated scenic preview. Check the task result for actual activation proof.
+
+ORBIT activation verified on both editions. The seven real rendered screens were shown before deployment. Read `TASKS/2026-12-04-orbit-onboarding-result.md` on `codex/orbit-onboarding` for final proof; the proof-only successor is intentionally not redeployed.

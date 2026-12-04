@@ -1,7 +1,7 @@
 # Codex Result Report — ORBIT onboarding
 
 ## Outcome
-- 상태: Implementation and all local checks complete; release pending.
+- 상태: Completed — both editions activated and both UI workflows passed.
 - Selected ORBIT concept implemented as real HTML/React with quiet22px titles,13px prose, white Google action, varied restrained color accents and restored centered four-step flow. Actual seven-screen board shown before deployment.
 
 ## 변경 파일
@@ -30,7 +30,7 @@
 - [x] Selected concept, white Google, original layout and quiet readable type implemented.
 - [x] Artwork/UI separation, accessible controls, actual data and error/resume contracts retained.
 - [x] Responsive screenshot board shown before authorized deployment.
-- [ ] Final audits and actual personal/friends activation verified.
+- [x] Final audits and actual personal/friends activation verified.
 
 ## 가정 / 잔여 위험
 Existing Korean onboarding copy retained; authenticated app language preferences/design remain unchanged. Browser evidence is synthetic Chromium with safe-area simulation, not a real account or physical iPhone. Artwork is decorative, generated for this app, optimized to WebP; full-resolution source remains outside the app. Direct live HTTP access can be denied by this environment's domain policy; activation proof comes from existing CI.
@@ -40,3 +40,15 @@ Latest user explicitly requested continued implementation, final screens and dep
 
 ## 후속 작업
 Finish audits, activate personal then friends, record exact source/Worker/run proof on working branch only.
+
+## Verified personal activation
+- Source `07016a84c7b75536d31c617e77635d93b90dcba1`.
+- Worker `0e3c0c0a-3a02-42ac-8cbd-7bb8910109d3` passed Secret/D1 validation for that exact source, then activated; private access gate passed.
+- https://github.com/yjhong33/yongju-os-control-center/actions/runs/47339225312 , job145062439193 : success, 873 tests /873 pass /0 fail.
+- UI https://github.com/yjhong33/yongju-os-control-center/actions/runs/47339225221 : success.
+- Same source promoted fast-forward to friends. https://github.com/yjhong33/yongju-os-control-center/actions/runs/47340586990 , job145067089590 : success, 7/7 tests, bundle passed, no migrations to apply.
+- Friends Worker `813fc90b-7f47-4cf0-8dc7-7629d6d55a3b`, deployed at https://curlio.yongju5138.workers.dev/ .
+- Friends UI https://github.com/yjhong33/yongju-os-control-center/actions/runs/47340586952 : success. Personal UI also passed.
+- Personal URL https://yongju-os-private-trial.yongju5138.workers.dev/ .
+- Existing account replay https://curlio.yongju5138.workers.dev/onboarding?again=1 .
+- Proof-only successor stays on codex/orbit-onboarding; no documentation-only deployment.
