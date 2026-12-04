@@ -29,8 +29,9 @@ export const launch: { done: boolean; t0?: number; bar?: string | null } = { don
 // home-indicator strips with the background-color of the fixed element touching that edge, not with its gradient. So the
 // ground's colour is the sky's top colour, and a fixed base band at the foot carries the ridge's bottom colour (the far,
 // mid and near layers over the sky's last stop): each strip continues the picture next to it.
-const GROUND = "#121433 linear-gradient(180deg, #121433 0%, #262859 52%, #4A3D6A 100%)";
-export const LAUNCH_BASE = "#30265B";
+// 2026-12-04: the app icon's alpine dusk (mineral teal sky warming at the horizon) instead of the old violet night.
+const GROUND = "#1f4556 linear-gradient(180deg, #1f4556 0%, #3c6577 46%, #5f7f8a 66%, #2b4953 82%, #101b20 100%)";
+export const LAUNCH_BASE = "#101b20";
 const motion = (root?: Element) => document.getAnimations().filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.startsWith("curlio-")
   && (!root || root.contains((a.effect as KeyframeEffect | null)?.target ?? null)));
 const startOf = (list: Animation[]) => { const t = list.map(a => a.startTime).filter(v => v !== null).map(Number); return t.length ? Math.min(...t) : null; };
@@ -72,19 +73,19 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
   return <div ref={ref} className="yh-launch" role="status" aria-label="Opening 30 Days" data-private-shell-loading="" data-leaving={leaving || undefined}
-    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", overflow: "hidden", background: GROUND, color: "#F4F2FB", colorScheme: "dark", ["--curlio-accent" as string]: "#F2B46C" }}>
+    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", overflow: "hidden", background: GROUND, color: "#F0F4F3", colorScheme: "dark", ["--curlio-accent" as string]: "#F0F4F3" }}>
     {/* A faint ridge line at the foot, the same land as Home and the onboarding. */}
     <svg aria-hidden="true" viewBox="330 0 560 200" preserveAspectRatio="xMidYMax slice" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: "34%" }}>
-      <path d={SCENERY.far} fill="rgba(30, 22, 80, 0.16)" /><path d={SCENERY.mid} fill="rgba(30, 22, 80, 0.26)" /><path d={SCENERY.near} fill="rgba(30, 22, 80, 0.34)" />
+      <path d={SCENERY.far} fill="rgba(43, 73, 83, 0.55)" /><path d={SCENERY.mid} fill="rgba(31, 52, 55, 0.75)" /><path d={SCENERY.near} fill="#101b20" />
     </svg>
     <i className="yh-launch-base" aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "calc(env(safe-area-inset-bottom) + 12px)", background: LAUNCH_BASE }} />
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}
     <span className="yh-launch-lockup" style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 12 }}>
-      <MomentMark size={36} />
-      <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 34, lineHeight: 1, fontWeight: 300, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>30 Days</span>
+      <MomentMark size={40} />
+      <span className="yh-launch-word" style={{ display: "inline-flex", fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Segoe UI\", Roboto, \"Apple SD Gothic Neo\", sans-serif", fontSize: 26, lineHeight: 1, fontWeight: 300, letterSpacing: "0.24em", textTransform: "uppercase", whiteSpace: "nowrap" }}>30 Days</span>
       {/* The motto (2026-11-25): what 30 Days is for, under the name. */}
-      <span className="yh-launch-motto" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 16px)", left: -60, right: -60, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "18px", fontWeight: 400, letterSpacing: "0.06em", color: "var(--curlio-quiet, #B9B4D2)" }}>30일, 내가 변하기 위한 시간</span>
-      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 52px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "20px", fontWeight: 400, letterSpacing: "0.02em", color: "var(--curlio-quiet, #B9B4D2)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
+      <span className="yh-launch-motto" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 16px)", left: -60, right: -60, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "18px", fontWeight: 400, letterSpacing: "0.06em", color: "var(--curlio-quiet, #CAD8D8)" }}>30일, 내가 변하기 위한 시간</span>
+      <span className="yh-launch-wait" lang="ko" aria-hidden="true" style={{ position: "absolute", top: "calc(100% + 52px)", left: -40, right: -40, textAlign: "center", whiteSpace: "nowrap", fontSize: 13, lineHeight: "20px", fontWeight: 400, letterSpacing: "0.02em", color: "var(--curlio-quiet, #CAD8D8)", opacity: 0 }}><span className="yh-launch-breathe">잠시만 기다려 주세요</span></span>
     </span>
     <span className="yh-launch-foot" style={{ position: "absolute", left: 24, right: 24, bottom: "calc(64px + env(safe-area-inset-bottom))", textAlign: "center", fontSize: 11, lineHeight: "16px", fontWeight: 500, letterSpacing: "0.32em", textIndent: "0.32em", textTransform: "uppercase", color: "rgba(255, 255, 255, 0.82)" }}>Moment Lab</span>
   </div>;

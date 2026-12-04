@@ -77,8 +77,10 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
   the container responds instead. A sheet's or dialog's title that receives focus on open draws no box either. Quotes/mentor lines are bare text, no card.
 - **V4 Translucent over decoration**: today's cell, chips over the month watermark — never an opaque block hiding it.
 - **V5 Landscape mode** (2026-12-01, supersedes the illustrated moon clock): the mountain scene stays dark; no Day/Auto choice or sunset-driven theme switch. Weather effects remain. Scenery and data share a backdrop, while semantic checks and calendar dates stay readable.
-- **V6 Marks on plain grounds**: logo, app icon and splash use the lavender mark, never a black tile; Android shows no
-  extra splash.
+- **V6 App icon = Home gauge over the ridge** (2026-12-04 owner choice "B", supersedes the lavender tile): favicon, header
+  icon, installed-app/maskable PNGs and Android splash share `public/favicon.svg` artwork — alpine dusk sky, two mineral
+  ridges, mint→white 72% arc with a faint remainder and a glowing head dot. Start screen and sign-in landing use the bare
+  gauge mark in white on the same dusk ground; `30 DAYS` wordmark is light (300) tracked capitals. Never a black or violet tile.
 - **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under
   the status bar (2026-11-30: a grey fog band, then a glass blur, then "상단 블러기능 삭제해줘").
 - **V9 Selected states are in the palette too**: segments, toggles and chips use violet-tinted fills in both themes
@@ -192,4 +194,4 @@ Latest owner revision 2026-12-04 — Remove scroll rollback. Reveals advance onl
 
 Owner 2026-12-04 — Habit-taking-root icons fly on each circular band's leading edge with the same eased/staggered timeline. Bands and glyphs share one scroll target. This plot alone completes around 60% viewport height; other graphs retain center landing. Completed state stays fixed, reduced motion is static.
 
-- **V13 Rotating landscapes** (2026-12-04 owner): Home hero and project/challenge covers show one landscape per app launch, picked before first paint from `SCENES` in `app/layout.tsx` (kept for the session, never the same as the previous launch). Topic scenes stay fixed (rooted tree = habit growth, insight cards by topic). New photos are landscape-only, quiet mineral grading, open sky above and a dark lower third that fades into `--v2-bg`; no reference UI, people, text or brands.
+- **V13 Rotating landscapes** (2026-12-04 owner; bright blue-sky daytime scenes included, with a top shade and soft text halo so white hero copy stays readable): Home hero and project/challenge covers show one landscape per app launch, picked before first paint from `SCENES` in `app/layout.tsx` (kept for the session, never the same as the previous launch). Topic scenes stay fixed (rooted tree = habit growth, insight cards by topic). New photos are landscape-only, quiet mineral grading, open sky above and a dark lower third that fades into `--v2-bg`; no reference UI, people, text or brands.
