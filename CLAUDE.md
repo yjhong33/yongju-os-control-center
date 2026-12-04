@@ -1,5 +1,7 @@
 # Claude Code project instructions
 
+**Current mobile app:** Read [docs/CURRENT_APP_HANDOFF.md](docs/CURRENT_APP_HANDOFF.md) first. Fetch and use `origin/codex/mobile-deploy` as the current mobile source, not legacy `main`. Check active TASKs and use an independent worktree; do not overwrite Codex work. The mobile exception and latest user UI rules supersede older general guidance below.
+
 Before changing code, read `docs/AI_COLLABORATION_WORKFLOW.md`, `AGENTS.md`, `PRODUCT.md`, `ARCHITECTURE.md`, `PROJECT_STATE.md`, `DECISIONS.md`, `DEVELOPMENT_POLICY.md`, and the assigned TASK.
 
 Claude Code owns frontend layout, visual design, responsive behavior, accessibility, and user interaction. For any UI work, follow the `ui-review` skill (`.claude/skills/ui-review/SKILL.md`) and its `rules.md` — the polish rules the user has asked for, by ID: no explanatory helper copy, no control alone on a row, Korean everywhere in the Korean edition, one meaning per colour in the palette in `app/components/v2/theme-ios.css`, no layout shift. UI work is done only when it was looked at in Light/Dark at 390/430 px with dense data and `tests/ui-polish-audit.browser.mjs` passes; fix a found slip everywhere it occurs. Work only on a per-task `claude/<task-id>-<slug>` branch in a dedicated Git worktree. Do not edit `main`, share a branch/worktree with Codex, alter server routes, D1 schema, authentication, secrets, or production settings unless the task explicitly assigns a reviewed cross-cutting change.

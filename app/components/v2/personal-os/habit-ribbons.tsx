@@ -1,5 +1,5 @@
 "use client";
-import {useId} from 'react';
+import {useEffect,useId,useRef} from 'react';
 import {useT} from '../settings/preferences';
 import {autoIconKey,ITEM_ICONS} from './item-icon';
 type Habit={label:string;rate:number|null};
@@ -8,9 +8,24 @@ const COLORS=[['#5a6251','#4a8c7b','#86c6b1'],['#625355','#997c76','#c3a494'],['
 const glyph=(label:string)=>ITEM_ICONS[autoIconKey(label)??'target'].icon;
 /** Circular flight trails stop at each habit's actual completion; unknown space stays unpainted. */
 export default function HabitRibbons({items}:{items:Habit[]}){
- const id=useId(),t=useT(),shown=items.slice(0,3);
+ const id=useId(),t=useT(),shown=items.slice(0,3),root=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const el=root.current;if(!el)return;
+  const animations:Animation[]=[];
+  for(const marker of el.querySelectorAll<HTMLElement>('.habit-ribbon-marker')){
+   const index=Number(marker.dataset.band),band=el.querySelectorAll('.habit-ribbon')[index],rate=Number(band?.getAttribute('data-habit-rate'));
+   const flight=band?.getAnimations().find(a=>a.effect?.getComputedTiming().iterations!==Infinity);
+   if(!flight||!Number.isFinite(rate)||rate<=0)continue;
+   const frames=Array.from({length:61},(_,step)=>{const point=habitTrail(rate*step/60,index);return {left:`${point.x/320*100}%`,top:`${point.y/176*100}%`,offset:step/60};});
+   const timing=flight.effect!.getTiming(),animation=marker.animate(frames,{duration:timing.duration,delay:timing.delay,easing:getComputedStyle(band).animationTimingFunction,fill:'both'});
+   animation.currentTime=flight.currentTime;if(flight.playState==='paused')animation.pause();animations.push(animation);
+  }
+  const media=matchMedia('(prefers-reduced-motion: reduce)'),finish=()=>{if(media.matches||document.documentElement.dataset.motion==='reduce')for(const a of animations)a.finish();};
+  const settings=new MutationObserver(finish);settings.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});media.addEventListener('change',finish);finish();
+  return()=>{settings.disconnect();media.removeEventListener('change',finish);for(const a of animations)a.cancel();};
+ },[items]);
  if(!shown.length)return <span className="insight-teaser-copy">{t('Your first small step','첫 실천을 기다려요')}</span>;
- return <span className="habit-ribbons">
+ return <span ref={root} className="habit-ribbons">
   <span className="habit-ribbons-plot"><svg preserveAspectRatio="none" viewBox="0 0 320 176" role="img" aria-label={t('Habit completion, zero to one hundred percent','습관별 달성률, 0부터 100퍼센트')}>
    <defs>{shown.map((item,i)=>{const trail=habitTrail(item.rate,i);return <linearGradient key={i} id={`${id}-band-${i}`} gradientUnits="userSpaceOnUse" x1="8" y1="0" x2={Math.max(9,trail.x)} y2="0"><stop stopColor="#101e24" stopOpacity=".3"/><stop offset=".38" stopColor={COLORS[i][0]} stopOpacity=".32"/><stop offset=".8" stopColor={COLORS[i][1]} stopOpacity=".78"/><stop offset="1" stopColor={COLORS[i][2]} stopOpacity=".98"/></linearGradient>;})}</defs>
    {shown.map((item,i)=>{const trail=habitTrail(item.rate,i);return <g key={i} data-habit-rate={item.rate??undefined} data-end-x={trail.x} className="habit-ribbon">

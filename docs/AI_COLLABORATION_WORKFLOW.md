@@ -1,5 +1,7 @@
 # Codex + Claude Code 작업 환경
 
+> **현재 모바일 앱 작업 우선 규칙:** [CURRENT_APP_HANDOFF.md](CURRENT_APP_HANDOFF.md)를 먼저 읽고 최신 `origin/codex/mobile-deploy`에서 독립 브랜치를 만든다. 아래의 일반 `main` 기준 안내는 모바일 앱의 기존 배포 예외를 덮어쓰지 않는다. 실제 원격 ref와 최근 TASK 결과를 확인한다.
+
 ## 권장 구조
 
 기준 저장소는 이미 운영 중인 비공개 풀스택 저장소 `yjhong33/yongju-os-control-center` 하나로 유지한다. 현재 프로젝트는 Vinext/React 화면, Cloudflare Worker 서버, Sites 인증, D1 데이터베이스와 배포 설정을 한 저장소·한 빌드에 묶고 있다. Codex와 Claude Code를 나누기 위해 코드 저장소를 두 개로 쪼갤 필요는 없다.

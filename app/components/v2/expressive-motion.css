@@ -518,3 +518,6 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw :is(.ii-curve-
 html[data-motion="reduce"][data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:none!important; clip-path:none; }
 /* Pattern rhythm is a stable landscape: only its endpoint light moves. */
 .insight-wave-immersive .discovery-wave-draw { animation:none!important; clip-path:none; }
+/* The glyph travels at the leading edge; no extra horizontal clip padding ahead of it. */
+@keyframes culio-habit-flight { from { clip-path:inset(-12px 100% -12px 0) fill-box; } to { clip-path:inset(-12px 0 -12px 0) fill-box; } }
+.habit-ribbon { animation-name:culio-habit-flight; }

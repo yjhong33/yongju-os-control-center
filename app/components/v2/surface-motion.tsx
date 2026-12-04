@@ -13,7 +13,7 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   const frames=[{opacity:.5,translate:'0 18px',scale:'.99'},{opacity:1,translate:'0 0',scale:'1'}];
   const finite=(el:Element)=>el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity);
   const below=(el:Element)=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=innerHeight;};
-  const progress=(el:Element)=>{const r=el.getBoundingClientRect(),start=innerHeight*.92,finish=innerHeight*.5-Math.min(r.height,innerHeight)*.5;return Math.max(0,Math.min(1,(start-r.top)/Math.max(1,start-finish)));};
+  const progress=(el:Element)=>{const r=el.getBoundingClientRect(),start=innerHeight*.92,finish=innerHeight*(el.matches('.habit-ribbons-plot')?.6:.5)-Math.min(r.height,innerHeight)*.5;return Math.max(0,Math.min(1,(start-r.top)/Math.max(1,start-finish)));};
   const tick=(time:number)=>{
    frame=0;const off=reduced();let settling=false;
    const dt=Math.min(64,lastTime?time-lastTime:16);lastTime=time;
@@ -43,7 +43,7 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   const watchChart=(el:Element)=>{
    // Popup charts play on entry/tab change; scrolling the page must not finish them.
    if(el.closest('.insight-chapter-detail')||(el.matches('.discovery-wave-draw')&&el.closest('.insight-wave-immersive')))return;
-   const target=el.matches('.v2-30d-bars,.insight-wave-arrival')?el:el.closest('svg')??el.parentElement??el;
+   const target=el.matches('.habit-ribbon')?el.closest('.habit-ribbons-plot')??el:el.matches('.v2-30d-bars,.insight-wave-arrival')?el:el.closest('svg')??el.parentElement??el;
    if(seenCharts.has(target))return;seenCharts.add(target);
    if(below(target)){graphs.add(target);target.setAttribute('data-scroll-reveal','chart');schedule();}
    else {const r=target.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0){graphs.add(target);initialGraphs.add(target);target.setAttribute('data-scroll-reveal','chart');return;}for(const a of finite(target))if(!reduced())a.pause();chartObserver.observe(target);}

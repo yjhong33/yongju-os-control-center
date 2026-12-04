@@ -189,3 +189,5 @@ Owner timing follow-up 2026-12-04 — Scroll reveals should finish around viewpo
 Latest owner correction 2026-12-04 — Pattern-rhythm immersive wave stays fully visible and static; only the endpoint light lands and breathes. Do not reintroduce a wave fill/reveal when expanding shared motion.
 
 Latest owner revision 2026-12-04 — Remove scroll rollback. Reveals advance only once, retain progress on reverse scroll and stay fixed after completion. Preserve initial visible animation progress when scroll control begins. Pattern endpoint light starts 88px above its target and lands softly; static wave and independent breathing stay unchanged.
+
+Owner 2026-12-04 — Habit-taking-root icons fly on each circular band's leading edge with the same eased/staggered timeline. Bands and glyphs share one scroll target. This plot alone completes around 60% viewport height; other graphs retain center landing. Completed state stays fixed, reduced motion is static.
