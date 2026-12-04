@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {createGuestRepository} from "@/lib/guest/storage.mjs";
-import Scenery from "../components/v2/home/scenery";
-import "../components/v2/home/scenery.css";
+import {wellnessPreview,WELLNESS_PREVIEW_CSS} from "@/lib/ui/wellness-welcome.mjs";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { setPref } from "@/app/components/v2/settings/preferences";
 import { saveCurrentLocation } from "@/app/components/v2/weather/current-location";
@@ -12,29 +11,21 @@ import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { addDays, kstToday } from "@/lib/personal-os/model.mjs";
 import { ItemIcon, AutomaticItemIcon } from "@/app/components/v2/personal-os/item-icon";
 import { FOCUS } from "@/app/components/v2/personal-os/habit-ideas";
-import "./fonts.css";
 
-/**
- * 30 Days onboarding (friends' build). Before sign-in the gateway shows the first page — the floating ring, 30 Days and
- * "Google로 계속하기" (lib/oidc/landing.mjs). After sign-in: intro → name → habits (Day 1 = today) → this week → weather and
- * Google Calendar on one page → a Day 1 letter. Four numbered steps. Gmail is added later from Settings.
- * 2026-11-26 review (user: "it should feel well made and different at first sight, and be easy to set up"): the intro
- * shows what is particular to the app (the 30 cells, a word when it's hard, the sky that follows the hour and the
- * weather), this week starts with a suggestion already picked, weather and calendar share one page with a switch-like
- * row each, and the letter shows the 30 cells with today's lit.
+
+/** Shared guest/account setup: intro → name → first habits → saved ready screen.
+ * Weekly intention and connections are optional after setup. Legacy saved steps still resume.
+ * Guest writes stay in the device repository; account writes keep the existing endpoints.
  */
-// 2026-11-25 (user): the first page (ring, 30 Days, Google로 계속하기) is shown before sign-in by the gateway
-// (lib/oidc/landing.mjs), so the flow after sign-in starts at the intro. Google Calendar is connected here (2026-11-25,
-// user: "connect the calendar from the start"); Gmail is optional and added later from Settings.
 type Step = "intro" | "name" | "habits" | "week" | "connect" | "ready";
 type Phase = "idle" | "busy" | "done";
-type Saved = { step: Step; name: string; pending?: "calendar" | null };
+type Saved = { step: Step; name: string; habits?:string[]; week?:string; pending?: "calendar" | null };
 /** A flow saved by an earlier version (welcome, calendar, mail, connect) resumes at the nearest step. */
 const normalizeStep = (step: string): Step | null => ["mail", "place", "calendar"].includes(step) ? "connect" : step === "welcome" ? "intro" : (ORDER as string[]).includes(step) ? step as Step : null;
 
 const ONBOARDING_KEY = "curlio-onboarding"; // also read by settings-screen.tsx after Google returns
-const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2, week: 3, connect: 4 };
-const STEPS = 4;
+const PROGRESS: Partial<Record<Step, number>> = { name: 1, habits: 2 };
+const STEPS = 2;
 const ORDER: Step[] = ["intro", "name", "habits", "week", "connect", "ready"];
 const CONNECTED = new Set(["configured", "connected", "cached", "authorized_read_pending"]);
 // One-tap ideas for this week's theme.
@@ -47,14 +38,15 @@ function readSaved(key = ONBOARDING_KEY): Saved | null {
     const raw = sessionStorage.getItem(key);
     const value = raw ? (JSON.parse(raw) as Saved) : null;
     const step = value ? normalizeStep(value.step) : null;
-    return value && step ? { ...value, step } : null;
+    if(!value||!step)return null;
+    return {step,name:typeof value.name==='string'?value.name.slice(0,NAME_MAX):'',pending:value.pending==='calendar'?'calendar':null,...(Array.isArray(value.habits)?{habits:[...new Set(value.habits.filter((v):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=HABIT_LEN))].slice(0,HABIT_MAX)}:{}),...(typeof value.week==='string'?{week:value.week.slice(0,WEEK_LEN)}:{})};
   } catch {
     return null;
   }
 }
 function writeSaved(value: Saved | null, key = ONBOARDING_KEY) {
   try {
-    if (value) sessionStorage.setItem(key, JSON.stringify(value));
+    if (value) sessionStorage.setItem(key, JSON.stringify({...readSaved(key),...value}));
     else sessionStorage.removeItem(key);
   } catch {
     // Without storage the flow still works; only a reload mid-way starts over.
@@ -84,50 +76,7 @@ const DAY_ICONS = {
   day: <Line><rect x="4.5" y="4.5" width="15" height="15" rx="4" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></Line>,
   night: <Line><path d="M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z" /></Line>,
 };
-/**
- * A cumulus cloud around a suggestion (2026-11-26, user picked "D. 입체 뭉게" from the mock-ups): a flat-bottomed body
- * with a big dome left of centre and smaller puffs either side, lit from above (one gradient across the whole cloud, so
- * no seams) with a soft highlight on the dome. The cloud is drawn to the width of its words.
- * Review the same day (user: "only one cloud in a different colour?"): every cloud is a slightly different sunset pastel,
- * and the chosen one is marked by rising a little, a violet glow and a ✓ — not by turning into a dark cloud.
- */
-function CloudChip({ label, index, on, onPick }: { label: string; index: number; on: boolean; onPick: () => void }) {
-  const ref = useRef<HTMLButtonElement | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 44 });
-  const id = useId().replace(/:/g, "");
-  useLayoutEffect(() => {
-    const node = ref.current; if (!node) return;
-    const read = () => setSize({ w: node.offsetWidth, h: node.offsetHeight || 44 }); // 40 tall on short screens
-    read();
-    const watch = new ResizeObserver(read); watch.observe(node); // the font arriving changes the width
-    return () => watch.disconnect();
-  }, []);
-  const { w, h } = size, r = h / 2;
-  const puffs: Array<[number, number, number]> = [[.24, .22, .8], [.5, -.04, 1.18], [.76, .14, .92], [.07, .58, .62], [.94, .56, .64], [.36, .06, .7]];
-  return <button ref={ref} type="button" className="cf-cloud-chip" style={{ ["--i" as string]: index }} aria-pressed={on} onClick={onPick}>
-    {w > 0 && <svg className="cf-cloud-shape" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-      <defs><linearGradient id={`cl${id}`} gradientUnits="userSpaceOnUse" x1="0" y1={-h * .7} x2="0" y2={h}>
-        <stop offset="0" style={{ stopColor: "var(--cl-1)" }} /><stop offset=".65" style={{ stopColor: "var(--cl-2)" }} /><stop offset="1" style={{ stopColor: "var(--cl-3)" }} />
-      </linearGradient>
-      <radialGradient id={`sh${id}`}><stop offset="0" style={{ stopColor: "var(--cl-shadow)" }} /><stop offset="1" style={{ stopColor: "var(--cl-shadow)", stopOpacity: 0 }} /></radialGradient></defs>
-      {/* Shadow and glow drawn inside the cloud, not with a CSS filter: a filtered, animated cloud left a pale box
-          around itself on the sky (compositing). */}
-      <ellipse cx={w / 2} cy={h + (on ? 12 : 8)} rx={w * .42} ry={on ? 8 : 6} fill={`url(#sh${id})`} />
-      {on && <g className="cf-cloud-glow" fill="none" strokeWidth="6">
-        <rect x="0" y="0" width={w} height={h} rx={r} />
-        {puffs.map(([x, y, k], n) => <circle key={n} cx={w * x} cy={h * y} r={r * k} />)}
-      </g>}
-      <g fill={`url(#cl${id})`}>
-        <rect x="0" y="0" width={w} height={h} rx={r} />
-        {puffs.map(([x, y, k], n) => <circle key={n} cx={w * x} cy={h * y} r={r * k} />)}
-      </g>
-      <ellipse className="cf-cloud-hi" cx={w * .44} cy={-h * .02} rx={Math.min(w * .12, 18)} ry="4.5" />
-    </svg>}
-    {/* Chosen: not by colour alone — the cloud rises, glows and wears a ✓ (2026-11-26 review). */}
-    {on && <i className="cf-cloud-check" aria-hidden="true"><Check /></i>}
-    <span>{label}</span>
-  </button>;
-}
+function CloudChip({label,on,onPick}:{label:string;index:number;on:boolean;onPick:()=>void}){return <button type="button" className="cf-theme-chip" aria-pressed={on} onClick={onPick}>{label}{on&&<Check/>}</button>;}
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 
 export default function OnboardingFlow({local=false}:{local?:boolean}) {
@@ -141,6 +90,7 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
   const [error, setError] = useState<{ step: Step; text: string } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loadFailed,setLoadFailed]=useState(false);
   const [habits, setHabits] = useState<string[]>([]);
   const [habitDraft, setHabitDraft] = useState("");
   const [week, setWeek] = useState("");
@@ -160,11 +110,11 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     (async () => {
       if(local){
         try{const state=await repo.read();if(!alive)return;
-          if(state.deviceSetup?.completedAt){window.location.replace('/guest');return;}
+          if(state.deviceSetup?.completedAt&&(!saved||!['week','connect'].includes(saved.step))){window.location.replace('/guest');return;}
           setName(saved?.name??state.deviceSetup?.displayName??'');
-          setHabits(state.items.filter((i:{projectId:string})=>i.projectId===state.deviceSetup?.projectId).map((i:{label:string})=>i.label));
+          setHabits(saved?.habits??state.items.filter((i:{projectId:string})=>i.projectId===state.deviceSetup?.projectId).map((i:{label:string})=>i.label));setWeek(saved?.week??state.deviceSetup?.weekTitle??'');
           if(saved)setStep(saved.step);setReady(true);
-        }catch{if(alive){setError({step:'intro',text:'기기 저장소를 열지 못했어요. 새로고침해 다시 시도해 주세요.'});setReady(true);}}
+        }catch{if(alive){setLoadFailed(true);setError({step:'intro',text:'기기 저장소를 열지 못했어요. 새로고침해 다시 시도해 주세요.'});setReady(true);}}
         return;
       }
       const [profile, cal] = await Promise.all([
@@ -172,10 +122,11 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
         readJson<{ state?: string }>("/api/calendar/status").catch(() => null),
       ]);
       if (!alive) return;
+      if(!profile){setLoadFailed(true);setError({step:'intro',text:'불러오지 못했어요. 새로고침해 다시 시도해 주세요.'});setReady(true);return;}
       if (CONNECTED.has(cal?.state ?? "")) setCalendar("done");
       if (profile?.profile?.onboardedAt && !saved && !again) { window.location.replace("/"); return; }
       const restoredName = saved?.name ?? profile?.profile?.displayName ?? "";
-      setName(restoredName);
+      setName(restoredName);setHabits(saved?.habits??[]);setWeek(saved?.week??'');
       if (saved) {
         setStep(saved.step);
         // Back from Google's calendar consent (Settings sends people here while an onboarding is in progress).
@@ -188,31 +139,25 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     return () => { alive = false; };
   }, [local,repo,savedKey,persist]);
 
+  useEffect(()=>{if(ready)document.querySelector<HTMLElement>('.cf-main .cf-title')?.focus({preventScroll:true});},[step,ready]);
+  const transition=useRef<number|null>(null);
+  useEffect(()=>()=>{if(transition.current)clearTimeout(transition.current);},[]);
+  useEffect(()=>{if(ready&&step!=="ready")persist({step,name,habits,week});},[ready,step,name,habits,week,persist]);
   const go = useCallback((next: Step, nextName = name) => {
-    setError(null);
-    setLeaving(true);
-    window.setTimeout(() => {
-      setStep(next);
-      setLeaving(false);
-      persist(next === "ready" ? null : { step: next, name: nextName });
-    }, 320);
-  }, [name,persist]);
+    if(transition.current)return;
+    setError(null);setLeaving(true);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduce';
+    transition.current=window.setTimeout(()=>{transition.current=null;setStep(next);setLeaving(false);persist(next==='ready'?null:{step:next,name:nextName,habits,week});},reduced?0:180);
+  },[name,habits,week,persist]);
 
-  // The name field does not take focus by itself (2026-11-23): the keyboard opens only when the person taps the field.
-
-  const finish = useCallback(async () => {
-    const displayName = name.trim() || null;
-    if(local){if(saving)return;setSaving(true);setError(null);try{await repo.onboard({name:name.trim(),ensureProject:true,complete:true});go('ready');}catch{setError({step:'connect',text:'저장하지 못했어요. 다시 시도해 주세요.'});}finally{setSaving(false);}return;}
-    // The 30 Days project is everyone's default project: create it now if the habits step was skipped (no-op otherwise).
-    await thirtyDaysApi.bootstrap().catch(() => undefined);
-    try {
-      await readJson("/api/onboarding", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, complete: true }) });
-      if (displayName) setPref("displayName", displayName); // the header shows the person's name, like the owner's app
-    } catch {
-      // The welcome stays reachable from Settings; the person still gets into the app.
-    }
-    go("ready");
-  }, [go,name,local,repo,saving]);
+  // Only the explicit setup action writes. Failures remain retryable with the current choices intact.
+  const completeSetup=async()=>{
+    const displayName=name.trim()||null;
+    if(local)await repo.onboard({name:name.trim(),ensureProject:true,complete:true});
+    else {await thirtyDaysApi.bootstrap();await readJson('/api/onboarding',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({displayName,complete:true})});if(displayName)setPref('displayName',displayName);}
+    go('ready');
+  };
+  const finish=async()=>{if(saving)return;setSaving(true);setError(null);try{await completeSetup();if(step==='habits')setHabits([]);}catch{setError({step,text:'저장하지 못했어요. 다시 시도해 주세요.'});}finally{setSaving(false);}};
 
   // Ready (2026-11-25): a short summary of what was set up — the 30 days, the habits, this week — and one button into
   // the app (it used to open the app by itself after 2.6 s, before anything could be read).
@@ -244,11 +189,11 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     if (saving) return;
     setSaving(true); setError(null);
     try {
-      if(local){await repo.onboard({name:name.trim(),labels:habits,ensureProject:true});go('week');return;}
+      if(local){await repo.onboard({name:name.trim(),labels:habits,ensureProject:true});await completeSetup();return;}
       const projectId = await thirtyDaysApi.bootstrap();
-      const existing = new Set((await thirtyDaysApi.day(projectId).catch(() => null))?.items.map(item => item.label) ?? []);
+      const existing = new Set((await thirtyDaysApi.day(projectId)).items.map(item => item.label));
       for (const label of habits) if (!existing.has(label)) await thirtyDaysApi.addItem(projectId, label);
-      go("week");
+      await completeSetup();
     } catch {
       setError({ step: "habits", text: "저장하지 못했어요. 다시 시도해 주세요." });
     } finally { setSaving(false); }
@@ -260,11 +205,11 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     setSaving(true); setError(null);
     try {
       const weekStart = weekStartOf(kstToday());
-      if(local){await repo.onboard({weekStart,weekTitle:title});go('connect');return;}
+      if(local){await repo.onboard({weekStart,weekTitle:title});go('ready');return;}
       const current = await readJson<{ item?: { version?: number; body?: string; title?: string } | null }>(`/api/weekly-concepts?weekStart=${encodeURIComponent(weekStart)}`).catch(() => null);
       // Only the title is set here; a theme already written this week keeps its notes (2026-11-24).
       if (current?.item?.title !== title) await readJson("/api/weekly-concepts", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekStart, title, body: current?.item?.body ?? "", expectedVersion: current?.item?.version ?? 0 }) });
-      go("connect");
+      go("ready");
     } catch {
       setError({ step: "week", text: "저장하지 못했어요. 다시 시도해 주세요." });
     } finally { setSaving(false); }
@@ -293,58 +238,27 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     persist({ step: "connect", name, pending: "calendar" });
     window.location.assign("/api/calendar/connect");
   };
-  const back = () => go(ORDER[Math.max(0, ORDER.indexOf(step) - 1)]);
-  const progress = PROGRESS[step];
-  const shownName = name.trim();
-  const today = kstToday();
-  const md = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
+  const back=()=>go(step==='habits'?'name':step==='week'||step==='connect'?'ready':'intro');
+  const progress=PROGRESS[step],shownName=name.trim(),today=kstToday();
+  const md=(iso:string)=>`${Number(iso.slice(5,7))}.${Number(iso.slice(8,10))}`;
+  const top=step!=='intro'&&step!=='ready'?<div className="cf-top"><button type="button" className="cf-back" aria-label="이전" disabled={saving||leaving} onClick={back}><Back/></button>{progress?<div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({length:STEPS},(_,i)=><span key={i} data-on={i<progress?"":undefined} data-now={i===progress-1?"":undefined}/>)}</div>:<span className="cf-top-caption">내 리듬 더하기</span>}<button type="button" className="cf-skip" disabled={saving||leaving} onClick={()=>step==='habits'?void finish():go(step==='name'?'habits':'ready',step==='name'?'':name)}>건너뛰기</button></div>:<div className="cf-top cf-top-brand"><img src="/favicon.svg" alt="" width="26" height="26"/><span>30 Days</span><small>{step==='ready'?'나의 첫 페이지':'작은 실천, 나다운 변화'}</small></div>;
 
-  const top = progress ? (
-    <div className="cf-top">
-      <button type="button" className="cf-back" aria-label="이전" onClick={back}><Back /></button>
-      <div className="cf-progress" role="img" aria-label={`${STEPS}단계 중 ${progress}단계`}>{Array.from({ length: STEPS }, (_, i) => i + 1).map(n => <span key={n} data-on={n <= progress ? "" : undefined} data-now={n === progress ? "" : undefined} />)}</div>
-      <button type="button" className="cf-skip" onClick={() => step === "connect" ? void finish() : go(ORDER[ORDER.indexOf(step) + 1], step === "name" ? "" : name)}>건너뛰기</button>
-    </div>
-  ) : <div className="cf-top" aria-hidden="true" />;
-
-  // Every step reads the same way (2026-11-25 redesign, Gowun Dodum throughout): a small gold eyebrow, the question, then one
-  // friendly line that is "written" across after the title — the voice of someone beside you.
+  // Same reading order on each page: small chapter, question, one quiet supporting line.
   const heading = (eyebrow: string, title: React.ReactNode, hand?: string) => (
     <>
       <span className="cf-eyebrow cf-s1">{eyebrow}</span>
-      <h1 className="cf-title cf-kr cf-s2">{title}</h1>
+      <h1 tabIndex={-1} className="cf-title cf-kr cf-s2">{title}</h1>
       {hand && <p className="cf-hand cf-s3"><span>{hand}</span></p>}
     </>
   );
 
   let body: React.ReactNode;
   if (step === "intro") {
-    // A small "oh, it does that" moment (2026-11-25): three things the app does, each acting itself out — a check that
-    // ticks, this week's line writing itself, a word of encouragement popping up. Warm, short, nothing to read twice.
-    body = <>
-      <div className="cf-center"><div className="cf-stack">
-        {heading("30 Days", "하루 한 칸이면 충분해요", "30일 뒤엔 습관이 돼 있을 거예요")}
-        <ul className="cf-tour" aria-label="30 Days가 하는 일">
-          <li className="cf-tour-card cf-t1">
-            <span className="cf-demo cf-demo-cells" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
-            <span className="cf-tour-text">체크할 때마다 한 칸씩 채워져요</span>
-          </li>
-          <li className="cf-tour-card cf-t2">
-            <span className="cf-demo cf-demo-cheer" aria-hidden="true"><b>오늘도 한 칸만, 잘하고 있어요</b></span>
-            <span className="cf-tour-text">흔들리는 날엔 응원을 건네요</span>
-          </li>
-          <li className="cf-tour-card cf-t3">
-            <span className="cf-demo cf-demo-sky" aria-hidden="true"><i /><b>맑음 · 해 질 녘</b></span>
-            <span className="cf-tour-text">하늘이 시간과 날씨를 따라 바뀌어요</span>
-          </li>
-        </ul>
-      </div></div>
-      <div className="cf-actions cf-s5"><button type="button" className="cf-btn cf-btn-go" onClick={() => go("name")}>좋아요, 해볼게요<span className="cf-btn-arrow"><Arrow /></span></button></div>
-    </>;
+    body=<><div className="cf-center cf-intro"><div className="cf-stack">{heading("나를 알아가는 30일",<>하루의 작은 실천이<br/>나만의 흐름이 될 때.</>,"잘 지킨 날도, 다시 시작한 날도 모아봐요.")}<div className="cf-product-preview" dangerouslySetInnerHTML={{__html:wellnessPreview('setup')}}/></div></div><div className="cf-actions"><button type="button" className="cf-btn cf-btn-go" onClick={()=>go('name')}>좋아요, 해볼게요<span className="cf-btn-arrow"><Arrow/></span></button><p className="cf-setup-note">이름과 첫 습관, 두 가지만 골라요</p></div></>;
   } else if (step === "name") {
     body = <form onSubmit={submitName} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading("반가워요", "어떻게 불러드릴까요?", "매일 아침, 이 이름으로 인사할게요")}
+        {heading("반가워요", "어떻게 불러드릴까요?", "당신의 하루를 부를 이름")}
         <div className="cf-name cf-s4" data-filled={shownName ? "" : undefined}>
           <label htmlFor="cf-name" className="cf-sr">이름</label>
           <input id="cf-name" className="cf-field cf-field-name" type="text" autoComplete="given-name" enterKeyHint="next" maxLength={NAME_MAX} placeholder="이름" value={name} onChange={event => { setName(event.target.value); persist({ step: "name", name: event.target.value }); }} />
@@ -357,11 +271,11 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     const own = habits.filter(label => !FOCUS.some(item => item.habits.includes(label)));
     body = <>
       <div className="cf-center cf-center-top"><div className="cf-stack">
-        {heading(`Day 1 · ${md(today)}`, "어떤 습관을 키울까요?", "작게 시작할수록 오래 가요")}
-        <div className="cf-focus cf-s4" role="tablist" aria-label="분야">
-          {FOCUS.map(item => <button key={item.key} type="button" role="tab" aria-selected={item.key === focus} className="cf-focus-tab" onClick={() => setFocus(item.key)}>{item.label}{item.habits.some(label => habits.includes(label)) && <i aria-hidden="true" />}</button>)}
+        {heading(`Day 1 · ${md(today)}`, "나를 위한 작은 시작", "이어가고 싶은 것, 하나부터 골라요")}
+        <div className="cf-focus cf-s4" role="tablist" aria-label="분야" onKeyDown={event=>{const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(event.key))return;event.preventDefault();const i=FOCUS.findIndex(item=>item.key===focus),n=event.key==='Home'?0:event.key==='End'?FOCUS.length-1:(i+(event.key==='ArrowRight'?1:-1)+FOCUS.length)%FOCUS.length;setFocus(FOCUS[n].key);event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[n]?.focus();}}>
+          {FOCUS.map(item => <button key={item.key} type="button" role="tab" id={`cf-focus-${item.key}`} aria-controls="cf-habit-group" tabIndex={item.key===focus?0:-1} aria-selected={item.key === focus} className="cf-focus-tab" onClick={() => setFocus(item.key)}>{item.label}{item.habits.some(label => habits.includes(label)) && <i aria-hidden="true" />}</button>)}
         </div>
-        <div className="cf-habits cf-s4" role="group" aria-label={`${group.label} 습관`} key={group.key}>
+        <div id="cf-habit-group" className="cf-habits cf-s4" role="tabpanel" aria-labelledby={`cf-focus-${group.key}`} aria-label={`${group.label} 습관`} key={group.key}>
           {[...group.habits, ...own].map((label, i) => <button key={label} type="button" className="cf-habit" style={{ ["--i" as string]: i }} aria-pressed={habits.includes(label)} disabled={!habits.includes(label) && habits.length >= HABIT_MAX} onClick={() => toggleHabit(label)}>
             <span className="cf-habit-ico">{habits.includes(label) ? <Check /> : <HabitIcon label={label} size={18} />}</span><span className="cf-habit-label">{label}</span>
           </button>)}
@@ -373,19 +287,19 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
         </form>
       </div></div>
       <div className="cf-actions cf-s5">
-        <button type="button" className="cf-btn" disabled={!habits.length || saving} aria-busy={saving || undefined} onClick={() => void startHabits()}>{saving ? <><Spinner />준비하는 중</> : habits.length ? `${habits.length}개로 시작하기` : "1~3개를 추천해요"}</button>
+        <button type="button" className="cf-btn" disabled={!habits.length || saving} aria-busy={saving || undefined} onClick={() => void startHabits()}>{saving ? <><Spinner />준비하는 중</> : habits.length ? `${habits.length}개로 시작하기` : "첫 습관을 골라주세요"}</button>
         {error?.step === "habits" && <p className="cf-error" role="alert">{error.text}</p>}
       </div>
     </>;
   } else if (step === "week") {
     body = <form onSubmit={event => void saveWeek(event)} className="cf-step">
       <div className="cf-center"><div className="cf-stack">
-        {heading("이번 주", "이번 주의 한마디는?", "홈 맨 위에 걸어둘게요")}
+        {heading("이번 주", "이번 주, 어떤 마음으로?", "한 줄의 마음을 하루 곁에 두세요")}
         <div className="cf-name cf-name-wide cf-s4">
           <label htmlFor="cf-week" className="cf-sr">이번 주 테마</label>
           <input id="cf-week" key={WEEK_IDEAS.includes(week) ? week : "own"} className="cf-field cf-field-week" type="text" placeholder="한 단어도 좋아요" enterKeyHint="next" maxLength={WEEK_LEN} value={week} onChange={event => setWeek(event.target.value)} />
         </div>
-        {/* Suggestions as little clouds drifting on the sky (2026-11-26, user); the chosen one turns violet. */}
+
         <div className="cf-ideas cf-clouds cf-s4" role="group" aria-label="추천">
           {WEEK_IDEAS.map((idea, i) => <CloudChip key={idea} label={idea} index={i} on={week === idea} onPick={() => setWeek(idea)} />)}
         </div>
@@ -396,10 +310,10 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
       </div>
     </form>;
   } else if (step === "connect") {
-    // Weather and Google Calendar on one page (2026-11-26): a row each with its own button; 시작하기 works either way.
+    // Optional, explicitly initiated connections after the saved setup.
     body = <>
       <div className="cf-center"><div className="cf-stack">
-        {heading("마지막", "함께 볼 것을 켜 둘까요?", "언제든 내 정보에서 바꿀 수 있어요")}
+        {heading("내 하루와 연결", "하루의 배경을 더해요", "필요할 때, 가볍게 켜두세요")}
         <ul className="cf-conn cf-s4">
           <li className="cf-conn-row" style={{ ["--i" as string]: 0 }} data-done={place === "done" || undefined}>
             <span className="cf-conn-ico" aria-hidden="true">{ICONS.place}</span>
@@ -414,20 +328,19 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
               : <button type="button" className="cf-mini cf-conn-btn" disabled={local||calendar === "busy"} aria-busy={calendar === "busy" || undefined} onClick={connectCalendar}>{local?"로그인 후 연결":calendar === "busy" ? <Spinner /> : "연결"}</button>}
           </li>
         </ul>
-        {error?.step === "connect" ? <p className="cf-error cf-s4" role="alert">{error.text}</p>
-          : !local && calendar !== "done" && <p className="cf-foot cf-conn-foot cf-s4">Google에서 ‘확인되지 않은 앱’이 보이면 ‘고급’ → ‘이동’을 눌러 주세요</p>}
+        {error?.step === "connect" && <p className="cf-error cf-s4" role="alert">{error.text}</p>}
       </div></div>
-      <div className="cf-actions cf-s5"><button type="button" className="cf-btn cf-btn-go" onClick={() => void finish()}>시작하기<span className="cf-btn-arrow"><Arrow /></span></button></div>
+      <div className="cf-actions cf-s5"><button type="button" className="cf-btn cf-btn-go" disabled={saving} onClick={() => void finish()}>돌아가기<span className="cf-btn-arrow"><Arrow /></span></button></div>
     </>;
   } else {
     body = <>
       <div className="cf-center cf-center-top"><div className="cf-stack">
-        {heading(shownName ? `Day 1 · ${shownName}` : "Day 1", "30일이 시작됐어요", "오늘이 첫 번째 칸이에요")}
+        {heading(shownName ? `Day 1 · ${shownName}` : "Day 1", "당신의 리듬이 시작돼요", "완벽한 30일보다, 나다운 하루부터")}
         <div className="cf-letter cf-s4">
           <p className="cf-letter-dates"><span>{md(summary?.start ?? today)}</span><i aria-hidden="true" /><span>{md(summary?.end ?? addDays(today, 29))}</span></p>
           <div className="cf-cells" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} data-today={i === 0 || undefined}>{i === 0 && <><b /><b /><b /><b /><b /></>}</i>)}</div>
-          {(summary?.items.length ? summary.items : habits).length > 0 && <ul className="cf-letter-list">
-            {(summary?.items.length ? summary.items : habits).slice(0, 6).map((label, i) => <li key={label} style={{ ["--i" as string]: i }}><span className="cf-habit-ico"><HabitIcon label={label} size={16} /></span>{label}</li>)}
+          {(summary ? summary.items : habits).length > 0 && <ul className="cf-letter-list">
+            {(summary ? summary.items : habits).slice(0, 6).map((label, i) => <li key={label} style={{ ["--i" as string]: i }}><span className="cf-habit-ico"><HabitIcon label={label} size={16} /></span>{label}</li>)}
           </ul>}
           {week.trim() && <p className="cf-letter-week"><span>이번 주</span>{week.trim()}</p>}
           {/* How a day goes (2026-11-26, user: "add the instructions onboarding needs"): three moments, in order. */}
@@ -441,23 +354,17 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
           </div>
         </div>
       </div></div>
-      <div className="cf-actions cf-s5"><button type="button" className="cf-btn" onClick={() => window.location.assign(local?"/guest":"/")}>첫 하루 시작하기</button></div>
+      <div className="cf-ready-options"><button type="button" onClick={()=>go('week')}>이번 주 한마디 <Arrow/></button>{!local&&<button type="button" onClick={()=>go('connect')}>날씨 · 캘린더 <Arrow/></button>}</div><div className="cf-actions"><button type="button" className="cf-btn cf-btn-go" onClick={() => window.location.assign(local?"/guest":"/")}>첫 하루 시작하기<span className="cf-btn-arrow"><Arrow/></span></button></div>
     </>;
   }
 
   return (
     <div className="cf-root" data-onboarding-step={step} lang="ko" data-private-shell-loading={ready ? undefined : ""} data-sunny={place === "done" || undefined}>
-      {/* 2026-11-24 (user: "onboarding in the same mood"): Home's dusk sky and landscape behind every step. */}
-      <div className="cf-sky" aria-hidden="true">
-        <span className="cf-sun" /><span className="cf-cloud cf-cloud1" /><span className="cf-cloud cf-cloud2" />
-        <Scenery className="cf-land" animated view="330 0 560 200" />
-        <span className="cf-floor" />
-        <span className="fx-bokeh cf-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
-      </div>
+      <style>{WELLNESS_PREVIEW_CSS}</style><div className="cf-sky" aria-hidden="true"/>
       <main className="cf-main" data-leaving={leaving ? "" : undefined} key={step}>
         {top}
-        {error?.step==="intro"&&<p className="cf-error" role="alert">{error.text}</p>}
-        {body}
+        {error?.step===step&&step!=="habits"&&step!=="week"&&step!=="connect"&&<p className="cf-error" role="alert">{error.text}</p>}
+        {loadFailed?<div className="cf-center"><button type="button" className="cf-btn" onClick={()=>location.reload()}>다시 불러오기</button></div>:body}
       </main>
     </div>
   );
