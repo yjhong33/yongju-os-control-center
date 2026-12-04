@@ -1,4 +1,5 @@
 ## Latest: product refinement, 2026-12-04
+Deployed runtime source: `072c89700347b57f198c43c09ae1393ae711d5cc` on both personal/friends release branches. Verified result: `TASKS/2026-12-04-product-onboarding-result.md`.
 Owner rejected the AI-looking ORBIT decoration. Current implementation contract: [PRODUCT-2026-12-04.md](PRODUCT-2026-12-04.md), task `TASKS/2026-12-04-product-onboarding.md`, branch `codex/product-onboarding`. Native labelled habit example replaces generated sculpture; no repeated curve art,22px/500 titles and14px body, functional colour only. Keep original four-step flow and backend safety unchanged. Read the task result for verified release source. Do not restore older ORBIT graphics based on the history below.
 
 # Curlio Onboarding — Implementation Handoff
