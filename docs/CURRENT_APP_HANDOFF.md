@@ -59,3 +59,7 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 2026-12-04 협업 확인: `claude/friendly-ptolemy-37h1pi`에는 별도 launch/brand/scene 작업이 진행 중이다 (마지막 조회 d8cb6f1). 해당 미배포 변경을 병합하거나 덮어쓰지 않았다. 일반 Claude 채팅에 저장소 접근이 없다면 이 문서를 파일로 첨부한다.
 
 현재 구현/검증 작업: `codex/arrival-next-round-profile`, `TASKS/2026-12-04-arrival-next-round-profile.md` 및 result. 배포 증거가 갱신될 때까지 위의 마지막 확인 배포를 현재 활성화 상태로 취급한다.
+
+## 최신 온보딩 작업 (2026-12-04)
+
+`codex/wellness-onboarding`, `TASKS/2026-12-04-wellness-onboarding.md` 및 result, `docs/onboarding/WELLNESS-2026-12-04.md` 참고. 시작 기준99a24d4의 새 아이콘/밝은 런치/프로젝트 안정화 변경을 보존했다. 첫 방문은 산 풍경과 미네랄 톤, 가입 전 세 가지 기록 예시를 네이티브 radio로 전환한다. 이름+첫 습관 두 질문 뒤 실제 저장 요약으로 진행하고 주간 한마디/연결은 선택 사항이다. 옛 구름/고운돋움/4단계 구도로 되돌리지 않는다. 게스트/계정 상태 분리, 기존 OAuth 복원, 오류 재시도와 실제 데이터는 유지한다. 배포 활성화 증거는 result를 확인한다.

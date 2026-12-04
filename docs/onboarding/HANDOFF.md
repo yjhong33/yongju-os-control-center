@@ -1,5 +1,7 @@
 # Curlio Onboarding — Implementation Handoff
 
+**Current owner revision (2026-12-04):** Read [WELLNESS-2026-12-04.md](WELLNESS-2026-12-04.md) first. The latest scenic/mineral design and two core setup questions supersede the older four-step flow, cloud motifs and design HTML below. Existing API/OAuth/data contracts remain.
+
 `design/` 폴더의 6개 `.dc.html`이 시각 기준(source of truth)이다.
 이 파일들은 디자인 툴 전용 포맷(`<x-dc>`, `{{hole}}`, `<sc-if>`, `class Component extends DCLogic`)이므로 **그대로 복사하지 말고**, 마크업·인라인 스타일·SVG 경로·문구를 참고해 React 컴포넌트로 재구현한다.
 
