@@ -129,3 +129,11 @@ html[data-motion="reduce"] .pf-avatar-badge[data-new], html[data-motion="reduce"
 /* Seventeen badges (2026-11-30): three to a row on phones, a little tighter. */
 .pf-badges { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
 .pf-badges li { padding: 12px 6px; }
+/* Photo credits (2026-12-04): the Home/cover landscapes are licensed Wikimedia Commons photos. */
+.pf-credits { display: flex; flex-direction: column; gap: 12px; }
+.pf-credits-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pf-credits-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--v2-line, rgb(255 255 255 / .08)); }
+.pf-credits-list li:first-child { border-top: 0; }
+.pf-credits-place { font-size: 14px; color: var(--v2-text); }
+.pf-credits-meta { font-size: 12px; color: var(--v2-text-3); }
+.pf-credits-meta a { color: inherit; text-underline-offset: 2px; min-height: 24px; }

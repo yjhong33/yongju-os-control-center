@@ -86,3 +86,7 @@ The insight grip keeps its invisible full-width 44px hit area. The global button
 ### Home concept row and journal — 2026-12-03
 
 Remove the secondary gauge context caption and reduce its block by the matching 19px while retaining the arc, percentage and Today label. The weekly label, concept and separate 44px pencil share one centred row. Editing replaces the text in place with a transparent 16px input and check control; it adds no container, preserves metadata with versioned saves, supports Escape and returns focus to the pencil. Text navigation opens /weekly as a read-only, date-grouped journal over muted meadow imagery. Past titles remain visible together; body/reflection details expand without reinstating the old editing form. Other project/preview editors keep their contract.
+
+### Real landscape rotation — owner revision 2026-12-04
+
+Home and project covers rotate one real photograph per app launch (Hallasan's Baengnokdam, the Jungfrau region): the owner found generated scenes too fantastical. Photos are freely licensed Wikimedia Commons files, cropped to 2:3 portrait and resized to 1024×1536 WebP; author, licence and source for each live in `lib/ui/scenes.mjs` and are listed on Profile → 사진 출처 ("cropped" noted as the modification). CC BY-SA files stay under the same licence. The pick happens before first paint (no image swap), is kept for the session and avoids repeating the previous launch. Bright skies receive a top shade and a soft text halo so white hero text stays readable.

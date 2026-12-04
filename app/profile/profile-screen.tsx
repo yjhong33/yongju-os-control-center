@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
+import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Mountains, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
 import CalendarSheet from "../components/v2/calendar/calendar-sheet";
 import { Group, NavRow } from "../components/v2/settings/settings-list";
@@ -12,6 +12,7 @@ import { notify } from "../components/v2/notice";
 import { saveCurrentLocation, upgradeGenericLabel } from "../components/v2/weather/current-location";
 import { IS_FRIENDS, THIRTY_DAYS_NAME } from "@/lib/app-edition.mjs";
 import { dateLocale } from "@/lib/ui-locale.mjs";
+import { SCENES } from "@/lib/ui/scenes.mjs";
 
 /** The friends' app, where the invite code lives (docs/FRIENDS_DEPLOY.md). */
 const FRIENDS_ORIGIN = "https://curlio.yongju5138.workers.dev";
@@ -94,6 +95,7 @@ export default function ProfileScreen() {
   // Invite (2026-11-25, user: "let me open the invite code"): a sheet shows the link itself, with Copy and Share. The
   // personal app has no invite code (it lives on the friends' Worker), so there it opens the friends' app's own sheet.
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null | undefined>(undefined);
   const invite = async () => {
     setInviteOpen(true); setInviteLink(undefined);
@@ -185,7 +187,19 @@ export default function ProfileScreen() {
           <NavRow icon={UserPlus} tone="mint" label={t("Invite a friend", "친구 초대하기")} onClick={() => void invite()} />
           <NavRow icon={DownloadSimple} tone="grey" label={t("My records", "내 기록")} value={t("Backup", "백업")} href="/settings#backup" />
           <NavRow icon={GearSix} tone="grey" label={t("All settings", "전체 설정")} href="/settings" />
+          <NavRow icon={Mountains} tone="sky" label={t("Photo credits", "사진 출처")} onClick={() => setCreditsOpen(true)} />
         </Group>
+        {creditsOpen && <CalendarSheet label={t("Photo credits", "사진 출처")} onClose={() => setCreditsOpen(false)} className="pf-credits-sheet">
+          <div className="pf-credits">
+            <h2 className="pf-invite-title">{t("Photo credits", "사진 출처")}</h2>
+            <ul className="pf-credits-list">
+              {SCENES.map(scene => <li key={scene.file}>
+                <span className="pf-credits-place">{t(scene.en, scene.ko)}</span>
+                <span className="pf-credits-meta"><a href={scene.source} target="_blank" rel="noopener noreferrer">{scene.author}</a> · <a href={scene.licenseUrl} target="_blank" rel="noopener noreferrer">{scene.license}</a> · {t("cropped", "잘라서 사용")}</span>
+              </li>)}
+            </ul>
+          </div>
+        </CalendarSheet>}
         {inviteOpen && <CalendarSheet label="친구 초대" onClose={() => setInviteOpen(false)} className="pf-invite-sheet">
           <div className="pf-invite">
             <h2 className="pf-invite-title">친구 초대 링크</h2>
