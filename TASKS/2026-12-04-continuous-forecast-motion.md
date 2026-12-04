@@ -1,5 +1,5 @@
 # Continuous history and forecast reveal
-Status: Ready
+Status: Done
 
 Owner: circled forecast dashes and final marker must continue the historical graph animation. One visual reveal from history through current point into forecast; reverse scroll hides forecast first. Preserve dashed styling, actual values, forecast meaning and reduced motion. Existing personal Worker only. Required: project/type/build, actual history/forecast intermediate-frame regression and reduced motion, UI audits.
 
