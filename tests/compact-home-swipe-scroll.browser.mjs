@@ -29,6 +29,8 @@ try{
   await field.blur();await saved;assert.ok(await field.evaluate(el=>el.readOnly));assert.equal((await api(`/api/life/30days/projects/${pid}/day?date=${shift(-1)}`)).reflection.body,body);await p.screenshot({path:`${out}/reflection-${width}-${locale}.png`});
   await swipe(field,1);await p.locator('.v2-home-todo[data-day=today] .v2-home-todo-list').waitFor();await cd.detach();
   await p.goto(origin+`/projects/30days?id=${pid}`);const habit=p.locator('.insight-teaser[data-topic=habits]');await habit.waitFor();await habit.scrollIntoViewIfNeeded();await p.waitForTimeout(250);
+  // Editorial arrivals (M4) move text briefly; measure the settled layout.
+  await p.waitForFunction(()=>!document.querySelector('[data-ed-s="in"]'),null,{timeout:8000});
   const geometry=await p.locator('.insight-teaser').evaluateAll(es=>es.map(el=>({topic:el.dataset.topic,height:el.offsetHeight,overflow:el.scrollHeight>el.clientHeight+1})));assert.ok(Math.abs(geometry.find(g=>g.topic==='habits').height-geometry.find(g=>g.topic==='trend').height)<=1&&geometry.every(g=>!g.overflow),JSON.stringify(geometry));
   assert.equal(await habit.locator('.insight-teaser-title').innerText(),locale==='ko'?'자리잡는 습관':'Habits taking root');
   const graph=p.locator('.insight-teaser[data-topic=recovery] svg[data-scroll-reveal]');await graph.waitFor({state:'attached'});

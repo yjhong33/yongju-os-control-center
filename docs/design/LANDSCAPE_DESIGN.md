@@ -90,3 +90,12 @@ Remove the secondary gauge context caption and reduce its block by the matching 
 ### Real landscape rotation — owner revision 2026-12-04
 
 Home and project covers rotate one real photograph per app launch (Hallasan's Baengnokdam, the Jungfrau region): the owner found generated scenes too fantastical. Photos are freely licensed Wikimedia Commons files, cropped to 2:3 portrait and resized to 1024×1536 WebP; author, licence and source for each live in `lib/ui/scenes.mjs` and are listed on Profile → 사진 출처 ("cropped" noted as the modification). CC BY-SA files stay under the same licence. The pick happens before first paint (no image swap), is kept for the session and avoids repeating the previous launch. Bright skies receive a top shade and a soft text halo so white hero text stays readable.
+
+## Editorial arrivals — owner revision 2026-12-04
+
+Reference: Oura "Blood Pressure Signals" screen video ("smooth, varied, especially how things appear — apply it across
+the app"). `app/components/v2/editorial-motion.tsx` + `editorial-motion.css` give every reading block one ordered,
+once-only arrival when it crosses the shared lower arrival line: eyebrow/date → headline (top-down soft sweep, blur to
+sharp) → figures counting up from zero → body → actions. Chip and tab rows glide in from the right, to-do cells rise
+together, the rose horizon behind a finding rises and glows, and Home/teaser scenery settles from a closer, softer view.
+Charts keep SurfaceMotion's own timing; nothing animates layout, rewinds, or plays under Reduce Motion (rules M4).

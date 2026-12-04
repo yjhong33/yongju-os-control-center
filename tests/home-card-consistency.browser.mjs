@@ -74,6 +74,8 @@ try{
   const cards=p.locator('.v2-project-card');const sampled=[];for(let i=0;i<await cards.count();i++){const card=cards.nth(i);if(!await card.locator('.v2-goal-cells,.v2-30d-home-progress').count())continue;sampled.push(await card.evaluate(el=>{const top=el.querySelector('.v2-project-card-top').getBoundingClientRect(),grid=el.querySelector('.v2-goal-cells,.v2-30d-home-progress').getBoundingClientRect();return grid.top-top.bottom;}));}
   assert.ok(sampled.length>=2);assert.ok(Math.max(...sampled)-Math.min(...sampled)<1.1,`Projects gaps ${sampled}`);
   const style=await cards.first().evaluate(el=>getComputedStyle(el).backgroundImage);assert.match(style,/radial-gradient/);assert.match(style,/linear-gradient/);
+  // Editorial arrivals (M4) move text briefly; measure the settled layout.
+  await p.waitForFunction(()=>!document.querySelector('[data-ed-s="in"]'),null,{timeout:8000});
   for(const card of await cards.all()){const boxes=await card.evaluate(el=>{const c=el.getBoundingClientRect(),p=el.querySelector('.v2-project-percent').getBoundingClientRect(),r=el.querySelector('[data-fact=resources]').getBoundingClientRect();return{inset:c.right-p.right,bottom:c.bottom-p.bottom,clear:p.left-r.right};});assert.ok(boxes.inset>=10&&boxes.bottom>=10&&boxes.clear>=8,JSON.stringify(boxes));}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.screenshot({path:`${out}/projects-${width}-${locale}${large?'-large':''}.png`,fullPage:true});if(width===390&&locale==='ko'&&!large){
    await p.goto(origin);const live=p.locator(`.v2-pj-card[data-project-row="${pid}"] .v2-project-percent`);await live.waitFor();
