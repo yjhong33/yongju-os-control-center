@@ -1,7 +1,7 @@
 # Codex Result Report — wellness-onboarding
 
 ## Outcome
-- 상태: Implementation and all local verification complete; release pending.
+- 상태: Completed — both personal and friends releases and UI audits verified.
 - Scenic mineral first contact now demonstrates three illustrative insight views before setup. Core setup is two questions; optional intention/connections follow the saved first-day summary.
 
 ## 변경 파일
@@ -34,7 +34,7 @@
 - [x] Guest/account contracts, data and provider choices retained; retry/drafts safe.
 - [x] Responsive/keyboard/safe-area/reduced checks and screenshot review.
 - [x] Final UI audits.
-- [ ] Actual authorized release proof.
+- [x] Actual authorized release proof.
 
 ## 가정 / 잔여 위험
 Illustrations show example data, visibly marked. Performance work removes the onboarding-specific custom font payload and keeps public welcome native/data-free; no conversion/A-B or real-device performance claim. Browser fixtures are synthetic, not physical iPhone or the owner's private data. Direct live HTTP checks may remain unavailable under this execution network's domain policy; CI activation proof is recorded separately.
@@ -46,3 +46,14 @@ Same already authorized personal beta/friends Workers, no main push, schema, aut
 Record final audits and exact release source/Worker/run on working branch, avoiding documentation-only deploy loops.
 
 Initial CI47307996324 correctly blocked activation: 872/873 tests passed; one old assertion parsed a removed onboarding font URL. The assertion now verifies no unnecessary font request while retaining the existing font allowlist and protected sibling-path checks. The entire shared-access file passes6/6 on the unchanged built runtime. No app code was changed for this correction; final CI rerun required.
+
+## Verified personal release
+- Source `aac299b93996f26e3e7c27b6cdffacdc0f8b7be5`.
+- Worker `50d93300-cb8c-46f0-aac9-ab7e2dfc4668` passed Secret/D1 validation for that exact source; activation and private-access check success.
+- https://github.com/yjhong33/yongju-os-control-center/actions/runs/47309372890 , job144960488767, 873 tests /873 pass /0 fail.
+- UI https://github.com/yjhong33/yongju-os-control-center/actions/runs/47309372975 : success.
+- Personal URL https://yongju-os-private-trial.yongju5138.workers.dev/ .
+- Friends https://github.com/yjhong33/yongju-os-control-center/actions/runs/47310553858 , job144964496074 : success, 7/7 tests, bundle check passed, no migrations to apply.
+- Friends Worker `da566167-b3c1-4d1a-a8e4-739523db8fea`, same source `aac299b93996f26e3e7c27b6cdffacdc0f8b7be5`.
+- URL https://curlio.yongju5138.workers.dev/ ; existing account replay https://curlio.yongju5138.workers.dev/onboarding?again=1 (explicit setup actions retain original project/records).
+- Friends UI https://github.com/yjhong33/yongju-os-control-center/actions/runs/47310553745 : success. Source fixed on both deployment refs; proof-only successor stays on codex/wellness-onboarding.

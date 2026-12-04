@@ -19,7 +19,7 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 마지막 명령은 이 인계 문서가 모바일 배포 브랜치에 반영된 이후 사용한다. 진행 중 작업 문서는 `codex/arrival-next-round-profile`에서도 확인할 수 있다. 로컬 작업을 지우는 reset/강제 checkout은 필요하지 않다.
 - 새 작업은 최신 개인용 배포 소스에서 독립 `claude/<task-id>` 브랜치와 전용 worktree로 시작한다. 기존 작업 폴더에 변경이 있다면 덮어쓰거나 강제 reset하지 않는다.
 - 이전 Codex 완료 작업: `codex/flying-habit-icons`, `TASKS/2026-12-04-flying-habit-icons.md`. 아이콘 비행 구현·로컬 검증·개인용 배포가 완료됐다. 같은 TASK의 result에 증거가 있다. 새 작업 전 원격 ref / Actions를 다시 확인한다.
-- 최신 확인된 개인용: `b0916e2f677bf7beda1892ff774402f7cf9ec0f7` (Worker `a3802ee4-b081-4f3f-aa60-13c6db7a9393`, Actions `47260796876`, 871/871 테스트 통과). 친구용: `7c7757866ebd947e1fffe6727bc76ba9bf9271b4`. 이 값은 인계 작성 기준이며 새로운 배포가 있으면 원격 소스가 우선한다.
+- 최신 확인된 개인용·친구용 소스: **`aac299b93996f26e3e7c27b6cdffacdc0f8b7be5`**. 개인 Worker `50d93300-cb8c-46f0-aac9-ab7e2dfc4668`, Actions `47309372890` (873/873), UI `47309372975` 성공. 친구 Worker `da566167-b3c1-4d1a-a8e4-739523db8fea`, Actions `47310553858` (7/7 및 bundle), UI `47310553745` 성공. 새 배포가 있으면 원격 소스와 활성화 결과가 우선한다.
 
 ## 먼저 읽기
 
@@ -56,10 +56,12 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 
 같은 파일을 두 에이전트가 동시에 덮어쓰지 않는다. 진행 중 브랜치를 확인하고 필요한 변경만 통합한다. main 직접 push/강제 push/새 자원/스키마·인증 변경은 이 인계로 승인되지 않는다. 개인용은 검증된 소스를 전용 배포 브랜치에 fast-forward하고 실제 활성화까지 확인한다. 친구용은 별도 사용자 요청과 기존 친구 배포 계약을 따른다. 대화 기억만으로 최신 코드와 배포 완료를 가정하지 않는다.
 
-2026-12-04 협업 확인: `claude/friendly-ptolemy-37h1pi`에는 별도 launch/brand/scene 작업이 진행 중이다 (마지막 조회 d8cb6f1). 해당 미배포 변경을 병합하거나 덮어쓰지 않았다. 일반 Claude 채팅에 저장소 접근이 없다면 이 문서를 파일로 첨부한다.
+2026-12-04 협업 확인: `claude/friendly-ptolemy-37h1pi` 마지막 조회773e0c4. 이미 배포된99a24d4 아이콘/밝은 런치/프로젝트 안정화를 새 온보딩의 기준으로 보존했다. 별도 미배포 변경은 병합하거나 덮어쓰지 않았다. 일반 Claude 채팅에 저장소 접근이 없다면 이 문서를 파일로 첨부한다.
 
-현재 구현/검증 작업: `codex/arrival-next-round-profile`, `TASKS/2026-12-04-arrival-next-round-profile.md` 및 result. 배포 증거가 갱신될 때까지 위의 마지막 확인 배포를 현재 활성화 상태로 취급한다.
+이전 완료: `codex/arrival-next-round-profile` 및 해당 TASK/result. 최신 완료는 아래 온보딩 작업과 같은 TASK/result를 따른다.
 
 ## 최신 온보딩 작업 (2026-12-04)
 
 `codex/wellness-onboarding`, `TASKS/2026-12-04-wellness-onboarding.md` 및 result, `docs/onboarding/WELLNESS-2026-12-04.md` 참고. 시작 기준99a24d4의 새 아이콘/밝은 런치/프로젝트 안정화 변경을 보존했다. 첫 방문은 산 풍경과 미네랄 톤, 가입 전 세 가지 기록 예시를 네이티브 radio로 전환한다. 이름+첫 습관 두 질문 뒤 실제 저장 요약으로 진행하고 주간 한마디/연결은 선택 사항이다. 옛 구름/고운돋움/4단계 구도로 되돌리지 않는다. 게스트/계정 상태 분리, 기존 OAuth 복원, 오류 재시도와 실제 데이터는 유지한다. 배포 활성화 증거는 result를 확인한다.
+
+온보딩 배포와 개인 접근 보호 검사를 확인했다. 결과 증거만 담은 후속 커밋은 `codex/wellness-onboarding` 작업 브랜치에 남겨 재배포를 유발하지 않는다.
