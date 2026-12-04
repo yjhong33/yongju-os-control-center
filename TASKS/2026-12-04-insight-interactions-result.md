@@ -31,3 +31,6 @@ Status: verification/release in progress. Scope is the six requested project/Hom
 
 ## External effects/authorization
 Existing explicit authorization covers screenshots then personal/friends Workers. No main merge, force push, new resource/cost or messages to others. Proof-only successor stays on the working branch after release.
+
+## Server gate follow-up
+Initial source06155e8 stopped before activation:873/874 tests passed; the raw-Hangul source scanner requires a per-module registration for bilingual UI and the new explorer was not registered. Added its single explicit entry with the same rationale as existing bilingual modules; no scan thresholds or product code changed. Nine focused localisation/wave tests pass and the rebuilt account browser suite passes Korean plus English range/actions/readout/current/future status. Same-runtime source UI run47378629767 passed. Release retries the full server gate on the successor source.
