@@ -1,7 +1,7 @@
 # Codex Result Report — insight interactions
 
 ## Outcome
-Status: verification/release in progress. Scope is the six requested project/Home/insight refinements, preserving the deferred onboarding and existing data/API/permission contracts.
+Status: Completed. Scope is the six requested project/Home/insight refinements, preserving the deferred onboarding and existing data/API/permission contracts.
 
 ## Changed files
 - Goal summary: remove the unexplained weekly mini-bars and unused styling.
@@ -24,7 +24,7 @@ Status: verification/release in progress. Scope is the six requested project/Hom
 ## Acceptance
 - [x] Six requested behaviors implemented without onboarding changes.
 - [x] Real rendered review and focused functional checks.
-- [ ] Final source UI audits and authorized same-target rollout.
+- [x] Final source UI audits and authorized same-target rollout.
 
 ## Assumptions and limits
 52% means the displayed completion percentage, as stated to the owner while optional calendar-fraction clarification remains unanswered. All records/screenshots use isolated synthetic fixtures. Touch behavior is Chromium/CDP plus preserved native iOS paths; no physical-iPhone or real OAuth claim. No schema, new resources, AI calls, account scope or real-user record writes.
@@ -34,3 +34,19 @@ Existing explicit authorization covers screenshots then personal/friends Workers
 
 ## Server gate follow-up
 Initial source06155e8 stopped before activation:873/874 tests passed; the raw-Hangul source scanner requires a per-module registration for bilingual UI and the new explorer was not registered. Added its single explicit entry with the same rationale as existing bilingual modules; no scan thresholds or product code changed. Nine focused localisation/wave tests pass and the rebuilt account browser suite passes Korean plus English range/actions/readout/current/future status. Same-runtime source UI run47378629767 passed. Release retries the full server gate on the successor source.
+
+## Verified release proof
+Deployed source: `885b48b84863c05d08ccd086043e66265d0d7cb1` on both existing release branches. Runtime code is unchanged from06155e8; the successor adds the localisation registry and English browser coverage. No force push/main merge.
+
+| Target | Run/job | Verified result |
+|---|---|---|
+| Personal | [47380641467](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47380641467), job145207494240 | Success;874/874,0 failures; source/Secret/D1 gate, activation and private-access steps pass. Worker `4a23f4cc-abf3-4a79-b186-7af8ff398d51`. |
+| Personal source UI | [47380641642](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47380641642) | Success. Final source UI polish and spacing; local design audit and focused interaction suites retained. |
+| Friends | [47380833993](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47380833993), job145208183181 | Success;7/7 access tests, bundle pass, no migrations to apply; Worker `e34782e5-b18e-4fe2-92b9-92a9190cf02b`, curlio deployment confirmed. |
+| Friends source UI | [47380833954](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47380833954) | Success. |
+
+Personal: https://yongju-os-private-trial.yongju5138.workers.dev/
+Friends: https://curlio.yongju5138.workers.dev/
+Screens shown before promotion: `.sites-runtime/insight-interactions/collection-390-motion.png`, `explore-390-motion.png`, `goal-390-motion.png`; `.sites-runtime/project-glyphs/edit-390-ko.png`. Additional320Large/1440/reduced evidence remains in the same interaction directory. Final English/Korean browser suite and9 focused localisation/wave tests pass. The final rebuilt fast-popup-return regression passes twice in succession.
+
+No remaining requested implementation/release work. This proof-only successor stays on `codex/insight-interactions`; do not trigger another release for documentation.
