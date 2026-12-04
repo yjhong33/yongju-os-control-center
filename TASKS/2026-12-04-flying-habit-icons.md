@@ -1,5 +1,5 @@
 # Flying habit icons
-Status: Ready
+Status: Done
 
 Owner: Habit-taking-root glyphs fly with the leading edge of each earned curved ribbon; complete this graph slightly below viewport center. Preserve truthful earned-only geometry, same card size, fixed completed state, other charts' center completion and reduced motion.
 
