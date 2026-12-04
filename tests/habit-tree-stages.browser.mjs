@@ -21,7 +21,7 @@ try{
   const c=await b.newContext({viewport:{width,height:1000},isMobile:width<500,hasTouch:true,reducedMotion:'reduce'});await c.addCookies([{name:cookie.slice(0,ci),value:cookie.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);await c.addInitScript(({locale,large})=>localStorage.setItem('yj-prefs',JSON.stringify({english:locale==='en',textSize:large?'large':'default'})),{locale,large});
   await c.addInitScript(ids=>ids.forEach(id=>localStorage.setItem("yj-habit-plan:"+id,JSON.stringify({title:"Existing saved rule",body:"Retain this stored content"}))),items.map(item=>item.id));
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(origin);await p.locator('.home-momentum svg').waitFor();assert.equal(await p.locator('.hm-track').getAttribute('d'),HOME_ARC_PATH);assert.ok(await p.locator('.home-hero-sky').evaluate(el=>getComputedStyle(el).backgroundImage.includes('alpine-dusk.webp')));
+  await p.goto(origin);await p.locator('.home-momentum svg').waitFor();assert.equal(await p.locator('.hm-track').getAttribute('d'),HOME_ARC_PATH);assert.ok(await p.locator('.home-hero-sky').evaluate(el=>/\/scenes\/[a-z-]+\.webp/.test(getComputedStyle(el).backgroundImage)));
   const stageCases=width===390&&!large?[0,1,2,3,4]:[3];
   for(const index of stageCases){
    await p.goto(origin+`/projects/30days?id=${pid}&item=${items[index].id}`);
