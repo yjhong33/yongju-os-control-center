@@ -1,7 +1,7 @@
 # Codex Result Report — settled-insight-motion
 
 ## Outcome
-- 상태: Partial — local checks passed; personal activation pending.
+- 상태: Completed — personal release activated.
 - Pattern light starts 88px above target (previously 28px), lands over 1800ms; completed reveals remain fixed when scrolling back.
 
 ## 변경 파일
@@ -20,7 +20,7 @@
 
 ## 완료조건 판정
 - [x] Higher endpoint arrival and once-only progress without rollback.
-- [ ] Final checks and personal release activation.
+- [x] Final checks and personal release activation.
 
 ## 가정
 - Remove rollback throughout shared scroll motion; a newly mounted route/tab still gets its normal entry playback.
@@ -32,4 +32,4 @@
 - Existing personal Worker only. No data/schema/auth/resources/permissions changes. Friends unchanged. No secrets saved.
 
 ## 후속 작업
-- Record final checks and active version proof.
+- Source bd0ff16179f33b85094bf2fc5244aa345d1955b1, personal Worker d75ef904-255f-42b4-adde-4684ed70c82b. Actions run 47258151619 / job 144790613563: 871/871 tests, Secret/D1 binding and private access checks passed. UI run 47258151678 passed. Personal deploy branch verified at this source; friends remains 7c7757866ebd947e1fffe6727bc76ba9bf9271b4.

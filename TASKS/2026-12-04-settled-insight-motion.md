@@ -1,5 +1,5 @@
 # Settled insight motion
-Status: Ready
+Status: Done
 
 Owner: pattern endpoint descends from higher up. Remove reverse/rollback effects: scroll reveals advance once and keep their completed state on reverse scrolling. Preserve center landing, static pattern wave, popup sequencing and full offscreen sheet dismissal. Existing personal release only, no schema/auth/resource changes.
 
