@@ -1,4 +1,5 @@
 "use client";
+import PatternRecordExplorer from "./pattern-record-explorer";
 import RecordDiscovery from "./record-discovery";
 import InsightSummary from "./insight-summary";
 import InsightExplorer,{dismissInsight} from "./insight-explorer";
@@ -91,7 +92,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     const order: readonly ("date" | "weekday" | "weather")[] = local ? ["date", "weekday"] : ["date", "weekday", "weather"];
     const step = (dir: -1 | 1) => setTrendView(view => { const next = order[order.indexOf(view) + dir]; if (!next) return view; setTrendDir(dir); return next; });
     let g: { x: number; y: number; t: number; lock: "x" | "y" | null } | null = null;
-    const start = (e: TouchEvent) => { g = null; if (e.touches.length !== 1) return; const p = e.touches[0]; if (p.clientX < 16 || p.clientX > innerWidth - 16) return; g = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null }; };
+    const start = (e: TouchEvent) => { g = null; if ((e.target as Element).closest("[data-chart-scrub]")) return; if (e.touches.length !== 1) return; const p = e.touches[0]; if (p.clientX < 16 || p.clientX > innerWidth - 16) return; g = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null }; };
     const move = (e: TouchEvent) => {
       if (!g || e.touches.length !== 1) { g = null; return; }
       const p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
@@ -140,7 +141,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   }, [opened, experiment.id, today]);
   const freshLabel = (key: string) => (fresh.includes(key) ? t("New", "새로 열림") : undefined);
 
-  const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
@@ -156,7 +156,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section ref={trendCard} data-insight="trend" data-no-swipe="" className="v2-panel v2-30d-panel v2-landscape-chart v2-30d-trend-card" aria-labelledby={sid("ins-trend")}
-      onPointerDown={e => { if (e.pointerType === "mouse" && e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerDown={e => { if (!(e.target as Element).closest("[data-chart-scrub]") && e.pointerType === "mouse" && e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={e => { const s0 = trendStart.current; trendStart.current = null; if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTrend(dx < 0 ? 1 : -1); }}>
       <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
@@ -164,19 +164,13 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별{fresh.includes("weekday") && <><i className="v2-30d-new-dot" aria-hidden="true" /><span className="v2-sr-only">{t(", new", ", 새로 열림")}</span></>}</button>
         {!local && <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => pickTrend("weather")}>날씨별</button>}
       </div>
-      <div key={trendView} className="v2-30d-trend-body" data-dir={trendDir || undefined}>
+      <div key={`${trendView}:${period}`} className="v2-30d-trend-body" data-dir={trendDir || undefined}>
       {trendView === "weather" ? <WeatherPattern weather={weather} daily={daily} /> : trendView === "date" ? <>
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
           <span>{trend.delta >= 5 ? "최근 3일이 그 전보다 올랐어요. 잘 지켜가고 있어요!" : trend.delta <= -5 ? "최근 3일이 그 전보다 내려갔어요. 오늘 하나만 먼저 지켜볼까요?" : "최근 3일이 그 전과 비슷해요. 꾸준히 이어가고 있어요."}</span>
         </p> : <Gate have={daily.filter(d => d.rate !== null).length} need={TREND_MIN_DAYS} label={t("Trend", "추세")} onExample={showExample?.("trend")} />}
-        <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
-          <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
-          {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * Math.min(65, 1400 / daily.length)}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
-          {trend.movingAvg.some(p => p.avg !== null) && <svg className="v2-30d-trendline" viewBox={`0 0 ${daily.length} 100`} preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={trend.movingAvg.map((p, i) => p.avg === null ? null : `${i + 0.5},${100 - p.avg}`).filter(Boolean).join(" ")} vectorEffect="non-scaling-stroke" />
-          </svg>}
-        </div>
+        <PatternRecordExplorer daily={daily.map(d=>{const states=record.items.filter(i=>activeIds.includes(i.itemId)).map(i=>i.byDate[d.date]);return {...d,done:states.filter(s=>s==='done').length,eligible:states.filter(s=>s==='done'||s==='missed').length};})} movingAvg={trend.movingAvg} onOpenDay={local?undefined:date=>{dismissInsight();onOpenDay(date);}}/>
         <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
         {daily.length <= 14 && <div className="v2-30d-axis-wd" aria-hidden="true" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = new Date(`${d.date}T00:00:00Z`).getUTCDay(); return <span key={d.date} data-wd={w === 0 ? "sun" : w === 6 ? "sat" : undefined}>{WEEKDAY_SUN[w]}</span>; })}</div>}
         {weather.kind === "ready" && daily.length <= 14 && <div className="v2-30d-axis-wx" aria-label="날씨" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = weather.byDate[d.date]; return <span key={d.date} title={w ? `${Math.round(w.tempMin)}° / ${Math.round(w.tempMax)}°${w.sunshineHours !== null ? ` · 햇빛 ${w.sunshineHours}시간` : ""}${w.precipitationMm > 0 ? ` · ${w.precipitationMm}mm` : ""}` : undefined}>{w ? <WeatherIcon w={w} /> : <i aria-hidden="true" />}</span>; })}</div>}

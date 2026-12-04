@@ -22,6 +22,15 @@ try{await h.login();
  const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
  for(const path of pages){
   await p.goto(origin+path);await p.waitForTimeout(2600);
+  // Measure settled geometry, not a finite entrance frame. Keep all controls and thresholds unchanged.
+  // Offscreen/paused chart reveals and infinite weather/breathing are intentionally not waited on.
+  await p.waitForFunction(()=>!document.getAnimations().some(a=>{
+   if(a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)return false;
+   const el=a.effect?.target;if(!(el instanceof Element))return false;
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+   return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&s.display!=='none'&&s.visibility!=='hidden';
+  }),{},{timeout:10000});
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const issues=await p.evaluate(()=>{
    const vis=e=>{const shut=e.closest('details:not([open])');if(shut&&!e.closest('summary'))return false;const r=e.getBoundingClientRect();const cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05;};
    const boxy=e=>{const cs=getComputedStyle(e);const rad=parseFloat(cs.borderTopLeftRadius)||0;const bg=cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.backgroundImage!=='none';const bd=parseFloat(cs.borderTopWidth)>0;const sh=cs.boxShadow!=='none';return rad>=8&&(bg||bd||sh);};

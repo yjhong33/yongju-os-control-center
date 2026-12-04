@@ -1,0 +1,60 @@
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {chromium} from 'playwright';
+import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
+const origin='http://127.0.0.1:5627',out='.sites-runtime/insight-interactions';mkdirSync(out,{recursive:true});
+const h=await oidcWorkerFixture({origin,port:5627,bindings:{ONBOARDING_GATE:'off'}});let browser;
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),shift=n=>new Date(Date.parse(today+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const api=async(path,body)=>{const r=await h.fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});assert.ok(r.ok);return r.json();};
+try{
+ await h.login();await api('/api/life/personal-os/bootstrap',{clientMutationId:crypto.randomUUID()});
+ const made=await api('/api/life/30days/projects',{title:'Daily project',start:shift(-21),end:shift(8),items:[{label:'기상 직후 물'},{label:'손톱 물어뜯지 않기'},{label:'운동'}],clientMutationId:crypto.randomUUID()}),pid=made.challenge.id,items=made.items;
+ const owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(items[0].id).first();
+ await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE project_id=?').bind(shift(-21)+'T00:00:00+09:00',pid).run();
+ const checks=[];for(let i=0;i<3;i++)for(let n=0;n<21;n++)if(i===0?![4,11,17].includes(n):i===1?[0,3,5,7,9,11,13,16,19].includes(n):[1,3,6,9,13,18].includes(n))checks.push(h.db().prepare('INSERT INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,items[i].id,shift(n-21),shift(n-21)+'T09:00:00+09:00'));
+ await h.db().batch(checks);
+ const goal=(await api('/api/life',{type:'project',title:'McKinsey'})).item.id;
+ const detailGoal=await(await h.fetch(`/api/projects/${goal}`)).json();
+ const goalPeriod=await h.fetch(`/api/projects/${goal}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({expectedVersion:detailGoal.item.version,periodStart:shift(-30),targetDate:shift(-7)})});assert.ok(goalPeriod.ok);
+ for(let n=0;n<3;n++)await api(`/api/projects/${goal}/steps`,{clientId:crypto.randomUUID(),title:`계획 검토 ${n+1}`,makeNext:n===2});
+ await h.db().prepare("UPDATE project_steps SET status='done' WHERE project_id=? AND id IN (SELECT id FROM project_steps WHERE project_id=? ORDER BY position LIMIT 2)").bind(goal,goal).run();
+ browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});const ck=h.session().split(';')[0],ci=ck.indexOf('=');
+
+
+ for(const {width,mode} of [{width:390,mode:'motion'},{width:320,mode:'app'},{width:1440,mode:'system'}].filter(x=>!process.env.INTERACTION_CASE||String(x.width)===process.env.INTERACTION_CASE)){
+ const c=await browser.newContext({viewport:{width,height:900},isMobile:width<800,hasTouch:true,reducedMotion:mode==='system'?'reduce':'no-preference'});await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);if(mode==='app')await c.addInitScript(()=>localStorage.setItem('yj-prefs',JSON.stringify({reduceMotion:true,textSize:'large'})));
+ const p=await c.newPage(),errors=[];if(width<800){const safe=await c.newCDPSession(p);await safe.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});}p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(origin+`/projects/30days?id=${pid}`);const wave=p.locator('.insight-teaser[data-topic=trend] .insight-wave-immersive');await wave.scrollIntoViewIfNeeded();const light=wave.locator('.insight-wave-arrival');await light.waitFor();
+ const anchor=await light.evaluate(el=>({progress:Number(el.dataset.progress),left:parseFloat(el.style.left)}));assert.equal(anchor.progress,52,'fixture reproduces the requested52% case');assert.ok(Math.abs(anchor.progress-anchor.left)<.001,JSON.stringify(anchor));assert.equal(await wave.locator('.discovery-wave-draw').evaluate(el=>el.getAnimations().length),0,'wave never reveals or hides while the light lands');
+ if(mode==='motion'){
+  await p.waitForTimeout(200);await p.evaluate(()=>{window.__lightStarts=[];document.addEventListener('culio-chart-start',e=>{if(e.target.matches('.insight-wave-immersive'))window.__lightStarts.push({time:performance.now(),href:location.href});});});await p.locator('.v2-tabs a[href="/"]').click();await p.locator('.v2-root[data-screen=home]').waitFor();const returnAt=await p.evaluate(()=>performance.now());await p.goBack();await wave.waitFor();await wave.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.waitForTimeout(150);
+  const replay=await light.evaluate(el=>({animations:el.getAnimations().map(a=>({state:a.playState,time:a.currentTime,start:a.startTime})),state:el.closest('[data-motion-state]')?.getAttribute('data-motion-state'),route:location.href,visit:document.querySelector('.v2-root')?.outerHTML.slice(0,250)}));await p.screenshot({path:out+'/return-debug.png'});const starts=await p.evaluate(()=>window.__lightStarts);assert.ok(starts.some(s=>s.time>=returnAt),JSON.stringify({replay,starts,returnAt}));assert.ok(replay.animations.some(a=>a.state==='running'&&Number(a.time)<1800),JSON.stringify(replay));
+ }
+ await p.waitForTimeout(mode==='motion'?2700:100);assert.equal(parseInt(await p.locator('.insight-teaser[data-topic=trend] .insight-teaser-number').innerText()),anchor.progress,'reentry count-up restores the original data target');await p.screenshot({path:out+`/collection-${width}-${mode}.png`});
+ await p.locator('.insight-teaser[data-topic=trend]').click();const detail=p.locator('.insight-chapter-detail'),range=detail.getByRole('slider',{name:'일별 기록 탐색'});await range.waitFor();
+ const bar=detail.locator('.v2-30d-bar[data-level]').first();
+ for(let n=0;n<3;n++){
+  await detail.getByRole('tab',{name:'요일별',exact:true}).click();await detail.getByRole('tab',{name:'날짜별',exact:true}).click();
+  if(mode==='motion'){const a=await bar.evaluate(el=>el.getAnimations().map(a=>({state:a.playState,time:a.currentTime})));assert.ok(a.some(a=>a.state==='running'&&Number(a.time)<1000),JSON.stringify(a));}
+ }
+ await detail.getByRole('button',{name:'이번 주',exact:true}).click();await detail.getByRole('button',{name:'전체',exact:true}).click();if(mode==='motion')assert.ok(await bar.evaluate(el=>el.getAnimations().some(a=>a.playState==='running'&&Number(a.currentTime)<1000)),'period reentry replays the whole graph');await range.focus();await p.keyboard.press('End');assert.match(await range.getAttribute('aria-valuetext'),/예정/);assert.equal(await detail.locator('.pattern-record-cursor i').count(),0,'future is never plotted as an observed zero');assert.ok(await detail.getByRole('button',{name:'기록 보기',exact:true}).isDisabled());
+ await p.keyboard.press('Home');assert.match(await range.getAttribute('aria-valuetext'),/11\.|12\./);await p.keyboard.press('ArrowRight');assert.equal(await range.inputValue(),'2');
+ const before=Number(await range.inputValue()),r=await range.boundingBox(),touch=await c.newCDPSession(p);const y=r.y+r.height*.7;
+ await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*.3,y}]});for(let n=1;n<=5;n++){await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+r.width*(.3+.4*n/5),y}]});await p.waitForTimeout(25);}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();
+ assert.ok(Number(await range.inputValue())>before,'touch scrubbing selects real dates');assert.equal(await detail.locator('.v2-30d-trend-seg [aria-selected=true]').innerText(),'날짜별','chart inspection does not also switch graph types');
+ await range.focus();await p.keyboard.press('Home');for(let n=0;n<14;n++)await p.keyboard.press('ArrowRight');const chosen=await detail.locator('.pattern-record-explorer').getAttribute('data-selected-date');assert.equal(chosen,shift(-7));
+ assert.equal(await detail.locator('.pattern-record-readout strong').innerText(),(await range.getAttribute('aria-valuetext')).split(' · ').slice(1).join(' · '),'interactive readout always shows the selected original value');await range.blur();await p.waitForTimeout(mode==='motion'?2800:100);await p.screenshot({path:out+`/explore-${width}-${mode}.png`});
+ if(mode==='motion'){
+  const modal=p.locator('.v2-pos-sheet[open]');
+  for(let visit=0;visit<2;visit++){
+   await p.getByRole('button',{name:'상세 닫기',exact:true}).click();await modal.waitFor({state:'hidden'});await wave.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.waitForTimeout(120);
+   const state=await wave.getAttribute('data-motion-state');assert.equal(state,'playing','a previous visit completion cannot prematurely finish the new visit');
+   await p.locator('.insight-teaser[data-topic=trend]').click({force:true});await range.waitFor();
+   assert.ok(await bar.evaluate(el=>el.getAnimations().some(a=>a.playState==='running')),'popup reopening restarts its complete sequential chart');
+  }
+  await range.focus();await p.keyboard.press('Home');for(let n=0;n<14;n++)await p.keyboard.press('ArrowRight');
+ }
+ await detail.getByRole('button',{name:'기록 보기',exact:true}).click();await p.waitForFunction(date=>location.search.includes('tab=log')&&new URL(location.href).searchParams.get('date')===date,chosen);await p.goto(origin+`/projects?id=${goal}`);await p.locator('.v2-goal-ring').waitFor();await p.waitForTimeout(1800);assert.equal(await p.locator('.v2-goal-bars').count(),0,'unexplained weekly mini-bars removed');assert.match(await p.locator('.v2-goal-ring').innerText(),/67%/);await p.screenshot({path:out+`/goal-${width}-${mode}.png`});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.deepEqual(errors,[]);await c.close();console.log('PASS',width,mode,'percentage light, cached return, repeated graph replay, native touch/keyboard search, future honesty and exact record drill-in');
+ }
+}catch(e){for(const c of browser?.contexts()??[])for(const p of c.pages()){console.log('FAIL PAGE',await p.evaluate(()=>({path:location.pathname,title:document.title,screen:document.querySelector('.v2-root')?.getAttribute('data-screen')})).catch(()=>null));await p.screenshot({path:out+'/failure.png'}).catch(()=>{});}throw e;}finally{await browser?.close();await h.close();}

@@ -1,0 +1,12 @@
+# Insight interaction/replay refinement
+
+Owner paused onboarding and requested fixes to project/Home/insight UI. Do not change onboarding in this task.
+
+- Remove goal summary's unexplained last-six-weeks mini-bars. Keep the actual completed-task ring/count, deadline, progress cells and next action.
+- Home uses native, non-passive horizontal touch ownership on its stage. Reading a reflection permits day/page swipes; focused editing and vertical scrolling retain native behavior. Mouse/pointer alternatives remain, swipe cannot become a note/check tap, both motion-reduction preferences are respected.
+- Pattern artwork stays static and retains actual closed observations and unknown gaps. Its decorative light lands at the requested horizontal completion percentage (52% →52%); contour interpolation matches the existing cubic path.0/100 keep the white core optically inset. The owner was asked whether they intended the project calendar fraction instead; in the absence of a reply, the explicit52% example is the stated reversible default. No percentage or record has been changed.
+- A presentation visit includes route/query return, BFCache return and returning from the collection modal. Reset finite chart/editorial ownership for that visit; scrolling never rolls back or repeatedly retriggers it. Interrupted count-ups restore their original targets before cleanup. Live chart readouts are excluded from decorative counting. Date/weekday/weather and period filters remount the full sequential timeline.
+- Five existing stored colour keys remain valid. Restore rose as Aurora; brighten the palette and name choices Glacier/Lagoon/Dune/Iris/Aurora consistently. No enum, DB or API changes. Colours are project identity, not health/status.
+- Pattern detail is the first home for the owner's interactive-reference direction: native touch/keyboard range, exact selected date/rate/done/eligible, previous/next and an explicit original-day record link. Local examples do not expose account links or fetch APIs. Today/future/unknown remain explicit states, never fabricated0%. Iris/blue glow follows only the selected observation. Plot dragging searches dates; graph-type swiping remains available outside the plot.
+
+Evidence and release proof: `TASKS/2026-12-04-insight-interactions-result.md`. Synthetic screenshots in `.sites-runtime/insight-interactions/`, colour editor in `.sites-runtime/project-glyphs/`.

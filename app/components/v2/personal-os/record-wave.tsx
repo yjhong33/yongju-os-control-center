@@ -1,14 +1,15 @@
 "use client";
 import {useId} from 'react';
-import {observedWaveWindow} from '@/lib/personal-os/record-wave.mjs';
+import {observedWaveWindow,waveProgressPoint} from '@/lib/personal-os/record-wave.mjs';
 import {useT} from '../settings/preferences';
 type Point={date:string;done:number;total:number;rate:number|null};
 const md=(d:string)=>`${Number(d.slice(5,7))}.${Number(d.slice(8))}`;
 /** A textured blue landscape made from the actual closed daily completion values. */
-export default function RecordWave({points,compact=false,immersive=false}:{points:Pick<Point,'date'|'rate'>[];compact?:boolean;immersive?:boolean}){
+export default function RecordWave({points,compact=false,immersive=false,progress}:{progress?:number|null;points:Pick<Point,'date'|'rate'>[];compact?:boolean;immersive?:boolean}){
  const id=useId(),t=useT(),view=immersive?observedWaveWindow(points):points,known=view.filter(p=>p.rate!==null);
  if(!known.length)return null;
  const x=(i:number)=>immersive?(view.length===1?292:i*292/(view.length-1)):12+i*296/Math.max(1,view.length-1),y=(n:number)=>142-n*1.12;
+ const light=progress===undefined?undefined:waveProgressPoint(view,progress);
  const latest=known.at(-1)!,endpoint={x:x(view.length-1),y:y(latest.rate!)};
  const runs:Array<Array<{x:number;y:number}>>=[];let run:Array<{x:number;y:number}>=[];
  view.forEach((p,i)=>{if(p.rate===null){if(run.length)runs.push(run);run=[];}else run.push({x:x(i),y:y(p.rate)});});if(run.length)runs.push(run);
@@ -33,7 +34,7 @@ export default function RecordWave({points,compact=false,immersive=false}:{point
    </g>
    <text x="2" y="18">100%</text><text x="2" y="158">0</text>
   </svg>
-  {immersive&&<span className="insight-wave-arrival" style={{left:`${endpoint.x/320*100}%`,top:`${endpoint.y/180*100}%`}} aria-hidden="true"><span className="insight-wave-endpoint"/></span>}
+  {immersive&&light!==null&&<span className="insight-wave-arrival" data-progress={progress} style={{left:light&&light.x<3?'3px':light&&light.x>317?'calc(100% - 3px)':`${(light??endpoint).x/320*100}%`,top:`${(light??endpoint).y/180*100}%`}} aria-hidden="true"><span className="insight-wave-endpoint"/></span>}
   {compact&&!immersive&&<><span className="insight-wave-axis-top" aria-hidden="true">100%</span><span className="insight-wave-axis-bottom" aria-hidden="true">0</span></>}
   <figcaption><span>{t('Daily completion','일별 실천율')} · {known.length}{t(' recorded days','일 기록')}</span><span className="v2-num">{md(view[0].date)}–{md(view.at(-1)!.date)}</span></figcaption>
  </figure>;

@@ -20,8 +20,8 @@ export const SECTION_LABEL_KO: Record<SectionKey, string> = { today: "오늘 일
 // Ten icons (2026-11-23, user request): the project form shows them in a row that scrolls sideways.
 export const ICON_PRESETS = ["folder", "briefcase", "book", "flask", "target", "sprout", "heart", "dumbbell", "lightbulb", "plane"] as const;
 const STORED_COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
-export const COLOR_PRESETS = ["blue", "green", "amber", "violet"] as const;
-export const visibleColor = (color:ColorPreset):ColorPreset => color === "rose" ? "amber" : color;
+export const COLOR_PRESETS = ["blue", "green", "amber", "violet", "rose"] as const;
+export const visibleColor = (color:ColorPreset):ColorPreset => color;
 export type IconPreset = (typeof ICON_PRESETS)[number];
 export type ColorPreset = (typeof STORED_COLOR_PRESETS)[number];
 export type Appearance = { iconPreset: IconPreset | null; colorPreset: ColorPreset | null };
@@ -34,7 +34,7 @@ export const ICONS: Record<IconPreset, { icon: LucideIcon; label: string }> = {
   lightbulb: { icon: ProjectGlyphs.lightbulb, label: "Idea" }, plane: { icon: ProjectGlyphs.plane, label: "Travel" },
 };
 /** Colour names as shown to people (the stored enum stays the contract's). */
-export const COLORS: Record<ColorPreset, string> = { blue: "Mist", green: "Moss", amber: "Sand", violet: "Stone", rose: "Sand" };
+export const COLORS: Record<ColorPreset, string> = { blue: "Glacier", green: "Lagoon", amber: "Dune", violet: "Iris", rose: "Aurora" };
 
 type Phase = "idle" | "loading" | "ready" | "missing" | "schema_required" | "failed";
 type Snapshot = { phase: Phase; item: DisplaySettings | null; code?: string };

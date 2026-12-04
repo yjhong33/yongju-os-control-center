@@ -32,7 +32,7 @@ function scanPalette(){
  const mineralPast=(el,v)=>{
   if(!el.matches('.v2-30d-home-progress i[data-state="past"]'))return false;
   const card=el.closest('.v2-30d-pj[data-pc]');if(!card)return false;
-  const expected={blue:'#81969e',green:'#879c92',amber:'#a99c86',violet:'#96929f',rose:'#a99c86'};
+  const expected={blue:'#9fbdd4',green:'#9bcbbb',amber:'#d1bc98',violet:'#b6a5d7',rose:'#d8acbf'};
   if(getComputedStyle(el).getPropertyValue('--pc').trim().toLowerCase()!==expected[card.dataset.pc])return false;
   const probe=document.createElement('span');probe.style.cssText='display:none;background:color-mix(in srgb,var(--pc) 55%,var(--v2-line))';el.parentElement.append(probe);const match=getComputedStyle(probe).backgroundColor===v;probe.remove();return match;
  };
@@ -111,6 +111,7 @@ function scanEnglish(){
  const ok=/^(Google|Gmail|Notion|LAM|Day|W\d+|AM|PM|KST|OK|iPhone|Android|Safari|Chrome|Days?|Project|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|PDF|URL|AI|ChatGPT|Claude|Curlio|YONGJU|OS|CC|BY|Open|Meteo|Yongju|Hong)\.?$/;
  const found=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){const t=n.textContent.trim();if(!t || /^(James Clear|Will Durant|Matt Cutts|Lally et al\., 2010|Gollwitzer & Sheeran, 2006)$/.test(t))continue;const el=n.parentElement;if(!el||el.closest('script,style,[aria-hidden="true"],.v2-sr-only,[lang="en"]:not(html),input,textarea'))continue;
+  if(el.closest('.v2-preset-name')&&/^(Glacier|Lagoon|Dune|Iris|Aurora)$/.test(t))continue;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||Number(cs.opacity)===0)continue;
   const words=t.match(/[A-Za-z][A-Za-z’']+/g)??[];if(words.some(x=>!ok.test(x)))found.add(t.slice(0,80));}
  return [...found];

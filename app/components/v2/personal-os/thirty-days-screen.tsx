@@ -13,7 +13,7 @@ import { lineForDay } from "../mentor/mentor";
 import { COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset, type IconPreset } from "../home/display-settings";
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
 // Korean colour names, as in Edit project (project-form.tsx).
-const COLOR_KO: Record<ColorPreset, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
+const COLOR_KO: Record<ColorPreset, string> = { blue: "Glacier", green: "Lagoon", amber: "Dune", violet: "Iris", rose: "Aurora" };
 
 /** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 60 days replaces
  *  66 (2026-11-26, user: "기간이 66일이 아니라 60일"). Months count calendar months from the start. */

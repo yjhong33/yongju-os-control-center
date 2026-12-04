@@ -1,3 +1,6 @@
+## Latest interaction refinement — 2026-12-04
+Owner paused onboarding. Current task: `TASKS/2026-12-04-insight-interactions.md`; implementation contract: `docs/design/INSIGHT_INTERACTIONS_2026-12-04.md`; result/release proof: `TASKS/2026-12-04-insight-interactions-result.md`. Branch `codex/insight-interactions`, based on the verified072c897 runtime plus proof-onlyfe6407e. Remove unexplained goal mini-bars; native Home reflection touch; percentage-contour light; per-visit replay with authoritative count restoration and stale-completion guard; five brighter named project colours; interactive daily record plot with local iris/blue glow. No onboarding, schema or API change. Do not restore older once-per-mount or rollback behavior from the history below.
+
 # Curlio — 30 Days Project 개발 핸드오프
 
 > 대상: Codex(백엔드·API·DB·테스트) / Claude(프런트엔드 UI)

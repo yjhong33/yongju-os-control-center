@@ -96,7 +96,7 @@ const dayTitle = (date: string, today: string, en = false) => {
  * same without the gesture. Today and yesterday can be checked (the record screen's rule); older days are read-only.
  */
 const kstHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"; } catch { return false; } };
 
 /**
  * Several habit challenges (2026-11-25, user: "오늘 지킨 일 should show each challenge — swipe sideways from the 30-day one
@@ -387,6 +387,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const leaveTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const down = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if(event.pointerType === "touch")return;
     g.current=null;
     suppressNoteClick.current=0;
     const active=document.activeElement;
@@ -405,19 +406,46 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     // Follows the finger; at the very first or last page it gives way only a little.
     if (s.lock === "x") setDrag(canStep(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
   };
-  const up = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const s = g.current; g.current = null;
-    if (!s || s.lock !== "x") { setDrag(0); return; }
+  const finishSwipe = (dx:number,elapsed:number) => {
     suppressNoteClick.current=performance.now()+500;
-    const dx = event.clientX - s.x, speed = Math.abs(dx) / Math.max(1, event.timeStamp - s.t);
-    const dir: 1 | -1 = dx < 0 ? 1 : -1;
-    if ((Math.abs(dx) > 56 || (Math.abs(dx) > 20 && speed > 0.35)) && canStep(dir)) {
-      if (reduceMotion()) { setDrag(0); step(dir); return; }
-      setLeaving(dir);
-      window.clearTimeout(leaveTimer.current);
-      leaveTimer.current = window.setTimeout(() => { setDrag(0); setLeaving(null); step(dir); }, 150);
-    } else setDrag(0);
+    const speed=Math.abs(dx)/Math.max(1,elapsed),dir:1|-1=dx<0?1:-1;
+    if((Math.abs(dx)>56||(Math.abs(dx)>20&&speed>.35))&&canStep(dir)){
+      if(reduceMotion()){setDrag(0);step(dir);return;}
+      setLeaving(dir);window.clearTimeout(leaveTimer.current);
+      leaveTimer.current=window.setTimeout(()=>{setDrag(0);setLeaving(null);step(dir);},180);
+    }else setDrag(0);
   };
+  const up = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const s=g.current;g.current=null;if(!s||s.lock!=="x"){setDrag(0);return;}
+    finishSwipe(event.clientX-s.x,event.timeStamp-s.t);
+  };
+  const swipeActions=useRef({canStep,finishSwipe,leaving});swipeActions.current={canStep,finishSwipe,leaving};
+  // Native non-passive touch ownership survives iOS pointercancel on an idle textarea.
+  // Only a deliberate horizontal drag is claimed; vertical scrolling and focused editing stay native.
+  const swipeStage=useCallback((stage:HTMLDivElement|null)=>{
+    if(!stage)return;
+    let touch:{x:number;y:number;t:number;lock:"x"|"y"|null}|null=null;
+    const start=(e:TouchEvent)=>{
+      touch=null;suppressNoteClick.current=0;
+      if(e.touches.length!==1||swipeActions.current.leaving)return;
+      const field=(e.target as Element).closest('input,textarea,[contenteditable=true]');
+      if(field&&(!field.matches('textarea')||(!((field as HTMLTextAreaElement).readOnly)&&document.activeElement===field)))return;
+      const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:performance.now(),lock:null};
+    };
+    const move=(e:TouchEvent)=>{
+      if(!touch||e.touches.length!==1)return;
+      const p=e.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
+      if(!touch.lock&&(Math.abs(dx)>8||Math.abs(dy)>8)){touch.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';if(touch.lock==='x')setEnter(null);}
+      if(touch.lock!=='x')return;
+      if(e.cancelable)e.preventDefault();
+      suppressNoteClick.current=performance.now()+500;
+      setDrag(swipeActions.current.canStep(dx<0?1:-1)?dx:dx*.25);
+    };
+    const end=(e:TouchEvent)=>{const s=touch;touch=null;if(!s||s.lock!=='x'||e.changedTouches.length!==1){setDrag(0);return;}if(e.cancelable)e.preventDefault();swipeActions.current.finishSwipe(e.changedTouches[0].clientX-s.x,performance.now()-s.t);};
+    const cancel=()=>{touch=null;setDrag(0);};
+    stage.addEventListener('touchstart',start,{passive:true});stage.addEventListener('touchmove',move,{passive:false});stage.addEventListener('touchend',end,{passive:false});stage.addEventListener('touchcancel',cancel,{passive:true});
+    return()=>{stage.removeEventListener('touchstart',start);stage.removeEventListener('touchmove',move);stage.removeEventListener('touchend',end);stage.removeEventListener('touchcancel',cancel);};
+  },[]);
 
   if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">{t("To do", "오늘 지킨 일")}</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
   if (!today && !settled) return <TodoWait />;
@@ -459,7 +487,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
       onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
-    <div className="v2-home-todo-stage" data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
+    <div ref={swipeStage} className="v2-home-todo-stage" onClickCapture={event=>{if(performance.now()<suppressNoteClick.current){event.preventDefault();event.stopPropagation();}}} data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
       if ((event.target as Element).closest("input,textarea:not([readonly]),[contenteditable=true]")) return;
       if (event.key === "ArrowRight" && canStep(1)) { event.preventDefault(); step(1); }
       else if (event.key === "ArrowLeft" && canStep(-1)) { event.preventDefault(); step(-1); }

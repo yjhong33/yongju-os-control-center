@@ -213,18 +213,18 @@ html[data-motion="reduce"] .insight-teaser-scene { transition:none; transform:no
 
 /* Four low-chroma mineral families; retired rose retains its saved key in the sand family. */
 html[data-theme] .v2-root[data-design="landscape"] {
- --v2-pc-blue:#81969e; --v2-pc-blue-ink:#becdd1;
- --v2-pc-green:#879c92; --v2-pc-green-ink:#bfcec5;
- --v2-pc-amber:#a99c86; --v2-pc-amber-ink:#d1c9bb;
- --v2-pc-violet:#96929f; --v2-pc-violet-ink:#ccc8d1;
- --v2-pc-rose:var(--v2-pc-amber); --v2-pc-rose-ink:var(--v2-pc-amber-ink);
+ --v2-pc-blue:#9fbdd4; --v2-pc-blue-ink:#c5dce9;
+ --v2-pc-green:#9bcbbb; --v2-pc-green-ink:#c5e8da;
+ --v2-pc-amber:#d1bc98; --v2-pc-amber-ink:#e7d8bd;
+ --v2-pc-violet:#b6a5d7; --v2-pc-violet-ink:#d8c9ee;
+ --v2-pc-rose:#d8acbf; --v2-pc-rose-ink:#eed0dc;
 }
-html[data-theme] .v2-root[data-design="landscape"] .v2-preset-row:not(.v2-preset-scroll) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-row:not(.v2-preset-scroll) { grid-template-columns:repeat(5,minmax(0,1fr)); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset { min-width:44px; border-color:transparent; background:transparent; box-shadow:none; padding:8px 2px; gap:8px; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face {
  width:34px; height:34px; border-radius:50%; background:color-mix(in srgb,var(--pc) 14%,var(--v2-bg)); color:var(--pc-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 12%,transparent); transition:background-color 220ms ease,box-shadow 220ms ease;
 }
-html[data-theme] .v2-root[data-design="landscape"] .v2-preset-color { background:color-mix(in srgb,var(--pc) 58%,var(--v2-bg)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-color { background:var(--pc); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-face { box-shadow:0 0 0 2px var(--v2-surface),0 0 0 3px var(--pc-ink); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-name { font-weight:500; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face > svg { stroke-width:1.35; }
@@ -573,3 +573,24 @@ html[data-motion="reduce"] .ii-finish-bar :is(.ii-finish-done,.ii-finish-proj) {
 .record-discovery .discovery-title-row:has(.v2-sr-only) { min-height:0; height:0; margin:0; }
 html[data-theme] .v2-root[data-design="landscape"] #thirty-panel-insights .record-discovery { margin-top:0; margin-bottom:8px; }
 .discovery-card-head .discovery-kicker { align-self:flex-start; margin-top:2px; }
+
+/* A local iris/blue halo follows the inspected observation; the rest of the app stays mineral. */
+.pattern-record-explorer { margin-top:16px; }
+.pattern-record-readout { display:flex; align-items:center; gap:3px; min-height:58px; }
+.pattern-record-readout > button { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:44px; min-height:44px; border:0; border-radius:50%; padding:8px; background:none; color:#c8b6ee; }
+.pattern-record-readout > button:disabled { opacity:.3; }
+.pattern-record-readout output { display:flex; flex-direction:column; gap:5px; min-width:0; flex:1; color:var(--v2-text); font-size:13px; line-height:20px; }
+.pattern-record-readout output small { color:var(--v2-text-3); font-size:11px; }
+.pattern-record-readout output strong { color:#d6bcf6; font-size:19px; line-height:25px; font-weight:400; }
+.pattern-record-readout > .pattern-record-open { border-radius:99px; font-size:12px; color:var(--v2-text-2); padding:8px 10px; }
+.pattern-record-plot { position:relative; isolation:isolate; }
+.pattern-record-aura { position:absolute; inset:-36px -6px -8px; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 100px 120px at var(--cursor-x) 80%,rgb(155 78 231 / .22),transparent 85%),radial-gradient(ellipse 160px 130px at var(--cursor-x) 88%,rgb(75 108 202 / .15),transparent 90%); transition:background-position 120ms ease; }
+.pattern-record-plot .v2-30d-bars { margin-top:24px; }
+html[data-theme] .v2-root .pattern-record-plot .v2-30d-bar[data-selected][data-level] { background:linear-gradient(to top,#9b83cb,#dbc5fb); box-shadow:0 0 18px rgb(173 111 236 / .23); }
+.pattern-record-cursor { position:absolute; top:0; bottom:0; left:var(--cursor-x); width:1px; background:linear-gradient(to bottom,rgb(216 185 253 / .1),rgb(216 185 253 / .7)); pointer-events:none; }
+.pattern-record-cursor i { position:absolute; left:-3px; width:7px; height:7px; border-radius:50%; transform:translateY(50%); background:#f1e5ff; box-shadow:0 0 0 5px rgb(188 133 240 / .15),0 0 16px #b685ee; }
+.pattern-record-range { position:absolute; inset:0; width:100%; height:100%; min-height:104px; margin:0; opacity:0; touch-action:pan-y; cursor:crosshair; }
+.pattern-record-focus { position:absolute; inset:-5px; border-radius:9px; pointer-events:none; }
+.pattern-record-range:focus-visible + .pattern-record-focus { outline:2px solid #c4a4e9; outline-offset:0; }
+@media(prefers-reduced-motion:reduce) { .pattern-record-aura { transition:none; } }
+html[data-motion="reduce"] .pattern-record-aura { transition:none; }
