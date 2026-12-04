@@ -79,8 +79,8 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 - **V5 Landscape mode** (2026-12-01, supersedes the illustrated moon clock): the mountain scene stays dark; no Day/Auto choice or sunset-driven theme switch. Weather effects remain. Scenery and data share a backdrop, while semantic checks and calendar dates stay readable.
 - **V6 App icon = Home gauge over the ridge** (2026-12-04 owner choice "B", supersedes the lavender tile): favicon, header
   icon, installed-app/maskable PNGs and Android splash share `public/favicon.svg` artwork — alpine dusk sky, two mineral
-  ridges, mint→white 72% arc with a faint remainder and a glowing head dot. Start screen and sign-in landing use the bare
-  gauge mark in white on the same dusk ground; `30 DAYS` wordmark is light (300) tracked capitals. Never a black or violet tile.
+  ridges, mint→white 72% arc with a faint remainder and a glowing head dot. Sign-in landing uses the bare gauge mark in white on
+  the dusk ground; the start screen is a bright, fresh morning sky (owner: "상쾌하게 시작") with deep-teal mark and ink; `30 DAYS` wordmark is light (300) tracked capitals. Never a black or violet tile.
 - **V8 Nothing drawn over the status bar.** No top blur or fade layer when scrolling — content simply scrolls under
   the status bar (2026-11-30: a grey fog band, then a glass blur, then "상단 블러기능 삭제해줘").
 - **V9 Selected states are in the palette too**: segments, toggles and chips use violet-tinted fills in both themes

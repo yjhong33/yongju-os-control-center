@@ -29,9 +29,10 @@ export const launch: { done: boolean; t0?: number; bar?: string | null } = { don
 // home-indicator strips with the background-color of the fixed element touching that edge, not with its gradient. So the
 // ground's colour is the sky's top colour, and a fixed base band at the foot carries the ridge's bottom colour (the far,
 // mid and near layers over the sky's last stop): each strip continues the picture next to it.
-// 2026-12-04: the app icon's alpine dusk (mineral teal sky warming at the horizon) instead of the old violet night.
-const GROUND = "#1f4556 linear-gradient(180deg, #1f4556 0%, #3c6577 46%, #5f7f8a 66%, #2b4953 82%, #101b20 100%)";
-export const LAUNCH_BASE = "#101b20";
+// 2026-12-04 (owner: "brighter — start the day fresh"): a clear morning sky with a soft sun haze above the lockup, the
+// icon's mineral ridges at the foot; ink is deep teal on the light sky.
+const GROUND = "radial-gradient(70% 42% at 50% 34%, rgba(255, 255, 255, 0.5), transparent 70%), #6fa3c4 linear-gradient(180deg, #6fa3c4 0%, #9cc4d9 40%, #cfe3e8 66%, #e6eee9 78%, #e6eee9 100%)";
+export const LAUNCH_BASE = "#1f3a3a";
 const motion = (root?: Element) => document.getAnimations().filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.startsWith("curlio-")
   && (!root || root.contains((a.effect as KeyframeEffect | null)?.target ?? null)));
 const startOf = (list: Animation[]) => { const t = list.map(a => a.startTime).filter(v => v !== null).map(Number); return t.length ? Math.min(...t) : null; };
@@ -73,10 +74,10 @@ export default function LaunchScreen({ leaving = false, onGone }: { leaving?: bo
     return () => clearTimeout(timer);
   }, [leaving, onGone]);
   return <div ref={ref} className="yh-launch" role="status" aria-label="Opening 30 Days" data-private-shell-loading="" data-leaving={leaving || undefined}
-    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", overflow: "hidden", background: GROUND, color: "#F0F4F3", colorScheme: "dark", ["--curlio-accent" as string]: "#F0F4F3" }}>
+    style={{ position: "fixed", inset: 0, zIndex: 80, display: "grid", placeItems: "center", overflow: "hidden", background: GROUND, color: "#173a47", colorScheme: "light", ["--curlio-accent" as string]: "#1d4a5a", ["--curlio-quiet" as string]: "#3e6370" }}>
     {/* A faint ridge line at the foot, the same land as Home and the onboarding. */}
     <svg aria-hidden="true" viewBox="330 0 560 200" preserveAspectRatio="xMidYMax slice" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", height: "34%" }}>
-      <path d={SCENERY.far} fill="rgba(43, 73, 83, 0.55)" /><path d={SCENERY.mid} fill="rgba(31, 52, 55, 0.75)" /><path d={SCENERY.near} fill="#101b20" />
+      <path d={SCENERY.far} fill="rgba(108, 150, 166, 0.55)" /><path d={SCENERY.mid} fill="#4f7a7e" /><path d={SCENERY.near} fill="#1f3a3a" />
     </svg>
     <i className="yh-launch-base" aria-hidden="true" style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "calc(env(safe-area-inset-bottom) + 12px)", background: LAUNCH_BASE }} />
     {/* The lockup sits at the true centre (as on the system splash); the waiting line and the foot are placed around it. */}

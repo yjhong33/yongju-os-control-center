@@ -60,7 +60,7 @@ const LAUNCH_MOTION = "@keyframes curlio-ring{from{stroke-dashoffset:1}}@keyfram
 // Start screen edge to edge (2026-11-21): iOS paints the status-bar strip and the home-indicator strip with the page
 // background, not with the fixed start screen, so the root takes the start screen's colour while it is mounted.
 // 2026-11-26: the root takes the ridge's bottom colour (launch-screen.tsx LAUNCH_BASE), the start screen the sky's top colour.
-const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#101b20!important}";
+const LAUNCH_ROOT = "html:has(.yh-launch),html:has(.yh-launch) body{background:#1f3a3a!important}";
 // First load on a slow connection (2026-11-24): until the stylesheet arrives the page hardly renders new frames, so the
 // launch motion sat on its first frame for seconds — a faint ring left of centre, the wordmark still faded out. The
 // first frame is now the whole lockup (no fade-ins, only the small rise/turn), and the lockup stays hidden until its
