@@ -110,7 +110,9 @@ test('friends build serves its home page, privacy policy and terms without sign-
   const home=await h.fetch('/projects?id=x');assert.equal(home.status,200);const page=await home.text();
   assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.match(page,/rel="apple-touch-icon" href="\/app-icon-maskable-192\.png/,'iPhone home-screen icon');assert.match(page,/apple-mobile-web-app-title" content="30 Days"/);assert.match(home.headers.get('content-security-policy'),/img-src 'self'/,'Chrome may load the install icons from the first page');if(process.env.APP_EDITION==='friends')assert.match(page,/src="\/guest-entry.js"/);else assert.doesNotMatch(page,/<script/i);
   assert.equal((await h.fetch('/api/life')).status,401,'the API still refuses');
-  const slice=page.match(/\/fonts\/gowun-dodum\/[a-z0-9-]+\.woff2/)[0];const font=await h.fetch(slice);
+  // New welcome uses platform typography; keep testing the legacy exact font gate without requiring a font request.
+  assert.doesNotMatch(page,/\/fonts\/gowun-dodum\//);
+  const font=await h.fetch('/fonts/gowun-dodum/gowun-dodum-latin-400-normal.woff2');
   assert.equal(font.status,200,'its font slices load before sign-in');assert.match(font.headers.get('cache-control'),/immutable/);
   assert.equal((await h.fetch('/fonts/other/x.woff2')).status,403,'nothing else is public');
  }finally{await h.close();}

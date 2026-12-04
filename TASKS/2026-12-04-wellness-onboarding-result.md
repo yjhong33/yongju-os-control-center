@@ -24,6 +24,7 @@
 | wellness-onboarding.browser.mjs | Pass | 390/320short/430/1440/320Large, notch safe areas, native keyboard previews, no API calls during guest setup, draft reload, 44px targets, both reduced modes, quota failure/retry, skip, real save, optional week/connections, account failed read/save with no duplicate writes |
 | friends-release-smoke.browser.mjs | Pass | Welcome/onboarding/Home/Me/settings, no owner controls, overflow or browser errors |
 | APP_EDITION=friends node --test wellness-welcome / guest-worker / guest-onboarding / onboarding-refinement / onboarding-api | Pass | 13/13, exact public scene and protected sibling/page/API, record/account separation, normal profile APIs |
+| node --test tests/oidc-shared-access.test.mjs | Pass | 6/6: invitations/open signup/revocation/data separation and first-contact asset boundaries |
 | Screenshot inspection | Pass | 390 welcome/intro/name/habits/ready/connections, 320Large,1440 composition; growth/recovery previews; no external branding or fabricated personal data |
 | UI polish / spacing / design | Pass | Final personal build: 8 screens + overlays, 13 spacing screens with safe area, 13 focus/scroll design screens |
 
@@ -43,3 +44,5 @@ Same already authorized personal beta/friends Workers, no main push, schema, aut
 
 ## 후속 작업
 Record final audits and exact release source/Worker/run on working branch, avoiding documentation-only deploy loops.
+
+Initial CI47307996324 correctly blocked activation: 872/873 tests passed; one old assertion parsed a removed onboarding font URL. The assertion now verifies no unnecessary font request while retaining the existing font allowlist and protected sibling-path checks. The entire shared-access file passes6/6 on the unchanged built runtime. No app code was changed for this correction; final CI rerun required.
