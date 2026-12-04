@@ -1,7 +1,7 @@
 # Codex Result Report — sequential-chart-motion
 
 ## Outcome
-- 상태: Partial — local checks passed; personal activation pending.
+- 상태: Completed — personal release activated.
 - Restore slower left-to-right trend chapters and add requested scroll-linked light landing / synchronized recovery number.
 
 ## 변경 파일
@@ -18,7 +18,7 @@
 
 ## 완료조건 판정
 - [x] Implement authorized animation changes without new data or schema.
-- [ ] Final checks and personal deployment activation.
+- [x] Final checks and personal deployment activation.
 
 ## 가정
 - Weather meters follow their visual list order; date/weekday bars progress left to right.
@@ -31,4 +31,4 @@
 - No secrets stored.
 
 ## 후속 작업
-- Record verification and deployment evidence.
+- Source 318c31876312869b6f20425da03bac5d58e119ee, Worker 7442f81a-3439-4641-9238-75387bfb9c1c. Actions run 47253204294 / job 144773908481 success: 871/871 tests, Secret/D1 binding and private access checks passed. UI run 47253204293 success. Friends remains 7c7757866ebd947e1fffe6727bc76ba9bf9271b4.
