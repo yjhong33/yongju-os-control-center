@@ -487,3 +487,8 @@ html[data-motion="reduce"] .v2-pj-stack :is(.v2-30d-home-progress,.v2-goal-cells
 .ii-tip-evidence > p { margin:14px 0 0; padding-top:12px; border-top:1px solid rgb(200 223 228 / .13); font-size:12px; line-height:20px; color:#b4c8ca; overflow-wrap:anywhere; }
 .ii-tips-pager button:focus-visible,.ii-tip-evidence > summary:focus-visible,.ii-tips-rail:focus-visible { outline:2px solid var(--v2-primary); outline-offset:-3px; }
 .ii-tip-empty { margin:0; color:var(--v2-text-2); font-size:13px; line-height:20px; }
+
+/* Earned gauge/forecast joins the same reversible reveal, with a gentle final approach. */
+.ii-ring-fill,.ii-curve-ahead { animation:culio-chart-reveal 1100ms cubic-bezier(.16,1,.3,1) both; }
+@media(prefers-reduced-motion:reduce) { .ii-ring-fill,.ii-curve-ahead { animation:none!important; clip-path:none; } }
+html[data-motion="reduce"] :is(.ii-ring-fill,.ii-curve-ahead) { animation:none!important; clip-path:none; }
