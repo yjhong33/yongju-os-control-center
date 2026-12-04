@@ -1,3 +1,6 @@
+## Latest: product refinement, 2026-12-04
+Owner rejected the AI-looking ORBIT decoration. Current implementation contract: [PRODUCT-2026-12-04.md](PRODUCT-2026-12-04.md), task `TASKS/2026-12-04-product-onboarding.md`, branch `codex/product-onboarding`. Native labelled habit example replaces generated sculpture; no repeated curve art,22px/500 titles and14px body, functional colour only. Keep original four-step flow and backend safety unchanged. Read the task result for verified release source. Do not restore older ORBIT graphics based on the history below.
+
 # Curlio Onboarding — Implementation Handoff
 
 **Current owner revision (ORBIT, 2026-12-04):** Read [ORBIT-2026-12-04.md](ORBIT-2026-12-04.md) first. The selected light ORBIT design restores the centered four-step composition, uses quiet22px titles, colored translucent details and a white Google action. It supersedes the earlier landscape/two-step WELLNESS revision. Existing safe API/OAuth/data contracts remain.
