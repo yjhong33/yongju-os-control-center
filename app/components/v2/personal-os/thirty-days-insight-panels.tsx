@@ -146,7 +146,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         </p> : <Gate have={daily.filter(d => d.rate !== null).length} need={TREND_MIN_DAYS} label={t("Trend", "추세")} onExample={showExample?.("trend")} />}
         <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
           <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
-          {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * 12}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
+          {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * Math.min(65, 1400 / daily.length)}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
           {trend.movingAvg.some(p => p.avg !== null) && <svg className="v2-30d-trendline" viewBox={`0 0 ${daily.length} 100`} preserveAspectRatio="none" aria-hidden="true">
             <polyline points={trend.movingAvg.map((p, i) => p.avg === null ? null : `${i + 0.5},${100 - p.avg}`).filter(Boolean).join(" ")} vectorEffect="non-scaling-stroke" />
           </svg>}
@@ -158,7 +158,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </> : <>
         <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
           {/* Before 14 days: seven equal faint bars, no made-up pattern (2026-11-28, user: "only Day 1 and it already shows weekday data"). */}
-          {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: 12, days: 0 }))).map(w => <span key={w.weekday} style={{ ["--h" as string]: `${Math.max(w.rate ?? 0, 1)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined}>{weekday && <b className="v2-30d-weekday-value">{w.rate === null ? "–" : `${w.rate}%`}</b>}</span>)}
+          {(weekday ?? WEEKDAYS.map((_, index) => ({ weekday: index, rate: 12, days: 0 }))).map((w, index) => <span key={w.weekday} style={{ animationDelay: `${index * 120}ms`, ["--h" as string]: `${Math.max(w.rate ?? 0, 1)}%` }} data-level={weekday && w.rate !== null ? (w.rate >= TARGET_RATE ? "high" : "low") : undefined}>{weekday && <b className="v2-30d-weekday-value">{w.rate === null ? "–" : `${w.rate}%`}</b>}</span>)}
         </div>
         <div className="v2-30d-weekday-axis" aria-hidden="true">{WEEKDAYS.map(day => <span key={day}>{day}</span>)}</div>
         {!weekday ? <Gate have={observedDays ?? insights.weekdayDays} need={WEEKDAY_MIN_DAYS} label={t("Weekday pattern", "요일별 패턴")} onExample={showExample?.("weekday")} />
@@ -233,7 +233,7 @@ function WeatherPattern({ weather, daily }: { weather: Weather; daily: Array<{ d
   const enough = groups.filter(g => g.days >= 3 && g.rate !== null);
   const best = [...enough].sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))[0], worst = [...enough].sort((a, b) => (a.rate ?? 0) - (b.rate ?? 0))[0];
   return <>
-    <ul className="v2-30d-wx-groups">{groups.map(g => { const Icon = g.icon; return <li key={g.id} data-few={g.days < 3 || undefined}>
+    <ul className="v2-30d-wx-groups">{groups.map((g, index) => { const Icon = g.icon; return <li key={g.id} style={{ ["--wx-delay" as string]: `${index * 170}ms` }} data-few={g.days < 3 || undefined}>
       <span className="v2-30d-wx-ico" data-wx={g.id}><Icon size={20} weight="duotone" aria-hidden="true" /></span>
       <span className="v2-30d-wx-label">{g.label}<small className="v2-num">{g.days}일</small></span>
       <span className="v2-30d-meter" aria-hidden="true"><i data-level={(g.rate ?? 0) >= TARGET_RATE ? "high" : "low"} style={{ width: `${g.days >= 3 ? Math.max(g.rate ?? 0, 3) : 0}%` }} /></span>

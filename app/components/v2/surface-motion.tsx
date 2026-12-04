@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 const surfaces='.ii-tip,.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
-const charts='.ii-ring-fill,.ii-curve-ahead,.discovery-wave-draw,.habit-ribbon,.ii-curve-line,.ii-curve-area,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells';
+const charts='.insight-wave-arrival,.ii-ring-fill,.ii-curve-ahead,.discovery-wave-draw,.habit-ribbon,.ii-curve-line,.ii-curve-area,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells';
 /** Immediate arrivals above the fold; reversible reveal progress for content discovered by scrolling. */
 export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
  const marker=useRef<HTMLSpanElement>(null);
@@ -26,7 +26,8 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
     const animation=old??el.animate(frames,{duration:560,fill:'both',easing:'cubic-bezier(.2,.8,.2,1)'});animation.pause();animation.currentTime=p*560;cards.set(el,animation);
    }
    for(const el of graphs){if(!el.isConnected){graphs.delete(el);continue;}if(initialGraphs.has(el)&&!scrolling&&!off)continue;const p=follow(el,off?1:progress(el));el.setAttribute('data-scroll-progress',p.toFixed(3));
-    for(const animation of finite(el)){if(off){animation.finish();continue;}animation.pause();animation.currentTime=p*Number(animation.effect?.getComputedTiming().endTime??0);}
+    const animations=finite(el),end=Math.max(0,...animations.map(a=>Number(a.effect?.getComputedTiming().endTime??0)));
+    for(const animation of animations){if(off){animation.finish();continue;}animation.pause();animation.currentTime=p*end;}
    }
    if(settling)frame=requestAnimationFrame(tick);else lastTime=0;
   };
@@ -37,7 +38,9 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   const observer=new IntersectionObserver(entries=>{let order=0;for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);arrive(entry.target,order++);}},{threshold:.08});
   const chartObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;chartObserver.unobserve(entry.target);for(const animation of finite(entry.target)){if(reduced())animation.finish();else{animation.currentTime=0;animation.play();}}}},{threshold:.12});
   const watchChart=(el:Element)=>{
-   const target=el.matches('.v2-30d-bars')?el:el.closest('svg')??el.parentElement??el;
+   // Popup charts play on entry/tab change; scrolling the page must not finish them.
+   if(el.closest('.insight-chapter-detail'))return;
+   const target=el.matches('.v2-30d-bars,.insight-wave-arrival')?el:el.closest('svg')??el.parentElement??el;
    if(seenCharts.has(target))return;seenCharts.add(target);
    if(below(target)){graphs.add(target);target.setAttribute('data-scroll-reveal','chart');schedule();}
    else {const r=target.getBoundingClientRect();if(r.width&&r.height&&r.bottom>0){graphs.add(target);initialGraphs.add(target);target.setAttribute('data-scroll-reveal','chart');return;}for(const a of finite(target))if(!reduced())a.pause();chartObserver.observe(target);}

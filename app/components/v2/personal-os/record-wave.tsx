@@ -33,7 +33,7 @@ export default function RecordWave({points,compact=false,immersive=false}:{point
    </g>
    <text x="2" y="18">100%</text><text x="2" y="158">0</text>
   </svg>
-  {immersive&&<span className="insight-wave-endpoint" style={{left:`${endpoint.x/320*100}%`,top:`${endpoint.y/180*100}%`}} aria-hidden="true"/>}
+  {immersive&&<span className="insight-wave-arrival" style={{left:`${endpoint.x/320*100}%`,top:`${endpoint.y/180*100}%`}} aria-hidden="true"><span className="insight-wave-endpoint"/></span>}
   {compact&&!immersive&&<><span className="insight-wave-axis-top" aria-hidden="true">100%</span><span className="insight-wave-axis-bottom" aria-hidden="true">0</span></>}
   <figcaption><span>{t('Daily completion','일별 실천율')} · {known.length}{t(' recorded days','일 기록')}</span><span className="v2-num">{md(view[0].date)}–{md(view.at(-1)!.date)}</span></figcaption>
  </figure>;
