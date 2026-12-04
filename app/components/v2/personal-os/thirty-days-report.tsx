@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Trophy } from "@phosphor-icons/react/ssr";
-import { addDays } from "@/lib/personal-os/model.mjs";
-import { habitStrength } from "@/lib/personal-os/item-insights.mjs";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { thirtyDaysApi, challengeHref, challengesApi, type MissCause, type ThirtyDayView } from "./thirty-days-data";
 import RecordDiscovery from "./record-discovery";
 import { rememberedChallenge } from "./item-insights-data";
 import { useT } from "../settings/preferences";
 import ItemRates from "./item-rates";
+import NextRoundPlan,{roundDraftCount} from "./next-round-plan";
+import CalendarSheet from "../calendar/calendar-sheet";
 
 /**
  * 30일 리포트 + 다음 30일 (2026-11-26, owner decisions D5/N9 in docs/contracts/thirty-days-day30-and-project-progress.md).
@@ -28,15 +27,10 @@ type Report = {
   daily?: Array<{ date: string; rate: number | null }>;
   record?: { items: Array<{ itemId: string; label: string; byDate: Record<string, string> }> };
 };
-type Choice = "keep" | "edit" | "drop";
-const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
-const LENGTHS = [30, 60, 90]; // 60, not 66 (user, 2026-11-26)
-const nextTitle = (title: string) => { const m = /^(.*?)\s*(\d+)기$/.exec(title); return m ? `${m[1]} ${Number(m[2]) + 1}기` : `${title} 2기`; };
 
 const readReport = (projectId:string):Promise<Report> => thirtyDaysApi.insights(projectId);
 
-export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey, prepareNext = false }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number; prepareNext?: boolean }) {
-  const router = useRouter();
+export default function ThirtyDaysReport({ projectId, view, name, today, refreshKey, prepareNext = false,seedItemId,onClose=()=>{} }: { projectId: string; view: ThirtyDayView; name: string; today: string; refreshKey?: number; prepareNext?: boolean;seedItemId?:string;onClose?:()=>void }) {
   const t = useT();
   const [data, setData] = useState<Report | null>(()=>rememberedChallenge(projectId)?.insights ?? null);
   const [failed, setFailed] = useState(false);
@@ -45,63 +39,25 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
   const ended = view.experiment.dayNumber > view.experiment.totalDays;
   const lastDay = view.experiment.dayNumber >= view.experiment.totalDays;
   const weekdays = useMemo(() => new Map((view.listItems ?? []).map(i => [i.id, i.weekdays])), [view.listItems]);
-  const [choices, setChoices] = useState<Record<string, Choice>>({});
-  const [edits, setEdits] = useState<Record<string, string>>({});
-  const [length, setLength] = useState(LENGTHS.includes(view.experiment.totalDays) ? view.experiment.totalDays : 30);
-  const [title, setTitle] = useState(() => nextTitle(name));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [showPlan,setShowPlan]=useState(false),[savedCount,setSavedCount]=useState(0);
+  useEffect(()=>{const read=()=>setSavedCount(roundDraftCount(projectId));read();window.addEventListener('curlio-next-round',read);window.addEventListener('storage',read);return()=>{window.removeEventListener('curlio-next-round',read);window.removeEventListener('storage',read);};},[projectId]);
 
   if (failed && !data) return null;
   if (!data) return <section className="v2-30d-report editorial-report" aria-busy="true"><p className="v2-30d-hint">리포트를 불러오는 중…</p></section>;
 
   const items = data.items ?? [];
-  // Weekdays compared only after two weeks of closed days (the insights' WEEKDAY_MIN_DAYS), so a 2-day challenge never
-  // reads "화 100% 가장 높고" (2026-11-28, user).
-  const weekdayDays = (data.weekday ?? []).reduce((sum, w) => sum + (w.days ?? 0), 0);
-  const week = weekdayDays >= 14 ? (data.weekday ?? []).filter(w => w.days > 0 && w.rate !== null) : [];
-  const best = week.length ? week.reduce((a, b) => (b.rate! > a.rate! ? b : a)) : null;
-  const worst = week.length ? week.reduce((a, b) => (b.rate! < a.rate! ? b : a)) : null;
-  const longest = (data.streaks ?? [])[0] ?? null;
-  const choiceOf = (id: string, rate: number | null): Choice => choices[id] ?? (rate !== null && rate < 30 ? "edit" : "keep");
-  const start = ended ? today : addDays(view.experiment.endDate, 1);
-  const nextItems = items.filter(i => choiceOf(i.itemId, i.rate) !== "drop").map(i => ({
-    label: (choiceOf(i.itemId, i.rate) === "edit" ? (edits[i.itemId] ?? i.label) : i.label).replace(/\s+/g, " ").trim(),
-    ...(weekdays.get(i.itemId) !== undefined ? { weekdays: weekdays.get(i.itemId) } : {}),
-  })).filter(i => i.label);
-
-  const startNext = async () => {
-    if (!nextItems.length || busy) return;
-    setBusy(true); setError("");
-    try {
-      const made = await challengesApi.create({ title: title.trim() || nextTitle(name), start, end: addDays(start, length - 1), items: nextItems.slice(0, 12) });
-      if (!made) throw new Error("unavailable");
-      router.push(challengeHref(made.challenge.id));
-    } catch { setError("다음 챌린지를 만들지 못했어요. 다시 시도해 주세요."); setBusy(false); }
-  };
+  const candidates=(view.listItems??view.items).map(i=>({id:i.id,label:i.label,...(i.weekdays===undefined?{}:{weekdays:i.weekdays})}));
+  const plan=<NextRoundPlan projectId={projectId} name={name} today={today} endDate={view.experiment.endDate} items={candidates} seedItemId={seedItemId} onClose={()=>{setShowPlan(false);onClose();}}/>;
 
   return <section className="v2-30d-report editorial-report" aria-label={t("Project insights", "프로젝트 인사이트")}>
     {!prepareNext && <RecordDiscovery activeItemIds={(view.listItems ?? view.items).map(item=>item.id)} items={data.record?.items ?? []} today={today} startDate={view.experiment.startDate} endDate={view.experiment.endDate} projectId={projectId} summary={data.summary ?? {rate:null,done:0,eligible:0,recordedDays:0}}/>}
 
     {/* 항목별 달성률 lives here now (2026-11-29): every habit, each opening its 현황. */}
-    {(lastDay || ended || prepareNext) && <ItemRates projectId={projectId} items={items} />}
+    {!prepareNext && (lastDay || ended) && <ItemRates projectId={projectId} items={items} />}
 
 
 
-    {(lastDay || ended || prepareNext) && items.length > 0 && <div className="v2-30d-next">
-      <h3 className="v2-30d-next-title">다음 {length}일</h3>
-      <ul className="v2-30d-next-items">{items.map(i => { const c = choiceOf(i.itemId, i.rate); return <li key={i.itemId}>
-        <span className="v2-30d-next-label" lang="ko" data-drop={c === "drop" || undefined}>{i.label}</span>
-        <span className="v2-30d-seg" role="radiogroup" aria-label={`${i.label} 다음 30일`}>{(["keep", "edit", "drop"] as const).map(k =>
-          <button key={k} type="button" role="radio" aria-checked={c === k} onClick={() => setChoices(m => ({ ...m, [i.itemId]: k }))}>{k === "keep" ? "유지" : k === "edit" ? "수정" : "빼기"}</button>)}</span>
-        {c === "edit" && <input className="v2-control v2-30d-next-edit" value={edits[i.itemId] ?? i.label} maxLength={80} aria-label={`${i.label} 새 이름`} onChange={e => setEdits(m => ({ ...m, [i.itemId]: e.target.value }))} />}
-      </li>; })}</ul>
-      <label className="v2-label">이름<input className="v2-control" value={title} maxLength={60} onChange={e => setTitle(e.target.value)} /></label>
-      <div className="v2-30d-quick" role="group" aria-label="기간">{LENGTHS.map(n => <button key={n} type="button" className="v2-30d-chip" aria-pressed={length === n} onClick={() => setLength(n)}>{n}일</button>)}</div>
-      {error && <p className="v2-30d-hint v2-danger-text" role="alert">{error}</p>}
-      <button type="button" className="v2-btn v2-btn-primary v2-30d-next-start" disabled={busy || !nextItems.length} onClick={() => void startNext()}>
-        {busy ? "만드는 중…" : <>{start.slice(5).replace("-", ".")}부터 {nextItems.length}개로 시작<ArrowRight size={16} weight="bold" aria-hidden="true" /></>}
-      </button>
-    </div>}
+    {prepareNext?plan:(lastDay||ended||savedCount>0)&&<button type="button" className="v2-btn round-draft-entry" onClick={()=>setShowPlan(true)}>{t('Next round basket','다음 라운드 보관함')} <span className="v2-num">{savedCount}</span><ArrowRight size={16}/></button>}
+    {showPlan&&<CalendarSheet label={t('Next round','다음 라운드')} onClose={()=>setShowPlan(false)}>{plan}</CalendarSheet>}
   </section>;
 }

@@ -294,7 +294,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
             {finish.remaining > 0 && !finish.secured && !finish.reachable && <p>{finish.reachable ? t(`${finish.needed} of ${finish.remaining} remaining occasions to reach ${finish.target}%`, `남은 ${finish.remaining}회 중 ${finish.needed}회면 누적 ${finish.target}%`) : t(`The ${finish.target}% target is beyond this period's maximum.`, `누적 ${finish.target}% 목표는 이번 기간 상한을 넘어요.`)}</p>}
             {finish.remaining > 0 && finish.projectedRate !== null && finish.projected !== finish.maxDone && <p>{t("At your recent pace", "최근 실천 속도 기준 예상")} · {finish.projected}/{finish.total} ({finish.projectedRate}%)</p>}
           </div>
-          {(!finish.reachable || forecast.maxValue < 80 || finish.remaining === 0) && <button type="button" className="v2-btn ii-plan-next" onClick={() => setPlanning(true)}>{t("Plan the next period", "다음 기간 계획")}</button>}
+          {<button type="button" className="v2-btn ii-plan-next" onClick={() => setPlanning(true)}>{t("Save for next round", "다음 라운드에 담기")}</button>}
         </section>
 
 
@@ -412,7 +412,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       <button type="button" className="v2-btn ii-back-btn" onClick={() => router.push(challengeHref(projectId))}>챌린지로 돌아가기</button>
     </div>
 
-    {planning && <CalendarSheet label={t("Plan the next period", "다음 기간 계획")} onClose={() => setPlanning(false)}><ThirtyDaysReport projectId={projectId} view={data.view} name={data.title ?? data.label} today={today} prepareNext /></CalendarSheet>}
+    {planning && <CalendarSheet label={t("Next round", "다음 라운드")} onClose={() => setPlanning(false)}><ThirtyDaysReport projectId={projectId} view={data.view} name={data.title ?? data.label} today={today} prepareNext seedItemId={itemId} onClose={()=>setPlanning(false)} /></CalendarSheet>}
     {day && <CalendarSheet label={`${md(day)} 기록`} onClose={() => setDay(null)} className="ii-day-sheet">
       <div className="ii-day">
         <h2 className="ii-h">{md(day)} ({SUN_FIRST[new Date(`${day}T00:00:00Z`).getUTCDay()]})</h2>
@@ -428,9 +428,9 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
 
 /** Progress to the end of the challenge: kept so far, the projected rest at the current pace, and the target line. */
 function FinishBar({ finish }: { finish: ReturnType<typeof finishLine> }) {
-  const done = useArrive(finish.total ? (finish.done / finish.total) * 100 : 0);
-  const proj = useArrive(finish.total ? (Math.max(0, finish.maxDone - finish.done) / finish.total) * 100 : 0);
-  return <div className="ii-finish" aria-hidden="true">
+  const done = finish.total ? (finish.done / finish.total) * 100 : 0;
+  const proj = finish.total ? (Math.max(0, finish.maxDone - finish.done) / finish.total) * 100 : 0;
+  return <div className="ii-finish ii-finish-bar" aria-hidden="true">
     <span className="ii-finish-done" style={{ width: `${done}%` }} />
     <span className="ii-finish-proj" style={{ left: `${done}%`, width: `${proj}%` }} />
     <span className="ii-finish-target" style={{ left: `${finish.target}%` }}><i className="v2-num">{finish.target}%</i></span>

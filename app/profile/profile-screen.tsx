@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
+import { ArrowRight, CalendarDots, Camera, DownloadSimple, CloudSun, EnvelopeSimple, GearSix, Plant, SignOut, UserPlus } from "@phosphor-icons/react/ssr";
 import AppShell from "../components/v2/app-shell";
 import CalendarSheet from "../components/v2/calendar/calendar-sheet";
 import { Group, NavRow } from "../components/v2/settings/settings-list";
@@ -57,6 +57,9 @@ const COLORS: Array<{ id: string; name: string }> = [
 const NAME_MAX = 12, BIO_MAX = 80;
 
 const joined = (ms: number | null) => ms ? new Intl.DateTimeFormat(dateLocale(), { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(ms)) : null;
+
+const BADGE_COPY:Record<string,[string,string]>={start:['First step','Start a round'],s3:['3-day rhythm','Keep every habit for 3 days'],s7:['One week','Keep every habit for 7 days'],s14:['Two weeks','Keep every habit for 14 days'],s21:['Three weeks','Keep every habit for 21 days'],done:['Finish line','Keep every day this round'],stamp1:['First stamp','Complete every habit in a day'],stamp7:['Seven stamps','Complete 7 full days'],stamp15:['Fifteen stamps','Complete 15 full days'],comeback:['Finding your way back','Complete the day after a miss'],weekend:['Weekend rhythm','Complete Saturday and Sunday'],half:['Halfway','Reach the middle of a round'],rate80:['80% club','Keep 80% after the first week'],note:['First reflection','Write a reflection'],note7:['Seven reflections','Write 7 reflections'],week:['Weekly concept','Choose your weekly concept'],cal:['Connected calendar','Connect Google Calendar']};
+const badgeCopy=(b:Badge,t:(en:string,ko:string)=>string)=>({...b,label:t(BADGE_COPY[b.id]?.[0]??b.label,b.label),hint:t(BADGE_COPY[b.id]?.[1]??b.hint,b.hint)});
 
 export default function ProfileScreen() {
   const [tab, setTab] = useState<"me" | "badges">("me");
@@ -117,28 +120,29 @@ export default function ProfileScreen() {
 
   // Personal app: no onboarding name yet, so the header name (Settings › Name) stands in.
   const name = profile?.displayName ?? (IS_FRIENDS ? null : shownName(prefs) || null);
-  const badges = keepEarned(badgeList(progress, weekTitle, calendarValue === "On"));
+  const badges = keepEarned(badgeList(progress, weekTitle, calendarValue === "On"))?.map(b=>badgeCopy(b,t))??null;
   const earnedBadges = badges?.filter(b => b.on) ?? [];
   const top = badges ? topBadge(badges) : null;
-  const fresh = useNewBadges(badges, added => notify(added.length === 1 ? `새 배지를 받았어요 · ${added[0].label} ${added[0].mark}` : `새 배지 ${added.length}개를 받았어요 ${added.map(b => b.mark).join("")}`));
+  const fresh = useNewBadges(badges, added => notify(added.length === 1 ? t(`New badge · ${added[0].label} ${added[0].mark}`,`새 배지를 받았어요 · ${added[0].label} ${added[0].mark}`) : t(`${added.length} new badges`,`새 배지 ${added.length}개를 받았어요`)));
   const exp = progress?.view.experiment;
   const day = exp ? Math.max(0, Math.min(exp.totalDays, exp.dayNumber)) : null;
 
   return <AppShell active="settings" maxWidth={640}>
     <div className="pf-root" lang={t("en", "ko")}>
       <header className="v2-page-head"><h1 className="v2-h1">{t("Me", "내 정보")}</h1></header>
-      <div className="pf-tabs" role="tablist" aria-label={t("My page views", "내 정보 보기")}>
-        <button type="button" role="tab" id="pf-tab-me" aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>{t("Profile", "프로필")}</button>
-        <button type="button" role="tab" id="pf-tab-badges" aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>{t("Badges & stamps", "배지·스탬프")}</button>
+      <div className="pf-tabs" onKeyDown={e=>{const next=e.key==="ArrowRight"||e.key==="End"?"badges":e.key==="ArrowLeft"||e.key==="Home"?"me":null;if(next){e.preventDefault();setTab(next);document.getElementById(`pf-tab-${next}`)?.focus();}}} role="tablist" aria-label={t("My page views", "내 정보 보기")}>
+        <button type="button" role="tab" id="pf-tab-me" tabIndex={tab==="me"?0:-1} aria-controls="pf-panel-me" aria-selected={tab === "me"} onClick={() => setTab("me")}>{t("Profile", "프로필")}</button>
+        <button type="button" role="tab" id="pf-tab-badges" tabIndex={tab==="badges"?0:-1} aria-controls="pf-panel-badges" aria-selected={tab === "badges"} onClick={() => setTab("badges")}>{t("Badges & stamps", "배지·스탬프")}</button>
       </div>
 
       {tab === "me" ? <div role="tabpanel" id="pf-panel-me" aria-labelledby="pf-tab-me" className="pf-stack">
-        <section className="pf-card" aria-label={t("Profile", "프로필")}>
+        <section className="pf-card pf-identity" aria-label={t("Profile", "프로필")}>
           {failed ? <div className="pf-error" role="alert"><p>{t("Couldn’t load your profile.", "프로필을 불러오지 못했어요.")}</p><button type="button" className="v2-btn" onClick={() => void load()}>{t("Try again", "다시 시도")}</button></div>
           // Loading keeps the loaded card's shape — head, bio, this week — so nothing below moves when the data lands
           // (2026-11-28, user: the rows jumped down as 이번 주 appeared and taps hit the wrong control).
           : !profile ? <div className="pf-loading" aria-busy="true" aria-label={t("Loading profile", "프로필 불러오는 중")}>
-            <div className="pf-head"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel pf-skel-name" /><span className="v2-skel pf-skel-stats" /></span></div>
+            <div className="pf-head"><span className="v2-skel pf-skel-avatar" /><span className="pf-skel-lines"><span className="v2-skel pf-skel-name" /></span></div>
+            <span className="v2-skel pf-skel-stats" /><span className="pf-shelf pf-shelf-wait v2-skel" aria-hidden="true"/>
             <span className="v2-skel pf-skel-bio" />
             <WeekRow title={undefined} label={t("This week", "이번 주")} none="" />
           </div>
@@ -152,15 +156,16 @@ export default function ProfileScreen() {
                 {top && <span className="pf-avatar-badge" data-new={fresh.has(top.id) || undefined} title={top.label} aria-label={t(`Badge: ${top.label}`, `배지: ${top.label}`)}>{top.mark}</span>}
               </span>
               <div className="pf-who">
-                <p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
+                <span className="pf-eyebrow">{t("Your rhythm", "나의 리듬")}</span><p className="pf-name">{name ?? t("Add your name", "이름을 정해 주세요")}</p>
                 {joined(profile.joinedAt) && <p className="pf-since">{t(`Since ${joined(profile.joinedAt)}`, `${joined(profile.joinedAt)}부터 함께해요`)}</p>}
+
+              </div>
+            </div>
                 <dl className="pf-stats">
-                  <div><dt>{t("30 Days", "30일 습관")}</dt><dd>{progress === undefined ? "…" : day ? prefs.english ? <>Day <b>{day}</b></> : <><b>{day}</b>일차</> : t("Not started", "시작 전")}</dd></div>
+                  <div><dt>{t("This round", "이번 라운드")}</dt><dd>{progress === undefined ? "…" : day ? prefs.english ? <>Day <b>{day}</b></> : <><b>{day}</b>일차</> : t("Not started", "시작 전")}</dd></div>
                   <div><dt>{t("Best streak", "최장 연속")}</dt><dd>{progress ? <><b>{progress.view.summary.longestStreak}</b>{t(" d", "일")}</> : "-"}</dd></div>
                   <div><dt>{t("Kept", "달성률")}</dt><dd>{progress ? <><b>{progress.view.summary.cumulativeRate}</b>%</> : "-"}</dd></div>
                 </dl>
-              </div>
-            </div>
             {/* The shelf's row is held while the 30 Days record loads, so the page below doesn't move when it arrives. */}
             {progress === undefined && <span className="pf-shelf pf-shelf-wait v2-skel" aria-hidden="true" />}
             {earnedBadges.length > 0 && <button type="button" className="pf-shelf" aria-label={t(`${earnedBadges.length} badges. Open badges`, `받은 배지 ${earnedBadges.length}개, 배지 보기`)} onClick={() => setTab("badges")}>
@@ -168,11 +173,15 @@ export default function ProfileScreen() {
               {earnedBadges.slice(0, 5).map((b, i) => <span key={b.id} className="pf-shelf-mark" data-new={fresh.has(b.id) || undefined} style={{ ["--i" as string]: i }} title={b.label} aria-hidden="true">{b.mark}</span>)}
               <span className="pf-shelf-count">{earnedBadges.length}</span>
             </button>}
-            <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("No introduction yet 🙂", "아직 자기소개가 없어요 🙂")}</p>
+            {progress!==undefined&&earnedBadges.length===0&&<button type="button" className="pf-shelf pf-shelf-empty" onClick={()=>setTab("badges")}><Plant size={16}/>{t("Explore badges", "배지 살펴보기")}</button>}
+            <p className="pf-bio" data-empty={profile.bio ? undefined : ""}>{profile.bio ?? t("A little about you", "나를 소개하는 한 줄")}</p>
             <WeekRow title={weekTitle} label={t("This week", "이번 주")} none={t("Not set yet", "아직 정하지 않았어요")} />
           </>}
         </section>
 
+        <section className="pf-round-card" aria-label={t("Your current round", "진행 중인 라운드")}>
+          {progress===undefined?<span className="v2-skel pf-round-skel"/>:progress&&exp?<Link href={`/projects/30days?id=${encodeURIComponent(exp.id)}`} className="pf-round-link"><span className="pf-eyebrow">{t("KEEP GOING", "이어가는 중")}</span><span className="pf-round-title">{exp.title}<ArrowRight size={18}/></span><span className="pf-round-meta v2-num">{day}/{exp.totalDays}{t(" days", "일")} · {progress.reflections}{t(" reflections", "개의 회고")}</span><span className="pf-round-meter" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,progress.view.summary.cumulativeRate))}%`}}/></span><span className="pf-round-rate v2-num">{progress.view.summary.cumulativeRate}%</span></Link>:<Link className="pf-round-link" href="/projects">{t("Your next small beginning", "새로운 시작을 준비해요")}<ArrowRight size={18}/></Link>}
+        </section>
         <Group title={t("Display", "화면")}>
           <DisplayRows />
           <NavRow icon={CloudSun} tone="sky" label={placeBusy ? t("Finding you…", "위치 확인 중…") : t("Weather location", "날씨 위치")} value={place === undefined ? "" : place ?? t("Off", "꺼짐")} onClick={() => void choosePlace()} />
@@ -186,29 +195,29 @@ export default function ProfileScreen() {
           <NavRow icon={DownloadSimple} tone="grey" label={t("My records", "내 기록")} value={t("Backup", "백업")} href="/settings#backup" />
           <NavRow icon={GearSix} tone="grey" label={t("All settings", "전체 설정")} href="/settings" />
         </Group>
-        {inviteOpen && <CalendarSheet label="친구 초대" onClose={() => setInviteOpen(false)} className="pf-invite-sheet">
+        {inviteOpen && <CalendarSheet label={t("Invite a friend","친구 초대")} onClose={() => setInviteOpen(false)} className="pf-invite-sheet">
           <div className="pf-invite">
-            <h2 className="pf-invite-title">친구 초대 링크</h2>
-            {inviteLink === undefined ? <p className="pf-invite-wait" role="status">링크를 불러오는 중…</p>
+            <h2 className="pf-invite-title">{t("Invite link","친구 초대 링크")}</h2>
+            {inviteLink === undefined ? <p className="pf-invite-wait" role="status">{t("Loading link…","링크를 불러오는 중…")}</p>
               : inviteLink ? <>
-                <input className="v2-control pf-invite-link" readOnly value={inviteLink} aria-label="초대 링크" onFocus={event => event.currentTarget.select()} />
+                <input className="v2-control pf-invite-link" readOnly value={inviteLink} aria-label={t("Invite link","초대 링크")} onFocus={event => event.currentTarget.select()} />
                 <div className="pf-invite-actions">
-                  <button type="button" className="v2-btn" onClick={() => void copyInvite()}>복사</button>
+                  <button type="button" className="v2-btn" onClick={() => void copyInvite()}>{t("Copy","복사")}</button>
                   {typeof navigator !== "undefined" && "share" in navigator
-                    ? <button type="button" className="v2-btn v2-btn-primary" onClick={() => void shareInvite()}>공유하기</button>
-                    : <button type="button" className="v2-btn v2-btn-primary" onClick={() => setInviteOpen(false)}>닫기</button>}
+                    ? <button type="button" className="v2-btn v2-btn-primary" onClick={() => void shareInvite()}>{t("Share","공유하기")}</button>
+                    : <button type="button" className="v2-btn v2-btn-primary" onClick={() => setInviteOpen(false)}>{t("Close","닫기")}</button>}
                 </div>
               </>
               : !IS_FRIENDS ? <>
-                <p className="pf-invite-wait">초대 링크는 친구용 30 Days 앱에 있어요.</p>
+                <p className="pf-invite-wait">{t("Your invite link is in the friends app.","초대 링크는 친구용 30 Days 앱에 있어요.")}</p>
                 <div className="pf-invite-actions">
-                  <button type="button" className="v2-btn" onClick={() => setInviteOpen(false)}>닫기</button>
-                  <a className="v2-btn v2-btn-primary" href={`${FRIENDS_ORIGIN}/profile?invite=1`} target="_blank" rel="noopener noreferrer">친구용 앱에서 열기</a>
+                  <button type="button" className="v2-btn" onClick={() => setInviteOpen(false)}>{t("Close","닫기")}</button>
+                  <a className="v2-btn v2-btn-primary" href={`${FRIENDS_ORIGIN}/profile?invite=1`} target="_blank" rel="noopener noreferrer">{t("Open friends app","친구용 앱에서 열기")}</a>
                 </div>
               </>
               : <>
-                <p className="pf-invite-wait">지금은 초대 링크가 닫혀 있어요.</p>
-                <div className="pf-invite-actions"><button type="button" className="v2-btn v2-btn-primary pf-invite-wide" onClick={() => setInviteOpen(false)}>닫기</button></div>
+                <p className="pf-invite-wait">{t("Invites are currently closed.","지금은 초대 링크가 닫혀 있어요.")}</p>
+                <div className="pf-invite-actions"><button type="button" className="v2-btn v2-btn-primary pf-invite-wide" onClick={() => setInviteOpen(false)}>{t("Close","닫기")}</button></div>
               </>}
           </div>
         </CalendarSheet>}
@@ -225,6 +234,7 @@ export default function ProfileScreen() {
 
 
 function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCancel: () => void; onSaved: (next: Profile) => void }) {
+  const t=useT();
   const [name, setName] = useState(profile.displayName ?? "");
   const [bio, setBio] = useState(profile.bio ?? "");
   const [color, setColor] = useState(profile.avatarColor);
@@ -239,43 +249,43 @@ function ProfileEditor({ profile, onCancel, onSaved }: { profile: Profile; onCan
     setBusy(true); setError("");
     try {
       const displayName = name.replace(/\s+/g, " ").trim() || null;
-      if (style === "photo" && !photo && !profile.photoVersion) { setError("사진을 골라 주세요."); return; }
+      if (style === "photo" && !photo && !profile.photoVersion) { setError(t("Choose a photo.","사진을 골라 주세요.")); return; }
       if (style === "photo" && photo) await readJson("/api/profile/photo", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: photo }) });
       const data = await readJson<{ profile: Profile }>("/api/profile", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ displayName, bio: bio.trim() || null, avatarColor: color, avatarStyle: style }) });
       if (displayName) setPref("displayName", displayName); // the header shows the same name (Settings › Name)
       onSaved(data.profile);
     } catch (problem) {
       const status = (problem as { status?: number }).status;
-      setError(status === 413 ? "사진이 너무 커요. 다른 사진을 골라 주세요." : status === 422 ? "이름은 12자, 소개는 80자까지 쓸 수 있어요." : "저장하지 못했어요. 다시 시도해 주세요.");
+      setError(status === 413 ? t("This photo is too large. Choose another.","사진이 너무 커요. 다른 사진을 골라 주세요.") : status === 422 ? t("Use up to 12 characters for your name and 80 for your introduction.","이름은 12자, 소개는 80자까지 쓸 수 있어요.") : t("Could not save. Try again.","저장하지 못했어요. 다시 시도해 주세요."));
     } finally { setBusy(false); }
   };
   return <form className="pf-editor" onSubmit={event => void submit(event)}>
     <div className="pf-editor-head">
       <Avatar style={style} color={color} name={name.trim() || null} photo={photo ?? photoUrl(profile)} />
-      <fieldset className="pf-colors"><legend>프로필 색</legend>
-        {COLORS.map(c => <label key={c.id} className="pf-swatch" data-color={c.id}><input type="radio" name="pf-color" value={c.id} checked={color === c.id} onChange={() => setColor(c.id)} /><span className="v2-sr-only">{c.name}</span></label>)}
+      <fieldset className="pf-colors"><legend>{t("Profile color","프로필 색")}</legend>
+        {COLORS.map(c => <label key={c.id} className="pf-swatch" data-color={c.id}><input type="radio" name="pf-color" value={c.id} checked={color === c.id} onChange={() => setColor(c.id)} /><span className="v2-sr-only">{t(({sage:"Sage",clay:"Clay",sky:"Sky",plum:"Plum",sand:"Sand",ink:"Ink"} as Record<string,string>)[c.id],c.name)}</span></label>)}
       </fieldset>
     </div>
     <div className="pf-field" role="group" aria-labelledby="pf-style-label">
-      <span id="pf-style-label">프로필 이미지</span>
+      <span id="pf-style-label">{t("Profile image","프로필 이미지")}</span>
       <div className="pf-style">
         {([["initial", "이니셜"], ["sprout", "새싹"], ["photo", "사진"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={style === id}
-          onClick={() => { if (id === "photo" && !photo && !profile.photoVersion) fileInput.current?.click(); else setStyle(id); }}>{label}</button>)}
+          onClick={() => { if (id === "photo" && !photo && !profile.photoVersion) fileInput.current?.click(); else setStyle(id); }}>{t(id==="initial"?"Initial":id==="sprout"?"Sprout":"Photo",label)}</button>)}
       </div>
-      {style === "photo" && <button type="button" className="pf-photo-pick" onClick={() => fileInput.current?.click()}><Camera size={16} aria-hidden="true" />{photo || profile.photoVersion ? "다른 사진 고르기" : "사진 고르기"}</button>}
+      {style === "photo" && <button type="button" className="pf-photo-pick" onClick={() => fileInput.current?.click()}><Camera size={16} aria-hidden="true" />{photo || profile.photoVersion ? t("Choose another photo","다른 사진 고르기") : t("Choose photo","사진 고르기")}</button>}
       <input ref={fileInput} type="file" accept="image/*" hidden onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = "";
         if (!file) return;
         try { setPhoto(await squarePhoto(file)); setStyle("photo"); setError(""); }
-        catch { setError("이 사진은 쓸 수 없어요. 다른 사진을 골라 주세요."); }
+        catch { setError(t("Could not use this photo. Choose another.","이 사진은 쓸 수 없어요. 다른 사진을 골라 주세요.")); }
       }} />
     </div>
-    <label className="pf-field"><span>이름</span><input type="text" value={name} maxLength={NAME_MAX} autoComplete="nickname" enterKeyHint="next" onChange={event => setName(event.target.value)} placeholder="어떻게 불러드릴까요?" /></label>
-    <label className="pf-field"><span>자기소개 <small>{[...bio].length}/{BIO_MAX}</small></span><textarea value={bio} maxLength={BIO_MAX} rows={2} onChange={event => setBio(event.target.value)} placeholder="한 줄로 나를 소개해 보세요" /></label>
+    <label className="pf-field"><span>{t("Name","이름")}</span><input type="text" value={name} maxLength={NAME_MAX} autoComplete="nickname" enterKeyHint="next" onChange={event => setName(event.target.value)} placeholder={t("What should we call you?","어떻게 불러드릴까요?")} /></label>
+    <label className="pf-field"><span>{t("Introduction","자기소개")} <small>{[...bio].length}/{BIO_MAX}</small></span><textarea value={bio} maxLength={BIO_MAX} rows={2} onChange={event => setBio(event.target.value)} placeholder={t("A line about you","한 줄로 나를 소개해 보세요")} /></label>
     {error && <p className="pf-form-error" role="alert">{error}</p>}
     <div className="pf-editor-actions">
-      <button type="button" className="v2-btn" onClick={onCancel} disabled={busy}>취소</button>
-      <button type="submit" className="v2-btn v2-btn-primary" disabled={busy} aria-busy={busy || undefined}>{busy ? "저장 중…" : "저장"}</button>
+      <button type="button" className="v2-btn" onClick={onCancel} disabled={busy}>{t("Cancel","취소")}</button>
+      <button type="submit" className="v2-btn v2-btn-primary" disabled={busy} aria-busy={busy || undefined}>{busy ? t("Saving…","저장 중…") : t("Save","저장")}</button>
     </div>
   </form>;
 }
@@ -310,33 +320,32 @@ function useNewBadges(badges: Badge[] | null, onNew: (fresh: Badge[]) => void) {
 }
 
 function Badges({ progress, weekTitle, calendarOn }: { progress: Progress | undefined; weekTitle: string | null | undefined; calendarOn: boolean }) {
+  const t=useT();
   if (progress === undefined) return <div className="pf-card" aria-busy="true"><span className="v2-skel v2-skel-card" /></div>;
   if (progress === null) return <section className="pf-card pf-empty">
-    <p className="pf-empty-title">아직 {THIRTY_DAYS_NAME}를 시작하지 않았어요</p>
-    <p>습관을 정하고 시작하면, 다 지킨 날마다 스탬프가 하나씩 찍혀요.</p>
-    <Link className="v2-btn v2-btn-primary" href="/projects/30days">시작하러 가기</Link>
+    <p className="pf-empty-title">{t(`Your first ${THIRTY_DAYS_NAME} round is waiting`,`아직 ${THIRTY_DAYS_NAME}를 시작하지 않았어요`)}</p>
+    <Link className="v2-btn v2-btn-primary" href="/projects/30days">{t("Start a round","시작하러 가기")}</Link>
   </section>;
   const { view } = progress;
   const cells = view.calendar;
   const stamps = cells.filter(cell => cell.rate === 100).length;
-  const badges = keepEarned(badgeList(progress, weekTitle, calendarOn)) ?? [];
+  const badges = (keepEarned(badgeList(progress, weekTitle, calendarOn)) ?? []).map(b=>badgeCopy(b,t));
   return <>
     <section className="pf-card" aria-labelledby="pf-stamps-h">
-      <div className="pf-section-head"><h2 id="pf-stamps-h">스탬프</h2><p><b>{stamps}</b> / {view.experiment.totalDays}</p></div>
-      <ol className="pf-stamps" aria-label="날짜별 스탬프">
+      <div className="pf-section-head"><h2 id="pf-stamps-h">{t("Stamps","스탬프")}</h2><p><b>{stamps}</b> / {view.experiment.totalDays}</p></div>
+      <ol className="pf-stamps" aria-label={t("Daily stamps","날짜별 스탬프")}>
         {cells.map((cell, index) => {
           const state = cell.isFuture ? "future" : cell.rate === 100 ? "full" : cell.rate && cell.rate > 0 ? "part" : "none";
-          const text = state === "full" ? "다 지킴" : state === "part" ? `${cell.rate ?? 0}% 지킴` : state === "future" ? "아직" : "기록 없음";
+          const text = state === "full" ? t("All kept","다 지킴") : state === "part" ? t(`${cell.rate ?? 0}% kept`,`${cell.rate ?? 0}% 지킴`) : state === "future" ? t("Ahead","아직") : t("No records","기록 없음");
           return <li key={cell.date} data-state={state} data-today={cell.isToday || undefined} aria-label={`Day ${index + 1}, ${text}`}>{state === "full" ? "✓" : index + 1}</li>;
         })}
       </ol>
-      <p className="pf-note">그날의 습관을 모두 지키면 스탬프가 찍혀요.</p>
     </section>
     <section className="pf-card" aria-labelledby="pf-badges-h">
-      <div className="pf-section-head"><h2 id="pf-badges-h">배지</h2><p><b>{badges.filter(b => b.on).length}</b> / {badges.length}</p></div>
+      <div className="pf-section-head"><h2 id="pf-badges-h">{t("Badges","배지")}</h2><p><b>{badges.filter(b => b.on).length}</b> / {badges.length}</p></div>
       <ul className="pf-badges">
         {/* Earned first, then the ones still ahead (2026-11-30: 17 badges). */}
-        {[...badges].sort((x, y) => Number(y.on) - Number(x.on)).map(b => <li key={b.id} data-on={b.on || undefined}><span className="pf-badge-mark" aria-hidden="true">{b.mark}</span><b>{b.label}</b><small>{b.on ? "받았어요" : b.hint}</small></li>)}
+        {[...badges].sort((x, y) => Number(y.on) - Number(x.on)).map(b => <li key={b.id} data-on={b.on || undefined}><span className="pf-badge-mark" aria-hidden="true">{b.mark}</span><b>{b.label}</b><small>{b.on ? t("Earned","받았어요") : b.hint}</small></li>)}
       </ul>
     </section>
   </>;

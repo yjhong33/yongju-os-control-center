@@ -1,0 +1,28 @@
+import '../scripts/sites-env.mjs';
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {chromium} from 'playwright';
+import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
+const origin='http://127.0.0.1:5613',out='.sites-runtime/arrival-motion';mkdirSync(out,{recursive:true});
+const h=await oidcWorkerFixture({origin,port:5613,bindings:{ONBOARDING_GATE:'off'}});let browser;
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),shift=n=>new Date(Date.parse(today+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const api=async(path,body)=>{const r=await h.fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});assert.ok(r.ok);return r.json();};
+try{
+ await h.login();await api('/api/life/personal-os/bootstrap',{clientMutationId:crypto.randomUUID()});
+ const made=await api('/api/life/30days/projects',{title:'Daily project',start:shift(-21),end:shift(8),items:[{label:'기상 직후 물'},{label:'손톱 물어뜯지 않기'},{label:'운동'}],clientMutationId:crypto.randomUUID()}),pid=made.challenge.id,items=made.items;
+ const owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(items[0].id).first();
+ await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE project_id=?').bind(shift(-21)+'T00:00:00+09:00',pid).run();
+ const checks=[];for(let i=0;i<3;i++)for(let n=0;n<[21,20,16][i];n++)checks.push(h.db().prepare('INSERT INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,items[i].id,shift(n-21),shift(n-21)+'T09:00:00+09:00'));
+ await h.db().batch(checks);
+ browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});const ck=h.session().split(';')[0],ci=ck.indexOf('=');
+
+ for(const mode of ['motion','system','app']){
+ const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:mode==='system'?'reduce':'no-preference'});await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);const p=await c.newPage();await p.goto(origin+`/projects/30days?id=${pid}`);const plot=p.locator('.insight-teaser[data-topic=habits] .habit-ribbons-plot');await plot.waitFor();if(mode==='app')await p.evaluate(()=>document.documentElement.dataset.motion='reduce');
+ await plot.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.92,behavior:'instant'});});await p.waitForTimeout(200);if(mode==='motion'){assert.equal(await plot.getAttribute('data-motion-state'),'waiting');assert.ok(await plot.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).every(a=>a.playState==='paused'&&Number(a.currentTime)===0)));}
+ await plot.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.8,behavior:'instant'});});await p.waitForTimeout(150);const scroll=await p.evaluate(()=>scrollY),first=await plot.locator('.habit-ribbon-marker').last().boundingBox();await p.waitForTimeout(650);const middle=await plot.locator('.habit-ribbon-marker').last().boundingBox();if(mode==='motion'){assert.ok(middle.x>first.x+2,'glyph travels with no additional scrolling');assert.equal(await p.evaluate(()=>scrollY),scroll);}
+ await p.waitForTimeout(1700);assert.equal(await plot.getAttribute('data-motion-state'),'done');const final=await plot.locator('.habit-ribbon-marker').last().evaluate(el=>({left:getComputedStyle(el).left,top:getComputedStyle(el).top}));await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(300);assert.deepEqual(await plot.locator('.habit-ribbon-marker').last().evaluate(el=>({left:getComputedStyle(el).left,top:getComputedStyle(el).top})),final,'completed flight stays fixed');
+ await p.reload();const wave=p.locator('.insight-teaser[data-topic=trend] .insight-wave-immersive');await wave.waitFor();if(mode==='app')await p.evaluate(()=>document.documentElement.dataset.motion='reduce');await wave.evaluate(el=>{const r=el.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.8,behavior:'instant'});});await p.waitForTimeout(200);assert.equal(await wave.locator('.discovery-wave-draw').evaluate(el=>el.getAnimations().length),0);const light=wave.locator('.insight-wave-arrival');if(mode==='motion'){const time=await light.evaluate(el=>Number(el.getAnimations()[0]?.currentTime));await p.waitForTimeout(800);assert.ok(await light.evaluate((el,time)=>Number(el.getAnimations()[0]?.currentTime)>time+500,time),'light continues flying while scroll is held');}await p.waitForTimeout(2400);assert.equal(await wave.getAttribute('data-motion-state'),'done');
+ await p.goto(origin+`/projects/30days?id=${pid}&item=${items[0].id}`);await p.locator('.ii-title').waitFor();if(mode==='app')await p.evaluate(()=>document.documentElement.dataset.motion='reduce');assert.equal(await p.locator('.ii-title').evaluate(el=>getComputedStyle(el).fontSize),'20px');const curve=p.locator('.ii-curve');await curve.scrollIntoViewIfNeeded();await p.waitForTimeout(2800);assert.equal(await curve.getAttribute('data-motion-state'),'done');assert.equal(await curve.locator('.ii-curve-draw').evaluate(el=>el.getAnimations().filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).every(a=>a.playState==='finished')),true);
+ await p.screenshot({path:out+'/'+mode+'.png'});await c.close();console.log('PASS',mode,'threshold starts automatic timed flight without scrolling, static wave, light, complete history/forecast and settled state');
+ }
+}finally{await browser?.close();await h.close();}
