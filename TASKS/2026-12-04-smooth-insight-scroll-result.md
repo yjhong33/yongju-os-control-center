@@ -1,7 +1,7 @@
 # Codex Result Report — smooth-insight-scroll
 
 ## Outcome
-- 상태: Partial — local verification passed; personal deployment pending.
+- 상태: Completed — personal release activated.
 - Previously only below-fold charts scrubbed; initially visible graphs now retain immediate arrival and join reversible motion on scroll. Gauge and forecast added.
 
 ## 변경 파일
@@ -29,4 +29,4 @@
 - No secrets saved.
 
 ## 후속 작업
-- Verify tests and record deployment evidence.
+- Source f0144f7dbd294769a747f456f699d9973064cdd6. Personal Worker 526a6e23-68a4-4c02-ac87-db5101fde19d. Actions 47243063723 / job 144738369935: 871 tests passed, Secret/D1 proof and private gate passed. UI run 47243063841 passed. Friends remains at 7c7757866ebd947e1fffe6727bc76ba9bf9271b4.
