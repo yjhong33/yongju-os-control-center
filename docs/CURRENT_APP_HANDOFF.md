@@ -63,3 +63,7 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 ## 최신 온보딩 작업 (2026-12-04)
 
 `codex/wellness-onboarding`, `TASKS/2026-12-04-wellness-onboarding.md` 및 result, `docs/onboarding/WELLNESS-2026-12-04.md` 참고. 시작 기준99a24d4의 새 아이콘/밝은 런치/프로젝트 안정화 변경을 보존했다. 첫 방문은 산 풍경과 미네랄 톤, 가입 전 세 가지 기록 예시를 네이티브 radio로 전환한다. 이름+첫 습관 두 질문 뒤 실제 저장 요약으로 진행하고 주간 한마디/연결은 선택 사항이다. 옛 구름/고운돋움/4단계 구도로 되돌리지 않는다. 게스트/계정 상태 분리, 기존 OAuth 복원, 오류 재시도와 실제 데이터는 유지한다. 배포 활성화 증거는 result를 확인한다.
+
+## Latest selected ORBIT onboarding
+
+User superseded the scenic/two-step first contact with the selected ORBIT ivory health-tech concept and original centered four-step flow, then explicitly requested small calm typography, final real screens and deployment. Current work: `codex/orbit-onboarding`, `TASKS/2026-12-04-orbit-onboarding.md` and result; full contract `docs/onboarding/ORBIT-2026-12-04.md`. Titles22/400, body13/21, meta11, fields16+, targets44+. Only welcome has the large generated ring; all text/controls are real HTML and the Google action is white. Keep authenticated app dark and preserve7e0e2c1 editorial/trend/profile/settings changes. Do not revert to either large headings or the repeated scenic preview. Check the task result for actual activation proof.
