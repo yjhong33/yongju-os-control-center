@@ -1,0 +1,50 @@
+/* Editorial arrivals (owner reference 2026-12-04, Oura "Blood Pressure Signals"): see editorial-motion.tsx.
+   Only opacity, translate, filter and a mask sweep move — never layout. Each beat holds its own state. */
+.v2-root [data-ed-beat][data-ed-s="wait"] { opacity:0; }
+.v2-root [data-ed-s="in"][data-ed-beat="rise"] { animation:ed-rise 820ms cubic-bezier(.2,.75,.25,1) var(--ed-d,0ms) both; }
+.v2-root [data-ed-s="in"][data-ed-beat="head"] { animation:ed-head 1150ms cubic-bezier(.16,.8,.24,1) var(--ed-d,0ms) both; }
+.v2-root [data-ed-s="in"][data-ed-beat="chip"] { animation:ed-chip 720ms cubic-bezier(.2,.8,.2,1) var(--ed-d,0ms) both; }
+
+/* Small lines drift up out of a soft blur. */
+@keyframes ed-rise {
+ from { opacity:0; translate:0 12px; filter:blur(3px); }
+ to { opacity:1; translate:none; filter:none; }
+}
+/* Headlines: a soft edge sweeps down line by line while the words sharpen and settle. */
+@keyframes ed-head {
+ 0% { opacity:0; translate:0 18px; filter:blur(8px); mask-position:0 100%; -webkit-mask-position:0 100%; }
+ 35% { opacity:1; }
+ 100% { opacity:1; translate:none; filter:none; mask-position:0 0; -webkit-mask-position:0 0; }
+}
+.v2-root [data-ed-s="in"][data-ed-beat="head"] {
+ -webkit-mask-image:linear-gradient(180deg,#000 38%,transparent 62%); mask-image:linear-gradient(180deg,#000 38%,transparent 62%);
+ -webkit-mask-size:100% 300%; mask-size:100% 300%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+}
+/* Chips and tabs glide in from the right, one after another. */
+@keyframes ed-chip {
+ from { opacity:0; translate:22px 0; filter:blur(2px); }
+ to { opacity:1; translate:none; filter:none; }
+}
+
+/* The rose horizon behind a finding rises and its glow spreads. */
+.record-discovery[data-ed="wait"]::before { opacity:0; }
+.record-discovery[data-ed="in"]::before { animation:ed-horizon 1900ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes ed-horizon {
+ from { opacity:0; translate:0 56px; scale:.92; }
+ to { opacity:1; translate:none; scale:none; }
+}
+/* Scenery settles from a slightly closer, softer view. */
+.home-hero[data-ed="in"] > .home-hero-sky,
+.insight-teaser[data-ed="in"] > .insight-teaser-scene { animation:ed-settle 2000ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes ed-settle {
+ from { opacity:.35; scale:1.07; filter:blur(4px); }
+ to { opacity:1; scale:none; filter:none; }
+}
+
+/* Reduce Motion: the script never hides anything; any running arrival stops at its settled state. */
+@media (prefers-reduced-motion:reduce) {
+ .v2-root [data-ed-beat] { opacity:1!important; animation:none!important; }
+ .record-discovery[data-ed]::before,.v2-root [data-ed] > .home-hero-sky,.v2-root [data-ed] > .insight-teaser-scene { animation:none!important; }
+}
+html[data-motion="reduce"] .v2-root [data-ed-beat] { opacity:1!important; animation:none!important; }
+html[data-motion="reduce"] .record-discovery[data-ed]::before,html[data-motion="reduce"] .v2-root [data-ed] > .home-hero-sky,html[data-motion="reduce"] .v2-root [data-ed] > .insight-teaser-scene { animation:none!important; }

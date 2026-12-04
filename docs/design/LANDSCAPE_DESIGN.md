@@ -86,3 +86,12 @@ The insight grip keeps its invisible full-width 44px hit area. The global button
 ### Home concept row and journal — 2026-12-03
 
 Remove the secondary gauge context caption and reduce its block by the matching 19px while retaining the arc, percentage and Today label. The weekly label, concept and separate 44px pencil share one centred row. Editing replaces the text in place with a transparent 16px input and check control; it adds no container, preserves metadata with versioned saves, supports Escape and returns focus to the pencil. Text navigation opens /weekly as a read-only, date-grouped journal over muted meadow imagery. Past titles remain visible together; body/reflection details expand without reinstating the old editing form. Other project/preview editors keep their contract.
+
+## Editorial arrivals — owner revision 2026-12-04
+
+Reference: Oura "Blood Pressure Signals" screen video ("smooth, varied, especially how things appear — apply it across
+the app"). `app/components/v2/editorial-motion.tsx` + `editorial-motion.css` give every reading block one ordered,
+once-only arrival when it crosses the shared lower arrival line: eyebrow/date → headline (top-down soft sweep, blur to
+sharp) → figures counting up from zero → body → actions. Chip and tab rows glide in from the right, to-do cells rise
+together, the rose horizon behind a finding rises and glows, and Home/teaser scenery settles from a closer, softer view.
+Charts keep SurfaceMotion's own timing; nothing animates layout, rewinds, or plays under Reduce Motion (rules M4).

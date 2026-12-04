@@ -122,6 +122,13 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **M1 Rich motion by default** (2026-12-02 owner correction, supersedes static other screens): restore expressive screen/tab arrivals, scroll-triggered card reveals, gauge and continuous-history reveals, live point breathing and tactile press/check feedback across the app. Only explicit app/system Reduce Motion suppresses movement. No broad haze, layout shift or repeated rewards.
 - **M2 Onboarding is slow and ordered**, soft and friendly (floating cards, squishy pill buttons), dark like the app (2026-12-01).
+- **M4 Editorial arrivals** (2026-12-04 owner, Oura "Blood Pressure Signals" reference: "smooth, varied, especially how
+  things appear — apply it everywhere"): `editorial-motion.tsx/.css`. Each reading block (hero, page head, cover, card,
+  sheet, tab rail) waits for the same lower arrival line, then plays once in order: eyebrow/date → headline (soft top-down
+  sweep, blur to sharp) → figures counting up → body → actions; chip/tab rows glide in from the right; whole to-do cells
+  rise together; the rose horizon rises and glows; Home/teaser scenery settles from a closer, softer view. Never animate
+  charts (`[data-scroll-reveal]` stays SurfaceMotion's), inputs being edited, or layout; never rewind; Reduce Motion
+  shows everything at once. New screens get this for free by using the existing block classes.
 
 ## W — How to work (so the user doesn't have to point)
 
