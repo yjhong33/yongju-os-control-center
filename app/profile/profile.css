@@ -182,27 +182,3 @@ html[data-motion="reduce"] .pf-round-meter > i { animation:none!important; }
 .pf-identity :is(.pf-style button,.pf-photo-pick) { min-height:44px; }
 .pf-tabs { padding:6px; }
 
-/* Utility rows speak the same mineral language as the identity and round cards (2026-12-04, owner: "this part was never
-   redesigned to match the app"; "use the app palette"): only palette tokens — bordered 22px cards, eyebrow titles, one primary icon ring instead of coloured
-   tiles, light type, a pill segment like the profile tabs and soft mineral switches. */
-html[data-theme] .v2-root .pf-root .v2-st-group { gap:8px; }
-html[data-theme] .v2-root .pf-root .v2-st-group-title { margin:0 0 0 4px; font-size:11px; line-height:16px; font-weight:400; letter-spacing:.07em; color:var(--v2-text-3); }
-html[data-theme] .v2-root .pf-root .v2-st-list { border:1px solid var(--at-glass-line,var(--v2-line-soft)); border-radius:22px; background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--v2-primary) 8%,transparent),transparent 62%),var(--v2-surface); box-shadow:none; }
-html[data-theme] .v2-root .pf-root .v2-st-list > li + li::before { left:62px; right:18px; background:var(--v2-line-soft); transform:none; }
-html[data-theme] .v2-root .pf-root .v2-st-row { min-height:54px; padding:8px 16px; gap:14px; font-size:15px; line-height:20px; font-weight:400; letter-spacing:-.01em; color:var(--v2-text); }
-html[data-theme] .v2-root .pf-root :is(button,a,label).v2-st-row:active:not(:disabled) { background:var(--v2-row-hover); }
-html[data-theme] .v2-root .pf-root .v2-st-row:focus-visible { border-radius:22px; outline-color:var(--v2-primary); }
-html[data-theme] .v2-root .pf-root .v2-st-tile { flex:0 0 32px; width:32px; height:32px; border-radius:50%; background:color-mix(in srgb,var(--v2-primary) 7%,transparent); box-shadow:inset 0 0 0 1px var(--at-glass-line,var(--v2-line-soft)); color:var(--v2-primary); }
-html[data-theme] .v2-root .pf-root .v2-st-tile svg { width:16px; height:16px; }
-html[data-theme] .v2-root .pf-root .v2-st-value { font-size:13px; color:var(--v2-text-3); }
-html[data-theme] .v2-root .pf-root .v2-st-chev { color:var(--v2-placeholder); opacity:1; }
-html[data-theme] .v2-root .pf-root .v2-st-seg { gap:2px; padding:3px; border:1px solid var(--at-glass-line,var(--v2-line-soft)); border-radius:999px; background:var(--v2-surface); }
-html[data-theme] .v2-root .pf-root .v2-st-seg > button { min-width:44px; height:32px; border-radius:999px; color:var(--v2-text-3); font-weight:400; transition:background 240ms ease,color 240ms ease; }
-html[data-theme] .v2-root .pf-root .v2-st-seg > button[aria-pressed="true"] { background:var(--v2-primary-soft-hover); color:var(--v2-text); box-shadow:none; }
-html[data-theme] .v2-root .pf-root .v2-st-row .v2-theme-switch-track { background:var(--v2-seg-bg); box-shadow:inset 0 0 0 1px var(--at-glass-line,var(--v2-line-soft)); }
-html[data-theme] .v2-root .pf-root .v2-st-row .v2-theme-switch-thumb { background:var(--v2-text-2); box-shadow:0 1px 4px rgb(0 0 0 / .35); }
-html[data-theme] .v2-root .pf-root .v2-st-row[aria-checked="true"] .v2-theme-switch-track { background:var(--hue-mint-fill); box-shadow:none; }
-html[data-theme] .v2-root .pf-root .v2-st-row[aria-checked="true"] .v2-theme-switch-thumb { background:var(--v2-text); }
-html[data-theme] .v2-root .pf-root .v2-st-row[data-danger] { color:var(--v2-danger); }
-html[data-theme] .v2-root .pf-root .v2-st-row[data-danger] .v2-st-tile { color:var(--v2-danger); background:color-mix(in srgb,var(--v2-danger) 8%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v2-danger) 18%,transparent); }
-@media (prefers-reduced-motion:reduce) { html[data-theme] .v2-root .pf-root .v2-st-seg > button { transition:none; } }
