@@ -9,7 +9,8 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   const root=marker.current?.closest('.v2-root');if(!root||!enabled||!('IntersectionObserver' in window))return;
   const media=matchMedia('(prefers-reduced-motion: reduce)'),reduced=()=>media.matches||document.documentElement.dataset.motion==='reduce';
   const seen=new WeakSet<Element>(),seenCharts=new WeakSet<Element>(),started=new WeakSet<Element>(),graphs=new Set<Element>(),playing=new Set<Animation>();
-  const finite=(el:Element)=>el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity);
+  // Card arrivals (id 'surface') are never a chart's to pause or restart (2026-12-04: a 30 Days card froze half-faded on Projects).
+  const finite=(el:Element)=>el.getAnimations({subtree:true}).filter(a=>a.id!=='surface'&&a.effect?.getComputedTiming().iterations!==Infinity);
   const startChart=(el:Element)=>{if(started.has(el))return;started.add(el);const animations=finite(el);el.setAttribute('data-motion-state',reduced()?'done':'playing');
    const now=document.timeline.currentTime;
    for(const a of animations){if(reduced())a.finish();else{a.currentTime=0;a.play();if(now!==null)a.startTime=now;}}
@@ -18,10 +19,10 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   };
   const chartObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){chartObserver.unobserve(e.target);startChart(e.target);}},{rootMargin:`0px 0px -${Math.round(innerHeight*.16)}px 0px`,threshold:0});
   const surfaceObserver=new IntersectionObserver(entries=>{let order=0;for(const e of entries){if(!e.isIntersecting)continue;surfaceObserver.unobserve(e.target);if(reduced())continue;
-   const a=e.target.animate([{opacity:.65,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:760,delay:Math.min(order++*65,195),easing:'cubic-bezier(.22,.7,.3,1)'});playing.add(a);a.onfinish=a.oncancel=()=>playing.delete(a);
+   const a=e.target.animate([{opacity:.65,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:760,delay:Math.min(order++*65,195),easing:'cubic-bezier(.22,.7,.3,1)'});a.id='surface';playing.add(a);a.onfinish=a.oncancel=()=>playing.delete(a);
   }},{rootMargin:`0px 0px -${Math.round(innerHeight*.12)}px 0px`,threshold:0});
   const watchChart=(el:Element)=>{if(el.closest('.insight-chapter-detail')||(el.matches('.discovery-wave-draw')&&el.closest('.insight-wave-immersive')))return;
-   const target=el.matches('.insight-wave-arrival')?el.closest('.insight-wave-immersive')??el:el.matches('.habit-ribbon')?el.closest('.habit-ribbons-plot')??el:el.matches('.v2-30d-bars,.insight-wave-arrival,.ii-finish-bar,.pf-round-meter')?el:el.closest('svg')??el.parentElement??el;
+   const target=el.matches('.insight-wave-arrival')?el.closest('.insight-wave-immersive')??el:el.matches('.habit-ribbon')?el.closest('.habit-ribbons-plot')??el:el.matches('.v2-30d-bars,.insight-wave-arrival,.ii-finish-bar,.pf-round-meter')?el:el.closest('svg')??(el.parentElement?.matches(surfaces)?el:el.parentElement)??el;
    if(seenCharts.has(target))return;seenCharts.add(target);graphs.add(target);target.setAttribute('data-scroll-reveal','chart');target.setAttribute('data-motion-state','waiting');
    if(reduced()){startChart(target);return;}for(const a of finite(target)){a.pause();a.currentTime=0;}chartObserver.observe(target);
   };

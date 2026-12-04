@@ -66,6 +66,8 @@ html[data-theme] .v2-root .v2-h1 { font-size: 22px; line-height: 28px; font-weig
 html[data-theme] .v2-root .v2-h2 { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; }
 html[data-theme] .v2-root .v2-section-label { font-size: 13px; letter-spacing: 0; }
 .yh-wordmark-text { font-size: 1.12em; font-weight: 600; letter-spacing: -.015em; color: var(--v2-text); white-space: nowrap; }
+/* 30 Days wordmark (2026-12-04, with icon B): light, airy, tracked capitals like the start screen. */
+.yh-wordmark-30 { font-size: .94em; font-weight: 300; letter-spacing: .07em; text-transform: uppercase; }
 
 /* Buttons: iOS filled / tinted / plain. */
 html[data-theme] .v2-root .v2-btn-primary { background: var(--v2-primary); border-color: var(--v2-primary); color: var(--v2-on-primary) !important; }
