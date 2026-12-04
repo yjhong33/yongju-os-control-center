@@ -1,6 +1,6 @@
 # Claude Code project instructions
 
-**Current mobile app:** Read [docs/CURRENT_APP_HANDOFF.md](docs/CURRENT_APP_HANDOFF.md) first. Fetch and use `origin/codex/mobile-deploy` as the current mobile source, not legacy `main`. Check active TASKs and use an independent worktree; do not overwrite Codex work. The mobile exception and latest user UI rules supersede older general guidance below.
+**Current mobile app:** Read [docs/CURRENT_APP_HANDOFF.md](docs/CURRENT_APP_HANDOFF.md) first. Explicitly fetch with `git fetch origin refs/heads/codex/mobile-deploy:refs/remotes/origin/codex/mobile-deploy` (some clones fetch only main), then use `origin/codex/mobile-deploy` as the current mobile source, not legacy `main`. Check active TASKs and use an independent worktree; do not overwrite Codex work. The mobile exception and latest user UI rules supersede older general guidance below.
 
 Before changing code, read `docs/AI_COLLABORATION_WORKFLOW.md`, `AGENTS.md`, `PRODUCT.md`, `ARCHITECTURE.md`, `PROJECT_STATE.md`, `DECISIONS.md`, `DEVELOPMENT_POLICY.md`, and the assigned TASK.
 

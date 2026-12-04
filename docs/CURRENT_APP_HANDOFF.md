@@ -7,7 +7,16 @@
 - 저장소: `yjhong33/yongju-os-control-center`.
 - 개인용 앱 최신 소스: **`origin/codex/mobile-deploy`**. 이 모바일 앱 작업은 `main`을 기준으로 시작하지 않는다. `main`은 별도 과거 앱/병합 흐름이다.
 - 친구용: `origin/claude/friends-edition`, 같은 코드베이스의 `APP_EDITION=friends` 빌드. 친구용이 개인용보다 이전 버전일 수 있으므로 동기화됐다고 가정하지 않는다.
-- 먼저 `git fetch origin`, `git ls-remote origin refs/heads/codex/mobile-deploy refs/heads/claude/friends-edition`으로 실제 최신 커밋을 확인한다. 로컬 추적 ref도 오래됐을 수 있다.
+- 먼저 아래처럼 **모바일 브랜치를 명시해서 fetch**한다. 현재 Codex 환경은 `remote.origin.fetch=+refs/heads/main:refs/remotes/origin/main`으로 main만 가져오므로, `git fetch origin`만 실행하면 모바일 추적 ref가 오래된 채 남을 수 있다. Claude 환경도 같은지 확인한다.
+
+```bash
+git status --short --branch
+git fetch origin refs/heads/codex/mobile-deploy:refs/remotes/origin/codex/mobile-deploy
+git ls-remote origin refs/heads/codex/mobile-deploy refs/heads/claude/friends-edition
+git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
+```
+
+마지막 명령은 이 인계 문서가 모바일 배포 브랜치에 반영된 이후 사용한다. 반영 전에는 `codex/flying-habit-icons` 브랜치의 인계 문서를 읽는다. 로컬 작업을 지우는 reset/강제 checkout은 필요하지 않다.
 - 새 작업은 최신 개인용 배포 소스에서 독립 `claude/<task-id>` 브랜치와 전용 worktree로 시작한다. 기존 작업 폴더에 변경이 있다면 덮어쓰거나 강제 reset하지 않는다.
 - Codex 진행 작업: `codex/flying-habit-icons`, `TASKS/2026-12-04-flying-habit-icons.md`. 이 문서의 초기 작성 시점에는 아이콘 비행 구현이 로컬 검증 중이다. 배포 완료 여부는 같은 TASK의 result와 원격 ref / Actions로 확인한다.
 - 직전 검증된 개인용: `bd0ff16179f33b85094bf2fc5244aa345d1955b1` (Worker `d75ef904-255f-42b4-adde-4684ed70c82b`, Actions `47258151619`). 친구용: `7c7757866ebd947e1fffe6727bc76ba9bf9271b4`. 이 값은 인계 작성 기준이며 새로운 배포가 있으면 원격 소스가 우선한다.
