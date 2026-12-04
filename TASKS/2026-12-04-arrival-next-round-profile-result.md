@@ -1,7 +1,7 @@
 # Codex Result Report — arrival-next-round-profile
 
 ## Outcome
-- 상태: Implementation verified; personal activation pending.
+- 상태: Completed — personal Worker activation verified.
 - Once-only threshold autoplay replaces scroll scrubbing; comparison is a card, next-round decisions can be saved, and Me is redesigned around real records.
 
 ## 변경 파일
@@ -33,7 +33,7 @@
 - [x] Card composition, smaller muted title, continuous graph.
 - [x] Delayed next-round planning and safe explicit creation.
 - [x] Me redesign with existing controls and real records.
-- [ ] Personal Worker activation verified.
+- [x] Personal Worker activation verified.
 
 ## 가정 / 잔여 위험
 Drafts are explicitly marked as device-local and do not sync across devices. Actual round creation uses the existing server API. Browser evidence uses synthetic fixture records, not the owner's private records or a physical iPhone. Claude's separate launch/brand/scenes branch remains untouched.
@@ -42,4 +42,11 @@ Drafts are explicitly marked as device-local and do not sync across devices. Act
 Existing authorized personal Worker only; no main/friends push, schema/auth change, new resources, costs or outbound messages. No secrets recorded. No further approval needed within this scope.
 
 ## 후속 작업
-Verify personal activation, then record exact source/Worker/run evidence on working branch only.
+Personal activation verified:
+- Source `5c0afe3535897d1b6a93a2e1397af4ebba4a07d5`.
+- Worker `b8556be8-9550-4113-bf75-9eb820d5a47e` passed Secret/D1 checks for that exact source; upload/activation and private-access gates success.
+- Deployment https://github.com/yjhong33/yongju-os-control-center/actions/runs/47287067312 , job144886202982; 871 tests, 871 pass, 0 fail.
+- UI https://github.com/yjhong33/yongju-os-control-center/actions/runs/47287067245 : success.
+- https://yongju-os-private-trial.yongju5138.workers.dev/
+- Friends remains `7c7757866ebd947e1fffe6727bc76ba9bf9271b4`.
+- Proof-only successor stays on `codex/arrival-next-round-profile`; no redundant deployment or main/friends push.
