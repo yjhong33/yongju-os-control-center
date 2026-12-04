@@ -19,7 +19,7 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 마지막 명령은 이 인계 문서가 모바일 배포 브랜치에 반영된 이후 사용한다. 진행 중 작업 문서는 `codex/arrival-next-round-profile`에서도 확인할 수 있다. 로컬 작업을 지우는 reset/강제 checkout은 필요하지 않다.
 - 새 작업은 최신 개인용 배포 소스에서 독립 `claude/<task-id>` 브랜치와 전용 worktree로 시작한다. 기존 작업 폴더에 변경이 있다면 덮어쓰거나 강제 reset하지 않는다.
 - 이전 Codex 완료 작업: `codex/flying-habit-icons`, `TASKS/2026-12-04-flying-habit-icons.md`. 아이콘 비행 구현·로컬 검증·개인용 배포가 완료됐다. 같은 TASK의 result에 증거가 있다. 새 작업 전 원격 ref / Actions를 다시 확인한다.
-- 최신 확인된 개인용: `5c0afe3535897d1b6a93a2e1397af4ebba4a07d5` (Worker `b8556be8-9550-4113-bf75-9eb820d5a47e`, Actions `47287067312`, 871/871 테스트 통과, UI `47287067245` 성공). 친구용: `7c7757866ebd947e1fffe6727bc76ba9bf9271b4`. 이 값은 인계 작성 기준이며 새로운 배포가 있으면 원격 소스가 우선한다.
+- 최신 확인된 개인용: `5c0afe3535897d1b6a93a2e1397af4ebba4a07d5` (Worker `b8556be8-9550-4113-bf75-9eb820d5a47e`, Actions `47287067312`, 871/871 테스트 통과, UI `47287067245` 성공). 친구용: `5c0afe3535897d1b6a93a2e1397af4ebba4a07d5` (Worker `102fe475-0c01-4058-b750-b62dba0b856a`, Actions `47289193588` 및 UI `47289193594` 성공). 이 값은 인계 작성 기준이며 새로운 배포가 있으면 원격 소스가 우선한다.
 
 ## 먼저 읽기
 
@@ -59,3 +59,5 @@ git show origin/codex/mobile-deploy:docs/CURRENT_APP_HANDOFF.md
 2026-12-04 협업 확인: `claude/friendly-ptolemy-37h1pi`에는 별도 launch/brand/scene 작업이 진행 중이다 (마지막 조회 d8cb6f1). 해당 미배포 변경을 병합하거나 덮어쓰지 않았다. 일반 Claude 채팅에 저장소 접근이 없다면 이 문서를 파일로 첨부한다.
 
 최근 구현/검증/배포 완료: `codex/arrival-next-round-profile`, `TASKS/2026-12-04-arrival-next-round-profile.md` 및 result. 개인용 활성화와 접근 보호 검사를 확인했다. 결과 증거만 담은 후속 커밋은 작업 브랜치에 남기며 새 배포를 유발하지 않는다.
+
+2026-12-04 후속 사용자 승인으로 같은 소스를 친구용 curlio에도 배포했다. `TASKS/2026-12-04-arrival-friends-release-result.md` 참조. 친구용 빌드/개인 데이터 제외/합성 화면·모션/로그인·초대 계정 검사 통과; 직접 live HTTP 검사는 실행 환경의 네트워크403으로 미확인.
