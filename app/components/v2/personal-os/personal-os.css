@@ -689,7 +689,11 @@ html[data-theme="dark"] .v2-30d-daykind { color: var(--v2-primary); }
 .v2-30d-dot[data-selected] { box-shadow: 0 0 0 2px var(--hue-sky-bg, var(--v2-primary-soft)); }
 .v2-30d-dot[data-future] { border: 1.5px solid color-mix(in srgb, var(--v2-text-3) 28%, transparent); background: transparent; }
 /* 달성률 추이: swipe between 날짜별 · 요일별 · 날씨별 (2026-11-23). Horizontal drags are ours, vertical ones scroll. */
-.v2-30d-trend-body { display: flex; flex-direction: column; gap: inherit; touch-action: pan-y; }
+.v2-30d-trend-card { touch-action: pan-y; }
+.v2-30d-trend-body { display: flex; flex-direction: column; gap: inherit; }
+/* In the 패턴 리듬 popup the card fills the sheet, so a swipe in the space under the chart switches views too. */
+.v2-pos-sheet-box > .insight-chapter-detail:has(> .v2-30d-trend-card) { flex: 1 0 auto; }
+.insight-chapter-detail > .v2-30d-trend-card { flex: 1 0 auto; }
 .v2-30d-trend-body[data-dir="1"] { animation: v2-30d-trend-in-l 220ms cubic-bezier(.2,.8,.2,1); }
 .v2-30d-trend-body[data-dir="-1"] { animation: v2-30d-trend-in-r 220ms cubic-bezier(.2,.8,.2,1); }
 @keyframes v2-30d-trend-in-l { from { opacity: 0; transform: translateX(24px); } }

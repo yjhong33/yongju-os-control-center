@@ -4,7 +4,7 @@ import InsightSummary from "./insight-summary";
 import InsightExplorer,{dismissInsight} from "./insight-explorer";
 import ItemRates from "./item-rates";
 import {CalendarDensityPanel} from "./thirty-days-calendar";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
 import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
@@ -77,12 +77,39 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     const frame = requestAnimationFrame(() => document.getElementById(`ex-ins-${focus === "weekday" ? "trend" : focus}`)?.closest("section")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [example, focus]);
-  // Swipe left/right on the chart moves between 날짜별 · 요일별 · 날씨별 (2026-11-23). The area is data-no-swipe so the
-  // screen's 기록/인사이트 swipe leaves it alone; vertical drags still scroll the page (touch-action: pan-y).
+  // Swipe left/right anywhere on the 달성률 추이 card moves between 날짜별 · 요일별 · 날씨별 (2026-11-23; whole card incl. the
+  // segment row and, in the 패턴 리듬 popup, the space below — 2026-12-04, owner: "swipe didn't move"). The card is
+  // data-no-swipe so the screen's 기록/인사이트 swipe leaves it alone; vertical drags still scroll (touch-action: pan-y).
+  // Touch events, not pointer events: iOS cancels a pointer as soon as it decides to scroll, which lost most swipes.
   const TREND_ORDER: readonly ("date" | "weekday" | "weather")[] = local ? ["date", "weekday"] : ["date", "weekday", "weather"];
   const [trendDir, setTrendDir] = useState<-1 | 0 | 1>(0);
   const trendStart = useRef<{ x: number; y: number } | null>(null);
   const moveTrend = (dir: -1 | 1) => { const next = TREND_ORDER[TREND_ORDER.indexOf(trendView) + dir]; if (next) { setTrendDir(dir); setTrendView(next); } };
+  // A callback ref: in the popup the card mounts only when the chapter opens, long after this component.
+  const trendCard = useCallback((card: HTMLElement | null) => {
+    if (!card) return;
+    const order: readonly ("date" | "weekday" | "weather")[] = local ? ["date", "weekday"] : ["date", "weekday", "weather"];
+    const step = (dir: -1 | 1) => setTrendView(view => { const next = order[order.indexOf(view) + dir]; if (!next) return view; setTrendDir(dir); return next; });
+    let g: { x: number; y: number; t: number; lock: "x" | "y" | null } | null = null;
+    const start = (e: TouchEvent) => { g = null; if (e.touches.length !== 1) return; const p = e.touches[0]; if (p.clientX < 16 || p.clientX > innerWidth - 16) return; g = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null }; };
+    const move = (e: TouchEvent) => {
+      if (!g || e.touches.length !== 1) { g = null; return; }
+      const p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
+      if (!g.lock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) g.lock = Math.abs(dx) > 1.3 * Math.abs(dy) ? "x" : "y";
+      if (g.lock === "x" && e.cancelable) e.preventDefault(); // no rubber-band, no browser back while switching
+    };
+    const end = (e: TouchEvent) => {
+      const s = g; g = null; if (!s || s.lock !== "x" || e.changedTouches.length !== 1) return;
+      const p = e.changedTouches[0], dx = p.clientX - s.x, dy = p.clientY - s.y, dt = Math.max(1, Date.now() - s.t);
+      if (Math.abs(dx) < 1.3 * Math.abs(dy) || dt > 900 || !(Math.abs(dx) >= 48 || (Math.abs(dx) >= 24 && Math.abs(dx) / dt > .45))) return;
+      if (e.cancelable) e.preventDefault(); // the finger may end on a segment: the swipe is not also a tap
+      step(dx < 0 ? 1 : -1);
+    };
+    const cancel = () => { g = null; };
+    card.addEventListener("touchstart", start, { passive: true }); card.addEventListener("touchmove", move, { passive: false });
+    card.addEventListener("touchend", end, { passive: false }); card.addEventListener("touchcancel", cancel, { passive: true });
+    return () => { card.removeEventListener("touchstart", start); card.removeEventListener("touchmove", move); card.removeEventListener("touchend", end); card.removeEventListener("touchcancel", cancel); };
+  }, [local]);
   const pickTrend = (next: typeof trendView) => { setTrendDir(TREND_ORDER.indexOf(next) > TREND_ORDER.indexOf(trendView) ? 1 : -1); setTrendView(next); };
   // Items still on the list, including one resting today on its weekday (2026-11-21), are not "deleted" here.
   const activeIds = useMemo(() => (view.listItems ?? view.items).map(item => item.id), [view.listItems, view.items]);
@@ -128,17 +155,16 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
-    <section data-insight="trend" className="v2-panel v2-30d-panel v2-landscape-chart" aria-labelledby={sid("ins-trend")}>
+    <section ref={trendCard} data-insight="trend" data-no-swipe="" className="v2-panel v2-30d-panel v2-landscape-chart v2-30d-trend-card" aria-labelledby={sid("ins-trend")}
+      onPointerDown={e => { if (e.pointerType === "mouse" && e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerUp={e => { const s0 = trendStart.current; trendStart.current = null; if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTrend(dx < 0 ? 1 : -1); }}>
       <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
         <button type="button" role="tab" aria-selected={trendView === "date"} onClick={() => pickTrend("date")}>날짜별</button>
         <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별{fresh.includes("weekday") && <><i className="v2-30d-new-dot" aria-hidden="true" /><span className="v2-sr-only">{t(", new", ", 새로 열림")}</span></>}</button>
         {!local && <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => pickTrend("weather")}>날씨별</button>}
       </div>
-      <div key={trendView} className="v2-30d-trend-body" data-no-swipe="" data-dir={trendDir || undefined}
-        onPointerDown={e => { if (e.pointerType !== "mouse" || e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
-        onPointerUp={e => { const s0 = trendStart.current; trendStart.current = null; if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTrend(dx < 0 ? 1 : -1); }}
-        onPointerCancel={() => { trendStart.current = null; }}>
+      <div key={trendView} className="v2-30d-trend-body" data-dir={trendDir || undefined}>
       {trendView === "weather" ? <WeatherPattern weather={weather} daily={daily} /> : trendView === "date" ? <>
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
