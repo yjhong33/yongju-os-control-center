@@ -42,6 +42,13 @@ try{
    await dialog.locator('.v2-30d-note-date').last().click();await p.waitForFunction(expected=>document.querySelector('#thirty-day-reflection')?.value===expected,'지난 날의 생각을 그대로 남겨요.');assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'지난 날의 생각을 그대로 남겨요.');
    release();await p.waitForTimeout(1200);assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'지난 날의 생각을 그대로 남겨요.','late today acknowledgement never changes another selected day');
    const confirmed=await api(`/api/life/30days/projects/${pid}/reflections`,undefined,'GET');assert.equal(confirmed.reflections.find(r=>r.date===shift(-2)).body,'지난 날의 생각을 그대로 남겨요.');await p.unroute('**/reflections/'+today);
+   await p.goto(origin+`/projects/30days?id=${pid}&tab=insights&insight=notes`);await write.waitFor();await write.click();await input.fill('늦게 도착할 이전 저장');
+   let releaseToday,receivedToday;const holdToday=new Promise(r=>releaseToday=r),seenToday=new Promise(r=>receivedToday=r);
+   await p.route('**/reflections/'+today,async route=>{const response=await route.fetch();receivedToday();await holdToday;await route.fulfill({response});});
+   await editor.getByRole('button',{name:'저장',exact:true}).click();await seenToday;await dialog.getByRole('button',{name:'상세 닫기',exact:true}).click();await p.locator('#thirty-tab-log').click();
+   const newer='기록 탭에서 새로 작성한 내용';const newerSaved=p.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/reflections/'+today)&&r.request().postDataJSON()?.body===newer&&r.ok());await p.locator('#thirty-day-reflection').fill(newer);releaseToday();await newerSaved;
+   assert.equal(await p.locator('#thirty-day-reflection').inputValue(),newer,'late sheet acknowledgement preserves a newer log draft');assert.equal((await api(`/api/life/30days/projects/${pid}/reflections`,undefined,'GET')).reflections.find(r=>r.date===today).body,newer);await p.unroute('**/reflections/'+today);
+
   }
   assert.deepEqual(errors,[]);await c.close();console.log('PASS',width,english?'en':'ko',large?'Large':'normal','inline create/edit/cancel/retry, today targeting, saved log consistency, stable charts, reload and period');
  }

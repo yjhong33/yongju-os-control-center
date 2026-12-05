@@ -140,6 +140,7 @@ function ThirtyDaysScreen() {
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reflectionProject=useRef(projectId);reflectionProject.current=projectId;
+  const liveReflectionDraft=useRef(reflectionValue);liveReflectionDraft.current=reflectionValue;
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checksInFlight = useRef(0);
@@ -590,7 +591,11 @@ function ThirtyDaysScreen() {
         <ThirtyDaysInsights onReflectionSaved={(savedDate,reflection)=>{
           if(reflectionProject.current!==projectId)return;
           const cached=dayCache.current.get(savedDate);if(cached?.experiment.id===projectId)dayCache.current.set(savedDate,{...cached,reflection});
-          if(selectedDate.current===savedDate){if(reflectionTimer.current){clearTimeout(reflectionTimer.current);reflectionTimer.current=null;}setReflectionValue(reflection.body);setReflectionSave("saved");setReflectionError("");reflectionRetry.current=null;setView(current=>current?.experiment.id===projectId&&current.date===savedDate?{...current,reflection}:current);}
+          if(selectedDate.current===savedDate){
+            if(liveReflectionDraft.current===reflectionValue){if(reflectionTimer.current){clearTimeout(reflectionTimer.current);reflectionTimer.current=null;}setReflectionValue(reflection.body);setReflectionSave("saved");setReflectionError("");reflectionRetry.current=null;}
+            else{try{localStorage.setItem(draftKey(projectId,savedDate),liveReflectionDraft.current);}catch{}}
+            setView(current=>current?.experiment.id===projectId&&current.date===savedDate?{...current,reflection}:current);
+          }
         }} view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
       </div>}
       </div>
