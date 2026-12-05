@@ -514,6 +514,8 @@ html[data-motion="reduce"] :is(.insight-wave-arrival,.insight-teaser-arc path + 
 /* One travelling reveal keeps observed history, forecast dashes and their markers continuous. */
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:culio-chart-reveal 2400ms cubic-bezier(.22,.7,.3,1) 120ms both; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw :is(.ii-curve-line,.ii-curve-area,.ii-curve-ahead,.ii-curve-goal) { animation:none; clip-path:none; }
+/* The group reveals history and its original gradient together; no disabled child fade may hide the area. */
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw .ii-curve-area { opacity:1; }
 @media(prefers-reduced-motion:reduce) { html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:none!important; clip-path:none; } }
 html[data-motion="reduce"][data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:none!important; clip-path:none; }
 /* Pattern rhythm is a stable landscape: only its endpoint light moves. */
