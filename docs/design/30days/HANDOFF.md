@@ -1,4 +1,5 @@
 ## Latest pattern callout — 2026-12-05
+Verified deployed runtime: `fa3694d314670f859f9c85608bdd3904cdec6b3e`, both personal/friends. All877 source tests and both UI workflows pass; exact versions/runs are in the callout result below.
 Owner requests today after the completed historical bars/average line, and a connected draggable information capsule. Current task/result: `TASKS/2026-12-05-pattern-callout.md` / `TASKS/2026-12-05-pattern-callout-result.md`; branch `codex/pattern-callout`. Shared timeline, bounded future delays, clamped tooltip/tether/stem and tooltip/plot date scrubbing replace the detached readout. Keep native vertical scrolling, input alternatives, honest unclosed/unknown states and existing replay/isolation. Do not reintroduce an early today marker.
 
 ## Latest interaction refinement — 2026-12-04
