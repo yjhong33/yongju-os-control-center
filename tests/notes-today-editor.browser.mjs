@@ -39,7 +39,7 @@ try{
    let release,received;const hold=new Promise(r=>release=r),seen=new Promise(r=>received=r);
    await p.route('**/reflections/'+today,async route=>{const response=await route.fetch();received();await hold;await route.fulfill({response});});
    await editor.getByRole('button',{name:'저장',exact:true}).click();await seen;
-   await dialog.locator('.v2-30d-note-date').last().click();await p.locator('#thirty-day-reflection').waitFor();assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'지난 날의 생각을 그대로 남겨요.');
+   await dialog.locator('.v2-30d-note-date').last().click();await p.waitForFunction(expected=>document.querySelector('#thirty-day-reflection')?.value===expected,'지난 날의 생각을 그대로 남겨요.');assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'지난 날의 생각을 그대로 남겨요.');
    release();await p.waitForTimeout(1200);assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'지난 날의 생각을 그대로 남겨요.','late today acknowledgement never changes another selected day');
    const confirmed=await api(`/api/life/30days/projects/${pid}/reflections`,undefined,'GET');assert.equal(confirmed.reflections.find(r=>r.date===shift(-2)).body,'지난 날의 생각을 그대로 남겨요.');await p.unroute('**/reflections/'+today);
   }

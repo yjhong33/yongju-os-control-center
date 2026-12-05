@@ -11,10 +11,13 @@ const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 const out=process.env.OUT??'.sites-runtime/ui-spacing';mkdirSync(out,{recursive:true});const port=5497,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port,bindings:{OIDC_INVITE_CODE:'design-guest-fixture-12345'}});let b;
 const api=async(path,method,body)=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)});return r.json().catch(()=>null);};
 try{await h.login();
+ await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),start=new Date(Date.parse(today)-9*864e5).toISOString().slice(0,10),end=new Date(Date.parse(today)+20*864e5).toISOString().slice(0,10);
+ const noteProject=(await api('/api/life/30days/projects','POST',{title:'아침 루틴',start,end,items:[{label:'하루 기록'}],clientMutationId:crypto.randomUUID()})).challenge.id;
  const made=await api('/api/life','POST',{type:'project',title:'App 개발'});const pid=made?.item?.id??made?.project?.id??made?.id;
  if(pid){for(const t of ['앱 디자인 확정','영상/릴스 AI 공부'])await api(`/api/projects/${pid}/steps`,'POST',{title:t});}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const all=[];const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1','/projects/30days?insight=notes','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
+ const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1',`/projects/30days?id=${noteProject}&insight=notes`,'/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
  for(const theme of ['light','dark']){
  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
