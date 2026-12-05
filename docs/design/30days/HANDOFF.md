@@ -1,3 +1,6 @@
+## Comparison selector stays local — 2026-12-05
+Current task `TASKS/2026-12-05-comparison-local-update.md`, branch `codex/comparison-local-update`. The compare query is persisted local card state, not a presentation visit; exclude it from useMotionVisit while preserving genuine route/query/return replay. Only selected comparison content/rails change. Browser URL is authoritative from the first client render so empty static-shell router params cannot make the first choice a new visit. Final390/320Large/430English/1440reduced card-isolation and genuine return/replay tests pass. Parentb621497 historical-gradient restoration is already deployed on both apps (877/877 and7/7; both UI workflows); keep it and the compact pattern swipe code.
+
 ## Habit history gradient restoration — 2026-12-05
 Current task `TASKS/2026-12-05-habit-curve-gradient.md`, branch `codex/habit-curve-gradient`. Original SVG mint-to-transparent history area is preserved. Shared group reveal had disabled its child fade but left base opacity0; explicitly show the area inside that group. Do not fill the dotted forecast or alter scores, labels, plot geometry or animation timing. Result/release proof pending in task result.
 
