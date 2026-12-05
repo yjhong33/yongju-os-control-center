@@ -1,7 +1,7 @@
 # Codex Result Report — card-local comparison selection
 
 ## Outcome
-Status: In progress. Selecting a comparison habit retains its URL but no longer represents a global presentation visit. Final focused browser and combined rollout proof pending.
+Status: Completed. First and repeated comparison choices update only their own card; the restored gradient and card-local correction are deployed together on both existing apps. All four final deployment/UI runs pass.
 
 ## Changes
 - `use-motion-visit.ts`: compare is local card state, just like popup insight. Keep real project/item/date/tab/navigation and explicit return events. Read the browser's authoritative pathname/query on the client because static shells can initially expose empty router params; otherwise the first compare replacement appears to add the project id and restarts the whole page.
@@ -17,4 +17,21 @@ User explicitly requested isolated card updates during the already-authorized gr
 ## Acceptance
 - [x] First and repeated choices update only the selected card, with no sibling replay/refetch.
 - [x] Real navigation still replays; URL/data/drill-in behavior retained.
-- [ ] Both existing apps deployed with both fixes and exact-source CI proof.
+- [x] Both existing apps deployed with both fixes and exact-source CI proof.
+
+## Combined release proof
+Verified runtime `589b3d4b20e9dfff8f5e972d3c0d4466d9872ca4` includes the independently verifiedb621497 gradient restoration. Both existing release refs were advanced atomically without force.
+
+| Target | Workflow/job | Result |
+|---|---|---|
+| Personal | [47479314927](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47479314927), job145546214591 | Success,877/877,0 failures. Source/Secret/D1/migration gates, activation and private-access checks pass. Worker `819c874c-f05d-4c13-b34d-c76b5bb630c2`. |
+| Friends | [47479314862](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47479314862), job145546214022 | Success,7/7, bundle pass and no migrations to apply. Worker `9fcf97cc-931f-48ff-876b-f58a3950cd2b`; curlio activation confirmed. |
+| Personal UI | [47479314921](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47479314921), job145546214290 | Success. |
+| Friends UI | [47479314952](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47479314952), job145546214174 | Success. |
+
+Personal: https://yongju-os-private-trial.yongju5138.workers.dev/
+Friends: https://curlio.yongju5138.workers.dev/
+
+Rendered isolation evidence: `.sites-runtime/comparison-local/{390-motion,320-app,430-english,1440-system}.png`. Previous focused gradient captures remain valid because the gradient CSS/path/timing are unchanged in this correction.
+
+No remaining requested work. Final proof-only successor stays on the working branch; release refs remain on the verified589b3d4 runtime.

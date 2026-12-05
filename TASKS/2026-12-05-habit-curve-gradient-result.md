@@ -28,3 +28,5 @@ Runtime `b62149701412276f3e04cbef4410864aee361f23`, both release refs.
 | Friends UI | [47477927541](https://github.com/yjhong33/yongju-os-control-center/actions/runs/47477927541), job145541707932 | Success. |
 
 User added a card-local comparison correction while this rollout was running. Continue `TASKS/2026-12-05-comparison-local-update.md` from this source; retain the restored gradient. No runtime change beyond the scoped opacity restoration in this release.
+
+Retained in final combined runtime589b3d4 on both apps after the user-added comparison isolation correction. Exact final version/proof: `TASKS/2026-12-05-comparison-local-update-result.md`.
