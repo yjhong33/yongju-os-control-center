@@ -322,12 +322,14 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:2
 .record-discovery .discovery-completion > strong { font-size:32px; }
 
 /* All insight chapters use the same top-aligned popup, independent of content length. */
-.v2-pos-sheet:has(.insight-chapter-detail) { margin:max(4px,env(safe-area-inset-top)) auto 0; height:calc(100dvh - max(4px,env(safe-area-inset-top))); max-height:calc(100dvh - max(4px,env(safe-area-inset-top))); }
-.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-box { height:100%; max-height:100%; padding-top:0; }
+.v2-pos-sheet:has(.insight-chapter-detail) { --insight-sheet-top:max(4px,env(safe-area-inset-top)); --insight-sheet-bottom:0px; margin:calc(var(--insight-sheet-top) * var(--culio-content-scale,1)) auto 0; height:calc((100dvh - var(--insight-sheet-top) - var(--insight-sheet-bottom)) * var(--culio-content-scale,1)); max-height:calc((100dvh - var(--insight-sheet-top) - var(--insight-sheet-bottom)) * var(--culio-content-scale,1)); box-sizing:border-box; }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-box { height:100%; max-height:100%; min-height:0; box-sizing:border-box; padding-top:0; padding-bottom:calc((24px + env(safe-area-inset-bottom)) * var(--culio-content-scale,1)); }
+/* Keep real intrinsic content and its trailing padding in the one native scroll area. */
+.v2-pos-sheet-box > .insight-chapter-detail { flex-shrink:0; }
 .v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-zone { flex-shrink:0; margin:0 -16px; padding-bottom:10px; background:linear-gradient(180deg,rgb(13 30 35 / .86),rgb(13 30 35 / .72) 78%,rgb(13 30 35 / 0)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
 .v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-handle { align-items:start; padding-top:10px; }
 @media (min-width:640px) {
- .v2-pos-sheet:has(.insight-chapter-detail) { margin:16px auto 0; height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); border-radius:var(--v2-r-xl); }
+ .v2-pos-sheet:has(.insight-chapter-detail) { --insight-sheet-top:16px; --insight-sheet-bottom:16px; border-radius:var(--v2-r-xl); }
 }
 
 /* Reference atmosphere: charcoal with one muted rose horizon behind the finding. */
