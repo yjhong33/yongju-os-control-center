@@ -14,7 +14,7 @@ try{await h.login();
  const made=await api('/api/life','POST',{type:'project',title:'App 개발'});const pid=made?.item?.id??made?.project?.id??made?.id;
  if(pid){for(const t of ['앱 디자인 확정','영상/릴스 AI 공부'])await api(`/api/projects/${pid}/steps`,'POST',{title:t});}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const all=[];const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
+ const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
  for(const theme of ['light','dark']){
  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);

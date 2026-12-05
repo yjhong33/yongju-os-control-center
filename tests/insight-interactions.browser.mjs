@@ -2,6 +2,7 @@ import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {PATTERN_LANDSCAPE_PATH} from '../lib/ui/pattern-landscape.mjs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 const origin='http://127.0.0.1:5627',out='.sites-runtime/insight-interactions';mkdirSync(out,{recursive:true});
 const h=await oidcWorkerFixture({origin,port:5627,bindings:{ONBOARDING_GATE:'off'}});let browser;
@@ -26,12 +27,13 @@ try{
  const c=await browser.newContext({viewport:{width,height:900},isMobile:width<800,hasTouch:true,reducedMotion:mode==='system'?'reduce':'no-preference'});await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);if(mode==='app')await c.addInitScript(()=>localStorage.setItem('yj-prefs',JSON.stringify({reduceMotion:true,textSize:'large'})));
  const p=await c.newPage(),errors=[];if(width<800){const safe=await c.newCDPSession(p);await safe.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});}p.on('pageerror',e=>errors.push(e.message));
  await p.goto(origin+`/projects/30days?id=${pid}`);const wave=p.locator('.insight-teaser[data-topic=trend] .insight-wave-immersive');await wave.scrollIntoViewIfNeeded();const light=wave.locator('.insight-wave-arrival');await light.waitFor();
- const anchor=await light.evaluate(el=>({progress:Number(el.dataset.progress),left:parseFloat(el.style.left)}));assert.equal(anchor.progress,52,'fixture reproduces the requested52% case');assert.ok(Math.abs(anchor.progress-anchor.left)<.001,JSON.stringify(anchor));assert.equal(await wave.locator('.discovery-wave-draw').evaluate(el=>el.getAnimations().length),0,'wave never reveals or hides while the light lands');
+ await p.locator('.insight-teaser-metric-label').filter({hasText:'달성률'}).waitFor();assert.equal(await wave.getAttribute('data-elapsed'),'21');assert.equal(await wave.getAttribute('data-period-days'),'30');assert.match(await wave.locator('figcaption').innerText(),/경과 21\/30일/);assert.equal(await wave.locator('.discovery-wave-draw>path').last().getAttribute('d'),PATTERN_LANDSCAPE_PATH);
+ const anchor=await light.evaluate(el=>({progress:Number(el.dataset.progress),left:parseFloat(el.style.left)}));assert.equal(anchor.progress,70,'21 completed calendar days in the configured30-day project');assert.ok(Math.abs(anchor.progress-anchor.left)<.001,JSON.stringify(anchor));assert.equal(await wave.locator('.discovery-wave-draw').evaluate(el=>el.getAnimations().length),0,'wave never reveals or hides while the light lands');
  if(mode==='motion'){
   await p.waitForTimeout(200);await p.evaluate(()=>{window.__lightStarts=[];document.addEventListener('culio-chart-start',e=>{if(e.target.matches('.insight-wave-immersive'))window.__lightStarts.push({time:performance.now(),href:location.href});});});await p.locator('.v2-tabs a[href="/"]').click();await p.locator('.v2-root[data-screen=home]').waitFor();const returnAt=await p.evaluate(()=>performance.now());await p.goBack();await wave.waitFor();await wave.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.waitForTimeout(150);
   const replay=await light.evaluate(el=>({animations:el.getAnimations().map(a=>({state:a.playState,time:a.currentTime,start:a.startTime})),state:el.closest('[data-motion-state]')?.getAttribute('data-motion-state'),route:location.href,visit:document.querySelector('.v2-root')?.outerHTML.slice(0,250)}));await p.screenshot({path:out+'/return-debug.png'});const starts=await p.evaluate(()=>window.__lightStarts);assert.ok(starts.some(s=>s.time>=returnAt),JSON.stringify({replay,starts,returnAt}));assert.ok(replay.animations.some(a=>a.state==='running'&&Number(a.time)<1800),JSON.stringify(replay));
  }
- await p.waitForTimeout(mode==='motion'?2700:100);assert.equal(parseInt(await p.locator('.insight-teaser[data-topic=trend] .insight-teaser-number').innerText()),anchor.progress,'reentry count-up restores the original data target');await p.screenshot({path:out+`/collection-${width}-${mode}.png`});
+ await p.waitForTimeout(mode==='motion'?2700:100);assert.equal(parseInt(await p.locator('.insight-teaser[data-topic=trend] .insight-teaser-number').innerText()),52,'reentry count-up restores the actual completion rate independently of the period light');await p.screenshot({path:out+`/collection-${width}-${mode}.png`});
  await p.locator('.insight-teaser[data-topic=trend]').click();const detail=p.locator('.insight-chapter-detail'),range=detail.getByRole('slider',{name:'일별 기록 탐색'});await range.waitFor();
  const bar=detail.locator('.v2-30d-bar[data-level]').first();
  const tooltip=detail.locator('.pattern-record-tooltip');

@@ -19,7 +19,7 @@ try{await h.login();
  await api(`/api/projects/${pid}/steps`,'POST',{clientId:crypto.randomUUID(),title:'영상/릴스 AI 공부'});
  let cid=null;for(const [k,title] of ['아침 루틴','꾸준한 공부','인스타 키우기','물 마시기','저녁 산책'].entries()){const r=await api('/api/life/30days/projects','POST',{clientMutationId:crypto.randomUUID(),title,start:kst(-k-1),end:kst(28),items:[{label:'항목 '+k}]});cid??=r?.challenge?.id;}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',`/projects?id=${pid}`,`/projects/30days?id=${encodeURIComponent(cid)}`,'/calendar','/attention','/profile','/settings','/weekly','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'];
+ const pages=['/','/projects',`/projects?id=${pid}`,`/projects/30days?id=${encodeURIComponent(cid)}`,'/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'];
  const all=[];
  for(const theme of ['light','dark']){
   const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});

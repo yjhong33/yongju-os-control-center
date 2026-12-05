@@ -13,7 +13,7 @@ const readTopic=():Topic|null=>typeof window==='undefined'?null:TOPICS.find(t=>t
 export const dismissInsight=()=>window.dispatchEvent(new Event('culio-insight-dismiss'));
 
 /** A vertical scenic collection, with one focused, native-modal detail chapter at a time. */
-export default function InsightExplorer({data,children,local=false,disabled=false,rangeLabel}:{data:Data;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string}){
+export default function InsightExplorer({data,children,startDate,endDate,today,local=false,disabled=false,rangeLabel}:{data:Data;startDate:string;endDate:string;today:string;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string}){
  const t=useT(),topics=local?TOPICS.slice(0,3):TOPICS;
  const readAllowed=()=>{const value=readTopic();return local&&value==='notes'?null:value;};
  const [topic,setTopic]=useState<Topic|null>(()=>disabled?null:readAllowed());
@@ -33,7 +33,7 @@ export default function InsightExplorer({data,children,local=false,disabled=fals
  },[disabled]);
  const open=(next:Topic)=>{returnSpot.current={x:scrollX,y:scrollY,href:location.pathname+location.search};const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
  if(disabled)return <>{children}</>;
- const {summary,daily,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1)),bars=daily.filter(d=>d.state!=='future'&&d.state!=='today').slice(-14);
+ const {summary,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1));
  const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||child.props['data-insight']==='controls'));
  return <section className="insight-explorer" aria-label={`${t('Explore your insights','인사이트 둘러보기')}${rangeLabel?` · ${rangeLabel}`:''}`}>
   <div className="insight-explorer-rail" role="region" aria-label={t('Insight topics','인사이트 주제')}>
@@ -41,11 +41,11 @@ export default function InsightExplorer({data,children,local=false,disabled=fals
     <span className="insight-teaser-scene" aria-hidden="true"/>
     <span className="insight-teaser-kicker">{key==='trend'?t('COMPLETION','실천의 흐름'):key==='habits'?t('GROWTH','습관의 성장'):key==='recovery'?t('RETURN','다시 시작하기'):t('REFLECTION','나의 회고')}</span>
     <strong className="insight-teaser-title">{title(key)}</strong>
-    {key==='trend'?<><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span>{bars.some(d=>d.rate!==null)?<RecordWave points={bars} progress={summary.rate} compact immersive/>:<span className="insight-teaser-copy">{t('No records yet','아직 기록이 없어요')}</span>}</>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<><span className="insight-teaser-copy">{t('After a missed day, a fresh start','하루 놓친 다음, 다시 이어가는 힘')}</span><RecoveryGauge rate={recovery.rate}/><span className="insight-teaser-copy v2-num">{recovery.cases?t(`${recovery.recovered}/${recovery.cases} returns`,`${recovery.cases}번 중 ${recovery.recovered}번 다시 실천`):t('Your record is still growing','기록이 쌓이면 보여드려요')}</span></>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
+    {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<><span className="insight-teaser-copy">{t('After a missed day, a fresh start','하루 놓친 다음, 다시 이어가는 힘')}</span><RecoveryGauge rate={recovery.rate}/><span className="insight-teaser-copy v2-num">{recovery.cases?t(`${recovery.recovered}/${recovery.cases} returns`,`${recovery.cases}번 중 ${recovery.recovered}번 다시 실천`):t('Your record is still growing','기록이 쌓이면 보여드려요')}</span></>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
     <span className="insight-teaser-open">{t('Explore','자세히 보기')}<ChevronRight size={17} aria-hidden="true"/></span>
    </button>)}
   </div>
-  <Sheet open={topic!==null} title={topic?title(topic):''} closeLabel={t('Close details','상세 닫기')} dragToDismiss background={<span className="insight-detail-scene" data-topic={topic??undefined}>{topic==='trend'&&<RecordWave points={bars} progress={summary.rate} compact immersive/>}</span>} onClose={close}>
+  <Sheet open={topic!==null} title={topic?title(topic):''} closeLabel={t('Close details','상세 닫기')} dragToDismiss background={<span className="insight-detail-scene" data-topic={topic??undefined}>{topic==='trend'&&<RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/>}</span>} onClose={close}>
    <div className="insight-chapter-detail" data-chapter={topic??undefined}>{panels}</div>
   </Sheet>
  </section>;

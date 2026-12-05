@@ -1,4 +1,3 @@
-import ContextHelp from "./guest/context-help";
 import BrandLockup from "./brand";
 import CalendarAutoSync from "./calendar/calendar-auto-sync";
 import GmailAutoSync from "./gmail-auto-sync";
@@ -66,12 +65,12 @@ export default function AppShell({ active, children, maxWidth = 1100, skeleton =
           {primary.map(item => <SideLink key={item.key} item={item} active={current} local={local} guestQuery={guestQuery} />)}
           <div className="v2-sidebar-spacer" />
           {!local && <form action="/auth/logout" method="post"><button type="submit" className="v2-nav v2-nav-button"><LogOut size={20} aria-hidden="true" /><NavLabel k="signout" en="Sign out" /></button></form>}
-          {local ? localActions : __APP_EDITION__ === "friends" ? <ContextHelp active={active} /> : null}
+          {local ? localActions : null}
         </nav>
         <main className="v2-main">
           <div className="v2-mobile-top">
             <TopBarLead back={back}>{local ? <a href={"/guest?tab=home"+guestQuery} className="v2-brand v2-brand-compact"><BrandLockup name="30 Days" /></a> : <BrandHome className="v2-brand v2-brand-compact" />}</TopBarLead>
-            {local ? localActions : <>{__APP_EDITION__ === "friends" && <ContextHelp active={active} />}<Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link></>}
+            {local ? localActions : <><Link href="/search" className="v2-icon-link" aria-label="Search"><Search size={20} aria-hidden="true" /></Link></>}
             {/* "+" (header-menu.tsx): Task · Event · Daily reflection · This week’s theme. The loading frame has none. */}
             {/* Calendar has its own "+" for a new event beside Today, so the top bar's is left out there (2026-11-25, user). */}
             {local || current === "calendar" ? null : skeleton ? <span className="v2-icon-link" aria-hidden="true" /> : <HeaderMenu />}

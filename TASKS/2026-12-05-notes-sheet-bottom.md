@@ -1,5 +1,5 @@
 # Make the final reflection fully reachable
-Status: Ready
+Status: Completed
 
 Owner reports the bottom of the reflection collection popup is cut off. Reproduce a long list including a long final entry, repair viewport/safe-area/zoom sizing and intrinsic scroll content so the final expand control and final line are reachable on phones, Large text and desktop. Preserve native vertical scrolling, sticky drag header, full-distance drag dismiss, notes content/order/expand and exact day navigation. Shared insight-sheet fixes must retain compact pattern charts and existing motion/local comparison behavior.
 

@@ -17,11 +17,11 @@ export type CalendarDefault = "month" | "week" | "day";
 export type WeekStart = "mon" | "sun";
 /** weekStart (2026-11-28, user: "default to Sunday"): Sunday unless the person picked Monday. Stored as "weekFirst", only
  *  when picked: every earlier save wrote weekStart "mon" along with any other setting, so that old key is ignored. */
-/** mail (2026-11-25, user: "start without Mail; add it when wanted"): the Mail tab, Home's mail section and the Gmail check.
- *  Off by default in the friends' build, on in the personal app. */
+/** Mail visibility: common default for both editions (owner parity request, 2026-12-05).
+ * Explicit saved choices remain authoritative; account connections remain separate. */
 export type Prefs = { weekStart: WeekStart; textSize: TextSize; reduceMotion: boolean; startScreen: StartScreen; calendarView: CalendarDefault; displayName: string | null; english: boolean; mail: boolean };
 
-export const DEFAULT_PREFS: Prefs = { weekStart: "sun", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", displayName: null, english: false, mail: __APP_EDITION__ !== "friends" };
+export const DEFAULT_PREFS: Prefs = { weekStart: "sun", textSize: "default", reduceMotion: false, startScreen: "home", calendarView: "month", displayName: null, english: false, mail: true };
 export const DEFAULT_NAME = __APP_EDITION__ === "friends" ? "30 Days" : "Yongju Hong";
 export const NAME_MAX = 24;
 /** The header name to show ("" hides it). */

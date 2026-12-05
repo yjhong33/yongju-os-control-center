@@ -170,7 +170,8 @@ html[data-motion="reduce"] .discovery-wave-draw { animation:none!important; }
 .insight-teaser-copy { max-width:100%; font-size:12px; line-height:19px; color:#d0dcda; overflow-wrap:anywhere; }
 .insight-teaser[data-topic="trend"] .insight-teaser-scene { background:radial-gradient(ellipse at 75% 85%,#29374c,transparent 75%),#171d27; }
 .insight-teaser[data-topic="trend"] .insight-teaser-title { padding-right:78px; }
-.insight-teaser[data-topic="trend"] .insight-teaser-number { position:absolute; top:36px; right:16px; }
+.insight-teaser[data-topic="trend"] .insight-teaser-metric { position:absolute; top:27px; right:16px; text-align:right; }
+.insight-teaser-metric-label { display:block; margin-bottom:3px; font-size:10px; line-height:14px; font-weight:400; letter-spacing:0; color:var(--v2-text-3); }
 .insight-teaser-wave { position:relative; width:100%; margin:auto 0 0!important; }
 .insight-teaser-wave svg { display:block; width:100%; height:82px; }
 .insight-teaser-wave figcaption { display:flex; justify-content:space-between; gap:6px; font-size:10px; line-height:14px; color:var(--v2-text-3); }
@@ -643,3 +644,9 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 .insight-chapter-detail:has(.pattern-record-explorer) .v2-30d-trend-note b { font-size:12px; font-weight:500; }
 .insight-chapter-detail:has(.pattern-record-explorer) .v2-30d-legend { font-size:11px; }
 .pattern-record-axis { padding-top:4px; font-size:10px; }
+
+/* Current theme entry shares the journal surface without adding another screen. */
+.weekly-current{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;padding:20px;}
+.weekly-current>div{min-width:0;}
+.weekly-current p{font-size:16px;font-weight:400;line-height:1.5;margin:7px 0;overflow-wrap:anywhere;}
+.weekly-current>a{flex-shrink:0;min-height:44px;}
