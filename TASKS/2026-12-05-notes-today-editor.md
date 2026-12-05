@@ -1,4 +1,6 @@
 # Today reflection within the notes insight
-Status: Ready
+Status: Completed
 
 User requests adding today's reflection directly from the notes insight chapter. Add a compact create/edit action beside the collection heading and an inline editor within the sheet; preserve selected date/filter and scroll context. Use the existing project/date reflection API,5000-character limit and idempotent retry. Existing body and log draft remain authoritative; keep failed drafts, permit cancellation, do not create writes on open. Sync the log's current-day value/cache without a global insight refresh or animation restart. Only allow today's writing inside an active configured period. Translate touched copy; preserve read-only past entries and Large safe-area bottom reachability. Verify create/edit/cancel/retry/reload/filter/past-date/log consistency in synthetic browser fixtures, types/build/docs and UI gates. Deploy both previously authorized existing Workers, with isolated records/auth unchanged. No schema/migrations/new resources/permissions/real data edits.
+
+Completed local and deployment evidence: `TASKS/2026-12-05-notes-today-editor-result.md`. Runtime3826234 remains on both release refs; evidence-only successor stays on the task branch.
