@@ -1,3 +1,6 @@
+## Approved A date rail — 2026-12-05
+Current task: `TASKS/2026-12-05-pattern-date-rail.md`, branch `codex/pattern-date-rail`. User selected A mockup and authorized personal/friends rollout. Reference violet actual-date rail, cream hierarchical tooltip, continuous single SVG guide,0/50/100% grid; remove previous/next arrows. Preserve real-date range/drag/keyboard/drill-in, future semantics, staged motion and ko/en/reduced/local isolation. Result/source proof will be recorded in `TASKS/2026-12-05-pattern-date-rail-result.md`.
+
 ## Latest pattern callout — 2026-12-05
 Verified deployed runtime: `fa3694d314670f859f9c85608bdd3904cdec6b3e`, both personal/friends. All877 source tests and both UI workflows pass; exact versions/runs are in the callout result below.
 Owner requests today after the completed historical bars/average line, and a connected draggable information capsule. Current task/result: `TASKS/2026-12-05-pattern-callout.md` / `TASKS/2026-12-05-pattern-callout-result.md`; branch `codex/pattern-callout`. Shared timeline, bounded future delays, clamped tooltip/tether/stem and tooltip/plot date scrubbing replace the detached readout. Keep native vertical scrolling, input alternatives, honest unclosed/unknown states and existing replay/isolation. Do not reintroduce an early today marker.
