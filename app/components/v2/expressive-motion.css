@@ -575,22 +575,35 @@ html[data-theme] .v2-root[data-design="landscape"] #thirty-panel-insights .recor
 .discovery-card-head .discovery-kicker { align-self:flex-start; margin-top:2px; }
 
 /* A local iris/blue halo follows the inspected observation; the rest of the app stays mineral. */
-.pattern-record-explorer { margin-top:16px; }
-.pattern-record-readout { display:flex; align-items:center; gap:3px; min-height:58px; }
+.pattern-record-explorer { margin-top:12px; }
+.pattern-record-readout { display:flex; align-items:center; gap:3px; min-height:44px; margin-bottom:4px; }
 .pattern-record-readout > button { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:44px; min-height:44px; border:0; border-radius:50%; padding:8px; background:none; color:#c8b6ee; }
 .pattern-record-readout > button:disabled { opacity:.3; }
-.pattern-record-readout output { display:flex; flex-direction:column; gap:5px; min-width:0; flex:1; color:var(--v2-text); font-size:13px; line-height:20px; }
-.pattern-record-readout output small { color:var(--v2-text-3); font-size:11px; }
-.pattern-record-readout output strong { color:#d6bcf6; font-size:19px; line-height:25px; font-weight:400; }
-.pattern-record-readout > .pattern-record-open { border-radius:99px; font-size:12px; color:var(--v2-text-2); padding:8px 10px; }
-.pattern-record-plot { position:relative; isolation:isolate; }
-.pattern-record-aura { position:absolute; inset:-36px -6px -8px; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 100px 120px at var(--cursor-x) 80%,rgb(155 78 231 / .22),transparent 85%),radial-gradient(ellipse 160px 130px at var(--cursor-x) 88%,rgb(75 108 202 / .15),transparent 90%); transition:background-position 120ms ease; }
-.pattern-record-plot .v2-30d-bars { margin-top:24px; }
+.pattern-record-readout > .pattern-record-open { margin-left:auto; border-radius:99px; font-size:12px; color:var(--v2-text-2); padding:8px 10px; }
+.pattern-record-plot { position:relative; isolation:isolate; padding-top:68px; }
+.pattern-record-aura { position:absolute; inset:40px -6px -8px; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 100px 120px at var(--cursor-x) 80%,rgb(155 78 231 / .22),transparent 85%),radial-gradient(ellipse 160px 130px at var(--cursor-x) 88%,rgb(75 108 202 / .15),transparent 90%); animation:pattern-annotation-arrive 400ms ease var(--history-end) both; }
+.pattern-record-plot .v2-30d-bars { margin-top:0; }
 html[data-theme] .v2-root .pattern-record-plot .v2-30d-bar[data-selected][data-level] { background:linear-gradient(to top,#9b83cb,#dbc5fb); box-shadow:0 0 18px rgb(173 111 236 / .23); }
-.pattern-record-cursor { position:absolute; top:0; bottom:0; left:var(--cursor-x); width:1px; background:linear-gradient(to bottom,rgb(216 185 253 / .1),rgb(216 185 253 / .7)); pointer-events:none; }
+.pattern-record-plot .v2-30d-bar[data-level],.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-bar[data-level] { animation-duration:var(--pattern-bar-duration); }
+.pattern-record-plot .v2-30d-trendline,.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-trendline { animation-duration:var(--pattern-line-duration); animation-delay:var(--pattern-line-delay); }
+.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-bar:is([data-state="today"],[data-state="future"]) { animation-name:pattern-present-arrive; animation-duration:420ms; animation-timing-function:cubic-bezier(.22,.7,.3,1); animation-fill-mode:both; }
+.pattern-record-plot .v2-30d-bar[data-state="future"] { --day-opacity:.25; opacity:.25; }
+.pattern-record-annotation { position:absolute; inset:0; z-index:2; pointer-events:none; animation:pattern-annotation-arrive 400ms cubic-bezier(.22,.7,.3,1) var(--history-end) both; }
+.pattern-record-tooltip { position:absolute; top:0; width:144px; height:52px; padding:6px 10px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:16px; background:#eee7f5; color:#493b58; box-shadow:0 4px 18px rgb(14 9 25 / .15); text-align:center; pointer-events:auto; touch-action:pan-y; user-select:none; cursor:grab; }
+.pattern-record-tooltip:active { cursor:grabbing; }
+.pattern-record-tooltip > span { font-size:12px; line-height:17px; white-space:nowrap; }
+.pattern-record-tooltip small { color:#756780; font-size:10px; }
+.pattern-record-tooltip strong { font-size:14px; line-height:20px; font-weight:500; white-space:nowrap; }
+.pattern-record-tether { position:absolute; top:52px; left:0; width:100%; height:16px; overflow:visible; }
+.pattern-record-tether path { fill:none; stroke:#ddd0ee; stroke-width:1; vector-effect:non-scaling-stroke; }
+.pattern-record-cursor { position:absolute; top:68px; bottom:0; left:var(--cursor-x); width:1px; pointer-events:none; }
+.pattern-record-stem { position:absolute; top:0; left:0; width:1px; background:linear-gradient(to bottom,#ddd0ee,rgb(216 185 253 / .7)); }
 .pattern-record-cursor i { position:absolute; left:-3px; width:7px; height:7px; border-radius:50%; transform:translateY(50%); background:#f1e5ff; box-shadow:0 0 0 5px rgb(188 133 240 / .15),0 0 16px #b685ee; }
-.pattern-record-range { position:absolute; inset:0; width:100%; height:100%; min-height:104px; margin:0; opacity:0; touch-action:pan-y; cursor:crosshair; }
-.pattern-record-focus { position:absolute; inset:-5px; border-radius:9px; pointer-events:none; }
+.pattern-record-range { position:absolute; inset:0; z-index:1; width:100%; height:100%; min-height:104px; margin:0; opacity:0; touch-action:pan-y; cursor:crosshair; }
+.pattern-record-focus { position:absolute; z-index:3; inset:63px -5px -5px; border-radius:9px; pointer-events:none; }
 .pattern-record-range:focus-visible + .pattern-record-focus { outline:2px solid #c4a4e9; outline-offset:0; }
-@media(prefers-reduced-motion:reduce) { .pattern-record-aura { transition:none; } }
-html[data-motion="reduce"] .pattern-record-aura { transition:none; }
+.pattern-record-plot[data-inspecting] :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar[data-state="today"],.v2-30d-bar[data-state="future"]) { animation:none; }
+@keyframes pattern-annotation-arrive { from { opacity:0; visibility:hidden; } to { opacity:1; visibility:visible; } }
+@keyframes pattern-present-arrive { from { opacity:0; visibility:hidden; } to { opacity:var(--day-opacity,1); visibility:visible; } }
+@media(prefers-reduced-motion:reduce) { .pattern-record-plot :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar) { animation:none!important; } }
+html[data-motion="reduce"] .pattern-record-plot :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar) { animation:none!important; }

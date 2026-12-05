@@ -2,7 +2,7 @@
 import useMotionVisit from "./use-motion-visit";
 import {useEffect,useRef} from 'react';
 const surfaces='.pf-round-card,.pf-card,.ii-tip,.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
-const charts='.pf-round-meter,.ii-curve-draw,.insight-wave-arrival,.ii-ring-fill,.discovery-wave-draw,.habit-ribbon,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells,.ii-finish-bar';
+const charts='.pattern-record-plot,.pf-round-meter,.ii-curve-draw,.insight-wave-arrival,.ii-ring-fill,.discovery-wave-draw,.habit-ribbon,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells,.ii-finish-bar';
 /** Cross the lower arrival line once, then let time carry the animation to its settled state. */
 export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
  const visit=useMotionVisit();
@@ -24,8 +24,8 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
   const surfaceObserver=new IntersectionObserver(entries=>{let order=0;for(const e of entries){if(!e.isIntersecting)continue;surfaceObserver.unobserve(e.target);if(reduced())continue;
    const a=e.target.animate([{opacity:.65,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:760,delay:Math.min(order++*65,195),easing:'cubic-bezier(.22,.7,.3,1)'});a.id='surface';playing.add(a);a.onfinish=a.oncancel=()=>playing.delete(a);
   }},{rootMargin:`0px 0px -${Math.round(innerHeight*.12)}px 0px`,threshold:0});
-  const watchChart=(el:Element)=>{if(el.closest('.insight-chapter-detail')||(el.matches('.discovery-wave-draw')&&el.closest('.insight-wave-immersive')))return;
-   const target=el.matches('.insight-wave-arrival')?el.closest('.insight-wave-immersive')??el:el.matches('.habit-ribbon')?el.closest('.habit-ribbons-plot')??el:el.matches('.v2-30d-bars,.insight-wave-arrival,.ii-finish-bar,.pf-round-meter')?el:el.closest('svg')??(el.parentElement?.matches(surfaces)?el:el.parentElement)??el;
+  const watchChart=(el:Element)=>{if(el.closest('.pattern-record-plot')&&!el.matches('.pattern-record-plot'))return;if(el.closest('.insight-chapter-detail')||(el.matches('.discovery-wave-draw')&&el.closest('.insight-wave-immersive')))return;
+   const target=el.matches('.pattern-record-plot')?el:el.matches('.insight-wave-arrival')?el.closest('.insight-wave-immersive')??el:el.matches('.habit-ribbon')?el.closest('.habit-ribbons-plot')??el:el.matches('.v2-30d-bars,.insight-wave-arrival,.ii-finish-bar,.pf-round-meter')?el:el.closest('svg')??(el.parentElement?.matches(surfaces)?el:el.parentElement)??el;
    if(seenCharts.has(target))return;seenCharts.add(target);graphs.add(target);target.setAttribute('data-scroll-reveal','chart');target.setAttribute('data-motion-state','waiting');
    if(reduced()){startChart(target);return;}for(const a of finite(target)){a.pause();a.currentTime=0;}chartObserver.observe(target);
   };

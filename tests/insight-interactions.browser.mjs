@@ -34,17 +34,42 @@ try{
  await p.waitForTimeout(mode==='motion'?2700:100);assert.equal(parseInt(await p.locator('.insight-teaser[data-topic=trend] .insight-teaser-number').innerText()),anchor.progress,'reentry count-up restores the original data target');await p.screenshot({path:out+`/collection-${width}-${mode}.png`});
  await p.locator('.insight-teaser[data-topic=trend]').click();const detail=p.locator('.insight-chapter-detail'),range=detail.getByRole('slider',{name:'일별 기록 탐색'});await range.waitFor();
  const bar=detail.locator('.v2-30d-bar[data-level]').first();
+ const tooltip=detail.locator('.pattern-record-tooltip');
+ if(mode==='motion'){
+  const timeline=await detail.locator('.pattern-record-plot').evaluate(el=>{
+   const past=[...el.querySelectorAll('.v2-30d-bar[data-state=past][data-level],.v2-30d-trendline')],end=Math.max(...past.flatMap(e=>e.getAnimations().map(a=>Number(a.effect.getComputedTiming().endTime))));
+   const all=el.getAnimations({subtree:true});for(const a of all){a.pause();a.currentTime=end-10;}
+   const today=el.querySelector('.v2-30d-bar[data-state=today]'),tip=el.querySelector('.pattern-record-annotation');
+   const before={today:getComputedStyle(today).visibility,tooltip:getComputedStyle(tip).visibility};
+   for(const a of all)a.currentTime=end+500;
+   const after={today:getComputedStyle(today).visibility,tooltip:getComputedStyle(tip).visibility};
+   const now=document.timeline.currentTime;for(const a of all){a.currentTime=0;a.play();if(now!==null)a.startTime=now;}
+   return {end,before,after};
+  });assert.equal(timeline.before.today,'hidden','today waits for the full historical build');assert.equal(timeline.before.tooltip,'hidden');assert.equal(timeline.after.today,'visible');assert.equal(timeline.after.tooltip,'visible');
+ }
+
  for(let n=0;n<3;n++){
   await detail.getByRole('tab',{name:'요일별',exact:true}).click();await detail.getByRole('tab',{name:'날짜별',exact:true}).click();
   if(mode==='motion'){const a=await bar.evaluate(el=>el.getAnimations().map(a=>({state:a.playState,time:a.currentTime})));assert.ok(a.some(a=>a.state==='running'&&Number(a.time)<1000),JSON.stringify(a));}
  }
  await detail.getByRole('button',{name:'이번 주',exact:true}).click();await detail.getByRole('button',{name:'전체',exact:true}).click();if(mode==='motion')assert.ok(await bar.evaluate(el=>el.getAnimations().some(a=>a.playState==='running'&&Number(a.currentTime)<1000)),'period reentry replays the whole graph');await range.focus();await p.keyboard.press('End');assert.match(await range.getAttribute('aria-valuetext'),/예정/);assert.equal(await detail.locator('.pattern-record-cursor i').count(),0,'future is never plotted as an observed zero');assert.ok(await detail.getByRole('button',{name:'기록 보기',exact:true}).isDisabled());
- await p.keyboard.press('Home');assert.match(await range.getAttribute('aria-valuetext'),/11\.|12\./);await p.keyboard.press('ArrowRight');assert.equal(await range.inputValue(),'2');
+ await p.keyboard.press('Home');const edge=await tooltip.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('.pattern-record-plot').getBoundingClientRect();return {left:r.left,right:r.right,plotLeft:p.left,plotRight:p.right};});assert.ok(edge.left>=edge.plotLeft-1&&edge.right<=edge.plotRight+1,'first-day tooltip stays inside the plot '+JSON.stringify(edge));assert.ok((await range.getAttribute('aria-valuetext')).startsWith(`${Number(shift(-21).slice(5,7))}.${Number(shift(-21).slice(8,10))} · `));await p.keyboard.press('ArrowRight');assert.equal(await range.inputValue(),'2');
  const before=Number(await range.inputValue()),r=await range.boundingBox(),touch=await c.newCDPSession(p);const y=r.y+r.height*.7;
  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*.3,y}]});for(let n=1;n<=5;n++){await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+r.width*(.3+.4*n/5),y}]});await p.waitForTimeout(25);}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();
  assert.ok(Number(await range.inputValue())>before,'touch scrubbing selects real dates');assert.equal(await detail.locator('.v2-30d-trend-seg [aria-selected=true]').innerText(),'날짜별','chart inspection does not also switch graph types');
  await range.focus();await p.keyboard.press('Home');for(let n=0;n<14;n++)await p.keyboard.press('ArrowRight');const chosen=await detail.locator('.pattern-record-explorer').getAttribute('data-selected-date');assert.equal(chosen,shift(-7));
- assert.equal(await detail.locator('.pattern-record-readout strong').innerText(),(await range.getAttribute('aria-valuetext')).split(' · ').slice(1).join(' · '),'interactive readout always shows the selected original value');await range.blur();await p.waitForTimeout(mode==='motion'?2800:100);await p.screenshot({path:out+`/explore-${width}-${mode}.png`});
+ await tooltip.click({trial:true});
+ const lineSpot=await tooltip.evaluate(el=>{const plot=el.closest('.pattern-record-plot'),stem=plot.querySelector('.pattern-record-stem').getBoundingClientRect(),cap=plot.querySelector('.pattern-record-tether').getBoundingClientRect(),r=plot.getBoundingClientRect();return {x:stem.x+.5,y:cap.bottom-3,width:r.width};}),lineTouch=await c.newCDPSession(p);
+ await lineTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:lineSpot.x,y:lineSpot.y}]});for(let n=1;n<=5;n++){await lineTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:lineSpot.x-lineSpot.width/30*3*n/5,y:lineSpot.y}]});await p.waitForTimeout(25);}await lineTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await lineTouch.detach();assert.equal(await range.inputValue(),'12','the connector above the bars also scrubs history');
+ await range.focus();await p.keyboard.press('Home');for(let n=0;n<14;n++)await p.keyboard.press('ArrowRight');await tooltip.click({trial:true});
+ await p.evaluate(()=>{window.__tipEvents=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture','touchstart','touchmove','touchend'])document.addEventListener(type,e=>{const row={type,target:e.target.tagName,cls:String(e.target.className),x:e.clientX,y:e.clientY};window.__tipEvents.push(row);queueMicrotask(()=>{row.prevented=e.defaultPrevented;row.value=document.querySelector('.pattern-record-range')?.value;});},true);});
+ const tipBox=await tooltip.boundingBox(),plotBox=await detail.locator('.pattern-record-plot').boundingBox(),tipTouch=await c.newCDPSession(p),grabX=tipBox.x+tipBox.width/2,grabY=tipBox.y+tipBox.height/2;
+ await tipTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:grabX,y:grabY}]});
+ for(let n=1;n<=5;n++){await tipTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:grabX-plotBox.width/30*n,y:grabY}]});await p.waitForTimeout(25);}
+ await tipTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await tipTouch.detach();assert.equal(await range.inputValue(),'10',JSON.stringify({tipBox,plotBox,events:await p.evaluate(()=>window.__tipEvents)}));
+ const join=await tooltip.evaluate(el=>{const a=el.getBoundingClientRect(),plot=el.closest('.pattern-record-plot'),t=plot.querySelector('.pattern-record-tether').getBoundingClientRect(),stem=plot.querySelector('.pattern-record-stem').getBoundingClientRect();return {bubbleEnd:a.bottom,tetherStart:t.top,tetherEnd:t.bottom,stemStart:stem.top};});assert.ok(Math.abs(join.bubbleEnd-join.tetherStart)<1.5&&Math.abs(join.tetherEnd-join.stemStart)<1.5,JSON.stringify(join));
+ await range.focus();await p.keyboard.press('Home');for(let n=0;n<14;n++)await p.keyboard.press('ArrowRight');
+ assert.equal(await detail.locator('.pattern-record-tooltip strong').innerText(),(await range.getAttribute('aria-valuetext')).split(' · ').slice(1).join(' · '),'interactive readout always shows the selected original value');await range.blur();await p.waitForTimeout(mode==='motion'?2800:100);await p.screenshot({path:out+`/explore-${width}-${mode}.png`});
  if(mode==='motion'){
   const modal=p.locator('.v2-pos-sheet[open]');
   for(let visit=0;visit<2;visit++){
