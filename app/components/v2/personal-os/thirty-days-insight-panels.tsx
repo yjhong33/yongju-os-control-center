@@ -63,7 +63,7 @@ function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string;
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},local=false,observedDays,example=false,focus}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,local=false,observedDays,example=false,focus}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
@@ -222,7 +222,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
 
-    {!local && <div data-insight="notes"><ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
+    {!local && <div data-insight="notes"><ThirtyDaysReflections onReflectionSaved={onReflectionSaved} view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
       from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} /></div>}
 
     {suggestion && !local && <section data-insight="habits" className="v2-30d-next" aria-labelledby={sid("ins-next")}>

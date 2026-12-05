@@ -149,8 +149,8 @@ try{await h.login();
     await fetch('/api/life/personal-os/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
     await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});},kst(-9));}
   const look=async tag=>{for(const x of await p.evaluate(scanLandscape,HOME_ARC_PATH))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
-  for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly','/weekly?edit=1']){
-   await p.goto(origin+path);await p.waitForTimeout(2200);await look(path);await p.screenshot({path:`${out}/${theme}${path.replace(/\W+/g,'-')||'-home'}.png`});
+  for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly','/weekly?edit=1','/projects/30days?insight=notes']){
+   await p.goto(origin+path);await p.waitForTimeout(2200);if(path.includes('insight=notes')){await p.locator('.insight-notes-write').click();await p.locator('.insight-notes-editor textarea').waitFor();}await look(path);await p.screenshot({path:`${out}/${theme}${path.replace(/\W+/g,'-')||'-home'}.png`});
    if(theme==='light')for(const x of await scanInlineFields(p))problems.push(`P3 ${path}: ${x}`);
   }
   // The menus, sheets and dialogs opened most.
@@ -172,6 +172,6 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual(problems,[],`UI polish audit:\n${problems.join('\n')}`);
- console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, single-line weather-or-warm greetings and gauge marks — 9 screens + menu, dialog, sheet');
+ console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, single-line weather-or-warm greetings and gauge marks — 10 screens + menu, dialog, sheet');
 }finally{await b?.close();await h.close?.();}
 process.exit(0);

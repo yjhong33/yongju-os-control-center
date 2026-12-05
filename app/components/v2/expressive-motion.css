@@ -650,3 +650,15 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 .weekly-current>div{min-width:0;}
 .weekly-current p{font-size:16px;font-weight:400;line-height:1.5;margin:7px 0;overflow-wrap:anywhere;}
 .weekly-current>a{flex-shrink:0;min-height:44px;}
+
+.insight-notes-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.insight-notes-write{min-height:44px;padding:8px 12px;font-size:12px;white-space:nowrap;}
+.insight-notes-editor{display:flex;flex-direction:column;gap:12px;margin:8px 0 20px;}
+.insight-notes-editor>label{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:var(--v2-text-2);}
+.insight-notes-editor>label>span{font-size:11px;color:var(--v2-text-3);}
+.insight-notes-editor textarea{font-size:16px;min-height:132px;resize:vertical;}
+.insight-notes-editor>p{font-size:12px;color:var(--v2-danger);margin:0;}
+.insight-notes-editor .v2-form-actions{display:flex;justify-content:flex-end;gap:8px;}
+@media(max-width:359px){.insight-notes-actions .v2-30d-sub{display:none;}}
+
+.insight-notes-editor .v2-btn{min-height:44px;}

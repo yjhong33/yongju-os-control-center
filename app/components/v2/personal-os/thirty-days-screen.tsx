@@ -139,6 +139,7 @@ function ThirtyDaysScreen() {
   const [reflectionError, setReflectionError] = useState("");
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reflectionProject=useRef(projectId);reflectionProject.current=projectId;
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checksInFlight = useRef(0);
@@ -586,7 +587,11 @@ function ThirtyDaysScreen() {
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
-        <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+        <ThirtyDaysInsights onReflectionSaved={(savedDate,reflection)=>{
+          if(reflectionProject.current!==projectId)return;
+          const cached=dayCache.current.get(savedDate);if(cached?.experiment.id===projectId)dayCache.current.set(savedDate,{...cached,reflection});
+          if(selectedDate.current===savedDate){if(reflectionTimer.current){clearTimeout(reflectionTimer.current);reflectionTimer.current=null;}setReflectionValue(reflection.body);setReflectionSave("saved");setReflectionError("");reflectionRetry.current=null;setView(current=>current?.experiment.id===projectId&&current.date===savedDate?{...current,reflection}:current);}
+        }} view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
       </div>}
       </div>
 

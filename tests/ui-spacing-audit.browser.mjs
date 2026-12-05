@@ -14,14 +14,14 @@ try{await h.login();
  const made=await api('/api/life','POST',{type:'project',title:'App 개발'});const pid=made?.item?.id??made?.project?.id??made?.id;
  if(pid){for(const t of ['앱 디자인 확정','영상/릴스 AI 공부'])await api(`/api/projects/${pid}/steps`,'POST',{title:t});}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const all=[];const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
+ const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1','/projects/30days?insight=notes','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
  for(const theme of ['light','dark']){
  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t)}catch{}},theme);
  const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
  for(const path of pages){
-  await p.goto(origin+path);await p.waitForTimeout(2600);
+  await p.goto(origin+path);await p.waitForTimeout(2600);if(path.includes('insight=notes')){await p.locator('.insight-notes-write').click();await p.locator('.insight-notes-editor textarea').waitFor();}
   // Measure settled geometry, not a finite entrance frame. Keep all controls and thresholds unchanged.
   // Offscreen/paused chart reveals and infinite weather/breathing are intentionally not waited on.
   await p.waitForFunction(()=>!document.getAnimations().some(a=>{
@@ -59,5 +59,5 @@ try{await h.login();
  }
  await c.close();}
  assert.deepEqual(all,[],'controls touching their card edge or off screen:\n'+all.join('\n'));
- console.log('PASS UI spacing: no control flush with its card edge or off screen, 14 screens × dark-only with retired Light/Dark inputs at 390px with iPhone safe area');
+ console.log('PASS UI spacing: no control flush with its card edge or off screen, 15 screens × dark-only with retired Light/Dark inputs at 390px with iPhone safe area');
 }finally{await b?.close();await h.close?.();}process.exit(0);
