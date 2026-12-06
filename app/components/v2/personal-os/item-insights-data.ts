@@ -23,8 +23,15 @@ export function readChallenge(projectId: string): Promise<ChallengeRead> {
   if (hit && Date.now() - hit.at < 10_000) return Promise.resolve(hit.data);
   const task = (async () => {
     const id = projectId || (await thirtyDaysApi.active()).experiment.id;
+    // After a period ends, today is outside it and the day read is refused (422); read its last day instead (2026-12-06).
+    const insightsRead = thirtyDaysApi.insights(id);
+    const dayRead = thirtyDaysApi.day(id).catch(async (error: { status?: number }) => {
+      const last = error?.status === 422 ? (await insightsRead).daily?.at(-1)?.date : undefined;
+      if (!last) throw error;
+      return thirtyDaysApi.day(id, last);
+    });
     const [insights, view, project] = await Promise.all([
-      thirtyDaysApi.insights(id), thirtyDaysApi.day(id),
+      insightsRead, dayRead,
       fetch(`/api/projects/${encodeURIComponent(id)}`, { credentials: "same-origin", cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ item?: { title?: string } } | null>,
     ]);
     const data = { id, insights, view, title: project?.item?.title ?? null };

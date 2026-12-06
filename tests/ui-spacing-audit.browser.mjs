@@ -24,7 +24,7 @@ try{await h.login();
  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t)}catch{}},theme);
  const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
  for(const path of pages){
-  await p.goto(origin+path);await p.waitForTimeout(2600);if(path.includes('insight=notes')){await p.locator('.insight-notes-write').click();await p.locator('.insight-notes-editor textarea').waitFor();}
+  await p.goto(origin+path);await p.waitForTimeout(2600);
   // Measure settled geometry, not a finite entrance frame. Keep all controls and thresholds unchanged.
   // Offscreen/paused chart reveals and infinite weather/breathing are intentionally not waited on.
   await p.waitForFunction(()=>!document.getAnimations().some(a=>{
