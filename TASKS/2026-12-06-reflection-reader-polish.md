@@ -1,4 +1,4 @@
 # Reflection reader compact layout
-Status: Ready
+Status: Completed
 
 User requests removing the redundant collection heading/count, moving today's reflection action up next to the period chips, reducing whitespace below calendar, and removing the duplicate date above a selected reflection. Compose the notes-only toolbar from existing period controls plus existing writer action; other insight chapters unchanged. Keep one selected-date context beside All entries, move its existing record drill-in there, and omit the repeated entry date/Day badge for a selected day. Multi-entry lists keep their dates. Tighten calendar/selection/body margins without shrinking44px date controls or bottom safe-area reachability. Preserve month browsing, filters/reset, draft/retry/edit/save and scoped acknowledgements. Validate actual normal/Large/English/desktop selected and all views, toolbar ordering, no duplicate heading/count/date, body gap and drill-in; build/types/docs/UI gates. Deploy both authorized existing Workers. No API/schema/migrations/new services/resources/permissions/real-data test writes.
