@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-06 최신 — 비교 점수 카운트 위치 고정
+
+- 양쪽 배포 완료: 소스 `94ee419b0faaa4a6da628c14d1dc699c14aa3120`. 개인 Worker `d6d88bf9-4b57-452f-91cc-d09b4a37ef15` (run47648576001,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `95dc6bb0-baf2-4922-b272-6e726363e476` (run47648575988,7/7,bundle 통과,적용 migration 없음). UI runs47648576067/47648575962 모두 성공. 증거: `TASKS/2026-12-06-stable-countup-layout-result.md`. 후속 문서는 proof-only.
+- 비교 퍼센트/기록 횟수는 카운트 중에도 오른쪽 고정. Editorial count-up 예약 너비는 확대/변환된 viewport rect가 아니라 computed CSS layout width 사용. 원래 inline min-width/display 복원. Large 텍스트에서 확대 너비를 다시 적용해 종료 시 점프하던 문제 방지.
+- 기존 카운트 타이밍/실제 값/동작 줄이기/로컬 습관 선택/주변 카드 재생 방지 보존. 신규 `tests/countup-layout.browser.mjs`가 기존24.27px 횟수 이동을 재현한 뒤 수정본의 프레임별1.5px 이내 고정을 검증. 양쪽 build390/320Large/430en/1440en/재로딩/두 reduced 모드 통과.
+
 ## 2026-12-06 최신 — 회고 읽기 간격 정리
 
 - 양쪽 배포 완료: 소스 `2a64f3a573986e52939a562f6e1828fcf556aa72`. 개인 Worker `ec90e4ae-6247-49ba-a69a-4de6a2d5a8a6` (run47622542440,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `39c7b6d5-dbe5-44db-b85d-d4842588a387` (run47622542072,7/7,bundle 통과,적용 migration 없음). UI runs47622542453/47622542092 모두 성공. 증거: `TASKS/2026-12-06-reflection-reader-polish-result.md`. 후속 문서는 proof-only이며 runtime 재배포하지 않는다.
