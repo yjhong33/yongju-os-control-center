@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-06 최신 — 팝업 배경 고정 / 터치 스크롤 오강조 방지
+
+- 양쪽 배포 완료: 소스 `ffe84e7f5b36527e8e6edd2d6cd18b03d1e2e061`. 개인 Worker `4a7294a5-da64-43ab-8012-163a463696eb` (run47674308179,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `92a1a7f3-a5a0-436b-b2a5-91d441c0348b` (run47674308231,7/7,bundle 통과,적용 migration 없음). UI runs47674308270/47674308413 모두 성공. 증거: `TASKS/2026-12-06-modal-background-scroll-result.md`. 후속 문서는 proof-only.
+- 네이티브 modal이 하나라도 열리면 html/body scroll을 잠그고 경계 overscroll 차단. modal 내부 native scroll/달력 swipe/긴 회고 마지막 줄/끌어 닫기/키보드 유지. 중첩 팝업에서 잠금 유지, 마지막 close/unmount 뒤 원래 위치에서 page scroll 복귀. Desktop scrollbar gutter 고정.
+- 습관별 기록 행은 touch-down/세로 scroll 중 hover·active 색을 칠하지 않는다. Fine mouse hover/press만 강조; 키보드 focus 유지. 데이터 prewarm도 touch-down에서 실행하지 않고 mouse down 또는 실제 click에서 실행. 실제 tap/Enter href·return context 보존.
+- 신설 modal/touch browser390/320Large/430en/1440 및 친구390 통과. UI audit는 늦은 hydration에서도 sheet 입장 애니메이션이 완료된 후 기존 위치 임계값을 검사. 회고 긴 본문과 달력 gesture 회귀 검사 유지. 물리 Safari 실기기 확인을 주장하지 않는다.
+
 ## 2026-12-06 최신 — 회고 달력 월 스와이프
 
 - 양쪽 배포 완료: 소스 `7ae158335a84f5d6df5cba6094984f9223acdd16`. 개인 Worker `1441b73f-1ddd-497d-8011-b707f00c2f54` (run47671334423,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `477a6915-0433-456b-8678-30bae945fd5f` (run47671334294,7/7,bundle 통과,적용 migration 없음). UI runs47671334475/47671334284 모두 성공. 증거: `TASKS/2026-12-06-reflection-calendar-swipe-result.md`. 후속 문서는 proof-only.
