@@ -662,3 +662,10 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 @media(max-width:359px){.insight-notes-actions .v2-30d-sub{display:none;}}
 
 .insight-notes-editor .v2-btn{min-height:44px;}
+
+/* Calendar shares the reflection heading row; never replaces another day's draft. */
+.insight-notes-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+.insight-notes-editor-head>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--v2-text-2);min-width:0;}
+.insight-notes-editor-head small{font-size:10px;color:var(--v2-text-3);font-weight:400;}
+.insight-notes-editor-head .v2-date-chip-face{font-size:12px;font-weight:400;}
+.insight-notes-editor textarea[readonly]{color:var(--v2-text-2);}
