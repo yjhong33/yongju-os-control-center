@@ -34,7 +34,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
  const open=(next:Topic)=>{returnSpot.current={x:scrollX,y:scrollY,href:location.pathname+location.search};const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
  if(disabled)return <>{children}</>;
  const {summary,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1));
- const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||child.props['data-insight']==='controls'));
+ const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||(child.props['data-insight']==='controls'&&topic!=='notes')));
  return <section className="insight-explorer" aria-label={`${t('Explore your insights','인사이트 둘러보기')}${rangeLabel?` · ${rangeLabel}`:''}`}>
   <div className="insight-explorer-rail" role="region" aria-label={t('Insight topics','인사이트 주제')}>
    {topics.map(key=><button type="button" key={key} className="insight-teaser" aria-haspopup="dialog" aria-expanded={topic===key} data-topic={key} onClick={()=>open(key)} aria-label={t(`Open ${title(key)}`,`${title(key)} 자세히 보기`)}>

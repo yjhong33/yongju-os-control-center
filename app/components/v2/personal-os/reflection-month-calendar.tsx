@@ -4,7 +4,7 @@ import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {usePrefs,useT} from '../settings/preferences';
 const monthShift=(month:string,delta:number)=>new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5))-1+delta,1)).toISOString().slice(0,7);
 const shift=(date:string,n:number)=>new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);
-export default function ReflectionMonthCalendar({start,end,today,dates,selected,onSelect,disabled=false}:{start:string;end:string;today:string;dates:Set<string>;selected:string|null;onSelect:(date:string|null)=>void;disabled?:boolean}){
+export default function ReflectionMonthCalendar({start,end,today,dates,selected,onSelect,onOpenDate,disabled=false}:{start:string;end:string;today:string;dates:Set<string>;selected:string|null;onSelect:(date:string|null)=>void;onOpenDate?:(date:string)=>void;disabled?:boolean}){
  const t=useT(),prefs=usePrefs(),max=end<today?end:today,anchor=today<start?start:today>end?end:today;
  const [month,setMonth]=useState(anchor.slice(0,7)),[focusDate,setFocusDate]=useState(anchor),root=useRef<HTMLDivElement|null>(null);
  const firstMonth=start.slice(0,7),lastMonth=(max<start?start:max).slice(0,7),weekdayOffset=prefs.weekStart==='mon'?1:0;
@@ -26,6 +26,6 @@ export default function ReflectionMonthCalendar({start,end,today,dates,selected,
    {Array.from({length:leading},(_,i)=><span key={`blank-${i}`} aria-hidden="true"/>)}
    {Array.from({length:days},(_,i)=>{const date=`${month}-${String(i+1).padStart(2,'0')}`,hasNote=dates.has(date);return <button type="button" key={date} data-reflection-date={date} data-has-note={hasNote||undefined} aria-current={date===today?'date':undefined} aria-pressed={selected===date} aria-label={`${fullDate(date)}${hasNote?t(' · Reflection recorded',' · 회고 있음'):''}`} disabled={disabled||date<start||date>max} tabIndex={date===focusDate?0:-1} onFocus={()=>setFocusDate(date)} onKeyDown={e=>keyboard(e,date)} onClick={()=>onSelect(date)}><span className="v2-num">{i+1}</span>{hasNote&&<i aria-hidden="true"/>}</button>;})}
   </div>
-  {selected&&<div className="reflection-month-selection"><span className="v2-num">{fullDate(selected)}</span><button type="button" className="v2-link-btn" disabled={disabled} onClick={()=>onSelect(null)}>{t('All entries','전체 회고')}</button></div>}
+  {selected&&<div className="reflection-month-selection"><button type="button" className="v2-link-btn reflection-month-date-link v2-num" disabled={disabled||!onOpenDate} aria-label={t(`View ${fullDate(selected)} record`,`${fullDate(selected)} 기록 보기`)} onClick={()=>onOpenDate?.(selected)}>{fullDate(selected)}</button><button type="button" className="v2-link-btn" disabled={disabled} onClick={()=>onSelect(null)}>{t('All entries','전체 회고')}</button></div>}
  </div>;
 }

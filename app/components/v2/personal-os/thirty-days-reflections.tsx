@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
-import { CaretRight, NotePencil } from "@phosphor-icons/react/ssr";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CaretRight } from "@phosphor-icons/react/ssr";
 import ReflectionMonthCalendar from "./reflection-month-calendar";
 import DateChip from "../date-chip";
 import {isIsoDate} from "@/lib/integrations/calendar.mjs";
@@ -17,7 +17,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind
  * 회고 모아보기: one read of GET …/reflections (30D-READ-01), only once the section scrolls into view.
  * The day shown in the log is taken from `view`, so an edit there appears here without another read.
  */
-export default function ThirtyDaysReflections({ view, today, from, refreshKey, onOpenDay, onReflectionSaved, browseDate=null, onBrowseDate=()=>{} }: { view: ThirtyDayView; today: string; from: string | null; refreshKey: number; onOpenDay: (date: string) => void; onReflectionSaved?: ReflectionSaved; browseDate?:string|null; onBrowseDate?:(date:string|null)=>void }) {
+export default function ThirtyDaysReflections({ view, today, from, refreshKey, onOpenDay, onReflectionSaved, browseDate=null, onBrowseDate=()=>{}, periodControls }: { view: ThirtyDayView; today: string; from: string | null; refreshKey: number; onOpenDay: (date: string) => void; onReflectionSaved?: ReflectionSaved; browseDate?:string|null; onBrowseDate?:(date:string|null)=>void; periodControls?:ReactNode }) {
   const { experiment } = view;
   const t=useT(),editorId=useId(),trigger=useRef<HTMLButtonElement|null>(null),input=useRef<HTMLTextAreaElement|null>(null);
   const [editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[saving,setSaving]=useState(false),[failed,setFailed]=useState(false);
@@ -88,10 +88,9 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
     }catch{try{localStorage.setItem(draftKey,attempt.body);}catch{}setFailed(true);}finally{busy.current=false;setSaving(false);}
   };
 
-  return <section ref={section} className="v2-panel v2-30d-panel" aria-labelledby="ins-notes" aria-busy={state.kind === "loading" || undefined}>
-    <div className="v2-30d-section-head"><h2 id="ins-notes" className="v2-30d-h2"><span className="v2-30d-ico" data-tone="amber" aria-hidden="true"><NotePencil size={15} weight="duotone" /></span>{t("Reflections","회고 모아보기")}</h2>
-      <div className="insight-notes-actions">{state.kind === "ready" && <span className="v2-30d-sub v2-num">{t(`${entries.length} days`,`${entries.length}일`)}</span>}{canWrite&&<button ref={trigger} type="button" className="v2-btn v2-btn-soft insight-notes-write" disabled={state.kind!=="ready"||saving} aria-expanded={editing} aria-controls={editorId} onClick={()=>editing?input.current?.focus():begin()}>{todayEntry?t("Edit today","오늘 수정"):t("Write today","오늘의 회고")}</button>}</div></div>
-    <ReflectionMonthCalendar start={experiment.startDate} end={experiment.endDate} today={today} dates={calendarDates} selected={browseDate} onSelect={browse} disabled={saving||state.kind!=="ready"}/>
+  return <section ref={section} className="v2-panel v2-30d-panel insight-notes-reader" aria-label={t("Reflections","회고")} aria-busy={state.kind === "loading" || undefined}>
+    <div className="insight-notes-toolbar"><div className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>{periodControls}</div>{canWrite&&<button ref={trigger} type="button" className="v2-btn v2-btn-soft insight-notes-write" disabled={state.kind!=="ready"||saving} aria-expanded={editing} aria-controls={editorId} onClick={()=>editing?input.current?.focus():begin()}>{todayEntry?t("Edit today","오늘 수정"):t("Write today","오늘의 회고")}</button>}</div>
+    <ReflectionMonthCalendar start={experiment.startDate} end={experiment.endDate} today={today} dates={calendarDates} selected={browseDate} onSelect={browse} onOpenDate={onOpenDay} disabled={saving||state.kind!=="ready"}/>
     {editing&&<form id={editorId} className="insight-notes-editor" onSubmit={e=>{e.preventDefault();void save();}} data-no-swipe="true">
       <div className="insight-notes-editor-head"><label htmlFor={`${editorId}-input`}>{editorDate===today?t("Today’s reflection","오늘의 회고"):editorDate===yesterday?t("Yesterday’s reflection","어제의 회고"):t("Reflection","회고")}{!canEditSelected&&<small>{t("Read only","읽기 전용")}</small>}</label><DateChip label={t("Reflection date","회고 날짜")} value={editorDate} onChange={selectDate} min={experiment.startDate} max={experiment.endDate<today?experiment.endDate:today} clearable={false} disabled={saving}/></div>
       <textarea ref={input} id={`${editorId}-input`} className="v2-control" rows={4} maxLength={5000} readOnly={!canEditSelected} disabled={saving} value={draft} onChange={e=>{setDraft(e.target.value);setFailed(false);}} placeholder={canEditSelected?t("What stayed with you?","마음에 남은 순간을 적어 보세요."):t("No reflection for this day.","이날 남긴 회고가 없어요.")}/>
@@ -103,10 +102,10 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
     {state.kind === "ready" && !editing && entries.length === 0 && <p className="v2-30d-hint">{browseDate?t("No reflection for this day.","이날 남긴 회고가 없어요."):from?t("No reflections in this period.","이 기간에 남긴 회고가 없어요."):t("No reflections yet.","아직 남긴 회고가 없어요.")}</p>}
     {entries.length > 0 && <ol className="v2-30d-notes">{entries.map(entry => {
       const long = entry.body.length > 120 || entry.body.split("\n").length > 4, expanded = open.has(entry.date);
-      return <li key={entry.date} className="v2-30d-note">
-        <button type="button" className="v2-30d-note-date" onClick={() => onOpenDay(entry.date)} aria-label={t(`View ${label(entry.date)} record`,`${label(entry.date)} 기록 보기`)}>
+      return <li key={entry.date} className="v2-30d-note" data-selected={browseDate===entry.date||undefined}>
+        {!browseDate&&<button type="button" className="v2-30d-note-date" onClick={() => onOpenDay(entry.date)} aria-label={t(`View ${label(entry.date)} record`,`${label(entry.date)} 기록 보기`)}>
           <span className="v2-num">{label(entry.date)}</span><span className="v2-30d-note-day v2-num">Day {entry.day}</span><CaretRight size={12} weight="bold" aria-hidden="true" />
-        </button>
+        </button>}
         <p className="v2-30d-note-body" data-clamped={long && !expanded || undefined}>{entry.body}</p>
         {long && <button type="button" className="v2-link-btn v2-30d-note-more" aria-expanded={expanded} onClick={() => setOpen(s => { const n = new Set(s); if (n.has(entry.date)) n.delete(entry.date); else n.add(entry.date); return n; })}>{expanded?t("Less","접기"):t("More","더 보기")}</button>}
       </li>;
