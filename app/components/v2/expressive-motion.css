@@ -703,3 +703,5 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 
 /* Keep the count and its record fraction anchored while digits grow from 0 to 100. */
 .record-discovery .discovery-rail strong { text-align:right; white-space:nowrap; }
+
+.reflection-month-days { touch-action:pan-y pinch-zoom; }
