@@ -92,13 +92,16 @@ export default function EditorialMotion({ enabled = true }: { enabled?: boolean 
       const before = text.slice(0, match.index), after = text.slice(match.index + match[0].length);
       const format = (v: number) => before + (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US")) + after;
       // Hold the final width so neighbours never move while the figure counts.
-      const width = el.getBoundingClientRect().width, inline = getComputedStyle(el).display === "inline";
-      el.style.minWidth = `${width}px`; if (inline) el.style.display = "inline-block";
+      // Read CSS layout units, not the zoomed/transformed screen rectangle (Large text uses CSS zoom).
+      const previousMinWidth = el.style.minWidth, previousDisplay = el.style.display;
+      const inline = getComputedStyle(el).display === "inline";
+      if (inline) el.style.display = "inline-block";
+      el.style.minWidth = getComputedStyle(el).width;
       let written = format(0); node.nodeValue = written;
       const textNode = node, start = performance.now() + delay, duration = 1100;
       const restore=()=>{if(textNode.nodeValue===written)textNode.nodeValue=format(target);release();};
       restoreCounts.add(restore);
-      const release = () => { el.style.minWidth = ""; if (inline) el.style.display = ""; };
+      const release = () => { el.style.minWidth = previousMinWidth; if (inline) el.style.display = previousDisplay; };
       const step = (now: number) => {
         if (!textNode.isConnected || textNode.nodeValue !== written) { release(); restoreCounts.delete(restore); return; } // React changed it: its value wins.
         const p = Math.min(1, Math.max(0, (now - start) / duration)), eased = 1 - Math.pow(1 - p, 3);
