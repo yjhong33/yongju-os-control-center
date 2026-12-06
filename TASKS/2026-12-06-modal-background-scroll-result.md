@@ -32,3 +32,8 @@
 
 ## 후속 작업
 - Finish verification/activation and record actual evidence.
+
+## Owner follow-up: touch scroll highlight
+- Same active task now includes habit rows painting pressed/hover fills during touch scrolling. Restrict those fills to fine mouse pointers, preserve keyboard focus and real tap navigation. Prewarm on mouse down or committed click, not touch down.
+- Dense12-habit fixture exercises synthesized hover/active under touch media, held finger, actual vertical scroll with unchanged route/no sticky fill, and real tap/Enter navigation. Prior built CSS fails synthesized-state test with `rgb(40,58,65)` instead of transparent. Initial real Chromium gesture alone does not reproduce Safari's synthesized state; no physical Safari check claimed.
+- Touch patch types, English/CSS5/5 and docs pass; final build/browser/audits/rollout in progress. Previous background isolation390/320Large/430English/1440, grip and friends390 all passed; modal polish retry also passed after initial transient arrival-frame check.

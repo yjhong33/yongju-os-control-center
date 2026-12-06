@@ -19,7 +19,7 @@ export default function ItemRates({ projectId, items, expanded=false }: { projec
   return <details className="v2-30d-rates insight-records" open={expanded||undefined}>
     <summary className="v2-30d-rates-head"><span>{t("Habit records", "습관별 기록")}</span><span className="v2-num">{items.length}<CaretRight size={16} aria-hidden="true"/></span></summary>
     <ul className="v2-30d-rates-list">{items.map((item, index) => <li key={item.itemId}>
-      <Link href={itemInsightsHref(projectId, item.itemId)} className="v2-30d-rate" onPointerDown={() => warmChallenge(projectId)} onClick={() => rememberReturn()}
+      <Link href={itemInsightsHref(projectId, item.itemId)} className="v2-30d-rate" onPointerDown={event => { if(event.pointerType === "mouse") warmChallenge(projectId); }} onClick={() => { warmChallenge(projectId); rememberReturn(); }}
         aria-label={t(`${item.label}, ${item.rate ?? "–"}%, ${item.done} of ${item.eligible}. View habit`, `${item.label} ${item.rate ?? "–"}%, ${item.eligible}일 중 ${item.done}일. 현황 보기`)}>
         <span className="v2-30d-rate-top">
           <span className="v2-30d-rate-label" lang="ko">{item.label}{item.itemId === lowest && <b className="v2-30d-badge">{t("Lowest", "가장 낮음")}</b>}</span>
