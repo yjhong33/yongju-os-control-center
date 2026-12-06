@@ -35,7 +35,7 @@ try{
   const targets=await dialog.locator('.insight-notes-write,.insight-notes-editor button').evaluateAll(es=>es.map(el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height,left:r.left,right:r.right};}));for(const r of targets)assert.ok(r.width>=43&&r.height>=43&&r.left>=0&&r.right<=width+1,JSON.stringify(r));
   await p.screenshot({path:`${out}/editor-${width}${english?'-en':''}${large?'-large':''}.png`});await editor.getByRole('button',{name:english?'Cancel':'취소',exact:true}).click();await dialog.locator('.v2-30d-note-date').first().click();await p.locator('#thirty-day-reflection').waitFor();assert.equal(await p.locator('#thirty-day-reflection').inputValue(),'오늘의 회고를 조금 더 다듬었어요.');assert.equal(new URL(p.url()).searchParams.get('date')??today,today);
   if(width===390){
-   await p.goto(origin+`/projects/30days?id=${pid}&tab=insights&insight=notes`);await write.waitFor();await write.click();await input.fill('응답을 기다리며 남긴 오늘의 회고');
+   await p.goto(origin+`/projects/30days?id=${pid}&tab=insights&insight=notes`);await write.waitFor();await write.click();await input.fill('응답을 기다리며 남긴 오늘의 회고');await dialog.locator('.reflection-month-selection').getByRole('button',{name:'전체 회고',exact:true}).click();
    let release,received;const hold=new Promise(r=>release=r),seen=new Promise(r=>received=r);
    await p.route('**/reflections/'+today,async route=>{const response=await route.fetch();received();await hold;await route.fulfill({response});});
    await editor.getByRole('button',{name:'저장',exact:true}).click();await seen;

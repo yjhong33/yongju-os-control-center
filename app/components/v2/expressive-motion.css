@@ -669,3 +669,22 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 .insight-notes-editor-head small{font-size:10px;color:var(--v2-text-3);font-weight:400;}
 .insight-notes-editor-head .v2-date-chip-face{font-size:12px;font-weight:400;}
 .insight-notes-editor textarea[readonly]{color:var(--v2-text-2);}
+
+/* Visible journal calendar: dates are controls, dots are actual saved reflections. */
+.reflection-month{margin:4px 0 12px;min-width:0;}
+.reflection-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--v2-text-2);}
+.reflection-month-head>div{display:flex;}
+.reflection-month-head button{min-width:44px;min-height:44px;}
+.reflection-month-weekdays,.reflection-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;}
+.reflection-month-weekdays span{text-align:center;font-size:10px;line-height:20px;color:var(--v2-text-3);}
+.reflection-month-grid button{position:relative;display:grid;place-items:center;height:44px;min-height:44px;min-width:0;width:100%;border:0;border-radius:0;background:transparent;color:var(--v2-text-2);font-size:13px;padding:0;cursor:pointer;}
+.reflection-month-grid button>span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;border:1px solid transparent;}
+.reflection-month-grid button[aria-current=date]>span{border-color:var(--v2-text-3);}
+.reflection-month-grid button[aria-pressed=true]>span{background:var(--v2-primary);color:var(--v2-on-primary,#102025);border-color:transparent;}
+.reflection-month-grid button:disabled{opacity:.26;cursor:default;}
+.reflection-month-grid button>i{position:absolute;bottom:3px;width:3px;height:3px;border-radius:50%;background:var(--v2-primary);}
+.reflection-month-grid button:focus-visible{outline:2px solid var(--v2-primary);outline-offset:-3px;border-radius:12px;}
+.reflection-month-selection{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--v2-line-soft);margin-top:8px;padding:8px 0 0;font-size:12px;color:var(--v2-text-2);}
+.reflection-month-selection>span{min-width:0;}
+.reflection-month-selection>button{flex-shrink:0;min-height:44px;font-size:12px;}
+@media(max-width:359px){.reflection-month-weekdays,.reflection-month-grid{margin-inline:-12px;}}

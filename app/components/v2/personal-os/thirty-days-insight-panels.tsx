@@ -67,6 +67,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
+  const [reflectionDate,setReflectionDate]=useState<string|null>(null);
   const [trendView, setTrendView] = useState<"date" | "weekday" | "weather">(focus === "weekday" ? "weekday" : "date");
   const [peek, setPeek] = useState<ExampleFocus | null>(null);
   const showExample = example ? undefined : (f: ExampleFocus) => () => setPeek(f);
@@ -146,7 +147,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
     <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery}} local={local} disabled={example} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
-      {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.id==="all"?t("All","전체"):p.id==="week"?t("This week","이번 주"):t("Last 7 days","최근 7일")}</button>)}
+      {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => {setPeriod(p.id);setReflectionDate(null);}}>{p.id==="all"?t("All","전체"):p.id==="week"?t("This week","이번 주"):t("Last 7 days","최근 7일")}</button>)}
     </div>}
 
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
@@ -222,7 +223,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
 
-    {!local && <div data-insight="notes"><ThirtyDaysReflections onReflectionSaved={onReflectionSaved} view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
+    {!local && <div data-insight="notes"><ThirtyDaysReflections browseDate={reflectionDate} onBrowseDate={date=>{setReflectionDate(date);if(date)setPeriod("all");}} onReflectionSaved={onReflectionSaved} view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
       from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} /></div>}
 
     {suggestion && !local && <section data-insight="habits" className="v2-30d-next" aria-labelledby={sid("ins-next")}>

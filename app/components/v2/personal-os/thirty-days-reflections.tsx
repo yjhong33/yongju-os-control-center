@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { CaretRight, NotePencil } from "@phosphor-icons/react/ssr";
+import ReflectionMonthCalendar from "./reflection-month-calendar";
 import DateChip from "../date-chip";
 import {isIsoDate} from "@/lib/integrations/calendar.mjs";
 import {useT} from "../settings/preferences";
@@ -16,7 +17,7 @@ type State = { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind
  * 회고 모아보기: one read of GET …/reflections (30D-READ-01), only once the section scrolls into view.
  * The day shown in the log is taken from `view`, so an edit there appears here without another read.
  */
-export default function ThirtyDaysReflections({ view, today, from, refreshKey, onOpenDay, onReflectionSaved }: { view: ThirtyDayView; today: string; from: string | null; refreshKey: number; onOpenDay: (date: string) => void; onReflectionSaved?: ReflectionSaved }) {
+export default function ThirtyDaysReflections({ view, today, from, refreshKey, onOpenDay, onReflectionSaved, browseDate=null, onBrowseDate=()=>{} }: { view: ThirtyDayView; today: string; from: string | null; refreshKey: number; onOpenDay: (date: string) => void; onReflectionSaved?: ReflectionSaved; browseDate?:string|null; onBrowseDate?:(date:string|null)=>void }) {
   const { experiment } = view;
   const t=useT(),editorId=useId(),trigger=useRef<HTMLButtonElement|null>(null),input=useRef<HTMLTextAreaElement|null>(null);
   const [editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[saving,setSaving]=useState(false),[failed,setFailed]=useState(false);
@@ -61,16 +62,18 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
     ...state.entries.filter(e => e.date !== view.date),
     ...(view.reflection.body.trim() ? [{ date: view.date, day: view.experiment.dayNumber, body: view.reflection.body }] : []),
   ].sort((a, b) => b.date.localeCompare(a.date)) : [];
-  const entries=allEntries.filter(e=>!from||e.date>=from);
+  const entries=allEntries.filter(e=>browseDate?e.date===browseDate:(!from||e.date>=from));
+  const calendarDates=new Set(allEntries.map(e=>e.date));
 
   const todayEntry=allEntries.find(e=>e.date===today),selectedEntry=allEntries.find(e=>e.date===editorDate);
   const valueFor=(date:string)=>{let body=allEntries.find(e=>e.date===date)?.body??"";if(date>=yesterday&&date<=today){try{body=localStorage.getItem(dateDraftKey(date))??body;}catch{}}return body;};
-  const begin=()=>{setEditorDate(today);setDraft(drafts.current.get(today)??valueFor(today));setFailed(false);setEditing(true);};
+  const begin=()=>{onBrowseDate(today);setEditorDate(today);setDraft(drafts.current.get(today)??valueFor(today));setFailed(false);setEditing(true);};
   const selectDate=(date:string)=>{
     if(busy.current||!isIsoDate(date)||date<experiment.startDate||date>experiment.endDate||date>today)return;
-    drafts.current.set(editorDate,draft);setEditorDate(date);setDraft(drafts.current.get(date)??valueFor(date));setFailed(false);
+    drafts.current.set(editorDate,draft);setEditorDate(date);setDraft(drafts.current.get(date)??valueFor(date));setFailed(false);onBrowseDate(date);
   };
   useEffect(()=>{if(editing)input.current?.focus({preventScroll:true});},[editing]);
+  const browse=(date:string|null)=>{if(saving)return;if(date&&editing)selectDate(date);else onBrowseDate(date);};
   const cancel=()=>{drafts.current.delete(editorDate);retry.current.delete(editorDate);setEditing(false);setFailed(false);requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));};
   const save=async()=>{
     if(busy.current||!canEditSelected||state.kind!=="ready")return;
@@ -88,6 +91,7 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
   return <section ref={section} className="v2-panel v2-30d-panel" aria-labelledby="ins-notes" aria-busy={state.kind === "loading" || undefined}>
     <div className="v2-30d-section-head"><h2 id="ins-notes" className="v2-30d-h2"><span className="v2-30d-ico" data-tone="amber" aria-hidden="true"><NotePencil size={15} weight="duotone" /></span>{t("Reflections","회고 모아보기")}</h2>
       <div className="insight-notes-actions">{state.kind === "ready" && <span className="v2-30d-sub v2-num">{t(`${entries.length} days`,`${entries.length}일`)}</span>}{canWrite&&<button ref={trigger} type="button" className="v2-btn v2-btn-soft insight-notes-write" disabled={state.kind!=="ready"||saving} aria-expanded={editing} aria-controls={editorId} onClick={()=>editing?input.current?.focus():begin()}>{todayEntry?t("Edit today","오늘 수정"):t("Write today","오늘의 회고")}</button>}</div></div>
+    <ReflectionMonthCalendar start={experiment.startDate} end={experiment.endDate} today={today} dates={calendarDates} selected={browseDate} onSelect={browse} disabled={saving||state.kind!=="ready"}/>
     {editing&&<form id={editorId} className="insight-notes-editor" onSubmit={e=>{e.preventDefault();void save();}} data-no-swipe="true">
       <div className="insight-notes-editor-head"><label htmlFor={`${editorId}-input`}>{editorDate===today?t("Today’s reflection","오늘의 회고"):editorDate===yesterday?t("Yesterday’s reflection","어제의 회고"):t("Reflection","회고")}{!canEditSelected&&<small>{t("Read only","읽기 전용")}</small>}</label><DateChip label={t("Reflection date","회고 날짜")} value={editorDate} onChange={selectDate} min={experiment.startDate} max={experiment.endDate<today?experiment.endDate:today} clearable={false} disabled={saving}/></div>
       <textarea ref={input} id={`${editorId}-input`} className="v2-control" rows={4} maxLength={5000} readOnly={!canEditSelected} disabled={saving} value={draft} onChange={e=>{setDraft(e.target.value);setFailed(false);}} placeholder={canEditSelected?t("What stayed with you?","마음에 남은 순간을 적어 보세요."):t("No reflection for this day.","이날 남긴 회고가 없어요.")}/>
@@ -96,7 +100,7 @@ export default function ThirtyDaysReflections({ view, today, from, refreshKey, o
     </form>}
     {(state.kind === "idle" || state.kind === "loading") && <div className="v2-30d-notes-skel" aria-hidden="true"><span /><span /></div>}
     {state.kind === "error" && <p className="v2-30d-hint" role="alert">{t("Couldn’t load reflections.","회고를 불러오지 못했어요.")} <button type="button" className="v2-link-btn" onClick={() => { wanted.current = false; setVisible(false); window.setTimeout(() => setVisible(true), 0); }}>{t("Try again","다시 시도")}</button></p>}
-    {state.kind === "ready" && !editing && entries.length === 0 && <p className="v2-30d-hint">{from?t("No reflections in this period.","이 기간에 남긴 회고가 없어요."):t("No reflections yet.","아직 남긴 회고가 없어요.")}</p>}
+    {state.kind === "ready" && !editing && entries.length === 0 && <p className="v2-30d-hint">{browseDate?t("No reflection for this day.","이날 남긴 회고가 없어요."):from?t("No reflections in this period.","이 기간에 남긴 회고가 없어요."):t("No reflections yet.","아직 남긴 회고가 없어요.")}</p>}
     {entries.length > 0 && <ol className="v2-30d-notes">{entries.map(entry => {
       const long = entry.body.length > 120 || entry.body.split("\n").length > 4, expanded = open.has(entry.date);
       return <li key={entry.date} className="v2-30d-note">

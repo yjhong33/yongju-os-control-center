@@ -32,7 +32,7 @@ const BEATS = [
 ].join(",");
 const COUNT = ".v2-num,[class*='number'],[class*='-rate']";
 const SETTLE = ".record-discovery,.home-hero,.insight-teaser";
-const SKIP = "output,[data-chart-scrub],form,[contenteditable='true'],[data-scroll-reveal],.v2-skel,[aria-busy='true'],[class*='gauge'],.v2-sr-only";
+const SKIP = ".reflection-month,output,[data-chart-scrub],form,[contenteditable='true'],[data-scroll-reveal],.v2-skel,[aria-busy='true'],[class*='gauge'],.v2-sr-only";
 
 type Group = { state: "wait" | "armed" | "in" | "done"; next: number; end: number; timer: number };
 
