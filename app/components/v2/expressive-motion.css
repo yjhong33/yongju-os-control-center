@@ -705,3 +705,8 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 .record-discovery .discovery-rail strong { text-align:right; white-space:nowrap; }
 
 .reflection-month-days { touch-action:pan-y pinch-zoom; }
+
+/* A native modal makes the background inert, but does not lock its scroll on its own. */
+html { scrollbar-gutter:stable; }
+html:has(dialog:modal), body:has(dialog:modal) { overflow:hidden; overscroll-behavior:none; }
+dialog:modal { overscroll-behavior:contain; }

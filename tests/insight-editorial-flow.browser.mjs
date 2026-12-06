@@ -20,7 +20,10 @@ async function swipeOn(page,context,locator,dir){
 try{
  await h.login();await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});
  // Friends start with an empty default challenge; seed a real fixture habit for draft/gesture checks.
- const active=await api('/api/life/30days/active'),homeDay=await api(`/api/life/30days/projects/${active.experiment.id}/day`);
+ const active=await api('/api/life/30days/active');
+ // The bootstrap fixture has a historical fixed period; keep this synthetic home project active for today's gestures.
+ await h.db().prepare('UPDATE life_projects SET period_start=?,period_end=? WHERE id=?').bind(shift(-20),shift(9),active.experiment.id).run();
+ const homeDay=await api(`/api/life/30days/projects/${active.experiment.id}/day`);
  if(!homeDay.items.length)await api(`/api/life/30days/projects/${active.experiment.id}/items`,'POST',{label:'산책',clientMutationId:crypto.randomUUID()});
  const made=await api('/api/life/30days/projects','POST',{title:'나의 작은 변화',start:shift(-20),end:shift(9),items:[{label:'기상 직후 물'},{label:'책읽기'},{label:'운동'}],clientMutationId:crypto.randomUUID()});
  const pid=made.challenge.id,items=made.items,owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(items[0].id).first();
