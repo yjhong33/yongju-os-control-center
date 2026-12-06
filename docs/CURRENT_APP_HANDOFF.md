@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-06 최신 — 회고 달력 월 스와이프
+
+- 양쪽 배포 완료: 소스 `7ae158335a84f5d6df5cba6094984f9223acdd16`. 개인 Worker `1441b73f-1ddd-497d-8011-b707f00c2f54` (run47671334423,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `477a6915-0433-456b-8678-30bae945fd5f` (run47671334294,7/7,bundle 통과,적용 migration 없음). UI runs47671334475/47671334284 모두 성공. 증거: `TASKS/2026-12-06-reflection-calendar-swipe-result.md`. 후속 문서는 proof-only.
+- 회고 달력 날짜 영역에서 왼쪽→다음 달, 오른쪽→이전 달. 기존 화살표의 기간/오늘 경계 공유. 가로 의도가 확인될 때만 pointer capture,44px 이동 기준. 짧거나 취소된/세로 제스처는 월 이동하지 않는다. drag 후 click 오선택 방지.
+- native 세로 scroll/pinch zoom, 날짜 tap/키보드/44px, 선택 회고/초안/필터/저장 격리 유지. 월 browsing은 회고 선택이나 데이터를 바꾸지 않는다. 실제 touch browser390/320Large/430en/1440en 및 친구390 통과; 위아래 월 경계/윤년/본문 간격/기록 drill-in 유지.
+
 ## 2026-12-06 최신 — 비교 점수 카운트 위치 고정
 
 - 양쪽 배포 완료: 소스 `94ee419b0faaa4a6da628c14d1dc699c14aa3120`. 개인 Worker `d6d88bf9-4b57-452f-91cc-d09b4a37ef15` (run47648576001,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `95dc6bb0-baf2-4922-b272-6e726363e476` (run47648575988,7/7,bundle 통과,적용 migration 없음). UI runs47648576067/47648575962 모두 성공. 증거: `TASKS/2026-12-06-stable-countup-layout-result.md`. 후속 문서는 proof-only.
