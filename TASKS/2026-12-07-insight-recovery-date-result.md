@@ -2,7 +2,7 @@
 
 ## Outcome
 - 상태: Partial
-- Wet-weather calendar marker explained and labelled. Pattern date rail initially selects/centers today. Recovery and hard-day share one collection/chapter with actual return arc and axis-labelled streak-day bar chart, retaining real data/gates and legacy links. Final verification/activation pending.
+- Wet-weather calendar marker explained and labelled. Pattern date rail initially selects/centers today. Recovery and hard-day share one collection/chapter with actual return arc and axis-labelled streak-day bar chart, retaining real data/gates and legacy links. Final local verification complete; existing Worker activations pending.
 
 ## 변경 파일
 - PatternRecordExplorer centers via relative rendered geometry converted to layout units, synchronous first placement and resize handling, today selection with safe no-today fallback.
@@ -11,8 +11,8 @@
 - Wet-weather legend and accessible day labels retain day drill-in. No API/schema/read/write change. Explicit upstream golden-time withdrawal preserved.
 
 ## 검증 결과
-- Types/docs/build pass;13 focused source gates pass. Initial browser390ko/320Large/430en/1440en passes today selection/visibility/reentry, keyboard/date selection, unified card/detail and old link, exact observation count, weather legend/day sheet, no overflow/browser errors. Final personal browser390ko/320Large+reduced/430en/1440en+reduced also passes, with settled captures (real 94% return arc and distinct streak-day values/axes) reviewed390/1440 and320date. New plots follow existing viewport start/reduced controls, and title remains fully visible after arrival. Friends build/activation pending.
-- Local spacing/design audits pass. First polish run overlapped an asset rebuild and timed out on a sheet after blank screens; rerun against immutable final build is pending, not reported as a pass. The existing broad editorial browser's expected overview count is updated6→5; it is not claimed as a new full pass.
+- Types/docs/build pass;13 focused source gates pass. Initial browser390ko/320Large/430en/1440en passes today selection/visibility/reentry, keyboard/date selection, unified card/detail and old link, exact observation count, weather legend/day sheet, no overflow/browser errors. Final personal browser390ko/320Large+reduced/430en/1440en+reduced also passes, with settled captures (real 94% return arc and distinct streak-day values/axes) reviewed390/1440 and320date. New plots follow existing viewport start/reduced controls, and title remains fully visible after arrival. Friends build and bundle pass; same full four-case browser also passes on the friends build, plus local API-free insight Escape/focus/gate/320Large browser. Activations pending.
+- Local spacing/design audits pass. First polish run overlapped an asset rebuild and timed out on a sheet after blank screens; rerun against immutable final build passes (`/tmp/recovery-date-polish-final.log`). The existing broad editorial browser's expected overview count is updated6→5; it is not claimed as a new full pass.
 
 ## 완료조건 판정
 - [x] Explanation, initial today, combined true graphs implemented.
@@ -30,3 +30,6 @@
 
 ## 후속 작업
 - Finish final checks and actual activation proof.
+
+## Tested source
+- Runtime verified at6c03cfe. Subsequent commits update test overview count/report only; both final builds and browser proofs remain valid for the same runtime. No golden-time/server-field implementation.
