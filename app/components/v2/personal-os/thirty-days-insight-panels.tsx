@@ -7,9 +7,11 @@ import ItemRates from "./item-rates";
 import {CalendarDensityPanel} from "./thirty-days-calendar";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
-import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Sparkle, Sun } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, ChartBar, Clock, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, ShareNetwork, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
+import { dropoffCurve, goldenTime, habitType, keystoneMap, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
+import { DropoffBody, GoldenTimeBody, HabitTypeBody, KeystoneBody, typeName } from "./deep-insights";
 import { type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
 import Link from "next/link";
@@ -119,6 +121,14 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const insights = useMemo(() => computeThirtyDayInsights({ startDate: experiment.startDate, endDate: experiment.endDate, today }, record, { period, baseItemId: base, activeItemIds: activeIds }), [record, experiment.startDate, experiment.endDate, today, period, base, activeIds]);
 
   const { summary, daily, trend, items, recovery, streaks, slipping, suggestion } = insights;
+  // Deeper insights (2026-12-07): 핵심 습관 follows the period; 고비 예측 and 습관 유형 always read the whole record.
+  const span = useMemo(() => ({ startDate: experiment.startDate, endDate: experiment.endDate, today }), [experiment.startDate, experiment.endDate, today]);
+  const keystone = useMemo(() => keystoneMap(record, insights.dates, activeIds), [record, insights.dates, activeIds]);
+  const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
+  const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
+  const checkTimes = (record as Merged & { checkTimes?: Array<{ itemId: string; date: string; minute: number }> }).checkTimes;
+  const golden = useMemo(() => (checkTimes ? goldenTime(record, checkTimes, insights.dates, activeIds) : null), [record, checkTimes, insights.dates, activeIds]);
+  const multi = record.items.filter(item => activeIds.includes(item.itemId)).length >= 2;
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
   // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
   // the day it is first seen (this browser only; a missing store just shows no mark). Long-running records never qualify.
@@ -147,7 +157,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}
@@ -191,6 +201,12 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
+    {/* 골든 타임: only once the insights read carries check times (docs/contracts/thirty-days-insights.md). */}
+    {!local && checkTimes && <section data-insight="trend" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-golden")}>
+      <Head id={sid("ins-golden")} title={t("Golden time", "골든 타임")} icon={Clock} tone="blue" />
+      {golden ? <GoldenTimeBody g={golden} /> : <Gate label={t("Shows after a week of checks.", "일주일 기록이 쌓이면 보여드려요.")} />}
+    </section>}
+
     {local && <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
       <Head id={sid("ins-items")} title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
@@ -202,19 +218,33 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </li>)}</ul>}
     </section>}
 
+    {multi && <section data-insight="habits" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-keystone")}>
+      <Head id={sid("ins-keystone")} title={t("Keystone habit", "핵심 습관")} icon={ShareNetwork} tone="teal" />
+      {keystone ? <KeystoneBody map={keystone} /> : <Gate label={t("Shows once kept and missed days add up.", "지킨 날과 놓친 날이 더 쌓이면 보여드려요.")} />}
+    </section>}
+
     {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
       <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Return after a miss","놓친 다음 날의 실천율")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
       {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
         <div className="v2-30d-recovery">
           <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
-          <span>{recovery.rate >= TARGET_RATE ? "놓쳐도 대부분 다음 날 돌아왔어요." : recovery.rate >= 50 ? "절반 정도는 다음 날 돌아왔어요." : "한 번 놓치면 연달아 놓치는 편이에요."}</span>
+          <span>{recovery.rate >= TARGET_RATE ? t("Most misses came back the next day.", "놓쳐도 대부분 다음 날 돌아왔어요.") : recovery.rate >= 50 ? t("About half came back the next day.", "절반 정도는 다음 날 돌아왔어요.") : t("One miss tends to lead to another.", "한 번 놓치면 연달아 놓치는 편이에요.")}</span>
         </div>
         <ul className="v2-30d-meters">{recovery.items.slice(0, 5).map(item => <li key={item.itemId}>
           <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
           <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
         </li>)}</ul>
       </>}
+    </section>
+
+    <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
+      <Head id={sid("ins-dropoff")} title={t("Hard day", "고비 예측")} icon={Mountains} tone="amber" aside={dropoff.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${dropoff.risk.day}`, `${dropoff.risk.day}일째`)}</span> : undefined} />
+      {dropoff.risk ? <DropoffBody curve={{ ...dropoff, risk: dropoff.risk }} /> : <Gate label={t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
+    </section>
+
+    <section data-insight="type" className="v2-panel v2-30d-panel v2-deep-panel v2-deep-type-panel" aria-label={t("Habit type", "습관 유형")}>
+      {habit.ready ? <HabitTypeBody type={habit} /> : <Gate have={habit.recordedDays} need={TYPE_MIN_DAYS} label={t("Habit type", "습관 유형")} />}
     </section>
 
     <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-streak")}>

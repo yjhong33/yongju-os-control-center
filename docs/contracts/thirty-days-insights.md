@@ -52,3 +52,21 @@ closed days by condition (맑음 / 흐림 / 비·눈) with the average completio
 Implementation: `lib/weather/daily-api.mjs`, contract: `docs/contracts/weather-daily.md`. Today/future dates are omitted; closed-day results are immutable per location revision. API implementation does not change frontend.
 
 Server route implemented from the existing pure function; C3 miss data and KST median times are additive. See `docs/contracts/thirty-days-results-and-report.md` for the final contract.
+
+## Proposed: per-check times for 골든 타임 (Claude → Codex handoff, 2026-12-07)
+
+The owner asked for a "golden time" insight: when habits actually get done (weekday × 2-hour block) and how the whole
+day goes by the time of its first check. The insights response only carries one `medianCheckTime` per item, so the
+frontend cannot see individual check times. Additive, read-only, no schema change (`personal_os_day_checks.checked_at`
+already exists):
+
+`GET /api/life/30days/projects/:id/insights?…&include=record` → `record.checkTimes: Array<{ itemId: string; date: string; minute: number }>`
+
+- One entry per check row in the period, `minute` = minutes since 00:00 KST (0–1439) of `checked_at`.
+- Only checks made **on their own date** in KST (a check for yesterday made today is left out — its time says nothing about
+  that day), and only for items whose record status on that date is `done`. Same owner predicate as the rest of the route.
+- Omitted entirely (not `[]`) when `include=record` is absent, so older clients are unaffected.
+
+Frontend (already in `claude/insight-premium-*`): `goldenTime()` in `lib/personal-os/deep-insights.mjs` (tested in
+`tests/personal-os-deep-insights.test.mjs`) and a 골든 타임 panel in 패턴 리듬 that renders only when `record.checkTimes` is
+present, locked until 7 days have a same-day check. Nothing else changes when the field ships.
