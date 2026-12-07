@@ -12,6 +12,8 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/onboarding/story-app-preview.tsx', 'Actual bilingual app components on fictional memory-only example records; labels paired with useT'],
+  ['app/components/v2/home/home-habit-checklist.tsx', 'Shared bilingual actual home checklist; paired useT labels, guest continuity and onboarding preview browser coverage'],
   ['app/components/v2/guest/guest-home.tsx', 'Bilingual device-backed home using paired useT labels and shared account presentation; locale/browser continuity checks'],
   ['app/components/v2/personal-os/reflection-month-calendar.tsx', 'Bilingual reflection month browser: all labels paired through t(English, Korean), localized Intl dates and week-start labels; Korean/English mobile/Large/desktop browser coverage'],
   ['app/components/v2/personal-os/pattern-record-explorer.tsx', 'Bilingual native daily-record explorer: all labels/statuses paired through t(English, Korean), browser coverage of Korean and English date/readout/range/actions'],

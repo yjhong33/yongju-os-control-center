@@ -13,7 +13,7 @@ const readTopic=():Topic|null=>typeof window==='undefined'?null:TOPICS.find(t=>t
 export const dismissInsight=()=>window.dispatchEvent(new Event('culio-insight-dismiss'));
 
 /** A vertical scenic collection, with one focused, native-modal detail chapter at a time. */
-export default function InsightExplorer({data,children,startDate,endDate,today,local=false,disabled=false,rangeLabel}:{data:Data;startDate:string;endDate:string;today:string;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string}){
+export default function InsightExplorer({data,children,startDate,endDate,today,local=false,disabled=false,rangeLabel,previewTopic}:{data:Data;startDate:string;endDate:string;today:string;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string;previewTopic?:'trend'|'recovery'}){
  const t=useT(),topics=local?TOPICS.slice(0,3):TOPICS;
  const readAllowed=()=>{const value=readTopic();return local&&value==='notes'?null:value;};
  const [topic,setTopic]=useState<Topic|null>(()=>disabled?null:readAllowed());
@@ -32,7 +32,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
   return()=>{window.removeEventListener('popstate',pop);window.removeEventListener('culio-insight-dismiss',replaceClose);};
  },[disabled]);
  const open=(next:Topic)=>{returnSpot.current={x:scrollX,y:scrollY,href:location.pathname+location.search};const u=new URL(location.href);u.searchParams.set('insight',next);history.pushState({...history.state,culioInsight:true},'',u);pushed.current=history.length;setTopic(next);};
- if(disabled)return <>{children}</>;
+ if(disabled)return <>{previewTopic?Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&child.props['data-insight']===previewTopic):children}</>;
  const {summary,items,recovery}=data,ranked=[...items].sort((a,b)=>(b.rate??-1)-(a.rate??-1));
  const panels=Children.toArray(children).filter(child=>isValidElement<{'data-insight'?:string}>(child)&&(child.props['data-insight']===topic||(child.props['data-insight']==='controls'&&topic!=='notes')));
  return <section className="insight-explorer" aria-label={`${t('Explore your insights','인사이트 둘러보기')}${rangeLabel?` · ${rangeLabel}`:''}`}>

@@ -10,6 +10,7 @@ import { thirtyDaysApi } from "@/app/components/v2/personal-os/thirty-days-data"
 import { weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { addDays, kstToday } from "@/lib/personal-os/model.mjs";
 import { ItemIcon, AutomaticItemIcon } from "@/app/components/v2/personal-os/item-icon";
+import StoryAppPreview from "./story-app-preview";
 import { FOCUS } from "@/app/components/v2/personal-os/habit-ideas";
 
 
@@ -74,14 +75,11 @@ const ICONS: Record<string, React.ReactNode> = {
 function CloudChip({label,on,onPick}:{label:string;index:number;on:boolean;onPick:()=>void}){return <button type="button" className="cf-theme-chip" aria-pressed={on} onClick={onPick}>{label}{on&&<Check/>}</button>;}
 const Lock = () => <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>;
 const Compass = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg>;
-/** The 만들기·발견·강화 loop (mint, blue, sand) — the same three colours as the first page's emblem. */
-const MiniLoop = () => <svg aria-hidden="true" className="cf-miniloop" width="44" height="44" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="rgb(240 244 243/.16)" /><path d="M24 6a18 18 0 0 1 15.6 9" fill="none" stroke="#a5d3c8" strokeWidth="2" strokeLinecap="round" /><path d="M41.3 20a18 18 0 0 1-11 20.8" fill="none" stroke="#98bed3" strokeWidth="2" strokeLinecap="round" /><path d="M25 42a18 18 0 0 1-19-19" fill="none" stroke="#d9c9a6" strokeWidth="2" strokeLinecap="round" /><g className="cf-miniloop-dot"><circle cx="24" cy="6" r="3" fill="#f0f4f3" /></g></svg>;
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 const weekday = (iso: string) => WD[new Date(iso + "T00:00:00Z").getUTCDay()];
 const fullDate = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일 ${weekday(iso)}요일`;
 const greeting = () => { const h = (new Date().getUTCHours() + 9) % 24; return h < 5 ? "편안한 밤이에요" : h < 11 ? "좋은 아침이에요" : h < 17 ? "좋은 오후예요" : "편안한 저녁이에요"; };
-const STORY_EXAMPLE_FILLED = new Set([0, 1, 2, 4, 5, 6, 7, 9, 10]); // Day 12 of an example month: two missed days stay empty
 const Arrow = () => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13" /><path d="M13 6l6 6-6 6" /></svg>;
 
 export default function OnboardingFlow({local=false}:{local?:boolean}) {
@@ -103,8 +101,7 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
   const [calendar, setCalendar] = useState<Phase>("idle");
   const [saving, setSaving] = useState(false);
   const [focus, setFocus] = useState(FOCUS[0].key);
-  const [demoDone,setDemoDone]=useState(false);
-  // Story (2026-12-05 redesign): three short pages before setup — 만들기 → 발견 → 강화.
+  // Three short pages show actual app components: 기록 → 분석 → 개선·강화.
   const [page,setPage]=useState(0);
   const [pageDir,setPageDir]=useState(1);
   const swipe=useRef<{x:number;y:number}|null>(null);
@@ -274,47 +271,14 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
   let body: React.ReactNode;
   if (step === "intro") {
     const story = [
-      { k: "1 · 만들기", t: "하루 한 칸이면 충분해요", d: "지킨 날마다 한 칸씩, 30일이 채워져요." },
-      { k: "2 · 발견", t: "쌓이면, 내 패턴이 보여요", d: "언제 잘 되고 무엇에 흔들리는지 먼저 알려드려요." },
-      { k: "3 · 강화", t: "흔들려도, 다시 단단하게", d: "놓친 다음 날엔 돌아오는 힘을, 잘 되는 패턴엔 다음 습관을 제안해요." },
+      { k: "1 · 기록", t: "작은 실천부터 남겨요", d: "오늘 지킨 일을 하나씩 체크해 보세요." },
+      { k: "2 · 분석", t: "쌓이면, 내 패턴이 보여요", d: "날짜를 움직이며 그날의 실천을 살펴보세요." },
+      { k: "3 · 개선·강화", t: "놓친 다음도, 이어가도록", d: "다시 돌아온 기록에서 나의 흐름을 찾아요." },
     ][page];
-    let visual: React.ReactNode;
-    if (page === 0) visual = <div className="cf-card cf-s4">
-      <div className="cf-card-head"><span className="cf-daycount">Day <b className="cf-serif">12</b> / 30</span><span className="cf-tag">기록 예시</span></div>
-      <div className="cf-demo-cells" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} data-fill={STORY_EXAMPLE_FILLED.has(i) || undefined} data-today={i === 11 || undefined} data-done={i === 11 && demoDone || undefined} data-ahead={i > 11 || undefined} />)}</div>
-      <ul className="cf-rows">
-        <li><span className="cf-row-ico"><HabitIcon label="아침 물 한 잔" size={16} /></span><span className="cf-row-t">아침 물 한 잔</span><span className="cf-tick" data-on=""><Check /></span></li>
-        <li><span className="cf-row-ico"><HabitIcon label="10분 스트레칭" size={16} /></span><span className="cf-row-t">10분 스트레칭</span><button type="button" className="cf-tick cf-demo-check" aria-label="기록 예시 한 칸 채우기" aria-pressed={demoDone} data-on={demoDone ? "" : undefined} onClick={() => setDemoDone(v => !v)}>{demoDone && <Check />}</button></li>
-      </ul>
-    </div>;
-    else if (page === 1) visual = <>
-      <div className="cf-card cf-s4">
-        <div className="cf-card-head"><span>요일별</span><span className="cf-tag">기록 예시</span></div>
-        <p className="cf-insight">화요일에 가장 잘 지키고,<br />주말엔 조금 느슨해져요</p>
-        <div className="cf-bars" aria-hidden="true">{[62, 94, 70, 66, 58, 34, 30].map((h, i) => <i key={i} style={{ height: `${h}%`, ["--i" as string]: i }} data-top={i === 1 || undefined} />)}</div>
-        <div className="cf-bar-days" aria-hidden="true">{["월", "화", "수", "목", "금", "토", "일"].map((d, i) => <span key={d} data-top={i === 1 || undefined}>{d}</span>)}</div>
-      </div>
-      <div className="cf-card cf-s5">
-        <span className="cf-card-k">날씨별</span>
-        {([["맑음", 86], ["흐림", 71], ["비", 52]] as const).map(([w, v], i) => <div className="cf-meter" key={w}><span>{w}</span><span className="cf-meter-track"><i style={{ width: `${v}%`, ["--i" as string]: i }} /></span><b>{v}%</b></div>)}
-      </div>
-      <p className="cf-lock cf-s5"><Lock />Day 4 흐름 · Day 14 요일·날씨 패턴이 열려요</p>
-    </>;
-    else visual = <>
-      <div className="cf-card cf-recover cf-s4">
-        <svg aria-hidden="true" width="104" height="64" viewBox="0 0 112 70"><path d="M8 64a48 48 0 0 1 96 0" fill="none" stroke="rgb(240 244 243/.12)" strokeWidth="8" strokeLinecap="round" /><path className="cf-gauge" pathLength={1} d="M8 64a48 48 0 0 1 96 0" fill="none" stroke="#d9c9a6" strokeWidth="8" strokeLinecap="round" /></svg>
-        <div><span className="cf-card-k">놓친 다음 날 다시 돌아온 날</span><span className="cf-recover-n"><b className="cf-serif">3</b> / 4번</span></div>
-      </div>
-      <div className="cf-card cf-suggest cf-s5">
-        <div className="cf-card-head"><span className="cf-sand">다음 30일 제안</span><span className="cf-tag">기록 예시</span></div>
-        <p>‘아침 물 한 잔’은 이제 자리잡았어요.<br />화요일엔 스트레칭을 하나 더 해볼까요?</p>
-        <div className="cf-suggest-acts" aria-hidden="true"><span>이어서 해보기</span><span>다르게 바꾸기</span></div>
-      </div>
-      <div className="cf-loopline cf-s5"><MiniLoop /><p>만들고, 발견하고, 다시 단단하게.<br />30일마다 한 바퀴씩 내 습관이 자라요.</p></div>
-    </>;
+    const visual = <StoryAppPreview page={page}/>;
     body = <>
       <div className="cf-body cf-story" key={page} data-dir={pageDir > 0 ? "next" : "prev"}
-        onTouchStart={event => { const t = event.touches[0]; swipe.current = { x: t.clientX, y: t.clientY }; }}
+        onTouchStart={event => { swipe.current=null;if((event.target as Element).closest('[data-no-swipe],button,input,a,summary')||event.touches.length!==1)return;const t = event.touches[0]; swipe.current = { x: t.clientX, y: t.clientY }; }}
         onTouchEnd={event => { const s = swipe.current; swipe.current = null; if (!s) return; const t = event.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y; if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return; turn(dx < 0 ? 1 : -1); }}>
         {heading(story.k, story.t, ["mint", "blue", "sand"][page])}
         <p className="cf-hand cf-s3">{story.d}</p>

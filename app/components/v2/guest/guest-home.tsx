@@ -1,10 +1,9 @@
 "use client";
-import {useEffect,useState,type MouseEvent} from 'react';
-import {Check,ChevronLeft,ChevronRight,ListChecks,MoreVertical,Pencil,Plus} from 'lucide-react';
+import {useEffect,useState} from 'react';
+import {Check,Pencil} from 'lucide-react';
 import HomeHeroView from '../home/home-hero-view';
 import HomeMomentum from '../home/home-momentum';
-import {AutomaticItemIcon} from '../personal-os/item-icon';
-import MarqueeText from '../marquee-text';
+import HomeHabitChecklist from '../home/home-habit-checklist';
 import {useT} from '../settings/preferences';
 import {greetingFor} from '@/lib/home/greetings.mjs';
 type Habit={id:string;label:string;done:boolean;missed:boolean};
@@ -12,20 +11,17 @@ type Props={today:string;name:string;weekTitle:string;habits:Habit[];locked:bool
 const hourNow=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
 /** The actual home presentation with device-backed actions, without mounting private account readers. */
 export default function GuestHome({today,name,weekTitle,habits,locked,query,onCheck,onMiss,onEdit,onArchive,onAdd,onOpenHabits,onSaveWeek}:Props){
- const t=useT(),[hour,setHour]=useState<number|null>(null),[page,setPage]=useState(0),[editing,setEditing]=useState(false),[draft,setDraft]=useState('');
+ const t=useT(),[hour,setHour]=useState<number|null>(null),[editing,setEditing]=useState(false),[draft,setDraft]=useState('');
  useEffect(()=>{setHour(hourNow());const timer=setInterval(()=>setHour(hourNow()),60000);return()=>clearInterval(timer);},[]);
- const done=habits.filter(h=>h.done).length,pages=Math.max(1,Math.ceil((habits.length+1)/6)),current=Math.min(page,pages-1),cells=[...habits,null].slice(current*6,current*6+6),period=hour===null?'day':hour<5?'night':hour<7?'dawn':hour<11?'morning':hour<17?'day':hour<20?'evening':'night';
+ const done=habits.filter(h=>h.done).length,period=hour===null?'day':hour<5?'night':hour<7?'dawn':hour<11?'morning':hour<17?'day':hour<20?'evening':'night';
  const dateLabel=new Intl.DateTimeFormat(t('en-US','ko-KR'),{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'}).format(new Date(today+'T12:00:00+09:00'));
- const closeMenu=(e:MouseEvent<HTMLButtonElement>)=>e.currentTarget.closest('details')?.removeAttribute('open');
+
  return <>
   <HomeHeroView period={period} kind="none" dateLabel={dateLabel} weather={null} profile={null}
    momentum={<HomeMomentum value={{done,total:habits.length,title:t('Today’s habits','오늘의 실천'),href:'/guest?tab=projects&section=habits'+query}}/>}
    greeting={<h1 id="home-hero-greeting" className="home-hero-greeting">{name&&<span className="hh-name">{t(`${name},`,`${name}님,`)}</span>}<span className="hh-line" lang={t('en','ko')}>{hour===null?'\u00a0':t(...greetingFor(hour,today,'none'))}</span></h1>}
    mentor={<p className="hh-mentor">{t('One small step, at your own pace.','오늘도 나의 속도로, 작은 실천 하나.')}</p>}
    weekLabel={t("This week's theme",'이번 주 테마')} week={<><span className="hh-week-label">{t('This week','이번 주')}</span>{editing?<form className="hh-week-form" onSubmit={e=>{e.preventDefault();void onSaveWeek(draft.trim()).then(ok=>{if(ok)setEditing(false);});}}><label className="v2-sr-only" htmlFor="guest-week-title">{t("This week's concept",'이번 주 컨셉')}</label><input id="guest-week-title" autoFocus maxLength={40} value={draft} onChange={e=>setDraft(e.target.value)} readOnly={locked} onKeyDown={e=>{if(e.key==='Escape'&&!locked)setEditing(false);}}/><button type="submit" aria-label={t('Save concept','컨셉 저장')} disabled={locked||!draft.trim()}><Check size={16}/></button></form>:<><button type="button" className="hh-week-title" disabled={locked} onClick={()=>{setDraft(weekTitle);setEditing(true);}}><span>{weekTitle||t('What matters this week?','이번 주의 한 가지')}</span></button><button type="button" className="hh-week-edit" aria-label={t("Edit this week's concept",'이번 주 컨셉 수정')} disabled={locked} onClick={()=>{setDraft(weekTitle);setEditing(true);}}><Pencil size={15}/></button></>}</>}/>
-  <section className="v2-home-sec v2-home-todo" data-day="today" aria-labelledby="guest-todo-title">
-   <div className="v2-home-sec-head"><h2 id="guest-todo-title" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16}/></span><button type="button" className="v2-home-todo-title-link" onClick={onOpenHabits}>{t('Today’s habits','오늘 지킨 일')}</button><span className="v2-home-todo-count v2-num"><b>{done}</b>/{habits.length}</span></h2><span className="v2-home-todo-nav"><button type="button" className="v2-home-todo-arrow" aria-label={t('Previous items','이전 항목')} disabled={current===0} onClick={()=>setPage(current-1)}><ChevronLeft size={14}/></button><button type="button" className="v2-home-todo-arrow" aria-label={t('Next items','다음 항목')} disabled={current===pages-1} onClick={()=>setPage(current+1)}><ChevronRight size={14}/></button></span></div>
-   <div className="v2-home-todo-card"><span className="v2-home-todo-bar" aria-hidden="true"><i style={{transform:`scaleX(${habits.length?done/habits.length:0})`}}/></span><ul className="v2-home-todo-list">{cells.map(h=>h?<li key={h.id} className="v2-home-todo-cell" data-missed={h.missed||undefined}><button type="button" className="v2-home-todo-item" aria-label={t(`Complete ${h.label}`,`${h.label} 완료`)} aria-pressed={h.done} disabled={locked} onClick={()=>onCheck(h.id,!h.done)}><span className="v2-home-todo-box" aria-hidden="true">{h.done&&<Check size={11}/>}</span><AutomaticItemIcon label={h.label} size={15}/><MarqueeText className="v2-home-todo-label" lang="ko" text={h.label}/></button><details className="v2-home-todo-more guest-home-more" data-no-swipe><summary aria-label={t(`${h.label} actions`,`${h.label} 메뉴`)}><MoreVertical size={16}/></summary><div className="guest-home-menu" role="menu"><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onEdit(h.id);}}>{t('Edit','수정')}</button><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onMiss(h.id,!h.missed);}}>{h.missed?t('Clear missed','못한 기록 지우기'):t('Missed','못했어요')}</button><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onArchive(h.id);}}>{t('Archive','보관하기')}</button></div></details></li>:<li key="add"><button type="button" className="v2-home-todo-item v2-home-todo-add" disabled={locked} aria-label={t('Add habit','습관 추가')} onClick={onAdd}><span className="v2-home-todo-box" aria-hidden="true"><Plus size={11}/></span><span className="v2-home-todo-label">{t('Add item','추가하기')}</span></button></li>)}</ul></div>
-  </section>
+  <HomeHabitChecklist habits={habits} locked={locked} onCheck={onCheck} onMiss={onMiss} onEdit={onEdit} onArchive={onArchive} onAdd={onAdd} onOpenHabits={onOpenHabits}/>
  </>;
 }

@@ -63,7 +63,7 @@ function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string;
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,local=false,observedDays,example=false,focus}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,local=false,observedDays,example=false,focus,previewTopic}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
@@ -74,11 +74,11 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   // Section ids stay unique when the example copy is open on top of the real panels.
   const sid = (id: string) => (example ? `ex-${id}` : id);
   useEffect(() => {
-    if (!example || !focus) return;
+    if (!example || !focus || previewTopic) return;
     // The sheet opens its <dialog> in its own effect, which runs after this one: scroll on the next frame.
     const frame = requestAnimationFrame(() => document.getElementById(`ex-ins-${focus === "weekday" ? "trend" : focus}`)?.closest("section")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
-  }, [example, focus]);
+  }, [example, focus, previewTopic]);
   // Swipe left/right anywhere on the 달성률 추이 card moves between 날짜별 · 요일별 · 날씨별 (2026-11-23; whole card incl. the
   // segment row and, in the 패턴 리듬 popup, the space below — 2026-12-04, owner: "swipe didn't move"). The card is
   // data-no-swipe so the screen's 기록/인사이트 swipe leaves it alone; vertical drags still scroll (touch-action: pan-y).
@@ -147,7 +147,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery}} local={local} disabled={example} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}
