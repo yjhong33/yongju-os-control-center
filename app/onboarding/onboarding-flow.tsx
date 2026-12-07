@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {createGuestRepository} from "@/lib/guest/storage.mjs";
 import {ORBIT_MARK} from "@/lib/ui/orbit-onboarding.mjs";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -73,7 +73,6 @@ const ICONS: Record<string, React.ReactNode> = {
   ready: <Line><path d="M12 19.5v-7" /><path d="M12 12.5c0-3.6-2.7-5.5-6.5-5.5 0 3.6 2.7 5.5 6.5 5.5z" /><path d="M12 14.5c0-2.8 2.3-4.6 6-4.6 0 3.2-2.3 4.6-6 4.6z" /><path d="M8 19.5h8" /></Line>,
 };
 function CloudChip({label,on,onPick}:{label:string;index:number;on:boolean;onPick:()=>void}){return <button type="button" className="cf-theme-chip" aria-pressed={on} onClick={onPick}>{label}{on&&<Check/>}</button>;}
-const Lock = () => <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>;
 const Compass = () => <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg>;
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
@@ -105,6 +104,7 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
   const [page,setPage]=useState(0);
   const [pageDir,setPageDir]=useState(1);
   const swipe=useRef<{x:number;y:number}|null>(null);
+  useLayoutEffect(()=>{if(step==='intro')document.querySelector('.cf-main')?.scrollTo({top:0,behavior:'instant'});},[page,step]);
   // This week's concept can also be set ahead for next week (user, 2026-12-05: "이번주 컨셉도 미리 정하게").
   const [when,setWhen]=useState<"this"|"next">("this");
   const [weekSaved,setWeekSaved]=useState(false);
