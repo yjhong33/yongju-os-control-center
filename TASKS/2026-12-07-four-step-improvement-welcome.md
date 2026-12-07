@@ -1,4 +1,4 @@
 # Four-step improvement welcome
-Status: Ready
+Status: Completed
 
 Owner approved 개선 instead of 조정, with target audience repeatedly pursuing the same goals. Update first welcome to 기록→분석→개선→강화, four equal circular segments and matching visible labels/accessibility copy. Use agreed headline 매번 같은 목표, 이제는 다른 흐름으로 and explanatory record/analyse/improve/reinforce copy. Make semantic diagram immediately readable, retain subtle optional orbital light/reduced settings, original layout, calm type and white Google/explicit guest entry. Preserve no-auto-skip/manual entry, records and auth targets. Verify four labels/order/geometry, clear text,320/390/430/1440/Large/reduced and prior manual welcome continuity. Related source tests/types/docs/build/UI audits. Deploy both existing authorized Workers; no schema/resources/data/API changes or broader setup redesign.

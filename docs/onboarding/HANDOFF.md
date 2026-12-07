@@ -1,3 +1,7 @@
+## Latest first welcome — 2026-12-07
+
+Owner approved **기록 → 분석 → 개선 → 강화**. Public welcome uses four equal colored arc segments and four immediately visible clockwise labels. Audience: people repeatedly pursuing the same goals who want to understand patterns and improve their approach. Headline **매번 같은 목표, 이제는 다른 흐름으로.** Copy: 실천을 기록하고 패턴을 분석해 나에게 맞는 방법으로 개선하고 이어가세요. Decorative orbital light is optional; diagram/text/actions never wait for an arrival animation. Keep explicit user entry (no guest-started root auto-redirect), stored records and existing account/guest contracts. Other setup stages are unchanged. Both Workers activated from42ce64ae517e22dc4ea9c552b41e178046cb34e5; see `TASKS/2026-12-07-four-step-improvement-welcome-result.md` for proof. Older descriptions below are history.
+
 ## Latest: product refinement, 2026-12-04
 Deployed runtime source: `072c89700347b57f198c43c09ae1393ae711d5cc` on both personal/friends release branches. Verified result: `TASKS/2026-12-04-product-onboarding-result.md`.
 Owner rejected the AI-looking ORBIT decoration. Current implementation contract: [PRODUCT-2026-12-04.md](PRODUCT-2026-12-04.md), task `TASKS/2026-12-04-product-onboarding.md`, branch `codex/product-onboarding`. Native labelled habit example replaces generated sculpture; no repeated curve art,22px/500 titles and14px body, functional colour only. Keep original four-step flow and backend safety unchanged. Read the task result for verified release source. Do not restore older ORBIT graphics based on the history below.
