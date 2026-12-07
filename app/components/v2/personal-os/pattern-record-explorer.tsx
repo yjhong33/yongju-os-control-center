@@ -13,9 +13,18 @@ const short=(date:string)=>`${Number(date.slice(5,7))}.${Number(date.slice(8,10)
 export default function PatternRecordExplorer({daily,movingAvg,onOpenDay,children}:{daily:Day[];movingAvg:{avg:number|null}[];onOpenDay?:(date:string)=>void;children?:ReactNode}){
  const t=useT(),id=useId(),[picked,setPicked]=useState<string|null>(null),[inspecting,setInspecting]=useState(false);
  const plot=useRef<HTMLDivElement>(null),rail=useRef<HTMLDivElement>(null),[size,setSize]=useState({width:320,height:198});
- const found=daily.findIndex(d=>d.date===picked),selectedIndex=found<0?Math.max(0,daily.findLastIndex(d=>d.rate!==null)):found;
+ const found=daily.findIndex(d=>d.date===picked),selectedIndex=found<0?(daily.findIndex(d=>d.state==='today')>=0?daily.findIndex(d=>d.state==='today'):Math.max(0,daily.findLastIndex(d=>d.rate!==null))):found;
  const locale=t('en-US','ko-KR'),labels=useMemo(()=>{const month=new Intl.DateTimeFormat(locale,{year:'numeric',month:'long',timeZone:'UTC'}),full=new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}),weekday=new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'}),narrow=new Intl.DateTimeFormat(locale,{weekday:'narrow',timeZone:'UTC'});return daily.map(d=>{const date=dateObject(d.date);return {month:month.format(date),full:full.format(date),weekday:weekday.format(date),narrow:narrow.format(date)};});},[daily,locale]);
- useEffect(()=>{const el=rail.current,button=el?.querySelector<HTMLElement>('[aria-pressed="true"]');if(!el||!button)return;const reduce=document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;el.scrollTo({left:button.offsetLeft-el.clientWidth/2+button.offsetWidth/2,behavior:reduce?'instant':'smooth'});},[selectedIndex]);
+ const railPlaced=useRef(false);
+ useLayoutEffect(()=>{
+  const el=rail.current;if(!el)return;
+  const center=(resize=false)=>{const button=el.querySelector<HTMLElement>('[aria-pressed="true"]');if(!button)return;const r=el.getBoundingClientRect(),b=button.getBoundingClientRect();if(!r.width||!el.clientWidth)return;const scale=r.width/el.clientWidth,reduce=document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const left=el.scrollLeft+(b.left-r.left+b.width/2-r.width/2)/scale;
+   el.scrollTo({left:Math.max(0,Math.min(el.scrollWidth-el.clientWidth,left)),behavior:!railPlaced.current||resize||reduce?'instant':'smooth'});railPlaced.current=true;
+  };
+  center();const observer=new ResizeObserver(()=>center(true));observer.observe(el);return()=>observer.disconnect();
+ },[selectedIndex,daily]);
+
  const drag=useRef<{id:number;x:number;y:number;index:number;width:number;tooltip:boolean;lock:'x'|'y'|null}|null>(null);
  useLayoutEffect(()=>{const el=plot.current;if(!el)return;const measure=(width:number)=>{if(width>0)setSize({width,height:el.offsetHeight});};measure(parseFloat(getComputedStyle(el).width));const resize=new ResizeObserver(entries=>measure(entries[0]?.contentRect.width??0));resize.observe(el);return()=>resize.disconnect();},[]);
  if(!daily.length)return null;

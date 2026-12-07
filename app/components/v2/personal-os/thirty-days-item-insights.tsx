@@ -378,10 +378,10 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
         </section>}
 
         <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-grid-h">
-          <div className="ii-row"><h2 id="ii-grid-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />전체 기록</h2><span className="ii-legend"><i data-state="done" />지킴<i data-state="missed" />놓침<i data-state="off" />쉼</span></div>
+          <div className="ii-row"><h2 id="ii-grid-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />전체 기록</h2><span className="ii-legend"><i data-state="done" />지킴<i data-state="missed" />놓침<i data-state="off" />쉼{weather&&<><i className="ii-cell-weather-legend"/>{t("Rain/snow","비·눈")}</>}</span></div>
           <ol className="ii-cells" style={{ ["--cols" as string]: Math.min(10, s.grid.length) }}>{s.grid.map((c, i) => {
             const miss = misses.find(m => m.date === c.date), w = weather?.[c.date];
-            return <li key={c.date} style={{ ["--i" as string]: Math.min(i, 60) }}><button type="button" data-state={c.state} disabled={c.state === "future"} onClick={() => setDay(c.date)} aria-label={`${md(c.date)} ${c.state === "done" ? "지킴" : c.state === "missed" ? "놓침" : c.state === "off" ? "쉬는 날" : c.state === "today" ? "오늘" : ""}`}>
+            return <li key={c.date} style={{ ["--i" as string]: Math.min(i, 60) }}><button type="button" data-state={c.state} disabled={c.state === "future"} onClick={() => setDay(c.date)} aria-label={`${md(c.date)} ${c.state === "done" ? "지킴" : c.state === "missed" ? "놓침" : c.state === "off" ? "쉬는 날" : c.state === "today" ? "오늘" : ""}${w && weatherGroup(w) === "wet" ? t(", rain or snow", ", 비·눈") : ""}${miss ? t(", missed reason recorded", ", 놓친 이유 기록") : ""}`}>
               <span className="v2-num">{Number(c.date.slice(8))}</span>{miss && <i className="ii-cell-mark" aria-hidden="true" />}{w && weatherGroup(w) === "wet" && <i className="ii-cell-rain" aria-hidden="true" />}
             </button></li>;
           })}</ol>

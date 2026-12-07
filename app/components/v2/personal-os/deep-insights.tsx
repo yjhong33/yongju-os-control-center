@@ -3,6 +3,7 @@
 // lib/personal-os/deep-insights.mjs; sentences are fixed templates. Section heads and locked states stay in the panels file.
 import type { CSSProperties } from "react";
 import type { dropoffCurve, habitType, keystoneMap } from "@/lib/personal-os/deep-insights.mjs";
+import StreakContinuationChart from "./streak-continuation-chart";
 import { useT } from "../settings/preferences";
 
 type Keystone = NonNullable<ReturnType<typeof keystoneMap>>;
@@ -73,36 +74,16 @@ const smooth = (pts: [number, number][]) => {
 };
 
 /** 고비 예측: share of tries kept on each streak day, the hard day marked, and who meets it next. */
-export function DropoffBody({ curve }: { curve: Dropoff & { risk: NonNullable<Dropoff["risk"]> } }) {
+export function DropoffBody({ curve }: { curve: Dropoff }) {
   const t = useT();
   const { points, risk, alerts } = curve;
-  const W = 320, H = 150, top = 14, bottom = 128;
-  const first = points[0].day, last = Math.max(points.at(-1)!.day, first + 1);
-  const X = (day: number) => 8 + ((day - first) / (last - first)) * (W - 44);
-  const Y = (rate: number) => bottom - (rate / 100) * (bottom - top);
-  const pts = points.map(p => [X(p.day), Y(p.rate ?? 0)] as [number, number]);
-  const line = pts.length > 1 ? smooth(pts) : "";
-  const hard = points.find(p => p.day === risk.day)!;
-  const hx = X(hard.day), hy = Y(hard.rate ?? 0);
-  const ticks = [...new Set([first, risk.day, last])];
   return <>
-    {alerts.length > 0 && <ul className="v2-deep-alerts">{alerts.slice(0, 3).map(a => <li key={a.itemId}>
+    {risk && alerts.length > 0 && <ul className="v2-deep-alerts">{alerts.slice(0, 3).map(a => <li key={a.itemId}>
       <span lang="ko">{a.label}</span>
       <b>{a.when === "today" ? t(`Day ${risk.day} today`, `오늘 ${risk.day}일째`) : t(`Day ${risk.day} next`, `다음이 ${risk.day}일째`)}</b>
     </li>)}</ul>}
-    <figure className="v2-deep-curve" role="img" aria-label={points.map(p => `${p.day}${t("th day", "일째")} ${p.rate}%`).join(", ")}>
-      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        <defs><linearGradient id="v2-deep-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="v2-deep-area-top" /><stop offset="1" className="v2-deep-area-bottom" /></linearGradient></defs>
-        {[100, 50, 0].map(v => <g key={v}><line x1="0" x2={W - 32} y1={Y(v)} y2={Y(v)} className="v2-deep-grid" /><text x={W - 26} y={Y(v) + 4} className="v2-deep-axis">{v}%</text></g>)}
-        {line && <path d={`${line} L${pts.at(-1)![0]},${bottom} L${pts[0][0]},${bottom}Z`} fill="url(#v2-deep-area)" />}
-        {line && <path d={line} className="v2-deep-line" />}
-        <line x1={hx} x2={hx} y1={hy} y2={bottom} className="v2-deep-drop" />
-        <circle cx={hx} cy={hy} r="9" className="v2-deep-halo" />
-        <circle cx={hx} cy={hy} r="4.5" className="v2-deep-dot" />
-        {ticks.map(d => <text key={d} x={X(d)} y={H - 4} textAnchor={d === first ? "start" : d === last ? "end" : "middle"} className="v2-deep-axis" data-on={d === risk.day || undefined}>{d}{t("d", "일째")}</text>)}
-      </svg>
-    </figure>
-    <p className="v2-30d-trend-note" data-dir="flat"><span>{t(`Day ${risk.day}: kept ${hard.kept} of ${risk.tries} tries (${risk.rate}%).`, `${risk.day}일째에 ${risk.tries}번 중 ${risk.breaks}번 끊겼어요.`)}</span></p>
+    <StreakContinuationChart points={points} riskDay={risk?.day}/>
+    <p className="v2-30d-trend-note" data-dir="flat"><span>{risk?t(`Day ${risk.day}: kept ${risk.tries-risk.breaks} of ${risk.tries} tries (${risk.rate}%).`, `${risk.day}일째에 ${risk.tries}번 중 ${risk.breaks}번 끊겼어요.`):t('No day stands out yet: runs keep going about the same on every day.','아직 유난히 끊기는 날은 없어요. 며칠째든 비슷하게 이어가고 있어요.')}</span></p>
   </>;
 }
 

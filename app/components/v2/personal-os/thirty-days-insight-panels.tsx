@@ -158,7 +158,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points.map(p=>p.rate),today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}
@@ -233,11 +233,12 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </>}
     </section>
 
-    <section data-insight="hardday" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
+    <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
       <Head id={sid("ins-dropoff")} title={t("Streak curve", "이어가기 곡선")} icon={Mountains} tone="amber" aside={dropoff.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${dropoff.risk.day}`, `${dropoff.risk.day}일째`)}</span> : undefined} />
-      {dropoff.risk ? <DropoffBody curve={{ ...dropoff, risk: dropoff.risk }} />
-        : dropoff.points.length >= 2 ? <p className="v2-30d-hint">{t("No day stands out yet: runs keep going about the same on every day.", "아직 유난히 끊기는 날은 없어요. 며칠째든 비슷하게 이어가고 있어요.")}</p>
+      <p className="v2-30d-sub v2-num">{t('Project period','프로젝트 기간')} · {experiment.startDate.replaceAll('-','.')}–{experiment.endDate.replaceAll('-','.')}</p>
+      {dropoff.points.length >= 2 ? <DropoffBody curve={dropoff}/>
         : <Gate label={t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
+
     </section>
 
     <section data-insight="type" className="v2-panel v2-30d-panel v2-deep-panel v2-deep-type-panel" aria-label={t("Habit type", "습관 유형")}>

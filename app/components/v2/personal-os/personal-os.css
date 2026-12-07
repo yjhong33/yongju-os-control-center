@@ -998,3 +998,26 @@ g[data-on] > .v2-deep-axis-value { fill: var(--v2-warm); }
 
 @media (prefers-reduced-motion: reduce) { .v2-deep-flow, .v2-deep-halo { animation: none; } }
 html[data-motion="reduce"] :is(.v2-deep-flow, .v2-deep-halo) { animation: none; }
+
+/* Recovery and hard-day share one chapter; both figures use their own named scale. */
+.insight-teaser[data-topic="recovery"]{gap:8px}
+.insight-teaser[data-topic="recovery"] .insight-teaser-gauge{flex:none;margin-top:0;height:112px}
+.insight-recovery-label{display:block;font-size:11px;line-height:16px;color:var(--v2-text-2);margin-top:8px}
+.insight-recovery-period{display:block;font-size:10px;line-height:16px;color:var(--v2-text-3)}
+.insight-teaser[data-topic="recovery"] .insight-teaser-hard{margin-top:12px}
+.insight-teaser[data-topic="recovery"] .insight-teaser-hard b{font-size:22px;line-height:28px}
+.insight-teaser[data-topic="recovery"] .streak-continuation-chart{max-width:400px;align-self:center}
+.streak-continuation-chart{display:block;width:100%;margin:6px 0;min-width:0}
+.streak-continuation-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.streak-chart-grid{stroke:var(--v2-line-soft);stroke-width:.8}
+.streak-chart-axis{font:10px var(--v2-font);fill:var(--v2-text-3)}
+.streak-chart-axis-title{display:block;text-align:center;color:var(--v2-text-3);font-size:10px;line-height:15px}
+.streak-chart-observation rect{fill:color-mix(in srgb,var(--at-blue) 65%,transparent);transform-origin:center 122px;animation:streak-bar-enter 650ms ease-out calc(var(--streak-order)*45ms) both}
+.streak-chart-observation circle{fill:var(--at-blue)}
+.streak-chart-observation[data-risk] rect{fill:color-mix(in srgb,var(--v2-warm) 75%,transparent)}
+.streak-chart-observation[data-risk] circle{fill:var(--v2-warm)}
+@keyframes streak-bar-enter{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.streak-chart-observation rect{animation:none}}
+html[data-motion="reduce"] .streak-chart-observation rect{animation:none}
+.ii-legend .ii-cell-weather-legend{background:var(--v2-cal-event,#5A7BAE);border-radius:50%}
+.ii-legend{flex-wrap:wrap}
