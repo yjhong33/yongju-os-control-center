@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-07 최신 — 온보딩 완료 후 본앱 홈 구성 연결
+
+- 양쪽 배포 완료: 소스 `facab662c6755367bfe0e1961c9a7e9cebedaacf`. 개인 Worker `c854fd31-576e-4cf2-bda1-1a0bfa04510c` (run47764597569,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `06cb2450-01ec-4c98-9c84-50f2a9ac017a` (run47764597007,7/7,bundle 통과,적용 migration 없음). UI runs47764597612/47764597124 모두 성공. 증거: `TASKS/2026-12-07-guest-home-continuity-result.md`. 후속 문서는 proof-only.
+- 원인: 로그인 없이 시작한 온보딩이 예전 별도 guest 홈 UI로 이어져 다른 앱처럼 보였다. 이제 계정 홈과 순수 HomeHeroView/실천 게이지/습관 카드 디자인을 공유한다. 계정 홈의 기존 hooks·날씨·주간 테마·프로필 readers는 유지하며 guest에는 mount하지 않는다.
+- 입력 이름/습관/주간 테마는 기존 기기 저장 그대로 사용. 실제 체크에 실천 게이지 갱신, 새로고침 유지, 메뉴 수정/못했어요/보관/추가와 주간 테마 수정 유지. 예전 home 제목/device banner만 대체, demo 예시 표시는 유지한다.
+- 로그인 없는 이용을 유지하는 홈 연결 수정이다. 다른 guest 탭의 기존 기능/계정 연결/동의 기반 import/export는 유지하며, 인증 우회·개인 데이터 복사·가짜 날씨나 연결 상태는 없다.320Large/390/430en/1440 및 reduced 브라우저, 저장 실패 재시도/계정 홈 회귀/화면 audit 통과.
+
 ## 2026-12-07 최신 — 기록·분석·개선·강화 첫 화면
 
 - 양쪽 배포 완료: 소스 `42ce64ae517e22dc4ea9c552b41e178046cb34e5`. 개인 Worker `1d53b092-2293-4968-b44a-f7e5a2567cd1` (run47755303868,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `b18f9e11-cb1c-40ab-9ef5-ee50390256f8` (run47755303724,7/7,bundle 통과,적용 migration 없음). UI runs47755303881/47755303797 모두 성공. 증거: `TASKS/2026-12-07-four-step-improvement-welcome-result.md`. 후속 문서는 proof-only.
