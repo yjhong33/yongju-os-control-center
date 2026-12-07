@@ -12,7 +12,7 @@ const addDaysIso=(date:string,n:number)=>new Date(Date.parse(`${date}T00:00:00Z`
  * Insights tab. Shares one bounded server record read across panels; period filters use the unchanged local calculation.
  * It is mounted hidden right after the log loads; refreshKey re-reads quietly (the last result stays on screen meanwhile).
  */
-export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay, onReflectionSaved }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void; onReflectionSaved?: (date:string,reflection:ThirtyDayView["reflection"])=>void }) {
+export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay, onReflectionSaved, onHardToday }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void; onReflectionSaved?: (date:string,reflection:ThirtyDayView["reflection"])=>void; onHardToday?: (itemIds: string[]) => void }) {
   const { experiment } = view;
   const [state, setState] = useState<LoadState>(()=>{const hit=rememberedChallenge(view.experiment.id);return hit?{kind:"ready",record:hit.insights.record}:{kind:"loading"};});
   const [weather, setWeather] = useState<Weather>({ kind: "loading" });
@@ -57,5 +57,5 @@ export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEdit
 
   if(state.kind==="loading")return <div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">인사이트 불러오는 중…</p><span className="v2-skel v2-30d-skel-chips"/><span className="v2-skel v2-30d-skel-block"/><span className="v2-skel v2-30d-skel-block"/></div>;
   if(state.kind==="error")return <section className="v2-panel v2-30d-panel"><h2 className="v2-30d-h2">인사이트</h2><p className="v2-30d-hint" role="alert">인사이트를 불러오지 못했어요 · {state.message}</p><button type="button" className="v2-btn v2-30d-btn" onClick={()=>void load()}><RefreshCw size={15} aria-hidden="true"/>다시 시도</button></section>;
-  return <ThirtyDaysInsightPanels view={view} today={today} record={state.record} weather={weather} refreshKey={refreshKey} onEditItems={onEditItems} onOpenDay={onOpenDay} onReflectionSaved={onReflectionSaved}/>;
+  return <ThirtyDaysInsightPanels view={view} today={today} record={state.record} weather={weather} refreshKey={refreshKey} onEditItems={onEditItems} onOpenDay={onOpenDay} onReflectionSaved={onReflectionSaved} onHardToday={onHardToday}/>;
 }

@@ -2,13 +2,12 @@
 // Deeper insight bodies (2026-12-07): 핵심 습관 · 고비 예측 · 습관 유형 · 골든 타임. Numbers come from
 // lib/personal-os/deep-insights.mjs; sentences are fixed templates. Section heads and locked states stay in the panels file.
 import type { CSSProperties } from "react";
-import type { dropoffCurve, goldenTime, habitType, keystoneMap } from "@/lib/personal-os/deep-insights.mjs";
+import type { dropoffCurve, habitType, keystoneMap } from "@/lib/personal-os/deep-insights.mjs";
 import { useT } from "../settings/preferences";
 
 type Keystone = NonNullable<ReturnType<typeof keystoneMap>>;
 type Dropoff = ReturnType<typeof dropoffCurve>;
 type HabitType = ReturnType<typeof habitType>;
-type Golden = NonNullable<ReturnType<typeof goldenTime>>;
 type AxisId = HabitType["axes"][number]["id"];
 
 const josa = (word: string, withBatchim: string, without: string) => {
@@ -162,30 +161,5 @@ export function HabitTypeBody({ type }: { type: HabitType }) {
       <div><dt>{t("Longest streak", "최장 연속")}</dt><dd className="v2-num">{type.longest}<small>{t("d", "일")}</small></dd></div>
       <div><dt>{t("Completion", "달성률")}</dt><dd className="v2-num">{type.rate ?? "–"}<small>%</small></dd></div>
     </dl>
-  </>;
-}
-
-const WD = ["월", "화", "수", "목", "금", "토", "일"], WD_EN = ["M", "T", "W", "T", "F", "S", "S"];
-const START = { early: ["Before 8", "8시 전"], morning: ["8–12", "오전"], afternoon: ["12–18", "오후"], evening: ["After 18", "저녁"] } as const;
-
-/** 골든 타임: done checks by weekday × 2-hour block, then the day's completion by when its first check came. */
-export function GoldenTimeBody({ g }: { g: Golden }) {
-  const t = useT();
-  const peakHour = 6 + g.peak.block * 2;
-  const best = g.starts.filter(s => s.rate !== null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))[0];
-  return <>
-    <div className="v2-deep-heat" role="img" aria-label={t(`Most checks: ${WD_EN[g.peak.weekday]} ${peakHour}–${peakHour + 2}`, `가장 많이 체크한 때: ${WD[g.peak.weekday]}요일 ${peakHour}–${peakHour + 2}시`)}>
-      {g.grid.map((row, w) => <div key={w} className="v2-deep-heat-row">
-        <span className="v2-deep-heat-wd">{t(WD_EN[w], WD[w])}</span>
-        {row.map((count, b) => <i key={b} data-peak={w === g.peak.weekday && b === g.peak.block || undefined} style={{ ["--a" as string]: g.max ? (count / g.max).toFixed(2) : "0" }} />)}
-      </div>)}
-      <div className="v2-deep-heat-row v2-deep-heat-axis" aria-hidden="true"><span />{[6, 8, 10, 12, 14, 16, 18, 20, 22].map(h => <span key={h}>{h % 4 === 2 ? h : ""}</span>)}</div>
-    </div>
-    <ul className="v2-deep-starts">{g.starts.map(s => <li key={s.id} data-best={s === best || undefined}>
-      <span>{t(START[s.id as keyof typeof START][0], START[s.id as keyof typeof START][1])}</span>
-      <span className="v2-30d-meter" aria-hidden="true"><i data-level={s === best ? "high" : "low"} style={{ width: `${s.rate === null ? 0 : Math.max(s.rate, 3)}%` }} /></span>
-      <b className="v2-num">{s.rate === null ? "–" : `${s.rate}%`}</b>
-    </li>)}</ul>
-    {best && <p className="v2-30d-trend-note" data-dir="flat"><span>{t(`Days that start ${START[best.id as keyof typeof START][0].toLowerCase()} go best (${best.rate}%).`, `첫 체크가 ${START[best.id as keyof typeof START][1]}인 날 가장 잘 지켰어요(${best.rate}%).`)}</span></p>}
   </>;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dropoffCurve, goldenTime, habitType, keystoneMap } from '../lib/personal-os/deep-insights.mjs';
+import { dropoffCurve, habitType, keystoneMap } from '../lib/personal-os/deep-insights.mjs';
 
 const start = '2026-11-02'; // Monday
 const day = n => new Date(Date.parse(`${start}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -44,6 +44,8 @@ test('dropoff: share of tries kept on each streak day, the hard day, and who mee
   assert.equal(curve.risk.day, 3);
   assert.equal(curve.risk.breaks, curve.risk.tries - d3.kept);
   assert.deepEqual(curve.alerts.map(a => [a.itemId, a.when]).sort(), [['a', 'today'], ['b', 'today'], ['c', 'today']]);
+  assert.deepEqual([...curve.today].sort(), ['a', 'b', 'c']);
+  assert.ok(curve.risk.usual - curve.risk.rate >= 10);
 });
 
 test('dropoff: a habit done today meets the hard day on its next try; no hard day without enough tries', () => {
@@ -68,15 +70,25 @@ test('habit type opens after 14 recorded days and names the two highest scores',
   assert.equal(habitType(record, { ...experiment, today: day(10) }).ready, false);
 });
 
-test('golden time counts same-day checks by weekday and 2-hour block, and day results by first check', () => {
-  const record = { items: [row('a', 'oooooooooo'), row('b', 'ooooxxxxxx')] };
-  const dates = Array.from({ length: 10 }, (_, i) => day(i));
-  const checks = dates.flatMap((date, i) => [{ itemId: 'a', date, minute: i < 4 ? 7 * 60 : 21 * 60 }, ...(i < 4 ? [{ itemId: 'b', date, minute: 7 * 60 + 30 }] : [])]);
-  const g = goldenTime(record, checks, dates);
-  assert.equal(g.days, 10);
-  assert.equal(g.grid[0][0], 2); // Monday 06–08: a and b
-  assert.equal(g.starts.find(s => s.id === 'early').rate, 100);
-  assert.equal(g.starts.find(s => s.id === 'evening').rate, 50);
-  assert.equal(goldenTime(record, undefined, dates), null);
-  assert.equal(goldenTime(record, checks.slice(0, 3), dates), null);
+test('dropoff: no hard day when the lowest streak day is within 10%p of the usual keep rate', () => {
+  const experiment = { startDate: start, endDate: day(29), today: day(16) };
+  // Streaks break evenly: every streak day keeps about the same share.
+  const record = { items: [row('a', 'oooxoooxoooxoooxo'), row('b', 'oooxoooxoooxoooxo'), row('c', 'ooooxooooxooooxoo')] };
+  const curve = dropoffCurve(record, experiment);
+  assert.ok(curve.points.length >= 2);
+  const usual = Math.round(100 * curve.points.reduce((s, p) => s + p.kept, 0) / curve.points.reduce((s, p) => s + p.tries, 0));
+  const low = Math.min(...curve.points.map(p => p.rate));
+  assert.equal(curve.risk === null, usual - low < 10);
+  if (curve.risk === null) { assert.deepEqual(curve.alerts, []); assert.deepEqual(curve.today, []); }
+});
+
+test('dropoff: a habit already done today still counts as meeting the hard day today', () => {
+  const experiment = { startDate: start, endDate: day(29), today: day(11) };
+  // Closed days 0–10 end on a 2-day run, so today is each habit's 3rd day, the day runs keep breaking on.
+  const record = { items: [row('a', 'ooxooxooxoo'), row('b', 'ooxooxooxoo')] };
+  record.items[0].byDate[day(11)] = 'done'; record.items[1].byDate[day(11)] = 'pending';
+  const curve = dropoffCurve(record, experiment);
+  assert.equal(curve.risk.day, 3);
+  assert.deepEqual([...curve.today].sort(), ['a', 'b']);
+  assert.deepEqual(curve.alerts.map(a => [a.itemId, a.when]), [['b', 'today']]);
 });

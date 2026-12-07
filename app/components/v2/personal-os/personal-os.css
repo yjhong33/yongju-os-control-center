@@ -844,6 +844,12 @@ html[data-theme] .v2-root .v2-30d-cover .v2-30d-back svg { width: 22px; height: 
 .v2-30d-item > .v2-30d-check[aria-pressed="true"]::before { transform: scale(1); }
 .v2-30d-check { position: relative; }
 .v2-30d-more { position: absolute; z-index: 1; right: 2px; top: calc(50% + 3px); transform: translateY(-50%); }
+/* 고비 예측 (2026-12-07): today is the streak day this challenge's runs break on most — gold is "attention" (V1). */
+.v2-30d-item[data-hard] > .v2-30d-check { border-color: color-mix(in srgb, var(--v2-warm) 55%, transparent); }
+.v2-30d-hard { position: absolute; z-index: 2; top: -7px; right: 34px; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--v2-warm) 22%, var(--v2-bg)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--v2-warm) 45%, transparent); pointer-events: none; color: var(--v2-warm); font-size: 10.5px; font-weight: 600; line-height: 15px; animation: v2-30d-hard-in 320ms var(--v2-ease) both; }
+@keyframes v2-30d-hard-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v2-30d-hard { animation: none; } }
+html[data-motion="reduce"] .v2-30d-hard { animation: none; }
 .v2-root .v2-30d-more .v2-item-more { width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; color: var(--v2-text-3); }
 .v2-root .v2-30d-more .v2-item-more:hover:not(:disabled) { background: transparent; color: var(--v2-text); }
 @media (prefers-reduced-motion: reduce) { .v2-30d-item > .v2-30d-check, .v2-30d-item > .v2-30d-check::before { transition: none; } }
@@ -971,16 +977,16 @@ g[data-on] > .v2-deep-axis-value { fill: var(--v2-warm); }
 .v2-deep-totals dd { margin: 2px 0 0; font-size: 22px; line-height: 28px; font-weight: 300; letter-spacing: -.02em; }
 .v2-deep-totals dd small { margin-left: 2px; font-size: 12px; color: var(--v2-text-3); }
 
-.v2-deep-heat { display: grid; gap: 4px; }
-.v2-deep-heat-row { display: grid; grid-template-columns: 18px repeat(9, minmax(0, 1fr)); gap: 4px; align-items: center; }
-.v2-deep-heat-row i { height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--v2-primary) calc(var(--a) * 100%), var(--v2-seg-bg)); }
-.v2-deep-heat-row i[data-peak] { box-shadow: 0 0 0 1.5px var(--v2-text), 0 0 14px color-mix(in srgb, var(--v2-primary) 50%, transparent); }
-.v2-deep-heat-wd, .v2-deep-heat-axis span { font-size: 10.5px; color: var(--v2-text-3); }
-.v2-deep-heat-axis span { text-align: left; white-space: nowrap; }
-.v2-deep-starts { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
-.v2-deep-starts li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--v2-text-2); }
-.v2-deep-starts li b { text-align: right; font-size: 13.5px; font-weight: 500; color: var(--v2-text); }
-.v2-deep-starts li[data-best] > span:first-child { color: var(--v2-text); }
+/* 고비 예측 card on the insight rail: the hard day, its curve, who meets it today. */
+.insight-teaser[data-topic="hardday"] .insight-teaser-scene { background-image: linear-gradient(180deg, rgb(12 22 30 / .7), rgb(12 22 30 / .35) 45%, rgb(10 20 26 / .92)), url('/scenes/alpine-dusk.webp'); background-position: center 80%; }
+.insight-detail-scene[data-topic="hardday"] { background-image: url('/scenes/alpine-dusk.webp'); background-position: center 80%; }
+.insight-teaser-hard { display: flex; flex-direction: column; gap: 2px; }
+.insight-teaser-hard b { font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -.03em; color: var(--v2-warm); }
+.insight-teaser-hard small { font-size: 12.5px; line-height: 17px; color: var(--v2-text-2); }
+.insight-teaser-curve { width: 168px; height: 64px; margin: auto 0 0 auto; overflow: visible; }
+.insight-teaser-curve polyline { fill: none; stroke: var(--at-blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.insight-teaser-curve circle { fill: var(--v2-warm); stroke: rgb(10 20 26 / .9); stroke-width: 2; }
+.insight-teaser-today { display: block; overflow: hidden; margin-top: 4px; font-size: 12.5px; line-height: 17px; color: var(--v2-warm); text-overflow: ellipsis; white-space: nowrap; }
 
 /* 습관 유형 card on the insight rail. */
 .insight-teaser[data-topic="type"] .insight-teaser-scene { background-image: linear-gradient(180deg, rgb(12 22 30 / .55), rgb(12 22 30 / .2) 45%, rgb(10 20 26 / .9)), url('/scenes/alpine-dusk.webp'); background-position: center 30%; }

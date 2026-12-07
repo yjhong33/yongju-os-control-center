@@ -7,11 +7,11 @@ import ItemRates from "./item-rates";
 import {CalendarDensityPanel} from "./thirty-days-calendar";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
-import { ArrowCounterClockwise, ChartBar, Clock, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, ShareNetwork, Sparkle, Sun } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, ShareNetwork, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
-import { dropoffCurve, goldenTime, habitType, keystoneMap, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
-import { DropoffBody, GoldenTimeBody, HabitTypeBody, KeystoneBody, typeName } from "./deep-insights";
+import { dropoffCurve, habitType, keystoneMap, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
+import { DropoffBody, HabitTypeBody, KeystoneBody, typeName } from "./deep-insights";
 import { type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
 import Link from "next/link";
@@ -65,7 +65,7 @@ function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string;
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,local=false,observedDays,example=false,focus,previewTopic}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:(itemIds:string[])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
@@ -126,8 +126,9 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const keystone = useMemo(() => keystoneMap(record, insights.dates, activeIds), [record, insights.dates, activeIds]);
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
-  const checkTimes = (record as Merged & { checkTimes?: Array<{ itemId: string; date: string; minute: number }> }).checkTimes;
-  const golden = useMemo(() => (checkTimes ? goldenTime(record, checkTimes, insights.dates, activeIds) : null), [record, checkTimes, insights.dates, activeIds]);
+  // 고비 예측 → the log marks a habit whose try today is the hard day (2026-12-07).
+  const hardKey = dropoff.today.join(",");
+  useEffect(() => { onHardToday?.(hardKey ? hardKey.split(",") : []); }, [hardKey, onHardToday]);
   const multi = record.items.filter(item => activeIds.includes(item.itemId)).length >= 2;
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
   // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
@@ -157,7 +158,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points.map(p=>p.rate),today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}
@@ -201,12 +202,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
-    {/* 골든 타임: only once the insights read carries check times (docs/contracts/thirty-days-insights.md). */}
-    {!local && checkTimes && <section data-insight="trend" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-golden")}>
-      <Head id={sid("ins-golden")} title={t("Golden time", "골든 타임")} icon={Clock} tone="blue" />
-      {golden ? <GoldenTimeBody g={golden} /> : <Gate label={t("Shows after a week of checks.", "일주일 기록이 쌓이면 보여드려요.")} />}
-    </section>}
-
     {local && <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
       <Head id={sid("ins-items")} title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
@@ -238,9 +233,11 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </>}
     </section>
 
-    <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
-      <Head id={sid("ins-dropoff")} title={t("Hard day", "고비 예측")} icon={Mountains} tone="amber" aside={dropoff.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${dropoff.risk.day}`, `${dropoff.risk.day}일째`)}</span> : undefined} />
-      {dropoff.risk ? <DropoffBody curve={{ ...dropoff, risk: dropoff.risk }} /> : <Gate label={t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
+    <section data-insight="hardday" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
+      <Head id={sid("ins-dropoff")} title={t("Streak curve", "이어가기 곡선")} icon={Mountains} tone="amber" aside={dropoff.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${dropoff.risk.day}`, `${dropoff.risk.day}일째`)}</span> : undefined} />
+      {dropoff.risk ? <DropoffBody curve={{ ...dropoff, risk: dropoff.risk }} />
+        : dropoff.points.length >= 2 ? <p className="v2-30d-hint">{t("No day stands out yet: runs keep going about the same on every day.", "아직 유난히 끊기는 날은 없어요. 며칠째든 비슷하게 이어가고 있어요.")}</p>
+        : <Gate label={t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
     </section>
 
     <section data-insight="type" className="v2-panel v2-30d-panel v2-deep-panel v2-deep-type-panel" aria-label={t("Habit type", "습관 유형")}>

@@ -140,6 +140,12 @@ function ThirtyDaysScreen() {
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reflectionProject=useRef(projectId);reflectionProject.current=projectId;
+  // 고비 예측: habits whose try today is the hard day, reported by the insights tab for this challenge.
+  const [hardToday, setHardToday] = useState<{ projectId: string; ids: string[] }>({ projectId: "", ids: [] });
+  const markHardToday = useCallback((ids: string[]) => {
+    const id = reflectionProject.current;
+    setHardToday(current => current.projectId === id && current.ids.join() === ids.join() ? current : { projectId: id, ids });
+  }, []);
   const liveReflectionDraft=useRef(reflectionValue);liveReflectionDraft.current=reflectionValue;
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -446,6 +452,7 @@ function ThirtyDaysScreen() {
   const resting = listed.filter(item => !item.scheduled);
   const readOnly = !canEditDate || switching;
   const isToday = view.date === today;
+  const hardIds = hardToday.projectId === projectId ? hardToday.ids : [];
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
   // 항목별 기록: Mon–Sun of the selected day (2026-11-23). Days before the experiment's start, or before an item existed,
   // are blank boxes, so the 7 columns always line up.
@@ -475,12 +482,15 @@ function ThirtyDaysScreen() {
   const openAdd = () => { setStartAdding(true); setEditMode(true); };
   const checkItem = (item: ThirtyDayItem | "add") => item === "add" ? <li key="add" className="v2-30d-item">
     <button type="button" className="v2-30d-check v2-30d-add-cell" onClick={openAdd}><span className="v2-30d-box" aria-hidden="true"><Plus size={12} strokeWidth={2.6} /></span><span className="v2-30d-item-label">추가하기</span></button>
-  </li> : <li key={item.id} className="v2-30d-item">
+  </li> : <li key={item.id} className="v2-30d-item" data-hard={isToday && !item.done && hardIds.includes(item.id) || undefined}>
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
       <ItemIcon label={item.label} id={item.id} size={15} />
       <MarqueeText className="v2-30d-item-label" lang="ko" text={item.label} />
+      {isToday && !item.done && hardIds.includes(item.id) && <span className="v2-sr-only">고비</span>}
     </button>
+    {/* 고비 예측 (2026-12-07): today is the streak day this challenge's runs break on most; a tag on the cell's edge. */}
+    {isToday && !item.done && hardIds.includes(item.id) && <span className="v2-30d-hard" aria-hidden="true">고비</span>}
     {/* ⋮ 현황 보기 / 수정 / 삭제, as on Home (2026-11-29). */}
     <span className="v2-30d-more" onPointerDown={event => event.stopPropagation()}>
       <ItemMenu projectId={projectId} item={{ id: item.id, label: item.label, weekdays: item.weekdays }} canDelete={listed.length > 1} onChanged={async () => { await refreshDay(projectId, view.date); }} />
@@ -588,7 +598,7 @@ function ThirtyDaysScreen() {
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
-        <ThirtyDaysInsights onReflectionSaved={(savedDate,reflection)=>{
+        <ThirtyDaysInsights onHardToday={markHardToday} onReflectionSaved={(savedDate,reflection)=>{
           if(reflectionProject.current!==projectId)return;
           const cached=dayCache.current.get(savedDate);if(cached?.experiment.id===projectId)dayCache.current.set(savedDate,{...cached,reflection});
           if(selectedDate.current===savedDate){
