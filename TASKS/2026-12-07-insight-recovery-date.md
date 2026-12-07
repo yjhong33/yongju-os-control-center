@@ -1,5 +1,5 @@
 # Recovery and hard-day integration, date rail and weather legend
-Status: Ready
+Status: Completed
 
 Owner asks: explain small colored calendar dots; ensure the pattern date rail initially selects and shows today; combine separate Hard day card into Finding your way back, retaining both charts with meaningful axes and dates/elapsed-day labels and less jagged visual presentation. Preserve actual counts, streak-day meaning (never invent calendar dates for aggregated streak day), thresholds, filters, motion/reduced, native touch/keyboard/date inspection, legacy deep links and Back. Calendar wet-weather marker is separate from miss metadata; add a compact accessible rain/snow legend. No write/API/schema change. Latest upstream explicitly withdraws golden-time task; preserve that owner decision and do not add checkTimes.
 

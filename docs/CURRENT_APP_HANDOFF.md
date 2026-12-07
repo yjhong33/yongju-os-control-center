@@ -3,6 +3,15 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-07 최신 — 오늘 날짜 / 회복·고비 통합 / 날씨 점 범례
+
+- 양쪽 배포 완료: 소스 `34cb12e34ac76c0eaea46cfca7b92562e62d9dd0`. 개인 Worker `1ad95fb5-d07a-43e2-8352-75521550a983` (run47942845092,891/891,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `951c952f-dc4e-4ab2-97fc-bcaedc4ed666` (run47942844440,7/7,bundle 통과,적용 migration 없음). UI runs47942844735/47942844419 모두 성공. 증거: `TASKS/2026-12-07-insight-recovery-date-result.md`. 후속 문서는 proof-only.
+- 파랑/보라 날짜 하단 점은 비·눈 날씨 표시다. 완료 여부와 별개이며 날씨 범례와 날짜 accessible label에 표시; 날짜 상세 drill-in 유지. 빨간 상단 사유 표시는 별개다.
+- 패턴 날짜 줄은 처음 오늘을 선택하고 바로 보이게 한다. offsetLeft 대신 상대 rendered geometry를 layout 단위로 변환하며 initial placement/resize는 즉시, 사용자 선택은 기존 reduced 설정 준수. 팝업 입장/재진입/Large/키보드와 오늘 없는 과거 기간 fallback 유지.
+- 별도 고비 예측 카드는 다시 돌아오는 힘에 통합. 실제 회복 arc와 연속 실천 유지율 막대 그래프를 한 카드/상세에 함께 표시.0/50/100% 축, 실제 연속 일수 위치·표본·고비 표시, 프로젝트 기간. 꾸민 zigzag·없는 날짜·표본 간 보간 없음. 고비 없는 충분한 데이터도 실제 막대 유지. 기존 hardday URL은 recovery로 연결하고 로그 경고 진입 유지.
+- Shared StreakContinuationChart는 실제 상세/예시에서도 사용하며 기존 viewport autoplay와 두 reduced 모드에 등록.320Large/390/430en/1440 personal/friends 브라우저, 실제 weather sheet, API-free local preview, 타입/문서/양쪽 build 및 audit 통과.
+- 기준 upstream3e40a3c의 습관 유형/핵심 습관/로그 경고/불투명 sheet 제목을 유지. 골든 타임은 해당 최신 owner handoff에서 철회되어 checkTimes는 추가하지 않았다. 이전 골든타임 구현 요청 설명으로 복구하지 않는다.
+
 ## 2026-12-07 최신 — 온보딩 완료 후 본앱 홈 구성 연결
 
 - 양쪽 배포 완료: 소스 `facab662c6755367bfe0e1961c9a7e9cebedaacf`. 개인 Worker `c854fd31-576e-4cf2-bda1-1a0bfa04510c` (run47764597569,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `06cb2450-01ec-4c98-9c84-50f2a9ac017a` (run47764597007,7/7,bundle 통과,적용 migration 없음). UI runs47764597612/47764597124 모두 성공. 증거: `TASKS/2026-12-07-guest-home-continuity-result.md`. 후속 문서는 proof-only.
