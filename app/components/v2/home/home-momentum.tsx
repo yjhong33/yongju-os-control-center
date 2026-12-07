@@ -11,8 +11,8 @@ export function HomeMomentumProvider({children}:{children:ReactNode}) {
 }
 export const useHomeMomentum=()=>useContext(Context);
 /** Uses the same live list as Home; no separate read or invented readiness score. */
-export default function HomeMomentum(){
- const t=useT(),state=useHomeMomentum(),data=state?.value;
+export default function HomeMomentum({value}:{value?:HomeMomentumData|null}={}){
+ const t=useT(),state=useHomeMomentum(),data=value===undefined?state?.value:value;
  const rate=data&&data.total>0?Math.round(data.done/data.total*100):null;
  return <a className="home-momentum" href={data?.href??"/projects"} aria-label={rate===null?t("Today's habits","오늘의 실천"):t(`${data!.title}, ${data!.done} of ${data!.total} complete, ${rate}%`,`${data!.title}, ${data!.total}개 중 ${data!.done}개 완료, ${rate}%`)}>
   <svg viewBox="0 0 320 150" aria-hidden="true"><path className="hm-track" d={HOME_ARC_PATH} pathLength="100"/><path className="hm-fill" d={HOME_ARC_PATH} pathLength="100" style={{strokeDasharray:`${rate??0} 100`}}/>{TICKS.map(tick=><circle key={tick.value} className="hm-tick" data-scale={tick.value} cx={tick.x} cy={tick.y} r="1.8"/>)}<text x="17" y="149">0</text><text x="286" y="149">100</text></svg>
