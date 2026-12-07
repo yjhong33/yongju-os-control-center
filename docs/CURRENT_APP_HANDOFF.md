@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-07 최신 — 랜딩 소개 예시를 실제 앱 구성요소로 교체
+
+- 양쪽 배포 완료: 소스 `45946e43ae0c63c03c6623db3e27445bcca8d890`. 개인 Worker `6e02b7cc-04f8-492b-86f6-69a1259357b0` (run47772837655,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `b3e9bd6b-c0eb-4127-99c0-60e72a089a98` (run47772837650,7/7,bundle 통과,적용 migration 없음). UI runs47772837686/47772837662 모두 성공. 증거: `TASKS/2026-12-07-landing-real-app-examples-result.md`. 후속 문서는 proof-only.
+- 온보딩 소개3장의 별도 가상 UI 대신 실제 HomeMomentum/HomeHabitChecklist, LocalInsights의 날짜 탐색/요일 탭과 회복력 상세를 공유한다. 실제 컴포넌트·스타일·계산에 기존 가상 기록을 공급하고 예시 데이터로 명시. 앱에 없는 자동 다음30일 제안/마케팅용 그래프 제거. 기록→분석→개선·강화로 설명한다.
+- 예시 체크는 메모리에서만 갱신하며 기기·계정 기록/API를 쓰거나 읽지 않는다. 실제 그래프 날짜 drag/키보드/range/요일 탭 유지, 그래프 조작은 소개 swipe보다 우선. 소개 장 전환 시 scroll0으로 제목부터 표시, embedded root는 전체 앱 최소높이를 상속하지 않는다.
+-320Large/390/430en/1440/reduced, 데이터 무변경/정확한 수치/제스처/기존 guest 저장·계정 홈 회귀와 audit 통과. 시작을 완료한 사용자의 기존 설정 건너뛰기는 유지한다. 소개 검토는 별도 새 브라우저에서 하며 기록을 지우지 않는다. 첫 welcome ring/manual entry와 이후 setup/API/auth/transfer 계약은 그대로다.
+
 ## 2026-12-07 최신 — 온보딩 완료 후 본앱 홈 구성 연결
 
 - 양쪽 배포 완료: 소스 `facab662c6755367bfe0e1961c9a7e9cebedaacf`. 개인 Worker `c854fd31-576e-4cf2-bda1-1a0bfa04510c` (run47764597569,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `06cb2450-01ec-4c98-9c84-50f2a9ac017a` (run47764597007,7/7,bundle 통과,적용 migration 없음). UI runs47764597612/47764597124 모두 성공. 증거: `TASKS/2026-12-07-guest-home-continuity-result.md`. 후속 문서는 proof-only.
