@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-07 최신 — 첫 화면 수동 진입 / 즉시 표시
+
+- 양쪽 배포 완료: 소스 `25360bd6cc98fb06e0073aaf9da69ee8c0c0812c`. 개인 Worker `6a3d2763-af55-409c-b138-77e003ce7983` (run47750468236,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `39da635f-1b1b-4b8f-95c7-36e592ced07f` (run47750467566,7/7,bundle 통과,적용 migration 없음). UI runs47750468515/47750467657 모두 성공. 증거: `TASKS/2026-12-07-manual-welcome-entry-result.md`. 후속 문서는 proof-only.
+- 첫 화면을 검토하기 전에 자동으로 넘어가던 원인: guest-started 기반 root redirect와 핵심 텍스트/actions 지연 fade. Public guest entry는 설정 복원만 유지하며 자동 redirect 제거. Headline/설명/actions는 처음부터 보이고, 사용자가 Google/Kakao/guest 링크를 눌러야 이동한다. 장식 loop 모션과 reduced 설정 유지.
+- 기존 기기 기록/초안/직접 guest·인증 앱 경로 유지. Returning marker/지연 script/reload/기록 재진입,320Large/390/430reduced/1440 및 JavaScript-off 첫 화면 검증. Entry no-store, SW는 root/script 제외이므로 기록/캐시 삭제 불필요. 광범위한 온보딩 디자인 재작업은 별도 논의.
+
 ## 2026-12-06 최신 — 팝업 배경 고정 / 터치 스크롤 오강조 방지
 
 - 양쪽 배포 완료: 소스 `ffe84e7f5b36527e8e6edd2d6cd18b03d1e2e061`. 개인 Worker `4a7294a5-da64-43ab-8012-163a463696eb` (run47674308179,881/881,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `92a1a7f3-a5a0-436b-b2a5-91d441c0348b` (run47674308231,7/7,bundle 통과,적용 migration 없음). UI runs47674308270/47674308413 모두 성공. 증거: `TASKS/2026-12-06-modal-background-scroll-result.md`. 후속 문서는 proof-only.
