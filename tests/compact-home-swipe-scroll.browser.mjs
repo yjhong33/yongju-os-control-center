@@ -13,7 +13,9 @@ try{
  await api(`/api/life/30days/projects/${pid}/items`,'POST',{label:'읽기',clientMutationId:crypto.randomUUID()});
  const day=await api(`/api/life/30days/projects/${pid}/day?date=${today}`),owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(day.items[0].id).first();
  await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE project_id=?').bind(shift(-4)+'T00:00:00+09:00',pid).run();
- const checks=[];for(let i=0;i<3;i++)for(let d=0;d<4-i;d++)checks.push(h.db().prepare('INSERT OR IGNORE INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,day.items[i].id,shift(d-4),shift(d-4)+'T09:00:00+09:00'));await h.db().batch(checks);
+ const checks=[];for(let i=0;i<3;i++)for(let d=0;d<4-i;d++)checks.push(h.db().prepare('INSERT OR IGNORE INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,day.items[i].id,shift(d-4),shift(d-4)+'T09:00:00+09:00'));
+ // One closed pause (읽기 resumes after one day off) so 다시 돌아오는 힘 draws its pause bars.
+ checks.push(h.db().prepare('INSERT OR IGNORE INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,day.items[2].id,shift(-1),shift(-1)+'T09:00:00+09:00'));await h.db().batch(checks);
  await api('/api/life/30days/projects','POST',{title:'두번째 실험',start:shift(-3),end:shift(26),items:[{label:'걷기'}],clientMutationId:crypto.randomUUID()});
  browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});const ck=h.session().split(';')[0],ci=ck.indexOf('=');
  for(const {width,locale,large} of [{width:390,locale:'ko',large:false},{width:320,locale:'ko',large:true},{width:430,locale:'en',large:false}]){
@@ -33,7 +35,7 @@ try{
   await p.waitForFunction(()=>!document.querySelector('[data-ed-s="in"]'),null,{timeout:8000});
   const geometry=await p.locator('.insight-teaser').evaluateAll(es=>es.map(el=>({topic:el.dataset.topic,height:el.offsetHeight,overflow:el.scrollHeight>el.clientHeight+1})));assert.ok(Math.abs(geometry.find(g=>g.topic==='habits').height-geometry.find(g=>g.topic==='trend').height)<=1&&geometry.every(g=>!g.overflow),JSON.stringify(geometry));
   assert.equal(await habit.locator('.insight-teaser-title').innerText(),locale==='ko'?'자리잡는 습관':'Habits taking root');
-  const graph=p.locator('.insight-teaser[data-topic=recovery] svg[data-scroll-reveal]');await graph.waitFor({state:'attached'});
+  const graph=p.locator('.insight-teaser[data-topic=recovery] .insight-pause-bars[data-scroll-reveal]');await graph.waitFor({state:'attached'});
   const scrollPart=async part=>{await graph.evaluate((el,part)=>{const r=el.getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.92+(innerHeight*.42+Math.min(r.height,innerHeight)*.5)*part,behavior:'instant'});},part);await p.waitForTimeout(450);return graph.evaluate(el=>({progress:el.getAttribute('data-motion-state')==='done'?1:Math.min(1,...el.getAnimations({subtree:true}).filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).map(a=>Number(a.currentTime??0)/Number(a.effect?.getComputedTiming().endTime??1))),time:Number(el.getAnimations({subtree:true}).find(a=>a.effect?.getComputedTiming().iterations!==Infinity)?.currentTime??0)}));};
   if(locale==='ko'){const low=await scrollPart(.2),high=await scrollPart(.85),back=await scrollPart(.2);assert.ok(high.progress>=low.progress&&back.progress>=high.progress,JSON.stringify({low,high,back}));assert.ok(high.time>=low.time&&back.time>=high.time,'finite data reveal never rewinds with scroll');await p.evaluate(()=>document.documentElement.dataset.motion='reduce');await p.waitForTimeout(70);assert.equal((await scrollPart(.2)).progress,1);await p.evaluate(()=>delete document.documentElement.dataset.motion);}
   else assert.equal((await scrollPart(.2)).progress,1,'system reduced motion shows full static data');

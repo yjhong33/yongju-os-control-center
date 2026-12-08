@@ -2,6 +2,7 @@ import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {HOME_ARC_PATH} from '../lib/ui/gauge-arc.mjs';
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 const origin='http://127.0.0.1:5593',out='.sites-runtime/habit-detail-rhythm';mkdirSync(out,{recursive:true});
 const h=await oidcWorkerFixture({origin,port:5593,bindings:{ONBOARDING_GATE:'off'}});let browser;
@@ -36,10 +37,10 @@ try{
     const arc=el('.ii-ring-track'),point=arc.getPointAtLength(0),arcBottom=new DOMPoint(point.x,point.y).matrixTransform(arc.getScreenCTM()).y;
     return {topGap:css('.ii-strength-top').gap,ringMargin:css('.ii-ring').marginBottom,font:css('.ii-title').fontSize,titleLine:css('.ii-title').lineHeight,gap:css('.ii-strength-text').gap,paragraphGaps:[(stage.top-label.bottom)/scale,(line.top-stage.bottom)/scale],outerGap:(label.top-num.bottom)/scale,arcClearance:(label.top-arcBottom)/scale,captionClearance:(paintMin-cap.bottom)/scale,topRoom:el('.ii-curve-box').hasAttribute('data-top-room'),arc:arc.getAttribute('d'),ringHeight:ring.height/scale,actual:!!el('.ii-curve-line'),forecast:css('.ii-curve-ahead').strokeDasharray,overflow:document.documentElement.scrollWidth>innerWidth};
    });
-   assert.equal(m.font,'22px');assert.equal(m.titleLine,'28px');assert.equal(m.gap,'2.4px');assert.equal(m.topGap,'0px');assert.equal(m.ringMargin,'-4px');
+   assert.equal(m.font,'20px');assert.equal(m.titleLine,'27px');assert.equal(m.gap,'2.4px');assert.equal(m.topGap,'0px');assert.equal(m.ringMargin,'-4px');
    for(const gap of m.paragraphGaps)assert.ok(Math.abs(gap-2.4)<.1,JSON.stringify(m));
    assert.ok(m.outerGap>=0&&m.outerGap<=36.5,JSON.stringify(m));assert.ok(m.arcClearance>=6,JSON.stringify(m));assert.ok(m.captionClearance>=0,JSON.stringify(m));
-   assert.equal(m.topRoom,!fixture.high);assert.equal(m.arc,'M20 132C20-40 300-40 300 132');assert.equal(m.ringHeight,160);assert.ok(m.actual);assert.notEqual(m.forecast,'none');assert.equal(m.overflow,false);
+   assert.equal(m.topRoom,!fixture.high);assert.equal(m.arc,HOME_ARC_PATH);assert.equal(m.ringHeight,160);assert.ok(m.actual);assert.notEqual(m.forecast,'none');assert.equal(m.overflow,false);
    await page.screenshot({path:`${out}/${width}-${locale}${large?'-large':''}-${fixture.high?'high':'low'}.png`,fullPage:true});
    console.log(width,locale,large?'Large':'default',fixture.high?'high':'low',JSON.stringify(m));
   }
