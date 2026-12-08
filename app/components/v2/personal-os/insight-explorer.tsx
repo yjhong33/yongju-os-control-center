@@ -22,7 +22,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
  // Native history may restore its own older scroll after the dialog has closed.
  // Restore this collection only after that traversal, never after a day/habit navigation.
  const restoreCollection=()=>{const spot=returnSpot.current;if(!spot)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(location.pathname+location.search===spot.href){window.scrollTo({left:spot.x,top:spot.y,behavior:'instant'});window.dispatchEvent(new Event('culio-motion-replay'));}}));};
- const title=(k:Topic)=>k==='trend'?t('Pattern rhythm','패턴 리듬'):k==='habits'?t('Habits taking root','자리잡는 습관'):k==='recovery'?t('Finding your way back','다시 돌아오는 힘'):k==='type'?t('Habit type','습관 유형'):t('A moment to reflect','하루를 돌아보는 순간');
+ const title=(k:Topic)=>k==='trend'?t('Pattern rhythm','패턴 리듬'):k==='habits'?t('Habits taking root','자리잡는 습관'):k==='recovery'?t('The power to restart','다시 시작하는 힘'):k==='type'?t('Habit type','습관 유형'):t('A moment to reflect','하루를 돌아보는 순간');
  const replaceClose=()=>{const u=new URL(location.href);u.searchParams.delete('insight');history.replaceState(history.state,'',u);pushed.current=null;setTopic(null);restoreCollection();};
  const close=()=>{if(pushed.current!==null&&pushed.current===history.length){pushed.current=null;setTopic(null);history.back();}else replaceClose();};
  useEffect(()=>{
@@ -70,14 +70,14 @@ function TypeTeaser({type}:{type?:Data['type']}){
   </svg></>;
 }
 
-/** 다시 돌아오는 힘 card (2026-12-08 owner: the next-day % was vague): how many days a pause usually lasts, and how the
+/** 다시 시작하는 힘 card (2026-12-08 owner: the next-day % was vague): how many days a pause usually lasts, and how the
  * pauses spread over 1, 2, 3 and 4+ days. Before any pause has closed it keeps the next-day share it already had. */
 function ReturnTeaser({pause,rate,hard}:{pause?:Data['pause'];rate:number|null;hard?:Data['hardday']}){
  const t=useT();
- if(!pause||pause.typical===null)return <><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Back after a miss','다시 시작까지')}</small><span className="insight-teaser-number v2-num">—</span></span><span className="insight-teaser-copy">{rate===null?t('Your record is still growing','기록이 쌓이면 보여드려요'):t('No pause has ended yet','아직 다시 시작한 기록이 없어요')}</span><HardDayTeaser hard={hard}/></>;
+ if(!pause||pause.typical===null)return <><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">—</span></span><span className="insight-teaser-copy">{rate===null?t('Your record is still growing','기록이 쌓이면 보여드려요'):t('No pause has ended yet','아직 다시 시작한 기록이 없어요')}</span><HardDayTeaser hard={hard}/></>;
  const max=Math.max(1,...pause.buckets),top=Math.min(pause.typical,4)-1,day=(n:number)=>t(n===1?'1 day':`${n} days`,`${n}일`);
  return <>
-  <span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Back after','다시 시작까지')}</small><span className="insight-teaser-number v2-num">{pause.typical}<small>{t(pause.typical===1?' day':' days','일')}</small></span></span>
+  <span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">{pause.typical}<small>{t(pause.typical===1?' day':' days','일')}</small></span></span>
   <span className="insight-pause-bars" role="img" aria-label={pause.buckets.map((n,i)=>t(`${i===3?'4+ days':day(i+1)}: ${n}`,`${i===3?'4일 이상':day(i+1)} ${n}번`)).join(', ')}>
    {pause.buckets.map((n,i)=><span key={i} data-top={i===top||undefined}><i style={{['--h' as string]:`${n?Math.max(n/max*100,10):0}%`}}/><small className="v2-num">{i===3?t('4d+','4일+'):t(`${i+1}d`,`${i+1}일`)}</small></span>)}
   </span>

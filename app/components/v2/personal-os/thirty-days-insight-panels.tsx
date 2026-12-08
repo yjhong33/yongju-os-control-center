@@ -135,7 +135,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const keystone = useMemo(() => keystoneMap(record, insights.dates, activeIds), [record, insights.dates, activeIds]);
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
-  // 다시 돌아오는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
+  // 다시 시작하는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
   // its own 이어가기 곡선; 전체 keeps the whole record. The 고비 sheet/push keep reading the whole record above.
   const pause = useMemo(() => returnGaps(record, span, activeIds), [record, span, activeIds]);
   const [habitFocus, setHabitFocus] = useState<string | null>(null);
@@ -235,7 +235,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {keystone ? <KeystoneBody map={keystone} /> : <Gate label={t("Shows once kept and missed days add up.", "지킨 날과 놓친 날이 더 쌓이면 보여드려요.")} />}
     </section>}
 
-    {/* 다시 돌아오는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
+    {/* 다시 시작하는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
         stays as a fact beside it. The streak curve below follows the same picked habit. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
       <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />

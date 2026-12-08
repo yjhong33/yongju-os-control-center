@@ -1059,7 +1059,7 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
    including Large text, the same height. */
 .insight-explorer .insight-explorer-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
 .insight-explorer-rail > .insight-teaser { container-type: inline-size; height: auto; min-height: 184px; padding: 12px 14px; gap: 3px; border-radius: 20px; }
-.insight-explorer-rail > .insight-teaser .insight-teaser-title { flex-shrink: 0; padding-right: 18px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.02em; word-break: keep-all; }
+.insight-explorer-rail > .insight-teaser .insight-teaser-title { flex-shrink: 0; padding-right: 18px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.02em; word-break: keep-all; text-wrap: balance; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-open { position: absolute; top: 13px; right: 10px; width: auto; min-height: 0; margin: 0; color: var(--v2-text-3); }
 .insight-explorer-rail > .insight-teaser .insight-teaser-number { font-size: 24px; line-height: 28px; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-metric-label { margin-bottom: 0; }

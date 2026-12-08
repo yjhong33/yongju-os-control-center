@@ -14,7 +14,7 @@ try{
  const day=await api(`/api/life/30days/projects/${pid}/day?date=${today}`),owner=await h.db().prepare('SELECT user_id FROM personal_os_day_items WHERE id=?').bind(day.items[0].id).first();
  await h.db().prepare('UPDATE personal_os_day_items SET created_at=? WHERE project_id=?').bind(shift(-4)+'T00:00:00+09:00',pid).run();
  const checks=[];for(let i=0;i<3;i++)for(let d=0;d<4-i;d++)checks.push(h.db().prepare('INSERT OR IGNORE INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,day.items[i].id,shift(d-4),shift(d-4)+'T09:00:00+09:00'));
- // One closed pause (읽기 resumes after one day off) so 다시 돌아오는 힘 draws its pause bars.
+ // One closed pause (읽기 resumes after one day off) so 다시 시작하는 힘 draws its pause bars.
  checks.push(h.db().prepare('INSERT OR IGNORE INTO personal_os_day_checks(user_id,item_id,date,checked_at) VALUES(?,?,?,?)').bind(owner.user_id,day.items[2].id,shift(-1),shift(-1)+'T09:00:00+09:00'));await h.db().batch(checks);
  await api('/api/life/30days/projects','POST',{title:'두번째 실험',start:shift(-3),end:shift(26),items:[{label:'걷기'}],clientMutationId:crypto.randomUUID()});
  browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'});const ck=h.session().split(';')[0],ci=ck.indexOf('=');
