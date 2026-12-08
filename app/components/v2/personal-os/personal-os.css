@@ -1145,3 +1145,11 @@ html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-open::bef
    담아둔 습관 must share one size), at the same 3px gap under the title. */
 .insight-explorer-rail > .insight-teaser .insight-teaser-sub { display: block; margin: 0; font-size: 12px; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--v2-text-2); }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .insight-teaser-open { min-height: 0; }
+/* 며칠째가 고비일까 scrubbing (2026-12-08): horizontal drag/tap inspects a streak day, vertical still scrolls. */
+.streak-continuation-chart { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; border-radius: 10px; }
+.streak-continuation-chart:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 4px; }
+.streak-chart-axis[data-selected]:not([data-risk]) { fill: var(--v2-text); font-weight: 600; }
+.streak-chart-risk:not([data-risk]) line { stroke: var(--v2-text-2); }
+.streak-chart-risk:not([data-risk]) text { fill: var(--v2-text); }
+.streak-chart-risk .streak-chart-pick-note { font: 500 10.5px var(--v2-font); fill: var(--v2-text-2); }
+.streak-chart-observation[data-selected]:not([data-risk]) circle { fill: var(--v2-text); stroke: color-mix(in srgb, var(--at-blue) 45%, transparent); stroke-width: 7; paint-order: stroke; }
