@@ -93,7 +93,7 @@ IDs are stable; cite them in commits ("fixes L3"). Rules marked ⚙ are checked 
 
 - **V11 Dark only** (2026-12-01): no Day/Auto picker, persisted mode choice, sunset listener or onboarding light override. Retired stored settings and OS light preference cannot change the app appearance. Gauge dots indicate actual path-length percentages 20/40/60/80.
 
-- **V12 One growth language** (2026-12-01): seed 0–19, sprout 20–39, flower 40–59, fruit 60–79, roots 80–100; use the same thresholds in model, graph and milestones. Habit and Home gauges share the same path/viewBox/arc marks — since 2026-12-08 a compact 220° circular arc (`lib/ui/gauge-arc.mjs`, r 96), not a wide flat-topped dome; 0/100 sit beside its ends. Actual history is a continuous solid line at every width; only the future is dotted (avoid normalized draw-dashes with non-scaling strokes). Habit insights have a local tree scene; Home retains mountains. ⚙ P5
+- **V12 One growth language** (2026-12-01): seed 0–19, sprout 20–39, flower 40–59, fruit 60–79, roots 80–100; use the same thresholds in model, graph and milestones. Habit and Home gauges share the same path/viewBox/arc marks — since 2026-12-08 a 200° circular arc (`lib/ui/gauge-arc.mjs`, r 115) — between the old wide flat-topped dome and a tight 220° dial the owner found too narrow; 0/100 sit beside its ends. Actual history is a continuous solid line at every width; only the future is dotted (avoid normalized draw-dashes with non-scaling strokes). Habit insights have a local tree scene; Home retains mountains. ⚙ P5
 
 ## I — Interaction
 
