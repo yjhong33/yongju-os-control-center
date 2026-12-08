@@ -35,6 +35,8 @@ import ItemMenu, { itemInsightsHref } from "./item-actions";
 import { takeReturnScroll, warmChallenge } from "./item-insights-data";
 import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
+import { HardDayPass, HardDaySheet, hardDaySeen, markHardDaySeen, type HardPass, type HardRisk } from "./hard-day-moments";
+import type { StreakPoint } from "./streak-continuation-chart";
 import { useProjectDelete } from "../project/project-trash";
 import ThirtyDaysReport from "./thirty-days-report";
 import { useTabSwipe } from "../tab-swipe";
@@ -141,11 +143,14 @@ function ThirtyDaysScreen() {
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reflectionProject=useRef(projectId);reflectionProject.current=projectId;
   // 고비 예측: habits whose try today is the hard day, reported by the insights tab for this challenge.
-  const [hardToday, setHardToday] = useState<{ projectId: string; ids: string[] }>({ projectId: "", ids: [] });
-  const markHardToday = useCallback((ids: string[]) => {
+  const [hardToday, setHardToday] = useState<{ projectId: string; ids: string[]; risk: HardRisk | null; points: StreakPoint[] }>({ projectId: "", ids: [], risk: null, points: [] });
+  const markHardToday = useCallback((ids: string[], risk: HardRisk | null, points: StreakPoint[]) => {
     const id = reflectionProject.current;
-    setHardToday(current => current.projectId === id && current.ids.join() === ids.join() ? current : { projectId: id, ids });
+    setHardToday(current => current.projectId === id && current.ids.join() === ids.join() && JSON.stringify([current.risk, current.points]) === JSON.stringify([risk, points]) ? current : { projectId: id, ids, risk, points });
   }, []);
+  // 고비 moments (2026-12-08): the once-a-day sheet, and the capsule after checking a habit on its hard day.
+  const [hardSheet, setHardSheet] = useState(false);
+  const [hardPass, setHardPass] = useState<HardPass | null>(null);
   const liveReflectionDraft=useRef(reflectionValue);liveReflectionDraft.current=reflectionValue;
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -350,6 +355,10 @@ function ThirtyDaysScreen() {
       history: current.history.map(row => row.itemId !== item.id ? row : { ...row, days: row.days.map((status, index) => index !== row.days.length - 1 || status === "na" ? status : done ? "done" : selected >= todayOf(current) ? "pending" : "missed") }),
     } : current);
     flip(next);
+    if (selected === todayOf(view) && hardToday.projectId === projectId && hardToday.risk && hardToday.ids.includes(item.id)) {
+      const day = hardToday.risk.day;
+      setHardPass(current => next ? { key: Date.now(), label: item.label, day } : current?.label === item.label ? null : current);
+    }
     const entry = wantedChecks.current.get(key);
     if (entry) { entry.done = next; return; }
     const state = { done: next, saved: item.done };
@@ -435,6 +444,23 @@ function ThirtyDaysScreen() {
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     requestAnimationFrame(() => { const box = document.getElementById("thirty-day-reflection") as HTMLTextAreaElement | null; box?.scrollIntoView({ block: "center" }); box?.focus({ preventScroll: true }); });
   }, [pageState]);
+
+  // 고비 sheet (design A1): today's view, a hard-day habit still unchecked, nothing else open, not yet seen today.
+  const hardOpenIds = view && view.date === todayOf(view) && hardToday.projectId === projectId && hardToday.risk
+    ? view.items.filter(item => !item.done && hardToday.ids.includes(item.id)).map(item => item.id) : [];
+  // Decided once per visit, on the first report for this challenge: unchecking a habit later does not bring it up.
+  const hardDecided = useRef(false);
+  const hardReported = pageState === "ready" && hardToday.projectId === projectId && projectId !== "";
+  useEffect(() => {
+    if (!hardReported || hardDecided.current || !view) return;
+    hardDecided.current = true;
+    if (hardOpenIds.length === 0 || editMode || periodOpen || hardDaySeen(projectId, todayOf(view))) return;
+    markHardDaySeen(projectId, todayOf(view));
+    setHardSheet(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one decision per visit
+  }, [hardReported]);
+  // Checked elsewhere (or every listed habit done): the sheet has nothing left to say.
+  useEffect(() => { if (hardSheet && hardOpenIds.length === 0) setHardSheet(false); }, [hardSheet, hardOpenIds.length]);
 
   // Top-left back (2026-11-23): returns to where this screen was opened from (Home or Projects), named after it.
   const back = { href: "/projects" };
@@ -610,6 +636,10 @@ function ThirtyDaysScreen() {
       </div>}
       </div>
 
+      <HardDaySheet open={hardSheet} items={view.items.filter(item => hardOpenIds.includes(item.id))} risk={hardToday.risk} points={hardToday.points}
+        onLater={() => setHardSheet(false)}
+        onCheck={() => { const due = view.items.filter(item => hardOpenIds.includes(item.id)); setHardSheet(false); for (const item of due) void saveCheck(item); }} />
+      <HardDayPass pass={hardPass} onDone={() => setHardPass(null)} />
       {notice && <div className="v2-30d-snackbar" role="status"><span>{notice.text}</span>{notice.undo && <button type="button" className="v2-link-btn" onClick={notice.undo}><RotateCcw size={14} aria-hidden="true" /> 실행 취소</button>}</div>}
       {pageError && <p className="v2-meta" role="alert">{pageError}</p>}
     </div>

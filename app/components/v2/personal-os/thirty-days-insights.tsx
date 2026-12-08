@@ -5,6 +5,7 @@ import {type mergeDayViews} from "@/lib/personal-os/thirty-days-insights.mjs";
 import {thirtyDaysApi,type ThirtyDayView} from "./thirty-days-data";
 import ThirtyDaysInsightPanels,{type Weather,type DayWeather} from "./thirty-days-insight-panels";
 import {rememberedChallenge} from "./item-insights-data";
+import type {HardTodayHandler} from "./hard-day-moments";
 type Merged=ReturnType<typeof mergeDayViews>;
 type LoadState={kind:"loading"}|{kind:"error";message:string}|{kind:"ready";record:Merged};
 const addDaysIso=(date:string,n:number)=>new Date(Date.parse(`${date}T00:00:00Z`)+n*86400000).toISOString().slice(0,10);
@@ -12,7 +13,7 @@ const addDaysIso=(date:string,n:number)=>new Date(Date.parse(`${date}T00:00:00Z`
  * Insights tab. Shares one bounded server record read across panels; period filters use the unchanged local calculation.
  * It is mounted hidden right after the log loads; refreshKey re-reads quietly (the last result stays on screen meanwhile).
  */
-export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay, onReflectionSaved, onHardToday }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void; onReflectionSaved?: (date:string,reflection:ThirtyDayView["reflection"])=>void; onHardToday?: (itemIds: string[]) => void }) {
+export default function ThirtyDaysInsights({ view, today, refreshKey = 0, onEditItems, onOpenDay, onReflectionSaved, onHardToday }: { view: ThirtyDayView; today: string; refreshKey?: number; onEditItems: () => void; onOpenDay: (date: string) => void; onReflectionSaved?: (date:string,reflection:ThirtyDayView["reflection"])=>void; onHardToday?: HardTodayHandler }) {
   const { experiment } = view;
   const [state, setState] = useState<LoadState>(()=>{const hit=rememberedChallenge(view.experiment.id);return hit?{kind:"ready",record:hit.insights.record}:{kind:"loading"};});
   const [weather, setWeather] = useState<Weather>({ kind: "loading" });

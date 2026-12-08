@@ -1021,3 +1021,27 @@ html[data-motion="reduce"] :is(.v2-deep-flow, .v2-deep-halo) { animation: none; 
 html[data-motion="reduce"] .streak-chart-observation rect{animation:none}
 .ii-legend .ii-cell-weather-legend{background:var(--v2-cal-event,#5A7BAE);border-radius:50%}
 .ii-legend{flex-wrap:wrap}
+
+/* 고비 moments (2026-12-08, design canvas A1/A2). The sheet uses the shared bottom sheet; the capsule is a short live
+   status line at the top, dark in both themes like the island it echoes, with mint for the done check. */
+.hard-sheet { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 6px; }
+.hard-sheet-lead { margin: 0; color: var(--v2-text); font-size: 17px; font-weight: 600; line-height: 24px; letter-spacing: -.01em; word-break: keep-all; }
+.hard-sheet-meta { margin: 0; color: var(--v2-text-2); font-size: 14px; line-height: 20px; word-break: keep-all; }
+.hard-sheet .streak-continuation-chart { margin: 4px 0 2px; }
+.hard-sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.hard-sheet-actions .v2-btn { min-height: 44px; justify-content: center; }
+.hard-pass-region { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top) + 8px); right: 0; left: 0; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.hard-pass { position: relative; display: flex; align-items: center; gap: 10px; max-width: min(320px, calc(100vw - 120px)); min-height: 52px; padding: 8px 20px 8px 8px; border: 0; border-radius: 28px; background: #05090b; box-shadow: 0 14px 34px -12px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .07); color: #f0f4f3; font: inherit; text-align: left; pointer-events: auto; cursor: pointer; animation: hard-pass-in 520ms cubic-bezier(.2, .9, .25, 1.12) both; }
+.hard-pass-ring { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(165 211 200 / .16); box-shadow: inset 0 0 0 2px #a5d3c8; color: #a5d3c8; }
+.hard-pass-text { display: flex; flex-direction: column; min-width: 0; }
+.hard-pass-text b { font-size: 14.5px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.hard-pass-text small { overflow: hidden; color: #a9b9b9; font-size: 12.5px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
+.hard-pass-burst { position: absolute; inset: 0; pointer-events: none; }
+.hard-pass-burst i { position: absolute; top: calc(50% - 2.5px); left: 23px; width: 5px; height: 5px; border-radius: 2px; background: #a5d3c8; opacity: 0; animation: hard-pass-burst 900ms ease-out 160ms both; }
+.hard-pass-burst i:nth-child(3n+2) { background: #d9c9a6; }
+.hard-pass-burst i:nth-child(3n) { background: #bfbedf; }
+@keyframes hard-pass-in { from { opacity: 0; transform: translateY(-14px) scale(.8, .7); } to { opacity: 1; transform: none; } }
+@keyframes hard-pass-burst { from { opacity: 1; transform: rotate(calc(var(--i) * 36deg)) translateX(8px); } to { opacity: 0; transform: rotate(calc(var(--i) * 36deg)) translateX(34px); } }
+@media (prefers-reduced-motion: reduce) { .hard-pass { animation: none; } .hard-pass-burst { display: none; } }
+html[data-motion="reduce"] .hard-pass { animation: none; }
+html[data-motion="reduce"] .hard-pass-burst { display: none; }

@@ -19,6 +19,7 @@ import { CaretRight } from "@phosphor-icons/react/ssr";
 import { itemInsightsHref } from "./item-actions";
 import { warmChallenge } from "./item-insights-data";
 import { Sheet } from "./parts";
+import type { HardTodayHandler } from "./hard-day-moments";
 import { useT } from "../settings/preferences";
 
 // 예시 보기 (VALUE-PREVIEW-02, 2026-11-29): a locked insight opens the same panels filled with the fictional demo records.
@@ -65,7 +66,7 @@ function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string;
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:(itemIds:string[])=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:HardTodayHandler;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
@@ -127,8 +128,9 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
   // 고비 예측 → the log marks a habit whose try today is the hard day (2026-12-07).
+  // 2026-12-08: the risk and curve go with it, for the once-a-day 고비 sheet on the log tab.
   const hardKey = dropoff.today.join(",");
-  useEffect(() => { onHardToday?.(hardKey ? hardKey.split(",") : []); }, [hardKey, onHardToday]);
+  useEffect(() => { onHardToday?.(hardKey ? hardKey.split(",") : [], dropoff.risk, dropoff.points); }, [hardKey, dropoff.risk, dropoff.points, onHardToday]);
   const multi = record.items.filter(item => activeIds.includes(item.itemId)).length >= 2;
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
   // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
