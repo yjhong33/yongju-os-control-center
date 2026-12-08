@@ -13,7 +13,7 @@ const readTopic=():Topic|null=>{if(typeof window==='undefined')return null;const
 export const dismissInsight=()=>window.dispatchEvent(new Event('culio-insight-dismiss'));
 
 /** A vertical scenic collection, with one focused, native-modal detail chapter at a time. */
-export default function InsightExplorer({data,children,startDate,endDate,today,local=false,disabled=false,rangeLabel,previewTopic}:{data:Data;startDate:string;endDate:string;today:string;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string;previewTopic?:'trend'|'recovery'}){
+export default function InsightExplorer({data,children,startDate,endDate,today,local=false,disabled=false,rangeLabel,previewTopic,tail}:{data:Data;tail?:ReactNode;startDate:string;endDate:string;today:string;children:ReactNode;local?:boolean;disabled?:boolean;rangeLabel?:string;previewTopic?:'trend'|'recovery'}){
  const t=useT(),topics=local?TOPICS.filter(k=>k!=='notes'):TOPICS;
  const readAllowed=()=>{const value=readTopic();return local&&value==='notes'?null:value;};
  const [topic,setTopic]=useState<Topic|null>(()=>disabled?null:readAllowed());
@@ -43,6 +43,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
     {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<ReturnTeaser pause={data.pause} rate={recovery.rate} hard={data.hardday}/>:key==='type'?<TypeTeaser type={data.type}/>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
     <span className="insight-teaser-open" aria-hidden="true"><ChevronRight size={16}/></span>
    </button>)}
+   {tail}
   </div>
   <Sheet open={topic!==null} title={topic?title(topic):''} closeLabel={t('Close details','상세 닫기')} dragToDismiss background={<span className="insight-detail-scene" data-topic={topic??undefined}>{topic==='trend'&&<RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/>}</span>} onClose={close}>
    <div className="insight-chapter-detail" data-chapter={topic??undefined}>{panels}</div>

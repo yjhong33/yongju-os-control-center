@@ -57,7 +57,8 @@ export default function ThirtyDaysReport({ projectId, view, name, today, refresh
 
 
 
-    {prepareNext?plan:(lastDay||ended||savedCount>0)&&<button type="button" className="v2-btn round-draft-entry" onClick={()=>setShowPlan(true)}>{t('Next round basket','다음 라운드 보관함')} <span className="v2-num">{savedCount}</span><ArrowRight size={16}/></button>}
+    {/* Mid-round, saved habits live in the 다음 라운드 보관함 insight tile; the closing report keeps this entry. */}
+    {prepareNext?plan:(lastDay||ended)&&<button type="button" className="v2-btn round-draft-entry" onClick={()=>setShowPlan(true)}>{t('Next round basket','다음 라운드 보관함')} <span className="v2-num">{savedCount}</span><ArrowRight size={16}/></button>}
     {showPlan&&<CalendarSheet label={t('Next round','다음 라운드')} onClose={()=>setShowPlan(false)}>{plan}</CalendarSheet>}
   </section>;
 }
