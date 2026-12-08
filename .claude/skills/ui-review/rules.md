@@ -272,3 +272,5 @@ Owner next-round tile 2026-12-08 (photo: full-width 다음 라운드 보관함 b
 Owner naming 2026-12-08 — The recovery tile is 다시 시작하는 힘 (The power to restart) everywhere it appears (insight grid, onboarding preview, welcome slide); its metric label is 습관 회복력 (Habit resilience). Grid tile titles use balanced wrapping so a narrow Large tile never leaves one syllable alone on the second line.
 
 Owner tile type 2026-12-08 (photo, circled: 달성률 · 습관 회복력 · type name · notes line · 담아둔 습관) — Every insight tile has one subtitle style for the line under its title: `.insight-teaser-sub`, 12/17px, `--v2-text-2`, 3px under the title. Titles and chevrons sit at the same offset in every tile. `compact-home-swipe-scroll` asserts all three.
+
+Owner 고비 chart 2026-12-08 ("이게 뭘 나타내는지 모르겠어 이어가기?") — The streak-day chart (recovery chapter and the 오늘의 고비 sheet) is titled 며칠째가 고비일까 and plots 끊긴 비율 per streak day, so the 고비 is the peak, marked in gold with its %; the sentence under it gives "N번 중 M번". Ticks read "N일째"; no separate axis title. It stays a line chart (owner earlier: "바그래프말고 선그래프").

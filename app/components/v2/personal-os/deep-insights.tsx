@@ -83,7 +83,7 @@ export function DropoffBody({ curve }: { curve: Dropoff }) {
       <b>{a.when === "today" ? t(`Day ${risk.day} today`, `오늘 ${risk.day}일째`) : t(`Day ${risk.day} next`, `다음이 ${risk.day}일째`)}</b>
     </li>)}</ul>}
     <StreakContinuationChart points={points} riskDay={risk?.day}/>
-    <p className="v2-30d-trend-note" data-dir="flat"><span>{risk?t(`Day ${risk.day}: kept ${risk.tries-risk.breaks} of ${risk.tries} tries (${risk.rate}%).`, `${risk.day}일째에 ${risk.tries}번 중 ${risk.breaks}번 끊겼어요.`):t('No day stands out yet: runs keep going about the same on every day.','아직 유난히 끊기는 날은 없어요. 며칠째든 비슷하게 이어가고 있어요.')}</span></p>
+    <p className="v2-30d-trend-note" data-dir="flat"><span>{risk?t(`Day ${risk.day}: broke ${risk.breaks} of ${risk.tries} times.`, `${risk.day}일째에 ${risk.tries}번 중 ${risk.breaks}번 끊겼어요.`):t('No day stands out yet: runs keep going about the same on every day.','아직 유난히 끊기는 날은 없어요. 며칠째든 비슷하게 이어가고 있어요.')}</span></p>
   </>;
 }
 

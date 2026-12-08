@@ -136,7 +136,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
   // 다시 시작하는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
-  // its own 이어가기 곡선; 전체 keeps the whole record. The 고비 sheet/push keep reading the whole record above.
+  // its own 며칠째가 고비일까 line; 전체 keeps the whole record. The 고비 sheet/push keep reading the whole record above.
   const pause = useMemo(() => returnGaps(record, span, activeIds), [record, span, activeIds]);
   const [habitFocus, setHabitFocus] = useState<string | null>(null);
   const focusPause = habitFocus ? pause.items.find(item => item.itemId === habitFocus) ?? null : null;
@@ -264,7 +264,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
     <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
-      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Streak curve", "이어가기 곡선")} · ${focusPause.label}` : t("Streak curve", "이어가기 곡선")} icon={Mountains} tone="amber" aside={focusDrop.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${focusDrop.risk.day}`, `${focusDrop.risk.day}일째`)}</span> : undefined} />
+      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Which day is hard", "며칠째가 고비일까")} · ${focusPause.label}` : t("Which day is hard", "며칠째가 고비일까")} icon={Mountains} tone="amber" aside={focusDrop.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${focusDrop.risk.day}`, `${focusDrop.risk.day}일째`)}</span> : undefined} />
       <p className="v2-30d-sub v2-num">{t('Project period','프로젝트 기간')} · {experiment.startDate.replaceAll('-','.')}–{experiment.endDate.replaceAll('-','.')}</p>
       {focusDrop.points.length >= 2 ? <DropoffBody curve={focusDrop}/>
         : <Gate label={habitFocus ? t("Shows once this habit's streaks add up.", "이 습관의 이어진 기록이 더 쌓이면 보여드려요.") : t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}

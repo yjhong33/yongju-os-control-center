@@ -13,27 +13,27 @@ function smooth(pts:Array<[number,number]>){
  return out;
 }
 
-/** Streak continuation (2026-12-08 owner: "바그래프말고 선그래프"): one line through the real streak-day rates, a soft
- * area under it, 0/50/100% and day axes, and the hard day marked with a guide and its rate. Each observation keeps its
- * real day, rate and sample count; streak positions are not calendar dates. */
+/** 며칠째가 고비일까 (2026-12-08 owner: "이게 뭘 나타내는지 모르겠어"; earlier "바그래프말고 선그래프"): one line of how often a
+ * run broke on each streak day, so the 고비 is the peak (a hill to get over) rather than a dip in a kept-share. Each point
+ * keeps its real streak day and sample count; the hard day carries its share; the sentence under it gives the count. Streak positions are not dates. */
 export default function StreakContinuationChart({points,riskDay}:{points:StreakPoint[];riskDay?:number}){
  const t=useT(),gid=useId().replace(/[^a-zA-Z0-9_-]/g,'');if(!points.length)return null;
  const W=320,H=170,left=30,right=308,top=18,bottom=130,first=points[0].day,last=Math.max(first+1,points.at(-1)!.day),span=last-first;
- const X=(day:number)=>left+(day-first)/span*(right-left),Y=(rate:number)=>bottom-rate/100*(bottom-top);
- const xy=points.map(p=>[X(p.day),Y(p.rate)] as [number,number]),line=smooth(xy),area=`${line}L${xy.at(-1)![0].toFixed(1)},${bottom}L${xy[0][0].toFixed(1)},${bottom}Z`;
+ const X=(day:number)=>left+(day-first)/span*(right-left),Y=(rate:number)=>bottom-rate/100*(bottom-top),broke=(p:StreakPoint)=>100-p.rate;
+ const xy=points.map(p=>[X(p.day),Y(broke(p))] as [number,number]),line=smooth(xy),area=`${line}L${xy.at(-1)![0].toFixed(1)},${bottom}L${xy[0][0].toFixed(1)},${bottom}Z`;
  const step=span<=8?1:span<=16?2:span<=30?5:10,ticks=[...new Set([first,...Array.from({length:Math.floor(span/step)+1},(_,i)=>first+i*step).filter(d=>d>first&&last-d>=step*.6),last])];
- const risk=points.find(p=>p.day===riskDay),rx=risk?X(risk.day):0,ry=risk?Y(risk.rate):0;
- return <span className="streak-continuation-chart" data-scroll-reveal="chart" role="img" aria-label={t('Streak continuation: ','연속 실천 유지율: ')+points.map(p=>t(`Day ${p.day}: ${p.rate}%, ${p.kept}/${p.tries}`,`${p.day}일째 ${p.rate}%, ${p.tries}번 중 ${p.kept}번 실천`)).join(', ')}>
+ const risk=points.find(p=>p.day===riskDay),rx=risk?X(risk.day):0,ry=risk?Y(broke(risk)):0;
+ return <span className="streak-continuation-chart" data-scroll-reveal="chart" role="img" aria-label={t('How often a streak broke on each day: ','며칠째에 끊겼나: ')+points.map(p=>t(`day ${p.day}: broke ${p.tries-p.kept} of ${p.tries} (${broke(p)}%)`,`${p.day}일째 ${p.tries}번 중 ${p.tries-p.kept}번 끊김(${broke(p)}%)`)).join(', ')}>
   <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
    <defs><linearGradient id={`sc-fill-${gid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--at-blue)" stopOpacity=".38"/><stop offset="1" stopColor="var(--at-blue)" stopOpacity="0"/></linearGradient></defs>
    {[0,25,50,75,100].map(rate=><g key={rate}><line className="streak-chart-grid" data-major={rate%50===0||undefined} x1={left} x2={right} y1={Y(rate)} y2={Y(rate)}/>{rate%50===0&&<text className="streak-chart-axis" x={left-6} y={Y(rate)+3.5} textAnchor="end">{rate}%</text>}</g>)}
+   <text className="streak-chart-axis streak-chart-y-title" x={0} y={top-11}>{t('Broke','끊긴 비율')}</text>
    <line className="streak-chart-base" x1={left} x2={right} y1={bottom} y2={bottom}/>
-   {ticks.map(day=><g key={day}><line className="streak-chart-tick" x1={X(day)} x2={X(day)} y1={bottom} y2={bottom+4}/><text className="streak-chart-axis" data-risk={day===riskDay||undefined} x={X(day)} y={bottom+17} textAnchor={day===first?'start':day===last?'end':'middle'}>{t(`D${day}`,`${day}일`)}</text></g>)}
+   {ticks.map(day=><g key={day}><line className="streak-chart-tick" x1={X(day)} x2={X(day)} y1={bottom} y2={bottom+4}/><text className="streak-chart-axis" data-risk={day===riskDay||undefined} x={X(day)} y={bottom+17} textAnchor={day===first?'start':day===last?'end':'middle'}>{t(`Day ${day}`,`${day}일째`)}</text></g>)}
    <path className="streak-chart-area" d={area} fill={`url(#sc-fill-${gid})`}/>
    <path className="streak-chart-line" d={line} pathLength={1}/>
-   {risk&&<g className="streak-chart-risk"><line x1={rx} x2={rx} y1={ry+8} y2={bottom}/><text x={Math.min(Math.max(rx,left+18),right-18)} y={Math.max(ry-12,top-4)} textAnchor="middle">{risk.rate}%</text></g>}
-   {points.map((p,i)=><g key={p.day} className="streak-chart-observation" data-risk={p.day===riskDay||undefined} style={{'--streak-order':i} as CSSProperties}><circle cx={X(p.day)} cy={Y(p.rate)} r={p.day===riskDay?5:2.6}/></g>)}
+   {risk&&<g className="streak-chart-risk"><line x1={rx} x2={rx} y1={ry+8} y2={bottom}/><text x={Math.min(Math.max(rx,left+40),right-18)} y={Math.max(ry-12,top-4)} textAnchor="middle">{broke(risk)}%</text></g>}
+   {points.map((p,i)=><g key={p.day} className="streak-chart-observation" data-risk={p.day===riskDay||undefined} style={{'--streak-order':i} as CSSProperties}><circle cx={X(p.day)} cy={Y(broke(p))} r={p.day===riskDay?5:2.6}/></g>)}
   </svg>
-  <span className="streak-chart-axis-title">{t('Consecutive practice days','연속 실천일수')}</span>
  </span>;
 }
