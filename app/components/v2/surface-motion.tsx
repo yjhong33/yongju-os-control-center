@@ -2,7 +2,7 @@
 import useMotionVisit from "./use-motion-visit";
 import {useEffect,useRef} from 'react';
 const surfaces='.pf-round-card,.pf-card,.ii-tip,.insight-teaser,.v2-project-card,.v2-pj-card,.v2-home-todo-card,.v2-today-card,.v2-panel,.v2-30d-panel,.ii-continuity,.ii-card,.record-discovery';
-const charts='.streak-continuation-chart,.insight-teaser-radar,.pattern-record-plot,.pf-round-meter,.ii-curve-draw,.insight-wave-arrival,.ii-ring-fill,.discovery-wave-draw,.habit-ribbon,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells,.ii-finish-bar';
+const charts='.streak-continuation-chart,.insight-pause-bars,.insight-teaser-radar,.pattern-record-plot,.pf-round-meter,.ii-curve-draw,.insight-wave-arrival,.ii-ring-fill,.discovery-wave-draw,.habit-ribbon,.hm-fill,.v2-30d-bars,.discovery-progress,.insight-teaser-arc path + path,.v2-30d-home-progress,.v2-goal-cells,.ii-finish-bar';
 /** Cross the lower arrival line once, then let time carry the animation to its settled state. */
 export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
  const visit=useMotionVisit();

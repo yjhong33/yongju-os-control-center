@@ -10,7 +10,7 @@ import { Lightbulb } from "lucide-react";
 import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, ShareNetwork, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
-import { dropoffCurve, habitType, keystoneMap, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
+import { dropoffCurve, habitType, keystoneMap, returnGaps, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
 import { DropoffBody, HabitTypeBody, KeystoneBody, typeName } from "./deep-insights";
 import { type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
@@ -59,6 +59,14 @@ function WeatherIcon({ w }: { w: DayWeather }) {
   return <Icon size={15} weight="duotone" aria-hidden="true" />;
 }
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
+
+/** Pauses that lasted 1, 2, 3 and 4+ days; the usual length is the bright column. */
+function PauseBars({ buckets, typical }: { buckets: number[]; typical: number | null }) {
+  const t = useT(), max = Math.max(1, ...buckets), top = typical === null ? -1 : Math.min(typical, 4) - 1;
+  return <span className="insight-pause-bars" data-size="lg" role="img" aria-label={buckets.map((n, i) => t(`${i === 3 ? "4+ days" : `${i + 1} day${i ? "s" : ""}`}: ${n}`, `${i === 3 ? "4일 이상" : `${i + 1}일`} ${n}번`)).join(", ")}>
+    {buckets.map((n, i) => <span key={i} data-top={i === top || undefined}><b className="v2-num">{n}</b><i style={{ ["--h" as string]: `${n ? Math.max((n / max) * 100, 6) : 0}%` }} /><small className="v2-num">{i === 3 ? t("4d+", "4일+") : t(`${i + 1}d`, `${i + 1}일`)}</small></span>)}
+  </span>;
+}
 
 function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string; hint?:string }) {
   return <div className={`v2-30d-section-head${hint?' insight-recovery-head':''}`}><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{hint&&<small className="insight-recovery-note">{hint}</small>}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
@@ -127,6 +135,13 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const keystone = useMemo(() => keystoneMap(record, insights.dates, activeIds), [record, insights.dates, activeIds]);
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
+  // 다시 돌아오는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
+  // its own 이어가기 곡선; 전체 keeps the whole record. The 고비 sheet/push keep reading the whole record above.
+  const pause = useMemo(() => returnGaps(record, span, activeIds), [record, span, activeIds]);
+  const [habitFocus, setHabitFocus] = useState<string | null>(null);
+  const focusPause = habitFocus ? pause.items.find(item => item.itemId === habitFocus) ?? null : null;
+  const focusDrop = useMemo(() => (habitFocus ? dropoffCurve(record, span, [habitFocus]) : dropoff), [habitFocus, record, span, dropoff]);
+  const focusNext = habitFocus ? recovery.items.find(item => item.itemId === habitFocus) ?? null : recovery;
   // 고비 예측 → the log marks a habit whose try today is the hard day (2026-12-07).
   // 2026-12-08: the risk and curve go with it, for the once-a-day 고비 sheet on the log tab.
   const hardKey = dropoff.today.join(",");
@@ -160,7 +175,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)},pause:{pauses:pause.pauses,typical:pause.typical,buckets:pause.buckets}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}
@@ -220,26 +235,39 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {keystone ? <KeystoneBody map={keystone} /> : <Gate label={t("Shows once kept and missed days add up.", "지킨 날과 놓친 날이 더 쌓이면 보여드려요.")} />}
     </section>}
 
-    {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
+    {/* 다시 돌아오는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
+        stays as a fact beside it. The streak curve below follows the same picked habit. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
-      <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Return after a miss","놓친 다음 날의 실천율")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
-      {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
-        <div className="v2-30d-recovery">
-          <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
-          <span>{recovery.rate >= TARGET_RATE ? t("Most misses came back the next day.", "놓쳐도 대부분 다음 날 돌아왔어요.") : recovery.rate >= 50 ? t("About half came back the next day.", "절반 정도는 다음 날 돌아왔어요.") : t("One miss tends to lead to another.", "한 번 놓치면 연달아 놓치는 편이에요.")}</span>
-        </div>
-        <ul className="v2-30d-meters">{recovery.items.slice(0, 5).map(item => <li key={item.itemId}>
-          <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
-          <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
-        </li>)}</ul>
-      </>}
+      <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />
+      {pause.items.length > 1 && <div className="v2-30d-chips insight-habit-chips" role="group" aria-label={t("Habit","습관")}>
+        <button type="button" className="v2-30d-chip" aria-pressed={!habitFocus} onClick={() => setHabitFocus(null)}>{t("All","전체")}</button>
+        {pause.items.map(item => <button key={item.itemId} type="button" className="v2-30d-chip" lang="ko" aria-pressed={habitFocus === item.itemId} onClick={() => setHabitFocus(item.itemId)}>{item.label}</button>)}
+      </div>}
+      {recovery.rate === null && pause.pauses === 0 ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : (() => {
+        const shown = focusPause ?? pause, open = focusPause?.open ?? 0;
+        return <>
+          <div className="v2-30d-recovery">
+            <strong className="v2-num" data-level={shown.typical !== null && shown.typical <= 1 ? "high" : "low"}>{shown.typical ?? "–"}{shown.typical !== null && <small>{t(shown.typical === 1 ? " day" : " days", "일")}</small>}</strong>
+            <span>{shown.typical === null ? t("No pause has ended yet.", "아직 쉬었다가 다시 시작한 기록이 없어요.") : shown.typical === 1 ? t("After a miss you usually start again the next day.", "놓쳐도 보통 다음 날 바로 다시 시작해요.") : t(`After a miss you usually rest ${shown.typical} days, then start again.`, `놓치면 보통 ${shown.typical}일 쉬고 다시 시작해요.`)}</span>
+          </div>
+          {shown.pauses > 0 && <PauseBars buckets={shown.buckets} typical={shown.typical} />}
+          <dl className="insight-return-facts">
+            <div><dt>{t("Next day","다음 날 바로")}</dt><dd className="v2-num">{focusNext?.rate ?? "–"}{focusNext?.rate != null && <small>%</small>} <span>({focusNext?.recovered ?? 0}/{focusNext?.cases ?? 0})</span></dd></div>
+            <div><dt>{t("Pauses","쉰 횟수")}</dt><dd className="v2-num">{shown.pauses}<small>{t("×","번")}</small></dd></div>
+            {focusPause && <div data-open={open > 0 || undefined}><dt>{t("Now","지금")}</dt><dd className="v2-num">{open > 0 ? t(`Paused ${open} d`, `${open}일째 쉬는 중`) : t("Going","이어가는 중")}</dd></div>}
+          </dl>
+          {!habitFocus && pause.items.length > 1 && <ul className="insight-return-list">{[...pause.items].sort((a, b) => (b.typical ?? -1) - (a.typical ?? -1) || b.open - a.open || a.label.localeCompare(b.label)).map(item => <li key={item.itemId}>
+            <button type="button" onClick={() => setHabitFocus(item.itemId)}><span lang="ko">{item.label}</span><b className="v2-num">{item.typical === null ? "–" : t(`${item.typical} d`, `보통 ${item.typical}일`)}</b>{item.open > 0 && <small className="v2-num">{t(`paused ${item.open} d`, `${item.open}일째 쉬는 중`)}</small>}<CaretRight size={14} aria-hidden="true" /></button>
+          </li>)}</ul>}
+        </>;
+      })()}
     </section>
 
     <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
-      <Head id={sid("ins-dropoff")} title={t("Streak curve", "이어가기 곡선")} icon={Mountains} tone="amber" aside={dropoff.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${dropoff.risk.day}`, `${dropoff.risk.day}일째`)}</span> : undefined} />
+      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Streak curve", "이어가기 곡선")} · ${focusPause.label}` : t("Streak curve", "이어가기 곡선")} icon={Mountains} tone="amber" aside={focusDrop.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${focusDrop.risk.day}`, `${focusDrop.risk.day}일째`)}</span> : undefined} />
       <p className="v2-30d-sub v2-num">{t('Project period','프로젝트 기간')} · {experiment.startDate.replaceAll('-','.')}–{experiment.endDate.replaceAll('-','.')}</p>
-      {dropoff.points.length >= 2 ? <DropoffBody curve={dropoff}/>
-        : <Gate label={t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
+      {focusDrop.points.length >= 2 ? <DropoffBody curve={focusDrop}/>
+        : <Gate label={habitFocus ? t("Shows once this habit's streaks add up.", "이 습관의 이어진 기록이 더 쌓이면 보여드려요.") : t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
 
     </section>
 

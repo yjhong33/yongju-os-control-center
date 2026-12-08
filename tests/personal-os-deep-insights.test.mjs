@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dropoffCurve, habitType, keystoneMap } from '../lib/personal-os/deep-insights.mjs';
+import { dropoffCurve, habitType, keystoneMap, returnGaps } from '../lib/personal-os/deep-insights.mjs';
 
 const start = '2026-11-02'; // Monday
 const day = n => new Date(Date.parse(`${start}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -91,4 +91,27 @@ test('dropoff: a habit already done today still counts as meeting the hard day t
   assert.equal(curve.risk.day, 3);
   assert.deepEqual([...curve.today].sort(), ['a', 'b']);
   assert.deepEqual(curve.alerts.map(a => [a.itemId, a.when]), [['b', 'today']]);
+});
+
+test('return gaps: missed runs that ended with a kept day, rest days ignored, open pause per habit', () => {
+  // read: pauses of 1, 2 (rest day inside does not lengthen it) and 4; then 2 missed days still open.
+  // walk: pauses of 1 and 1. sleep: never missed.
+  const record = { items: [row('read', 'oxoxx-oxxxxoxx'), row('walk', 'oxoxoooooooooo'), row('sleep', 'oooooooooooooo')] };
+  const span = { startDate: start, endDate: day(29), today: day(14) };
+  const gaps = returnGaps(record, span);
+  const read = gaps.items.find(i => i.itemId === 'read');
+  assert.deepEqual([read.pauses, read.typical, read.buckets, read.open], [3, 2, [1, 1, 0, 1], 2]);
+  const walk = gaps.items.find(i => i.itemId === 'walk');
+  assert.deepEqual([walk.pauses, walk.typical, walk.open], [2, 1, 0]);
+  assert.equal(gaps.items.find(i => i.itemId === 'sleep').typical, null);
+  // all pauses: 1,2,4,1,1 → lower median 1
+  assert.deepEqual([gaps.pauses, gaps.typical, gaps.buckets], [5, 1, [3, 1, 0, 1]]);
+});
+
+test('return gaps: today is never a miss, and inactive habits are left out', () => {
+  const record = { items: [row('read', 'oxx'), row('old', 'oxo')] };
+  const span = { startDate: start, endDate: day(29), today: day(2) };
+  const gaps = returnGaps(record, span, ['read']);
+  assert.deepEqual(gaps.items.map(i => [i.itemId, i.open, i.pauses]), [['read', 1, 0]]);
+  assert.equal(gaps.typical, null);
 });

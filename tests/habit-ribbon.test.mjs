@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {habitTrail,RIBBON_VIEW as V} from '../lib/ui/habit-ribbon.mjs';
-test('partial trail ends at actual completion, not at full width',()=>{const t=habitTrail(76,2);assert.equal(t.x,239.04);assert.ok(t.surface.includes('239.04'));assert.ok(!t.surface.includes('312'));assert.equal(t.contours.length,5);});
-test('unknown and zero never paint earned progress',()=>{assert.equal(habitTrail(null).known,false);assert.equal(habitTrail(null).surface,'');assert.equal(habitTrail(0).surface,'');assert.equal(habitTrail(0).x,8);assert.equal(habitTrail(0).known,true);});
-test('limits clamp honestly and all circular coordinates stay finite',()=>{assert.equal(habitTrail(140).x,312);assert.equal(habitTrail(-20).x,8);for(let i=0;i<3;i++)for(const rate of [0,1,25,50,76,95,100]){const t=habitTrail(rate,i),r=V.radius-i*24-12;assert.ok(Math.abs((t.x-160)**2+(t.y-300)**2-r*r)<1e-8);assert.ok(!t.surface.includes('NaN'));}});
-test('adjacent bands share the same circular boundary',()=>{assert.match(habitTrail(100,0).surface,/A262 262/);assert.match(habitTrail(100,1).surface,/A262 262/);assert.ok(habitTrail(50).y<habitTrail(0).y,'round crest rises above both ends');});
+import {habitTrail,habitMarkerAt,RIBBON_VIEW as V} from '../lib/ui/habit-ribbon.mjs';
+const mid=i=>V.radius-i*V.thickness-V.thickness/2;
+test('a full habit draws a symmetric arch from foot to foot',()=>{const t=habitTrail(100,0);assert.ok(t.surface.startsWith(`M${V.cx-V.radius} ${V.cy}`));assert.ok(Math.abs(t.x-(V.cx+mid(0)))<.1,'glyph lands on the right foot');assert.ok(Math.abs(t.y-V.cy)<.5);assert.ok(Math.abs(t.endX-(V.cx+V.radius))<.1);});
+test('half a habit stops at the crest, a partial one before the right foot',()=>{const h=habitTrail(50,1);assert.equal(h.x,V.cx);assert.equal(h.y,V.cy-mid(1));const p=habitTrail(76,2);assert.ok(p.x<V.cx+mid(2)&&p.x>V.cx);assert.ok(p.endX<V.cx+V.radius-2*V.thickness);assert.equal(p.contours.length,5);});
+test('the faint track is the same full half circle for any rate',()=>{for(const r of [null,0,40,100])assert.equal(habitTrail(r,1).track,`M${V.cx-mid(1)} ${V.cy} A${mid(1)} ${mid(1)} 0 0 1 ${V.cx+mid(1)} ${V.cy}`);});
+test('unknown and zero never paint earned progress',()=>{assert.equal(habitTrail(null).known,false);assert.equal(habitTrail(null).surface,'');assert.equal(habitTrail(0).surface,'');assert.equal(habitTrail(0).x,V.cx-mid(0));assert.equal(habitTrail(0).known,true);});
+test('limits clamp honestly and every glyph sits on its band middle',()=>{assert.equal(habitTrail(140).x,habitTrail(100).x);assert.equal(habitTrail(-20).x,habitTrail(0).x);for(let i=0;i<3;i++)for(const rate of [0,1,25,50,76,95,100]){const t=habitTrail(rate,i);assert.ok(Math.abs(Math.hypot(t.x-V.cx,t.y-V.cy)-mid(i))<.05);assert.ok(!t.surface.includes('NaN'));}});
+test('adjacent bands share the same circular boundary',()=>{assert.match(habitTrail(100,0).surface,/A126 126/);assert.match(habitTrail(100,1).surface,/A126 126/);});
+test('the travelling glyph follows the reveal front and stops at the earned angle',()=>{const end=habitTrail(80,0);assert.deepEqual(habitMarkerAt(80,0,0),{x:V.cx-mid(0),y:V.cy});assert.equal(habitMarkerAt(80,0,999).x,end.x);const m=habitMarkerAt(80,0,V.cx);assert.equal(m.y,V.cy-mid(0));});

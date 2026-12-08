@@ -1058,20 +1058,82 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
    chart; axes, labels and the streak line chart live in the chapter popup. grid-auto-rows:1fr keeps every row,
    including Large text, the same height. */
 .insight-explorer .insight-explorer-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
-.insight-explorer-rail > .insight-teaser { height: auto; min-height: 216px; padding: 14px; gap: 4px; border-radius: 20px; }
-.insight-explorer-rail > .insight-teaser .insight-teaser-title { flex-shrink: 0; padding-right: 18px; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; word-break: keep-all; }
-.insight-explorer-rail > .insight-teaser .insight-teaser-open { position: absolute; top: 15px; right: 10px; width: auto; min-height: 0; margin: 0; color: var(--v2-text-3); }
-.insight-explorer-rail > .insight-teaser .insight-teaser-number { font-size: 26px; }
+.insight-explorer-rail > .insight-teaser { container-type: inline-size; height: auto; min-height: 184px; padding: 12px 14px; gap: 3px; border-radius: 20px; }
+.insight-explorer-rail > .insight-teaser .insight-teaser-title { flex-shrink: 0; padding-right: 18px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.02em; word-break: keep-all; }
+.insight-explorer-rail > .insight-teaser .insight-teaser-open { position: absolute; top: 13px; right: 10px; width: auto; min-height: 0; margin: 0; color: var(--v2-text-3); }
+.insight-explorer-rail > .insight-teaser .insight-teaser-number { font-size: 24px; line-height: 28px; }
+.insight-explorer-rail > .insight-teaser .insight-teaser-metric-label { margin-bottom: 0; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-copy { font-size: 11.5px; line-height: 16px; }
 .insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-title { padding-right: 18px; }
 .insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-metric { position: static; margin-top: 4px; text-align: left; }
-.insight-explorer-rail > .insight-teaser > .insight-wave-immersive { inset: auto 0 0; height: 52%; }
-.insight-explorer-rail > .insight-teaser > .insight-wave-immersive figcaption { left: 14px; right: 14px; bottom: 10px; font-size: 9.5px; }
+.insight-explorer-rail > .insight-teaser > .insight-wave-immersive { inset: auto 0 24px; height: 40%; }
+.insight-explorer-rail > .insight-teaser > .insight-wave-immersive figcaption { left: 14px; right: 14px; bottom: -18px; font-size: 9.5px; line-height: 12px; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] { height: auto; padding: 14px; }
-.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons-plot { margin-top: 6px; }
-.insight-explorer-rail > .insight-teaser[data-topic="recovery"] .insight-teaser-gauge { flex: 1 1 auto; height: auto; min-height: 84px; max-height: 112px; margin-top: auto; }
-.insight-explorer-rail > .insight-teaser[data-topic="recovery"] .insight-teaser-return { font-size: 26px; }
-.insight-explorer-rail > .insight-teaser .insight-teaser-hard { display: block; align-self: center; font-size: 12px; line-height: 17px; color: var(--v2-warm); }
-.insight-explorer-rail > .insight-teaser .insight-teaser-type { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--v2-text-2); }
-.insight-explorer-rail > .insight-teaser .insight-teaser-radar { width: 100%; max-width: 150px; margin: auto auto 0; }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons { flex: 1 1 auto; justify-content: flex-end; }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons-plot { flex: none; width: 100%; height: auto; aspect-ratio: 320 / 176; margin: 2px 0 0; container-type: inline-size; }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-marker { width: clamp(14px, 11cqw, 22px); height: clamp(14px, 11cqw, 22px); }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-labels { margin-top: 3px; }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-labels > span { font-size: 10.5px; line-height: 13px; min-height: 13px; }
+.insight-explorer-rail > .insight-teaser .insight-teaser-hard { display: block; font-size: 11.5px; line-height: 16px; color: var(--v2-warm); }
+.insight-explorer-rail > .insight-teaser .insight-teaser-type { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--v2-text-2); }
+.insight-explorer-rail > .insight-teaser .insight-teaser-radar { width: 100%; max-width: 128px; margin: auto auto 0; }
 .insight-explorer-rail > .insight-teaser[data-topic="notes"] .insight-teaser-number { margin-top: auto; }
+
+/* Symmetric rainbow: each band's full arch as a faint dashed guide; only the earned part is painted. */
+.habit-ribbon-track { fill: none; stroke: rgb(213 232 233 / .2); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+
+/* 다시 시작까지: pauses of 1, 2, 3 and 4+ days; the usual length is the bright column. */
+.insight-pause-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: end; width: 100%; height: 50px; margin-top: auto; }
+.insight-pause-bars > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; min-width: 0; }
+.insight-pause-bars i { display: block; width: 100%; max-width: 24px; height: calc(var(--h) * .7); min-height: 2px; border-radius: 4px 4px 1px 1px; background: rgb(207 222 226 / .3); transform-origin: bottom; animation: v2-30d-grow-y 600ms cubic-bezier(.2,.8,.2,1) both; }
+.insight-pause-bars [data-top] i { background: rgb(226 238 236 / .8); }
+.insight-pause-bars small { font-size: 9.5px; line-height: 11px; color: var(--v2-text-3); white-space: nowrap; }
+.insight-pause-bars [data-top] small { color: var(--v2-text); }
+.insight-pause-bars b { font-size: 11px; line-height: 13px; font-weight: 500; color: var(--v2-text-2); }
+.insight-pause-bars[data-size="lg"] { height: 104px; gap: 10px; margin: 14px 0 0; }
+.insight-pause-bars[data-size="lg"] i { max-width: 44px; height: calc(var(--h) * .62); }
+.insight-pause-bars[data-size="lg"] small { font-size: 11px; line-height: 14px; }
+@keyframes v2-30d-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .insight-pause-bars i { animation: none; } }
+html[data-motion="reduce"] .insight-pause-bars i { animation: none; }
+
+/* Recovery chapter per habit. */
+.insight-habit-chips { display: flex; gap: 6px; overflow-x: auto; margin: 2px -16px 8px; padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.insight-habit-chips::-webkit-scrollbar { display: none; }
+.insight-habit-chips { padding-block: 5px; }
+.insight-habit-chips .v2-30d-chip { position: relative; flex: none; min-height: 34px; padding: 0 12px; white-space: nowrap; }
+.insight-habit-chips .v2-30d-chip::after { content: ""; position: absolute; inset: -5px 0; }
+.insight-return-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.insight-return-facts > div { min-width: 0; padding: 9px 10px; border-radius: 12px; background: rgb(226 238 240 / .05); }
+.insight-return-facts dt { font-size: 11px; line-height: 15px; color: var(--v2-text-3); }
+.insight-return-facts dd { margin: 2px 0 0; font-size: 16px; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.insight-return-facts dd small { margin-left: 1px; font-size: 11px; }
+.insight-return-facts dd span { font-size: 11px; color: var(--v2-text-3); }
+.insight-return-facts [data-open] dd { color: var(--v2-warm); font-size: 14px; }
+.insight-return-list { display: flex; flex-direction: column; margin: 12px 0 0; padding: 0; list-style: none; }
+.insight-return-list button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid rgb(220 232 247 / .08); background: none; color: var(--v2-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.insight-return-list button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insight-return-list b { font-weight: 600; }
+.insight-return-list small { font-size: 11px; color: var(--v2-warm); }
+.insight-return-list svg { flex: none; color: var(--v2-text-3); }
+
+/* Compact comparison card (2026-12-08 owner: "카드 높이 축소, 더 컴팩트하게"): one line per week, dates and drill-in share the footer. */
+html[data-theme] .v2-root[data-design="landscape"] .record-discovery { margin: 8px 0 12px; padding: 6px 16px 2px; border-radius: 20px; }
+html[data-theme] .v2-root .record-discovery .discovery-card-head { min-height: 44px; }
+html[data-theme] .v2-root .record-discovery .discovery-card-head .discovery-picker { position: relative; isolation: isolate; height: 44px; padding: 0 10px; background: none; font-size: 11.5px; }
+html[data-theme] .v2-root .record-discovery .discovery-card-head .discovery-picker::before { content: ""; position: absolute; z-index: -1; inset: 7px 0; border-radius: 999px; background: rgb(174 198 195 / .1); }
+html[data-theme] .v2-root .record-discovery .discovery-title-row { min-height: 0; margin-top: 0; }
+html[data-theme] .v2-root .record-discovery .discovery-change { gap: 8px; margin-top: 0; font-size: 12px; }
+html[data-theme] .v2-root .record-discovery .discovery-change > span { font-size: 24px; line-height: 30px; }
+html[data-theme] .v2-root .record-discovery .discovery-change small { font-size: 12px; }
+html[data-theme] .v2-root .record-discovery .discovery-comparison { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 4px 12px; margin-top: 6px; }
+html[data-theme] .v2-root .record-discovery .discovery-rail { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; gap: 0 12px; min-height: 26px; }
+html[data-theme] .v2-root .record-discovery .discovery-rail > span { grid-column: 1; grid-row: 1; font-size: 12px; line-height: 16px; color: var(--v2-text-2); white-space: nowrap; }
+html[data-theme] .v2-root .record-discovery .discovery-rail > .discovery-axis { grid-column: 2; grid-row: 1; }
+html[data-theme] .v2-root .record-discovery .discovery-rail > strong { grid-column: 3; grid-row: 1; justify-self: end; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+html[data-theme] .v2-root .record-discovery .discovery-rail > strong small { min-width: 3ch; margin-left: 4px; font-size: 10.5px; color: var(--v2-text-3); }
+html[data-theme] .v2-root .record-discovery .discovery-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-period { margin: 0; font-size: 11px; line-height: 15px; color: var(--v2-text-3); }
+html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-open { flex: none; gap: 4px; min-height: 44px; margin: 0 -4px 0 auto; padding: 0 12px; font-size: 12px; }
+html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-open::before { inset: 8px 0; }
+@container (max-width: 140px) { .insight-teaser > .insight-wave-immersive figcaption > :last-child { display: none; } }

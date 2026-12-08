@@ -4,11 +4,10 @@ import {ChevronRight} from 'lucide-react';
 import {Sheet} from './parts';
 import RecordWave from './record-wave';
 import HabitRibbons from './habit-ribbons';
-import RecoveryGauge from './recovery-gauge';
 import type {StreakPoint} from './streak-continuation-chart';
 import {useT} from '../settings/preferences';
 type Topic='trend'|'habits'|'recovery'|'type'|'notes';
-type Data={summary:{rate:number|null;done:number;eligible:number;recordedDays:number};daily:Array<{date:string;rate:number|null;state:string}>;items:Array<{label:string;rate:number|null}>;recovery:{rate:number|null;recovered:number;cases:number};type?:{ready:boolean;name:string|null;recordedDays:number;need:number;axes:number[]};hardday?:{risk:{day:number;tries:number;breaks:number}|null;points:StreakPoint[];today:string[]}};
+type Data={summary:{rate:number|null;done:number;eligible:number;recordedDays:number};daily:Array<{date:string;rate:number|null;state:string}>;items:Array<{label:string;rate:number|null}>;recovery:{rate:number|null;recovered:number;cases:number};type?:{ready:boolean;name:string|null;recordedDays:number;need:number;axes:number[]};hardday?:{risk:{day:number;tries:number;breaks:number}|null;points:StreakPoint[];today:string[]};pause?:{pauses:number;typical:number|null;buckets:number[]}};
 const TOPICS:Topic[]=['trend','habits','recovery','type','notes'];
 const readTopic=():Topic|null=>{if(typeof window==='undefined')return null;const key=new URL(location.href).searchParams.get('insight');return key==='hardday'?'recovery':TOPICS.find(t=>t===key)??null;};
 export const dismissInsight=()=>window.dispatchEvent(new Event('culio-insight-dismiss'));
@@ -41,7 +40,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
    {topics.map(key=><button type="button" key={key} className="insight-teaser" aria-haspopup="dialog" aria-expanded={topic===key} data-topic={key} onClick={()=>open(key)} aria-label={t(`Open ${title(key)}`,`${title(key)} 자세히 보기`)}>
     <span className="insight-teaser-scene" aria-hidden="true"/>
     <strong className="insight-teaser-title">{title(key)}</strong>
-    {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<><RecoveryGauge rate={recovery.rate}/><HardDayTeaser hard={data.hardday}/></>:key==='type'?<TypeTeaser type={data.type}/>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
+    {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<ReturnTeaser pause={data.pause} rate={recovery.rate} hard={data.hardday}/>:key==='type'?<TypeTeaser type={data.type}/>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
     <span className="insight-teaser-open" aria-hidden="true"><ChevronRight size={16}/></span>
    </button>)}
   </div>
@@ -68,6 +67,21 @@ function TypeTeaser({type}:{type?:Data['type']}){
    <g className="insight-teaser-radar-body"><polygon points={pts(k=>R*type.axes[k]/100)} className="insight-teaser-radar-shape" fill="url(#itr-fill)"/>
     {type.axes.map((v,k)=>{const [x,y]=P(k,R*v/100);return <circle key={k} cx={x} cy={y} r={k===top?4:2.6} className="insight-teaser-radar-dot" data-top={k===top||undefined}/>;})}</g>
   </svg></>;
+}
+
+/** 다시 돌아오는 힘 card (2026-12-08 owner: the next-day % was vague): how many days a pause usually lasts, and how the
+ * pauses spread over 1, 2, 3 and 4+ days. Before any pause has closed it keeps the next-day share it already had. */
+function ReturnTeaser({pause,rate,hard}:{pause?:Data['pause'];rate:number|null;hard?:Data['hardday']}){
+ const t=useT();
+ if(!pause||pause.typical===null)return <><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Back after a miss','다시 시작까지')}</small><span className="insight-teaser-number v2-num">—</span></span><span className="insight-teaser-copy">{rate===null?t('Your record is still growing','기록이 쌓이면 보여드려요'):t('No pause has ended yet','아직 다시 시작한 기록이 없어요')}</span><HardDayTeaser hard={hard}/></>;
+ const max=Math.max(1,...pause.buckets),top=Math.min(pause.typical,4)-1,day=(n:number)=>t(n===1?'1 day':`${n} days`,`${n}일`);
+ return <>
+  <span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Back after','다시 시작까지')}</small><span className="insight-teaser-number v2-num">{pause.typical}<small>{t(pause.typical===1?' day':' days','일')}</small></span></span>
+  <span className="insight-pause-bars" role="img" aria-label={pause.buckets.map((n,i)=>t(`${i===3?'4+ days':day(i+1)}: ${n}`,`${i===3?'4일 이상':day(i+1)} ${n}번`)).join(', ')}>
+   {pause.buckets.map((n,i)=><span key={i} data-top={i===top||undefined}><i style={{['--h' as string]:`${n?Math.max(n/max*100,10):0}%`}}/><small className="v2-num">{i===3?t('4d+','4일+'):t(`${i+1}d`,`${i+1}일`)}</small></span>)}
+  </span>
+  <HardDayTeaser hard={hard}/>
+ </>;
 }
 
 /** 고비 예측 card: the streak day runs break on most, the curve with that day marked, and who meets it today. */
