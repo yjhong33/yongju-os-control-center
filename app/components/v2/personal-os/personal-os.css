@@ -919,24 +919,6 @@ html[data-motion="reduce"] :is(.v2-30d-home-progress i[data-state="today"], .v2-
 /* Deeper insights (2026-12-07): 핵심 습관 · 고비 예측 · 습관 유형 · 골든 타임. Palette roles only: mint progress, blue
    forecast/history line, warm gold for the one day to watch, grey for missed. */
 .v2-deep-panel { display: flex; flex-direction: column; gap: 12px; }
-.v2-deep-net { position: relative; width: 100%; max-width: 380px; aspect-ratio: 340 / 300; margin: 4px auto 0; container-type: inline-size; }
-.v2-deep-net > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.v2-deep-edge { fill: none; stroke: var(--v2-primary); stroke-opacity: .32; stroke-linecap: round; }
-.v2-deep-net g[data-lift="flat"] .v2-deep-edge { stroke: var(--v2-text-3); stroke-opacity: .35; stroke-dasharray: 3 5; }
-.v2-deep-flow { fill: none; stroke: var(--v2-primary-hover); stroke-linecap: round; stroke-dasharray: 1 13; animation: v2-deep-flow 1.6s linear infinite; }
-@keyframes v2-deep-flow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
-.v2-deep-node, .v2-deep-hub, .v2-deep-lift { position: absolute; transform: translate(-50%, -50%); text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
-.v2-deep-node { display: grid; place-items: center; width: clamp(58px, 21.2cqw, 72px); height: clamp(58px, 21.2cqw, 72px); padding: 6px; box-sizing: border-box; border-radius: 50%; background: rgb(16 33 38 / .82); box-shadow: inset 0 0 0 1px var(--v2-line); font-size: 12px; line-height: 15px; color: var(--v2-text); }
-.v2-deep-hub { left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: clamp(76px, 27cqw, 92px); height: clamp(76px, 27cqw, 92px); padding: 8px; box-sizing: border-box; border-radius: 50%;
- background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--v2-primary) 55%, #fff), var(--v2-primary) 58%, color-mix(in srgb, var(--v2-primary) 70%, var(--v2-bg)));
- box-shadow: 0 0 0 6px color-mix(in srgb, var(--v2-primary) 14%, transparent), 0 0 36px color-mix(in srgb, var(--v2-primary) 45%, transparent);
- color: var(--v2-on-primary); font-size: clamp(12px, 4cqw, 13.5px); line-height: 1.25; font-weight: 500; }
-.v2-deep-hub small { font-size: 10px; line-height: 13px; font-weight: 500; opacity: .75; }
-.v2-deep-lift { padding: 2px 8px; border-radius: 999px; background: var(--v2-surface-2); box-shadow: inset 0 0 0 1px var(--v2-line); font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--v2-text-3); white-space: nowrap; }
-.v2-deep-lift[data-up] { background: var(--v2-primary-soft); box-shadow: inset 0 0 0 1px var(--v2-primary-line); color: var(--v2-primary-ink); }
-.v2-deep-compare { display: grid; gap: 6px; }
-.v2-deep-compare .v2-30d-meter-head b { font-size: 14px; font-weight: 500; }
-.v2-deep-compare .v2-30d-meter { height: 8px; border-radius: 4px; margin-bottom: 4px; }
 
 .v2-deep-alerts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .v2-deep-alerts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 12px; box-sizing: border-box; border-radius: 14px;
@@ -1004,8 +986,8 @@ g[data-on] > .v2-deep-axis-value { fill: var(--v2-warm); }
 @media (prefers-reduced-motion: reduce) { .insight-teaser-radar-body { animation: none; } }
 html[data-motion="reduce"] .insight-teaser-radar-body { animation: none; }
 
-@media (prefers-reduced-motion: reduce) { .v2-deep-flow, .v2-deep-halo { animation: none; } }
-html[data-motion="reduce"] :is(.v2-deep-flow, .v2-deep-halo) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .v2-deep-halo { animation: none; } }
+html[data-motion="reduce"] .v2-deep-halo { animation: none; }
 
 /* Recovery and hard-day share one chapter; both figures use their own named scale. */
 .insight-recovery-label{display:block;font-size:11px;line-height:16px;color:var(--v2-text-2);margin-top:8px}
@@ -1073,6 +1055,17 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-marker { width: clamp(14px, 11cqw, 22px); height: clamp(14px, 11cqw, 22px); }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-labels { margin-top: 3px; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-labels > span { font-size: 10.5px; line-height: 13px; min-height: 13px; }
+/* 잘 지킨 습관 (owner 2026-12-09): the tile's rainbow at full width inside the 자리잡는 습관 chapter. */
+.insight-habit-rainbow .habit-ribbons { margin-top: 4px; }
+.insight-habit-rainbow .habit-ribbons-plot { width: 100%; max-width: 360px; height: auto; aspect-ratio: 320 / 176; margin: 0 auto; container-type: inline-size; }
+.insight-habit-rainbow .habit-ribbon-marker { width: 26px; height: 26px; }
+.insight-habit-rainbow .habit-ribbon-axis { bottom: -20px; font-size: 11px; line-height: 14px; color: var(--v2-text-3); }
+.insight-habit-rainbow .habit-ribbon-labels { gap: 0; margin-top: 30px; }
+.insight-habit-rainbow .habit-ribbon-labels > span { gap: 10px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--v2-text); border-top: 1px solid var(--v2-line); }
+.insight-habit-rainbow .habit-ribbon-labels > span:first-child { border-top: 0; }
+.insight-habit-rainbow .habit-ribbon-labels i { width: 18px; height: 18px; color: var(--v2-text-2); }
+.insight-habit-rainbow .habit-ribbon-labels i > svg { width: 16px; height: 16px; }
+.insight-habit-rainbow .habit-ribbon-labels b { font-size: 17px; font-weight: 500; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-hard { display: block; font-size: 11.5px; line-height: 16px; color: var(--v2-warm); }
 .insight-explorer-rail > .insight-teaser .insight-teaser-type { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--v2-text-2); }
 .insight-explorer-rail > .insight-teaser .insight-teaser-radar { width: 100%; max-width: 128px; margin: auto auto 0; }

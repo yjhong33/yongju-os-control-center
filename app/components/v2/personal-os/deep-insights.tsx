@@ -1,68 +1,13 @@
 "use client";
-// Deeper insight bodies (2026-12-07): 핵심 습관 · 고비 예측 · 습관 유형 · 골든 타임. Numbers come from
+// Deeper insight bodies (2026-12-07; 핵심 습관 removed 2026-12-09): 고비 예측 · 습관 유형 · 골든 타임. Numbers come from
 // lib/personal-os/deep-insights.mjs; sentences are fixed templates. Section heads and locked states stay in the panels file.
-import type { CSSProperties } from "react";
-import type { dropoffCurve, habitType, keystoneMap } from "@/lib/personal-os/deep-insights.mjs";
+import type { dropoffCurve, habitType } from "@/lib/personal-os/deep-insights.mjs";
 import StreakContinuationChart from "./streak-continuation-chart";
 import { useT } from "../settings/preferences";
 
-type Keystone = NonNullable<ReturnType<typeof keystoneMap>>;
 type Dropoff = ReturnType<typeof dropoffCurve>;
 type HabitType = ReturnType<typeof habitType>;
 type AxisId = HabitType["axes"][number]["id"];
-
-const josa = (word: string, withBatchim: string, without: string) => {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 ? withBatchim : without;
-};
-
-/** 핵심 습관: the hub in the middle, its links around it, then kept vs missed days of the others. */
-export function KeystoneBody({ map }: { map: Keystone }) {
-  const t = useT();
-  const links = map.links.slice(0, 5);
-  const W = 340, H = 300, cx = W / 2, cy = H / 2, HUB = 46, NODE = 36;
-  const at = (i: number) => {
-    const angle = (-90 + (i * 360) / links.length) * (Math.PI / 180);
-    return { x: cx + 130 * Math.cos(angle), y: cy + 108 * Math.sin(angle) };
-  };
-  const top = links.reduce((m, l) => Math.max(m, l.lift), 1);
-  return <>
-    <div className="v2-deep-net" role="img" aria-label={`${map.label}: ${links.map(l => `${l.label} ${l.lift >= 0 ? "+" : ""}${l.lift}%p`).join(", ")}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        {links.map((l, i) => {
-          const p = at(i), bend = 0.06, mx = (cx + p.x) / 2 + (p.y - cy) * bend, my = (cy + p.y) / 2 - (p.x - cx) * bend;
-          const d = `M${cx},${cy} Q${mx.toFixed(1)},${my.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-          const w = l.lift > 0 ? 1.5 + (l.lift / top) * 5 : 1.2;
-          return <g key={l.itemId} data-lift={l.lift > 0 ? "up" : "flat"}>
-            <path d={d} className="v2-deep-edge" style={{ strokeWidth: w }} />
-            {l.lift > 0 && <path d={d} className="v2-deep-flow" style={{ strokeWidth: Math.max(1.2, w * 0.5), animationDelay: `${i * 220}ms` }} />}
-          </g>;
-        })}
-      </svg>
-      {links.map((l, i) => {
-        // The lift sits halfway along the visible stretch of its edge, between the hub's rim and the node's rim.
-        const p = at(i), len = Math.hypot(p.x - cx, p.y - cy), f = (HUB + (len - HUB - NODE) / 2) / len;
-        const mid = { x: cx + (p.x - cx) * f + (p.y - cy) * 0.06, y: cy + (p.y - cy) * f - (p.x - cx) * 0.06 };
-        return <span key={l.itemId}>
-          <span className="v2-deep-node" lang="ko" style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` } as CSSProperties}>{l.label}</span>
-          <b className="v2-deep-lift v2-num" data-up={l.lift > 0 || undefined} style={{ left: `${(mid.x / W) * 100}%`, top: `${(mid.y / H) * 100}%` }}>{l.lift > 0 ? "+" : ""}{l.lift}%p</b>
-        </span>;
-      })}
-      <span className="v2-deep-hub" lang="ko"><small>{t("Keystone", "핵심 습관")}</small>{map.label}</span>
-    </div>
-    <div className="v2-deep-compare">
-      <div className="v2-30d-meter-head"><span>{t("Others on kept days", "지킨 날, 다른 습관")}</span><b className="v2-num">{map.kept}%</b></div>
-      <span className="v2-30d-meter" aria-hidden="true"><i data-level="high" style={{ width: `${Math.max(map.kept, 3)}%` }} /></span>
-      <div className="v2-30d-meter-head"><span>{t("Others on missed days", "놓친 날, 다른 습관")}</span><b className="v2-num">{map.missed}%</b></div>
-      <span className="v2-30d-meter" aria-hidden="true"><i data-level="low" style={{ width: `${Math.max(map.missed, 3)}%` }} /></span>
-    </div>
-    <p className="v2-30d-trend-note" data-dir="flat"><span>{map.clear
-      ? (map.ratio && map.ratio >= 1.2
-        ? t(`On days you keep ‘${map.label}’, the others go ${map.ratio}× better.`, `‘${map.label}’${josa(map.label, "을", "를")} 지킨 날, 다른 습관도 ${map.ratio}배 잘 지켰어요.`)
-        : t(`On days you keep ‘${map.label}’, the others go ${map.lift}%p better.`, `‘${map.label}’${josa(map.label, "을", "를")} 지킨 날, 다른 습관도 ${map.lift}%p 더 지켰어요.`))
-      : t("No habit clearly lifts the others yet.", "아직 다른 습관을 뚜렷하게 끌어올리는 습관은 없어요.")}</span></p>
-  </>;
-}
 
 const smooth = (pts: [number, number][]) => {
   let d = `M${pts[0][0]},${pts[0][1]}`;

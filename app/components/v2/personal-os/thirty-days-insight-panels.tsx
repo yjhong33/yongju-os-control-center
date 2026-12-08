@@ -7,11 +7,12 @@ import ItemRates from "./item-rates";
 import {CalendarDensityPanel} from "./thirty-days-calendar";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
-import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, ShareNetwork, Sparkle, Sun } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, Rainbow, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
-import { dropoffCurve, habitType, keystoneMap, returnGaps, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
-import { DropoffBody, HabitTypeBody, KeystoneBody, typeName } from "./deep-insights";
+import { dropoffCurve, habitType, returnGaps, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
+import { DropoffBody, HabitTypeBody, typeName } from "./deep-insights";
+import HabitRibbons from "./habit-ribbons";
 import { type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
 import Link from "next/link";
@@ -130,9 +131,9 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const insights = useMemo(() => computeThirtyDayInsights({ startDate: experiment.startDate, endDate: experiment.endDate, today }, record, { period, baseItemId: base, activeItemIds: activeIds }), [record, experiment.startDate, experiment.endDate, today, period, base, activeIds]);
 
   const { summary, daily, trend, items, recovery, streaks, slipping, suggestion } = insights;
-  // Deeper insights (2026-12-07): 핵심 습관 follows the period; 고비 예측 and 습관 유형 always read the whole record.
+  // Deeper insights (2026-12-07): 고비 예측 and 습관 유형 always read the whole record; 잘 지킨 습관 follows the period.
   const span = useMemo(() => ({ startDate: experiment.startDate, endDate: experiment.endDate, today }), [experiment.startDate, experiment.endDate, today]);
-  const keystone = useMemo(() => keystoneMap(record, insights.dates, activeIds), [record, insights.dates, activeIds]);
+  const ranked = useMemo(() => [...items].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1)), [items]);
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
   // 다시 시작하는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
@@ -146,7 +147,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   // 2026-12-08: the risk and curve go with it, for the once-a-day 고비 sheet on the log tab.
   const hardKey = dropoff.today.join(",");
   useEffect(() => { onHardToday?.(hardKey ? hardKey.split(",") : [], dropoff.risk, dropoff.points); }, [hardKey, dropoff.risk, dropoff.points, onHardToday]);
-  const multi = record.items.filter(item => activeIds.includes(item.itemId)).length >= 2;
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
   // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
   // the day it is first seen (this browser only; a missing store just shows no mark). Long-running records never qualify.
@@ -220,6 +220,13 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
+    {/* 잘 지킨 습관 (owner 2026-12-09): the tile's rainbow, large, opens the 자리잡는 습관 chapter in place of the keystone
+        network — which habits are taking root matters more than which one lifts the others. The full list follows below. */}
+    <section data-insight="habits" className="v2-panel v2-30d-panel insight-habit-rainbow" aria-labelledby={sid("ins-rainbow")}>
+      <Head id={sid("ins-rainbow")} title={t("Best kept", "잘 지킨 습관")} icon={Rainbow} tone="teal" aside={ranked.length > 3 ? <span className="v2-30d-sub">{t("Top 3", "상위 3개")}</span> : undefined} />
+      <HabitRibbons items={ranked} />
+    </section>
+
     {local && <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
       <Head id={sid("ins-items")} title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
@@ -231,10 +238,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </li>)}</ul>}
     </section>}
 
-    {multi && <section data-insight="habits" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-keystone")}>
-      <Head id={sid("ins-keystone")} title={t("Keystone habit", "핵심 습관")} icon={ShareNetwork} tone="teal" />
-      {keystone ? <KeystoneBody map={keystone} /> : <Gate label={t("Shows once kept and missed days add up.", "지킨 날과 놓친 날이 더 쌓이면 보여드려요.")} />}
-    </section>}
+
 
     {/* 다시 시작하는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
         stays as a fact beside it. The streak curve below follows the same picked habit. */}
