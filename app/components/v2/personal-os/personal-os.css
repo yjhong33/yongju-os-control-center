@@ -1065,10 +1065,10 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-metric-label { margin-bottom: 0; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-copy { font-size: 11.5px; line-height: 16px; }
 .insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-title { padding-right: 18px; }
-.insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-metric { position: static; margin-top: 4px; text-align: left; }
+.insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-metric { position: static; margin-top: 0; text-align: left; }
 .insight-explorer-rail > .insight-teaser > .insight-wave-immersive { inset: auto 0 24px; height: 40%; }
 .insight-explorer-rail > .insight-teaser > .insight-wave-immersive figcaption { left: 14px; right: 14px; bottom: -18px; font-size: 9.5px; line-height: 12px; }
-.insight-explorer-rail > .insight-teaser[data-topic="habits"] { height: auto; padding: 14px; }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] { height: auto; padding: 12px 14px; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons { flex: 1 1 auto; justify-content: flex-end; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons-plot { flex: none; width: 100%; height: auto; aspect-ratio: 320 / 176; margin: 2px 0 0; container-type: inline-size; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbon-marker { width: clamp(14px, 11cqw, 22px); height: clamp(14px, 11cqw, 22px); }
@@ -1139,6 +1139,10 @@ html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-open::bef
 @container (max-width: 140px) { .insight-teaser > .insight-wave-immersive figcaption > :last-child { display: none; } }
 /* 다음 라운드 보관함 tile (2026-12-08): last cell of the insight grid, same card language as the five topics. */
 .insight-teaser[data-topic="next-round"] .insight-teaser-scene { background-image: linear-gradient(180deg, rgb(12 22 30 / .62), rgb(12 22 30 / .4) 45%, rgb(10 20 26 / .92)), url('/scenes/meadow-dawn.webp'); background-position: 80% 35%; }
-.insight-explorer-rail > .round-draft-tile .insight-teaser-metric { position: static; margin-top: 4px; text-align: left; }
+.insight-explorer-rail > .round-draft-tile .insight-teaser-metric { position: static; margin-top: 0; text-align: left; }
 .round-draft-tile-list { display: grid; gap: 2px; margin: auto 0 0; padding: 0; list-style: none; min-width: 0; }
 .round-draft-tile-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--v2-text-2); }
+/* One subtitle style for the line under every tile title (owner 2026-12-08: 달성률 · 습관 회복력 · type name · notes line ·
+   담아둔 습관 must share one size), at the same 3px gap under the title. */
+.insight-explorer-rail > .insight-teaser .insight-teaser-sub { display: block; margin: 0; font-size: 12px; line-height: 17px; font-weight: 400; letter-spacing: 0; color: var(--v2-text-2); }
+.insight-explorer-rail > .insight-teaser[data-topic="habits"] .insight-teaser-open { min-height: 0; }

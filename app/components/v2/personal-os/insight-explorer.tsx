@@ -40,7 +40,7 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
    {topics.map(key=><button type="button" key={key} className="insight-teaser" aria-haspopup="dialog" aria-expanded={topic===key} data-topic={key} onClick={()=>open(key)} aria-label={t(`Open ${title(key)}`,`${title(key)} 자세히 보기`)}>
     <span className="insight-teaser-scene" aria-hidden="true"/>
     <strong className="insight-teaser-title">{title(key)}</strong>
-    {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<ReturnTeaser pause={data.pause} rate={recovery.rate} hard={data.hardday}/>:key==='type'?<TypeTeaser type={data.type}/>:<><span className="insight-teaser-copy">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
+    {key==='trend'?<><span className="insight-teaser-metric"><small className="insight-teaser-metric-label insight-teaser-sub">{t('Completion rate','달성률')}</small><span className="insight-teaser-number v2-num">{summary.rate??'—'}{summary.rate!==null&&<small>%</small>}</span></span><span className="insight-teaser-copy v2-num">{summary.done}/{summary.eligible} · {summary.recordedDays}{t(' recorded days','일 기록')}</span><RecordWave startDate={startDate} endDate={endDate} today={today} compact immersive/></>:key==='habits'?<HabitRibbons items={ranked}/>:key==='recovery'?<ReturnTeaser pause={data.pause} rate={recovery.rate} hard={data.hardday}/>:key==='type'?<TypeTeaser type={data.type}/>:<><span className="insight-teaser-copy insight-teaser-sub">{t('The thoughts behind your daily steps','실천 뒤에 남겨 둔 생각들')}</span><span className="insight-teaser-number v2-num">{summary.recordedDays}<small>{t(' days recorded','일 기록')}</small></span></>}
     <span className="insight-teaser-open" aria-hidden="true"><ChevronRight size={16}/></span>
    </button>)}
    {tail}
@@ -55,12 +55,12 @@ export default function InsightExplorer({data,children,startDate,endDate,today,l
 function TypeTeaser({type}:{type?:Data['type']}){
  const t=useT();
  if(!type)return null;
- if(!type.ready||!type.name)return <><span className="insight-teaser-copy">{t('Five scores from your own record','나의 기록으로 읽는 다섯 가지 점수')}</span><span className="insight-teaser-copy v2-num">{Math.min(type.recordedDays,type.need)} / {type.need}{t(' days',' 일')}</span></>;
+ if(!type.ready||!type.name)return <><span className="insight-teaser-copy insight-teaser-sub">{t('Five scores from your own record','나의 기록으로 읽는 다섯 가지 점수')}</span><span className="insight-teaser-copy v2-num">{Math.min(type.recordedDays,type.need)} / {type.need}{t(' days',' 일')}</span></>;
  // Five scores on one web (2026-12-08 owner): rings at 25/50/75/100 and spokes as axes, the strongest axis in gold, as in the chapter.
  // The equal-size tile keeps the shape only; named axes with scores live in the type chapter (HabitTypeBody).
  const cx=80,cy=74,R=62,P=(k:number,r:number)=>{const a=(-90+k*72)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];},pts=(f:(k:number)=>number)=>[0,1,2,3,4].map(k=>P(k,f(k)).map(n=>n.toFixed(1)).join(',')).join(' ');
  const top=type.axes.indexOf(Math.max(...type.axes));
- return <><span className="insight-teaser-type" lang="ko">{type.name}</span>
+ return <><span className="insight-teaser-type insight-teaser-sub" lang="ko">{type.name}</span>
   <svg className="insight-teaser-radar" viewBox="0 0 160 136" aria-hidden="true">
    <defs><radialGradient id="itr-fill" cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".55"/><stop offset="1" stopColor="var(--v2-primary)" stopOpacity=".16"/></radialGradient></defs>
    {[.25,.5,.75,1].map(f=><polygon key={f} points={pts(()=>R*f)} className="insight-teaser-radar-web" data-outer={f===1||undefined}/>)}
@@ -74,10 +74,10 @@ function TypeTeaser({type}:{type?:Data['type']}){
  * pauses spread over 1, 2, 3 and 4+ days. Before any pause has closed it keeps the next-day share it already had. */
 function ReturnTeaser({pause,rate,hard}:{pause?:Data['pause'];rate:number|null;hard?:Data['hardday']}){
  const t=useT();
- if(!pause||pause.typical===null)return <><span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">—</span></span><span className="insight-teaser-copy">{rate===null?t('Your record is still growing','기록이 쌓이면 보여드려요'):t('No pause has ended yet','아직 다시 시작한 기록이 없어요')}</span><HardDayTeaser hard={hard}/></>;
+ if(!pause||pause.typical===null)return <><span className="insight-teaser-metric"><small className="insight-teaser-metric-label insight-teaser-sub">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">—</span></span><span className="insight-teaser-copy">{rate===null?t('Your record is still growing','기록이 쌓이면 보여드려요'):t('No pause has ended yet','아직 다시 시작한 기록이 없어요')}</span><HardDayTeaser hard={hard}/></>;
  const max=Math.max(1,...pause.buckets),top=Math.min(pause.typical,4)-1,day=(n:number)=>t(n===1?'1 day':`${n} days`,`${n}일`);
  return <>
-  <span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">{pause.typical}<small>{t(pause.typical===1?' day':' days','일')}</small></span></span>
+  <span className="insight-teaser-metric"><small className="insight-teaser-metric-label insight-teaser-sub">{t('Habit resilience','습관 회복력')}</small><span className="insight-teaser-number v2-num">{pause.typical}<small>{t(pause.typical===1?' day':' days','일')}</small></span></span>
   <span className="insight-pause-bars" role="img" aria-label={pause.buckets.map((n,i)=>t(`${i===3?'4+ days':day(i+1)}: ${n}`,`${i===3?'4일 이상':day(i+1)} ${n}번`)).join(', ')}>
    {pause.buckets.map((n,i)=><span key={i} data-top={i===top||undefined}><i style={{['--h' as string]:`${n?Math.max(n/max*100,10):0}%`}}/><small className="v2-num">{i===3?t('4d+','4일+'):t(`${i+1}d`,`${i+1}일`)}</small></span>)}
   </span>

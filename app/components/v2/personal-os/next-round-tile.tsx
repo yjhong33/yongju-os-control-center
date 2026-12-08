@@ -21,7 +21,7 @@ export default function NextRoundTile({projectId,view,name,today}:{projectId:str
   <button type="button" className="insight-teaser round-draft-tile" data-topic="next-round" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)} aria-label={t(`Open next round basket, ${labels.length} saved`,`다음 라운드 보관함 열기, ${labels.length}개 담음`)}>
    <span className="insight-teaser-scene" aria-hidden="true"/>
    <strong className="insight-teaser-title">{t('Next round basket','다음 라운드 보관함')}</strong>
-   <span className="insight-teaser-metric"><small className="insight-teaser-metric-label">{t('Saved habits','담아둔 습관')}</small><span className="insight-teaser-number v2-num">{labels.length}<small>{t('','개')}</small></span></span>
+   <span className="insight-teaser-metric"><small className="insight-teaser-metric-label insight-teaser-sub">{t('Saved habits','담아둔 습관')}</small><span className="insight-teaser-number v2-num">{labels.length}<small>{t('','개')}</small></span></span>
    <ul className="round-draft-tile-list">{shown.map((label,i)=><li key={i}>{label}</li>)}{more>0&&<li className="v2-num">+{more}</li>}</ul>
    <span className="insight-teaser-open" aria-hidden="true"><ChevronRight size={16}/></span>
   </button>
