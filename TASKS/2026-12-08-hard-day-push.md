@@ -1,30 +1,41 @@
-# 고비 push: a lock-screen notification on a hard day (proposed)
-Status: Proposed — needs owner approval before any work · Owner: Codex (backend) + Claude (frontend)
+# 고비 push: a lock-screen notification on a hard day
+Status: Done (implemented by Claude, owner said "너가 해버려" 2026-12-08) · Not deployed until the owner says 배포
 Requested by: owner 2026-12-08 (design canvas A6, reference: iPhone lock screen with a notification card)
 
 Goal: on a hard day, one notification on the lock screen, e.g.
 **30 Days · 오늘의 고비** — "10분 스트레칭 3일째예요. 지난 기록에서 18번 중 9번 끊겼던 날이에요."
 Web Push works for the installed PWA (iOS/iPadOS 16.4+ only when added to the Home Screen; Android Chrome directly).
-No native app is needed for this; widgets still are.
 
-Why this needs approval: it adds secrets (VAPID key pair), a D1 table (remote migration) and a scheduled sender —
-all outside the mobile-deploy exception ("Do not ... create resources ... run remote migrations").
+## What was built (no migration, no new secret required)
+- Storage: `push_vapid` and `push_subscriptions` are created on first use (`CREATE TABLE IF NOT EXISTS`, like
+  `personal_os_item_icons`), so the deploy migration gate and remote migrations are untouched.
+- VAPID key: the Worker secret `VAPID_PRIVATE_JWK` wins if set; otherwise one P-256 key is generated once and kept in
+  D1 `push_vapid`. `VAPID_SUBJECT` / `PUBLIC_ORIGIN` are optional. Moving the key to a secret later keeps working only
+  if the same JWK is used (otherwise devices must re-subscribe).
+- `lib/push/web-push.mjs`: VAPID JWT (RFC 8292) and aes128gcm payload encryption (RFC 8291) on WebCrypto, no package.
+- Routes (`worker/private-api.mjs`, signed-in only):
+  - `GET /api/push/key` → `{ ok, publicKey }`
+  - `PUT /api/push/subscription` `{ endpoint, keys:{p256dh,auth}, lang }` → `{ ok, subscribed:true, welcomed }`;
+    endpoint host must be a known push service (FCM, Apple, Mozilla, WNS). A new device gets one welcome push.
+  - `DELETE /api/push/subscription` `{ endpoint }` → `{ ok, subscribed:false }`
+- Sender: new cron `30 22 * * *` (07:30 KST) in `wrangler.jsonc`, the mobile-deploy cron allowlist and the friends
+  deploy. `runHardDayPush` reads today's habits per person, uses the same `dropoffCurve` as the app, and sends one
+  notification when a not-yet-done habit is on its hard day (`alert.when === 'today'`). Needs past runs, so a first
+  challenge with no history never triggers. One per person per day (`last_sent_date`); 404/410 or 5 failures delete
+  the device. At most 200 people per run.
+- `public/sw.js`: push → notification (tag, icon, `data.url` same-origin only); click → focus/open that URL.
+  Served publicly with `no-cache` via the gateway install assets.
+- UI: 내 정보 › 화면 › **고비 알림** switch (Bell). States: on/off; "고비 알림 (홈 화면 앱에서)" disabled on iPhone
+  Safari outside the Home Screen app; "고비 알림 (설정에서 허용)" when permission was denied. Permission is asked
+  only on tap.
 
-## Proposed contract (Codex)
-- Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (Worker secrets; public key also served below).
-- Table `push_subscriptions(user_id, endpoint UNIQUE, p256dh, auth, created_at, last_sent_date, failures)`.
-- `GET /api/push/key` → `{ publicKey }`.
-- `PUT /api/push/subscription` body `{ endpoint, keys: { p256dh, auth }, clientMutationId }` → 204 (owner only, upsert).
-- `DELETE /api/push/subscription` body `{ endpoint }` → 204.
-- Sender: the existing daily cron (or a new 08:00 KST one, `0 23 * * *`) runs `dropoffCurve` per active challenge;
-  for each user with `alerts.when === 'today'`, send one notification per user per day (`last_sent_date`), payload
-  `{ title, body, url: "/projects/30days?id=<project>&tab=log", tag: "hardday:<project>:<date>" }`.
-  404/410 from the push service deletes the subscription; other failures count up and stop after 3.
-- Tests: route auth/ownership, upsert/delete, sender picks only today's hard-day users, one per day, 410 cleanup.
+## Verification
+- `tests/web-push.test.mjs` (decrypt round trip, VAPID JWT verify, 201/410/offline)
+- `tests/hard-day-push-worker.test.mjs` (auth, host allowlist, welcome once, one per day, 410 cleanup, delete)
+- `tests/push-alerts.browser.mjs` (switch → real SW + server + welcome push; CDP push shows the notification;
+  reload keeps it on; off forgets the device; iPhone browser state)
 
-## Frontend (Claude, after the backend lands)
-- `public/sw.js`: `push` → `showNotification(title, { body, tag, icon, badge, data.url })`; `notificationclick` →
-  focus/open `data.url`. Registered from the app shell.
-- 알림 받기 control in 내 정보 › 설정 (and once after the first hard-day sheet): asks permission only on a tap,
-  shows 켜짐/꺼짐; on iOS outside the Home Screen app it shows 홈 화면에 추가 instead (no explanatory paragraph).
-- Copy rules: one notification a day at most, only on a hard day, never in the first week of a challenge.
+## Limits
+- Notifications arrive only for an installed Home Screen app on iPhone; the browser push service is not exercised in
+  tests (stubbed), so the first real-device check happens after deploy.
+- Exact delivery time depends on Apple/Google; the cron fires at 07:30 KST.

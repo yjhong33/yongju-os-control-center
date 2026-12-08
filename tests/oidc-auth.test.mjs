@@ -52,11 +52,11 @@ test('automatic entry preserves return path; cancelled flow stops, explicit retr
 
 test('only six exact install assets are public GET/HEAD, without app identity or cookies',async()=>{
  const h=await harness(),seen=[];
- const assets=['/manifest.webmanifest','/app-icon-192.png','/app-icon-512.png','/app-icon-maskable-192.png','/app-icon-maskable-512.png','/favicon.svg'];
+ const assets=['/manifest.webmanifest','/app-icon-192.png','/app-icon-512.png','/app-icon-maskable-192.png','/app-icon-maskable-512.png','/favicon.svg','/sw.js'];
  const env={...h.env,ASSETS:{async fetch(request){seen.push(request);return new Response(request.method==='HEAD'?null:'static-only',{headers:{'content-type':'application/octet-stream','set-cookie':'must-not-leak=1','cache-control':'private'}});}}};
  for(const path of assets)for(const method of ['GET','HEAD']){
   const r=await h.call(path,{method,env,cookie:'untrusted=1',headers:{'x-yongju-user-id':'attacker','oai-authenticated-user-id':'attacker'}});
-  assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),path==='/manifest.webmanifest'?'public, no-cache':'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
+  assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),['/manifest.webmanifest','/sw.js'].includes(path)?'public, no-cache':'public, max-age=3600');assert.equal(r.headers.get('set-cookie'),null);
   assert.equal(await r.text(),method==='HEAD'?'':'static-only');
  }
  assert.equal(h.dispatched(),0,'public files never reach appFetch');

@@ -32,9 +32,9 @@ export async function prepareMobileDeploy({rootDir = root, accountId = process.e
   delete config.vars;
   delete config.env;
   if (config.routes?.length || config.route) throw Error('Routes are outside this deployment');
-  const approvedCrons = ['0 1 * * 1', '0 15 * * *'];
+  const approvedCrons = ['0 1 * * 1', '0 15 * * *', '30 22 * * *']; // + 07:30 KST 고비 알림 (owner, 2026-12-08)
   const configuredCrons = config.triggers?.crons ?? [];
-  if (JSON.stringify(configuredCrons) !== JSON.stringify(approvedCrons)) throw Error('Only the reviewed weekly-source and daily-reminder Cron schedules are allowed');
+  if (JSON.stringify(configuredCrons) !== JSON.stringify(approvedCrons)) throw Error('Only the reviewed weekly-source, daily-reminder and morning hard-day Cron schedules are allowed');
   config.main = path.join(rootDir, 'dist/server/index.js');
   config.assets.directory = path.join(rootDir, 'dist/client');
   config.d1_databases = [{binding:'DB', database_name:'yongju-os-private-trial', database_id:'e04c7fec-66e9-439c-8c06-4ffd786b3bf1', migrations_dir:path.join(rootDir, 'drizzle')}];

@@ -23,6 +23,7 @@ const NOT_UI = new Map([
   ['app/components/v2/personal-os/habit-ribbons.tsx', 'Bilingual actual-rate contour graphic; accessible labels and empty state use t(English, Korean), covered by locale browser checks'],
   ['app/components/v2/personal-os/deep-insights.tsx', 'Bilingual deeper insights (keystone, hard day, habit type, golden time): all labels and fixed sentences paired through t(English, Korean), Korean/English browser review'],
   ['app/components/v2/personal-os/insight-explorer.tsx', 'Bilingual summary/detail explorer, all labels paired through t(English, Korean)'],
+  ['app/components/v2/settings/push-alerts.tsx', 'Bilingual 고비 알림 switch: labels and notices paired through t(English, Korean)'],
   ['app/components/v2/personal-os/hard-day-moments.tsx', 'Bilingual hard-day sheet and pass capsule: every label paired through t(English, Korean), Korean/English browser test'],
   ['app/components/v2/personal-os/record-wave.tsx', 'Bilingual data-driven wave figure with t(English, Korean) axis/caption labels'],
   ['app/components/v2/project/project-card-progress.tsx', 'Bilingual elapsed-period metric with t(English, Korean) labels and mobile locale coverage'],

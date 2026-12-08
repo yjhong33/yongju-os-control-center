@@ -35,6 +35,7 @@ import {createOnboardingApi} from '../lib/onboarding/onboarding-api.mjs';
 import {createProfileApi} from '../lib/profile/profile-api.mjs';
 import {createItemIconsApi} from '../lib/personal-os/item-icons-api.mjs';
 import {IS_FRIENDS} from '../lib/app-edition.mjs';
+import {createPushApi} from '../lib/push/push-api.mjs';
 export async function privateApi(request,env,user) {
  const path=new URL(request.url).pathname;
  if(path==='/api/account/guest-import')return createGuestImportApi({getUser:async()=>user,getDb:()=>env.DB})(request);
@@ -44,6 +45,8 @@ export async function privateApi(request,env,user) {
  // Friends' build: the owner's project modules (dev log, LAM, patent) are not offered there.
  if(IS_FRIENDS&&path==='/api/project-modules'&&['GET','HEAD'].includes(request.method))return Response.json({ok:true,links:[]},{headers:{'Cache-Control':'private, no-store'}});
  if(IS_FRIENDS&&/^\/api\/(?:project-modules|lam-onboarding|patent-schedule)(?:\/|$)/.test(path))return Response.json({ok:false,code:'not_available'},{status:404,headers:{'Cache-Control':'private, no-store'}});
+ // 고비 알림 (2026-12-08): this person's devices only; both editions.
+ if(path==='/api/push/key'||path==='/api/push/subscription')return createPushApi({getUser:async()=>user,getDb:()=>env.DB,env})(request);
  if(path==='/api/weather/daily')return createWeatherDailyApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path==='/api/calendar/checks')return createCalendarChecksApi({getUser:async()=>user,getDb:()=>env.DB})(request);
  if(path.startsWith('/api/calendar/local/'))return createLocalEventsApi({getUser:async()=>user,getDb:()=>env.DB})(request);
