@@ -57,9 +57,20 @@ function TypeTeaser({type}:{type?:Data['type']}){
  const t=useT();
  if(!type)return null;
  if(!type.ready||!type.name)return <><span className="insight-teaser-copy">{t('Five scores from your own record','나의 기록으로 읽는 다섯 가지 점수')}</span><span className="insight-teaser-copy v2-num">{Math.min(type.recordedDays,type.need)} / {type.need}{t(' days',' 일')}</span></>;
- const P=(k:number,r:number)=>{const a=(-90+k*72)*Math.PI/180;return `${(60+r*Math.cos(a)).toFixed(1)},${(56+r*Math.sin(a)).toFixed(1)}`;};
+ // Five scores on one web (2026-12-08 owner: "그래프를 더 멋있게, 축도 추가"): rings at 25/50/75/100, spokes, each axis
+ // named with its score, the strongest axis in mint. Axis order is habitType's: steady, flow, bounce, weekend, recent.
+ const names=[t('Steady','꾸준함'),t('Flow','이어가기'),t('Bounce','회복력'),t('Weekend','주말'),t('Last 7d','최근 7일')];
+ const cx=150,cy=108,R=66,P=(k:number,r:number)=>{const a=(-90+k*72)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];},pts=(f:(k:number)=>number)=>[0,1,2,3,4].map(k=>P(k,f(k)).map(n=>n.toFixed(1)).join(',')).join(' ');
+ const top=type.axes.indexOf(Math.max(...type.axes));
  return <><span className="insight-teaser-type" lang="ko">{type.name}</span>
-  <svg className="insight-teaser-radar" viewBox="0 0 120 112" aria-hidden="true"><polygon points={[0,1,2,3,4].map(k=>P(k,48)).join(' ')} className="insight-teaser-radar-web"/><polygon points={type.axes.map((v,k)=>P(k,48*v/100)).join(' ')} className="insight-teaser-radar-shape"/></svg></>;
+  <svg className="insight-teaser-radar" viewBox="0 0 300 212" aria-hidden="true">
+   <defs><radialGradient id="itr-fill" cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="var(--v2-primary)" stopOpacity=".55"/><stop offset="1" stopColor="var(--v2-primary)" stopOpacity=".16"/></radialGradient></defs>
+   {[.25,.5,.75,1].map(f=><polygon key={f} points={pts(()=>R*f)} className="insight-teaser-radar-web" data-outer={f===1||undefined}/>)}
+   {[0,1,2,3,4].map(k=>{const [x,y]=P(k,R);return <line key={k} x1={cx} y1={cy} x2={x} y2={y} className="insight-teaser-radar-spoke"/>;})}
+   <g className="insight-teaser-radar-body"><polygon points={pts(k=>R*type.axes[k]/100)} className="insight-teaser-radar-shape" fill="url(#itr-fill)"/>
+    {type.axes.map((v,k)=>{const [x,y]=P(k,R*v/100);return <circle key={k} cx={x} cy={y} r={k===top?4.5:3} className="insight-teaser-radar-dot" data-top={k===top||undefined}/>;})}</g>
+   {names.map((name,k)=>{const [x,y]=P(k,R+(k===0?20:26)),anchor=k===1||k===2?'start':k===3||k===4?'end':'middle',dx=k===1||k===2?-8:k===3||k===4?8:0;return <text key={k} x={x+dx} y={k===0?y-8:y} textAnchor={anchor} className="insight-teaser-radar-label" data-top={k===top||undefined}><tspan>{name}</tspan><tspan className="insight-teaser-radar-value" dx="5">{type.axes[k]}</tspan></text>;})}
+  </svg></>;
 }
 
 /** 고비 예측 card: the streak day runs break on most, the curve with that day marked, and who meets it today. */
