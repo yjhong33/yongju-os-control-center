@@ -45,8 +45,8 @@
 .cf-root .cf-home{position:relative;overflow:hidden;display:grid;justify-items:center;padding:14px 16px 16px;border-radius:20px;text-align:center;
   background:linear-gradient(180deg,rgb(14 36 47/.15),rgb(14 36 47/.05) 30%,rgb(16 27 32/.92) 88%),url('/scenes/alpine-dusk.webp') center 38%/cover,var(--cf-surface)}
 .cf-root .cf-home-date{justify-self:start;font-size:12px;font-weight:600;color:var(--cf-ink2)}
-.cf-root .cf-home-gauge{width:132px;height:70px;margin-top:4px;color:rgb(242 245 245/.55)}
-.cf-root .cf-home-pct{margin-top:-46px;font-size:12px;color:var(--cf-ink2)}.cf-root .cf-home-pct b{font-size:30px;font-weight:300;line-height:1;color:var(--cf-ink);margin-right:1px}
+.cf-root .cf-home-gauge{width:132px;height:81px;margin-top:4px;color:rgb(242 245 245/.55)}
+.cf-root .cf-home-pct{margin-top:-56px;font-size:12px;color:var(--cf-ink2)}.cf-root .cf-home-pct b{font-size:30px;font-weight:300;line-height:1;color:var(--cf-ink);margin-right:1px}
 .cf-root .cf-home-k{margin-top:2px;font-size:10px;color:var(--cf-ink2)}
 .cf-root .cf-home-name{margin-top:14px;font-size:12px;color:var(--cf-ink2)}
 .cf-root .cf-home-line{margin-top:2px;font-size:17px;font-weight:500;letter-spacing:-.01em;word-break:keep-all}
@@ -122,7 +122,7 @@
 
 /* Intro: real app examples in a plain frame */
 .cf-root .cf-story{touch-action:pan-y}.cf-root .cf-story[data-dir]{animation:cf-fade .25s ease both}
-html[data-theme] .cf-root .cf-app-preview.v2-root{position:relative;isolation:isolate;flex:none;min-width:0;min-height:0;width:100%;margin-top:28px;padding:16px;border-radius:20px;background:var(--cf-surface);color:var(--v2-text);font-family:var(--v2-font);font-size:14px;letter-spacing:normal}
+html[data-theme] .cf-root .cf-app-preview.v2-root{position:relative;isolation:isolate;flex:none;min-width:0;min-height:0;width:calc(100% + 24px);margin:28px -12px 0;padding:16px 12px;border-radius:20px;background:var(--cf-surface);color:var(--v2-text);font-family:var(--v2-font);font-size:14px;letter-spacing:normal}
 .cf-app-preview-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--v2-text-3);font-size:12px;line-height:18px}
 .cf-app-preview-label>span:first-child{color:var(--v2-text-2);font-weight:600}
 .cf-app-preview .v2-home-sec{margin-top:12px}
@@ -131,7 +131,7 @@ html[data-theme] .cf-root .cf-app-preview.v2-root{position:relative;isolation:is
 .cf-root .cf-s1,.cf-root .cf-s2{animation:cf-up .35s var(--cf-ease) both}.cf-root .cf-s3{animation:cf-up .35s var(--cf-ease) .04s both}.cf-root .cf-s4{animation:cf-up .4s var(--cf-ease) .08s both}.cf-root .cf-s5{animation:cf-up .4s var(--cf-ease) .12s both}
 @keyframes cf-up{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}@keyframes cf-fade{from{opacity:0}to{opacity:1}}@keyframes cf-spin{to{transform:rotate(360deg)}}
 
-@media(max-width:350px){.cf-root .cf-main{padding-left:18px;padding-right:18px}.cf-root .cf-actions{margin:0 -18px;padding-left:18px;padding-right:18px}.cf-root .cf-title{font-size:23px;line-height:32px}.cf-root .cf-habit{gap:12px}.cf-root .cf-conn-row{padding:12px;gap:10px}}
+@media(max-width:350px){.cf-root .cf-main{padding-left:18px;padding-right:18px}html[data-theme] .cf-root .cf-app-preview.v2-root{width:calc(100% + 12px);margin-inline:-6px}.cf-root .cf-actions{margin:0 -18px;padding-left:18px;padding-right:18px}.cf-root .cf-title{font-size:23px;line-height:32px}.cf-root .cf-habit{gap:12px}.cf-root .cf-conn-row{padding:12px;gap:10px}}
 @media(max-height:720px){.cf-root .cf-body{padding-top:12px}.cf-root :is(.cf-name,.cf-preview,.cf-focus,.cf-seg,.cf-conn,.cf-card){margin-top:20px}.cf-root .cf-habit{min-height:54px}}
 html[data-text=large] .cf-root .cf-title{font-size:28px;line-height:38px}html[data-text=large] .cf-root .cf-hand{font-size:17px;line-height:26px}html[data-text=large] .cf-root :is(.cf-habit,.cf-rows li,.cf-ahead li){font-size:18px}html[data-text=large] .cf-root :is(.cf-focus-tab,.cf-seg-btn,.cf-theme-chip){font-size:16px}html[data-text=large] .cf-root .cf-btn{font-size:18px}html[data-text=large] .cf-root .cf-conn-text{font-size:18px}
 @media(prefers-reduced-motion:reduce){.cf-root *,.cf-root ::before,.cf-root ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

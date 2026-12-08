@@ -13,6 +13,7 @@ import { ItemIcon, AutomaticItemIcon } from "@/app/components/v2/personal-os/ite
 import StoryAppPreview from "./story-app-preview";
 import { FOCUS } from "@/app/components/v2/personal-os/habit-ideas";
 import { greetingFor } from "@/lib/home/greetings.mjs";
+import { HOME_ARC_PATH } from "@/lib/ui/gauge-arc.mjs";
 
 
 /** Shared guest/account setup: intro → name → habits → week → connections → saved ready screen.
@@ -83,7 +84,7 @@ function HomePreview({name,week}:{name:string;week:string}){
   const today=kstToday(),hour=(new Date().getUTCHours()+9)%24,line=greetingFor(hour,today,'none')[1];
   return <div className="cf-home" aria-hidden="true">
     <span className="cf-home-date">{fullDate(today)}</span>
-    <svg className="cf-home-gauge" viewBox="0 0 120 64"><path d="M8 60a52 52 0 0 1 104 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+    <svg className="cf-home-gauge" viewBox="42 -2 236 144"><path d={HOME_ARC_PATH} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/></svg>
     <span className="cf-home-pct"><b>0</b>%</span>
     <span className="cf-home-k">오늘의 실천</span>
     {name&&<span className="cf-home-name">{name}님,</span>}
@@ -390,7 +391,7 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     const dayN = Math.min(30, Math.max(1, dayDiff(start, today) + 1));
     const ahead = [
       { date: today, label: "첫 칸 채우기", when: "오늘" },
-      { date: addDays(start, 3), label: "달성률 흐름", when: "Day 4" },
+      { date: addDays(start, 3), label: "패턴 리듬", when: "Day 4" },
       ...(weekSaved && week.trim() ? [{ date: addDays(chosenWeek, 6), label: `${weekWord} 돌아보기`, when: `${md(addDays(chosenWeek, 6))} 일요일` }] : []),
       { date: addDays(start, 13), label: "요일·날씨 패턴", when: "Day 14" },
       { date: addDays(start, 29), label: "다음 30일 제안", when: "Day 30" },

@@ -180,10 +180,11 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {periodButtons}
     </div>}
 
-    <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
+    {/* The onboarding 개선·강화 page previews the restart story only: pauses and the 고비 line, not the record summary. */}
+    {!previewTopic && <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
       <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
       <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
-    </section>
+    </section>}
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section ref={trendCard} data-insight="trend" data-no-swipe="" className="v2-panel v2-30d-panel v2-landscape-chart v2-30d-trend-card" aria-labelledby={sid("ins-trend")}
@@ -238,7 +239,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     {/* 다시 시작하는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
         stays as a fact beside it. The streak curve below follows the same picked habit. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
-      <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />
+      <Head id={sid("ins-recovery")} title={t("Habit resilience","습관 회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />
       {pause.items.length > 1 && <div className="v2-30d-chips insight-habit-chips" role="group" aria-label={t("Habit","습관")}>
         <button type="button" className="v2-30d-chip" aria-pressed={!habitFocus} onClick={() => setHabitFocus(null)}>{t("All","전체")}</button>
         {pause.items.map(item => <button key={item.itemId} type="button" className="v2-30d-chip" lang="ko" aria-pressed={habitFocus === item.itemId} onClick={() => setHabitFocus(item.itemId)}>{item.label}</button>)}
