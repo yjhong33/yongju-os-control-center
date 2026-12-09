@@ -72,6 +72,9 @@ function PauseBars({ buckets, typical }: { buckets: number[]; typical: number | 
   </span>;
 }
 
+/** Marks a scrolling chip row that shows its last chip, so its edge fade can go. */
+const atChipEnd = (el: HTMLElement | null) => { if (el) el.toggleAttribute("data-end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); };
+
 function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string; hint?:string }) {
   return <div className={`v2-30d-section-head${hint?' insight-recovery-head':''}`}><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{hint&&<small className="insight-recovery-note">{hint}</small>}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
 }
@@ -185,11 +188,6 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {periodButtons}
     </div>}
 
-    {/* The onboarding 개선·강화 page previews the restart story only: pauses and the 고비 line, not the record summary. */}
-    {!previewTopic && <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
-      <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
-      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
-    </section>}
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section ref={trendCard} data-insight="trend" data-no-swipe="" className="v2-panel v2-30d-panel v2-landscape-chart v2-30d-trend-card" aria-labelledby={sid("ins-trend")}
@@ -249,7 +247,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         stays as a fact beside it. The streak curve below follows the same picked habit. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
       <Head id={sid("ins-recovery")} title={t("Habit resilience","습관 회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />
-      {pause.items.length > 1 && <div className="v2-30d-chips insight-habit-chips" role="group" aria-label={t("Habit","습관")}>
+      {pause.items.length > 1 && <div className="v2-30d-chips insight-habit-chips" data-no-swipe="" ref={atChipEnd} onScroll={e => atChipEnd(e.currentTarget)} role="group" aria-label={t("Habit","습관")}>
         <button type="button" className="v2-30d-chip" aria-pressed={!habitFocus} onClick={() => setHabitFocus(null)}>{t("All","전체")}</button>
         {pause.items.map(item => <button key={item.itemId} type="button" className="v2-30d-chip" lang="ko" aria-pressed={habitFocus === item.itemId} onClick={() => setHabitFocus(item.itemId)}>{item.label}</button>)}
       </div>}
@@ -279,6 +277,13 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         : <Gate label={habitFocus ? t("Shows once this habit's streaks add up.", "이 습관의 이어진 기록이 더 쌓이면 보여드려요.") : t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
 
     </section>
+
+    {/* The onboarding 개선·강화 page previews the restart story only: pauses and the 고비 line, not the record summary. It
+        follows the restart story (owner 2026-12-09: "한 페이지에 나올 수 있게 컴팩트하게"), so 회복력 and 고비 fill the first screen. */}
+    {!previewTopic && <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
+      <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
+      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
+    </section>}
 
     <section data-insight="type" className="v2-panel v2-30d-panel v2-deep-panel v2-deep-type-panel" aria-label={t("Habit type", "습관 유형")}>
       {habit.ready ? <HabitTypeBody type={habit} /> : <Gate have={habit.recordedDays} need={TYPE_MIN_DAYS} label={t("Habit type", "습관 유형")} />}

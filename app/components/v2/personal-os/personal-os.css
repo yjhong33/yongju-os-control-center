@@ -1207,3 +1207,8 @@ html[data-theme] .v2-root[data-design="landscape"] .insight-chapter-detail .insi
 .insight-teaser[data-topic="habits"] .habit-ribbons-plot .habit-ribbon-marker { width: calc(7.5cqw + 1px); height: calc(7.5cqw + 1px); border-width: .5px; }
 .insight-teaser[data-topic="habits"] .habit-ribbons-plot .habit-ribbon-marker > svg { width: 62%; height: 62%; }
 .insight-habit-rainbow .habit-ribbon-labels { margin-top: 18px; }
+
+/* 다시 시작하는 힘 on one screen (owner 2026-12-09 "한 페이지에 나올 수 있게 컴팩트하게"): the habit chips stay one swipeable row
+   (the general chip rule wraps them into rows), fading at the edge that has more. */
+.v2-30d-chips.insight-habit-chips { flex-wrap: nowrap; margin-bottom: 4px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.v2-30d-chips.insight-habit-chips[data-end] { -webkit-mask-image: none; mask-image: none; }
