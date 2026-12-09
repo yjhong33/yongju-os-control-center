@@ -267,3 +267,33 @@ html[data-motion="reduce"] :is(.ii-curve-ahead, .ii-curve-goal) { opacity: 1; an
 .ii-forecast-facts { display: grid; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--v2-text-2); }
 .ii-forecast-facts p { margin: 0; }
 .ii-plan-next { align-self: flex-start; margin-top: 10px; }
+
+/* 패턴 캘린더 (2026-12-09): one weekday-aligned calendar; weekday rates as bars on top, weekly rates down the right. */
+.ii-pcal-rhythm { margin: 2px 0 4px; font-size: 17px; line-height: 24px; color: var(--v2-text); word-break: keep-all; }
+.ii-cells.ii-pcal { grid-template-columns: repeat(7, minmax(0, 1fr)) 48px; gap: 5px; align-items: end; margin-top: 4px; }
+.ii-pcal-rate { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 58px; }
+.ii-pcal-rate b { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--v2-text-2); }
+.ii-pcal-rate i { width: min(16px, 55%); height: max(3px, calc(var(--v) * .34px)); border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--v2-primary) 38%, var(--v2-surface)); transform-origin: bottom; animation: ii-grow 700ms cubic-bezier(.22, .7, .3, 1) both; }
+.ii-pcal-rate[data-tone="best"] b, .ii-pcal-name[data-tone="best"] { color: var(--v2-primary); }
+.ii-pcal-rate[data-tone="best"] i { background: var(--v2-primary); }
+.ii-pcal-rate[data-tone="worst"] b, .ii-pcal-name[data-tone="worst"] { color: var(--v2-danger); }
+.ii-pcal-rate[data-tone="worst"] i { background: color-mix(in srgb, var(--v2-danger) 62%, var(--v2-surface)); }
+.ii-pcal-name { padding: 2px 0 4px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--v2-text-3); }
+.ii-pcal-cell { aspect-ratio: 1; min-width: 0; animation: ii-fade 360ms ease both; animation-delay: calc(300ms + var(--i, 0) * 12ms); }
+.ii-pcal-cell > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-radius: 9px; font-size: 12.5px; }
+.ii-pcal-cell > button > small { font-size: 9px; line-height: 10px; font-weight: 700; letter-spacing: -.01em; opacity: .8; }
+.ii-pcal-cell > button[data-month] { box-shadow: inset 0 2px 0 rgb(255 255 255 / .28); }
+.ii-pcal-cell > button[data-month][data-state="today"] { box-shadow: inset 0 0 0 2px var(--v2-primary); }
+.ii-pcal-week { display: flex; flex-direction: column; justify-content: center; gap: 5px; align-self: center; min-width: 0; padding-left: 6px; }
+.ii-pcal-week b { font-size: 13px; line-height: 15px; font-weight: 600; color: var(--v2-text); }
+.ii-pcal-week b small { font-size: 10px; font-weight: 500; color: var(--v2-text-3); }
+.ii-pcal-week i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(var(--v2-primary), var(--v2-primary)) 0 0 / var(--w) 100% no-repeat, rgb(213 232 233 / .12); }
+.ii-pcal-week[data-current] b { color: var(--v2-text-3); }
+.ii-pcal-week[data-current] i, .ii-legend .ii-pcal-legend-now { background: repeating-linear-gradient(90deg, rgb(213 232 233 / .55) 0 3px, transparent 3px 6px) 0 0 / var(--w, 100%) 100% no-repeat, rgb(213 232 233 / .1); }
+.ii-legend .ii-pcal-legend-now { width: 14px; height: 4px; border-radius: 2px; }
+.ii-pcal-legend { margin-top: 6px; }
+@keyframes ii-grow { from { transform: scaleY(0); } }
+@media (max-width: 360px) { .ii-cells.ii-pcal { grid-template-columns: repeat(7, minmax(0, 1fr)) 40px; gap: 4px; } .ii-pcal-cell > button { font-size: 11.5px; border-radius: 7px; } .ii-pcal-week { padding-left: 3px; } }
+@media (prefers-reduced-motion: reduce) { .ii-pcal-cell, .ii-pcal-rate i { animation: none; } }
+html[data-motion="reduce"] :is(.ii-pcal-cell, .ii-pcal-rate i) { animation: none; }
+html[data-theme] .v2-root[data-design="landscape"] .ii-pane > .ii-card.ii-pattern-cal { background: transparent; border-color: transparent; box-shadow: none; padding: 14px 4px; }

@@ -5,7 +5,7 @@ import {HABIT_STAGES,habitStageAt} from "@/lib/personal-os/habit-stages.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
-import { ArrowsClockwise, CalendarCheck, ChartLineUp, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
+import { ArrowsClockwise, CalendarCheck, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
 import AppShell from "../app-shell";
 import CalendarSheet from "../calendar/calendar-sheet";
 import ThirtyDaysReport from "./thirty-days-report";
@@ -19,6 +19,7 @@ import { computeItemInsights, finishLine, habitLine, habitLinks, habitStrength, 
 import RecordDiscovery from "./record-discovery";
 import HabitTips from "./habit-tips";
 import { useTabSwipe } from "../tab-swipe";
+import { addDays } from "@/lib/personal-os/model.mjs";
 import "./item-insights.css";
 
 /**
@@ -40,6 +41,8 @@ type Miss = { date: string; itemId: string; causes: string[]; note: string | nul
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const md = (iso: string | null) => (iso ? `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}` : "–");
 const WD = ["월", "화", "수", "목", "금", "토", "일"]; // Mon … Sun
+const WD_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SUN_FIRST = ["일", "월", "화", "수", "목", "금", "토"];
 const motionOff = () => typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce");
 // The same day classes as the insights tab: 비·눈 ≥ 1 mm; 맑음 = sun for half the daylight or mean cloud ≤ 40 %.
@@ -225,8 +228,29 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const weekNames = sun ? SUN_FIRST : WD;
   const causeName = (key: string) => CAUSES.find(([k]) => k === key)?.[1] ?? "기타";
   const causeTotal = causes.reduce((n, c) => n + c.count, 0);
-  const maxWeek = Math.max(1, ...s.weeks.map(w => w.rate ?? 0));
   const order = sun ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+  // 패턴 캘린더 (2026-12-09, owner: "재밌는 데이터인데 더 한눈에… 캘린더도 재밌는데 월이 없네"): 요일별, 주별 달성률 and
+  // 전체 기록 become one weekday-aligned calendar — each column is a weekday (its rate as a bar on top), each row a week
+  // (its rate at the end, the running week marked as in progress), with the month written on the first day and each 1st.
+  const cells = new Map(s.grid.map(c => [c.date, c]));
+  const firstDay = s.grid[0]?.date, lastDay = s.grid.at(-1)?.date;
+  const calRows: Array<{ start: string; days: string[]; rate: number | null; done: number; scored: number; current: boolean }> = [];
+  if (firstDay && lastDay) for (let start = addDays(firstDay, -((new Date(`${firstDay}T00:00:00Z`).getUTCDay() - (sun ? 0 : 1) + 7) % 7)); start <= lastDay; start = addDays(start, 7)) {
+    const days = Array.from({ length: 7 }, (_, k) => addDays(start, k)), states = days.map(d => cells.get(d)?.state);
+    const done = states.filter(x => x === "done").length, scored = states.filter(x => x === "done" || x === "missed").length;
+    calRows.push({ start, days, done, scored, rate: scored ? Math.round((done / scored) * 100) : null, current: days.includes(today) });
+  }
+  const rated = s.weekday ? order.filter(i => s.weekday![i].days > 0 && s.weekday![i].rate !== null) : [];
+  const top = rated.length > 1 ? Math.max(...rated.map(i => s.weekday![i].rate!)) : null, low = rated.length > 1 ? Math.min(...rated.map(i => s.weekday![i].rate!)) : null;
+  const tone = (i: number) => top === null || low === null || top === low ? undefined : s.weekday![i].rate === top ? "best" : s.weekday![i].rate === low ? "worst" : undefined;
+  const dayNames = (list: number[]) => list.map(i => t(WD_EN[i], WD[i])).join(t(", ", "·"));
+  const strong = rated.filter(i => tone(i) === "best"), weak = rated.filter(i => tone(i) === "worst");
+  // Name the outlier, not a list: five strong days read as "only Monday lags".
+  const rhythm = top === null || low === null ? null : top - low < 25 ? t("Even across the week", "요일마다 고르게 지켜요")
+    : strong.length > 2 && weak.length <= 2 ? t(`Only ${dayNames(weak)} lags`, `${dayNames(weak)}요일만 약해요`)
+    : weak.length > 2 && strong.length <= 2 ? t(`Only ${dayNames(strong)} stands out`, `${dayNames(strong)}요일만 강해요`)
+    : t(`Strongest on ${dayNames(strong)}, weakest on ${dayNames(weak)}`, `${dayNames(strong)}요일에 강하고 ${dayNames(weak)}요일에 약해요`);
+  const monthOf = (date: string) => t(MONTH_EN[Number(date.slice(5, 7)) - 1], `${Number(date.slice(5, 7))}월`);
   let n = 0; const delay = () => ({ ["--d" as string]: `${(n++) * 70}ms` });
 
   const switchTab = (next: Tab) => { setTab(next); tabsRef.current?.scrollIntoView({ block: "nearest", behavior: motionOff() ? "auto" : "smooth" }); };
@@ -356,35 +380,28 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
           </div>
         </section>
 
-        {s.weekday && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-wd-h">
-          <div className="ii-row"><h2 id="ii-wd-h" className="ii-h"><Lightning size={16} weight="duotone" aria-hidden="true" />요일별</h2>
-            {s.bestDay && s.worstDay && s.bestDay.weekday !== s.worstDay.weekday && <span className="ii-meta">{WD[s.bestDay.weekday]}요일 강함 · {WD[s.worstDay.weekday]}요일 약함</span>}</div>
-          <ol className="ii-bars ii-bars-wd">{order.map((index, i) => { const w = s.weekday![index]; return <li key={index} data-best={s.bestDay?.weekday === index || undefined} data-worst={s.worstDay?.weekday === index || undefined} style={{ ["--h" as string]: `${Math.max(6, w.rate ?? 0)}%`, ["--i" as string]: i }}>
-            <span className="ii-bar-val v2-num">{w.rate ?? "–"}</span><span className="ii-bar" aria-hidden="true" /><span className="ii-bar-label">{WD[index]}</span>
-          </li>; })}</ol>
-        </section>}
-
         {causes.length > 0 && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-cause-h">
           <div className="ii-row"><h2 id="ii-cause-h" className="ii-h"><WarningCircle size={16} weight="duotone" aria-hidden="true" />놓친 이유</h2><span className="ii-meta v2-num">{causeTotal}번 기록</span></div>
           <div className="ii-cmps">{causes.slice(0, 4).map(c => <Compare key={c.cause} label={causeName(c.cause)} rate={Math.round((c.count / causeTotal) * 100)} days={undefined} tone="weak" />)}</div>
         </section>}
 
-        {s.weeks.length > 1 && <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-weeks-h">
-          <div className="ii-row"><h2 id="ii-weeks-h" className="ii-h"><ChartLineUp size={16} weight="duotone" aria-hidden="true" />주별 달성률</h2>
-            {s.trend && <span className="ii-pill v2-num" data-tone={s.trend.delta >= 0 ? "up" : "down"}>최근 2주 {s.trend.delta >= 0 ? "+" : ""}{s.trend.delta}%p</span>}</div>
-          <ol className="ii-bars" aria-label="주별 달성률">{s.weeks.map((w, i) => <li key={w.weekStart} style={{ ["--h" as string]: `${Math.max(6, Math.round(((w.rate ?? 0) / maxWeek) * 100))}%`, ["--i" as string]: i }}>
-            <span className="ii-bar-val v2-num">{w.rate}%</span><span className="ii-bar" aria-hidden="true" /><span className="ii-bar-label v2-num">{md(w.weekStart)}</span>
-          </li>)}</ol>
-        </section>}
-
-        <section className="ii-card ii-rise" style={delay()} aria-labelledby="ii-grid-h">
-          <div className="ii-row"><h2 id="ii-grid-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />전체 기록</h2><span className="ii-legend"><i data-state="done" />지킴<i data-state="missed" />놓침<i data-state="off" />쉼{weather&&<><i className="ii-cell-weather-legend"/>{t("Rain/snow","비·눈")}</>}</span></div>
-          <ol className="ii-cells" style={{ ["--cols" as string]: Math.min(10, s.grid.length) }}>{s.grid.map((c, i) => {
-            const miss = misses.find(m => m.date === c.date), w = weather?.[c.date];
-            return <li key={c.date} style={{ ["--i" as string]: Math.min(i, 60) }}><button type="button" data-state={c.state} disabled={c.state === "future"} onClick={() => setDay(c.date)} aria-label={`${md(c.date)} ${c.state === "done" ? "지킴" : c.state === "missed" ? "놓침" : c.state === "off" ? "쉬는 날" : c.state === "today" ? "오늘" : ""}${w && weatherGroup(w) === "wet" ? t(", rain or snow", ", 비·눈") : ""}${miss ? t(", missed reason recorded", ", 놓친 이유 기록") : ""}`}>
-              <span className="v2-num">{Number(c.date.slice(8))}</span>{miss && <i className="ii-cell-mark" aria-hidden="true" />}{w && weatherGroup(w) === "wet" && <i className="ii-cell-rain" aria-hidden="true" />}
-            </button></li>;
-          })}</ol>
+        <section className="ii-card ii-rise ii-pattern-cal" style={delay()} aria-labelledby="ii-grid-h">
+          <div className="ii-row"><h2 id="ii-grid-h" className="ii-h"><Flag size={16} weight="duotone" aria-hidden="true" />{t("Record by weekday and week", "요일·주별 기록")}</h2>
+            {s.trend && <span className="ii-pill v2-num" data-tone={s.trend.delta >= 0 ? "up" : "down"}>{t("Last 2 weeks", "최근 2주")} {s.trend.delta >= 0 ? "+" : ""}{s.trend.delta}%p</span>}</div>
+          {rhythm && <p className="ii-pcal-rhythm">{rhythm}</p>}
+          <div className="ii-cells ii-pcal">
+            {s.weekday && <>{order.map(i => { const w = s.weekday![i]; return <span key={`r${i}`} className="ii-pcal-rate" data-tone={tone(i)} style={{ ["--v" as string]: w.rate ?? 0 }} aria-label={t(`${WD_EN[i]} ${w.rate ?? "–"}%`, `${WD[i]}요일 ${w.rate ?? "–"}%`)}><b className="v2-num">{w.rate ?? "–"}</b><i aria-hidden="true" /></span>; })}<span aria-hidden="true" /></>}
+            {order.map(i => <span key={`n${i}`} className="ii-pcal-name" data-tone={s.weekday ? tone(i) : undefined} aria-hidden="true">{t(WD_EN[i], WD[i])}</span>)}<span className="ii-pcal-name" aria-hidden="true">{t("Week", "주간")}</span>
+            {calRows.map((row, r) => <div key={row.start} className="ii-pcal-row" style={{ display: "contents" }}>
+              {row.days.map((date, k) => { const c = cells.get(date); if (!c) return <span key={date} className="ii-pcal-cell" aria-hidden="true" />;
+                const miss = misses.find(m => m.date === c.date), w = weather?.[c.date], month = date === firstDay || date.endsWith("-01");
+                return <span key={date} className="ii-pcal-cell" style={{ ["--i" as string]: Math.min(r * 7 + k, 60) }}><button type="button" data-state={c.state} data-month={month || undefined} disabled={c.state === "future"} onClick={() => setDay(c.date)} aria-label={`${md(c.date)} ${c.state === "done" ? "지킴" : c.state === "missed" ? "놓침" : c.state === "off" ? "쉬는 날" : c.state === "today" ? "오늘" : ""}${w && weatherGroup(w) === "wet" ? t(", rain or snow", ", 비·눈") : ""}${miss ? t(", missed reason recorded", ", 놓친 이유 기록") : ""}`}>
+                  {month && <small>{monthOf(date)}</small>}<span className="v2-num">{Number(c.date.slice(8))}</span>{miss && <i className="ii-cell-mark" aria-hidden="true" />}{w && weatherGroup(w) === "wet" && <i className="ii-cell-rain" aria-hidden="true" />}
+                </button></span>; })}
+              {row.rate === null ? <span className="ii-pcal-week" aria-hidden="true" /> : <span className="ii-pcal-week" data-current={row.current || undefined} style={{ ["--w" as string]: `${row.rate}%` }} aria-label={t(`Week of ${md(row.start)}: ${row.rate}%${row.current ? ", in progress" : ""}`, `${md(row.start)} 주 ${row.rate}%${row.current ? ", 진행 중" : ""}`)}><b className="v2-num">{row.rate}<small>%</small></b><i aria-hidden="true" /></span>}
+            </div>)}
+          </div>
+          <span className="ii-legend ii-pcal-legend"><i data-state="done" />{t("Kept", "지킴")}<i data-state="missed" />{t("Missed", "놓침")}<i data-state="off" />{t("Off", "쉼")}{weather&&<><i className="ii-cell-weather-legend"/>{t("Rain/snow","비·눈")}</>}<i className="ii-pcal-legend-now" />{t("This week", "이번 주")}</span>
         </section>
       </div>}
 
