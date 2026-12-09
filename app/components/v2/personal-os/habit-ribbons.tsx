@@ -3,36 +3,38 @@ import {useEffect,useId,useRef} from 'react';
 import {useT} from '../settings/preferences';
 import {autoIconKey,ITEM_ICONS} from './item-icon';
 type Habit={label:string;rate:number|null};
-import {habitTrail,habitMarkerAt,RIBBON_VIEW as V} from '@/lib/ui/habit-ribbon.mjs';
+import {habitTrail,RIBBON_VIEW as V} from '@/lib/ui/habit-ribbon.mjs';
 const COLORS=[['#5a6251','#4a8c7b','#86c6b1'],['#625355','#997c76','#c3a494'],['#454e61','#517f98','#8bbbd2']];
 const glyph=(label:string)=>ITEM_ICONS[autoIconKey(label)??'target'].icon;
 /** Circular flight trails stop at each habit's actual completion; unknown space stays unpainted. */
 export default function HabitRibbons({items}:{items:Habit[]}){
  const id=useId(),t=useT(),shown=items.slice(0,3),root=useRef<HTMLSpanElement>(null);
- // Each marker rides its band's flight. The band's CSS animation only exists once the band is rendered: in the 자리잡는
- // 습관 chapter the sheet's <dialog> opens after this effect (2026-12-09, owner: "띠만 움직이고 끝 아이콘은 그대로"), so the
- // markers sync now, again on the next frame, and whenever a band's flight (re)starts.
+ // The band grows along its own arc with a round nose under the glyph (2026-12-09 owner: "띠 끝이 뾰족한데 둥근 아이콘에 맞는
+ // 상태에서 늘어나도록"). CSS times the flight via --habit-grow (eased 0 → 1, paused while waiting for scroll reveal, absent under
+ // reduced motion so it reads 1); each frame redraws the band at that share of its rate and puts the glyph on its nose. In the
+ // chapter sheet the <dialog> opens after this effect, so the loop restarts whenever a band's flight starts.
  useEffect(()=>{
   const el=root.current;if(!el)return;
-  const made=new Map<HTMLElement,{flight:Animation;animation:Animation}>();
-  const media=matchMedia('(prefers-reduced-motion: reduce)'),reduced=()=>media.matches||document.documentElement.dataset.motion==='reduce';
-  const finish=()=>{if(reduced())for(const {animation} of made.values())animation.finish();};
-  const sync=()=>{
-   for(const marker of el.querySelectorAll<HTMLElement>('.habit-ribbon-marker')){
-    const index=Number(marker.dataset.band),band=el.querySelectorAll('.habit-ribbon')[index],rate=Number(band?.getAttribute('data-habit-rate'));
-    const flight=band?.getAnimations().find(a=>a.effect?.getComputedTiming().iterations!==Infinity);
-    if(!flight||!Number.isFinite(rate)||rate<=0||made.get(marker)?.flight===flight)continue;
-    made.get(marker)?.animation.cancel();
-    const trail=habitTrail(rate,index),left=V.cx-V.radius+index*V.thickness,frames=Array.from({length:61},(_,step)=>{const point=habitMarkerAt(rate,index,left+(trail.endX-left)*step/60);return {left:`${point.x/V.width*100}%`,top:`${point.y/V.height*100}%`,offset:step/60};});
-    const timing=flight.effect!.getTiming(),animation=marker.animate(frames,{duration:timing.duration,delay:timing.delay,easing:getComputedStyle(band).animationTimingFunction,fill:'both'});
-    if(flight.currentTime!==null)animation.currentTime=flight.currentTime;if(flight.playState==='paused')animation.pause();made.set(marker,{flight,animation});
-   }
-   finish();
+  let frame=0;const last=new Map<Element,number>();
+  const draw=()=>{
+   frame=0;let moving=false;
+   el.querySelectorAll<SVGGElement>('.habit-ribbon').forEach((band,index)=>{
+    const rate=Number(band.getAttribute('data-habit-rate'));if(!Number.isFinite(rate)||rate<=0||!band.hasAttribute('data-habit-rate'))return;
+    const raw=parseFloat(getComputedStyle(band).getPropertyValue('--habit-grow')),share=Number.isFinite(raw)?Math.max(0,Math.min(1,raw)):1;
+    if(band.getAnimations().some(a=>a.playState==='running'))moving=true;
+    if(last.get(band)===share)return;last.set(band,share);
+    const trail=habitTrail(rate*share,index),surface=band.querySelector('.habit-ribbon-surface'),lines=band.querySelectorAll('.habit-ribbon-edge,.habit-ribbon-contour');
+    surface?.setAttribute('d',trail.surface);lines.forEach((line,n)=>line.setAttribute('d',trail.contours[n]??''));
+    const marker=el.querySelector<HTMLElement>(`.habit-ribbon-marker[data-band="${index}"]`);if(marker){marker.style.left=`${trail.x/V.width*100}%`;marker.style.top=`${trail.y/V.height*100}%`;}
+   });
+   if(moving)frame=requestAnimationFrame(draw);
   };
-  sync();const frame=requestAnimationFrame(sync);
-  el.addEventListener('animationstart',sync);
-  const settings=new MutationObserver(finish);settings.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});media.addEventListener('change',finish);
-  return()=>{cancelAnimationFrame(frame);el.removeEventListener('animationstart',sync);settings.disconnect();media.removeEventListener('change',finish);for(const {animation} of made.values())animation.cancel();};
+  const kick=()=>{if(!frame)frame=requestAnimationFrame(draw);};
+  draw();kick();
+  el.addEventListener('animationstart',kick);
+  const settings=new MutationObserver(kick);settings.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+  const states=new MutationObserver(kick);states.observe(el,{attributes:true,subtree:true,attributeFilter:['data-motion-state','data-scroll-reveal']});
+  return()=>{cancelAnimationFrame(frame);el.removeEventListener('animationstart',kick);settings.disconnect();states.disconnect();};
  },[items]);
  if(!shown.length)return <span className="insight-teaser-copy">{t('Your first small step','첫 실천을 기다려요')}</span>;
  return <span ref={root} className="habit-ribbons">

@@ -43,9 +43,12 @@ try{
   await c.addInitScript(()=>sessionStorage.setItem('culio-hard-later','1'));const p=await c.newPage();
   await p.goto(origin+`/projects/30days?id=${pid}&tab=insights`);await p.locator('.insight-teaser[data-topic="habits"]').first().waitFor();await p.waitForTimeout(1600);
   await p.locator('.insight-teaser[data-topic="habits"]').first().click();const rainbow=p.locator('.insight-chapter-detail .insight-habit-rainbow');await rainbow.waitFor();
-  const read=()=>rainbow.evaluate(el=>[...el.querySelectorAll('.habit-ribbon-marker')].map(m=>{const r=m.getBoundingClientRect(),a=m.getAnimations()[0];return {x:Math.round(r.left),y:Math.round(r.top),t:a?a.currentTime:null};}));
+  // Each icon rides its band's round nose (owner 2026-12-09 "둥근 아이콘에 맞는 상태에서 늘어나도록"): the band's painted front is
+  // the icon centre plus half a band, at every moment of the flight.
+  const read=()=>rainbow.evaluate(el=>{const plot=el.querySelector('.habit-ribbons-plot').getBoundingClientRect();return [...el.querySelectorAll('.habit-ribbon-marker')].map((m,i)=>{const r=m.getBoundingClientRect(),s=el.querySelectorAll('.habit-ribbon-surface')[i],b=s?.getAttribute('d')?s.getBBox():null,cx=(r.left+r.width/2-plot.left)/plot.width*320;return {x:Math.round(r.left),y:Math.round(r.top),nose:b?Math.abs(b.x+b.width-(cx+12)):null,size:r.width/plot.width*320};});});
   const early=await read();await rainbow.screenshot({path:`${out}/flight-early.png`});await p.waitForTimeout(250);await rainbow.screenshot({path:`${out}/flight-mid.png`});await p.waitForTimeout(2000);await rainbow.screenshot({path:`${out}/flight-done.png`});const late=await read();
-  assert.ok(early.every(m=>m.t!==null),'every end icon has its flight');
+  for(const m of [...early,...late])if(m.nose!==null)assert.ok(m.nose<1.5,`the band's round end sits under its icon (${m.nose})`);
+  assert.ok(late.every(m=>m.size>=24),'icons cover the whole band width');
   for(let i=0;i<late.length;i++)assert.ok(Math.hypot(late[i].x-early[i].x,late[i].y-early[i].y)>20,`icon ${i} travels with its band`);
   const ends=await rainbow.evaluate(el=>{const plot=el.querySelector('.habit-ribbons-plot').getBoundingClientRect();return [...el.querySelectorAll('.habit-ribbon-marker')].map(m=>{const r=m.getBoundingClientRect();return [(r.left+r.width/2-plot.left)/plot.width,(r.top+r.height/2-plot.top)/plot.height];});});
   const want=await rainbow.evaluate(el=>[...el.querySelectorAll('.habit-ribbon-marker')].map(m=>[parseFloat(m.style.left)/100,parseFloat(m.style.top)/100]));

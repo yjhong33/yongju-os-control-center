@@ -1058,7 +1058,7 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
 /* 잘 지킨 습관 (owner 2026-12-09): the tile's rainbow at full width inside the 자리잡는 습관 chapter. */
 .insight-habit-rainbow .habit-ribbons { margin-top: 4px; }
 .insight-habit-rainbow .habit-ribbons-plot { width: 100%; max-width: 360px; height: auto; aspect-ratio: 320 / 176; margin: 0 auto; container-type: inline-size; }
-.insight-habit-rainbow .habit-ribbon-marker { width: 26px; height: 26px; }
+.insight-habit-rainbow .habit-ribbon-marker { width: calc(7.5cqw + 3px); height: calc(7.5cqw + 3px); }
 .insight-habit-rainbow .habit-ribbon-axis { bottom: -20px; font-size: 11px; line-height: 14px; color: var(--v2-text-3); }
 .insight-habit-rainbow .habit-ribbon-labels { gap: 0; margin-top: 30px; }
 .insight-habit-rainbow .habit-ribbon-labels > span { gap: 10px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--v2-text); border-top: 1px solid var(--v2-line); }
