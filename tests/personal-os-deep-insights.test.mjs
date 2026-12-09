@@ -67,6 +67,12 @@ test('habit type opens after 14 recorded days and names the two highest scores',
   assert.equal(type.top, 'bounce');
   assert.equal(type.axes.find(a => a.id === 'bounce').value, 100);
   assert.ok(type.longest >= 4);
+  // Each score carries what it counted; the longest run names its habit.
+  const bounce = type.axes.find(a => a.id === 'bounce');
+  assert.ok(bounce.tries >= 3 && bounce.kept === bounce.tries);
+  const steady = type.axes.find(a => a.id === 'steady');
+  assert.equal(steady.value, Math.round((steady.kept / steady.tries) * 100));
+  assert.equal(type.longestLabel, 'b');
   assert.equal(habitType(record, { ...experiment, today: day(10) }).ready, false);
 });
 

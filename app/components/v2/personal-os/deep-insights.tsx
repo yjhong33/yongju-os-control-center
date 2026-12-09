@@ -2,6 +2,8 @@
 // Deeper insight bodies (2026-12-07; 핵심 습관 removed 2026-12-09): 고비 예측 · 습관 유형 · 골든 타임. Numbers come from
 // lib/personal-os/deep-insights.mjs; sentences are fixed templates. Section heads and locked states stay in the panels file.
 import type { dropoffCurve, habitType } from "@/lib/personal-os/deep-insights.mjs";
+import { useState } from "react";
+import { ArrowsClockwise, Footprints, SunHorizon, TrendUp, Waves, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import StreakContinuationChart from "./streak-continuation-chart";
 import { useT } from "../settings/preferences";
 
@@ -55,37 +57,70 @@ function typeLine(type: HabitType, t: (en: string, ko: string) => string) {
   }
 }
 
-/** 습관 유형: the type, a five-score radar and three totals. */
+const ICON: Record<AxisId, PhosphorIcon> = { steady: Footprints, flow: Waves, bounce: ArrowsClockwise, weekend: SunHorizon, recent: TrendUp };
+// What each score counted, in the person's own numbers (2026-12-09, owner: "밋밋… 설명이라도 있으면").
+function axisLine(id: AxisId, kept: number, tries: number, t: (en: string, ko: string) => string) {
+  switch (id) {
+    case "steady": return t(`Kept ${kept} of ${tries} check-ins`, `체크할 ${tries}번 중 ${kept}번 지켰어요`);
+    case "flow": return t(`The day after a kept day: ${kept} of ${tries} kept again`, `지킨 다음 날 ${tries}번 중 ${kept}번 또 지켰어요`);
+    case "bounce": return t(`The day after a miss: ${kept} of ${tries} back on track`, `놓친 다음 날 ${tries}번 중 ${kept}번 다시 지켰어요`);
+    case "weekend": return t(`Weekends: kept ${kept} of ${tries}`, `주말에 ${tries}번 중 ${kept}번 지켰어요`);
+    default: return t(`Last 7 days: kept ${kept} of ${tries}`, `최근 7일 ${tries}번 중 ${kept}번 지켰어요`);
+  }
+}
+
+/**
+ * 습관 유형: the type and where its name comes from (the two strongest scores, each giving one word), a five-score radar,
+ * and the five scores as a ranked list that says what each counted. Tapping a score lights it on the radar.
+ */
 export function HabitTypeBody({ type }: { type: HabitType }) {
   const t = useT();
+  const [focus, setFocus] = useState<AxisId | null>(type.top as AxisId | null);
   const W = 300, H = 236, cx = W / 2, cy = 122, R = 78;
   const P = (k: number, r: number) => { const a = (-90 + k * 72) * (Math.PI / 180); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   const poly = type.axes.map((a, k) => P(k, (R * (a.value ?? 0)) / 100).map(n => n.toFixed(1)).join(",")).join(" ");
+  const name = (id: AxisId) => t(AXIS[id].en, AXIS[id].ko);
+  const ranked = [...type.axes].sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+  const parts = type.top && type.second ? [{ id: type.top as AxisId, word: t(AXIS[type.top as AxisId].adj[0], AXIS[type.top as AxisId].adj[1]) }, { id: type.second as AxisId, word: t(AXIS[type.second as AxisId].noun[0], AXIS[type.second as AxisId].noun[1]) }] : [];
+  const valueOf = (id: AxisId) => type.axes.find(a => a.id === id)?.value ?? null;
   return <>
     <div className="v2-deep-type">
       <small>{t("Your type", "나의 유형")}</small>
-      <strong lang="ko">{typeName(type, t)}</strong>
+      <strong lang={t("en", "ko")}>{typeName(type, t)}</strong>
       <span>{typeLine(type, t)}</span>
     </div>
-    <figure className="v2-deep-radar" role="img" aria-label={type.axes.map(a => `${t(AXIS[a.id as AxisId].en, AXIS[a.id as AxisId].ko)} ${a.value ?? "–"}`).join(", ")}>
+    {parts.length === 2 && <ol className="v2-deep-type-parts" aria-label={t("Where the name comes from", "유형 이름이 나온 곳")}>{parts.map((part, i) => { const Icon = ICON[part.id]; return <li key={part.id} data-rank={i + 1}>
+      <Icon size={18} weight="duotone" aria-hidden="true" /><span><b>{i === 0 ? part.word.charAt(0).toUpperCase() + part.word.slice(1) : part.word}</b><small>{name(part.id)} <span className="v2-num">{valueOf(part.id)}</span></small></span>
+    </li>; })}</ol>}
+    <figure className="v2-deep-radar" role="img" aria-label={type.axes.map(a => `${name(a.id as AxisId)} ${a.value ?? "–"}`).join(", ")}>
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         {[0.25, 0.5, 0.75, 1].map(f => <polygon key={f} points={type.axes.map((_, k) => P(k, R * f).map(n => n.toFixed(1)).join(",")).join(" ")} className="v2-deep-web" data-outer={f === 1 || undefined} />)}
-        {type.axes.map((_, k) => { const [x, y] = P(k, R); return <line key={k} x1={cx} y1={cy} x2={x} y2={y} className="v2-deep-web" />; })}
-        <polygon points={poly} className="v2-deep-shape" />
+        {type.axes.map((a, k) => { const [x, y] = P(k, R); return <line key={k} x1={cx} y1={cy} x2={x} y2={y} className="v2-deep-web" data-focus={a.id === focus || undefined} />; })}
+        <g className="v2-deep-shape-g"><polygon points={poly} className="v2-deep-shape" /></g>
         {type.axes.map((a, k) => {
           const [x, y] = P(k, (R * (a.value ?? 0)) / 100), [lx, ly] = P(k, R + 26), on = a.id === type.top;
-          return <g key={a.id} data-on={on || undefined}>
-            <circle cx={x} cy={y} r={on ? 5 : 3.5} className="v2-deep-vertex" />
-            <text x={lx} y={ly - 2} textAnchor="middle" className="v2-deep-axis-name">{t(AXIS[a.id as AxisId].en, AXIS[a.id as AxisId].ko)}</text>
+          return <g key={a.id} data-on={on || undefined} data-second={a.id === type.second || undefined} data-focus={a.id === focus || undefined}>
+            <circle cx={x} cy={y} r={a.id === focus ? 6 : on ? 5 : 3.5} className="v2-deep-vertex" />
+            <text x={lx} y={ly - 2} textAnchor="middle" className="v2-deep-axis-name">{name(a.id as AxisId)}</text>
             <text x={lx} y={ly + 14} textAnchor="middle" className="v2-deep-axis-value">{a.value ?? "–"}</text>
           </g>;
         })}
       </svg>
     </figure>
+    <section className="v2-deep-forces" aria-labelledby="v2-deep-forces-h">
+      <h3 id="v2-deep-forces-h">{t("Five strengths", "다섯 가지 힘")}</h3>
+      <ul>{ranked.map(a => { const id = a.id as AxisId, Icon = ICON[id]; return <li key={id}>
+        <button type="button" aria-pressed={focus === id} data-on={id === type.top || undefined} data-second={id === type.second || undefined} onClick={() => setFocus(focus === id ? null : id)}>
+          <span className="v2-deep-force-icon"><Icon size={18} weight="duotone" aria-hidden="true" /></span>
+          <span className="v2-deep-force-text"><b>{name(id)}</b><small>{a.value === null ? t("Not enough records yet", "아직 기록이 적어요") : axisLine(id, a.kept, a.tries, t)}</small><i aria-hidden="true" style={{ ["--v" as string]: `${a.value ?? 0}%` }} /></span>
+          <span className="v2-deep-force-value v2-num">{a.value ?? "–"}</span>
+        </button>
+      </li>; })}</ul>
+    </section>
     <dl className="v2-deep-totals">
       <div><dt>{t("Recorded", "기록한 날")}</dt><dd className="v2-num">{type.recordedDays}<small>{t("d", "일")}</small></dd></div>
-      <div><dt>{t("Longest streak", "최장 연속")}</dt><dd className="v2-num">{type.longest}<small>{t("d", "일")}</small></dd></div>
-      <div><dt>{t("Completion", "달성률")}</dt><dd className="v2-num">{type.rate ?? "–"}<small>%</small></dd></div>
+      <div><dt>{t("Longest streak", "최장 연속")}</dt><dd className="v2-num">{type.longest}<small>{t("d", "일")}</small></dd>{type.longestLabel && <dd className="v2-deep-totals-who" lang="ko">{type.longestLabel}</dd>}</div>
+      <div><dt>{t("Times kept", "지킨 횟수")}</dt><dd className="v2-num">{type.done}<small>{t("×", "번")}</small></dd></div>
     </dl>
   </>;
 }

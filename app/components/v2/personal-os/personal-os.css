@@ -1146,3 +1146,39 @@ html[data-theme] .v2-root .record-discovery .discovery-foot .discovery-open::bef
 .streak-chart-risk:not([data-risk]) text { fill: var(--v2-text); }
 .streak-chart-risk .streak-chart-pick-note { font: 500 10.5px var(--v2-font); fill: var(--v2-text-2); }
 .streak-chart-observation[data-selected]:not([data-risk]) circle { fill: var(--v2-text); stroke: color-mix(in srgb, var(--at-blue) 45%, transparent); stroke-width: 7; paint-order: stroke; }
+
+/* 습관 유형 explained (2026-12-09, owner: "밋밋… 이게 최선인지… 설명이라도"): the name's two words come from the two strongest
+   scores (gold = first, mint = second); the five scores are a ranked list saying what each counted; a tapped score lights on
+   the radar. 지킨 횟수 replaces 달성률, which repeated 꾸준함; 최장 연속 names its habit. */
+.v2-deep-type-parts { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.v2-deep-type-parts li { --c: var(--v2-warm); display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--c) 10%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
+.v2-deep-type-parts li[data-rank="2"] { --c: var(--v2-primary); }
+.v2-deep-type-parts li > svg { flex: none; color: var(--c); }
+.v2-deep-type-parts li > span { display: flex; flex-direction: column; min-width: 0; }
+.v2-deep-type-parts b { font-size: 15px; line-height: 21px; font-weight: 500; color: var(--v2-text); word-break: keep-all; }
+.v2-deep-type-parts small { font-size: 12px; line-height: 17px; color: var(--v2-text-2); }
+.v2-deep-type-parts small .v2-num { color: var(--c); font-weight: 600; }
+.v2-deep-radar g[data-second] > .v2-deep-vertex { fill: var(--v2-primary); stroke: color-mix(in srgb, var(--v2-primary) 35%, transparent); stroke-width: 5; paint-order: stroke; }
+.v2-deep-radar line[data-focus] { stroke: color-mix(in srgb, var(--v2-text) 45%, transparent); stroke-dasharray: 3 3; }
+.v2-deep-radar g[data-focus] > .v2-deep-axis-name { fill: var(--v2-text); font-weight: 600; }
+.v2-deep-radar .v2-deep-vertex { transition: r 200ms var(--v2-ease); }
+.v2-deep-shape-g { transform-origin: 150px 122px; transform-box: view-box; animation: radar-grow 800ms cubic-bezier(.2, .8, .2, 1) 120ms both; }
+.v2-deep-forces { display: flex; flex-direction: column; gap: 6px; }
+.v2-deep-forces h3 { margin: 4px 0 0; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--v2-text-2); }
+.v2-deep-forces ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--v2-line); }
+.v2-deep-forces li + li { border-top: 1px solid var(--v2-line); }
+.v2-deep-forces button { --c: var(--v2-text-2); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 2px; border: 0; background: none; color: var(--v2-text); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; border-radius: 10px; }
+.v2-deep-forces button[data-on] { --c: var(--v2-warm); }
+.v2-deep-forces button[data-second] { --c: var(--v2-primary); }
+.v2-deep-forces button[aria-pressed="true"] { background: rgb(213 232 233 / .05); }
+.v2-deep-forces button:focus-visible { outline: 2px solid var(--v2-primary); outline-offset: 2px; }
+.v2-deep-force-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.v2-deep-force-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v2-deep-force-text b { font-size: 15px; line-height: 20px; font-weight: 500; }
+.v2-deep-force-text small { font-size: 12.5px; line-height: 18px; color: var(--v2-text-2); word-break: keep-all; }
+.v2-deep-force-text i { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: linear-gradient(var(--c), var(--c)) 0 0 / var(--v) 100% no-repeat, rgb(213 232 233 / .1); }
+.v2-deep-force-value { flex: none; min-width: 32px; text-align: right; font-size: 20px; line-height: 24px; font-weight: 300; color: var(--c); }
+.v2-deep-forces button:not([data-on]):not([data-second]) .v2-deep-force-value { color: var(--v2-text); }
+.v2-deep-totals dd.v2-deep-totals-who { margin: 0; font-size: 11.5px; line-height: 15px; font-weight: 400; letter-spacing: 0; color: var(--v2-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .v2-deep-shape-g { animation: none; } .v2-deep-radar .v2-deep-vertex { transition: none; } }
+html[data-motion="reduce"] .v2-deep-shape-g { animation: none; }
