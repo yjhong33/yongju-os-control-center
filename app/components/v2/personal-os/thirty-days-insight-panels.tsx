@@ -25,6 +25,9 @@ import { useT } from "../settings/preferences";
 
 // 예시 보기 (VALUE-PREVIEW-02, 2026-11-29): a locked insight opens the same panels filled with the fictional demo records.
 // Loaded on demand so the fixture stays out of the first screen; the example copy never shows these buttons again.
+/** Whole-round keep rate per habit, handed to a render-prop tail (the 다음 라운드 보관함 tile). */
+export type RoundRate = { itemId: string; label: string; rate: number | null };
+export type InsightTail = ReactNode | ((rates: RoundRate[]) => ReactNode);
 const ExampleInsights = lazy(() => import("./thirty-days-example"));
 export type ExampleFocus = "trend" | "weekday" | "recovery" | "streak";
 // computeThirtyDayInsights compares the last 3 recorded days with the 3 before once 4 days are recorded.
@@ -75,7 +78,7 @@ function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string;
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic,tail}:{tail?:ReactNode;view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:HardTodayHandler;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic,tail}:{tail?:InsightTail;view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:HardTodayHandler;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
@@ -134,6 +137,8 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   // Deeper insights (2026-12-07): 고비 예측 and 습관 유형 always read the whole record; 잘 지킨 습관 follows the period.
   const span = useMemo(() => ({ startDate: experiment.startDate, endDate: experiment.endDate, today }), [experiment.startDate, experiment.endDate, today]);
   const ranked = useMemo(() => [...items].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1)), [items]);
+  // The 다음 라운드 보관함 recommends from the whole round, whatever period the chips show (2026-12-09).
+  const roundRates = useMemo<RoundRate[]>(() => (period === "all" ? items : computeThirtyDayInsights(span, record, { period: "all", baseItemId: base, activeItemIds: activeIds }).items).map(i => ({ itemId: i.itemId, label: i.label, rate: i.rate })), [period, items, span, record, base, activeIds]);
   const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
   const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
   // 다시 시작하는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
@@ -175,7 +180,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)},pause:{pauses:pause.pauses,typical:pause.typical,buckets:pause.buckets}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} tail={tail} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)},pause:{pauses:pause.pauses,typical:pause.typical,buckets:pause.buckets}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} tail={typeof tail === "function" ? tail(roundRates) : tail} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
     {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
       {periodButtons}
     </div>}

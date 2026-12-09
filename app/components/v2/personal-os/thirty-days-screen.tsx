@@ -625,7 +625,7 @@ function ThirtyDaysScreen() {
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
-        <ThirtyDaysInsights tail={<NextRoundTile projectId={projectId} view={view} name={name} today={today} />} onHardToday={markHardToday} onReflectionSaved={(savedDate,reflection)=>{
+        <ThirtyDaysInsights tail={rates => <NextRoundTile projectId={projectId} view={view} name={name} today={today} rates={rates} />} onHardToday={markHardToday} onReflectionSaved={(savedDate,reflection)=>{
           if(reflectionProject.current!==projectId)return;
           const cached=dayCache.current.get(savedDate);if(cached?.experiment.id===projectId)dayCache.current.set(savedDate,{...cached,reflection});
           if(selectedDate.current===savedDate){

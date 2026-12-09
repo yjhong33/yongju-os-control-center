@@ -547,14 +547,28 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-stack .ii-head .ii-title 
 .next-round-plan h3 { font-size:21px; line-height:29px; font-weight:400; margin:4px 0 0; }
 .round-count { font-size:13px; color:var(--v2-primary); background:rgb(143 190 171 / .1); padding:7px 10px; border-radius:99px; }
 .round-draft-state { margin:0; font-size:11px; color:var(--v2-text-3); }
-.round-candidates,.round-more ul { list-style:none; padding:0; margin:0; }
+.round-candidates,.round-shelf ul { list-style:none; padding:0; margin:0; }
 .round-candidates { border:1px solid var(--v2-line); border-radius:18px; background:rgb(35 58 63 / .4); overflow:hidden; }
-.round-candidates li,.round-more li { display:flex; align-items:center; gap:8px; min-height:52px; padding:4px 10px; }
-.round-candidates li+li,.round-more li+li { border-top:1px solid var(--v2-line); }
-.round-candidates li > span,.round-more li > span { flex:1; min-width:0; font-size:14px; line-height:21px; overflow-wrap:anywhere; }
+.round-candidates li,.round-shelf li { display:flex; align-items:center; gap:10px; min-height:52px; padding:4px 6px 4px 12px; }
+.round-candidates li+li,.round-shelf li+li { border-top:1px solid var(--v2-line); }
+.round-candidates li > span:not(.round-rate),.round-shelf li > span:not(.round-rate) { flex:1; min-width:0; font-size:14px; line-height:21px; overflow-wrap:anywhere; }
+.round-candidates li > span:not(.round-rate) { padding-block:8px; }
 .next-round-plan input { font:inherit; font-size:16px; color:var(--v2-text); min-width:0; border:1px solid var(--v2-input-line); border-radius:12px; background:rgb(21 42 47 / .7); min-height:44px; padding:8px 10px; }
 .round-candidates input { flex:1; width:100%; background:transparent; border-color:transparent; padding:8px 4px; }
-.round-more summary { min-height:44px; display:flex; align-items:center; color:#b1cdc2; font-size:13px; cursor:pointer; }
+.round-rate { flex:none; font-size:12px; line-height:16px; color:var(--v2-text-2); padding:3px 8px; border-radius:99px; background:rgb(213 232 233 / .07); }
+.round-rate[data-kept] { color:var(--v2-primary); background:rgb(143 190 171 / .12); }
+.round-empty { margin:0; padding:14px 12px; font-size:13px; color:var(--v2-text-3); border:1px dashed var(--v2-line); border-radius:18px; text-align:center; }
+.round-shelf { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.round-shelf h4 { margin:6px 0 0; font-size:13px; line-height:19px; font-weight:500; color:var(--v2-text-2); }
+.round-shelf ul { border-top:1px solid var(--v2-line); border-bottom:1px solid var(--v2-line); }
+.round-shelf li { padding-left:2px; padding-right:0; }
+.round-shelf .round-empty { border-style:solid; }
+.round-areas { flex-wrap:wrap; }
+.round-add-btn { flex:none; display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px 0 9px; border:1px solid color-mix(in srgb, var(--v2-primary) 38%, transparent); border-radius:99px; background:transparent; color:var(--v2-primary); font:inherit; font-size:13px; cursor:pointer; touch-action:manipulation; position:relative; }
+.round-add-btn::after { content:""; position:absolute; inset:-4px; }
+.round-add-btn:active:not(:disabled) { background:var(--v2-primary-soft); }
+.round-add-btn:disabled { opacity:.42; cursor:default; }
+.round-add-btn:focus-visible { outline:2px solid var(--v2-primary); outline-offset:2px; }
 .round-add { display:flex; align-items:center; gap:8px; }
 .round-add input { flex:1; width:100%; }
 .round-review-fields { display:flex; flex-direction:column; gap:12px; }
@@ -710,3 +724,7 @@ html[data-motion="reduce"] .pattern-record-dates button > span { transition:none
 html { scrollbar-gutter:stable; }
 html:has(dialog:modal), body:has(dialog:modal) { overflow:hidden; overscroll-behavior:none; }
 dialog:modal { overscroll-behavior:contain; }
+/* 보관함 basket (2026-12-09): saved names edit inline with no field box; the start button stays pinned like a cart's checkout bar. */
+html[data-theme] .v2-root .round-candidates input { background:transparent!important; box-shadow:none; }
+html[data-theme] .v2-root .round-candidates input:not(:focus-visible) { border-color:transparent; }
+.next-round-plan footer { position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); z-index:1; margin:0 -20px calc(-20px - env(safe-area-inset-bottom)); padding:12px 20px calc(16px + env(safe-area-inset-bottom)); background:var(--na-sheet); border-top:1px solid var(--v2-line); }

@@ -4,10 +4,11 @@ import {ChevronRight} from 'lucide-react';
 import NextRoundPlan,{readRoundDraft} from './next-round-plan';
 import CalendarSheet from '../calendar/calendar-sheet';
 import type {ThirtyDayView} from './thirty-days-data';
+import type {RoundRate} from './thirty-days-insight-panels';
 import {useT} from '../settings/preferences';
 
 /** 다음 라운드 보관함 as the last insight tile (owner 2026-12-08): shown once something is saved, opening the same plan sheet. */
-export default function NextRoundTile({projectId,view,name,today}:{projectId:string;view:ThirtyDayView;name:string;today:string}){
+export default function NextRoundTile({projectId,view,name,today,rates}:{projectId:string;view:ThirtyDayView;name:string;today:string;rates?:RoundRate[]}){
  const t=useT(),[labels,setLabels]=useState<string[]>([]),[open,setOpen]=useState(false);
  useEffect(()=>{
   const read=()=>setLabels(readRoundDraft(projectId)?.items.map(item=>item.label)??[]);
@@ -25,6 +26,6 @@ export default function NextRoundTile({projectId,view,name,today}:{projectId:str
    <ul className="round-draft-tile-list">{shown.map((label,i)=><li key={i}>{label}</li>)}{more>0&&<li className="v2-num">+{more}</li>}</ul>
    <span className="insight-teaser-open" aria-hidden="true"><ChevronRight size={16}/></span>
   </button>
-  {open&&<CalendarSheet label={t('Next round','다음 라운드')} onClose={()=>setOpen(false)}><NextRoundPlan projectId={projectId} name={name} today={today} endDate={view.experiment.endDate} items={candidates} onClose={()=>setOpen(false)}/></CalendarSheet>}
+  {open&&<CalendarSheet label={t('Next round','다음 라운드')} onClose={()=>setOpen(false)}><NextRoundPlan projectId={projectId} name={name} today={today} endDate={view.experiment.endDate} items={candidates} rates={rates} onClose={()=>setOpen(false)}/></CalendarSheet>}
  </>;
 }
