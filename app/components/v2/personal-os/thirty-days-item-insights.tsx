@@ -5,13 +5,14 @@ import {HABIT_STAGES,habitStageAt} from "@/lib/personal-os/habit-stages.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
-import { ArrowsClockwise, CalendarCheck, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
+import { ArrowsClockwise, CalendarCheck, CaretDown, Clock, CloudRain, Compass, Fire, Flag, Lightning, LinkSimple, NotePencil, Snowflake, Sun, Cloud, Target, Trophy, WarningCircle } from "@phosphor-icons/react/ssr";
 import AppShell from "../app-shell";
 import CalendarSheet from "../calendar/calendar-sheet";
 import ThirtyDaysReport from "./thirty-days-report";
 import { usePrefs, useT } from "../settings/preferences";
 import { ItemIcon } from "./item-icon";
-import ItemMenu from "./item-actions";
+import ItemMenu, { itemInsightsHref } from "./item-actions";
+import { TARGET_RATE } from "@/lib/personal-os/thirty-days-insights.mjs";
 import { CAUSES } from "./thirty-days-misses";
 import { challengeHref, EVERY_DAY, thirtyDaysApi, type ThirtyDaysInsightsResponse } from "./thirty-days-data";
 import { cameFrom, forgetChallenge, readChallenge, rememberedChallenge, type ChallengeRead } from "./item-insights-data";
@@ -36,6 +37,8 @@ import "./item-insights.css";
  * insights record, daily weather and reflections — no new API and no model call.
  */
 type Tab = "glance" | "pattern" | "next";
+// Switching habit from the title keeps the tab being read (2026-12-09): the screen remounts per habit, so it is carried over.
+let carriedTab: Tab | null = null;
 type DayWeather = { code: number; tempMax: number; tempMin: number; precipitationMm: number; sunshineHours: number | null; daylightHours: number | null; cloudCoverMean: number | null };
 type Miss = { date: string; itemId: string; causes: string[]; note: string | null };
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
@@ -152,7 +155,8 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const [planning, setPlanning] = useState(false);
   const sun = usePrefs().weekStart === "sun";
   const [projectId, setProjectId] = useState(given);
-  const [tab, setTab] = useState<Tab>("glance");
+  const [tab, setTab] = useState<Tab>(() => { const kept = carriedTab; carriedTab = null; return kept ?? "glance"; });
+  const [switching, setSwitching] = useState(false);
   const shape = (read: ChallengeRead) => {
     const row = read.insights.record.items.find(i => i.itemId === itemId);
     const listed = (read.view.listItems ?? []).find(i => i.id === itemId);
@@ -229,6 +233,7 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
   const causeName = (key: string) => CAUSES.find(([k]) => k === key)?.[1] ?? "기타";
   const causeTotal = causes.reduce((n, c) => n + c.count, 0);
   const order = sun ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+  const habits = (data.view.listItems ?? data.view.items).map(i => ({ id: i.id, label: i.label, rate: data.insights.items.find(x => x.itemId === i.id)?.rate ?? null }));
   // 패턴 캘린더 (2026-12-09, owner: "재밌는 데이터인데 더 한눈에… 캘린더도 재밌는데 월이 없네"): 요일별, 주별 달성률 and
   // 전체 기록 become one weekday-aligned calendar — each column is a weekday (its rate as a bar on top), each row a week
   // (its rate at the end, the running week marked as in progress), with the month written on the first day and each 1st.
@@ -262,7 +267,8 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       <header className="ii-head ii-rise" style={delay()}>
         <span className="ii-head-icon" aria-hidden="true"><ItemIcon label={data.label} id={itemId} size={22} /></span>
         <div className="ii-head-text">
-          <h1 className="ii-title" lang="ko">{data.label}</h1>
+          {/* The title opens the challenge's other habits (2026-12-09, owner: "습관 제목에서도 눌러서 다른 습관 바로 볼 수 있게"). */}
+          <h1 className="ii-title" lang="ko">{habits.length > 1 ? <button type="button" className="ii-title-switch" aria-haspopup="dialog" aria-expanded={switching} aria-label={t(`${data.label}, see another habit`, `${data.label}, 다른 습관 보기`)} onClick={() => setSwitching(true)}>{data.label}<CaretDown size={15} weight="bold" aria-hidden="true" /></button> : data.label}</h1>
           <p className="ii-sub v2-num">{data.title} · {md(data.startDate)}–{md(data.endDate)}</p>
         </div>
         <ItemMenu projectId={projectId} insights={false} item={{ id: itemId, label: data.label, weekdays: data.weekdays }} onChanged={() => { setReload(k => k + 1); }} />
@@ -429,6 +435,14 @@ export default function ItemInsightsScreen({ projectId: given, itemId }: { proje
       <button type="button" className="v2-btn ii-back-btn" onClick={() => router.push(challengeHref(projectId))}>챌린지로 돌아가기</button>
     </div>
 
+    {switching && <CalendarSheet label={t("Other habits", "다른 습관 보기")} onClose={() => setSwitching(false)}>
+      <section className="ii-switch" aria-labelledby="ii-switch-h"><h3 id="ii-switch-h">{data.title}</h3>
+        <ul>{habits.map(h => <li key={h.id}><button type="button" aria-current={h.id === itemId ? "page" : undefined} onClick={() => { setSwitching(false); if (h.id === itemId) return; carriedTab = tab; router.replace(itemInsightsHref(projectId, h.id)); }}>
+          <span className="round-ring" data-kept={h.rate !== null && h.rate >= TARGET_RATE || undefined} style={{ ["--p" as string]: h.rate ?? 0 }}><ItemIcon label={h.label} id={h.id} size={17} /></span>
+          <span className="ii-switch-label" lang="ko">{h.label}</span><span className="ii-switch-rate v2-num">{h.rate === null ? "–" : `${h.rate}%`}</span>{h.id === itemId ? <Check size={16} aria-hidden="true" className="ii-switch-check" /> : <span className="ii-switch-check" aria-hidden="true" />}
+        </button></li>)}</ul>
+      </section>
+    </CalendarSheet>}
     {planning && <CalendarSheet label={t("Next round", "다음 라운드")} onClose={() => setPlanning(false)}><ThirtyDaysReport projectId={projectId} view={data.view} name={data.title ?? data.label} today={today} prepareNext seedItemId={itemId} onClose={()=>setPlanning(false)} /></CalendarSheet>}
     {day && <CalendarSheet label={`${md(day)} 기록`} onClose={() => setDay(null)} className="ii-day-sheet">
       <div className="ii-day">
