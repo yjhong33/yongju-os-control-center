@@ -256,11 +256,11 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       {recovery.rate === null && pause.pauses === 0 ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : (() => {
         const shown = focusPause ?? pause, open = focusPause?.open ?? 0;
         return <>
-          <div className="v2-30d-recovery">
+          <div className="insight-recovery-lead"><div className="v2-30d-recovery">
             <strong className="v2-num" data-level={shown.typical !== null && shown.typical <= 1 ? "high" : "low"}>{shown.typical ?? "–"}{shown.typical !== null && <small>{t(shown.typical === 1 ? " day" : " days", "일")}</small>}</strong>
             <span>{shown.typical === null ? t("No pause has ended yet.", "아직 쉬었다가 다시 시작한 기록이 없어요.") : shown.typical === 1 ? t("After a miss you usually start again the next day.", "놓쳐도 보통 다음 날 바로 다시 시작해요.") : t(`After a miss you usually rest ${shown.typical} days, then start again.`, `놓치면 보통 ${shown.typical}일 쉬고 다시 시작해요.`)}</span>
           </div>
-          {shown.pauses > 0 && <PauseBars buckets={shown.buckets} typical={shown.typical} />}
+          {shown.pauses > 0 && <PauseBars buckets={shown.buckets} typical={shown.typical} />}</div>
           <dl className="insight-return-facts">
             <div><dt>{t("Next day","다음 날 바로")}</dt><dd className="v2-num">{focusNext?.rate ?? "–"}{focusNext?.rate != null && <small>%</small>} <span>({focusNext?.recovered ?? 0}/{focusNext?.cases ?? 0})</span></dd></div>
             <div><dt>{t("Pauses","쉰 횟수")}</dt><dd className="v2-num">{shown.pauses}<small>{t("×","번")}</small></dd></div>
@@ -274,8 +274,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
     <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
-      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Which day is hard", "며칠째가 고비일까")} · ${focusPause.label}` : t("Which day is hard", "며칠째가 고비일까")} icon={Mountains} tone="amber" aside={focusDrop.risk ? <span className="v2-30d-sub v2-num">{t(`Day ${focusDrop.risk.day}`, `${focusDrop.risk.day}일째`)}</span> : undefined} />
-      <p className="v2-30d-sub v2-num">{t('Project period','프로젝트 기간')} · {experiment.startDate.replaceAll('-','.')}–{experiment.endDate.replaceAll('-','.')}</p>
+      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Which day is hard", "며칠째가 고비일까")} · ${focusPause.label}` : t("Which day is hard", "며칠째가 고비일까")} icon={Mountains} tone="amber" aside={<span className="v2-30d-sub v2-num insight-dropoff-period" aria-label={t(`Project period ${experiment.startDate} to ${experiment.endDate}`, `프로젝트 기간 ${experiment.startDate}부터 ${experiment.endDate}까지`)}>{short(experiment.startDate)}–{short(experiment.endDate)}</span>} />
       {focusDrop.points.length >= 2 ? <DropoffBody curve={focusDrop}/>
         : <Gate label={habitFocus ? t("Shows once this habit's streaks add up.", "이 습관의 이어진 기록이 더 쌓이면 보여드려요.") : t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
 

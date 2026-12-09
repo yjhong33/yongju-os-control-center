@@ -23,8 +23,11 @@ export default function StreakContinuationChart({points,riskDay}:{points:StreakP
  useEffect(()=>setPicked(null),[riskDay,points.map(p=>`${p.day}:${p.tries}:${p.kept}`).join()]);
  const drag=useRef<{id:number;x:number;y:number;lock:'x'|'y'|null}|null>(null);
  if(!points.length)return null;
- const W=320,H=170,left=30,right=308,top=18,bottom=130,first=points[0].day,last=Math.max(first+1,points.at(-1)!.day),span=last-first;
- const X=(day:number)=>left+(day-first)/span*(right-left),Y=(rate:number)=>bottom-rate/100*(bottom-top),broke=(p:StreakPoint)=>100-p.rate;
+ const W=320,H=136,left=30,right=308,top=18,bottom=112,first=points[0].day,last=Math.max(first+1,points.at(-1)!.day),span=last-first;
+ const broke=(p:StreakPoint)=>100-p.rate,ceil=Math.max(...points.map(broke))<=50?50:100;
+ // Compact (owner 2026-12-09 "여백이 많은데 컴팩트하게"): when every day broke at most half the time the scale tops at 50%, so the
+ // line fills the short plot instead of hugging the floor under an empty 100% band.
+ const X=(day:number)=>left+(day-first)/span*(right-left),Y=(rate:number)=>bottom-rate/ceil*(bottom-top);
  const xy=points.map(p=>[X(p.day),Y(broke(p))] as [number,number]),line=smooth(xy),area=`${line}L${xy.at(-1)![0].toFixed(1)},${bottom}L${xy[0][0].toFixed(1)},${bottom}Z`;
  const step=span<=8?1:span<=16?2:span<=30?5:10,ticks=[...new Set([first,...Array.from({length:Math.floor(span/step)+1},(_,i)=>first+i*step).filter(d=>d>first&&last-d>=step*.6),last])];
  const index=Math.max(0,points.findIndex(p=>p.day===(picked??home))),sel=points[index],isRisk=sel.day===riskDay;
@@ -41,7 +44,7 @@ export default function StreakContinuationChart({points,riskDay}:{points:StreakP
   onPointerCancel={()=>{drag.current=null;}}>
   <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
    <defs><linearGradient id={`sc-fill-${gid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--at-blue)" stopOpacity=".38"/><stop offset="1" stopColor="var(--at-blue)" stopOpacity="0"/></linearGradient></defs>
-   {[0,25,50,75,100].map(rate=><g key={rate}><line className="streak-chart-grid" data-major={rate%50===0||undefined} x1={left} x2={right} y1={Y(rate)} y2={Y(rate)}/>{rate%50===0&&<text className="streak-chart-axis" x={left-6} y={Y(rate)+3.5} textAnchor="end">{rate}%</text>}</g>)}
+   {[0,.25,.5,.75,1].map(f=>f*ceil).map((rate,i)=><g key={rate}><line className="streak-chart-grid" data-major={i%2===0||undefined} x1={left} x2={right} y1={Y(rate)} y2={Y(rate)}/>{i%2===0&&<text className="streak-chart-axis" x={left-6} y={Y(rate)+3.5} textAnchor="end">{rate}%</text>}</g>)}
    <text className="streak-chart-axis streak-chart-y-title" x={0} y={top-11}>{t('Broke','끊긴 비율')}</text>
    <line className="streak-chart-base" x1={left} x2={right} y1={bottom} y2={bottom}/>
    {ticks.map(day=><g key={day}><line className="streak-chart-tick" x1={X(day)} x2={X(day)} y1={bottom} y2={bottom+4}/><text className="streak-chart-axis" data-risk={day===riskDay||undefined} data-selected={day===sel.day||undefined} x={X(day)} y={bottom+17} textAnchor={day===first?'start':day===last?'end':'middle'}>{t(`Day ${day}`,`${day}일째`)}</text></g>)}
