@@ -1201,3 +1201,9 @@ html[data-motion="reduce"] .v2-deep-shape-g { animation: none; }
 html[data-theme] .v2-root[data-design="landscape"] .insight-chapter-detail .insight-recovery-chapter { padding-bottom: 4px; }
 html[data-theme] .v2-root[data-design="landscape"] .insight-chapter-detail .insight-recovery-chapter + .v2-deep-panel { padding-top: 10px; }
 .insight-chapter-detail .streak-continuation-chart { margin: 2px 0 0; }
+
+/* 자리잡는 습관 tile (owner 2026-12-09, photo: icons at 100% and 93% overlapped the "100%" label): no 0%/100% labels, and each
+   end icon is the band's width (+1px to cover its round nose), so neighbouring habits at close rates no longer collide. */
+.insight-teaser[data-topic="habits"] .habit-ribbons-plot .habit-ribbon-marker { width: calc(7.5cqw + 1px); height: calc(7.5cqw + 1px); border-width: .5px; }
+.insight-teaser[data-topic="habits"] .habit-ribbons-plot .habit-ribbon-marker > svg { width: 62%; height: 62%; }
+.insight-habit-rainbow .habit-ribbon-labels { margin-top: 18px; }

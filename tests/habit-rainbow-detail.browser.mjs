@@ -34,7 +34,9 @@ try{
   assert.equal(await detail.locator('section[data-insight="habits"]').first().evaluate(e=>e.classList.contains('insight-habit-rainbow')),true,'rainbow opens the chapter');
   const box=await rainbow.locator('.habit-ribbons-plot').boundingBox();assert.ok(box.width>=Math.min(300,width-80),'rainbow is large in the chapter');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  const overlap=await rainbow.evaluate(el=>{const last=[...el.querySelectorAll('.habit-ribbon-axis')].pop().getBoundingClientRect();return [...el.querySelectorAll('.habit-ribbon-marker')].some(m=>{const r=m.getBoundingClientRect();return r.right>last.left&&r.left<last.right&&r.bottom>last.top&&r.top<last.bottom;});});assert.equal(overlap,false,'100% label clear of the markers');
+  // No 0%/100% labels, and no two end icons overlap (owner 2026-12-09: "겹치는데 해결… 100% 표시가 없어도 될 것 같아").
+  assert.equal(await rainbow.locator('.habit-ribbon-axis').count(),0,'axis labels removed');
+  const overlap=await rainbow.evaluate(el=>{const r=[...el.querySelectorAll('.habit-ribbon-marker')].map(m=>m.getBoundingClientRect());return r.some((a,i)=>r.some((b,k)=>k>i&&Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)<(a.width+b.width)/2-1));});assert.equal(overlap,false,'end icons do not overlap');
   await p.waitForTimeout(500);await p.screenshot({path:`${out}/${width}${large?'-L':''}${en?'-en':''}.png`});
   assert.deepEqual(errors,[]);await c.close();
  }

@@ -45,8 +45,7 @@ export default function HabitRibbons({items}:{items:Habit[]}){
     {trail.surface&&<><path className="habit-ribbon-surface" d={trail.surface} fill={`url(#${id}-band-${i})`}/>{trail.contours.map((d,n)=><path key={n} d={d} className={n===0||n===4?'habit-ribbon-edge':'habit-ribbon-contour'}/>)}</>}
    </g>;})}
   </svg>
-  {shown.map((item,i)=>{const trail=habitTrail(item.rate,i);if(!trail.known)return null;const Icon=glyph(item.label);return <i key={i} className="habit-ribbon-marker" data-band={i} aria-hidden="true" style={{left:`${trail.x/V.width*100}%`,top:`${trail.y/V.height*100}%`}}><Icon size={15} weight="light"/></i>;})}
-  <span className="habit-ribbon-axis" aria-hidden="true">0%</span><span className="habit-ribbon-axis" aria-hidden="true">100%</span></span>
+  {shown.map((item,i)=>{const trail=habitTrail(item.rate,i);if(!trail.known)return null;const Icon=glyph(item.label);return <i key={i} className="habit-ribbon-marker" data-band={i} aria-hidden="true" style={{left:`${trail.x/V.width*100}%`,top:`${trail.y/V.height*100}%`}}><Icon size={15} weight="light"/></i>;})}</span>
   <span className="habit-ribbon-labels">{shown.map((item,i)=>{const Icon=glyph(item.label);return <span key={i} data-band={i}><i aria-hidden="true"><Icon size={13} weight="light"/></i><span>{item.label}</span><b className="v2-num">{item.rate===null?'—':`${item.rate}%`}</b></span>;})}</span>
  </span>;
 }
