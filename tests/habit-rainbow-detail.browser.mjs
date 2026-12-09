@@ -38,5 +38,18 @@ try{
   await p.waitForTimeout(500);await p.screenshot({path:`${out}/${width}${large?'-L':''}${en?'-en':''}.png`});
   assert.deepEqual(errors,[]);await c.close();
  }
- console.log('PASS 자리잡는 습관: keystone network removed, large ranked rainbow opens the chapter');
+ // Motion on (owner 2026-12-09: "띠만 움직이고 끝 아이콘은 그대로"): each end icon flies with its band in the chapter sheet.
+ {const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await c.addCookies([{name:cookie.slice(0,ci),value:cookie.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
+  await c.addInitScript(()=>sessionStorage.setItem('culio-hard-later','1'));const p=await c.newPage();
+  await p.goto(origin+`/projects/30days?id=${pid}&tab=insights`);await p.locator('.insight-teaser[data-topic="habits"]').first().waitFor();await p.waitForTimeout(1600);
+  await p.locator('.insight-teaser[data-topic="habits"]').first().click();const rainbow=p.locator('.insight-chapter-detail .insight-habit-rainbow');await rainbow.waitFor();
+  const read=()=>rainbow.evaluate(el=>[...el.querySelectorAll('.habit-ribbon-marker')].map(m=>{const r=m.getBoundingClientRect(),a=m.getAnimations()[0];return {x:Math.round(r.left),y:Math.round(r.top),t:a?a.currentTime:null};}));
+  const early=await read();await rainbow.screenshot({path:`${out}/flight-early.png`});await p.waitForTimeout(250);await rainbow.screenshot({path:`${out}/flight-mid.png`});await p.waitForTimeout(2000);await rainbow.screenshot({path:`${out}/flight-done.png`});const late=await read();
+  assert.ok(early.every(m=>m.t!==null),'every end icon has its flight');
+  for(let i=0;i<late.length;i++)assert.ok(Math.hypot(late[i].x-early[i].x,late[i].y-early[i].y)>20,`icon ${i} travels with its band`);
+  const ends=await rainbow.evaluate(el=>{const plot=el.querySelector('.habit-ribbons-plot').getBoundingClientRect();return [...el.querySelectorAll('.habit-ribbon-marker')].map(m=>{const r=m.getBoundingClientRect();return [(r.left+r.width/2-plot.left)/plot.width,(r.top+r.height/2-plot.top)/plot.height];});});
+  const want=await rainbow.evaluate(el=>[...el.querySelectorAll('.habit-ribbon-marker')].map(m=>[parseFloat(m.style.left)/100,parseFloat(m.style.top)/100]));
+  for(let i=0;i<ends.length;i++)assert.ok(Math.abs(ends[i][0]-want[i][0])<.02&&Math.abs(ends[i][1]-want[i][1])<.02,`icon ${i} lands on its band end`);
+  await c.close();}
+ console.log('PASS 자리잡는 습관: keystone network removed, large ranked rainbow opens the chapter, end icons fly with their bands');
 }finally{await b?.close();await h.close();}
