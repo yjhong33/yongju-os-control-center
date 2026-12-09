@@ -68,7 +68,21 @@ export default function NextRoundPlan({projectId,name,today,endDate,items,rates,
  const shownIdeas=ideas.filter(label=>!draft.items.some(i=>same(i.label,label))&&!items.some(i=>same(i.label,label)));
  const addButton=(label:string,onClick:(from:Element)=>void)=><button type="button" className="round-add-btn" disabled={locked||full} aria-label={t(`Save ${label}`,`${label} 담기`)} onClick={e=>onClick(e.currentTarget)}><Plus size={15}/>{t('Add','담기')}</button>;
  if(!ready)return <p className="v2-meta" role="status">{t('Loading your plan…','담아둔 습관을 불러오는 중…')}</p>;
- if(draft.createdId)return <section className="next-round-plan"><h3>{t('Your next round is ready','다음 라운드가 준비됐어요')}</h3><p>{draft.title}</p><Link className="v2-btn v2-btn-primary" href={roundHref(draft.createdId)}>{t('Open round','라운드 열기')}<ArrowRight size={16}/></Link></section>;
+ // After the round starts the basket stays a basket (2026-12-09, owner: "장바구니처럼 하라 하지 않았나"): a receipt with the
+ // filled tray, what went into the round with this round's keep rate, the round to open, and a way to empty the basket.
+ if(draft.createdId){
+  const from=draft.submission?.body.start??draft.start,to=draft.submission?.body.end??addDays(from,draft.length-1),short=(d:string)=>`${Number(d.slice(5,7))}.${Number(d.slice(8,10))}`;
+  const clear=()=>{try{localStorage.removeItem(key(projectId));window.dispatchEvent(new Event('curlio-next-round'));}catch{/* nothing to clear */}onClose();};
+  return <section ref={plan} className="next-round-plan" data-done="" aria-label={t('Next round basket','다음 라운드 보관함')}>
+   <div className="round-hero">
+    <header><div><span className="v2-meta" lang="ko">{draft.title}</span><h3>{t('Moved into your new round','새 라운드로 옮겨 담았어요')}</h3></div><span className="round-count v2-num" role="img" aria-label={t(`${draft.items.length} habits moved`,`${draft.items.length}개 옮김`)}><b>{draft.items.length}</b><small>{t('','개')}</small></span></header>
+    <ol className="round-tray" aria-hidden="true">{draft.items.map((item,i)=><li key={item.id} className="round-pocket" data-id={item.id} data-filled="" style={{'--i':i} as CSSProperties}><ItemIcon label={item.label} id={item.id} size={20}/></li>)}</ol>
+    <p className="round-draft-state v2-num">{short(from)} – {short(to)} · {t(`${draft.length} days`,`${draft.length}일`)}</p>
+   </div>
+   <section className="round-shelf" data-shelf="moved" aria-labelledby="round-shelf-moved"><h4 id="round-shelf-moved">{t('In the new round','새 라운드에 담긴 습관')}</h4><ul>{draft.items.map(item=>{const rate=rateOf(item.id);return <li key={item.id}><span className="round-ring" data-kept={rate!==null&&rate>=TARGET_RATE||undefined} style={{'--p':rate??0} as CSSProperties}><ItemIcon label={item.label} id={item.id} size={17}/></span><span lang="ko">{item.label}</span>{rate!==null?<span className="round-rate v2-num" data-kept={rate>=TARGET_RATE||undefined} aria-label={t(`Kept ${rate}% this round`,`이번 라운드 ${rate}%`)}>{rate}%</span>:!items.some(i=>i.id===item.id)&&<span className="round-rate" data-new="">{t('New','새 습관')}</span>}</li>;})}</ul></section>
+   <footer><button type="button" className="v2-btn" onClick={clear}>{t('Empty basket','보관함 비우기')}</button><Link className="v2-btn v2-btn-primary" href={roundHref(draft.createdId)}>{t('Open round','라운드 열기')}<ArrowRight size={16}/></Link></footer>
+  </section>;
+ }
  const locked=busy||Boolean(draft.submission);
  return <section ref={plan} className="next-round-plan" aria-label={t('Next round basket','다음 라운드 보관함')}>
   <div className="round-hero">

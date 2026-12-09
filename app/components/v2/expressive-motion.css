@@ -766,3 +766,9 @@ html[data-theme] .v2-root .round-candidates input:not(:focus-visible) { border-c
 html[data-motion="reduce"] :is(.round-count b,.round-pocket[data-pop],.round-badge[data-pop]) { animation:none; }
 .next-round-plan footer { display:grid; grid-template-columns:auto minmax(0,1fr); }
 .next-round-plan footer > button { white-space:nowrap; padding-inline:16px; }
+/* 보관함 after the round starts (owner 2026-12-09 "장바구니처럼"): a receipt — the filled pockets pop in one after another. */
+.next-round-plan[data-done] .round-pocket[data-filled] { animation:round-pop 460ms cubic-bezier(.2,.9,.25,1.4) both; animation-delay:calc(120ms + var(--i) * 70ms); }
+.next-round-plan footer > a { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding-inline:16px; font-size:13px; white-space:nowrap; }
+.round-shelf li > .round-rate[data-new] { font-size:12px; color:var(--v2-text-3); }
+@media (prefers-reduced-motion:reduce) { .next-round-plan[data-done] .round-pocket[data-filled] { animation:none; } }
+html[data-motion="reduce"] .next-round-plan[data-done] .round-pocket[data-filled] { animation:none; }
