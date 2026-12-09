@@ -20,7 +20,7 @@ try{
  const draft={version:1,mutationId:crypto.randomUUID(),items:[{id:items[0].id,label:items[0].label},{id:crypto.randomUUID(),label:'코딩/영상 익숙해지기'}],title:'보관함 2기',length:30,start:shift(10)};
  b=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE||undefined});const cookie=h.session().split(';')[0],ci=cookie.indexOf('=');
  for(const [width,large,en] of [[390,false,false],[320,true,false],[430,false,true]]){
-  const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});await c.addCookies([{name:cookie.slice(0,ci),value:cookie.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
+  const c=await b.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});await c.addCookies([{name:cookie.slice(0,ci),value:cookie.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(({large,en,pid,draft})=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.setItem('yj-prefs',JSON.stringify({english:en,textSize:large?'large':'default'}));sessionStorage.setItem('culio-hard-later','1');localStorage.setItem(`curlio:next-round:v1:${pid}`,JSON.stringify(draft));},{large,en,pid,draft});
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));const T=(e,k)=>en?e:k;
   await p.goto(origin+`/projects/30days?id=${pid}&tab=insights`);
@@ -30,21 +30,25 @@ try{
   assert.equal(await cart.first().locator('.round-rate').innerText(),'100%','saved round habit shows its whole-round rate');
   assert.equal(await cart.nth(1).locator('.round-rate').count(),0,'a new habit has no rate');
   const keepShelf=plan.locator('[data-shelf="keep"] li'),retry=plan.locator('[data-shelf="retry"] li');
-  assert.deepEqual(await keepShelf.locator('span:not(.round-rate)').allInnerTexts(),['손톱 물어뜯지 않기']);
+  assert.deepEqual(await keepShelf.locator('span:not(.round-rate):not(.round-ring)').allInnerTexts(),['손톱 물어뜯지 않기']);
   assert.deepEqual(await retry.locator('.round-rate').allInnerTexts(),['75%','45%','25%'],'retry shelf ranked by rate');
   assert.equal(await plan.locator('[data-shelf="ideas"] li').count(),6);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await p.screenshot({path:`${out}/${width}${large?'-L':''}${en?'-en':''}-top.png`});
+  assert.equal(await plan.locator('.round-pocket').count(),12);assert.equal(await plan.locator('.round-pocket[data-filled]').count(),2,'the tray shows what is saved');
   await plan.getByRole('button',{name:T('Save 손톱 물어뜯지 않기','손톱 물어뜯지 않기 담기'),exact:true}).click();
+  assert.equal(await plan.locator('.round-flyer').count(),1,'the icon flies into the basket');await p.waitForTimeout(260);await p.screenshot({path:`${out}/${width}${large?'-L':''}${en?'-en':''}-flight.png`});
+  await p.waitForTimeout(700);assert.equal(await plan.locator('.round-flyer').count(),0,'the flight lands and clears');
+  assert.equal(await plan.locator('.round-pocket[data-filled]').count(),3);assert.equal(await plan.locator('.round-pocket[data-pop],.round-badge[data-pop]').count(),1,'the pocket or the count pops on landing');
   assert.equal(await cart.count(),3);assert.equal(await plan.locator('[data-shelf="keep"]').count(),0,'an emptied shelf disappears');
   await plan.getByRole('button',{name:T('Mind','마음'),exact:true}).click();
   const idea=T('5-minute meditation','5분 명상');await plan.getByRole('button',{name:T(`Save ${idea}`,`${idea} 담기`),exact:true}).click();
-  assert.equal(await cart.count(),4);assert.equal(await plan.locator('[data-shelf="ideas"] li').count(),5,'a saved idea leaves the shelf');
+  assert.equal(await cart.count(),4);assert.equal(await plan.locator('[data-shelf="ideas"] li').count(),5,'a saved idea leaves the shelf');await p.waitForTimeout(800);
   assert.equal(await plan.locator('.round-candidates input').last().inputValue(),idea);
   await plan.locator('[data-shelf="ideas"]').scrollIntoViewIfNeeded();await p.waitForTimeout(200);
   await p.screenshot({path:`${out}/${width}${large?'-L':''}${en?'-en':''}-shelves.png`});
-  const hits=await plan.locator('.round-add-btn').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.height;}));assert.ok(hits.every(v=>v>=36));
+  const hits=await plan.locator('.round-add-btn,.round-idea').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.height;}));assert.ok(hits.every(v=>v>=36));
   assert.deepEqual(errors,[]);await c.close();
  }
- console.log('PASS next-round cart: rates on saved rows, keep/retry shelves by whole-round rate, ideas by area, add moves rows up, ko/en/Large');
+ console.log('PASS next-round cart: 12-pocket tray, fly-in and pop, rates on saved rows, keep/retry shelves by whole-round rate, ideas by area, add moves rows up, ko/en/Large');
 }finally{await b?.close();await h.close();}
