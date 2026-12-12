@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-12 최신 — 간결한 습관 추가 진입
+
+- 큰 카드/제목/일반 개수 표시를 제거하고 `＋ 습관 추가 · 추천 습관` 한 줄로 통합. 추천은 빈 프로젝트도 처음에는 접힘. 기존 추가/확인/취소/재시도/저장/새로고침/동일 Insights 탭과 종료·12개 제한 유지. 이전 빈 프로젝트 자동 펼침 결정은 이 사용자 수정으로 대체됨.
+- 양쪽 동일 소스 `a051d5a079bad0187f770fbec54014e6cafbd501` 배포 완료. 개인 Worker `cbd0ce89-93ff-4a43-8bde-6501791d8b37` (run48976256031,902/902,bindings/migration-history/활성화/접근 보호 통과). 친구 Worker `0ee22b1e-9d9f-4efc-acad-278688be8a07` (run48976256296,7/7,bundle 통과,적용 migration 없음). UI48976256111/48976256262 polish/spacing 모두 성공.
+- 최초 원격 개인 UI gate가 드러낸 기존 기간 끝점 halo 잘림도 수정. 실제 기간 계산/contour 유지, 장식 plot24px 안쪽 및 끝 배경 연장으로 full bleed 유지. 양쪽 시작/종료320Large/390/430/1440 브라우저 통과. gate 완화 없음.
+- 상세 증거: `TASKS/2026-12-12-compact-habit-entry-result.md`. 후속 문서 커밋은 proof-only이며 배포 런타임 변경 없음.
+
 ## 2026-12-07 최신 — 온보딩 완료 후 본앱 홈 구성 연결
 
 - 양쪽 배포 완료: 소스 `facab662c6755367bfe0e1961c9a7e9cebedaacf`. 개인 Worker `c854fd31-576e-4cf2-bda1-1a0bfa04510c` (run47764597569,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `06cb2450-01ec-4c98-9c84-50f2a9ac017a` (run47764597007,7/7,bundle 통과,적용 migration 없음). UI runs47764597612/47764597124 모두 성공. 증거: `TASKS/2026-12-07-guest-home-continuity-result.md`. 후속 문서는 proof-only.
