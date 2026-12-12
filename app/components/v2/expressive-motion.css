@@ -340,9 +340,9 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { backgroun
 /* Pattern rhythm: the actual textured fluctuation becomes the full card landscape. */
 .insight-teaser[data-topic="trend"] .insight-teaser-scene { background:radial-gradient(ellipse at 70% 95%,#263148,transparent 80%),#191a1e; }
 .insight-teaser[data-topic="trend"]::before { background:linear-gradient(180deg,rgb(17 23 28 / .5),transparent 42%,rgb(10 23 27 / .8)); }
-.insight-teaser > .insight-wave-immersive { position:absolute; z-index:-1; inset:42px 0 0; width:100%; height:calc(100% - 42px); margin:0!important; pointer-events:none; }
-.insight-teaser > .insight-wave-immersive svg { width:100%; height:100%; }
-.insight-teaser > .insight-wave-immersive figcaption { position:absolute; left:16px; right:16px; bottom:48px; padding:0; color:#c5cfda; text-shadow:0 1px 3px #121d27; }
+.insight-teaser > .insight-wave-immersive { position:absolute; z-index:-1; inset:42px 24px 0; width:calc(100% - 48px); height:calc(100% - 42px); margin:0!important; pointer-events:none; }
+.insight-teaser > .insight-wave-immersive svg { width:100%; height:100%; overflow:visible; }
+.insight-teaser > .insight-wave-immersive figcaption { position:absolute; left:-8px; right:-8px; bottom:48px; padding:0; color:#c5cfda; text-shadow:0 1px 3px #121d27; }
 .insight-teaser[data-topic="trend"] .insight-teaser-open { text-shadow:0 1px 3px #121d27; }
 
 /* Insights first, compact reference rails and an inline native habit picker. */

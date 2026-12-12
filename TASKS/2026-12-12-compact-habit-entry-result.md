@@ -29,3 +29,7 @@
 
 ## 후속 작업
 - Verify final source and actual activations; record proof.
+
+## Required remote gate follow-up
+- Initial remote personal UI run48974785538 failed P5 for a completed-period light halo touching the background trend card edge on the habits dialog route; friend identical-source UI run passed, but this was not accepted as completion. The plot previously ended3px from the card edge, while the existing unchanged gate reserves20px.
+- Preserve that gate and all elapsed metadata: give the decorative plot24px side room, keep original period progression/contour, and extend constant edge fill/line back to full bleed. No real-data chart or compact action-row change. Added real browser start/end halo bounds at320Large/390/430/1440; final validation pending.
