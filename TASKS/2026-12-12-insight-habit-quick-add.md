@@ -1,5 +1,5 @@
 # Project insight habit quick add and recommendations
-Status: Ready
+Status: Completed
 
 Owner screenshot: a new empty Daily project opens Insights but offers no way to add/select habits. Existing add/recommendations are buried in the log editor. Add a compact top-of-insights entry, visible without opening the record tab: add custom habit and choose starter ideas by Body/Mind/Learning/Daily life. Empty project expands ideas; populated project retains a small add/recommend entry. Reuse existing AddSheet/add-item API, weekdays/icon/IME/duplicate/restore/12-item/error guards, no automatic writes from opening or choosing a draft. Save stays on Insights, refreshes real project/checklist/insights and persists on reload. Existing ended-period/read-only/full limits, account isolation and all latest upstream designs stay intact. No schema/new resource/API/AI calls.
 

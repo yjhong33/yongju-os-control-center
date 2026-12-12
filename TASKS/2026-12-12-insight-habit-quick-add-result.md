@@ -1,8 +1,8 @@
 # Codex Result Report — insight habit quick add
 
 ## Outcome
-- 상태: Partial
-- Found add/recommendation only in the Log editor. Added a top-of-Insights habit entry with starter ideas and direct custom add; existing AddSheet owns save/weekday/icon/IME/duplicate/restore/error handling. Local verification complete; existing Worker activations pending.
+- 상태: Completed
+- Found add/recommendation only in the Log editor. Added a top-of-Insights habit entry with starter ideas and direct custom add; existing AddSheet owns save/weekday/icon/IME/duplicate/restore/error handling. Verified locally and activated in both existing Workers.
 
 ## 변경 파일
 - New bilingual HabitQuickStart uses existing FOCUS starter categories, small category/idea controls, current list count and12-item limit. Empty state expands ideas, populated reload keeps a compact add/recommend entry.
@@ -17,7 +17,7 @@
 
 ## 완료조건 판정
 - [x] Visible project first-screen creation/recommendation entry.
-- [ ] Final verification and both existing Worker activations.
+- [x] Final verification and both existing Worker activations.
 
 ## 가정
 - The screenshot is the project's default Insights screen; this work targets that entry, not a new onboarding or Home redesign.
@@ -30,4 +30,11 @@
 - Both existing Worker rollouts authorized in session. No new API/schema/resources/permissions or private data copying. Only synthetic fixture writes in tests.
 
 ## 후속 작업
-- Verify final source and actual activations; record proof.
+- None. Proof-only successor stays on the task branch, without another runtime rollout.
+
+## Actual activation proof
+- Same verified runtime as28462a9; final release source `ccc25c3c0e60f97023b5ecfbf13ba0745f38b640` promoted atomically without force to both existing release refs, preserving upstream00d792e.
+- Personal run48914489870/job150437915792: success,902/902; migration history, Secret/D1, activation and private-access steps pass. Worker `4ba197cd-48e3-434c-b323-64299634b9e3` activated for this source.
+- Friends run48914489249/job150437915111: success,7/7; bundle passes, no migrations to apply. Worker `7a132aea-ff5b-4e93-ab98-ec95469b9258` deployed.
+- UI personal run48914489791/job150437915724 and friends run48914489251/job150437915173: success, polish/spacing pass.
+- No new schema/resources/permissions/private-record copying or authentication bypass. Actual activation proof from completed Actions, not a claim of physical Safari/live OAuth verification.

@@ -3,6 +3,14 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-12 최신 — 인사이트 첫 화면의 습관 추가·추천
+
+- 양쪽 배포 완료: 소스 `ccc25c3c0e60f97023b5ecfbf13ba0745f38b640`. 개인 Worker `4ba197cd-48e3-434c-b323-64299634b9e3` (run48914489870,902/902,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `7a132aea-ff5b-4e93-ab98-ec95469b9258` (run48914489249,7/7,bundle 통과,적용 migration 없음). UI runs48914489791/48914489251 모두 성공. 증거: `TASKS/2026-12-12-insight-habit-quick-add-result.md`. 후속 문서는 proof-only.
+- 원인: 기존 추가·추천은 기록 탭 편집 안에만 있어 새 프로젝트의 기본 인사이트에서 보이지 않았다. 이제 report/comparison 앞 HabitQuickStart에 습관 추가와 몸·마음·배움·생활 starter ideas를 표시한다. 빈 프로젝트는 추천을 펼치고, 기존 습관이 있으면 작은 추가/추천 진입 유지. 기존 라벨은 추천에서 제외.
+- 추천 클릭은 기존 AddSheet의 이름을 채우는 것뿐이며, 저장 전에는 쓰지 않는다. 직접 입력/요일/아이콘/IME/별칭 확인/기존 항목 복원/중복/12개/오류 재시도 처리를 공유한다. AddSheet의 initialLabel은 선택적이며 기존 호출의 기본 동작은 동일. 저장해도 현재 프로젝트 인사이트에 머물고 실제 checklist/insights 갱신. 종료·읽기전용·12개 제한 유지.
+- 양쪽 실제 browser390ko/320Large/430en/1440en에서 첫 viewport 버튼, 취소/no auto write, 직접 저장·503 재시도·새로고침, 추천 저장/기존 별칭 확인, 동일 탭/프로젝트, full/ended 가드 통과. 화면390/320Large/1440 확인, 타입/문서/양쪽 build/bundle/소스 및 polish/spacing/design 통과. 추천은 catalogue이며 AI·개인 분석이라는 주장은 없다.
+- 최신 upstream00d792e의 다시 시작하는 힘 한 화면/무지개 겹침·둥근 끝/시작 후 보관함 추가/습관 유형·패턴·switch/온보딩 및 프론트 작업을 보존했다. 이 요청을 이유로 그래프/보관함/온보딩을 이전 구도로 되돌리지 않는다. 신규 API/schema/permission/data copy 없음.
+
 ## 2026-12-07 최신 — 온보딩 완료 후 본앱 홈 구성 연결
 
 - 양쪽 배포 완료: 소스 `facab662c6755367bfe0e1961c9a7e9cebedaacf`. 개인 Worker `c854fd31-576e-4cf2-bda1-1a0bfa04510c` (run47764597569,883/883,Secret/D1/migration-history/활성화/접근 보호 통과); 친구 Worker `06cb2450-01ec-4c98-9c84-50f2a9ac017a` (run47764597007,7/7,bundle 통과,적용 migration 없음). UI runs47764597612/47764597124 모두 성공. 증거: `TASKS/2026-12-07-guest-home-continuity-result.md`. 후속 문서는 proof-only.
