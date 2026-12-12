@@ -1047,8 +1047,8 @@ html[data-motion="reduce"] .hard-pass-burst { display: none; }
 .insight-explorer-rail > .insight-teaser .insight-teaser-copy { font-size: 11.5px; line-height: 16px; }
 .insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-title { padding-right: 18px; }
 .insight-explorer-rail > .insight-teaser[data-topic="trend"] .insight-teaser-metric { position: static; margin-top: 0; text-align: left; }
-.insight-explorer-rail > .insight-teaser > .insight-wave-immersive { inset: auto 0 24px; height: 40%; }
-.insight-explorer-rail > .insight-teaser > .insight-wave-immersive figcaption { left: 14px; right: 14px; bottom: -18px; font-size: 9.5px; line-height: 12px; }
+.insight-explorer-rail > .insight-teaser > .insight-wave-immersive { inset: auto 24px 24px; height: 40%; }
+.insight-explorer-rail > .insight-teaser > .insight-wave-immersive figcaption { left: -10px; right: -10px; bottom: -18px; font-size: 9.5px; line-height: 12px; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] { height: auto; padding: 12px 14px; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons { flex: 1 1 auto; justify-content: flex-end; }
 .insight-explorer-rail > .insight-teaser[data-topic="habits"] .habit-ribbons-plot { flex: none; width: 100%; height: auto; aspect-ratio: 320 / 176; margin: 2px 0 0; container-type: inline-size; }
