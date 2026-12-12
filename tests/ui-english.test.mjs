@@ -12,6 +12,7 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/components/v2/personal-os/habit-quick-start.tsx', 'Bilingual project quick-add entry with paired useT starter labels and mobile/desktop browser coverage'],
   ['app/components/v2/personal-os/streak-continuation-chart.tsx', 'Bilingual actual streak-day line plot; useT labels, real sample counts and axes, browser locale coverage'],
   ['app/onboarding/story-app-preview.tsx', 'Actual bilingual app components on fictional memory-only example records; labels paired with useT'],
   ['app/components/v2/home/home-habit-checklist.tsx', 'Shared bilingual actual home checklist; paired useT labels, guest continuity and onboarding preview browser coverage'],

@@ -29,7 +29,8 @@ const endFor = (start: string, d: { days?: number; months?: number }) => {
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import { useRouter, useSearchParams } from "next/navigation";
-import ThirtyDaysManage from "./thirty-days-manage";
+import ThirtyDaysManage, {AddSheet} from "./thirty-days-manage";
+import HabitQuickStart from "./habit-quick-start";
 import ItemInsightsScreen from "./thirty-days-item-insights";
 import ItemMenu, { itemInsightsHref } from "./item-actions";
 import { takeReturnScroll, warmChallenge } from "./item-insights-data";
@@ -136,6 +137,7 @@ function ThirtyDaysScreen() {
   const todoPager = useRef<HTMLDivElement | null>(null);
   // Opened from the list's 추가하기 cell: the manage view starts with the add sheet.
   const [startAdding, setStartAdding] = useState(false);
+  const [quickAdd,setQuickAdd]=useState<string|null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [reflectionValue, setReflectionValue] = useState(memo?.data.reflection.body ?? "");
   const [reflectionSave, setReflectionSave] = useState<SaveState>("idle");
@@ -623,6 +625,7 @@ function ThirtyDaysScreen() {
       </div>
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
+        {isToday && todayDay <= totalDays && <HabitQuickStart labels={listed.map(item=>item.label)} disabled={readOnly||listed.length>=12} onAdd={setQuickAdd}/>}
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
         <ThirtyDaysInsights tail={rates => <NextRoundTile projectId={projectId} view={view} name={name} today={today} rates={rates} />} onHardToday={markHardToday} onReflectionSaved={(savedDate,reflection)=>{
@@ -637,6 +640,7 @@ function ThirtyDaysScreen() {
       </div>}
       </div>
 
+      {quickAdd!==null&&<AddSheet key={projectId+quickAdd} initialSet="daily" initialLabel={quickAdd} listed={listed} earlier={view.history.filter(row=>!listed.some(item=>item.id===row.itemId)).map(row=>({id:row.itemId,label:row.label}))} projectId={projectId} full={listed.length>=12} onClose={()=>setQuickAdd(null)} refresh={async()=>{await refreshDay(projectId,view.date);}} notify={text=>showNotice(text)}/>}
       <HardDaySheet open={hardSheet} items={view.items.filter(item => hardOpenIds.includes(item.id))} risk={hardToday.risk} points={hardToday.points}
         onLater={() => setHardSheet(false)}
         onCheck={() => { const due = view.items.filter(item => hardOpenIds.includes(item.id)); setHardSheet(false); for (const item of due) void saveCheck(item); }} />
