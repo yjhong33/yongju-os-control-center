@@ -148,7 +148,11 @@ try{await h.login();
   if(theme==='light'){await p.goto(origin+'/');await p.waitForTimeout(1500);await p.evaluate(async start=>{
     await fetch('/api/life/personal-os/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
     await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});},kst(-9));}
-  const look=async tag=>{for(const x of await p.evaluate(scanLandscape,HOME_ARC_PATH))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
+  const look=async tag=>{
+   // Cold hydration may outlive a fixed pause under build/browser contention.
+   // Assert that the real screen is ready; never scan or exempt the temporary launch cover.
+   await p.locator('.yh-launch').waitFor({state:'hidden',timeout:30000});
+   for(const x of await p.evaluate(scanLandscape,HOME_ARC_PATH))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
   for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly','/weekly?edit=1','/projects/30days?insight=notes','/projects/30days?insight=habits','/projects/30days?insight=hardday','/projects/30days?insight=type']){
    await p.goto(origin+path);await p.waitForTimeout(2200);
    // Hydration can open the sheet late under load. Inspect its settled geometry, not its entrance translation.

@@ -14,8 +14,8 @@
 
 ## Verification
 - Types and project validation pass. Both personal/friends builds pass; same runtime8f5bd91 (db12a11 only adds tests and an accurate comment).
--11 focused source tests pass. Earlier10 auth/guest Worker tests pass; final exact new asset checks rerun pending.
-- Personal actual built Worker browser320Large/390/430English reduced/1440English and390×667 pass, including real touch swipes both ways, explicit dots/Next/Start/Skip, resize, delayed JS/image, no autoplay/overflow/private API reads, JS-off anchor navigation. Screens reviewed390/320; board `/workspace/outputs/intro-onboarding.png` generated from actual screenshots. Friends flow/keyboard and full UI audits pending.
+-11 focused source tests pass. Final9 auth/guest Worker tests pass, including every new exact public asset and sibling/private denial.
+- Personal actual built Worker browser320Large/390/430English reduced/1440English and390×667 pass, including real touch swipes both ways, explicit dots/Next/Start/Skip, resize, delayed JS/image, no autoplay/overflow/private API reads, JS-off anchor navigation. Screens reviewed390/320; board `/workspace/outputs/intro-onboarding.png` generated from actual screenshots. Friends same five-case browser and JS-off checks pass, including real fresh setup skipping the old tour, name draft reload, habit creation/check, root reentry preserving records, and keyboard paging/resize. Spacing/design audits pass. Polish rerun pending: its first run scanned the still-visible pre-existing launch cover during CPU contention and reported its Moment Lab brand as English; the audit now explicitly waits for that cover to be hidden before scanning the actual screen, keeping all language/geometry gates unchanged.
 
 ## Completion
 - [x] Three simple consistent pages, no new decorative orb or invented analysis UI.
