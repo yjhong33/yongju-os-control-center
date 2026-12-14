@@ -27,7 +27,7 @@ try{
    if(n<3){assert.ok(await active.locator('.intro-copy').evaluate(e=>e.getBoundingClientRect().bottom<document.querySelector('.intro-slide[aria-hidden=false] .intro-footer').getBoundingClientRect().top));}
    await p.screenshot({path:`${out}/${width}${height<844?'-short':''}${large?'-large':''}-${n}.png`});
   }
-  assert.equal(await p.evaluate(()=>sessionStorage.getItem('culio-intro-seen')),'1');assert.deepEqual(api,[],'introduction never reads private APIs');if(width===1440){await go(p,2);await p.setViewportSize({width:900,height});await at(p,2);await p.setViewportSize({width,height});await at(p,2);await go(p,3);}
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('culio-intro-seen')),'1');assert.deepEqual(api,[],'introduction never reads private APIs');if(width===1440){await p.locator('.intro-back').focus();await p.keyboard.press('ArrowLeft');await at(p,2);await p.setViewportSize({width:900,height});await at(p,2);await p.setViewportSize({width,height});await at(p,2);await go(p,3);}
   if(width===390&&height===844){await go(p,2);await go(p,0);await swipe(c,p,-240);await at(p,1);await swipe(c,p,240);await at(p,0);await go(p,3);
    const guest=p.locator('.guest');if(await guest.count()){
     await guest.click();await p.locator('.cf-root[data-onboarding-step=name]').waitFor();await p.locator('#cf-name').fill('민지');await p.reload();await p.locator('.cf-root[data-onboarding-step=name]').waitFor();assert.equal(await p.locator('#cf-name').inputValue(),'민지');
