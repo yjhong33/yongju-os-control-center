@@ -15,12 +15,12 @@
 ## Verification
 - Types and project validation pass. Both personal/friends builds pass; same runtime8f5bd91 (db12a11 only adds tests and an accurate comment).
 -11 focused source tests pass. Final9 auth/guest Worker tests pass, including every new exact public asset and sibling/private denial.
-- Personal actual built Worker browser320Large/390/430English reduced/1440English and390×667 pass, including real touch swipes both ways, explicit dots/Next/Start/Skip, resize, delayed JS/image, no autoplay/overflow/private API reads, JS-off anchor navigation. Screens reviewed390/320; board `/workspace/outputs/intro-onboarding.png` generated from actual screenshots. Friends same five-case browser and JS-off checks pass, including real fresh setup skipping the old tour, name draft reload, habit creation/check, root reentry preserving records, and keyboard paging/resize. Spacing/design audits pass. Polish rerun pending: its first run scanned the still-visible pre-existing launch cover during CPU contention and reported its Moment Lab brand as English; the audit now explicitly waits for that cover to be hidden before scanning the actual screen, keeping all language/geometry gates unchanged.
+- Personal actual built Worker browser320Large/390/430English reduced/1440English and390×667 pass, including real touch swipes both ways, explicit dots/Next/Start/Skip, resize, delayed JS/image, no autoplay/overflow/private API reads, JS-off anchor navigation. Screens reviewed390/320; board `/workspace/outputs/intro-onboarding.png` generated from actual screenshots. Friends same five-case browser and JS-off checks pass, including real fresh setup skipping the old tour, name draft reload, habit creation/check, root reentry preserving records, and keyboard paging/resize. Spacing/design audits pass. Final polish rerun passes: its first run scanned the still-visible pre-existing launch cover during CPU contention and reported its Moment Lab brand as English; the audit now explicitly waits for that cover to be hidden before scanning the actual screen, keeping all language/geometry gates unchanged.
 
 ## Completion
 - [x] Three simple consistent pages, no new decorative orb or invented analysis UI.
 - [x] Manual navigation, reduced motion, immediate copy/buttons, native JS-off fallback.
-- [ ] Final friend setup/record preservation and full UI gates.
+- [x] Final friend setup/record preservation and full UI gates.
 - [ ] Both existing authorized Worker activations.
 
 ## Assumptions and limits
@@ -30,3 +30,6 @@
 
 ## External impact / next action
 - Roll out to both existing authorized release Workers only after final checks; record actual run/Worker versions here. No extra user permission needed within the session's established rollout scope.
+
+## Release candidate
+- Runtime8f5bd91;593c958 only adds test/readiness proof and docs. Final local polish/spacing/design, both intro browser matrices, types/builds/docs and9 auth/guest checks pass. Deploy existing Workers next.
