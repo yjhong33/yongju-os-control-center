@@ -1,3 +1,7 @@
+## Latest owner reference introduction — 2026-12-14
+
+Signed-out entry uses three clean image-led pages (alpine / actual marked pattern example / meadow), centered quiet typography, dots and a pinned manual Next/Start. Start reveals the existing account/guest choices; a session-only completed-tour marker sends fresh setup to name while saved drafts and completed records remain authoritative. No autoplay or text-arrival delays. Existing setup fields and authenticated entry are unchanged. This supersedes the older Toss/orbit sign-in landing composition below. Source db1999f5d6d778db6f2e5f2b328e7364fb8dad73 deployed to both existing Workers; evidence and exact versions: `TASKS/2026-12-14-reference-intro-result.md`.
+
 ## Latest completed entry — 2026-12-07
 
 Login-free onboarding now opens the shared scenic home presentation rather than the unrelated legacy guest dashboard. Account/guest use pure HomeHeroView and the same live momentum gauge/habit tiles. Real device name/week/habits/checks remain persisted; local weekly edit, habit menus and existing transfer guards remain. Account readers are not mounted anonymously; other guest destinations and explicit account connection/import contracts are unchanged. Do not force sign-in or simulate account-backed data. Both Workers activated from `facab662c6755367bfe0e1961c9a7e9cebedaacf`; proof: `TASKS/2026-12-07-guest-home-continuity-result.md`. Public welcome still requires manual entry and keeps 기록→분석→개선→강화. Older descriptions below are history.

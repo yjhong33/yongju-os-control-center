@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-14 최신 — 간결한 세 장 인트로
+
+- Owner reference: clean three-page image-led app beginning, with the current calm wellness emotion. Signed-out root now shows centered26px/500 heading +14px description, one large visual, three44px dot targets and a pinned52px pill Next/Start. Alpine → actual pattern explorer with marked fictional records → meadow/restart. KO/EN image/text, native swipes/dots/keyboard/back, reduced motion and JS-off anchors. No autoplay or arrival-hidden copy/actions. This replaces the old Toss/orbit landing; setup fields and actual app layouts stay unchanged.
+- Last Start/Skip reveals the existing white Google/guest/Kakao choices with original returnTo/invites/legal contracts. Only a session tour marker is written; fresh setup starts at name instead of repeating the old product tour, saved drafts/completed records win. Signed-in accounts retain normal Home. Four exact public intro assets only, no directory/private API/data exposure.
+- Same source `db1999f5d6d778db6f2e5f2b328e7364fb8dad73` deployed to both existing Workers. Personal `5ac290b5-eac3-4f57-9b45-f4a7f8e9e257` (run49275083800,902/902,Secret-D1/migration-history/activation/private access pass). Friends `acf2ea18-8deb-4056-abc0-41c61417e0c4` (run49275083518,7/7,bundle pass,no migrations). Both UI runs49275083638/49275083427 pass polish/spacing. Local personal/friends intro matrices320Large/390/430EN reduced/1440EN/390×667 and actual setup/check/reentry/draft preservation pass; final polish/spacing/design pass.
+- Initial local polish saw the old launch cover during CPU contention. Gate now waits for that cover to disappear before scanning the real UI, with all palette/language/geometry assertions retained; final local and both remote audits pass. Detail: `TASKS/2026-12-14-reference-intro-result.md`. Later handoff edits are proof-only. Pattern hero captured at2x from current built67e883f demoState UI (same actual pattern implementation), no user/account data; refresh captures when that UI changes.
+
 ## 2026-12-12 최신 — 간결한 습관 추가 진입
 
 - 큰 카드/제목/일반 개수 표시를 제거하고 `＋ 습관 추가 · 추천 습관` 한 줄로 통합. 추천은 빈 프로젝트도 처음에는 접힘. 기존 추가/확인/취소/재시도/저장/새로고침/동일 Insights 탭과 종료·12개 제한 유지. 이전 빈 프로젝트 자동 펼침 결정은 이 사용자 수정으로 대체됨.

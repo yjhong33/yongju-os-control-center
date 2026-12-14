@@ -1,5 +1,5 @@
 # Reference-led app introduction
-- 상태: Ready
+- 상태: Completed
 - Owner: Codex; user requests a clean three-screen introduction inspired by the supplied Burger King reference, in the existing calm wellness palette.
 ## Scope and design review
 Pass (2026-12-14): one centered message and one large visual per slide, restrained 25px headings/14px body, varied dark mineral teal/blue/plum grounds, native horizontally swipeable pages, three dots and pinned pill action. No autoplay or initial content arrival delay. Reuse existing licensed/local scenery and capture the actual shipped pattern UI with explicitly fictional example data, rather than inventing features. Final Start opens the existing Google/guest/Kakao choices. Preserve destinations, invitation/returnTo, legal links, authentication/CSP and device records; no API/schema changes. Mark the explicitly completed tour in session only so fresh setup starts at name instead of repeating the old product tour; saved drafts and completed accounts take precedence.
