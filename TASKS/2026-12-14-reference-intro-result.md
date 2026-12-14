@@ -1,0 +1,32 @@
+# Codex Result Report — reference introduction
+
+## Outcome
+- 상태: Partial
+- Added a manual, three-page introduction to the signed-out app beginning, following the supplied clean image-led reference in the current mineral palette. One centered26px/500 headline,14px supporting line, one hero visual, three44px dot targets and52px pill action. No automatic advance or arrival-hidden text/buttons. Last Start/Skip opens existing Google/guest/Kakao entry choices; Google remains white.
+- First alpine scene, then the actual current pattern explorer captured from fictional demo records (marked example), then meadow/restart. KO/EN graphics and text. Root contains no account input or private requests.
+- Finishing the introduction marks only `culio-intro-seen` in session storage. Fresh guest/account setup skips the old repeated introduction and begins at name; saved setup drafts/completed records take precedence. Actual provider URLs, returnTo/invites, legal links, authenticated Home, guest storage and all save APIs remain unchanged.
+
+## Changed files
+- `lib/oidc/landing.mjs`, `public/onboarding/intro.js` and four exact public introduction assets (`intro.js`, meadow image, two locale pattern PNGs).
+- `lib/oidc/auth.mjs` exact static asset allowlist only; no directory or data/API expansion. CSP retains self-only script/img and no inline script.
+- `app/onboarding/onboarding-flow.tsx` reads the session-only tour marker after saved state resolution.
+- Owner design rule and related root/auth/guest tests; `manual-welcome-entry.browser.mjs` now verifies the new manual tour instead of the superseded orbit landing.
+
+## Verification
+- Types and project validation pass. Both personal/friends builds pass; same runtime8f5bd91 (db12a11 only adds tests and an accurate comment).
+-11 focused source tests pass. Earlier10 auth/guest Worker tests pass; final exact new asset checks rerun pending.
+- Personal actual built Worker browser320Large/390/430English reduced/1440English and390×667 pass, including real touch swipes both ways, explicit dots/Next/Start/Skip, resize, delayed JS/image, no autoplay/overflow/private API reads, JS-off anchor navigation. Screens reviewed390/320; board `/workspace/outputs/intro-onboarding.png` generated from actual screenshots. Friends flow/keyboard and full UI audits pending.
+
+## Completion
+- [x] Three simple consistent pages, no new decorative orb or invented analysis UI.
+- [x] Manual navigation, reduced motion, immediate copy/buttons, native JS-off fallback.
+- [ ] Final friend setup/record preservation and full UI gates.
+- [ ] Both existing authorized Worker activations.
+
+## Assumptions and limits
+- Existing signed-in accounts retain their normal app entry; this is the signed-out first-contact introduction.
+- Pattern hero is a static screenshot of real UI with fictional records, not personal live data. Existing actual interactive charts remain in the app.
+- Physical Safari and live provider consent are not claimed. No new API, schema, resources, billing, auth bypass or private data copies. Existing release branches only; main untouched.
+
+## External impact / next action
+- Roll out to both existing authorized release Workers only after final checks; record actual run/Worker versions here. No extra user permission needed within the session's established rollout scope.
