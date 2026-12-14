@@ -129,13 +129,14 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
     const url = new URL(window.location.href);
     const saved = readSaved(savedKey);
     const again = url.searchParams.has("again");
+    let introSeen=false;try{introSeen=sessionStorage.getItem("culio-intro-seen")==="1";}catch{}
     (async () => {
       if(local){
         try{const state=await repo.read();if(!alive)return;
           if(state.deviceSetup?.completedAt&&(!saved||!['week','connect'].includes(saved.step))){window.location.replace('/guest');return;}
           setName(saved?.name??state.deviceSetup?.displayName??'');
           setHabits(saved?.habits??state.items.filter((i:{projectId:string})=>i.projectId===state.deviceSetup?.projectId).map((i:{label:string})=>i.label));setWeek(saved?.week??state.deviceSetup?.weekTitle??'');setWhen(saved?.when==='next'?'next':'this');setWeekSaved(Boolean(saved?.weekSaved));
-          if(saved)setStep(saved.step);setReady(true);
+          if(saved)setStep(saved.step);else if(introSeen)setStep("name");setReady(true);
         }catch{if(alive){setLoadFailed(true);setError({step:'intro',text:'기기 저장소를 열지 못했어요. 새로고침해 다시 시도해 주세요.'});setReady(true);}}
         return;
       }
@@ -155,6 +156,7 @@ export default function OnboardingFlow({local=false}:{local?:boolean}) {
         if (saved.pending && (url.searchParams.has("calendar_error") || !CONNECTED.has(cal?.state ?? ""))) setError({ step: "connect", text: "캘린더를 연결하지 못했어요. 다시 시도하거나 나중에 해도 돼요." });
         persist({ ...saved, pending: null });
       }
+      if(!saved&&introSeen)setStep("name");
       if (url.search) window.history.replaceState(null, "", "/onboarding");
       setReady(true);
     })();

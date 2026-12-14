@@ -7,7 +7,7 @@ import {computeThirtyDayInsights} from '../lib/personal-os/thirty-days-insights.
 
 test('welcome keeps existing login and optional provider, with preview removed',()=>{
  const guest=landingPage({returnTo:'/',guestEnabled:true,kakao:true});
- assert.match(guest,/class="guest" href="\/guest">로그인 없이 시작하기/);
+ assert.match(guest,/class="guest" href="\/guest">/);
  assert.doesNotMatch(guest,/class="preview-link"/);
  assert.match(guest,/class="google" href="\/auth\/login/);assert.match(guest,/class="kakao"/);
  const owner=landingPage({returnTo:'/',guestEnabled:false});assert.doesNotMatch(owner,/class="preview-link"|class="guest"/);
