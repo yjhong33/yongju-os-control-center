@@ -5,7 +5,7 @@
 
 ## 2026-12-14 최신 — 인트로 변경 원복 요청
 
-- Owner explicitly rejected the newly added reference introduction ("원복해줘.."). Restore the pre-intro landing and original setup flow froma9ebec2 (runtimea051d5a), remove only the new carousel assets/shortcut. Preserve all earlier app fixes and existing records. Product source comparison across app/lib/public is exact; release verification is in progress. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The reference-intro notes below are historical.
+- Owner explicitly rejected the newly added reference introduction ("원복해줘.."). Restore the pre-intro landing and original setup flow froma9ebec2 (runtimea051d5a), remove only the new carousel assets/shortcut. Preserve all earlier app fixes and existing records. Product source comparison across app/lib/public is exact; local builds/browser/auth checks pass. Candidate997a44e is on both release branches, but all four Actions jobs were denied before any step by GitHub billing/spending-limit policy. Actual apps remain on the reference intro. Direct Cloudflare host access change was not approved, so no actual version switch occurred. Do not claim live rollback. Resolve runner billing/limit condition, rerun failed jobs and verify activation; see result for run IDs and known-good prior versions. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The reference-intro notes below are historical.
 
 ## 2026-12-14 최신 — 간결한 세 장 인트로
 

@@ -1,7 +1,7 @@
 # Codex Result Report — introduction rollback
 
 ## Outcome
-- 상태: Partial
+- 상태: Blocked (deployment infrastructure)
 - Owner withdrew the just-shipped three-page reference intro. Restore the previous immediate sign-in landing (four-stage loop, visible existing account/guest choices) and original setup introduction. Remove new carousel assets and the session-marker shortcut; preserve drafts/records/provider destinations and earlier app changes.
 
 ## Verification
@@ -18,3 +18,10 @@
 ## Scope / limits
 - No schema, records, auth contract, providers, new resources, billing or main changes. Remove only the four newly added tracked static intro files. Historical introduction reports remain as history, superseded by this owner rollback.
 - Physical Safari/live OAuth not claimed. Existing authorized personal/friends Workers only.
+
+## Actual release status — blocked, not deployed
+- Candidate997a44e3ff8f813d9afe3a07867dd24f230b2f43 pushed atomically to both existing release branches. app/lib/public exactly match pre-introa9ebec2. All local restored-entry gates above pass.
+- Personal deploy49511044236/job152425561228, friends deploy49511044582/job152425561968 and UI49511044240/job152425561044 /49511044517/job152425561385 all failed before any job step. GitHub annotation: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings". This is infrastructure rejection, not a source test failure. No workflow reruns were attempted without resolution.
+- Existing actual active versions remain the reference intro: personal5ac290b5-eac3-4f57-9b45-f4a7f8e9e257; friendsacf2ea18-8deb-4056-abc0-41c61417e0c4. Do not report live rollback complete.
+- Cloudflare API read-only reachability check failed with proxy403. Proposed exact API/two existing app host grants via the managed environment change tool, retaining existing grants. Tool returned: "The owner did not approve the change. No settings changed." No denied access was bypassed; no credentials, permissions, billing or actual Worker versions were changed.
+- Resume: resolve GitHub billing/spending-limit condition, then rerun the four failed jobs from candidate997a44e and verify actual activated versions and UI gates. Alternatively, through the owner's own Cloudflare dashboard, known-good pre-intro versions are personal `cbd0ce89-93ff-4a43-8bde-6501791d8b37` on `yongju-os-private-trial`, friends `0ee22b1e-9d9f-4efc-acad-278688be8a07` on `curlio` (sourcea051d5a; same restored runtime). A direct switch was not attempted without the required network approval. No source reimplementation is needed.
