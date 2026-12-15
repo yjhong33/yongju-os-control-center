@@ -3,6 +3,10 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-14 최신 — 인트로 변경 원복 요청
+
+- Owner explicitly rejected the newly added reference introduction ("원복해줘.."). Restore the pre-intro landing and original setup flow froma9ebec2 (runtimea051d5a), remove only the new carousel assets/shortcut. Preserve all earlier app fixes and existing records. Product source comparison across app/lib/public is exact; release verification is in progress. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The reference-intro notes below are historical.
+
 ## 2026-12-14 최신 — 간결한 세 장 인트로
 
 - Owner reference: clean three-page image-led app beginning, with the current calm wellness emotion. Signed-out root now shows centered26px/500 heading +14px description, one large visual, three44px dot targets and a pinned52px pill Next/Start. Alpine → actual pattern explorer with marked fictional records → meadow/restart. KO/EN image/text, native swipes/dots/keyboard/back, reduced motion and JS-off anchors. No autoplay or arrival-hidden copy/actions. This replaces the old Toss/orbit landing; setup fields and actual app layouts stay unchanged.

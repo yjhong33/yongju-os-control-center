@@ -1,3 +1,5 @@
+> Owner withdrew this introduction after its successful deployment. This document is historical. Current action: `TASKS/2026-12-14-revert-reference-intro.md`.
+
 # Reference-led app introduction
 - 상태: Completed
 - Owner: Codex; user requests a clean three-screen introduction inspired by the supplied Burger King reference, in the existing calm wellness palette.

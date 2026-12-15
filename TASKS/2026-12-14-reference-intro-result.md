@@ -1,3 +1,5 @@
+> Owner withdrew this introduction after its successful deployment. This document is historical. Current action: `TASKS/2026-12-14-revert-reference-intro.md`.
+
 # Codex Result Report — reference introduction
 
 ## Outcome

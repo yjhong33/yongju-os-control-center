@@ -1,3 +1,7 @@
+## Latest owner decision — revert reference intro
+
+Owner withdrew the reference intro ("원복해줘.."). Restore the pre-intro sign-in landing and original setup introduction; the immediately following three-page reference design is historical and must not be restored without a new request. Verification/release proof: `TASKS/2026-12-14-revert-reference-intro-result.md`.
+
 ## Latest owner reference introduction — 2026-12-14
 
 Signed-out entry uses three clean image-led pages (alpine / actual marked pattern example / meadow), centered quiet typography, dots and a pinned manual Next/Start. Start reveals the existing account/guest choices; a session-only completed-tour marker sends fresh setup to name while saved drafts and completed records remain authoritative. No autoplay or text-arrival delays. Existing setup fields and authenticated entry are unchanged. This supersedes the older Toss/orbit sign-in landing composition below. Source db1999f5d6d778db6f2e5f2b328e7364fb8dad73 deployed to both existing Workers; evidence and exact versions: `TASKS/2026-12-14-reference-intro-result.md`.
