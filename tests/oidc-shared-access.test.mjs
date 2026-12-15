@@ -41,7 +41,7 @@ test('invite link lets people join once, keeps them signed up, and can be revoke
   const bad=await h.fetch('/join?code=wrong-invite-code-000000000');assert.equal(bad.status,403);
   // The first page (2026-11-25): ring, 30 Days and a "Google로 계속하기" link into the unchanged sign-in, only the data-free guest preference bootstrap.
   const join=await h.fetch('/join?code='+code);assert.equal(join.status,200);
-  const landing=await join.text();assert.match(landing,/href="\/auth\/login\?returnTo=%2Fonboarding"/);assert.match(landing,process.env.APP_EDITION==='friends'?/Google로 로그인하기/:/Google로 계속하기/);if(process.env.APP_EDITION==='friends'){assert.match(landing,/href="\/guest"/);assert.match(landing,/src="\/guest-entry.js"/);}else assert.match(landing,/src="\/onboarding\/intro.js"/);
+  const landing=await join.text();assert.match(landing,/href="\/auth\/login\?returnTo=%2Fonboarding"/);assert.match(landing,process.env.APP_EDITION==='friends'?/Google로 로그인하기/:/Google로 계속하기/);if(process.env.APP_EDITION==='friends'){assert.match(landing,/href="\/guest"/);assert.match(landing,/src="\/guest-entry.js"/);}else assert.doesNotMatch(landing,/<script/i);
   assert.match(join.headers.get('content-security-policy'),/default-src 'none'/);
   const invite=responseCookies(join);assert.match(invite,/__Host-yj_invite=/);
   const start=await h.fetch('/auth/login?returnTo=%2Fonboarding',{headers:{cookie:invite}});assert.equal(start.status,303);
@@ -108,7 +108,7 @@ test('friends build serves its home page, privacy policy and terms without sign-
   assert.match(await(await h.fetch('/privacy')).text(),/Limited Use/);
   // Signed out: the first page instead of Google straight away; its button returns to where the person was going.
   const home=await h.fetch('/projects?id=x');assert.equal(home.status,200);const page=await home.text();
-  assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.match(page,/rel="apple-touch-icon" href="\/app-icon-maskable-192\.png/,'iPhone home-screen icon');assert.match(page,/apple-mobile-web-app-title" content="30 Days"/);assert.match(home.headers.get('content-security-policy'),/img-src 'self'/,'Chrome may load the install icons from the first page');if(process.env.APP_EDITION==='friends')assert.match(page,/src="\/guest-entry.js"/);else assert.match(page,/src="\/onboarding\/intro.js"/);
+  assert.match(page,/href="\/auth\/login\?returnTo=%2Fprojects%3Fid%3Dx"/);assert.match(page,/rel="apple-touch-icon" href="\/app-icon-maskable-192\.png/,'iPhone home-screen icon');assert.match(page,/apple-mobile-web-app-title" content="30 Days"/);assert.match(home.headers.get('content-security-policy'),/img-src 'self'/,'Chrome may load the install icons from the first page');if(process.env.APP_EDITION==='friends')assert.match(page,/src="\/guest-entry.js"/);else assert.doesNotMatch(page,/<script/i);
   assert.equal((await h.fetch('/api/life')).status,401,'the API still refuses');
   // New welcome uses platform typography; keep testing the legacy exact font gate without requiring a font request.
   assert.doesNotMatch(page,/\/fonts\/gowun-dodum\//);
