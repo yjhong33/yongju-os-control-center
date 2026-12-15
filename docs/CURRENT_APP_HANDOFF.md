@@ -3,7 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
-## 2026-12-14 최신 — 인트로 변경 원복 요청
+## 2026-12-15 최신 — 인트로 원복 배포 완료
+
+- Owner rejected the three-page reference introduction and asked to retry after the initial billing-blocked attempt. Both apps are now restored to the previous immediate sign-in landing/four-stage loop and original setup introduction. New photo carousel/static assets and its session-marker shortcut are removed. `app/lib/public` match pre-introa9ebec2 (verified runtimea051d5a); existing records, auth, habit-entry/halo and earlier app fixes remain. Do not restore the rejected reference intro without a new owner request.
+- Restored source `997a44e3ff8f813d9afe3a07867dd24f230b2f43` activated on both existing Workers. Personal `35a6f066-b23e-431e-8b32-96722c67497f` (retry run49511044236/job152435417554,902/902,Secret-D1/migration-history/activation/private access pass). Friends `b76e6535-32ea-4f4c-b339-52f1ec383701` (retry run49511044582/job152435529373,7/7,bundle pass,no migrations). Both UI retry runs49511044240/job152435532325 +49511044517/job152435522860 pass polish/spacing. No network grant, billing change or new resource was used.
+- Local builds/types/docs,11 source tests,9 auth/Worker guards and old manual-entry browser390/320Large/430reduced/1440/JS-off passed, including stale rejected-tour marker and saved check preservation. Test-only cold-launch readiness wait is retained. Actual proof: `TASKS/2026-12-14-revert-reference-intro-result.md`. Older blocked/reference notes below are historical; final document commit is proof-only.
+
+## 2026-12-14 이력 — 최초 원복 시도 차단
 
 - Owner explicitly rejected the newly added reference introduction ("원복해줘.."). Restore the pre-intro landing and original setup flow froma9ebec2 (runtimea051d5a), remove only the new carousel assets/shortcut. Preserve all earlier app fixes and existing records. Product source comparison across app/lib/public is exact; local builds/browser/auth checks pass. Candidate997a44e is on both release branches, but all four Actions jobs were denied before any step by GitHub billing/spending-limit policy. Actual apps remain on the reference intro. Direct Cloudflare host access change was not approved, so no actual version switch occurred. Do not claim live rollback. Resolve runner billing/limit condition, rerun failed jobs and verify activation; see result for run IDs and known-good prior versions. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The reference-intro notes below are historical.
 

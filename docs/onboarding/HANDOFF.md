@@ -1,3 +1,7 @@
+## Latest — reference intro rollback deployed, 2026-12-15
+
+Owner retry succeeded. Both apps now use the pre-intro immediate sign-in landing and original setup introduction. The separate three-page reference carousel and its session-marker shortcut are withdrawn. Source997a44e3ff8f813d9afe3a07867dd24f230b2f43: personal35a6f066-b23e-431e-8b32-96722c67497f, friendsb76e6535-32ea-4f4c-b339-52f1ec383701; both actual activation and UI gates verified. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The billing-blocked attempt and reference design below are historical, not the current release.
+
 ## Latest owner decision — revert reference intro
 
 Owner withdrew the reference intro ("원복해줘.."). Restore the pre-intro sign-in landing and original setup introduction; the immediately following three-page reference design is historical and must not be restored without a new request. Code restoration and local validation are complete, but deployment is blocked by GitHub billing/spending-limit denial; actual apps still show the reference intro. Direct Cloudflare network change was not approved. Verification/release proof: `TASKS/2026-12-14-revert-reference-intro-result.md`.
