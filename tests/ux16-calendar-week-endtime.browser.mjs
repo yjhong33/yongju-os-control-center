@@ -23,7 +23,7 @@ try{
  for(const [w,theme] of [[360,'dark'],[390,'light'],[430,'dark'],[1440,'dark']]){
   const c=await browser.newContext({viewport:{width:w,height:844},isMobile:w<1024,hasTouch:w<1024});
   await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
-  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);
+  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);localStorage.setItem('yj-prefs',JSON.stringify({english:true}));}catch{}},theme);
   const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let created=null;
   await p.route('**/api/calendar/**',r=>{const u=new URL(r.request().url());
@@ -58,9 +58,9 @@ try{
    await startIn.fill('23:30');assert.equal(await endIn.inputValue(),'00:30');assert.equal(await endDate.inputValue(),shift(day,1),'overnight → next day');
    await startIn.fill('09:15');assert.equal(await endIn.inputValue(),'10:15');assert.equal(await endDate.inputValue(),day,'back on the start day');
    await form.getByLabel('Title').fill('[합성] 종료 자동 설정');await form.getByRole('button',{name:'Save'}).click();await p.waitForTimeout(600);assert.ok(created,'create request sent');assert.match(created.start,/T09:15/);assert.match(created.end,/T10:15/);
-   // Editing an existing event never moves its end.
+   // Editing an existing event also moves its end one hour after Start.
    await p.goto(origin+`/calendar?date=${day}&view=day`);await p.getByRole('button',{name:/특허법인 미팅/}).first().click();
-   const edit=p.getByRole('button',{name:/^Edit/}).first();if(await edit.count()){await edit.click();const f2=p.locator('form.v2-weekly-form');await f2.getByLabel('Start',{exact:true}).fill('10:30');assert.equal(await f2.getByLabel('End',{exact:true}).inputValue(),'11:00','existing end unchanged');}
+   const edit=p.getByRole('button',{name:'Edit',exact:true}).first();await edit.waitFor();await edit.click();const f2=p.locator('form.v2-weekly-form');await f2.getByLabel('Start',{exact:true}).fill('10:30');assert.equal(await f2.getByLabel('End',{exact:true}).inputValue(),'11:30','existing end follows changed start');
   }
   assert.deepEqual(errors,[]);console.log(`PASS ${w} ${theme}: month ${month}px, week strip ${w<1024?`${wk.n} titles ${wk.font}px ≤2 lines +N`:'grid only'}${w===390||w===1440?', end = start + 1h':''}`);await c.close();
  }
