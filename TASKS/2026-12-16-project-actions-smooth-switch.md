@@ -1,5 +1,5 @@
 # Visible challenge delete and smooth Home project switching
-- 상태: Ready
+- 상태: Completed
 - Owner asks for a delete method on the habit-project Insights page and separately reports flashing when changing the project chips on Home. Complete both requests together.
 - Design review: Pass. Keep the calendar/settings shortcut and add a bare44px ellipsis alongside it; its localized Project delete action reuses useProjectDelete confirmation, versioned soft-delete,30-day trash/undo and existing /projects return. No new deletion semantics or real user deletion.
 - Home switching: retain the current usable card until the target's day is ready; latest selection wins and a failed load keeps the old project. Pass the ready payload directly, so storage failure never produces a skeleton. Keep project-key isolation for checklist/reflection/mutation state. Suppress repeated whole-card/text arrivals for switched cards; only new content makes a short nonzero-opacity movement. Preserve rail scroll before paint and gently reveal the chosen chip. Empty active projects keep the selector and Add entry. Reduced motion makes no transition. Existing day/swipe/reflection/check/quote behavior stays.

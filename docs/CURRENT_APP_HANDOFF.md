@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-16 최신 — 프로젝트 삭제 진입과 홈 전환 깜빡임 수정
+
+- Habit-project details now have a bare44px ellipsis beside the existing calendar/settings shortcut, exposing localized Project delete. Reuses the established confirmation, versioned soft-delete,30-day trash/undo/restore and /projects return. Data/linked records stay per existing contract. No actual user project was deleted.
+- Home project selection retains current usable content until a fresh target day is ready. Latest request wins; failed/cancelled selections keep the current project. Ready data transfers directly even if localStorage fails, keeping keyed per-project mutation/reflection isolation. Skip repeated surface/editorial arrivals only for transferred Home cards; content moves12px at opacity≥.8, rail scroll restores before paint and reduced motion makes no transition. Empty active projects keep chips and Add; daily quote/day/reflection gestures remain.
+- Same source `6ba4a8a851d648be6399481758391a0e5fd85ea9` activated on both existing Workers. Personal `de005466-f319-4b4c-a39e-ce89162dbab3` (run49934772915/job153907288297,902/902,Secret-D1/migration-history/activation/private access pass). Friends `3ee486c8-f40e-4abe-8813-b73241797ac8` (run49934772728/job153907287701,7/7,bundle pass,no migrations). Both UI runs49934773032/job153907287705 +49934772711/job153907287464 pass polish/spacing.
+- Local types/builds/bundle/docs,10 source guards, personal/friends deletion320Large/390KO/430EN reduced/1440EN with cancel/error/restore/records preservation, delayed/out-of-order/failed switch frame checks and scoped checks/cache-failure/reduced motion pass. Existing native reflection swipes390/320Large/430EN and local polish/spacing/design pass. Detail: `TASKS/2026-12-16-project-actions-smooth-switch-result.md`. Final handoff commit is proof-only. Earlier clock fix/intro rollback remain.
+
 ## 2026-12-16 최신 — 시작 시간 변경 시 종료 +1시간
 
 - Shared Home/Calendar EventEditor now sets end exactly60 minutes after every valid start-time change for existing as well as new events. Fixes the `original` guard that left an old end behind during editing. End date follows the start day/next day across month/year boundaries and returns to the start day on daytime changes. Manual End remains editable until Start changes. Title-only/all-day/permission/explicit-save/etag/retry/unknown protections and API payloads remain unchanged; no UI/CSS redesign.
