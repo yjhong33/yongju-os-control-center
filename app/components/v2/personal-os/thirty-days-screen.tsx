@@ -3,7 +3,7 @@ import Link from "next/link";
 import { THIRTY_DAYS_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { ItemIcon } from "./item-icon";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { CalendarDots, CalendarDot, CaretLeft, CaretRight, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
@@ -38,6 +38,8 @@ import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
 import { HardDayPass, HardDaySheet, hardDaySeen, markHardDaySeen, type HardPass, type HardRisk } from "./hard-day-moments";
 import type { StreakPoint } from "./streak-continuation-chart";
+import PopoverMenu from "../popover-menu";
+import { useT } from "../settings/preferences";
 import { useProjectDelete } from "../project/project-trash";
 import ThirtyDaysReport from "./thirty-days-report";
 import NextRoundTile from "./next-round-tile";
@@ -116,6 +118,7 @@ export default function ThirtyDaysRoute() {
 function ThirtyDaysScreen() {
   const router = useRouter();
   // 챌린지 삭제 (2026-11-26, user: "삭제 기능 꼭 추가"): in 챌린지 설정; trash for 30 days, records kept, undo in the toast.
+  const t = useT();
   const remover = useProjectDelete(() => router.push("/projects"));
   const [memo] = useState(() => (typeof window === "undefined" ? null : rememberedToday()));
   const [pageState, setPageState] = useState<PageState>(memo ? "ready" : "loading");
@@ -534,6 +537,9 @@ function ThirtyDaysScreen() {
       <ProjectCover seed="thirty-days" tone={appearanceFor(display, projectId).color} className="v2-30d-cover">
         <header className="v2-30d-header">
           <div className="v2-30d-title"><h1>{name}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+          <PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-30d-back v2-30d-project-menu" items={[
+            { key: "delete", label: t("Delete project", "프로젝트 삭제"), icon: Trash2, danger: true, disabled: !projectId || periodSaving || switching, onSelect: () => remover.ask({ id: projectId, title: name }) },
+          ]}><MoreHorizontal size={19} aria-hidden="true" /></PopoverMenu>
           <button type="button" className="v2-icon-btn v2-30d-back" aria-label="챌린지 설정 (이름·기간)" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>

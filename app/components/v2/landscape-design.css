@@ -296,3 +296,13 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-strength-
 html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-curve-cap { margin-bottom:0; }
 /* The fixed 0–100 canvas has spare top room only when both histories stay below 80. */
 html[data-theme] .v2-root[data-design="landscape"] .ii-growth-hero .ii-curve-box[data-top-room] .ii-curve-cap { margin-bottom:-6px; }
+
+/* A ready project changes only the working content, never a blank card or repeated editorial entrance. */
+.v2-home-todo[data-project-enter] .v2-home-todo-list[data-enter="next"],.v2-home-todo[data-project-enter] .v2-home-todo-note[data-enter="next"] { animation:v2-project-content-next 220ms ease-out both; }
+.v2-home-todo[data-project-enter] .v2-home-todo-list[data-enter="prev"],.v2-home-todo[data-project-enter] .v2-home-todo-note[data-enter="prev"] { animation:v2-project-content-prev 220ms ease-out both; }
+@keyframes v2-project-content-next { from { transform:translateX(12px); opacity:.8; } to { transform:none; opacity:1; } }
+@keyframes v2-project-content-prev { from { transform:translateX(-12px); opacity:.8; } to { transform:none; opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .v2-home-todo[data-project-enter] :is(.v2-home-todo-list,.v2-home-todo-note) { animation:none; } }
+html[data-motion="reduce"] .v2-home-todo[data-project-enter] :is(.v2-home-todo-list,.v2-home-todo-note) { animation:none; }
+
+.v2-home-todo-which-row button[aria-busy="true"] { opacity:.6; }

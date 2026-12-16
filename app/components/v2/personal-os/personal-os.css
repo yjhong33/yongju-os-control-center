@@ -1226,3 +1226,6 @@ html[data-theme] .v2-root[data-design="landscape"] .insight-chapter-detail .insi
 .habit-quick-picks button{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;padding:9px 10px;border:1px solid var(--v2-line-soft);border-radius:14px;background:transparent;color:var(--v2-text-2);font:inherit;font-size:12px;text-align:left}
 .habit-quick-picks button>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .habit-quick-picks button>svg{flex-shrink:0}
+
+/* The period shortcut and visible project options share the cover corner. */
+html[data-theme] .v2-root .v2-30d-cover .v2-30d-project-menu { right:52px; }

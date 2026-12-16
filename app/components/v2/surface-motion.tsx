@@ -29,7 +29,7 @@ export default function SurfaceMotion({enabled=true}:{enabled?:boolean}){
    if(seenCharts.has(target))return;seenCharts.add(target);graphs.add(target);target.setAttribute('data-scroll-reveal','chart');target.setAttribute('data-motion-state','waiting');
    if(reduced()){startChart(target);return;}for(const a of finite(target)){a.pause();a.currentTime=0;}chartObserver.observe(target);
   };
-  const watch=(el:Element)=>{for(const node of [el,...el.querySelectorAll(surfaces)]){if(!node.matches(surfaces)||seen.has(node))continue;seen.add(node);if(!node.parentElement?.closest(surfaces))surfaceObserver.observe(node);}
+  const watch=(el:Element)=>{for(const node of [el,...el.querySelectorAll(surfaces)]){if(!node.matches(surfaces)||seen.has(node)||node.closest("[data-motion-skip]"))continue;seen.add(node);if(!node.parentElement?.closest(surfaces))surfaceObserver.observe(node);}
    if(el.matches(charts))watchChart(el);for(const node of el.querySelectorAll(charts))watchChart(node);
   };
   const reduce=()=>{if(!reduced())return;for(const a of playing)a.cancel();for(const el of graphs){chartObserver.unobserve(el);started.add(el);for(const a of finite(el))a.finish();el.setAttribute('data-motion-state','done');}};
