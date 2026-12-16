@@ -163,6 +163,7 @@ export default function HomeTodos() {
   if (!state) return listDone || !lastHeight() ? <HomeTodo /> : <TodoWait />;
   const at = Math.min(index, state.list.length - 1), c = state.list[at];
   // A swipe back lands on the previous challenge's last page (its 회고), like the days used to.
+  // Prepare before changing identity: keyed controllers keep project writes isolated without a loading/arrival flash.
   const go = async (i: number, dir: 1 | -1, swiped = false) => {
     const token=++requestId.current,target=state.list[(i+state.list.length)%state.list.length];
     if(target.id===c.id){setPendingId(null);return;}
@@ -238,6 +239,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     finally { setSettled(true); }
   }, [own, challengeDate, challenge]);
   useEffect(() => { if (today) writeCache(today); }, [today]);
+  // The parent has just read this payload; a duplicate mount read can discard it on a transient failure.
   const preparedOnMount=useRef(Boolean(initialData));
   useEffect(() => {
     const prepared=preparedOnMount.current;preparedOnMount.current=false;
