@@ -41,12 +41,12 @@ try{
   await p.waitForFunction(d=>document.querySelectorAll('.v2-cal-strip .v2-cal-pill').length>0,day);
   const wk=await p.locator('.v2-cal-strip-day[aria-pressed="true"]').evaluate(e=>{const vis=[...e.querySelectorAll('.v2-cal-pill')].filter(x=>getComputedStyle(x).display!=='none');const more=[...e.querySelectorAll('.v2-cal-more')].find(x=>getComputedStyle(x).display!=='none');
    return {n:vis.length,font:Math.max(0,...vis.map(x=>parseFloat(getComputedStyle(x).fontSize))),lines:Math.max(0,...vis.filter(x=>!x.dataset.cont).map(x=>Math.round(x.clientHeight/parseFloat(getComputedStyle(x).lineHeight)))),ell:vis.every(x=>getComputedStyle(x).textOverflow==='ellipsis'),
-    more:more?.textContent??null,label:e.getAttribute('aria-label'),inside:vis.every(x=>{const a=x.getBoundingClientRect(),b=e.getBoundingClientRect();return a.left>=b.left-0.5&&a.right<=b.right+0.5;}),sw:document.documentElement.scrollWidth,iw:innerWidth};});
+    more:more?.textContent??null,label:e.getAttribute('aria-label'),inside:vis.every(x=>{const a=x.getBoundingClientRect(),b=e.getBoundingClientRect();return a.left>=b.left-0.5&&a.right<=b.right+0.5;}),sw:document.documentElement.scrollWidth,iw:innerWidth,cw:document.documentElement.clientWidth};});
   if(w<1024){
    assert.equal(wk.n,3,`${w}: three titles on the selected day`);assert.ok(wk.font<=10&&wk.font>=10,`${w}: 10px titles (${wk.font})`);assert.ok(wk.lines<=2,`${w}: at most two lines`);assert.ok(wk.ell,'ellipsis');
    assert.equal(wk.more,'+1',`${w}: +N for the rest`);assert.match(wk.label,/아주 긴 일정 제목이 이어지는 경우의 말줄임 확인/,'full titles in the accessible name');assert.ok(wk.inside,'titles stay inside their day');
   } else assert.equal(wk.n,0,'desktop strip has no titles (the week grid shows them)');
-  assert.equal(wk.sw,wk.iw,`${w}: no sideways scroll`);
+  assert.ok(wk.sw<=wk.cw,`${w}: no sideways scroll (${wk.sw} > ${wk.cw})`);
   await p.screenshot({path:`${out}/week-${w}-${theme}.png`});
   // (LAM Research left the Calendar on 2026-11-21; lessons and study dates are in LAM Onboarding.)
   // New event: Start moves End to one hour later; overnight moves the end date; a manual End is kept until Start changes.

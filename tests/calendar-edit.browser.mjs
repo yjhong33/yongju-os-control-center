@@ -50,6 +50,7 @@ try{
  assert.equal(Date.parse(remote.get('editcase01').end.dateTime)-Date.parse(remote.get('editcase01').start.dateTime),3600000);
  await openEditor();await form().getByLabel('시작',{exact:true}).fill('23:30');
  assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'00:30');assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2026-10-23');
+ await save().click();await savedAndClosed('[합성] First edit');assert.equal(remote.get('editcase01').end.dateTime,'2026-10-23T00:30:00+09:00');assert.equal(Date.parse(remote.get('editcase01').end.dateTime)-Date.parse(remote.get('editcase01').start.dateTime),3600000);await openEditor();
  await form().getByLabel('시작일',{exact:true}).fill('2026-12-31');await form().getByLabel('시작',{exact:true}).fill('23:45');
  assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'00:45');assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2027-01-01');
  await page.screenshot({path:'.sites-runtime/calendar-end-one-hour/390-year-rollover.png'});
