@@ -1,5 +1,5 @@
 # Calendar end follows the changed start
-- 상태: Ready
+- 상태: Completed
 - Owner requests that changing an event's start time automatically sets the end one hour later, including end-date rollover at midnight. Screenshot shows an existing event whose start is15:00 but end remains12:30.
 - Design review: Pass. Extend the existing shared EventEditor start-time behavior to existing events, using the current date/minute fields and addDays. Every valid start-time change sets end exactly60 minutes later and resets the end date to start day/next day as appropriate. Manual end changes persist until the next start-time change. Empty/partial start input is retained safely. No title-only/all-day conversion/save-contract/layout changes.
 - Existing Home/Calendar, Google/app-local and both editions share the editor; no API/schema change, external calendar writes or provider permissions. Save remains explicit and uses existing etag/retry/unknown-result safeguards.

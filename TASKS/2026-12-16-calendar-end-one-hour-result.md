@@ -1,7 +1,7 @@
 # Codex Result Report — calendar end follows edited start
 
 ## Outcome
-- 상태: Partial
+- 상태: Completed
 - Cause: shared EventEditor explicitly skipped automatic End updates when `original` existed. Every valid Start-time change now sets end time/date exactly60 minutes after Start for both new and existing events. Midnight/month/year roll forward; moving back to daytime restores the start date. Manual End stays until Start changes again. Empty time/date inputs do not trigger date arithmetic.
 - Shared Home/Calendar and Google/app-local event forms use this handler. No markup/CSS, API, permissions, payload, all-day/title-only behavior or save/retry/etag/unknown-result changes.
 
@@ -20,11 +20,16 @@
 ## Completion
 - [x] Start changes End by60 minutes including correct date; manual End remains editable.
 - [x] Preserve existing save/time conversion and all-day/title-only/error protections.
-- [x] Final friends browser and local polish; remote polish/spacing still required.
-- [ ] Verified activation on both existing authorized Workers.
+- [x] Final friends browser and local polish; both remote polish/spacing pass.
+- [x] Verified activation on both existing authorized Workers.
 
 ## Scope and limits
 No actual user calendar or account writes, notifications, schema, new resources, credentials, billing, auth bypass or main changes. All writes in verification use isolated fixtures/Google stand-ins; source preserves explicit Save/sendUpdates=none. Physical Safari/live provider consent not claimed. Final release proof will follow here.
 
 ## Candidate
-Both editions have passing builds, bundle/types/docs and targeted browser/API evidence on runtime850dca5.9bf3f49 is test-only; final report-only successor will be promoted atomically to both existing release branches. Actual activations pending.
+Both editions have passing builds, bundle/types/docs and targeted browser/API evidence on runtime850dca5.9bf3f49 is test-only; final report-only successor will be promoted atomically to both existing release branches. Both existing authorized Workers activated from report-only successorc15db584c192b303ba6ed7f28f002e05e81395fa.
+
+## Remote evidence
+- Sourcec15db584c192b303ba6ed7f28f002e05e81395fa on both existing release branches. Friends run49756628554/job153280942104 success, Workerb80b0dce-5f30-4761-98c3-d1ea97d536ec;7/7,bundle pass,no migrations. Personal49756628734/job153280943269 success, Worker25429f3e-799d-46d4-a9ae-7bc5e7ca9668;902/902, existing migration-history/Secret-D1 bindings/activation/private access all pass. UI49756628622/job153280942517 and49756628601/job153280942964 both success with actual polish/spacing passes.
+
+- Completion/handoff commit is proof-only, not another runtime release. No unrelated app/intro design changes. The previous reverted introduction stays withdrawn.

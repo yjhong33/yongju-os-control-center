@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-16 최신 — 시작 시간 변경 시 종료 +1시간
+
+- Shared Home/Calendar EventEditor now sets end exactly60 minutes after every valid start-time change for existing as well as new events. Fixes the `original` guard that left an old end behind during editing. End date follows the start day/next day across month/year boundaries and returns to the start day on daytime changes. Manual End remains editable until Start changes. Title-only/all-day/permission/explicit-save/etag/retry/unknown protections and API payloads remain unchanged; no UI/CSS redesign.
+- Same source `c15db584c192b303ba6ed7f28f002e05e81395fa` activated on both existing Workers. Personal `25429f3e-799d-46d4-a9ae-7bc5e7ca9668` (run49756628734/job153280943269,902/902,Secret-D1/migration-history/activation/private access pass). Friends `b80b0dce-5f30-4761-98c3-d1ea97d536ec` (run49756628554/job153280942104,7/7,bundle pass,no migrations). Both UI runs49756628622/job153280942517 +49756628601/job153280942964 pass polish/spacing.
+- Local types/builds/bundle/docs and11 source guards pass. Personal/friends actual synthetic Google-like PATCH browsers cover automatic end save, midnight/year rollover and return, manual end, title-only/all-day/no-op/refusal/verification and320Large/390/430/1440. English Home edit + new/existing UX16 checks pass. Local full polish passes; unchanged layout baseline evidence reused. Only fixture writes, no real calendar changes or notifications. Details: `TASKS/2026-12-16-calendar-end-one-hour-result.md`. Subsequent handoff edits are proof-only. Prior intro rollback remains in place.
+
 ## 2026-12-15 최신 — 인트로 원복 배포 완료
 
 - Owner rejected the three-page reference introduction and asked to retry after the initial billing-blocked attempt. Both apps are now restored to the previous immediate sign-in landing/four-stage loop and original setup introduction. New photo carousel/static assets and its session-marker shortcut are removed. `app/lib/public` match pre-introa9ebec2 (verified runtimea051d5a); existing records, auth, habit-entry/halo and earlier app fixes remain. Do not restore the rejected reference intro without a new owner request.
