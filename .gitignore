@@ -56,3 +56,15 @@ next-env.d.ts
 *.db
 *.key
 /private-backups/
+
+# Native dependencies, bundled web assets, signing and local SDK state
+/native/node_modules/
+/native/www/
+/native/ios/App/App/public/
+/native/ios/App/Pods/
+/native/ios/App/build/
+/native/ios/App/App/capacitor.config.json
+*.p12
+*.mobileprovision
+*.keystore
+*.jks

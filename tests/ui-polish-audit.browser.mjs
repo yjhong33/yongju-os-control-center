@@ -139,15 +139,15 @@ try{await h.login();
  // Seed: a 30 Days challenge started 10 days ago with a few checks, an event today, a project.
  await h.fetch('/api/calendar/local/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({opId:'polish-seed-0001',eventId:'polish0001',title:'송 푸켓',allDay:true,start:kst(0),end:kst(1)})});
  await h.fetch('/api/life',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'project',title:'앱 개발'})});
- const problems=[];
+ const problems=[];let seededChallenge;
  for(const theme of ['light','dark']){
   const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await c.addCookies([{name:ck.slice(0,ci),value:ck.slice(ci+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
   await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);
   const p=await c.newPage();
-  if(theme==='light'){await p.goto(origin+'/');await p.waitForTimeout(1500);await p.evaluate(async start=>{
+  if(theme==='light'){await p.goto(origin+'/');await p.waitForTimeout(1500);seededChallenge=await p.evaluate(async start=>{
     await fetch('/api/life/personal-os/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
-    await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});},kst(-9));}
+    const made=await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});return(await made.json()).challenge.id;},kst(-9));assert.ok(seededChallenge);}
   const look=async tag=>{
    // Cold hydration may outlive a fixed pause under build/browser contention.
    // Assert that the real screen is ready; never scan or exempt the temporary launch cover.
@@ -163,16 +163,18 @@ try{await h.login();
   // The menus, sheets and dialogs opened most.
   await p.goto(origin+'/');await p.waitForTimeout(2200);
   const more=p.locator('.v2-home-event-more').first();
+  // Wait for the explicitly seeded event, not an arbitrary hydration pause.
+  await more.waitFor({state:'visible',timeout:15000});
   if(await more.count()){await more.click();await p.locator('.v2-pop').waitFor();await look('home event menu');await p.screenshot({path:`${out}/${theme}-event-menu.png`});
    await p.locator('.v2-pop-item').last().click();await p.locator('.v2-home-event-dialog').waitFor();await look('delete dialog');await p.screenshot({path:`${out}/${theme}-delete.png`});await p.keyboard.press('Escape');}
   else problems.push(`[${theme}] seed: the home event ⋯ menu was not found`);
   await p.goto(origin+'/calendar');await p.waitForTimeout(2200);await p.locator(`[data-date="${kst(0)}"]`).first().click();await p.waitForTimeout(600);
   const row=p.locator('.v2-cal-day-row').first();if(await row.count()){await row.click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(400);await look('calendar sheet');{const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 calendar sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-cal-sheet.png`});}
-  await p.goto(origin+'/projects/30days?tab=log');await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
+  await p.goto(origin+`/projects/30days?id=${encodeURIComponent(seededChallenge)}&tab=log`);await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
   if(await dots.count()){await dots.click();await p.waitForTimeout(500);await look('habit ⋮ menu');
    await p.locator('.v2-pop-item',{hasText:'수정'}).click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(500);await look('habit edit sheet');
    {const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 habit edit sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-habit-edit.png`});await p.keyboard.press('Escape');}
-  await p.goto(origin+'/projects/30days?tab=log');await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
+  await p.goto(origin+`/projects/30days?id=${encodeURIComponent(seededChallenge)}&tab=log`);await p.locator('.v2-item-more').first().click();await p.getByRole('menuitem',{name:'현황 보기',exact:true}).click();
   await p.locator('.ii-stages').waitFor();await look('five-stage habit growth');await p.screenshot({path:`${out}/${theme}-growth.png`});
   if(theme==='light')for(const path of ['/','/profile','/projects/30days']){const v=await shiftOf(p,path);if(v>0.05)problems.push(`P4 ${path}: layout shift ${v.toFixed(3)} while opening`);}
   await c.close();

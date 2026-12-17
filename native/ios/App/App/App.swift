@@ -1,0 +1,22 @@
+import SwiftUI
+import Capacitor
+
+@main
+struct CapacitorApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
+    var body: some Scene {
+        WindowGroup {
+            CapacitorView()
+                .background(Color(red: 16/255, green: 27/255, blue: 32/255))
+                .preferredColorScheme(.dark)
+                .ignoresSafeArea()
+                .onOpenURL { url in
+                    SceneDelegateProxy.shared.handle(openURL: url)
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    SceneDelegateProxy.shared.handle(userActivity: activity)
+                }
+        }
+    }
+}

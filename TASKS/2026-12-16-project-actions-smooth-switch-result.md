@@ -1,7 +1,7 @@
 # Codex Result — visible project delete and smooth Home switching
 
 ## Outcome
-- 상태: Partial
+- 상태: Completed
 - Habit-project detail cover has a bare44px ellipsis beside the existing period calendar. Its KO/EN Project delete action reuses the existing versioned delete confirmation,30-day trash/restore/undo and /projects return. Existing hidden settings delete remains. No real user project was deleted.
 - Home chip switches fetch the target before changing controller identity. Current usable content/selection stays while loading; pending target is marked, latest request wins and failure keeps the current project. A ready payload transfers directly regardless of localStorage; skip its redundant mount read. Keyed project controllers still isolate checks/reflections/async saves. Chip scroll restores before paint, then the chosen chip scrolls gently into view. Switched surfaces/text skip repeated arrivals, while content enters12px at opacity≥.8. Reduced motion skips it; empty active projects retain the selector and Add.
 
@@ -20,7 +20,12 @@
 - [x] Discoverable project deletion using existing recoverable contract.
 - [x] Stable target preparation, safe race/failure handling and quiet content motion.
 - [x] Targeted personal/friends flows and local UI gates.
-- [ ] Both existing authorized Worker activations and remote UI gates.
+- [x] Both existing authorized Worker activations and remote UI gates.
 
 ## Assumptions / limits
 The screenshot is the authenticated habit-project screen; no unrelated guest-model/backend redesign. Actual user deletes still require the existing in-app confirmation. Fixtures only; physical Safari/live user data not claimed. No new resources, billing, network grants, notifications, schema or main merge. Earlier clock fix and withdrawn intro state remain.
+
+## Remote release proof
+- Source6ba4a8a851d648be6399481758391a0e5fd85ea9 promoted atomically to both existing release refs. Friends49934772728/job153907287701 success, Worker3ee486c8-f40e-4abe-8813-b73241797ac8;7/7,bundle pass,no migrations. Personal49934772915/job153907288297 success, Workerde005466-f319-4b4c-a39e-ce89162dbab3;902/902, existing migration-history/Secret-D1 bindings/activation/private access pass. UI49934773032/job153907287705 and49934772711/job153907287464 both success with actual polish/spacing passes.
+
+- Both actual apps now run source6ba4a8a851d648be6399481758391a0e5fd85ea9. Final completion/handoff commit is proof-only and not another runtime release. No real user deletion was performed during development/verification.
