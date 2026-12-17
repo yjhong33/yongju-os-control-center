@@ -38,3 +38,9 @@ html[data-theme] .v2-root .culio-templates .v2-btn{padding:8px 6px;gap:4px;white
 .guest-home-menu button{min-height:44px;border:0;padding:8px 12px;background:transparent;color:var(--v2-text);font:inherit;text-align:left;border-radius:10px;}
 @media(hover:hover) and (pointer:fine){.guest-home-menu button:hover{background:var(--v2-seg-bg);}}
 .guest-home-workspace .culio-mode{order:-2;}
+
+/* Native reminder controls stay paired even at 320px with Large text. */
+.culio-reminder-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.culio-reminder-actions label{min-width:0}
+.culio-reminder-actions input{box-sizing:border-box;width:100%;min-width:0;min-height:44px}
+.culio-reminder-actions button{min-height:44px;min-width:64px}

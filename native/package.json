@@ -1,0 +1,30 @@
+{
+  "name": "thirty-days-native",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "npm run typecheck && node ../scripts/native/build.mjs",
+    "sync": "npm run build && cap sync",
+    "open:ios": "cap open ios",
+    "test": "node --test ../tests/native-*.test.mjs",
+    "assets": "node ../scripts/native/assets.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/browser": "9.0.2",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "esbuild": "0.27.4",
+    "typescript": "5.9.3",
+    "sharp": "0.35.4"
+  }
+}

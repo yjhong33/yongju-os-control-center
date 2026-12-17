@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "plugins": [],
+    "incremental": false
+  },
+  "include": ["runtime.ts", "capacitor.config.ts", "../lib/native/bridge.ts"],
+  "exclude": ["node_modules", "ios", "www"]
+}

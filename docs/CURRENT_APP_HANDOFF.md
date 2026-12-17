@@ -3,6 +3,13 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-16 진행 중 — App Store용 iPhone 앱 기반
+
+- Owner confirmed Apple App Store. Independent `codex/native-app-foundation` reuses the actual friends guest/onboarding/IndexedDB UI in a bundled Capacitor iOS app. No remote server.url or withdrawn introduction redesign. Native-only daily local reminders, JSON share/export, external consumer web-account entry, haptics/resume and iPhone history-gesture source added; provisional dev.thirtydays.app, iOS16+.
+- This is **not a released/signed app or full account parity**. Calendar/mail/account Insights and native system login/sync still need integration. Web account opens the existing consumer app in system browser and does not transfer local records. No Worker deployment or real data writes; existing web releases remain unchanged.
+- Public bundle builds and iOS source sync/copy succeed; local synthetic browser tests cover320Large/390/430English/1440, persisted checks, reminder denial/retry/cancel, share payload and API isolation. Native plugins are mocked in these tests. Actual Swift build/real iPhone delivery/signing/IPA/TestFlight/store submission remain unverified. See `TASKS/2026-12-16-native-app-result.md` for final checks.
+- Keep native dependencies/type checking isolated (`npm ci --prefix native`, `npm run typecheck --prefix native`); normal web CI does not require Capacitor. Optional simulator workflow is manual-only and requires separate confirmed free-use setting. Remote billing/variable reads returned403; no scope expansion, new setting, paid Mac execution or store action. Developer membership question is pending. Native/store README and listing are drafts, not launch claims.
+
 ## 2026-12-16 최신 — 프로젝트 삭제 진입과 홈 전환 깜빡임 수정
 
 - Habit-project details now have a bare44px ellipsis beside the existing calendar/settings shortcut, exposing localized Project delete. Reuses the established confirmation, versioned soft-delete,30-day trash/undo/restore and /projects return. Data/linked records stay per existing contract. No actual user project was deleted.

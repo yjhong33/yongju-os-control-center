@@ -1,0 +1,39 @@
+name: iOS unsigned simulator build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-simulator-build
+  cancel-in-progress: false
+jobs:
+  simulator:
+    # Separate explicit free-use confirmation; never reuse the Linux deployment consent.
+    if: vars.IOS_SIMULATOR_FREE_CONFIRMED == 'true'
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.25.0 --activate
+          pnpm install --frozen-lockfile
+          npm ci --prefix native
+      - name: Bundle public app and sync iOS
+        run: |
+          npm run assets --prefix native
+          npm run sync --prefix native
+      - name: Build without signing or store submission
+        run: bash scripts/native/ios-simulator.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thirty-days-ios-simulator
+          path: native/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 1
+          if-no-files-found: error
