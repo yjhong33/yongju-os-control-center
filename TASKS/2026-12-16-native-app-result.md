@@ -2,6 +2,7 @@
 
 ## Outcome
 
+- Source: `63ddd8b488fa7f6ffb8d47d7f3c746c4251eeedd`; draft review: https://github.com/yjhong33/yongju-os-control-center/pull/69. No release-branch merge or Worker/store deployment.
 - 상태: Partial — iOS app foundation implemented; App Store release remains unfinished.
 - Owner confirmed Apple App Store. Bundled existing friends guest client rather than a remote webpage wrapper. Full account/cloud edition parity, signing, real iPhone tests and store submission are still release blockers.
 
