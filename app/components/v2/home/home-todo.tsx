@@ -122,7 +122,7 @@ function TodoWait() {
   </section>;
 }
 function readList(): { date: string; list: Challenge[] } | null {
-  try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 1 ? v : null; } catch { return null; }
+  try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 0 ? v : null; } catch { return null; }
 }
 const recordHref=(id:string,date?:string)=>`${challengeHref(id)}${challengeHref(id).includes('?')?'&':'?'}tab=log${date?`&date=${encodeURIComponent(date)}`:''}`;
 
@@ -138,15 +138,17 @@ export default function HomeTodos() {
   useEffect(()=>()=>{requestId.current++;},[]);
   const [dayLine, setDayLine] = useState<ReturnType<typeof lineFor> | null>(null);
   // Set after render, so it lands after a single-challenge card that just unmounted has cleared its own line.
-  useEffect(() => { if (state) setHeroLine(dayLine); }, [state, dayLine]);
+  useEffect(() => { if (state && state.list.length > 1) setHeroLine(dayLine); }, [state, dayLine]);
   useEffect(() => {
     let alive = true;
     const run = () => challengesApi.today().then(r => {
       if (!alive) return;
-      const next = r && r.challenges.length > 1 ? { date: r.date, list: [...r.challenges].reverse() } : null;
+      // One running challenge that is not the original experiment (2026-12-21, user: "the habit check on Home disappeared"):
+      // /active still answers with the original (ended) experiment, so Home must read that one challenge by its id.
+      const next = r && r.challenges.length > 0 ? { date: r.date, list: [...r.challenges].reverse() } : null;
       // One line for the day with several challenges (2026-11-26, user: "why does the quote change with each project?"):
       // the longest-running challenge's day and today's items across all of them; switching chips leaves it as it is.
-      if (next && r) {
+      if (next && r && next.list.length > 1) {
         const running = r.challenges.filter(c => c.dayNumber >= 1 && c.dayNumber <= c.totalDays);
         const main = [...(running.length ? running : r.challenges)].sort((a, b) => b.dayNumber - a.dayNumber)[0];
         setDayLine(r.items.length ? lineFor({ date: r.date, dayNumber: main.dayNumber, totalDays: main.totalDays, done: r.items.filter(i => i.done).length, total: r.items.length, hour: kstHour(), yesterdayMissed: false }) : null);
@@ -162,6 +164,7 @@ export default function HomeTodos() {
   // (On the very first visit nothing is remembered yet, so the card loads as before rather than waiting.)
   if (!state) return listDone || !lastHeight() ? <HomeTodo /> : <TodoWait />;
   const at = Math.min(index, state.list.length - 1), c = state.list[at];
+  if (state.list.length === 1) return <HomeTodo key={c.id} challenge={c} date={state.date} />;
   // A swipe back lands on the previous challenge's last page (its 회고), like the days used to.
   // Prepare before changing identity: keyed controllers keep project writes isolated without a loading/arrival flash.
   const go = async (i: number, dir: 1 | -1, swiped = false) => {
