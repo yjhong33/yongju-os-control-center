@@ -21,7 +21,7 @@ shared = group_for(project, 'Shared', 'Shared')
 snapshot_ref = add_file(shared, 'TodaySnapshot.swift')
 
 app_group = project.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' }
-%w[AppBridgeViewController.swift WidgetBridgePlugin.swift].each do |name|
+%w[AppBridgeViewController.swift WidgetBridgePlugin.swift NativeAuthPlugin.swift].each do |name|
   ref = add_file(app_group, name)
   app.source_build_phase.add_file_reference(ref, true)
 end

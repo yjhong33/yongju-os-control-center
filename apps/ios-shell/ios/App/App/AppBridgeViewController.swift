@@ -10,6 +10,7 @@ final class AppBridgeViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
+        bridge?.registerPluginInstance(NativeAuthPlugin())
         NotificationCenter.default.addObserver(forName: Self.openPath, object: nil, queue: .main) { [weak self] note in
             guard let path = note.object as? String else { return }
             self?.open(path: path)

@@ -41,3 +41,12 @@ Gmail 보조 링크의 계정 지정은 프로젝트 메일뿐 아니라 library
 ## 최종 UI 연결 보강
 Claude 최종 `7e2f311`을 통합했다. 특허 확인 UI는 위 실제 API에 연결하며 certainty와 독립된 needsReview/undo를 유지한다. 지원사업 탭의 출처 갱신 관리는 기존3개 공식 참고 URL의 명시적 등록과 서버키 미설정을 표시한다. 원문/연도 근거 없는 신규 공고는 미연결로 남긴다.
 기존 단일 5분 Gmail producer의 `yongju-gmail-refresh` 이벤트를 home library·Lam lessons/library·project messages에 전달한다. 공통 read hook은 같은 URL의 기존 데이터만 갱신 중 유지하고 오류/계정 만료 시 지운다. 새 타이머·완료 데이터 전역 cache는 만들지 않는다. 로그인 재시도는 pathname+query+hash를 안전한 returnTo로 전달한다.
+
+## iPhone 앱 로그인 전달 (2026-12-23, 소유자 승인: "네가 직접 구현해줘")
+
+Google은 앱 내장 WebView의 OAuth를 거부하므로 iPhone 앱(apps/ios-shell)은 시스템 로그인 시트(ASWebAuthenticationSession)에서 같은 Google 흐름을 돌린다.
+
+- `GET /auth/native/start?challenge=<base64url SHA-256(verifier), 43자>&returnTo=/...` — `/auth/login`과 같은 Google OIDC(state/nonce/서버 PKCE) 시작. flow에 앱 challenge만 추가. 형식이 틀리면 400.
+- callback 성공 + 앱 flow: 시트에는 세션을 만들지 않고 `303 thirtydays://auth?code=<봉인 코드>`. 코드는 세션 키에서 파생한 별도 용도 키('native-code')로 봉인, 60초, challenge·returnTo 포함. 세션 쿠키로 쓸 수 없다.
+- `POST /auth/native/exchange` JSON `{code, verifier}` (Origin 필수, 4KB 이하) — 봉인·만료·`SHA-256(verifier)==challenge`·계정 허용(owner/sub 고정/멤버)을 확인하고 기존과 같은 `__Host-yj_oidc_session`(HttpOnly; Secure; SameSite=Lax)을 발급, `{ok:true,returnTo}`. 실패는 모두 `400 native_sign_in_failed`.
+- 저장 상태 없음(테이블·KV 없음). 60초 안의 재사용은 verifier를 가진 같은 앱만 가능. 세션 형식·수명·로그아웃은 웹과 같다. 테스트: `tests/oidc-native.test.mjs`.

@@ -2,8 +2,8 @@
 
 ## 상태
 
-- 상태: Proposed (Claude 작성, Codex 검토·구현 필요)
-- 담당: Codex (인증·서버 라우트)
+- 상태: 1단계 구현됨 (2026-12-23, 소유자가 Claude에게 직접 구현 지시: "네가 직접 구현해줘"). 미배포. 2단계 미착수.
+- 담당: Claude (1단계). 2단계는 소유자 승인 후.
 - 관련: `apps/ios-shell/`, `app/components/v2/native/widget-bridge.ts`
 
 ## 1. 목표
@@ -34,7 +34,7 @@ iPhone 앱(Capacitor 셸, 개인 Worker를 WebView로 띄움) 안에서 Google �
 
 보안 기준: 코드 1회용·60초, verifier 바인딩, 리다이렉트 스킴 allowlist, 소유자 이메일 검사 등 기존 OIDC 검증은 그대로. 가능하면 커스텀 스킴 대신 Universal Link(`/.well-known/apple-app-site-association`)로 교체.
 
-앱 쪽(Claude가 이어서 구현): 로그인 버튼이 `accounts.google.com`으로 가려 할 때 가로채서 위 흐름 실행, `thirtydays://auth` 처리.
+구현 메모: 코드는 D1/KV 없이 봉인 값으로 처리(단일 사용 대신 60초 + verifier 바인딩). 서버: `lib/oidc/auth.mjs`, 테스트 `tests/oidc-native.test.mjs`, 계약 `docs/contracts/ux-09-mobile-backend.md`. 앱: `apps/ios-shell/ios/App/App/NativeAuthPlugin.swift`가 `/auth/login`·`accounts.google.com` 이동을 가로채 시트를 열고, 교환 응답의 쿠키를 WKWebView 쿠키 저장소에 넣는다.
 
 ## 4. 제안 계약 (2단계, 선택: 위젯이 바로 저장)
 
