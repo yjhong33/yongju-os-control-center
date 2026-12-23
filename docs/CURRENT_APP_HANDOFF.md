@@ -3,7 +3,7 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
-## 2026-12-23 진행 중 — iPhone 앱 셸 + 오늘 지킨 일 위젯 (미배포)
+## 2026-12-23 최신 — iPhone 앱 셸 + 오늘 지킨 일 위젯 + 앱 로그인 (웹·서버 배포됨, 앱은 Xcode 빌드 전)
 
 - 소유자 요청: Home의 "오늘 지킨 일"을 같은 디자인의 홈 화면 위젯으로, 웹앱을 앱으로. 결정: iPhone 먼저, Capacitor 9로 기존 웹앱을 감싸고 위젯만 SwiftUI/WidgetKit(iOS 17+). 소스: `apps/ios-shell/` (README 참고). Xcode 빌드는 소유자 Mac에서; 이 Linux 세션에서는 Swift 미컴파일.
 - 웹 변경: `app/components/v2/native/widget-bridge.ts`, `home-todo.tsx`가 네이티브 셸 안에서만 카드 스냅샷을 위젯에 넘기고, 위젯 탭을 본인 세션으로 `PUT items/:id/checks/:date` 저장. 브라우저에서는 아무 동작 없음. 서버·인증·스키마 변경 없음. 테스트: `tests/ios-widget-bridge.browser.mjs`.
