@@ -1,6 +1,30 @@
+## Latest — reference intro rollback deployed, 2026-12-15
+
+Owner retry succeeded. Both apps now use the pre-intro immediate sign-in landing and original setup introduction. The separate three-page reference carousel and its session-marker shortcut are withdrawn. Source997a44e3ff8f813d9afe3a07867dd24f230b2f43: personal35a6f066-b23e-431e-8b32-96722c67497f, friendsb76e6535-32ea-4f4c-b339-52f1ec383701; both actual activation and UI gates verified. See `TASKS/2026-12-14-revert-reference-intro-result.md`. The billing-blocked attempt and reference design below are historical, not the current release.
+
+## Latest owner decision — revert reference intro
+
+Owner withdrew the reference intro ("원복해줘.."). Restore the pre-intro sign-in landing and original setup introduction; the immediately following three-page reference design is historical and must not be restored without a new request. Code restoration and local validation are complete, but deployment is blocked by GitHub billing/spending-limit denial; actual apps still show the reference intro. Direct Cloudflare network change was not approved. Verification/release proof: `TASKS/2026-12-14-revert-reference-intro-result.md`.
+
+## Latest owner reference introduction — 2026-12-14
+
+Signed-out entry uses three clean image-led pages (alpine / actual marked pattern example / meadow), centered quiet typography, dots and a pinned manual Next/Start. Start reveals the existing account/guest choices; a session-only completed-tour marker sends fresh setup to name while saved drafts and completed records remain authoritative. No autoplay or text-arrival delays. Existing setup fields and authenticated entry are unchanged. This supersedes the older Toss/orbit sign-in landing composition below. Source db1999f5d6d778db6f2e5f2b328e7364fb8dad73 deployed to both existing Workers; evidence and exact versions: `TASKS/2026-12-14-reference-intro-result.md`.
+
+## Latest completed entry — 2026-12-07
+
+Login-free onboarding now opens the shared scenic home presentation rather than the unrelated legacy guest dashboard. Account/guest use pure HomeHeroView and the same live momentum gauge/habit tiles. Real device name/week/habits/checks remain persisted; local weekly edit, habit menus and existing transfer guards remain. Account readers are not mounted anonymously; other guest destinations and explicit account connection/import contracts are unchanged. Do not force sign-in or simulate account-backed data. Both Workers activated from `facab662c6755367bfe0e1961c9a7e9cebedaacf`; proof: `TASKS/2026-12-07-guest-home-continuity-result.md`. Public welcome still requires manual entry and keeps 기록→분석→개선→강화. Older descriptions below are history.
+
+## Latest first welcome — 2026-12-07
+
+Owner approved **기록 → 분석 → 개선 → 강화**. Public welcome uses four equal colored arc segments and four immediately visible clockwise labels. Audience: people repeatedly pursuing the same goals who want to understand patterns and improve their approach. Headline **매번 같은 목표, 이제는 다른 흐름으로.** Copy: 실천을 기록하고 패턴을 분석해 나에게 맞는 방법으로 개선하고 이어가세요. Decorative orbital light is optional; diagram/text/actions never wait for an arrival animation. Keep explicit user entry (no guest-started root auto-redirect), stored records and existing account/guest contracts. Other setup stages are unchanged. Both Workers activated from42ce64ae517e22dc4ea9c552b41e178046cb34e5; see `TASKS/2026-12-07-four-step-improvement-welcome-result.md` for proof. Older descriptions below are history.
+
+## Latest: product refinement, 2026-12-04
+Deployed runtime source: `072c89700347b57f198c43c09ae1393ae711d5cc` on both personal/friends release branches. Verified result: `TASKS/2026-12-04-product-onboarding-result.md`.
+Owner rejected the AI-looking ORBIT decoration. Current implementation contract: [PRODUCT-2026-12-04.md](PRODUCT-2026-12-04.md), task `TASKS/2026-12-04-product-onboarding.md`, branch `codex/product-onboarding`. Native labelled habit example replaces generated sculpture; no repeated curve art,22px/500 titles and14px body, functional colour only. Keep original four-step flow and backend safety unchanged. Read the task result for verified release source. Do not restore older ORBIT graphics based on the history below.
+
 # Curlio Onboarding — Implementation Handoff
 
-**Current owner revision (2026-12-04):** Read [WELLNESS-2026-12-04.md](WELLNESS-2026-12-04.md) first. The latest scenic/mineral design and two core setup questions supersede the older four-step flow, cloud motifs and design HTML below. Existing API/OAuth/data contracts remain.
+**Current owner revision (ORBIT, 2026-12-04):** Read [ORBIT-2026-12-04.md](ORBIT-2026-12-04.md) first. The selected light ORBIT design restores the centered four-step composition, uses quiet22px titles, colored translucent details and a white Google action. It supersedes the earlier landscape/two-step WELLNESS revision. Existing safe API/OAuth/data contracts remain.
 
 `design/` 폴더의 6개 `.dc.html`이 시각 기준(source of truth)이다.
 이 파일들은 디자인 툴 전용 포맷(`<x-dc>`, `{{hole}}`, `<sc-if>`, `class Component extends DCLogic`)이므로 **그대로 복사하지 말고**, 마크업·인라인 스타일·SVG 경로·문구를 참고해 React 컴포넌트로 재구현한다.

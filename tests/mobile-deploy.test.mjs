@@ -16,7 +16,7 @@ async function fixture(t) {
   await writeFile(path.join(rootDir, 'drizzle/0000.sql'), sql);
   await writeFile(path.join(rootDir,'db/schema.ts'),schema);
   await writeFile(path.join(rootDir, 'scripts/mobile-deploy-schema.json'), JSON.stringify({'drizzle/0000.sql':createHash('sha256').update(sql).digest('hex'),'db/schema.ts':createHash('sha256').update(schema).digest('hex')}));
-  const config = {name:'yongju-os-private-trial',assets:{run_worker_first:true},preview_urls:false,triggers:{crons:['0 1 * * 1','0 15 * * *']},vars:{BE8_NOTION_ENABLED:'disabled'}, d1_databases:[{database_id:'placeholder'}]};
+  const config = {name:'yongju-os-private-trial',assets:{run_worker_first:true},preview_urls:false,triggers:{crons:['0 1 * * 1','0 15 * * *','30 22 * * *']},vars:{BE8_NOTION_ENABLED:'disabled'}, d1_databases:[{database_id:'placeholder'}]};
   await writeFile(path.join(rootDir, 'dist/server/wrangler.json'), JSON.stringify(config));
   return {rootDir, accountId:'a'.repeat(32), config};
 }
@@ -45,7 +45,7 @@ test('reviewed additive migrations and the exact private-trial schedules pass wi
   const hash=value=>createHash('sha256').update(value).digest('hex');
   await writeFile(path.join(f.rootDir,'scripts/mobile-deploy-migrations.json'),JSON.stringify({baseSchemaSha256:hash('export const oldSchema = true;'),schemaSha256:hash(newSchema),files:{'db/schema.ts':hash(newSchema),'drizzle/0001_reviewed.sql':hash(newSql),'drizzle/meta/0017_snapshot.json':hash(snapshot),'drizzle/meta/_journal.json':hash(journal)}}));
   const out=JSON.parse(await readFile(await prepareMobileDeploy(f),'utf8'));
-  assert.deepEqual(out.triggers.crons,['0 1 * * 1','0 15 * * *']);
+  assert.deepEqual(out.triggers.crons,['0 1 * * 1','0 15 * * *','30 22 * * *']);
   assert.equal(out.d1_databases[0].migrations_dir,path.join(f.rootDir,'drizzle'));
   await writeFile(path.join(f.rootDir,'drizzle/0001_reviewed.sql'),'changed');
   await assert.rejects(prepareMobileDeploy(f),/Reviewed migration/);

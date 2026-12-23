@@ -99,3 +99,7 @@ once-only arrival when it crosses the shared lower arrival line: eyebrow/date �
 sharp) → figures counting up from zero → body → actions. Chip and tab rows glide in from the right, to-do cells rise
 together, the rose horizon behind a finding rises and glows, and Home/teaser scenery settles from a closer, softer view.
 Charts keep SurfaceMotion's own timing; nothing animates layout, rewinds, or plays under Reduce Motion (rules M4).
+
+## Scoped ORBIT first-contact exception — 2026-12-04
+
+The owner selected a bright ivory health-tech onboarding with translucent blue/lilac/mint/peach/butter graphics, white Google button and quiet22px titles. It restores the original centered four numbered steps and replaces the earlier scenic/two-step first contact. This light treatment applies only to welcome/onboarding; current Home, profile/settings palette, graphs and editorial motion remain unchanged. Full contract: `docs/onboarding/ORBIT-2026-12-04.md`.

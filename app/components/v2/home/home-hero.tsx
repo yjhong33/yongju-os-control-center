@@ -9,8 +9,7 @@ import { LIMITS, weekStartOf } from "@/lib/integrations/weekly-concept.mjs";
 import { usePrivateRead } from "../private-read";
 import HomeMomentum from "./home-momentum";
 import HomeProfilePhoto from "./home-profile-photo";
-import Scenery from "./scenery";
-import RainParticles from "./rain-particles";
+import HomeHeroView from "./home-hero-view";
 import { DEFAULT_NAME, shownName, usePrefs, useT } from "../settings/preferences";
 import { useProfileNameSync } from "../settings/profile-name";
 import { IS_FRIENDS } from "@/lib/app-edition.mjs";
@@ -189,33 +188,15 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
   };
 
   const weatherOff = !weather || weather.state === "not_connected";
-  return <section ref={heroRef} className="home-hero" data-period={period} data-weather={kind} aria-labelledby="home-hero-greeting">
-    <div className="home-hero-sky" aria-hidden="true">
-      <span className="hh-glow" /><span className="hh-stars" /><span className="hh-meteor" />
-      <span className="hh-cloud hh-c1" /><span className="hh-cloud hh-c2" /><span className="hh-cloud hh-c3" />
-      <Scenery className="hh-scenery" animated /><span className="hh-mist" />
-      <span className="fx-bokeh hh-bokeh">{Array.from({ length: 10 }, (_, i) => <i key={i} />)}</span>
-      <RainParticles /><span className="hh-snow" /><span className="hh-snow hh-snow2" /><span className="hh-fog" />
-    </div>
-    {/* Dusk on the ground (2026-11-30): in Dark the land darkens into the charcoal sheet below (home-hero.css). */}
-    <span className="hh-ground" aria-hidden="true" />
-    <div className="home-hero-top">
-      <p className="home-hero-date v2-num">{dateLabel}</p>
-      <div className="home-hero-weather">
+  return <HomeHeroView heroRef={heroRef} period={period} kind={kind} dateLabel={dateLabel}
+    weather={<>
         {!weather ? <span className="hh-chip"><Cloud size={14} aria-hidden="true" />{t("Checking weather…", "날씨 확인 중…")}</span>
           : weatherOff ? <Link href="/settings#weather-h" className="hh-chip hh-chip-link"><MapPin size={14} aria-hidden="true" />{t("Set your weather location", "날씨 위치 정하기")}</Link>
           // Plain chip: tapping it no longer opens details (2026-11-30, user); the source credit is in Settings › 일반.
           : <span className="hh-chip" data-tone={weather.tone}><WeatherIcon code={weather.code} night={period === "night"} />{weather.text}</span>}
-      </div>
-    </div>
-    <div className="home-hero-profile"><HomeProfilePhoto /></div>
-    <HomeMomentum />
-    <div className="home-hero-head">
-      {/* 2026-11-29: the name sits small above, the line below carries one short, centered mood line. */}
+    </>} profile={<HomeProfilePhoto />} momentum={<HomeMomentum />} greeting={
       <h1 id="home-hero-greeting" className="home-hero-greeting">{hour === null ? "\u00a0" : <>{name && <span className="hh-name">{t(`${name},`, `${name}님,`)}</span>}<span className="hh-line" lang={t("en", "ko")}>{greeting}</span></>}</h1>
-    </div>
-    <HeroMentor className="hh-mentor" />
-    <div className="home-hero-week" aria-label={t("This week's theme", "이번 주 테마")}>
+    } mentor={<HeroMentor className="hh-mentor" />} weekLabel={t("This week's theme", "이번 주 테마")} week={<>
       <span className="hh-week-label">{t("This week", "이번 주")}</span>
       {editing ? <form className="hh-week-form" onSubmit={event => void saveTheme(event)}>
         <label htmlFor="hh-week-input" className="v2-sr-only">{t("This week's concept", "이번 주 컨셉")}</label>
@@ -226,6 +207,6 @@ export default function HomeHero({ today, dateLabel }: { today: string; dateLabe
         <button ref={editRef} type="button" className="hh-week-edit" aria-label={t("Edit this week's concept","이번 주 컨셉 수정")} onClick={()=>{setDraft(item?.title??"");setEditingWeek(week);setFailed(false);setConflict(false);}}><Pencil size={15} aria-hidden="true"/></button>
       </> : read.error ? <button type="button" className="hh-week-retry" onClick={() => read.retry()}>{t("Couldn’t load · Try again", "불러오지 못했어요 · 다시 시도")}</button> : <span className="hh-week-wait"/>}
       {failed && <span className="hh-week-error" role="alert">{conflict?t("Changed elsewhere. Reload to edit.","다른 곳에서 바뀌었어요. 다시 불러와 수정해 주세요."):t("Couldn’t save. Try again.", "저장하지 못했어요. 다시 시도해 주세요.")}{conflict&&<button type="button" className="v2-link-btn" onClick={()=>{setSaved(null);read.retry();setEditingWeek(null);setFailed(false);}}>{t("Reload","다시 불러오기")}</button>}</span>}
-    </div>
-  </section>;
+
+    </>} />;
 }

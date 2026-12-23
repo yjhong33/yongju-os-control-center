@@ -23,3 +23,15 @@ test('zero, isolated and empty wave observations remain honest',async()=>{
  assert.deepEqual(observedWaveWindow([{date:'a',rate:null},{date:'b',rate:0},{date:'c',rate:null}]),[{date:'b',rate:0}]);
  assert.deepEqual(observedWaveWindow([{date:'a',rate:null}]),[]);assert.deepEqual(observedWaveWindow([]),[]);
 });
+
+
+test('progress light follows the requested horizontal percentage and contour, without filling gaps',async()=>{
+ const {waveProgressPoint}=await import('../lib/personal-os/record-wave.mjs');
+ const points=[20,80,40].map((rate,i)=>({date:`2026-12-0${i+1}`,rate}));
+ assert.equal(waveProgressPoint(points,52).x,166.4);
+ assert.ok(waveProgressPoint(points,52).y>=142-80*1.12&&waveProgressPoint(points,52).y<=142-40*1.12);
+ assert.deepEqual(waveProgressPoint(points,0),{x:0,y:142-20*1.12});
+ assert.deepEqual(waveProgressPoint(points,100),{x:320,y:142-40*1.12});
+ assert.equal(waveProgressPoint([{date:'a',rate:20},{date:'b',rate:null},{date:'c',rate:80}],50),null);
+ assert.equal(waveProgressPoint(points,null),null);assert.equal(waveProgressPoint([],52),null);
+});

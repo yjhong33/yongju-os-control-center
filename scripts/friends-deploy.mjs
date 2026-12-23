@@ -3,7 +3,7 @@
 //
 //   node scripts/friends-deploy.mjs build     build with APP_EDITION=friends and check the bundles
 //   node scripts/friends-deploy.mjs migrate   create the D1 database if missing, apply drizzle/ migrations
-//   node scripts/friends-deploy.mjs deploy    build + check, then upload the Worker (no Cron triggers)
+//   node scripts/friends-deploy.mjs deploy    build + check, then upload the Worker (only the morning 고비 알림 Cron)
 //
 // Requires CLOUDFLARE_API_TOKEN (and CLOUDFLARE_ACCOUNT_ID when the token sees several accounts).
 // Secrets are set separately and never read here: GOOGLE_OIDC_CLIENT_ID, GOOGLE_OIDC_CLIENT_SECRET,
@@ -45,7 +45,7 @@ async function writeConfig(id){
  config.main=path.join(root,'dist/server/index.js');
  config.assets={...config.assets,directory:path.join(root,'dist/client')};
  config.d1_databases=[{binding:'DB',database_name:DATABASE,database_id:id,migrations_dir:path.join(root,'drizzle')}];
- config.triggers={crons:[]}; // no owner Gmail/Notion/notice jobs on the friends' Worker
+ config.triggers={crons:['30 22 * * *']}; // only the morning 고비 알림 (2026-12-08); no owner Gmail/Notion/notice jobs
  config.workers_dev=true;config.preview_urls=false;
  // read_only: Google Calendar may be configured (per-user connections, explicit manual writes only); Notion stays off.
  config.vars={BE8_NOTION_ENABLED:'disabled',TRIAL_EXTERNAL_MODE:'read_only',PUBLIC_ORIGIN:ORIGIN,GOOGLE_CALENDAR_REDIRECT_URI:`${ORIGIN}/api/calendar/callback`,GMAIL_REDIRECT_URI:`${ORIGIN}/api/gmail/callback`,

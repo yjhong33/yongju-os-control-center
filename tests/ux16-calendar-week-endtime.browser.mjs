@@ -23,7 +23,7 @@ try{
  for(const [w,theme] of [[360,'dark'],[390,'light'],[430,'dark'],[1440,'dark']]){
   const c=await browser.newContext({viewport:{width:w,height:844},isMobile:w<1024,hasTouch:w<1024});
   await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
-  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);}catch{}},theme);
+  await c.addInitScript(t=>{try{localStorage.setItem('yj-theme',t);localStorage.setItem('yj-prefs',JSON.stringify({english:true}));}catch{}},theme);
   const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   let created=null;
   await p.route('**/api/calendar/**',r=>{const u=new URL(r.request().url());
@@ -41,12 +41,12 @@ try{
   await p.waitForFunction(d=>document.querySelectorAll('.v2-cal-strip .v2-cal-pill').length>0,day);
   const wk=await p.locator('.v2-cal-strip-day[aria-pressed="true"]').evaluate(e=>{const vis=[...e.querySelectorAll('.v2-cal-pill')].filter(x=>getComputedStyle(x).display!=='none');const more=[...e.querySelectorAll('.v2-cal-more')].find(x=>getComputedStyle(x).display!=='none');
    return {n:vis.length,font:Math.max(0,...vis.map(x=>parseFloat(getComputedStyle(x).fontSize))),lines:Math.max(0,...vis.filter(x=>!x.dataset.cont).map(x=>Math.round(x.clientHeight/parseFloat(getComputedStyle(x).lineHeight)))),ell:vis.every(x=>getComputedStyle(x).textOverflow==='ellipsis'),
-    more:more?.textContent??null,label:e.getAttribute('aria-label'),inside:vis.every(x=>{const a=x.getBoundingClientRect(),b=e.getBoundingClientRect();return a.left>=b.left-0.5&&a.right<=b.right+0.5;}),sw:document.documentElement.scrollWidth,iw:innerWidth};});
+    more:more?.textContent??null,label:e.getAttribute('aria-label'),inside:vis.every(x=>{const a=x.getBoundingClientRect(),b=e.getBoundingClientRect();return a.left>=b.left-0.5&&a.right<=b.right+0.5;}),sw:document.documentElement.scrollWidth,iw:innerWidth,cw:document.documentElement.clientWidth};});
   if(w<1024){
    assert.equal(wk.n,3,`${w}: three titles on the selected day`);assert.ok(wk.font<=10&&wk.font>=10,`${w}: 10px titles (${wk.font})`);assert.ok(wk.lines<=2,`${w}: at most two lines`);assert.ok(wk.ell,'ellipsis');
    assert.equal(wk.more,'+1',`${w}: +N for the rest`);assert.match(wk.label,/아주 긴 일정 제목이 이어지는 경우의 말줄임 확인/,'full titles in the accessible name');assert.ok(wk.inside,'titles stay inside their day');
   } else assert.equal(wk.n,0,'desktop strip has no titles (the week grid shows them)');
-  assert.equal(wk.sw,wk.iw,`${w}: no sideways scroll`);
+  assert.ok(wk.sw<=wk.cw,`${w}: no sideways scroll (${wk.sw} > ${wk.cw})`);
   await p.screenshot({path:`${out}/week-${w}-${theme}.png`});
   // (LAM Research left the Calendar on 2026-11-21; lessons and study dates are in LAM Onboarding.)
   // New event: Start moves End to one hour later; overnight moves the end date; a manual End is kept until Start changes.
@@ -58,9 +58,9 @@ try{
    await startIn.fill('23:30');assert.equal(await endIn.inputValue(),'00:30');assert.equal(await endDate.inputValue(),shift(day,1),'overnight → next day');
    await startIn.fill('09:15');assert.equal(await endIn.inputValue(),'10:15');assert.equal(await endDate.inputValue(),day,'back on the start day');
    await form.getByLabel('Title').fill('[합성] 종료 자동 설정');await form.getByRole('button',{name:'Save'}).click();await p.waitForTimeout(600);assert.ok(created,'create request sent');assert.match(created.start,/T09:15/);assert.match(created.end,/T10:15/);
-   // Editing an existing event never moves its end.
+   // Editing an existing event also moves its end one hour after Start.
    await p.goto(origin+`/calendar?date=${day}&view=day`);await p.getByRole('button',{name:/특허법인 미팅/}).first().click();
-   const edit=p.getByRole('button',{name:/^Edit/}).first();if(await edit.count()){await edit.click();const f2=p.locator('form.v2-weekly-form');await f2.getByLabel('Start',{exact:true}).fill('10:30');assert.equal(await f2.getByLabel('End',{exact:true}).inputValue(),'11:00','existing end unchanged');}
+   const edit=p.getByRole('button',{name:'Edit',exact:true}).first();await edit.waitFor();await edit.click();const f2=p.locator('form.v2-weekly-form');await f2.getByLabel('Start',{exact:true}).fill('10:30');assert.equal(await f2.getByLabel('End',{exact:true}).inputValue(),'11:30','existing end follows changed start');
   }
   assert.deepEqual(errors,[]);console.log(`PASS ${w} ${theme}: month ${month}px, week strip ${w<1024?`${wk.n} titles ${wk.font}px ≤2 lines +N`:'grid only'}${w===390||w===1440?', end = start + 1h':''}`);await c.close();
  }

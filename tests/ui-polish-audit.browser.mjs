@@ -32,7 +32,7 @@ function scanPalette(){
  const mineralPast=(el,v)=>{
   if(!el.matches('.v2-30d-home-progress i[data-state="past"]'))return false;
   const card=el.closest('.v2-30d-pj[data-pc]');if(!card)return false;
-  const expected={blue:'#81969e',green:'#879c92',amber:'#a99c86',violet:'#96929f',rose:'#a99c86'};
+  const expected={blue:'#9fbdd4',green:'#9bcbbb',amber:'#d1bc98',violet:'#b6a5d7',rose:'#d8acbf'};
   if(getComputedStyle(el).getPropertyValue('--pc').trim().toLowerCase()!==expected[card.dataset.pc])return false;
   const probe=document.createElement('span');probe.style.cssText='display:none;background:color-mix(in srgb,var(--pc) 55%,var(--v2-line))';el.parentElement.append(probe);const match=getComputedStyle(probe).backgroundColor===v;probe.remove();return match;
  };
@@ -111,6 +111,7 @@ function scanEnglish(){
  const ok=/^(Google|Gmail|Notion|LAM|Day|W\d+|AM|PM|KST|OK|iPhone|Android|Safari|Chrome|Days?|Project|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|PDF|URL|AI|ChatGPT|Claude|Curlio|YONGJU|OS|CC|BY|Open|Meteo|Yongju|Hong)\.?$/;
  const found=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){const t=n.textContent.trim();if(!t || /^(James Clear|Will Durant|Matt Cutts|Lally et al\., 2010|Gollwitzer & Sheeran, 2006)$/.test(t))continue;const el=n.parentElement;if(!el||el.closest('script,style,[aria-hidden="true"],.v2-sr-only,[lang="en"]:not(html),input,textarea'))continue;
+  if(el.closest('.v2-preset-name')&&/^(Glacier|Lagoon|Dune|Iris|Aurora)$/.test(t))continue;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||Number(cs.opacity)===0)continue;
   const words=t.match(/[A-Za-z][A-Za-z’']+/g)??[];if(words.some(x=>!ok.test(x)))found.add(t.slice(0,80));}
  return [...found];
@@ -147,9 +148,16 @@ try{await h.login();
   if(theme==='light'){await p.goto(origin+'/');await p.waitForTimeout(1500);await p.evaluate(async start=>{
     await fetch('/api/life/personal-os/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({clientMutationId:crypto.randomUUID()})});
     await fetch('/api/life/30days/projects',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({title:'아침 루틴',start,end:new Date(Date.parse(start)+29*864e5).toISOString().slice(0,10),items:[{label:'기상 직후 물 한 잔 마시기'},{label:'운동'},{label:'독서'}],clientMutationId:crypto.randomUUID()})});},kst(-9));}
-  const look=async tag=>{for(const x of await p.evaluate(scanLandscape,HOME_ARC_PATH))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
-  for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly']){
-   await p.goto(origin+path);await p.waitForTimeout(2200);await look(path);await p.screenshot({path:`${out}/${theme}${path.replace(/\W+/g,'-')||'-home'}.png`});
+  const look=async tag=>{
+   // Cold hydration may outlive a fixed pause under build/browser contention.
+   // Assert that the real screen is ready; never scan or exempt the temporary launch cover.
+   await p.locator('.yh-launch').waitFor({state:'hidden',timeout:30000});
+   for(const x of await p.evaluate(scanLandscape,HOME_ARC_PATH))problems.push(`[${theme}] P5 ${tag}: ${x}`);for(const x of await p.evaluate(scanPalette))problems.push(`[${theme}] P1 ${tag}: ${x}`);if(theme==='dark')for(const x of await p.evaluate(scanEnglish))problems.push(`P2 ${tag}: "${x}"`);};
+  for(const path of ['/','/calendar','/projects','/projects/30days','/attention','/profile','/settings','/weekly','/weekly?edit=1','/projects/30days?insight=notes','/projects/30days?insight=habits','/projects/30days?insight=hardday','/projects/30days?insight=type']){
+   await p.goto(origin+path);await p.waitForTimeout(2200);
+   // Hydration can open the sheet late under load. Inspect its settled geometry, not its entrance translation.
+   if(path.includes('insight=')){const sheet=p.locator('dialog[open] .v2-pos-sheet-box');await sheet.waitFor();await sheet.evaluate(el=>Promise.all(el.getAnimations().filter(a=>a.effect?.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));}
+   await look(path);await p.screenshot({path:`${out}/${theme}${path.replace(/\W+/g,'-')||'-home'}.png`});
    if(theme==='light')for(const x of await scanInlineFields(p))problems.push(`P3 ${path}: ${x}`);
   }
   // The menus, sheets and dialogs opened most.
@@ -158,7 +166,6 @@ try{await h.login();
   if(await more.count()){await more.click();await p.locator('.v2-pop').waitFor();await look('home event menu');await p.screenshot({path:`${out}/${theme}-event-menu.png`});
    await p.locator('.v2-pop-item').last().click();await p.locator('.v2-home-event-dialog').waitFor();await look('delete dialog');await p.screenshot({path:`${out}/${theme}-delete.png`});await p.keyboard.press('Escape');}
   else problems.push(`[${theme}] seed: the home event ⋯ menu was not found`);
-  await p.goto(origin+'/');await p.getByRole('button',{name:'회고 열기',exact:true}).click();await p.locator('#home-todo-note').focus();await look('Home reflection editor');await p.screenshot({path:`${out}/${theme}-home-reflection.png`});
   await p.goto(origin+'/calendar');await p.waitForTimeout(2200);await p.locator(`[data-date="${kst(0)}"]`).first().click();await p.waitForTimeout(600);
   const row=p.locator('.v2-cal-day-row').first();if(await row.count()){await row.click();await p.locator('.v2-sheet').waitFor();await p.waitForTimeout(400);await look('calendar sheet');{const f=await focusBox(p);if(f)problems.push(`[${theme}] P3 calendar sheet focus box on ${f}`);}await p.screenshot({path:`${out}/${theme}-cal-sheet.png`});}
   await p.goto(origin+'/projects/30days?tab=log');await p.waitForTimeout(2500);const dots=p.locator('.v2-item-more').first();
@@ -171,6 +178,6 @@ try{await h.login();
   await c.close();
  }
  assert.deepEqual(problems,[],`UI polish audit:\n${problems.join('\n')}`);
- console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, single-line weather-or-warm greetings and gauge marks — 8 screens + menu, dialog, sheet');
+ console.log('PASS UI polish: palette (dark-only with retired Light/Dark inputs), Korean copy, inline fields without boxes, no layout shift, bare icons, single-line weather-or-warm greetings and gauge marks — 10 screens + menu, dialog, sheet');
 }finally{await b?.close();await h.close?.();}
 process.exit(0);

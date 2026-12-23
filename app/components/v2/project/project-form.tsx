@@ -6,7 +6,7 @@ import { useT } from "../settings/preferences";
 
 // Korean names for the presets (2026-11-25: the form read in English in the Korean app).
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
-const COLOR_KO: Record<string, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
+const COLOR_KO: Record<string, string> = { blue: "Glacier", green: "Lagoon", amber: "Dune", violet: "Iris", rose: "Aurora" };
 import {
   COLORS, COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, appearanceFor, refreshDisplaySettings, saveDisplaySettings, unavailableReason, useDisplaySettings,
   DisplaySettingsError, SAVE_ERROR, readDisplaySettings, type ColorPreset, type IconPreset,

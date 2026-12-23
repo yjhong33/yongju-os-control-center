@@ -12,10 +12,20 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 
 // Files that are not app-owned UI text, with the reason.
 const NOT_UI = new Map([
+  ['app/components/v2/personal-os/habit-quick-start.tsx', 'Bilingual project quick-add entry with paired useT starter labels and mobile/desktop browser coverage'],
+  ['app/components/v2/personal-os/streak-continuation-chart.tsx', 'Bilingual actual streak-day line plot; useT labels, real sample counts and axes, browser locale coverage'],
+  ['app/onboarding/story-app-preview.tsx', 'Actual bilingual app components on fictional memory-only example records; labels paired with useT'],
+  ['app/components/v2/home/home-habit-checklist.tsx', 'Shared bilingual actual home checklist; paired useT labels, guest continuity and onboarding preview browser coverage'],
+  ['app/components/v2/guest/guest-home.tsx', 'Bilingual device-backed home using paired useT labels and shared account presentation; locale/browser continuity checks'],
+  ['app/components/v2/personal-os/reflection-month-calendar.tsx', 'Bilingual reflection month browser: all labels paired through t(English, Korean), localized Intl dates and week-start labels; Korean/English mobile/Large/desktop browser coverage'],
+  ['app/components/v2/personal-os/pattern-record-explorer.tsx', 'Bilingual native daily-record explorer: all labels/statuses paired through t(English, Korean), browser coverage of Korean and English date/readout/range/actions'],
   ['app/components/v2/personal-os/habit-tips.tsx', 'Bilingual Tips carousel controls and categories; existing dynamic advice/evidence retained with its language, browser locale coverage'],
   ['app/components/v2/weekly/weekly-history.tsx', 'Read-only bilingual weekly journal: all labels in t(English, Korean), mobile locale coverage'],
   ['app/components/v2/personal-os/habit-ribbons.tsx', 'Bilingual actual-rate contour graphic; accessible labels and empty state use t(English, Korean), covered by locale browser checks'],
+  ['app/components/v2/personal-os/deep-insights.tsx', 'Bilingual deeper insights (keystone, hard day, habit type, golden time): all labels and fixed sentences paired through t(English, Korean), Korean/English browser review'],
   ['app/components/v2/personal-os/insight-explorer.tsx', 'Bilingual summary/detail explorer, all labels paired through t(English, Korean)'],
+  ['app/components/v2/settings/push-alerts.tsx', 'Bilingual 고비 알림 switch: labels and notices paired through t(English, Korean)'],
+  ['app/components/v2/personal-os/hard-day-moments.tsx', 'Bilingual hard-day sheet and pass capsule: every label paired through t(English, Korean), Korean/English browser test'],
   ['app/components/v2/personal-os/record-wave.tsx', 'Bilingual data-driven wave figure with t(English, Korean) axis/caption labels'],
   ['app/components/v2/project/project-card-progress.tsx', 'Bilingual elapsed-period metric with t(English, Korean) labels and mobile locale coverage'],
   ['app/components/v2/personal-os/record-discovery.tsx', 'Bilingual evidence-based narrative; t(English, Korean), browser locale coverage'],
@@ -83,6 +93,7 @@ const NOT_UI = new Map([
   ['app/components/v2/project/goal-cells.tsx', 'intended Korean (2026-11-26): goal progress cell labels in t(English, Korean) pairs'],
   ['app/components/v2/attention/attention-api.ts', 'intended Korean (2026-11-26): mail day groups 오늘 / 어제 / 이번 주 beside the English ones'],
   ['app/components/v2/personal-os/next-round-plan.tsx', 'Bilingual next-round candidate basket, draft status and explicit review/start UI'],
+  ['app/components/v2/personal-os/next-round-tile.tsx', 'Bilingual next-round basket insight tile, labels paired through t(English, Korean)'],
   ['app/components/v2/personal-os/thirty-days-report.tsx', 'intended Korean (2026-11-26): 30 Days report and next-cycle setup, Korean like the rest of the 30 Days screen'],
   ['app/components/v2/personal-os/thirty-days-calendar.tsx', 'intended Korean (2026-11-26): 30 Days calendar-density insight, Korean like the rest of the 30 Days screen'],
   ['app/components/v2/personal-os/thirty-days-item-insights.tsx', 'intended Korean (2026-11-29): one habit’s 현황, Korean like the rest of the 30 Days screen'],

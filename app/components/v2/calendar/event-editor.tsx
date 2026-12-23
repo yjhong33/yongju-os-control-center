@@ -42,14 +42,12 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
   const titleId = useId();
-  // UX-16: for a new event, choosing a start time moves the end to one hour later (the next day after 23:00, when the event
-  // ended on its start day). Editing an existing event never moves its end, and a later manual End stays until Start changes.
+  // A changed start sets a one-hour event in both create and edit; End remains independently editable.
   const setStart = (startTime: string) => setForm(f => {
-    if (original || !/^\d{2}:\d{2}$/.test(startTime)) return { ...f, startTime };
+    if (!/^\d{2}:\d{2}$/.test(startTime) || !f.date) return { ...f, startTime };
     const minutes = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3)) + 60;
     const endTime = `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-    const next = addDays(f.date, 1), wrapped = f.endDate === next && f.endTime <= f.startTime; // an earlier overnight hour
-    const endDate = minutes >= 1440 ? (f.endDate === f.date ? next : f.endDate) : wrapped ? f.date : f.endDate;
+    const endDate = minutes >= 1440 ? addDays(f.date, 1) : f.date;
     return { ...f, startTime, endTime, endDate };
   });
   const invalid = !form.title.trim() ? t("Enter a title.", "제목을 입력해 주세요.") : form.endDate<form.date ? t("The end date must not be before the start.", "끝나는 날이 시작보다 빠를 수 없어요.") : !form.allDay && form.endDate===form.date && form.endTime <= form.startTime ? t("The end time must be after the start.", "끝나는 시간은 시작보다 늦어야 해요.") : null;

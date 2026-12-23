@@ -21,7 +21,7 @@ import "./new-project-flow.css";
  * The habit card opens the challenge set-up (habit-challenge-flow.tsx): name, length, daily habits, start.
  */
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
-const COLOR_KO: Record<string, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
+const COLOR_KO: Record<string, string> = { blue: "Glacier", green: "Lagoon", amber: "Dune", violet: "Iris", rose: "Aurora" };
 const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 const plusMonths = (iso: string, months: number) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10); };
 

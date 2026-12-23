@@ -1,0 +1,19 @@
+"use client";
+import {useState,type MouseEvent} from 'react';
+import {Check,ChevronLeft,ChevronRight,ListChecks,MoreVertical,Plus} from 'lucide-react';
+import {AutomaticItemIcon} from '../personal-os/item-icon';
+import MarqueeText from '../marquee-text';
+import {useT} from '../settings/preferences';
+export type HomeHabit={id:string;label:string;done:boolean;missed:boolean};
+type Props={habits:HomeHabit[];locked:boolean;onCheck:(id:string,done:boolean)=>void;onMiss?:(id:string,missed:boolean)=>void;onEdit?:(id:string)=>void;onArchive?:(id:string)=>void;onAdd?:()=>void;onOpenHabits?:()=>void};
+/** Shared actual Home checklist; examples provide only an in-memory check callback. */
+export default function HomeHabitChecklist({habits,locked,onCheck,onMiss,onEdit,onArchive,onAdd,onOpenHabits}:Props){
+ const t=useT(),[page,setPage]=useState(0),done=habits.filter(h=>h.done).length,pages=Math.max(1,Math.ceil((habits.length+(onAdd?1:0))/6)),current=Math.min(page,pages-1),cells=[...habits,...(onAdd?[null]:[])].slice(current*6,current*6+6);
+ const closeMenu=(e:MouseEvent<HTMLButtonElement>)=>e.currentTarget.closest('details')?.removeAttribute('open');
+ return (
+  <section className="v2-home-sec v2-home-todo" data-day="today" aria-labelledby="guest-todo-title">
+   <div className="v2-home-sec-head"><h2 id="guest-todo-title" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16}/></span>{onOpenHabits?<button type="button" className="v2-home-todo-title-link" onClick={onOpenHabits}>{t('Today’s habits','오늘 지킨 일')}</button>:<span>{t('Today’s habits','오늘 지킨 일')}</span>}<span className="v2-home-todo-count v2-num"><b>{done}</b>/{habits.length}</span></h2><span className="v2-home-todo-nav"><button type="button" className="v2-home-todo-arrow" aria-label={t('Previous items','이전 항목')} disabled={current===0} onClick={()=>setPage(current-1)}><ChevronLeft size={14}/></button><button type="button" className="v2-home-todo-arrow" aria-label={t('Next items','다음 항목')} disabled={current===pages-1} onClick={()=>setPage(current+1)}><ChevronRight size={14}/></button></span></div>
+   <div className="v2-home-todo-card"><span className="v2-home-todo-bar" aria-hidden="true"><i style={{transform:`scaleX(${habits.length?done/habits.length:0})`}}/></span><ul className="v2-home-todo-list">{cells.map(h=>h?<li key={h.id} className="v2-home-todo-cell" data-missed={h.missed||undefined}><button type="button" className="v2-home-todo-item" aria-label={t(`Complete ${h.label}`,`${h.label} 완료`)} aria-pressed={h.done} disabled={locked} onClick={()=>onCheck(h.id,!h.done)}><span className="v2-home-todo-box" aria-hidden="true">{h.done&&<Check size={11}/>}</span><AutomaticItemIcon label={h.label} size={15}/><MarqueeText className="v2-home-todo-label" lang="ko" text={h.label}/></button>{onEdit&&onMiss&&onArchive&&<details className="v2-home-todo-more guest-home-more" data-no-swipe><summary aria-label={t(`${h.label} actions`,`${h.label} 메뉴`)}><MoreVertical size={16}/></summary><div className="guest-home-menu" role="menu"><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onEdit(h.id);}}>{t('Edit','수정')}</button><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onMiss(h.id,!h.missed);}}>{h.missed?t('Clear missed','못한 기록 지우기'):t('Missed','못했어요')}</button><button type="button" role="menuitem" disabled={locked} onClick={e=>{closeMenu(e);onArchive(h.id);}}>{t('Archive','보관하기')}</button></div></details>}</li>:<li key="add"><button type="button" className="v2-home-todo-item v2-home-todo-add" disabled={locked} aria-label={t('Add habit','습관 추가')} onClick={onAdd}><span className="v2-home-todo-box" aria-hidden="true"><Plus size={11}/></span><span className="v2-home-todo-label">{t('Add item','추가하기')}</span></button></li>)}</ul></div>
+  </section>
+ );
+}

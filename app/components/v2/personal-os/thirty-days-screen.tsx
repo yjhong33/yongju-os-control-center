@@ -3,7 +3,7 @@ import Link from "next/link";
 import { THIRTY_DAYS_NAME, IS_FRIENDS } from "@/lib/app-edition.mjs";
 import { ItemIcon } from "./item-icon";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowLeft, CalendarRange, Check, Pencil, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, CalendarRange, Check, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { CalendarDots, CalendarDot, CaretLeft, CaretRight, ChartBar, ListChecks, NotePencil, Rows } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import AppShell from "../app-shell";
@@ -13,7 +13,7 @@ import { lineForDay } from "../mentor/mentor";
 import { COLOR_PRESETS, visibleColor, ICONS, ICON_PRESETS, appearanceFor, readDisplaySettings, refreshDisplaySettings, saveDisplaySettings, useDisplaySettings, type ColorPreset, type IconPreset } from "../home/display-settings";
 const ICON_KO: Record<string, string> = { folder: "폴더", briefcase: "업무", book: "책", flask: "실험", target: "목표", sprout: "새싹", heart: "건강", dumbbell: "운동", lightbulb: "아이디어", plane: "여행" };
 // Korean colour names, as in Edit project (project-form.tsx).
-const COLOR_KO: Record<ColorPreset, string> = { blue: "안개", green: "이끼", amber: "모래", violet: "돌", rose: "모래" };
+const COLOR_KO: Record<ColorPreset, string> = { blue: "Glacier", green: "Lagoon", amber: "Dune", violet: "Iris", rose: "Aurora" };
 
 /** Durations offered when setting up the challenge (2026-11-25, user: 30 days, 90 days, 6 months, 1 year). 60 days replaces
  *  66 (2026-11-26, user: "기간이 66일이 아니라 60일"). Months count calendar months from the start. */
@@ -29,14 +29,20 @@ const endFor = (start: string, d: { days?: number; months?: number }) => {
 import { addDays, diffDays, isIsoDate } from "@/lib/personal-os/model.mjs";
 import { challengesApi, clampToPeriod, EVERY_DAY, isLegacyExperiment, mutationId, thirtyDaysApi, type ThirtyDayItem, type ThirtyDayListItem, type ThirtyDayView } from "./thirty-days-data";
 import { useRouter, useSearchParams } from "next/navigation";
-import ThirtyDaysManage from "./thirty-days-manage";
+import ThirtyDaysManage, {AddSheet} from "./thirty-days-manage";
+import HabitQuickStart from "./habit-quick-start";
 import ItemInsightsScreen from "./thirty-days-item-insights";
 import ItemMenu, { itemInsightsHref } from "./item-actions";
 import { takeReturnScroll, warmChallenge } from "./item-insights-data";
 import MarqueeText from "../marquee-text";
 import ThirtyDaysInsights from "./thirty-days-insights";
+import { HardDayPass, HardDaySheet, hardDaySeen, markHardDaySeen, type HardPass, type HardRisk } from "./hard-day-moments";
+import type { StreakPoint } from "./streak-continuation-chart";
+import PopoverMenu from "../popover-menu";
+import { useT } from "../settings/preferences";
 import { useProjectDelete } from "../project/project-trash";
 import ThirtyDaysReport from "./thirty-days-report";
+import NextRoundTile from "./next-round-tile";
 import { useTabSwipe } from "../tab-swipe";
 
 type PageState = "loading" | "ready" | "missing" | "error";
@@ -112,6 +118,7 @@ export default function ThirtyDaysRoute() {
 function ThirtyDaysScreen() {
   const router = useRouter();
   // 챌린지 삭제 (2026-11-26, user: "삭제 기능 꼭 추가"): in 챌린지 설정; trash for 30 days, records kept, undo in the toast.
+  const t = useT();
   const remover = useProjectDelete(() => router.push("/projects"));
   const [memo] = useState(() => (typeof window === "undefined" ? null : rememberedToday()));
   const [pageState, setPageState] = useState<PageState>(memo ? "ready" : "loading");
@@ -133,12 +140,24 @@ function ThirtyDaysScreen() {
   const todoPager = useRef<HTMLDivElement | null>(null);
   // Opened from the list's 추가하기 cell: the manage view starts with the add sheet.
   const [startAdding, setStartAdding] = useState(false);
+  const [quickAdd,setQuickAdd]=useState<string|null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [reflectionValue, setReflectionValue] = useState(memo?.data.reflection.body ?? "");
   const [reflectionSave, setReflectionSave] = useState<SaveState>("idle");
   const [reflectionError, setReflectionError] = useState("");
   const reflectionRetry = useRef<{ value: string; id: string } | null>(null);
   const reflectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reflectionProject=useRef(projectId);reflectionProject.current=projectId;
+  // 고비 예측: habits whose try today is the hard day, reported by the insights tab for this challenge.
+  const [hardToday, setHardToday] = useState<{ projectId: string; ids: string[]; risk: HardRisk | null; points: StreakPoint[] }>({ projectId: "", ids: [], risk: null, points: [] });
+  const markHardToday = useCallback((ids: string[], risk: HardRisk | null, points: StreakPoint[]) => {
+    const id = reflectionProject.current;
+    setHardToday(current => current.projectId === id && current.ids.join() === ids.join() && JSON.stringify([current.risk, current.points]) === JSON.stringify([risk, points]) ? current : { projectId: id, ids, risk, points });
+  }, []);
+  // 고비 moments (2026-12-08): the once-a-day sheet, and the capsule after checking a habit on its hard day.
+  const [hardSheet, setHardSheet] = useState(false);
+  const [hardPass, setHardPass] = useState<HardPass | null>(null);
+  const liveReflectionDraft=useRef(reflectionValue);liveReflectionDraft.current=reflectionValue;
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checksInFlight = useRef(0);
@@ -342,6 +361,10 @@ function ThirtyDaysScreen() {
       history: current.history.map(row => row.itemId !== item.id ? row : { ...row, days: row.days.map((status, index) => index !== row.days.length - 1 || status === "na" ? status : done ? "done" : selected >= todayOf(current) ? "pending" : "missed") }),
     } : current);
     flip(next);
+    if (selected === todayOf(view) && hardToday.projectId === projectId && hardToday.risk && hardToday.ids.includes(item.id)) {
+      const day = hardToday.risk.day;
+      setHardPass(current => next ? { key: Date.now(), label: item.label, day } : current?.label === item.label ? null : current);
+    }
     const entry = wantedChecks.current.get(key);
     if (entry) { entry.done = next; return; }
     const state = { done: next, saved: item.done };
@@ -428,6 +451,23 @@ function ThirtyDaysScreen() {
     requestAnimationFrame(() => { const box = document.getElementById("thirty-day-reflection") as HTMLTextAreaElement | null; box?.scrollIntoView({ block: "center" }); box?.focus({ preventScroll: true }); });
   }, [pageState]);
 
+  // 고비 sheet (design A1): today's view, a hard-day habit still unchecked, nothing else open, not yet seen today.
+  const hardOpenIds = view && view.date === todayOf(view) && hardToday.projectId === projectId && hardToday.risk
+    ? view.items.filter(item => !item.done && hardToday.ids.includes(item.id)).map(item => item.id) : [];
+  // Decided once per visit, on the first report for this challenge: unchecking a habit later does not bring it up.
+  const hardDecided = useRef(false);
+  const hardReported = pageState === "ready" && hardToday.projectId === projectId && projectId !== "";
+  useEffect(() => {
+    if (!hardReported || hardDecided.current || !view) return;
+    hardDecided.current = true;
+    if (hardOpenIds.length === 0 || editMode || periodOpen || hardDaySeen(projectId, todayOf(view))) return;
+    markHardDaySeen(projectId, todayOf(view));
+    setHardSheet(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one decision per visit
+  }, [hardReported]);
+  // Checked elsewhere (or every listed habit done): the sheet has nothing left to say.
+  useEffect(() => { if (hardSheet && hardOpenIds.length === 0) setHardSheet(false); }, [hardSheet, hardOpenIds.length]);
+
   // Top-left back (2026-11-23): returns to where this screen was opened from (Home or Projects), named after it.
   const back = { href: "/projects" };
   if (pageState === "loading") return <AppShell active="projects" maxWidth={720} newTask={false} back={back}><div className="v2-30d-stack" aria-busy="true"><p className="v2-sr-only" role="status">30 Days Project 불러오는 중…</p><span className="v2-skel v2-30d-skel-line" /><span className="v2-skel v2-30d-skel-tabs" /><span className="v2-skel v2-30d-skel-block" /><span className="v2-skel v2-30d-skel-block" /></div></AppShell>;
@@ -444,6 +484,7 @@ function ThirtyDaysScreen() {
   const resting = listed.filter(item => !item.scheduled);
   const readOnly = !canEditDate || switching;
   const isToday = view.date === today;
+  const hardIds = hardToday.projectId === projectId ? hardToday.ids : [];
   const dayName = isToday ? "오늘" : view.date === addDays(today, -1) ? "어제" : short(view.date);
   // 항목별 기록: Mon–Sun of the selected day (2026-11-23). Days before the experiment's start, or before an item existed,
   // are blank boxes, so the 7 columns always line up.
@@ -473,12 +514,15 @@ function ThirtyDaysScreen() {
   const openAdd = () => { setStartAdding(true); setEditMode(true); };
   const checkItem = (item: ThirtyDayItem | "add") => item === "add" ? <li key="add" className="v2-30d-item">
     <button type="button" className="v2-30d-check v2-30d-add-cell" onClick={openAdd}><span className="v2-30d-box" aria-hidden="true"><Plus size={12} strokeWidth={2.6} /></span><span className="v2-30d-item-label">추가하기</span></button>
-  </li> : <li key={item.id} className="v2-30d-item">
+  </li> : <li key={item.id} className="v2-30d-item" data-hard={isToday && !item.done && hardIds.includes(item.id) || undefined}>
     <button type="button" className="v2-30d-check" aria-pressed={item.done} aria-busy={pendingChecks.has(item.id) || undefined} disabled={readOnly} onClick={() => void saveCheck(item)}>
       <span className="v2-30d-box" aria-hidden="true">{item.done && <Check size={13} strokeWidth={3.2} />}</span>
       <ItemIcon label={item.label} id={item.id} size={15} />
       <MarqueeText className="v2-30d-item-label" lang="ko" text={item.label} />
+      {isToday && !item.done && hardIds.includes(item.id) && <span className="v2-sr-only">고비</span>}
     </button>
+    {/* 고비 예측 (2026-12-07): today is the streak day this challenge's runs break on most; a tag on the cell's edge. */}
+    {isToday && !item.done && hardIds.includes(item.id) && <span className="v2-30d-hard" aria-hidden="true">고비</span>}
     {/* ⋮ 현황 보기 / 수정 / 삭제, as on Home (2026-11-29). */}
     <span className="v2-30d-more" onPointerDown={event => event.stopPropagation()}>
       <ItemMenu projectId={projectId} item={{ id: item.id, label: item.label, weekdays: item.weekdays }} canDelete={listed.length > 1} onChanged={async () => { await refreshDay(projectId, view.date); }} />
@@ -493,6 +537,9 @@ function ThirtyDaysScreen() {
       <ProjectCover seed="thirty-days" tone={appearanceFor(display, projectId).color} className="v2-30d-cover">
         <header className="v2-30d-header">
           <div className="v2-30d-title"><h1>{name}</h1><p className="v2-num"><b>{dayText}</b> · {short(view.experiment.startDate)} – {short(view.experiment.endDate)}</p></div>
+          <PopoverMenu label={t("Project options", "프로젝트 메뉴")} triggerClassName="v2-icon-btn v2-30d-back v2-30d-project-menu" items={[
+            { key: "delete", label: t("Delete project", "프로젝트 삭제"), icon: Trash2, danger: true, disabled: !projectId || periodSaving || switching, onSelect: () => remover.ask({ id: projectId, title: name }) },
+          ]}><MoreHorizontal size={19} aria-hidden="true" /></PopoverMenu>
           <button type="button" className="v2-icon-btn v2-30d-back" aria-label="챌린지 설정 (이름·기간)" aria-expanded={periodOpen} aria-controls="thirty-period" onClick={openPeriod}><CalendarRange size={19} aria-hidden="true" /></button>
         </header>
       </ProjectCover>
@@ -584,12 +631,26 @@ function ThirtyDaysScreen() {
       </div>
 
       {insightsMounted && <div role="tabpanel" id="thirty-panel-insights" aria-labelledby="thirty-tab-insights" className="v2-30d-pane" data-dir={tabDir} hidden={tab !== "insights"}>
+        {isToday && todayDay <= totalDays && <HabitQuickStart labels={listed.map(item=>item.label)} disabled={readOnly||listed.length>=12} onAdd={setQuickAdd}/>}
         {/* The report so far, at the top of 인사이트 any day; the next-cycle part appears from the last day. */}
         {view.experiment.dayNumber < view.experiment.totalDays && <ThirtyDaysReport projectId={projectId} view={view} name={name} today={today} refreshKey={refreshKey} />}
-        <ThirtyDaysInsights view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+        <ThirtyDaysInsights tail={rates => <NextRoundTile projectId={projectId} view={view} name={name} today={today} rates={rates} />} onHardToday={markHardToday} onReflectionSaved={(savedDate,reflection)=>{
+          if(reflectionProject.current!==projectId)return;
+          const cached=dayCache.current.get(savedDate);if(cached?.experiment.id===projectId)dayCache.current.set(savedDate,{...cached,reflection});
+          if(selectedDate.current===savedDate){
+            if(liveReflectionDraft.current===reflectionValue){if(reflectionTimer.current){clearTimeout(reflectionTimer.current);reflectionTimer.current=null;}setReflectionValue(reflection.body);setReflectionSave("saved");setReflectionError("");reflectionRetry.current=null;}
+            else{try{localStorage.setItem(draftKey(projectId,savedDate),liveReflectionDraft.current);}catch{}}
+            setView(current=>current?.experiment.id===projectId&&current.date===savedDate?{...current,reflection}:current);
+          }
+        }} view={view} today={today} refreshKey={refreshKey} onOpenDay={day => { changeDate(day); selectTab("log"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onEditItems={() => { if (!isToday) changeDate(today); selectTab("log"); setEditMode(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
       </div>}
       </div>
 
+      {quickAdd!==null&&<AddSheet key={projectId+quickAdd} initialSet="daily" initialLabel={quickAdd} listed={listed} earlier={view.history.filter(row=>!listed.some(item=>item.id===row.itemId)).map(row=>({id:row.itemId,label:row.label}))} projectId={projectId} full={listed.length>=12} onClose={()=>setQuickAdd(null)} refresh={async()=>{await refreshDay(projectId,view.date);}} notify={text=>showNotice(text)}/>}
+      <HardDaySheet open={hardSheet} items={view.items.filter(item => hardOpenIds.includes(item.id))} risk={hardToday.risk} points={hardToday.points}
+        onLater={() => setHardSheet(false)}
+        onCheck={() => { const due = view.items.filter(item => hardOpenIds.includes(item.id)); setHardSheet(false); for (const item of due) void saveCheck(item); }} />
+      <HardDayPass pass={hardPass} onDone={() => setHardPass(null)} />
       {notice && <div className="v2-30d-snackbar" role="status"><span>{notice.text}</span>{notice.undo && <button type="button" className="v2-link-btn" onClick={notice.undo}><RotateCcw size={14} aria-hidden="true" /> 실행 취소</button>}</div>}
       {pageError && <p className="v2-meta" role="alert">{pageError}</p>}
     </div>

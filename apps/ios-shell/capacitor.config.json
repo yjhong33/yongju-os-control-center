@@ -1,0 +1,16 @@
+{
+  "appId": "dev.yongju.thirtydays",
+  "appName": "30 Days",
+  "webDir": "www",
+  "server": {
+    "url": "https://yongju-os-private-trial.yongju5138.workers.dev",
+    "allowNavigation": ["yongju-os-private-trial.yongju5138.workers.dev", "kauth.kakao.com", "accounts.kakao.com", "logins.daum.net"],
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#101b20",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scheme": "30 Days"
+  }
+}

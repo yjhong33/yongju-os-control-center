@@ -51,6 +51,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
 
   const save = () => {
     const found = validateConcept(draft);
+    if(found.title) found.title=t("Enter a title.","제목을 입력해 주세요.");
     setErrors(found);
     if (!live || Object.keys(found).length) return;
     setStatus({ tone: "busy", text: "" }); // the Save button shows "Saving…"; success is the app-wide "Saved" toast (2026-11-24: no status lines)
@@ -70,7 +71,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
   const busy = status?.tone === "busy";
   // At most two related projects (2026-11-24): Home shows them as small labels beside the theme.
   const toggleProject = (id: string) => setDraft(current => ({ ...current, projectIds: current.projectIds.includes(id) ? current.projectIds.filter(p => p !== id) : current.projectIds.length >= WEEKLY_PROJECT_LIMIT ? current.projectIds : [...current.projectIds, id] }));
-  const nav = (iso: string) => `${basePath}${basePath.includes("?") ? "" : "?"}week=${iso}`;
+  const nav = (iso: string) => `${basePath}${basePath.includes("?") ? "&" : "?"}week=${iso}${basePath === "/weekly" ? "&edit=1" : ""}`;
   const reload = () => { setStatus(null); setLoaded(c => ({ ...c, state: "loading" })); setAttempt(n => n + 1); };
 
   return (
@@ -91,7 +92,7 @@ export default function WeeklyView({ weekStart, thisWeek, projects, source, base
 
       <section className="v2-panel" aria-labelledby="weekly-form-h" aria-busy={loaded.state === "loading" || busy || undefined}>
         <h2 id="weekly-form-h" className="v2-h2">{isThisWeek ? t("Focus for this week", "이번 주에 집중할 것") : t(`${weekRangeLabel(weekStart)} Theme`, `${weekRangeLabel(weekStart)} 테마`)}</h2>
-        {loaded.state === "loading" ? <p className="v2-meta" style={{ margin: 0 }}>{t("Loading…", "불러오는 중…")}</p> : (
+        {loaded.state !== "ready" && source ? (loaded.state === "loading" ? <p className="v2-meta" style={{ margin: 0 }}>{t("Loading…", "불러오는 중…")}</p> : null) : (
           <form className="v2-weekly-form" onSubmit={event => { event.preventDefault(); save(); }} noValidate>
             <label className="v2-label">{t("Title", "제목")}
               <input className="v2-control" value={draft.title} maxLength={LIMITS.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} placeholder={t("This week’s theme", "이번 주 테마")} aria-invalid={errors.title ? true : undefined} aria-describedby={errors.title ? "weekly-title-err" : undefined} disabled={busy} />

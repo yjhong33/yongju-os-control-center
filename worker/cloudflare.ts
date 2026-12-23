@@ -4,6 +4,7 @@ import { createGoogleGateway } from '../lib/oidc/auth.mjs';
 import { privateApi } from './private-api.mjs';
 import { runProjectProgramSchedule } from '../lib/projects/program-api.mjs';
 import { runScheduledLearningSync } from '../lib/gmail/scheduled-learning.mjs';
+import { PUSH_CRON, runHardDayPush } from '../lib/push/hard-day-push.mjs';
 // Only data-free, build-generated shells are listed here. The gateway runs first
 // for every HTML/RSC/API/asset path. No client-supplied identity is used.
 const shells: Record<string,string> = { '/':'home', '/life':'life', '/projects':'projects', '/projects/30days':'thirty-days', '/attention':'attention', '/weekly':'weekly', '/settings':'settings', '/test-data':'test-data', '/onboarding':'onboarding', '/profile':'profile' };
@@ -78,7 +79,9 @@ const guarded = createGoogleGateway({ appFetch: async (request: Request, env: {A
   const {default:handler} = await import('vinext/server/fetch-handler');
   return handler.fetch(request, env, ctx);
 } });
-const worker = { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string;NOTION_API_TOKEN?:string;GMAIL_CLIENT_ID?:string;GMAIL_CLIENT_SECRET?:string;GMAIL_REDIRECT_URI?:string;GMAIL_TOKEN_KEY?:string;OIDC_OWNER_EMAIL?:string;OIDC_OWNER_SUB?:string}, ctx: ExecutionContext) {
+const worker = { fetch: guarded, scheduled(event: ScheduledController, env: {DB: D1Database;BIZINFO_API_KEY?:string;NOTION_API_TOKEN?:string;GMAIL_CLIENT_ID?:string;GMAIL_CLIENT_SECRET?:string;GMAIL_REDIRECT_URI?:string;GMAIL_TOKEN_KEY?:string;OIDC_OWNER_EMAIL?:string;OIDC_OWNER_SUB?:string;VAPID_PRIVATE_JWK?:string;VAPID_SUBJECT?:string;PUBLIC_ORIGIN?:string}, ctx: ExecutionContext) {
+  // 07:30 KST: the morning 고비 알림 only (the friends' Worker has this one schedule and nothing else).
+  if(event.cron===PUSH_CRON){ctx.waitUntil(runHardDayPush({db:env.DB,env}).then(result=>console.info('hard-day push',JSON.stringify(result))).catch(()=>console.warn('hard-day push failed')));return;}
   const weekly=event.cron==='0 1 * * 1',daily=event.cron==='0 15 * * *';
   if(!weekly&&!daily){console.warn('unrecognized schedule skipped');return;}
   if(daily)ctx.waitUntil(scheduledGrants({db:env.DB,token:env.NOTION_API_TOKEN}).then(result=>console.info('grant notion sync',JSON.stringify(result))).catch(()=>console.warn('grant notion sync failed')));

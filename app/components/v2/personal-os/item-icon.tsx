@@ -95,6 +95,9 @@ export function autoIconKey(label: string): string | null {
 const VARIED = ["target", "idea", "heart", "plant", "flower", "smile", "music", "paint", "leaf", "sun", "note", "camera", "headphones", "moon"];
 function variedKey(label: string) { let h = 0; for (const ch of label.trim()) h = (h * 31 + ch.codePointAt(0)!) >>> 0; return VARIED[h % VARIED.length]; }
 const keyFor = (label: string, choice?: string | null) => choice && ITEM_ICONS[choice] ? choice : autoIconKey(label) ?? (label.trim() ? variedKey(label) : null);
+/** The icon's key and colour as the app draws them, for the iPhone widget (native/widget-bridge.ts). */
+export const itemIconKey = (label: string, choice?: string | null) => keyFor(label, choice) ?? "sparkle";
+export const itemIconHue = (key: string) => HUES[key] ?? "violet";
 export function itemIcon(label: string, choice?: string | null): Icon {
   const key = keyFor(label, choice);
   return key ? ITEM_ICONS[key].icon : Sparkle;

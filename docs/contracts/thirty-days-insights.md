@@ -52,3 +52,8 @@ closed days by condition (맑음 / 흐림 / 비·눈) with the average completio
 Implementation: `lib/weather/daily-api.mjs`, contract: `docs/contracts/weather-daily.md`. Today/future dates are omitted; closed-day results are immutable per location revision. API implementation does not change frontend.
 
 Server route implemented from the existing pure function; C3 miss data and KST median times are additive. See `docs/contracts/thirty-days-results-and-report.md` for the final contract.
+
+## Withdrawn: per-check times for 골든 타임 (2026-12-07)
+
+Proposed and withdrawn the same day. The owner dropped 골든 타임: a check can be made any time, so its time does not say
+when the habit was done. `record.checkTimes` is not needed; the insights route stays as above.

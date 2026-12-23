@@ -1,4 +1,5 @@
 "use client";
+import useMotionVisit from "./use-motion-visit";
 import { useEffect, useRef } from "react";
 
 /**
@@ -31,11 +32,12 @@ const BEATS = [
 ].join(",");
 const COUNT = ".v2-num,[class*='number'],[class*='-rate']";
 const SETTLE = ".record-discovery,.home-hero,.insight-teaser";
-const SKIP = "form,[contenteditable='true'],[data-scroll-reveal],.v2-skel,[aria-busy='true'],[class*='gauge'],.v2-sr-only";
+const SKIP = "[data-motion-skip],.reflection-month,output,[data-chart-scrub],form,[contenteditable='true'],[data-scroll-reveal],.v2-skel,[aria-busy='true'],[class*='gauge'],.v2-sr-only";
 
 type Group = { state: "wait" | "armed" | "in" | "done"; next: number; end: number; timer: number };
 
 export default function EditorialMotion({ enabled = true }: { enabled?: boolean }) {
+  const visit = useMotionVisit();
   const marker = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const root = marker.current?.closest(".v2-root");
@@ -44,6 +46,7 @@ export default function EditorialMotion({ enabled = true }: { enabled?: boolean 
     const reduced = () => media.matches || document.documentElement.dataset.motion === "reduce";
     const groups = new Map<Element, Group>();
     const frames = new Set<number>();
+    const restoreCounts = new Set<() => void>();
     let lastReveal = 0, order = 0;
 
     const owner = (el: Element) => el.parentElement?.closest(GROUPS) ?? null;
@@ -89,16 +92,21 @@ export default function EditorialMotion({ enabled = true }: { enabled?: boolean 
       const before = text.slice(0, match.index), after = text.slice(match.index + match[0].length);
       const format = (v: number) => before + (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString("en-US")) + after;
       // Hold the final width so neighbours never move while the figure counts.
-      const width = el.getBoundingClientRect().width, inline = getComputedStyle(el).display === "inline";
-      el.style.minWidth = `${width}px`; if (inline) el.style.display = "inline-block";
+      // Read CSS layout units, not the zoomed/transformed screen rectangle (Large text uses CSS zoom).
+      const previousMinWidth = el.style.minWidth, previousDisplay = el.style.display;
+      const inline = getComputedStyle(el).display === "inline";
+      if (inline) el.style.display = "inline-block";
+      el.style.minWidth = getComputedStyle(el).width;
       let written = format(0); node.nodeValue = written;
       const textNode = node, start = performance.now() + delay, duration = 1100;
-      const release = () => { el.style.minWidth = ""; if (inline) el.style.display = ""; };
+      const restore=()=>{if(textNode.nodeValue===written)textNode.nodeValue=format(target);release();};
+      restoreCounts.add(restore);
+      const release = () => { el.style.minWidth = previousMinWidth; if (inline) el.style.display = previousDisplay; };
       const step = (now: number) => {
-        if (!textNode.isConnected || textNode.nodeValue !== written) { release(); return; } // React changed it: its value wins.
+        if (!textNode.isConnected || textNode.nodeValue !== written) { release(); restoreCounts.delete(restore); return; } // React changed it: its value wins.
         const p = Math.min(1, Math.max(0, (now - start) / duration)), eased = 1 - Math.pow(1 - p, 3);
         written = p >= 1 ? text : format(target * eased); textNode.nodeValue = written;
-        if (p >= 1) { release(); return; }
+        if (p >= 1) { release(); restoreCounts.delete(restore); return; }
         const id = requestAnimationFrame(t => { frames.delete(id); step(t); }); frames.add(id);
       };
       const id = requestAnimationFrame(t => { frames.delete(id); step(t); }); frames.add(id);
@@ -162,8 +170,13 @@ export default function EditorialMotion({ enabled = true }: { enabled?: boolean 
     };
 
     const finishAll = () => {
+      for(const id of frames)cancelAnimationFrame(id);frames.clear();
+      for(const restore of restoreCounts)restore();restoreCounts.clear();
       for (const [group, state] of groups) { clearTimeout(state.timer); settle(group, state); observer.unobserve(group); }
     };
+    // A cached page keeps its DOM. Release the old visit's marks before arming it again.
+    for(const el of root.querySelectorAll<HTMLElement>('[data-ed-beat]')){delete el.dataset.edBeat;delete el.dataset.edS;el.style.removeProperty('--ed-d');}
+    for(const el of root.querySelectorAll<HTMLElement>('[data-ed]'))delete el.dataset.ed;
     if (reduced()) return;
     scan(root);
     const content = new MutationObserver(records => {
@@ -184,6 +197,6 @@ export default function EditorialMotion({ enabled = true }: { enabled?: boolean 
       for (const id of frames) cancelAnimationFrame(id);
       finishAll();
     };
-  }, [enabled]);
+  }, [enabled,visit]);
   return <span ref={marker} hidden aria-hidden="true" />;
 }

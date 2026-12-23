@@ -26,3 +26,15 @@ html[data-theme] .v2-root .culio-templates .v2-btn{padding:8px 6px;gap:4px;white
 /* Same account charts, with two local-only views and finger-sized tabs. */
 .culio-workspace .v2-30d-trend-seg{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px;gap:4px}
 .culio-workspace .v2-30d-trend-seg button{min-height:44px}
+
+/* The device-backed home shares the account hero, gauge and habit tiles. */
+.guest-home-workspace{gap:16px;}
+.guest-home-workspace .home-hero{order:-1;}
+.guest-home-workspace .hh-week-title,.guest-home-workspace .v2-home-todo-title-link{border:0;padding:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer;}
+.guest-home-workspace .hh-week-title{min-width:0;overflow:hidden;}
+.guest-home-more>summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;color:var(--v2-text-3);}
+.guest-home-more>summary::-webkit-details-marker{display:none;}
+.guest-home-menu{position:absolute;right:0;top:100%;z-index:8;display:grid;min-width:160px;padding:6px;border:1px solid var(--v2-line);border-radius:16px;background:var(--v2-elevated);box-shadow:var(--v2-shadow-pop);}
+.guest-home-menu button{min-height:44px;border:0;padding:8px 12px;background:transparent;color:var(--v2-text);font:inherit;text-align:left;border-radius:10px;}
+@media(hover:hover) and (pointer:fine){.guest-home-menu button:hover{background:var(--v2-seg-bg);}}
+.guest-home-workspace .culio-mode{order:-2;}

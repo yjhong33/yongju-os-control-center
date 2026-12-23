@@ -22,6 +22,6 @@ export default function HeaderMenu() {
     { key: "event", label: t("Event", "일정"), icon: CalendarPlus, href: "/calendar?new=event" },
     { key: "project", label: t("New project", "새 프로젝트"), icon: FolderPlus, onSelect: newProject },
     { key: "reflection", label: t("Daily reflection", "오늘의 회고"), icon: NotebookPen, href: "/projects/30days#reflection", separatorBefore: true },
-    { key: "week", label: t("This week’s theme", "이번 주 테마"), icon: Compass, href: "/weekly" },
+    { key: "week", label: t("This week’s theme", "이번 주 테마"), icon: Compass, href: "/weekly?edit=1" },
   ]}><Plus size={21} aria-hidden="true" /></PopoverMenu>;
 }

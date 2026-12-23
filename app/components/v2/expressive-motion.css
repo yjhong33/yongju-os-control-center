@@ -170,7 +170,8 @@ html[data-motion="reduce"] .discovery-wave-draw { animation:none!important; }
 .insight-teaser-copy { max-width:100%; font-size:12px; line-height:19px; color:#d0dcda; overflow-wrap:anywhere; }
 .insight-teaser[data-topic="trend"] .insight-teaser-scene { background:radial-gradient(ellipse at 75% 85%,#29374c,transparent 75%),#171d27; }
 .insight-teaser[data-topic="trend"] .insight-teaser-title { padding-right:78px; }
-.insight-teaser[data-topic="trend"] .insight-teaser-number { position:absolute; top:36px; right:16px; }
+.insight-teaser[data-topic="trend"] .insight-teaser-metric { position:absolute; top:27px; right:16px; text-align:right; }
+.insight-teaser-metric-label { display:block; margin-bottom:3px; font-size:10px; line-height:14px; font-weight:400; letter-spacing:0; color:var(--v2-text-3); }
 .insight-teaser-wave { position:relative; width:100%; margin:auto 0 0!important; }
 .insight-teaser-wave svg { display:block; width:100%; height:82px; }
 .insight-teaser-wave figcaption { display:flex; justify-content:space-between; gap:6px; font-size:10px; line-height:14px; color:var(--v2-text-3); }
@@ -213,18 +214,18 @@ html[data-motion="reduce"] .insight-teaser-scene { transition:none; transform:no
 
 /* Four low-chroma mineral families; retired rose retains its saved key in the sand family. */
 html[data-theme] .v2-root[data-design="landscape"] {
- --v2-pc-blue:#81969e; --v2-pc-blue-ink:#becdd1;
- --v2-pc-green:#879c92; --v2-pc-green-ink:#bfcec5;
- --v2-pc-amber:#a99c86; --v2-pc-amber-ink:#d1c9bb;
- --v2-pc-violet:#96929f; --v2-pc-violet-ink:#ccc8d1;
- --v2-pc-rose:var(--v2-pc-amber); --v2-pc-rose-ink:var(--v2-pc-amber-ink);
+ --v2-pc-blue:#9fbdd4; --v2-pc-blue-ink:#c5dce9;
+ --v2-pc-green:#9bcbbb; --v2-pc-green-ink:#c5e8da;
+ --v2-pc-amber:#d1bc98; --v2-pc-amber-ink:#e7d8bd;
+ --v2-pc-violet:#b6a5d7; --v2-pc-violet-ink:#d8c9ee;
+ --v2-pc-rose:#d8acbf; --v2-pc-rose-ink:#eed0dc;
 }
-html[data-theme] .v2-root[data-design="landscape"] .v2-preset-row:not(.v2-preset-scroll) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-row:not(.v2-preset-scroll) { grid-template-columns:repeat(5,minmax(0,1fr)); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset { min-width:44px; border-color:transparent; background:transparent; box-shadow:none; padding:8px 2px; gap:8px; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face {
  width:34px; height:34px; border-radius:50%; background:color-mix(in srgb,var(--pc) 14%,var(--v2-bg)); color:var(--pc-ink); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 12%,transparent); transition:background-color 220ms ease,box-shadow 220ms ease;
 }
-html[data-theme] .v2-root[data-design="landscape"] .v2-preset-color { background:color-mix(in srgb,var(--pc) 58%,var(--v2-bg)); }
+html[data-theme] .v2-root[data-design="landscape"] .v2-preset-color { background:var(--pc); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-face { box-shadow:0 0 0 2px var(--v2-surface),0 0 0 3px var(--pc-ink); }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset:has(input:checked) .v2-preset-name { font-weight:500; }
 html[data-theme] .v2-root[data-design="landscape"] .v2-preset-face > svg { stroke-width:1.35; }
@@ -322,12 +323,14 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { padding:2
 .record-discovery .discovery-completion > strong { font-size:32px; }
 
 /* All insight chapters use the same top-aligned popup, independent of content length. */
-.v2-pos-sheet:has(.insight-chapter-detail) { margin:max(4px,env(safe-area-inset-top)) auto 0; height:calc(100dvh - max(4px,env(safe-area-inset-top))); max-height:calc(100dvh - max(4px,env(safe-area-inset-top))); }
-.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-box { height:100%; max-height:100%; padding-top:0; }
-.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-zone { flex-shrink:0; margin:0 -16px; padding-bottom:10px; background:linear-gradient(180deg,rgb(13 30 35 / .86),rgb(13 30 35 / .72) 78%,rgb(13 30 35 / 0)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.v2-pos-sheet:has(.insight-chapter-detail) { --insight-sheet-top:max(4px,env(safe-area-inset-top)); --insight-sheet-bottom:0px; margin:calc(var(--insight-sheet-top) * var(--culio-content-scale,1)) auto 0; height:calc((100dvh - var(--insight-sheet-top) - var(--insight-sheet-bottom)) * var(--culio-content-scale,1)); max-height:calc((100dvh - var(--insight-sheet-top) - var(--insight-sheet-bottom)) * var(--culio-content-scale,1)); box-sizing:border-box; }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-box { height:100%; max-height:100%; min-height:0; box-sizing:border-box; padding-top:0; padding-bottom:calc((24px + env(safe-area-inset-bottom)) * var(--culio-content-scale,1)); }
+/* Keep real intrinsic content and its trailing padding in the one native scroll area. */
+.v2-pos-sheet-box > .insight-chapter-detail { flex-shrink:0; }
+.v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-zone { flex-shrink:0; margin:0 -16px; padding-bottom:10px; background:linear-gradient(180deg,rgb(13 30 35 / .95),rgb(13 30 35 / .93) calc(100% - 10px),rgb(13 30 35 / 0)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
 .v2-pos-sheet:has(.insight-chapter-detail) .v2-pos-sheet-drag-handle { align-items:start; padding-top:10px; }
 @media (min-width:640px) {
- .v2-pos-sheet:has(.insight-chapter-detail) { margin:16px auto 0; height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); border-radius:var(--v2-r-xl); }
+ .v2-pos-sheet:has(.insight-chapter-detail) { --insight-sheet-top:16px; --insight-sheet-bottom:16px; border-radius:var(--v2-r-xl); }
 }
 
 /* Reference atmosphere: charcoal with one muted rose horizon behind the finding. */
@@ -337,9 +340,9 @@ html[data-theme] .v2-root[data-design="landscape"] .record-discovery { backgroun
 /* Pattern rhythm: the actual textured fluctuation becomes the full card landscape. */
 .insight-teaser[data-topic="trend"] .insight-teaser-scene { background:radial-gradient(ellipse at 70% 95%,#263148,transparent 80%),#191a1e; }
 .insight-teaser[data-topic="trend"]::before { background:linear-gradient(180deg,rgb(17 23 28 / .5),transparent 42%,rgb(10 23 27 / .8)); }
-.insight-teaser > .insight-wave-immersive { position:absolute; z-index:-1; inset:42px 0 0; width:100%; height:calc(100% - 42px); margin:0!important; pointer-events:none; }
-.insight-teaser > .insight-wave-immersive svg { width:100%; height:100%; }
-.insight-teaser > .insight-wave-immersive figcaption { position:absolute; left:16px; right:16px; bottom:48px; padding:0; color:#c5cfda; text-shadow:0 1px 3px #121d27; }
+.insight-teaser > .insight-wave-immersive { position:absolute; z-index:-1; inset:42px 24px 0; width:calc(100% - 48px); height:calc(100% - 42px); margin:0!important; pointer-events:none; }
+.insight-teaser > .insight-wave-immersive svg { width:100%; height:100%; overflow:visible; }
+.insight-teaser > .insight-wave-immersive figcaption { position:absolute; left:-8px; right:-8px; bottom:48px; padding:0; color:#c5cfda; text-shadow:0 1px 3px #121d27; }
 .insight-teaser[data-topic="trend"] .insight-teaser-open { text-shadow:0 1px 3px #121d27; }
 
 /* Insights first, compact reference rails and an inline native habit picker. */
@@ -514,12 +517,17 @@ html[data-motion="reduce"] :is(.insight-wave-arrival,.insight-teaser-arc path + 
 /* One travelling reveal keeps observed history, forecast dashes and their markers continuous. */
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:culio-chart-reveal 2400ms cubic-bezier(.22,.7,.3,1) 120ms both; }
 html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw :is(.ii-curve-line,.ii-curve-area,.ii-curve-ahead,.ii-curve-goal) { animation:none; clip-path:none; }
+/* The group reveals history and its original gradient together; no disabled child fade may hide the area. */
+html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw .ii-curve-area { opacity:1; }
 @media(prefers-reduced-motion:reduce) { html[data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:none!important; clip-path:none; } }
 html[data-motion="reduce"][data-theme] .v2-root[data-design="landscape"] .ii-curve-draw { animation:none!important; clip-path:none; }
 /* Pattern rhythm is a stable landscape: only its endpoint light moves. */
 .insight-wave-immersive .discovery-wave-draw { animation:none!important; clip-path:none; }
-/* The glyph travels at the leading edge; no extra horizontal clip padding ahead of it. */
-@keyframes culio-habit-flight { from { clip-path:inset(-12px 100% -12px 0) fill-box; } to { clip-path:inset(-12px 0 -12px 0) fill-box; } }
+/* The band grows along its arc with its round nose under the glyph (owner 2026-12-09 "띠 끝이 뾰족한데 둥근 아이콘에 맞는 상태에서
+   늘어나도록"): CSS only times the flight through --habit-grow (0 → 1, eased, paused by scroll reveal); HabitRibbons redraws
+   the arc at that share each frame. Without the animation (reduced motion) the value stays 1: the full band. */
+@property --habit-grow { syntax:'<number>'; inherits:false; initial-value:1; }
+@keyframes culio-habit-flight { from { --habit-grow:0; } to { --habit-grow:1; } }
 .habit-ribbon { animation-name:culio-habit-flight; }
 
 /* Arrival-led motion: visible travel, then a settled final state. */
@@ -537,19 +545,32 @@ html[data-theme] .v2-root[data-design="landscape"] .ii-stack .ii-head .ii-title 
 .ii-head .ii-sub { font-size:12px; color:rgb(169 188 184 / .74); }
 .ii-finish-bar .ii-finish-done { transform-origin:left; animation:culio-progress-enter 1000ms cubic-bezier(.22,.7,.3,1) both; }
 .ii-finish-bar .ii-finish-proj { transform-origin:left; animation:culio-progress-enter 1100ms cubic-bezier(.22,.7,.3,1) 650ms both; }
-.next-round-plan { display:flex; flex-direction:column; gap:14px; min-width:0; padding:4px 0 8px; }
+.next-round-plan { position:relative; display:flex; flex-direction:column; gap:14px; min-width:0; padding:4px 0 8px; }
 .next-round-plan header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .next-round-plan h3 { font-size:21px; line-height:29px; font-weight:400; margin:4px 0 0; }
-.round-count { font-size:13px; color:var(--v2-primary); background:rgb(143 190 171 / .1); padding:7px 10px; border-radius:99px; }
 .round-draft-state { margin:0; font-size:11px; color:var(--v2-text-3); }
-.round-candidates,.round-more ul { list-style:none; padding:0; margin:0; }
+.round-candidates,.round-shelf ul { list-style:none; padding:0; margin:0; }
 .round-candidates { border:1px solid var(--v2-line); border-radius:18px; background:rgb(35 58 63 / .4); overflow:hidden; }
-.round-candidates li,.round-more li { display:flex; align-items:center; gap:8px; min-height:52px; padding:4px 10px; }
-.round-candidates li+li,.round-more li+li { border-top:1px solid var(--v2-line); }
-.round-candidates li > span,.round-more li > span { flex:1; min-width:0; font-size:14px; line-height:21px; overflow-wrap:anywhere; }
+.round-candidates li,.round-shelf li { display:flex; align-items:center; gap:10px; min-height:52px; padding:4px 6px 4px 12px; }
+.round-candidates li+li,.round-shelf li+li { border-top:1px solid var(--v2-line); }
+.round-candidates li > span:not(.round-rate),.round-shelf li > span:not(.round-rate):not(.round-ring) { flex:1; min-width:0; font-size:14px; line-height:21px; overflow-wrap:anywhere; }
+.round-candidates li > span:not(.round-rate) { padding-block:8px; }
 .next-round-plan input { font:inherit; font-size:16px; color:var(--v2-text); min-width:0; border:1px solid var(--v2-input-line); border-radius:12px; background:rgb(21 42 47 / .7); min-height:44px; padding:8px 10px; }
 .round-candidates input { flex:1; width:100%; background:transparent; border-color:transparent; padding:8px 4px; }
-.round-more summary { min-height:44px; display:flex; align-items:center; color:#b1cdc2; font-size:13px; cursor:pointer; }
+.round-rate { flex:none; font-size:12px; line-height:16px; color:var(--v2-text-2); padding:3px 8px; border-radius:99px; background:rgb(213 232 233 / .07); }
+.round-rate[data-kept] { color:var(--v2-primary); background:rgb(143 190 171 / .12); }
+.round-empty { margin:0; padding:14px 12px; font-size:13px; color:var(--v2-text-3); border:1px dashed var(--v2-line); border-radius:18px; text-align:center; }
+.round-shelf { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.round-shelf h4 { margin:6px 0 0; font-size:13px; line-height:19px; font-weight:500; color:var(--v2-text-2); }
+.round-shelf ul { border-top:1px solid var(--v2-line); border-bottom:1px solid var(--v2-line); }
+.round-shelf li { padding-left:2px; padding-right:0; }
+.round-shelf .round-empty { border-style:solid; }
+.round-areas { flex-wrap:wrap; }
+.round-add-btn { flex:none; display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px 0 9px; border:1px solid color-mix(in srgb, var(--v2-primary) 38%, transparent); border-radius:99px; background:transparent; color:var(--v2-primary); font:inherit; font-size:13px; cursor:pointer; touch-action:manipulation; position:relative; }
+.round-add-btn::after { content:""; position:absolute; inset:-4px; }
+.round-add-btn:active:not(:disabled) { background:var(--v2-primary-soft); }
+.round-add-btn:disabled { opacity:.42; cursor:default; }
+.round-add-btn:focus-visible { outline:2px solid var(--v2-primary); outline-offset:2px; }
 .round-add { display:flex; align-items:center; gap:8px; }
 .round-add input { flex:1; width:100%; }
 .round-review-fields { display:flex; flex-direction:column; gap:12px; }
@@ -573,3 +594,182 @@ html[data-motion="reduce"] .ii-finish-bar :is(.ii-finish-done,.ii-finish-proj) {
 .record-discovery .discovery-title-row:has(.v2-sr-only) { min-height:0; height:0; margin:0; }
 html[data-theme] .v2-root[data-design="landscape"] #thirty-panel-insights .record-discovery { margin-top:0; margin-bottom:8px; }
 .discovery-card-head .discovery-kicker { align-self:flex-start; margin-top:2px; }
+
+/* A local iris/blue halo follows the inspected observation; the rest of the app stays mineral. */
+/* Approved A date rail: reference violet is selection, not an invented health score. */
+.pattern-record-explorer { margin-top:12px; }
+.pattern-record-date-head { display:flex; align-items:center; justify-content:space-between; min-height:44px; color:var(--v2-text-3); font-size:11px; }
+.pattern-record-date-head button { border:0; background:none; color:var(--v2-text-2); font:inherit; font-size:11px; min-height:44px; min-width:44px; padding:0 4px; }
+.pattern-record-dates { position:relative; display:flex; gap:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:4px 0 8px; margin-bottom:10px; overscroll-behavior-x:contain; }
+.pattern-record-dates::-webkit-scrollbar { display:none; }
+.pattern-record-dates button { position:relative; flex:0 0 calc(100% / 7); min-width:44px; min-height:58px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 0 5px; background:none; border:0; color:#a79cac; font:inherit; animation:pattern-date-arrive 650ms cubic-bezier(.16,1,.3,1) calc(var(--date-order) * 45ms) both; }
+.pattern-record-dates button::before { content:''; position:absolute; left:0; right:0; top:34px; border-top:1px solid rgb(169 78 218 / .22); z-index:-1; }
+.pattern-record-dates small { font-size:10px; line-height:14px; }
+.pattern-record-dates button > span { width:28px; height:28px; border:1px solid #71418d; border-radius:50%; display:grid; place-items:center; background:#663581; color:#ecd9f5; font-size:11px; transition:background 240ms ease,color 240ms ease; }
+.pattern-record-dates button[data-state="today"] > span { background:#211e2a; border-color:#aa7ebc; color:#d7c6df; }
+.pattern-record-dates button[data-state="future"] > span { background:var(--v2-bg); border:1px dashed #65526f; color:#9b8fa5; }
+.pattern-record-dates button[aria-pressed="true"] > span { background:#b953ef; color:#1e1026; border-color:#c878f5; outline:1px solid #eee4f3; outline-offset:3px; }
+.pattern-record-dates button:focus-visible { outline:none; }
+.pattern-record-dates button:focus-visible > span { outline:2px solid #eee4f3; outline-offset:4px; }
+@keyframes pattern-date-arrive { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.pattern-record-readout { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:44px; margin-top:10px; padding-top:6px; border-top:1px solid rgb(222 229 229 / .1); }
+.pattern-record-readout .v2-30d-legend { flex:1; min-width:140px; margin:0; padding:0; border:0; font-size:11px; }
+.pattern-record-readout > button { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:44px; min-height:44px; border:0; border-radius:50%; padding:8px; background:none; color:#c8b6ee; }
+.pattern-record-readout > button:disabled { opacity:.3; }
+.pattern-record-readout > .pattern-record-open { margin-left:auto; border-radius:99px; font-size:11px; color:var(--v2-text-2); padding:8px 4px; }
+.pattern-record-plot { position:relative; isolation:isolate; padding-top:var(--plot-headroom); margin-right:30px; touch-action:pan-y; cursor:crosshair; }
+.pattern-record-aura { position:absolute; inset:40px -6px -8px; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 100px 120px at var(--cursor-x) 80%,rgb(155 78 231 / .22),transparent 85%),radial-gradient(ellipse 160px 130px at var(--cursor-x) 88%,rgb(75 108 202 / .15),transparent 90%); animation:pattern-annotation-arrive 650ms cubic-bezier(.16,1,.3,1) var(--history-end) both; }
+.pattern-record-plot .v2-30d-bars { margin-top:0; height:132px; border-bottom-color:transparent; }
+.pattern-record-grid { position:absolute; left:0; right:0; border-top:1px solid rgb(222 229 229 / .11); pointer-events:none; }
+.pattern-record-grid i,.pattern-record-plot .v2-30d-target i { position:absolute; left:calc(100% + 5px); right:auto; top:-8px; bottom:auto; padding:0; background:transparent; font-style:normal; font-size:10px; line-height:15px; color:var(--v2-text-3); white-space:nowrap; }
+.pattern-record-plot .v2-30d-target { z-index:1; opacity:.7; }
+html[data-theme] .v2-root .pattern-record-plot .v2-30d-bar[data-level] { background:#c8ced1; opacity:.72; }
+.pattern-record-axis { margin-right:30px; }
+.pattern-record-explorer > :is(.v2-30d-axis-wd,.v2-30d-axis-wx) { margin-right:30px; }
+html[data-theme] .v2-root .pattern-record-plot .v2-30d-bar[data-selected][data-level] { background:linear-gradient(to top,#9f5bc6,#d8b0f0); opacity:1; box-shadow:0 0 18px rgb(173 111 236 / .23); }
+.pattern-record-plot .v2-30d-bar[data-level],.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-bar[data-level] { animation-duration:var(--pattern-bar-duration); }
+.pattern-record-plot .v2-30d-trendline,.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-trendline { animation-duration:var(--pattern-line-duration); animation-delay:var(--pattern-line-delay); }
+.v2-pos-sheet[open] .insight-chapter-detail .pattern-record-plot .v2-30d-bar:is([data-state="today"],[data-state="future"]) { animation-name:pattern-present-arrive; animation-duration:420ms; animation-timing-function:cubic-bezier(.22,.7,.3,1); animation-fill-mode:both; }
+.pattern-record-plot .v2-30d-bar[data-state="future"] { --day-opacity:.25; opacity:.25; }
+.pattern-record-annotation { position:absolute; inset:0; z-index:2; pointer-events:none; animation:pattern-annotation-arrive 650ms cubic-bezier(.16,1,.3,1) var(--history-end) both; }
+.pattern-record-tooltip { position:absolute; top:0; width:var(--tooltip-width); height:var(--tooltip-height); padding:6px 8px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-radius:17px; background:#f4efe5; color:#302a36; box-shadow:0 4px 18px rgb(14 9 25 / .15); text-align:center; pointer-events:auto; touch-action:pan-y; user-select:none; cursor:grab; }
+.pattern-record-tooltip:active { cursor:grabbing; }
+.pattern-record-tooltip > span { color:#7a737b; font-size:10px; line-height:14px; white-space:nowrap; }
+.pattern-record-tooltip small { margin-left:6px; color:#807680; font-size:10px; letter-spacing:0; font-weight:400; }
+.pattern-record-tooltip strong { font-size:19px; line-height:24px; letter-spacing:-.5px; font-weight:400; white-space:nowrap; }
+.pattern-record-tether { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.pattern-record-tether path { fill:none; stroke:rgb(240 229 244 / .8); stroke-width:1; vector-effect:non-scaling-stroke; }
+.pattern-record-cursor { position:absolute; top:var(--plot-headroom); bottom:0; left:var(--cursor-x); width:1px; pointer-events:none; }
+
+.pattern-record-cursor i { position:absolute; left:-3px; width:7px; height:7px; border-radius:50%; transform:translateY(50%); background:#f1e5ff; box-shadow:0 0 0 5px rgb(188 133 240 / .15),0 0 16px #b685ee; }
+.pattern-record-range { position:absolute; inset:0; z-index:1; width:100%; height:100%; min-height:104px; margin:0; opacity:0; pointer-events:none; touch-action:pan-y; cursor:crosshair; }
+.pattern-record-focus { position:absolute; z-index:3; inset:calc(var(--plot-headroom) - 5px) -5px -5px; border-radius:9px; pointer-events:none; }
+.pattern-record-range:focus-visible + .pattern-record-focus { outline:2px solid #c4a4e9; outline-offset:0; }
+.pattern-record-plot[data-inspecting] :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar[data-state="today"],.v2-30d-bar[data-state="future"]) { animation:none; }
+@keyframes pattern-annotation-arrive { from { opacity:0; visibility:hidden; } to { opacity:1; visibility:visible; } }
+@keyframes pattern-present-arrive { from { opacity:0; visibility:hidden; } to { opacity:var(--day-opacity,1); visibility:visible; } }
+@media(prefers-reduced-motion:reduce) { .pattern-record-plot :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar) { animation:none!important; } }
+html[data-motion="reduce"] .pattern-record-plot :is(.pattern-record-annotation,.pattern-record-aura,.v2-30d-bar) { animation:none!important; }
+
+@media(prefers-reduced-motion:reduce) { .pattern-record-dates button { animation:none!important; } .pattern-record-dates button > span { transition:none; } }
+html[data-motion="reduce"] .pattern-record-dates button { animation:none!important; }
+html[data-motion="reduce"] .pattern-record-dates button > span { transition:none; }
+
+/* Compact editorial rhythm, scoped to the pattern detail; other insight chapters retain their scale. */
+.insight-chapter-detail:has(.pattern-record-explorer) .v2-30d-trend-note { font-size:12px; line-height:19px; gap:7px; }
+.insight-chapter-detail:has(.pattern-record-explorer) .v2-30d-trend-note b { font-size:12px; font-weight:500; }
+.insight-chapter-detail:has(.pattern-record-explorer) .v2-30d-legend { font-size:11px; }
+.pattern-record-axis { padding-top:4px; font-size:10px; }
+
+/* Current theme entry shares the journal surface without adding another screen. */
+.weekly-current{display:flex;flex-direction:row;text-align:left;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;padding:20px;}
+.weekly-current>div{min-width:0;}
+.weekly-current p{font-size:16px;font-weight:400;line-height:1.5;margin:7px 0;overflow-wrap:anywhere;}
+.weekly-current>a{flex-shrink:0;min-height:44px;}
+
+.insight-notes-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.insight-notes-write{min-height:44px;padding:8px 12px;font-size:12px;white-space:nowrap;}
+.insight-notes-editor{display:flex;flex-direction:column;gap:12px;margin:8px 0 20px;}
+.insight-notes-editor>label{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:var(--v2-text-2);}
+.insight-notes-editor>label>span{font-size:11px;color:var(--v2-text-3);}
+.insight-notes-editor textarea{font-size:16px;min-height:132px;resize:vertical;}
+.insight-notes-editor>p{font-size:12px;color:var(--v2-danger);margin:0;}
+.insight-notes-editor .v2-form-actions{display:flex;justify-content:flex-end;gap:8px;}
+@media(max-width:359px){.insight-notes-actions .v2-30d-sub{display:none;}}
+
+.insight-notes-editor .v2-btn{min-height:44px;}
+
+/* Calendar shares the reflection heading row; never replaces another day's draft. */
+.insight-notes-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+.insight-notes-editor-head>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--v2-text-2);min-width:0;}
+.insight-notes-editor-head small{font-size:10px;color:var(--v2-text-3);font-weight:400;}
+.insight-notes-editor-head .v2-date-chip-face{font-size:12px;font-weight:400;}
+.insight-notes-editor textarea[readonly]{color:var(--v2-text-2);}
+
+/* Visible journal calendar: dates are controls, dots are actual saved reflections. */
+.reflection-month{margin:4px 0 12px;min-width:0;}
+.reflection-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--v2-text-2);}
+.reflection-month-head>div{display:flex;}
+.reflection-month-head button{min-width:44px;min-height:44px;}
+.reflection-month-weekdays,.reflection-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;}
+.reflection-month-weekdays span{text-align:center;font-size:10px;line-height:20px;color:var(--v2-text-3);}
+.reflection-month-grid button{position:relative;display:grid;place-items:center;height:44px;min-height:44px;min-width:0;width:100%;border:0;border-radius:0;background:transparent;color:var(--v2-text-2);font-size:13px;padding:0;cursor:pointer;}
+.reflection-month-grid button>span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;border:1px solid transparent;}
+.reflection-month-grid button[aria-current=date]>span{border-color:var(--v2-text-3);}
+.reflection-month-grid button[aria-pressed=true]>span{background:var(--v2-primary);color:var(--v2-on-primary,#102025);border-color:transparent;}
+.reflection-month-grid button:disabled{opacity:.26;cursor:default;}
+.reflection-month-grid button>i{position:absolute;bottom:3px;width:3px;height:3px;border-radius:50%;background:var(--v2-primary);}
+.reflection-month-grid button:focus-visible{outline:2px solid var(--v2-primary);outline-offset:-3px;border-radius:12px;}
+.reflection-month-selection{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--v2-line-soft);margin-top:8px;padding:8px 0 0;font-size:12px;color:var(--v2-text-2);}
+.reflection-month-selection>span{min-width:0;}
+.reflection-month-selection>button{flex-shrink:0;min-height:44px;font-size:12px;}
+@media(max-width:359px){.reflection-month-weekdays,.reflection-month-grid{margin-inline:-12px;}}
+
+/* Notes use one top toolbar and one selected-date label. Keep touch/safe-area sizes. */
+.insight-notes-reader .insight-notes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 4px;}
+.insight-notes-toolbar .v2-30d-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0;}
+.insight-notes-toolbar .v2-30d-chip{min-height:44px;padding:6px 9px;font-size:11px;}
+.insight-notes-toolbar>.insight-notes-write{margin-left:auto;min-height:44px;}
+.insight-notes-reader .reflection-month{margin:0;}
+.insight-notes-reader .reflection-month-selection{margin-top:0;padding-top:0;gap:6px;}
+.reflection-month-selection>.reflection-month-date-link{flex:1;min-width:0;padding:0;min-height:44px;white-space:normal;text-align:left;font-size:12px;font-weight:400;color:var(--v2-text-2);}
+.insight-notes-reader .v2-30d-note[data-selected]{padding-top:0;gap:0;}
+.insight-notes-reader .v2-30d-note[data-selected] .v2-30d-note-more{margin-top:6px;}
+@media(max-width:359px){.insight-notes-toolbar .v2-30d-chip{padding-inline:6px;}.insight-notes-toolbar{gap:4px;}.insight-notes-toolbar>.insight-notes-write{padding-inline:9px;}}
+
+/* Keep the count and its record fraction anchored while digits grow from 0 to 100. */
+.record-discovery .discovery-rail strong { text-align:right; white-space:nowrap; }
+
+.reflection-month-days { touch-action:pan-y pinch-zoom; }
+
+/* A native modal makes the background inert, but does not lock its scroll on its own. */
+html { scrollbar-gutter:stable; }
+html:has(dialog:modal), body:has(dialog:modal) { overflow:hidden; overscroll-behavior:none; }
+dialog:modal { overscroll-behavior:contain; }
+/* 보관함 basket (2026-12-09): saved names edit inline with no field box; the start button stays pinned like a cart's checkout bar. */
+html[data-theme] .v2-root .round-candidates input { background:transparent!important; box-shadow:none; }
+html[data-theme] .v2-root .round-candidates input:not(:focus-visible) { border-color:transparent; }
+.next-round-plan footer { position:sticky; bottom:calc(-20px - env(safe-area-inset-bottom)); z-index:1; margin:0 -20px calc(-20px - env(safe-area-inset-bottom)); padding:12px 20px calc(16px + env(safe-area-inset-bottom)); background:var(--na-sheet); border-top:1px solid var(--v2-line); }
+/* 보관함 hero (2026-12-09, owner: "재미요소… 너무 단조로운 느낌"): a dawn meadow, a big count and a 12-pocket tray that fills
+   with each saved habit's icon in its own colour; empty pockets stay dashed. Icons fly in along an arc and the pocket pops. */
+.round-hero { position:relative; display:flex; flex-direction:column; gap:14px; padding:16px 16px 12px; border-radius:22px; overflow:hidden; border:1px solid var(--v2-line); background:linear-gradient(180deg, rgb(12 22 30 / .3), rgb(12 22 30 / .55) 42%, rgb(10 20 26 / .9)), url('/scenes/meadow-dawn.webp') center 35% / cover; }
+.round-hero header { align-items:flex-start; }
+.round-count { display:flex; align-items:baseline; gap:2px; color:var(--v2-text); }
+.round-count b { font-size:44px; line-height:46px; font-weight:300; letter-spacing:-.03em; animation:round-tick 420ms cubic-bezier(.2,.9,.25,1.3) both; }
+.round-count small { font-size:14px; color:var(--v2-text-2); }
+@keyframes round-tick { from { transform:translateY(10px); opacity:.2; } }
+.round-tray { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; }
+.round-pocket { --hue:var(--v2-primary); position:relative; display:grid; place-items:center; aspect-ratio:1; max-height:52px; border-radius:50%; border:1px dashed rgb(213 232 233 / .26); background:rgb(10 20 26 / .28); }
+.round-pocket[data-filled] { border:1px solid color-mix(in srgb, var(--hue) 55%, transparent); background:radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--hue) 34%, transparent), rgb(14 26 32 / .9) 72%); box-shadow:0 0 14px color-mix(in srgb, var(--hue) 22%, transparent); }
+.round-pocket:has(> [data-hue="sky"]) { --hue:var(--ih-sky); } .round-pocket:has(> [data-hue="gold"]) { --hue:var(--ih-gold); } .round-pocket:has(> [data-hue="apricot"]) { --hue:var(--ih-apricot); }
+.round-pocket:has(> [data-hue="violet"]) { --hue:var(--ih-violet); } .round-pocket:has(> [data-hue="sage"]) { --hue:var(--ih-sage); } .round-pocket:has(> [data-hue="honey"]) { --hue:var(--ih-honey); }
+.round-pocket[data-arriving] > svg { opacity:0; }
+.round-pocket[data-pop],.round-badge[data-pop] { animation:round-pop 460ms cubic-bezier(.2,.9,.25,1.4); }
+@keyframes round-pop { 0% { transform:scale(.6); } 55% { transform:scale(1.18); } 100% { transform:scale(1); } }
+.round-flyer { position:absolute; z-index:3; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; pointer-events:none; background:radial-gradient(circle at 35% 28%, rgb(143 190 171 / .35), rgb(14 26 32 / .92) 72%); border:1px solid rgb(213 232 233 / .4); box-shadow:0 6px 18px rgb(0 0 0 / .35); will-change:transform; }
+.round-flyer > svg { width:18px; height:18px; }
+.round-hero .round-draft-state { color:rgb(213 232 233 / .62); }
+.round-ring { --p:0; flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; position:relative; background:conic-gradient(var(--v2-text-2) calc(var(--p) * 1%), rgb(213 232 233 / .1) 0); }
+.round-ring::before { content:""; position:absolute; inset:2.5px; border-radius:50%; background:var(--na-sheet); }
+.round-ring > svg { position:relative; }
+.round-ring[data-kept] { background:conic-gradient(var(--v2-primary) calc(var(--p) * 1%), rgb(213 232 233 / .1) 0); }
+.round-shelf li > .round-rate { background:none; padding:0 2px; font-size:13px; }
+.round-ideas { display:flex; flex-wrap:wrap; gap:8px; border:0!important; }
+.round-ideas li { display:block; min-height:0; padding:0; border:0!important; }
+.round-idea { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px 0 10px; border-radius:99px; border:1px solid var(--v2-line); background:rgb(35 58 63 / .45); color:var(--v2-text); font:inherit; font-size:13px; cursor:pointer; touch-action:manipulation; transition:transform 160ms var(--v2-ease), background-color 160ms var(--v2-ease); }
+.round-idea > svg:last-child { color:var(--v2-primary); }
+.round-idea:active:not(:disabled) { transform:scale(.96); background:var(--v2-primary-soft); }
+.round-idea:disabled { opacity:.42; cursor:default; }
+.round-idea:focus-visible { outline:2px solid var(--v2-primary); outline-offset:2px; }
+.round-badge { display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; margin-right:2px; border-radius:99px; background:rgb(10 20 26 / .78); color:var(--v2-primary); font-size:12px; line-height:1; }
+@media (prefers-reduced-motion:reduce) { .round-count b,.round-pocket[data-pop],.round-badge[data-pop] { animation:none; } .round-idea { transition:none; } }
+html[data-motion="reduce"] :is(.round-count b,.round-pocket[data-pop],.round-badge[data-pop]) { animation:none; }
+.next-round-plan footer { display:grid; grid-template-columns:auto minmax(0,1fr); }
+.next-round-plan footer > button { white-space:nowrap; padding-inline:16px; }
+/* 보관함 after the round starts (owner 2026-12-09 "장바구니처럼"): a receipt — the filled pockets pop in one after another. */
+.next-round-plan[data-done] .round-pocket[data-filled] { animation:round-pop 460ms cubic-bezier(.2,.9,.25,1.4) both; animation-delay:calc(120ms + var(--i) * 70ms); }
+.next-round-plan footer > a { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding-inline:16px; font-size:13px; white-space:nowrap; }
+.round-shelf li > .round-rate[data-new] { font-size:12px; color:var(--v2-text-3); }
+@media (prefers-reduced-motion:reduce) { .next-round-plan[data-done] .round-pocket[data-filled] { animation:none; } }
+html[data-motion="reduce"] .next-round-plan[data-done] .round-pocket[data-filled] { animation:none; }
+.round-pocket[data-pending] { opacity:.55; }

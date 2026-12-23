@@ -72,7 +72,6 @@ export default function GoalSummary({ projectId, targetDate }: { projectId: stri
     }
   } else if (total && remaining === 0) pace = t("Every task is done.", "할 일을 모두 끝냈어요.");
 
-  const max = Math.max(1, ...weeks);
   return <section className="v2-goal" aria-label={t("Project progress", "프로젝트 진행")}>
     <div className="v2-goal-top">
       <div className="v2-goal-ring" style={{ ["--p" as string]: `${pct}%` }} role="img" aria-label={t(`${pct}% done`, `${pct}% 완료`)}><span className="v2-num">{pct}%</span></div>
@@ -81,9 +80,7 @@ export default function GoalSummary({ projectId, targetDate }: { projectId: stri
           {daysLeft !== null && <span className="v2-goal-dday v2-num" data-late={daysLeft < 0 || undefined}>{daysLeft > 0 ? `D-${daysLeft}` : daysLeft === 0 ? "D-day" : `D+${-daysLeft}`} · {md(targetDate!)}</span>}</p>
         {pace && <p className="v2-goal-pace">{pace}</p>}
       </div>
-      <div className="v2-goal-bars" role="img" aria-label={t(`Tasks finished per week, last 6 weeks: ${weeks.join(", ")}`, `최근 6주 주간 완료: ${weeks.join(", ")}`)}>
-        {weeks.map((n, i) => <i key={i} style={{ height: `${Math.max(8, (n / max) * 100)}%` }} data-zero={n === 0 || undefined} />)}
-      </div>
+
     </div>
     {cellPace && <GoalCells pace={cellPace} />}
     {next && <p className="v2-goal-next"><Star size={14} weight="fill" aria-hidden="true" /><span className="v2-goal-next-label">{t("Next", "다음 행동")}</span><span className="v2-goal-next-title">{next.title}</span>{next.dueOn && <span className="v2-goal-next-due v2-num">{md(next.dueOn)}</span>}</p>}

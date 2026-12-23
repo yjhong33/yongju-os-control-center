@@ -1,0 +1,18 @@
+{
+  "name": "yongju-ios-shell",
+  "private": true,
+  "description": "Native iOS shell (Capacitor) around the deployed web app, plus the 오늘 지킨 일 Home Screen widget.",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "2.1.1"
+  }
+}

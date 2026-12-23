@@ -1,4 +1,5 @@
 "use client";
+import PatternRecordExplorer from "./pattern-record-explorer";
 import RecordDiscovery from "./record-discovery";
 import InsightSummary from "./insight-summary";
 import InsightExplorer,{dismissInsight} from "./insight-explorer";
@@ -6,9 +7,12 @@ import ItemRates from "./item-rates";
 import {CalendarDensityPanel} from "./thirty-days-calendar";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
-import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Sparkle, Sun } from "@phosphor-icons/react/ssr";
+import { ArrowCounterClockwise, ChartBar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Fire, ListNumbers, LockSimple, Mountains, Rainbow, Sparkle, Sun } from "@phosphor-icons/react/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { computeThirtyDayInsights, mergeDayViews, TARGET_RATE, WEEKDAY_MIN_DAYS } from "@/lib/personal-os/thirty-days-insights.mjs";
+import { dropoffCurve, habitType, returnGaps, TYPE_MIN_DAYS } from "@/lib/personal-os/deep-insights.mjs";
+import { DropoffBody, HabitTypeBody, typeName } from "./deep-insights";
+import HabitRibbons from "./habit-ribbons";
 import { type ThirtyDayView } from "./thirty-days-data";
 import ThirtyDaysReflections from "./thirty-days-reflections";
 import Link from "next/link";
@@ -16,10 +20,14 @@ import { CaretRight } from "@phosphor-icons/react/ssr";
 import { itemInsightsHref } from "./item-actions";
 import { warmChallenge } from "./item-insights-data";
 import { Sheet } from "./parts";
+import type { HardTodayHandler } from "./hard-day-moments";
 import { useT } from "../settings/preferences";
 
 // 예시 보기 (VALUE-PREVIEW-02, 2026-11-29): a locked insight opens the same panels filled with the fictional demo records.
 // Loaded on demand so the fixture stays out of the first screen; the example copy never shows these buttons again.
+/** Whole-round keep rate per habit, handed to a render-prop tail (the 다음 라운드 보관함 tile). */
+export type RoundRate = { itemId: string; label: string; rate: number | null };
+export type InsightTail = ReactNode | ((rates: RoundRate[]) => ReactNode);
 const ExampleInsights = lazy(() => import("./thirty-days-example"));
 export type ExampleFocus = "trend" | "weekday" | "recovery" | "streak";
 // computeThirtyDayInsights compares the last 3 recorded days with the 3 before once 4 days are recorded.
@@ -56,27 +64,39 @@ function WeatherIcon({ w }: { w: DayWeather }) {
 }
 const short = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
 
+/** Pauses that lasted 1, 2, 3 and 4+ days; the usual length is the bright column. */
+function PauseBars({ buckets, typical }: { buckets: number[]; typical: number | null }) {
+  const t = useT(), max = Math.max(1, ...buckets), top = typical === null ? -1 : Math.min(typical, 4) - 1;
+  return <span className="insight-pause-bars" data-size="lg" role="img" aria-label={buckets.map((n, i) => t(`${i === 3 ? "4+ days" : `${i + 1} day${i ? "s" : ""}`}: ${n}`, `${i === 3 ? "4일 이상" : `${i + 1}일`} ${n}번`)).join(", ")}>
+    {buckets.map((n, i) => <span key={i} data-top={i === top || undefined}><b className="v2-num">{n}</b><i style={{ ["--h" as string]: `${n ? Math.max((n / max) * 100, 6) : 0}%` }} /><small className="v2-num">{i === 3 ? t("4d+", "4일+") : t(`${i + 1}d`, `${i + 1}일`)}</small></span>)}
+  </span>;
+}
+
+/** Marks a scrolling chip row that shows its last chip, so its edge fade can go. */
+const atChipEnd = (el: HTMLElement | null) => { if (el) el.toggleAttribute("data-end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 2); };
+
 function Head({ id, title, icon: Icon, tone, aside, fresh, hint }: { id: string; title: string; icon: PhosphorIcon; tone: string; aside?: ReactNode; fresh?: string; hint?:string }) {
   return <div className={`v2-30d-section-head${hint?' insight-recovery-head':''}`}><h2 id={id} className="v2-30d-h2"><span className="v2-30d-ico" data-tone={tone} aria-hidden="true"><Icon size={15} weight="duotone" /></span>{title}{hint&&<small className="insight-recovery-note">{hint}</small>}{fresh && <span className="v2-30d-new">{fresh}</span>}</h2>{aside}</div>;
 }
 
 
 /** Shared account/local presentation. Local data never mounts account fetchers or navigates to private item routes. */
-export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},local=false,observedDays,example=false,focus}:{view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus}) {
+export default function ThirtyDaysInsightPanels({view,today,record,weather={kind:"off",reason:"no_location"},refreshKey=0,onEditItems=()=>{},onOpenDay=()=>{},onReflectionSaved,onHardToday,local=false,observedDays,example=false,focus,previewTopic,tail}:{tail?:InsightTail;view:ThirtyDayView;today:string;record:Merged;weather?:Weather;refreshKey?:number;onEditItems?:()=>void;onOpenDay?:(date:string)=>void;onReflectionSaved?:(date:string,reflection:ThirtyDayView["reflection"])=>void;onHardToday?:HardTodayHandler;local?:boolean;observedDays?:number;example?:boolean;focus?:ExampleFocus;previewTopic?:'trend'|'recovery'}) {
   const {experiment}=view;
   const t = useT();
   const [period, setPeriod] = useState<Period>("all");
+  const [reflectionDate,setReflectionDate]=useState<string|null>(null);
   const [trendView, setTrendView] = useState<"date" | "weekday" | "weather">(focus === "weekday" ? "weekday" : "date");
   const [peek, setPeek] = useState<ExampleFocus | null>(null);
   const showExample = example ? undefined : (f: ExampleFocus) => () => setPeek(f);
   // Section ids stay unique when the example copy is open on top of the real panels.
   const sid = (id: string) => (example ? `ex-${id}` : id);
   useEffect(() => {
-    if (!example || !focus) return;
+    if (!example || !focus || previewTopic) return;
     // The sheet opens its <dialog> in its own effect, which runs after this one: scroll on the next frame.
     const frame = requestAnimationFrame(() => document.getElementById(`ex-ins-${focus === "weekday" ? "trend" : focus}`)?.closest("section")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
-  }, [example, focus]);
+  }, [example, focus, previewTopic]);
   // Swipe left/right anywhere on the 달성률 추이 card moves between 날짜별 · 요일별 · 날씨별 (2026-11-23; whole card incl. the
   // segment row and, in the 패턴 리듬 popup, the space below — 2026-12-04, owner: "swipe didn't move"). The card is
   // data-no-swipe so the screen's 기록/인사이트 swipe leaves it alone; vertical drags still scroll (touch-action: pan-y).
@@ -91,7 +111,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     const order: readonly ("date" | "weekday" | "weather")[] = local ? ["date", "weekday"] : ["date", "weekday", "weather"];
     const step = (dir: -1 | 1) => setTrendView(view => { const next = order[order.indexOf(view) + dir]; if (!next) return view; setTrendDir(dir); return next; });
     let g: { x: number; y: number; t: number; lock: "x" | "y" | null } | null = null;
-    const start = (e: TouchEvent) => { g = null; if (e.touches.length !== 1) return; const p = e.touches[0]; if (p.clientX < 16 || p.clientX > innerWidth - 16) return; g = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null }; };
+    const start = (e: TouchEvent) => { g = null; if ((e.target as Element).closest("[data-chart-scrub]")) return; if (e.touches.length !== 1) return; const p = e.touches[0]; if (p.clientX < 16 || p.clientX > innerWidth - 16) return; g = { x: p.clientX, y: p.clientY, t: Date.now(), lock: null }; };
     const move = (e: TouchEvent) => {
       if (!g || e.touches.length !== 1) { g = null; return; }
       const p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
@@ -117,6 +137,24 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   const insights = useMemo(() => computeThirtyDayInsights({ startDate: experiment.startDate, endDate: experiment.endDate, today }, record, { period, baseItemId: base, activeItemIds: activeIds }), [record, experiment.startDate, experiment.endDate, today, period, base, activeIds]);
 
   const { summary, daily, trend, items, recovery, streaks, slipping, suggestion } = insights;
+  // Deeper insights (2026-12-07): 고비 예측 and 습관 유형 always read the whole record; 잘 지킨 습관 follows the period.
+  const span = useMemo(() => ({ startDate: experiment.startDate, endDate: experiment.endDate, today }), [experiment.startDate, experiment.endDate, today]);
+  const ranked = useMemo(() => [...items].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1)), [items]);
+  // The 다음 라운드 보관함 recommends from the whole round, whatever period the chips show (2026-12-09).
+  const roundRates = useMemo<RoundRate[]>(() => (period === "all" ? items : computeThirtyDayInsights(span, record, { period: "all", baseItemId: base, activeItemIds: activeIds }).items).map(i => ({ itemId: i.itemId, label: i.label, rate: i.rate })), [period, items, span, record, base, activeIds]);
+  const dropoff = useMemo(() => dropoffCurve(record, span, activeIds), [record, span, activeIds]);
+  const habit = useMemo(() => habitType(record, span, activeIds), [record, span, activeIds]);
+  // 다시 시작하는 힘 per habit (2026-12-08, owner: "습관별로 볼 수 있게"): one picked habit drives the pause numbers and
+  // its own 며칠째가 고비일까 line; 전체 keeps the whole record. The 고비 sheet/push keep reading the whole record above.
+  const pause = useMemo(() => returnGaps(record, span, activeIds), [record, span, activeIds]);
+  const [habitFocus, setHabitFocus] = useState<string | null>(null);
+  const focusPause = habitFocus ? pause.items.find(item => item.itemId === habitFocus) ?? null : null;
+  const focusDrop = useMemo(() => (habitFocus ? dropoffCurve(record, span, [habitFocus]) : dropoff), [habitFocus, record, span, dropoff]);
+  const focusNext = habitFocus ? recovery.items.find(item => item.itemId === habitFocus) ?? null : recovery;
+  // 고비 예측 → the log marks a habit whose try today is the hard day (2026-12-07).
+  // 2026-12-08: the risk and curve go with it, for the once-a-day 고비 sheet on the log tab.
+  const hardKey = dropoff.today.join(",");
+  useEffect(() => { onHardToday?.(hardKey ? hardKey.split(",") : [], dropoff.risk, dropoff.points); }, [hardKey, dropoff.risk, dropoff.points, onHardToday]);
   const weekday = local && (observedDays ?? 0) < WEEKDAY_MIN_DAYS ? null : insights.weekday;
   // 새로 열림 (VALUE-PREVIEW-04): an insight that crossed its threshold in the last couple of recorded days is marked on
   // the day it is first seen (this browser only; a missing store just shows no mark). Long-running records never qualify.
@@ -140,23 +178,20 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
   }, [opened, experiment.id, today]);
   const freshLabel = (key: string) => (fresh.includes(key) ? t("New", "새로 열림") : undefined);
 
-  const chartLabel = daily.map(d => `Day ${d.day} ${d.state === "today" ? "진행 중" : d.state === "future" ? "예정" : d.rate === null ? "대상 없음" : `${d.rate}%`}`).join(", ");
+
+  const periodButtons = PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => {setPeriod(p.id);setReflectionDate(null);}}>{p.id==="all"?t("All","전체"):p.id==="week"?t("This week","이번 주"):t("Last 7 days","최근 7일")}</button>);
 
   return <div className="v2-30d-stack insight-support">
     {local && !example && <RecordDiscovery activeItemIds={activeIds} items={observedDays !== undefined && observedDays < 14 ? [] : record.items} today={today} startDate={experiment.startDate} endDate={experiment.endDate} summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} local/>}
-    <InsightExplorer data={{summary,daily,items,recovery}} local={local} disabled={example} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
-    {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label="기간">
-      {PERIODS.map(p => <button key={p.id} type="button" className="v2-30d-chip" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>)}
+    <InsightExplorer startDate={experiment.startDate} endDate={experiment.endDate} today={today} data={{summary,daily,items,recovery,type:{ready:habit.ready,name:typeName(habit,t),recordedDays:habit.recordedDays,need:TYPE_MIN_DAYS,axes:habit.axes.map(a=>a.value??0)},hardday:{risk:dropoff.risk,points:dropoff.points,today:dropoff.alerts.filter(a=>a.when==='today').map(a=>a.label)},pause:{pauses:pause.pauses,typical:pause.typical,buckets:pause.buckets}}} local={local} disabled={example} previewTopic={example?previewTopic:undefined} tail={typeof tail === "function" ? tail(roundRates) : tail} rangeLabel={period==="week"?t("This week","이번 주"):period==="d7"?t("Last 7 days","최근 7일"):t("All","전체")}>
+    {!local && <div data-insight="controls" className="v2-30d-chips" role="group" aria-label={t("Period","기간")}>
+      {periodButtons}
     </div>}
 
-    <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
-      <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
-      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
-    </section>
 
     {/* 달성률 추이 (2026-11-20): the daily chart and the weekday pattern in one card, with a 3-day trend line. */}
     <section ref={trendCard} data-insight="trend" data-no-swipe="" className="v2-panel v2-30d-panel v2-landscape-chart v2-30d-trend-card" aria-labelledby={sid("ins-trend")}
-      onPointerDown={e => { if (e.pointerType === "mouse" && e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerDown={e => { if (!(e.target as Element).closest("[data-chart-scrub]") && e.pointerType === "mouse" && e.button === 0) trendStart.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={e => { const s0 = trendStart.current; trendStart.current = null; if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTrend(dx < 0 ? 1 : -1); }}>
       <Head id={sid("ins-trend")} title="달성률 추이" icon={ChartBar} tone="blue" fresh={freshLabel("trend")} aside={<span className="v2-30d-sub">목표 {TARGET_RATE}%</span>} />
       <div className="v2-30d-trend-seg" role="tablist" aria-label="보기">
@@ -164,23 +199,17 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
         <button type="button" role="tab" aria-selected={trendView === "weekday"} onClick={() => pickTrend("weekday")}>요일별{fresh.includes("weekday") && <><i className="v2-30d-new-dot" aria-hidden="true" /><span className="v2-sr-only">{t(", new", ", 새로 열림")}</span></>}</button>
         {!local && <button type="button" role="tab" aria-selected={trendView === "weather"} onClick={() => pickTrend("weather")}>날씨별</button>}
       </div>
-      <div key={trendView} className="v2-30d-trend-body" data-dir={trendDir || undefined}>
+      <div key={`${trendView}:${period}`} className="v2-30d-trend-body" data-dir={trendDir || undefined}>
       {trendView === "weather" ? <WeatherPattern weather={weather} daily={daily} /> : trendView === "date" ? <>
         {trend.delta !== null ? <p className="v2-30d-trend-note" data-dir={trend.delta >= 5 ? "up" : trend.delta <= -5 ? "down" : "flat"}>
           <b className="v2-num">{trend.delta >= 5 ? `▲ ${trend.delta}%p` : trend.delta <= -5 ? `▼ ${Math.abs(trend.delta)}%p` : "→ 유지"}</b>
           <span>{trend.delta >= 5 ? "최근 3일이 그 전보다 올랐어요. 잘 지켜가고 있어요!" : trend.delta <= -5 ? "최근 3일이 그 전보다 내려갔어요. 오늘 하나만 먼저 지켜볼까요?" : "최근 3일이 그 전과 비슷해요. 꾸준히 이어가고 있어요."}</span>
         </p> : <Gate have={daily.filter(d => d.rate !== null).length} need={TREND_MIN_DAYS} label={t("Trend", "추세")} onExample={showExample?.("trend")} />}
-        <div className="v2-30d-bars" role="img" aria-label={chartLabel} style={{ ["--n" as string]: daily.length }}>
-          <span className="v2-30d-target" style={{ bottom: `${TARGET_RATE}%` }} aria-hidden="true"><i>{TARGET_RATE}%</i></span>
-          {daily.map((d, index) => <span key={d.date} className="v2-30d-bar" data-state={d.state} data-level={d.rate === null ? undefined : d.rate >= TARGET_RATE ? "high" : "low"} style={{ ["--h" as string]: d.rate === null ? undefined : `${Math.max(d.rate, 3)}%`, animationDelay: `${index * Math.min(65, 1400 / daily.length)}ms` }}>{daily.length <= 10 && d.rate !== null && <em>{d.rate}</em>}</span>)}
-          {trend.movingAvg.some(p => p.avg !== null) && <svg className="v2-30d-trendline" viewBox={`0 0 ${daily.length} 100`} preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={trend.movingAvg.map((p, i) => p.avg === null ? null : `${i + 0.5},${100 - p.avg}`).filter(Boolean).join(" ")} vectorEffect="non-scaling-stroke" />
-          </svg>}
-        </div>
-        <div className="v2-30d-axis v2-num" aria-hidden="true">{daily.length > 10 ? <><span>Day 1</span><span>10</span><span>20</span><span>{daily.length}</span></> : daily.map(d => <span key={d.date}>{short(d.date)}</span>)}</div>
+        <PatternRecordExplorer daily={daily.map(d=>{const states=record.items.filter(i=>activeIds.includes(i.itemId)).map(i=>i.byDate[d.date]);return {...d,done:states.filter(s=>s==='done').length,eligible:states.filter(s=>s==='done'||s==='missed').length};})} movingAvg={trend.movingAvg} onOpenDay={local?undefined:date=>{dismissInsight();onOpenDay(date);}}>
+
         {daily.length <= 14 && <div className="v2-30d-axis-wd" aria-hidden="true" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = new Date(`${d.date}T00:00:00Z`).getUTCDay(); return <span key={d.date} data-wd={w === 0 ? "sun" : w === 6 ? "sat" : undefined}>{WEEKDAY_SUN[w]}</span>; })}</div>}
         {weather.kind === "ready" && daily.length <= 14 && <div className="v2-30d-axis-wx" aria-label="날씨" style={{ ["--n" as string]: daily.length }}>{daily.map(d => { const w = weather.byDate[d.date]; return <span key={d.date} title={w ? `${Math.round(w.tempMin)}° / ${Math.round(w.tempMax)}°${w.sunshineHours !== null ? ` · 햇빛 ${w.sunshineHours}시간` : ""}${w.precipitationMm > 0 ? ` · ${w.precipitationMm}mm` : ""}` : undefined}>{w ? <WeatherIcon w={w} /> : <i aria-hidden="true" />}</span>; })}</div>}
-        <p className="v2-30d-legend"><i className="v2-30d-legend-line" aria-hidden="true" />3일 평균 · 점선은 목표 {TARGET_RATE}%</p>
+        </PatternRecordExplorer>
       </> : <>
         <div className="v2-30d-weekday" data-empty={!weekday || undefined} role={weekday ? "img" : undefined} aria-label={weekday ? weekday.map(w => `${WEEKDAYS[w.weekday]} ${w.rate === null ? "기록 없음" : `${w.rate}%`}`).join(", ") : undefined} aria-hidden={weekday ? undefined : true}>
           {/* Before 14 days: seven equal faint bars, no made-up pattern (2026-11-28, user: "only Day 1 and it already shows weekday data"). */}
@@ -194,6 +223,13 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </div>
     </section>
 
+    {/* 잘 지킨 습관 (owner 2026-12-09): the tile's rainbow, large, opens the 자리잡는 습관 chapter in place of the keystone
+        network — which habits are taking root matters more than which one lifts the others. The full list follows below. */}
+    <section data-insight="habits" className="v2-panel v2-30d-panel insight-habit-rainbow" aria-labelledby={sid("ins-rainbow")}>
+      <Head id={sid("ins-rainbow")} title={t("Best kept", "잘 지킨 습관")} icon={Rainbow} tone="teal" aside={ranked.length > 3 ? <span className="v2-30d-sub">{t("Top 3", "상위 3개")}</span> : undefined} />
+      <HabitRibbons items={ranked} />
+    </section>
+
     {local && <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-items")}>
       <Head id={sid("ins-items")} title="항목별 달성률" icon={ListNumbers} tone="violet" aside={<span className="v2-30d-sub">높은 순</span>} />
       {items.length === 0 ? <p className="v2-30d-hint">이 기간에는 아직 기록이 없어요.</p> : <ul className="v2-30d-meters">{items.map((item, index) => <li key={item.itemId}>
@@ -205,19 +241,52 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
       </li>)}</ul>}
     </section>}
 
-    {/* 회복력 (2026-11-18, replaces 연쇄 효과): after missing an item, how often it was kept the next day. */}
+
+
+    {/* 다시 시작하는 힘 (2026-12-08 owner): how long a pause usually lasts, per habit or all together; the next-day share
+        stays as a fact beside it. The streak curve below follows the same picked habit. */}
     <section data-insight="recovery" className="v2-panel v2-30d-panel insight-recovery-chapter" aria-labelledby={sid("ins-recovery")}>
-      <Head id={sid("ins-recovery")} title={t("Recovery","회복력")} hint={t("Return after a miss","놓친 다음 날의 실천율")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} aside={recovery.rate !== null ? <span className="v2-30d-sub v2-num">{recovery.recovered} / {recovery.cases}회</span> : undefined} />
-      {recovery.rate === null ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : <>
-        <div className="v2-30d-recovery">
-          <strong className="v2-num" data-level={recovery.rate >= TARGET_RATE ? "high" : "low"}>{recovery.rate}<small>%</small></strong>
-          <span>{recovery.rate >= TARGET_RATE ? "놓쳐도 대부분 다음 날 돌아왔어요." : recovery.rate >= 50 ? "절반 정도는 다음 날 돌아왔어요." : "한 번 놓치면 연달아 놓치는 편이에요."}</span>
-        </div>
-        <ul className="v2-30d-meters">{recovery.items.slice(0, 5).map(item => <li key={item.itemId}>
-          <div className="v2-30d-meter-head"><span lang="ko">{item.label}</span><span className="v2-num"><b>{item.rate}%</b> <span className="v2-30d-sub">({item.recovered}/{item.cases})</span></span></div>
-          <span className="v2-30d-meter" aria-hidden="true"><i data-level={(item.rate ?? 0) < 50 ? "low" : "high"} style={{ width: `${Math.max(item.rate ?? 0, 3)}%` }} /></span>
-        </li>)}</ul>
-      </>}
+      <Head id={sid("ins-recovery")} title={t("Habit resilience","습관 회복력")} hint={t("Back after a miss","놓친 뒤 다시 시작까지")} icon={ArrowCounterClockwise} tone="rose" fresh={freshLabel("recovery")} />
+      {pause.items.length > 1 && <div className="v2-30d-chips insight-habit-chips" data-no-swipe="" ref={atChipEnd} onScroll={e => atChipEnd(e.currentTarget)} role="group" aria-label={t("Habit","습관")}>
+        <button type="button" className="v2-30d-chip" aria-pressed={!habitFocus} onClick={() => setHabitFocus(null)}>{t("All","전체")}</button>
+        {pause.items.map(item => <button key={item.itemId} type="button" className="v2-30d-chip" lang="ko" aria-pressed={habitFocus === item.itemId} onClick={() => setHabitFocus(item.itemId)}>{item.label}</button>)}
+      </div>}
+      {recovery.rate === null && pause.pauses === 0 ? <Gate label={t("No records yet.", "아직 기록이 없어요.")} onExample={showExample?.("recovery")} /> : (() => {
+        const shown = focusPause ?? pause, open = focusPause?.open ?? 0;
+        return <>
+          <div className="insight-recovery-lead"><div className="v2-30d-recovery">
+            <strong className="v2-num" data-level={shown.typical !== null && shown.typical <= 1 ? "high" : "low"}>{shown.typical ?? "–"}{shown.typical !== null && <small>{t(shown.typical === 1 ? " day" : " days", "일")}</small>}</strong>
+            <span>{shown.typical === null ? t("No pause has ended yet.", "아직 쉬었다가 다시 시작한 기록이 없어요.") : shown.typical === 1 ? t("After a miss you usually start again the next day.", "놓쳐도 보통 다음 날 바로 다시 시작해요.") : t(`After a miss you usually rest ${shown.typical} days, then start again.`, `놓치면 보통 ${shown.typical}일 쉬고 다시 시작해요.`)}</span>
+          </div>
+          {shown.pauses > 0 && <PauseBars buckets={shown.buckets} typical={shown.typical} />}</div>
+          <dl className="insight-return-facts">
+            <div><dt>{t("Next day","다음 날 바로")}</dt><dd className="v2-num">{focusNext?.rate ?? "–"}{focusNext?.rate != null && <small>%</small>} <span>({focusNext?.recovered ?? 0}/{focusNext?.cases ?? 0})</span></dd></div>
+            <div><dt>{t("Pauses","쉰 횟수")}</dt><dd className="v2-num">{shown.pauses}<small>{t("×","번")}</small></dd></div>
+            {focusPause && <div data-open={open > 0 || undefined}><dt>{t("Now","지금")}</dt><dd className="v2-num">{open > 0 ? t(`Paused ${open} d`, `${open}일째 쉬는 중`) : t("Going","이어가는 중")}</dd></div>}
+          </dl>
+          {!habitFocus && pause.items.length > 1 && <ul className="insight-return-list">{[...pause.items].sort((a, b) => (b.typical ?? -1) - (a.typical ?? -1) || b.open - a.open || a.label.localeCompare(b.label)).map(item => <li key={item.itemId}>
+            <button type="button" onClick={() => setHabitFocus(item.itemId)}><span lang="ko">{item.label}</span><b className="v2-num">{item.typical === null ? "–" : t(`${item.typical} d`, `보통 ${item.typical}일`)}</b>{item.open > 0 && <small className="v2-num">{t(`paused ${item.open} d`, `${item.open}일째 쉬는 중`)}</small>}<CaretRight size={14} aria-hidden="true" /></button>
+          </li>)}</ul>}
+        </>;
+      })()}
+    </section>
+
+    <section data-insight="recovery" className="v2-panel v2-30d-panel v2-deep-panel" aria-labelledby={sid("ins-dropoff")}>
+      <Head id={sid("ins-dropoff")} title={focusPause ? `${t("Which day is hard", "며칠째가 고비일까")} · ${focusPause.label}` : t("Which day is hard", "며칠째가 고비일까")} icon={Mountains} tone="amber" aside={<span className="v2-30d-sub v2-num insight-dropoff-period" aria-label={t(`Project period ${experiment.startDate} to ${experiment.endDate}`, `프로젝트 기간 ${experiment.startDate}부터 ${experiment.endDate}까지`)}>{short(experiment.startDate)}–{short(experiment.endDate)}</span>} />
+      {focusDrop.points.length >= 2 ? <DropoffBody curve={focusDrop}/>
+        : <Gate label={habitFocus ? t("Shows once this habit's streaks add up.", "이 습관의 이어진 기록이 더 쌓이면 보여드려요.") : t("Shows once streaks add up.", "이어진 기록이 더 쌓이면 보여드려요.")} />}
+
+    </section>
+
+    {/* The onboarding 개선·강화 page previews the restart story only: pauses and the 고비 line, not the record summary. It
+        follows the restart story (owner 2026-12-09: "한 페이지에 나올 수 있게 컴팩트하게"), so 회복력 and 고비 fill the first screen. */}
+    {!previewTopic && <section data-insight="recovery" className="v2-panel v2-30d-panel insight-summary-chapter" aria-labelledby={sid("ins-summary")}>
+      <Head id={sid("ins-summary")} title={t("Explore the record", "기록 더 살펴보기")} icon={Sparkle} tone="teal" />
+      <InsightSummary summary={observedDays === undefined ? summary : {...summary,recordedDays:observedDays}} items={items} onOpenDay={local ? undefined : date=>{dismissInsight();onOpenDay(date);}} />
+    </section>}
+
+    <section data-insight="type" className="v2-panel v2-30d-panel v2-deep-panel v2-deep-type-panel" aria-label={t("Habit type", "습관 유형")}>
+      {habit.ready ? <HabitTypeBody type={habit} /> : <Gate have={habit.recordedDays} need={TYPE_MIN_DAYS} label={t("Habit type", "습관 유형")} />}
     </section>
 
     <section data-insight="habits" className="v2-panel v2-30d-panel" aria-labelledby={sid("ins-streak")}>
@@ -228,7 +297,7 @@ export default function ThirtyDaysInsightPanels({view,today,record,weather={kind
     </section>
 
 
-    {!local && <div data-insight="notes"><ThirtyDaysReflections view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
+    {!local && <div data-insight="notes"><ThirtyDaysReflections periodControls={periodButtons} browseDate={reflectionDate} onBrowseDate={date=>{setReflectionDate(date);if(date)setPeriod("all");}} onReflectionSaved={onReflectionSaved} view={view} today={today} refreshKey={refreshKey} onOpenDay={date=>{dismissInsight();onOpenDay(date);}}
       from={period === "all" ? null : period === "d7" ? addDaysIso(today, -6) : addDaysIso(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7))} /></div>}
 
     {suggestion && !local && <section data-insight="habits" className="v2-30d-next" aria-labelledby={sid("ins-next")}>

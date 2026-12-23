@@ -30,11 +30,12 @@ export default function RecordDiscovery({items,today,startDate,endDate,projectId
   </header>
   <div className="discovery-title-row"><h2 className={`discovery-title${target?' v2-sr-only':''}`} lang={en?'en':'ko'}>{title}</h2></div>
   {d?.kind==='change'&&<p className="discovery-change" aria-live="polite"><span className="v2-num">{d.delta>0?'+':d.delta<0?'−':''}{Math.abs(d.delta)}<small>%p</small></span>{d.delta===0?t('Completion stayed the same','달성률이 같아요'):t(`Completion ${d.delta>0?'increased':'decreased'}`,`달성률이 ${d.delta>0?'높아졌어요':'낮아졌어요'}`)}</p>}
-  {d?.kind==='change'&&<p className="discovery-period v2-num">{md(d.before.from)}–{md(d.before.to)} → {md(d.after.from)}–{md(d.after.to)}</p>}
-  {d?.kind==='weekday'&&<p className="discovery-period v2-num">{md(d.from)}–{md(d.to)} · {t('closed days','마감된 날 기준')}</p>}
   {rails.length>0?<div key={target?.itemId??'summary'} className="discovery-comparison">{rails.map((r,i)=><div className="discovery-rail" key={r.label} data-current={i===1||undefined}><span>{r.label}</span><strong className="v2-num">{r.rate}%<small>{r.done}/{r.total}</small></strong><i className="discovery-axis" aria-hidden="true"><span className="discovery-progress" style={{width:`${r.rate??0}%`}}/><b data-rate={r.rate} style={{left:`clamp(4px, ${r.rate??0}%, calc(100% - 4px))`}}/></i></div>)}</div>:target?<p className="discovery-empty" role="status">{t('More records are needed to compare both weeks','두 기간을 비교할 기록이 더 필요해요')}</p>:summary&&<div className="discovery-completion"><strong className="v2-num">{summary.rate??'–'}<small>{summary.rate===null?'':'%'}</small></strong><span>{t('Completed / scheduled','완료 / 예정')} <b className="v2-num">{summary.done}/{summary.eligible}</b><br/>{t(`${summary.recordedDays} recorded days`,`${summary.recordedDays}일의 기록`)}</span></div>}
-  {rails.length>0&&<div className="discovery-progress-ends" aria-hidden="true"><span>0%</span><span>100% →</span></div>}
-  {rails.length>0&&<p className="discovery-evidence">{t('0–100% · completed / recorded occasions','0–100% · 완료 / 기록 횟수')}</p>}
-  {target&&projectId&&!itemId&&!local&&<Link className="discovery-open" href={itemInsightsHref(projectId,target.itemId)} onPointerDown={()=>warmChallenge(projectId)} onClick={()=>rememberReturn()}>{t('Explore this habit','이 습관 살펴보기')}<ArrowUpRight size={17} aria-hidden="true"/></Link>}
+  {/* Compact card (2026-12-08 owner): the compared dates and the drill-in share one footer row. */}
+  {(d?.kind==='change'||d?.kind==='weekday'||(target&&projectId&&!itemId&&!local))&&<div className="discovery-foot">
+   {d?.kind==='change'&&<p className="discovery-period v2-num">{md(d.before.from)}–{md(d.before.to)} → {md(d.after.from)}–{md(d.after.to)}</p>}
+   {d?.kind==='weekday'&&<p className="discovery-period v2-num">{md(d.from)}–{md(d.to)} · {t('closed days','마감된 날 기준')}</p>}
+   {target&&projectId&&!itemId&&!local&&<Link className="discovery-open" href={itemInsightsHref(projectId,target.itemId)} onPointerDown={()=>warmChallenge(projectId)} onClick={()=>rememberReturn()}>{t('Explore','살펴보기')}<ArrowUpRight size={15} aria-hidden="true"/></Link>}
+  </div>}
  </section>;
 }

@@ -196,9 +196,9 @@ export function ItemSheet({ item, canDelete, onClose, onDelete, refresh, notify 
   </CalendarSheet>;
 }
 
-function AddSheet({ initialSet, listed, earlier, projectId, full, onClose, refresh, notify }: { initialSet: SetName; listed: ThirtyDayListItem[]; earlier: Array<{ id: string; label: string }>; projectId: string; full: boolean; onClose: () => void; refresh: () => Promise<void>; notify: (text: string) => void }) {
+export function AddSheet({ initialSet, initialLabel = "", listed, earlier, projectId, full, onClose, refresh, notify }: { initialSet: SetName; initialLabel?: string; listed: ThirtyDayListItem[]; earlier: Array<{ id: string; label: string }>; projectId: string; full: boolean; onClose: () => void; refresh: () => Promise<void>; notify: (text: string) => void }) {
   const [mask, setMask] = useState<number>(SETS.find(set => set.key === initialSet)!.mask);
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(initialLabel);
   const [icon, setIcon] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

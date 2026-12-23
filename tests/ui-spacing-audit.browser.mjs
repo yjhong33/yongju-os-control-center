@@ -11,10 +11,13 @@ const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');
 const out=process.env.OUT??'.sites-runtime/ui-spacing';mkdirSync(out,{recursive:true});const port=5497,origin=`http://127.0.0.1:${port}`,h=await oidcWorkerFixture({origin,port,bindings:{OIDC_INVITE_CODE:'design-guest-fixture-12345'}});let b;
 const api=async(path,method,body)=>{const r=await h.fetch(path,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)});return r.json().catch(()=>null);};
 try{await h.login();
+ await api('/api/life/personal-os/bootstrap','POST',{clientMutationId:crypto.randomUUID()});
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),start=new Date(Date.parse(today)-9*864e5).toISOString().slice(0,10),end=new Date(Date.parse(today)+20*864e5).toISOString().slice(0,10);
+ const noteProject=(await api('/api/life/30days/projects','POST',{title:'아침 루틴',start,end,items:[{label:'하루 기록'}],clientMutationId:crypto.randomUUID()})).challenge.id;
  const made=await api('/api/life','POST',{type:'project',title:'App 개발'});const pid=made?.item?.id??made?.project?.id??made?.id;
  if(pid){for(const t of ['앱 디자인 확정','영상/릴스 AI 공부'])await api(`/api/projects/${pid}/steps`,'POST',{title:t});}
  b=await chromium.launch(process.env.YONGJU_CHROMIUM_EXECUTABLE?{executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE}:{});const all=[];const ck=h.session().split(';')[0],i=ck.indexOf('=');
- const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
+ const pages=['/','/projects',pid?`/projects?id=${pid}`:null,'/projects/30days','/calendar','/attention','/profile','/settings','/weekly','/weekly?edit=1',`/projects/30days?id=${noteProject}&insight=notes`,'/search','/guest?demo=1&tab=projects&section=insights','/guest?tab=home','/guest?tab=settings'].filter(Boolean);
  for(const theme of ['light','dark']){
  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await c.addCookies([{name:ck.slice(0,i),value:ck.slice(i+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);
@@ -22,6 +25,15 @@ try{await h.login();
  const p=await c.newPage();const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
  for(const path of pages){
   await p.goto(origin+path);await p.waitForTimeout(2600);
+  // Measure settled geometry, not a finite entrance frame. Keep all controls and thresholds unchanged.
+  // Offscreen/paused chart reveals and infinite weather/breathing are intentionally not waited on.
+  await p.waitForFunction(()=>!document.getAnimations().some(a=>{
+   if(a.playState!=='running'||a.effect?.getComputedTiming().iterations===Infinity)return false;
+   const el=a.effect?.target;if(!(el instanceof Element))return false;
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+   return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&s.display!=='none'&&s.visibility!=='hidden';
+  }),{},{timeout:10000});
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const issues=await p.evaluate(()=>{
    const vis=e=>{const shut=e.closest('details:not([open])');if(shut&&!e.closest('summary'))return false;const r=e.getBoundingClientRect();const cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05;};
    const boxy=e=>{const cs=getComputedStyle(e);const rad=parseFloat(cs.borderTopLeftRadius)||0;const bg=cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.backgroundImage!=='none';const bd=parseFloat(cs.borderTopWidth)>0;const sh=cs.boxShadow!=='none';return rad>=8&&(bg||bd||sh);};
@@ -50,5 +62,5 @@ try{await h.login();
  }
  await c.close();}
  assert.deepEqual(all,[],'controls touching their card edge or off screen:\n'+all.join('\n'));
- console.log('PASS UI spacing: no control flush with its card edge or off screen, 13 screens × dark-only with retired Light/Dark inputs at 390px with iPhone safe area');
+ console.log('PASS UI spacing: no control flush with its card edge or off screen, 15 screens × dark-only with retired Light/Dark inputs at 390px with iPhone safe area');
 }finally{await b?.close();await h.close?.();}process.exit(0);

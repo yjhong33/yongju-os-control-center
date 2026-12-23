@@ -5,6 +5,8 @@
 // bug (all-day <-> timed edits failed), so this test fails if the server stops clearing the other kind of time.
 import '../scripts/sites-env.mjs';
 import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+mkdirSync('.sites-runtime/calendar-end-one-hour',{recursive:true});
 import {oidcWorkerFixture} from './oidc-worker-fixture.mjs';
 import {selectionScope} from '../lib/calendar/api.mjs';
 const port=Number(process.env.YONGJU_UI_TEST_PORT??5311),origin=`http://127.0.0.1:${port}`,remote=new Map();let creates=0,patches=0,rejected=0,browser;
@@ -33,12 +35,30 @@ try{
  const {chromium}=await import(process.env.YONGJU_PLAYWRIGHT_PATH??'playwright');browser=await chromium.launch({headless:true,executablePath:process.env.YONGJU_CHROMIUM_EXECUTABLE});
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage(),ck=h.session().split(';')[0],eq=ck.indexOf('=');await context.addCookies([{name:ck.slice(0,eq),value:ck.slice(eq+1),domain:'127.0.0.1',path:'/',secure:true,httpOnly:true,sameSite:'Lax'}]);page.setDefaultTimeout(10000);
  const form=()=>page.locator('form.v2-weekly-form'),title=()=>form().getByRole('textbox',{name:'제목',exact:true}),allDay=()=>form().getByRole('checkbox',{name:'하루 종일'}),save=()=>form().getByRole('button',{name:'저장',exact:true});
- const openEditor=async()=>{await page.goto(eventUrl);await page.getByRole('button',{name:'Edit',exact:true}).click();await form().getByRole('heading',{name:'일정 수정'}).waitFor();};
+ const openEditor=async()=>{await page.goto(eventUrl);await page.getByRole('button',{name:'수정',exact:true}).click();await form().getByRole('heading',{name:'일정 수정'}).waitFor();};
  const savedAndClosed=async name=>{await page.getByText(`“${name}” 일정을 수정했어요.`).waitFor();await form().waitFor({state:'detached'});};
 
  // 1. Title only: saved, the sheet closes, the time is left exactly as it was.
  await openEditor();await title().fill('[합성] First edit');await save().click();await savedAndClosed('[합성] First edit');
  assert.equal(patches,1);assert.equal(remote.get('editcase01').summary,'[합성] First edit');assert.equal(remote.get('editcase01').start.dateTime,'2026-10-22T09:00:00+09:00');
+
+ // Existing timed edits follow Start as new events do; save both computed timestamps.
+ await openEditor();await form().getByLabel('시작',{exact:true}).fill('15:00');
+ assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'16:00');
+ assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2026-10-22');
+ await save().click();await savedAndClosed('[합성] First edit');
+ assert.equal(Date.parse(remote.get('editcase01').end.dateTime)-Date.parse(remote.get('editcase01').start.dateTime),3600000);
+ await openEditor();await form().getByLabel('시작',{exact:true}).fill('23:30');
+ assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'00:30');assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2026-10-23');
+ await save().click();await savedAndClosed('[합성] First edit');assert.equal(remote.get('editcase01').end.dateTime,'2026-10-23T00:30:00+09:00');assert.equal(Date.parse(remote.get('editcase01').end.dateTime)-Date.parse(remote.get('editcase01').start.dateTime),3600000);await openEditor();
+ await form().getByLabel('시작일',{exact:true}).fill('2026-12-31');await form().getByLabel('시작',{exact:true}).fill('23:45');
+ assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'00:45');assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2027-01-01');
+ await page.screenshot({path:'.sites-runtime/calendar-end-one-hour/390-year-rollover.png'});
+ await form().getByLabel('시작일',{exact:true}).fill('2026-10-22');await form().getByLabel('시작',{exact:true}).fill('09:15');
+ assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'10:15');assert.equal(await form().getByLabel('종료일',{exact:true}).inputValue(),'2026-10-22');
+ await form().getByLabel('종료',{exact:true}).fill('11:45');await title().focus();
+ assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'11:45','manual end survives other field focus');
+ await save().click();await savedAndClosed('[합성] First edit');assert.equal(remote.get('editcase01').end.dateTime,'2026-10-22T11:45:00+09:00');
 
  // 2. Timed -> all day (the production failure): Google keeps only `date`.
  await openEditor();await allDay().check();await save().click();await savedAndClosed('[합성] First edit');
@@ -46,7 +66,7 @@ try{
 
  // 3. All day -> timed: Google keeps only `dateTime`.
  await openEditor();assert.equal(await allDay().isChecked(),true);await allDay().uncheck();
- await form().getByLabel('시작',{exact:true}).fill('15:00');await form().getByLabel('종료',{exact:true}).fill('16:00');await save().click();await savedAndClosed('[합성] First edit');
+ await form().getByLabel('시작',{exact:true}).fill('15:00');assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'16:00');await save().click();await savedAndClosed('[합성] First edit');
  assert.equal(rejected,0);assert.equal(remote.get('editcase01').start.date,undefined);assert.equal(Date.parse(remote.get('editcase01').start.dateTime),Date.parse('2026-10-22T15:00:00+09:00'));assert.equal(Date.parse(remote.get('editcase01').end.dateTime),Date.parse('2026-10-22T16:00:00+09:00'));
 
  // 4. Nothing changed: no request, the sheet just closes.
@@ -65,7 +85,7 @@ try{
  await page.unrouteAll({behavior:'wait'});
 
  // 7. No sideways scroll with the editor open, phone and desktop.
- for(const width of [390,1440]){await page.setViewportSize({width,height:900});await openEditor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`sideways scroll at ${width}px`);await form().getByRole('button',{name:'닫기',exact:true}).click();}
+ for(const width of [320,390,430,1440]){await page.setViewportSize({width,height:900});await page.evaluate(w=>localStorage.setItem('yj-prefs',JSON.stringify({textSize:w===320?'large':'default'})),width);await openEditor();await form().getByLabel('시작',{exact:true}).fill('15:30');assert.equal(await form().getByLabel('종료',{exact:true}).inputValue(),'16:30');await page.screenshot({path:'.sites-runtime/calendar-end-one-hour/'+width+'-edit.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`sideways scroll at ${width}px`);await form().getByRole('button',{name:'닫기',exact:true}).click();}
  assert.equal(creates,1);
- console.log('PASS: title-only, timed -> all day and all day -> timed edits save through a Google-like PATCH and close the sheet; no-change save sends nothing; refusal reads in Korean and keeps the input; unknown result verifies without resending; no sideways scroll.');
+ console.log('PASS: changed start updates existing end by one hour, midnight/year rollover and back, manual end save, title-only, timed -> all day and all day -> timed edits save through a Google-like PATCH and close the sheet; no-change save sends nothing; refusal reads in Korean and keeps the input; unknown result verifies without resending; no sideways scroll.');
 }finally{await browser?.close();await h.close();}

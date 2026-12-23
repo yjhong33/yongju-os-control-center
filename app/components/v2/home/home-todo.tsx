@@ -1,9 +1,10 @@
 "use client";
 import {useHomeMomentum} from "./home-momentum";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@phosphor-icons/react/ssr";
-import { ItemIcon } from "../personal-os/item-icon";
+import { ItemIcon, itemIconHue, itemIconKey, useChosenIcons } from "../personal-os/item-icon";
+import { flushWidgetChecks, orderWidget, publishWidgetDay } from "../native/widget-bridge";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { challengeHref, challengesApi, isLegacyExperiment, thirtyDaysApi, type Challenge, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
@@ -26,7 +27,7 @@ const coachSeen = () => { try { return localStorage.getItem(COACH) === "1"; } ca
 const markCoach = () => { try { localStorage.setItem(COACH, "1"); } catch { /* fine */ } };
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
-type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean };
+type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean; schedule?: Array<{ id: string; label: string; weekdays: number }> };
 
 // Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
 // after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
@@ -46,6 +47,8 @@ function toData(active: Active, day: DayView): Data | null {
     // Any item in 루틴 / 주말 / chosen days (2026-11-22): the date then says which set the day follows.
     usesSets: (day.listItems ?? []).some(item => item.weekdays !== 127),
     resting: (day.listItems ?? []).filter(item => !item.scheduled).map(item => ({ id: item.id, label: item.label })),
+    // The whole list with its days, so the iPhone widget can draw tomorrow before the app opens again.
+    schedule: (day.listItems ?? []).map(item => ({ id: item.id, label: item.label, weekdays: item.weekdays })),
     earlier: (day.history ?? []).filter(row => !(day.listItems ?? day.items).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
 /** Today's list for one challenge other than the original (Projects v2): its period from /today, then its day. */
@@ -96,7 +99,7 @@ const dayTitle = (date: string, today: string, en = false) => {
  * same without the gesture. Today and yesterday can be checked (the record screen's rule); older days are read-only.
  */
 const kstHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce"; } catch { return false; } };
 
 /**
  * Several habit challenges (2026-11-25, user: "오늘 지킨 일 should show each challenge — swipe sideways from the 30-day one
@@ -104,7 +107,7 @@ const reduceMotion = () => { try { return window.matchMedia("(prefers-reduced-mo
  * per challenge, oldest first. A swipe past the last page goes to the next challenge, before the first to the previous;
  * the chips under the title pick one; days move with ‹ ›. One challenge (or a server without v2) keeps the single card.
  */
-type Switcher = { list: Challenge[]; index: number; go: (index: number, dir: 1 | -1, swiped?: boolean) => void };
+type Switcher = { list: Challenge[]; index: number; pendingId: string | null; go: (index: number, dir: 1 | -1, swiped?: boolean) => void };
 const LIST_CACHE = "yj-home-challenges";
 /**
  * No jump while loading (2026-11-29, user: "things appear late and push the screen down"). The card used to render nothing
@@ -122,31 +125,39 @@ function TodoWait() {
   </section>;
 }
 function readList(): { date: string; list: Challenge[] } | null {
-  try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 1 ? v : null; } catch { return null; }
+  try { const v = JSON.parse(localStorage.getItem(LIST_CACHE) ?? "null") as { date: string; list: Challenge[] } | null; return v && v.date === kstToday() && Array.isArray(v.list) && v.list.length > 0 ? v : null; } catch { return null; }
 }
 const recordHref=(id:string,date?:string)=>`${challengeHref(id)}${challengeHref(id).includes('?')?'&':'?'}tab=log${date?`&date=${encodeURIComponent(date)}`:''}`;
 
 export default function HomeTodos() {
+  const t=useT();
   const [state, setState] = useState(readList);
   const [listDone, setListDone] = useState(() => readList() !== null);
   const [index, setIndex] = useState(0);
-  const [entry, setEntry] = useState<{ dir: "next" | "prev" | null; last: boolean }>({ dir: null, last: false });
+  const [entry, setEntry] = useState<{ dir: "next" | "prev" | null; last: boolean; data: Data | null; scroll: number }>({ dir: null, last: false, data: null, scroll: 0 });
+  const [pendingId,setPendingId]=useState<string|null>(null);
+  const requestId=useRef(0),currentList=useRef(state?.list??[]);
+  currentList.current=state?.list??[];
+  useEffect(()=>()=>{requestId.current++;},[]);
   const [dayLine, setDayLine] = useState<ReturnType<typeof lineFor> | null>(null);
   // Set after render, so it lands after a single-challenge card that just unmounted has cleared its own line.
-  useEffect(() => { if (state) setHeroLine(dayLine); }, [state, dayLine]);
+  useEffect(() => { if (state && state.list.length > 1) setHeroLine(dayLine); }, [state, dayLine]);
   useEffect(() => {
     let alive = true;
     const run = () => challengesApi.today().then(r => {
       if (!alive) return;
-      const next = r && r.challenges.length > 1 ? { date: r.date, list: [...r.challenges].reverse() } : null;
+      // One running challenge that is not the original experiment (2026-12-21, user: "the habit check on Home disappeared"):
+      // /active still answers with the original (ended) experiment, so Home must read that one challenge by its id.
+      const next = r && r.challenges.length > 0 ? { date: r.date, list: [...r.challenges].reverse() } : null;
       // One line for the day with several challenges (2026-11-26, user: "why does the quote change with each project?"):
       // the longest-running challenge's day and today's items across all of them; switching chips leaves it as it is.
-      if (next && r) {
+      if (next && r && next.list.length > 1) {
         const running = r.challenges.filter(c => c.dayNumber >= 1 && c.dayNumber <= c.totalDays);
         const main = [...(running.length ? running : r.challenges)].sort((a, b) => b.dayNumber - a.dayNumber)[0];
         setDayLine(r.items.length ? lineFor({ date: r.date, dayNumber: main.dayNumber, totalDays: main.totalDays, done: r.items.filter(i => i.done).length, total: r.items.length, hour: kstHour(), yesterdayMissed: false }) : null);
       }
       setState(next); setListDone(true);
+      if (next) orderWidget(next.list.map(c => c.id));
       try { if (next) localStorage.setItem(LIST_CACHE, JSON.stringify(next)); else localStorage.removeItem(LIST_CACHE); } catch { /* optional */ }
     }, () => { if (alive) setListDone(true); });
     const timer = window.setTimeout(run, 0);
@@ -157,30 +168,50 @@ export default function HomeTodos() {
   // (On the very first visit nothing is remembered yet, so the card loads as before rather than waiting.)
   if (!state) return listDone || !lastHeight() ? <HomeTodo /> : <TodoWait />;
   const at = Math.min(index, state.list.length - 1), c = state.list[at];
+  if (state.list.length === 1) return <HomeTodo key={c.id} challenge={c} date={state.date} />;
   // A swipe back lands on the previous challenge's last page (its 회고), like the days used to.
-  const go = (i: number, dir: 1 | -1, swiped = false) => { setEntry({ dir: dir > 0 ? "next" : "prev", last: swiped && dir < 0 }); setIndex((i + state.list.length) % state.list.length); };
-  return <HomeTodo key={c.id} challenge={c} date={state.date} switcher={{ list: state.list, index: at, go }} landLast={entry.last} enterFrom={entry.dir} />;
+  // Prepare before changing identity: keyed controllers keep project writes isolated without a loading/arrival flash.
+  const go = async (i: number, dir: 1 | -1, swiped = false) => {
+    const token=++requestId.current,target=state.list[(i+state.list.length)%state.list.length];
+    if(target.id===c.id){setPendingId(null);return;}
+    setPendingId(target.id);
+    try {
+      const next=await (isLegacyExperiment(target.id)?fetchTodo():fetchChallenge(target,state.date));
+      if(token!==requestId.current)return;
+      const index=currentList.current.findIndex(item=>item.id===target.id);
+      if(!next||next.projectId!==target.id||index<0)throw Error("project_unavailable");
+      const scroll=document.querySelector('.v2-home-todo-which-row')?.scrollLeft??0;
+      writeCache(next,target.id);
+      setEntry({dir:reduceMotion()?null:dir>0?"next":"prev",last:swiped&&dir<0,data:next,scroll});
+      setIndex(index);
+    }catch{if(token===requestId.current)notify(t("Couldn’t load this project. Tap it again.","프로젝트를 불러오지 못했어요. 다시 눌러 주세요."));}
+    finally{if(token===requestId.current)setPendingId(null);}
+  };
+  return <HomeTodo key={c.id} challenge={c} date={state.date} switcher={{ list: state.list, index: at, pendingId, go }} landLast={entry.last} enterFrom={entry.dir} initialData={entry.data?.projectId===c.id?entry.data:null} railScroll={entry.scroll} />;
 }
 
-function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, enterFrom = null }: { challenge?: Challenge; date?: string; switcher?: Switcher; landLast?: boolean; enterFrom?: "next" | "prev" | null } = {}) {
+function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, enterFrom = null, initialData = null, railScroll = 0 }: { challenge?: Challenge; date?: string; switcher?: Switcher; landLast?: boolean; enterFrom?: "next" | "prev" | null; initialData?: Data | null; railScroll?: number } = {}) {
   const t = useT();
   const whichRow = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = whichRow.current, chip = row?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!row || !chip) return;
     const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-    row.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+    row.scrollLeft=railScroll;
+    row.scrollTo({ left: Math.max(0, left), behavior: reduceMotion()?"auto":"smooth" });
   }, [switcher?.index]);
   const en = usePrefs().english;
   const own = challenge && !isLegacyExperiment(challenge.id) ? challenge : null; // not the original experiment
-  const [today, setToday] = useState<Data | null>(() => readCache(challenge?.id));
+  const [today, setToday] = useState<Data | null>(() => initialData ?? readCache(challenge?.id));
   const [days, setDays] = useState<Record<string, Data>>({});
   const [view, setView] = useState<string | null>(null); // null = today
   const [page, setPage] = useState(landLast ? -1 : 0);
   const previousItemPage = useRef(-1);
   const [enter, setEnter] = useState<"next" | "prev" | null>(enterFrom);
+  const [projectEntering,setProjectEntering]=useState(Boolean(enterFrom));
+  useEffect(()=>{if(!projectEntering)return;const timer=window.setTimeout(()=>setProjectEntering(false),250);return()=>window.clearTimeout(timer);},[projectEntering]);
   const [failed, setFailed] = useState(false);
-  const [settled, setSettled] = useState(() => readCache(challenge?.id) !== null);
+  const [settled, setSettled] = useState(() => initialData !== null || readCache(challenge?.id) !== null);
   const router = useRouter();
   // The challenge on this card is the likeliest next screen: once Home is idle, read it ahead (2026-11-29).
   const warmId = today?.projectId ?? null;
@@ -215,11 +246,14 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     finally { setSettled(true); }
   }, [own, challengeDate, challenge]);
   useEffect(() => { if (today) writeCache(today); }, [today]);
+  // The parent has just read this payload; a duplicate mount read can discard it on a transient failure.
+  const preparedOnMount=useRef(Boolean(initialData));
   useEffect(() => {
-    const timer = window.setTimeout(() => { void load(); }, 0);
+    const prepared=preparedOnMount.current;preparedOnMount.current=false;
+    const timer = prepared?null:window.setTimeout(() => { void load(); }, 0);
     const refresh = () => { void load(); setDays({}); };
     window.addEventListener("yongju-private-refresh", refresh);
-    return () => { window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); };
+    return () => { if(timer!==null)window.clearTimeout(timer); window.removeEventListener("yongju-private-refresh", refresh); };
   }, [load]);
 
   const viewDate = view ?? today?.date ?? null;
@@ -239,6 +273,27 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
         .finally(() => { inFlight.current.delete(date); });
     }
   }, [today, viewDate, days]);
+
+  // The iPhone app's Home Screen widget shows this card (native/widget-bridge.ts); nothing happens in a browser.
+  const icons = useChosenIcons();
+  const widgetTitle = challenge?.title ?? t("Daily project", "매일의 기록");
+  useEffect(() => {
+    if (!today || today.date !== today.today) return;
+    const cell = (row: { id: string; label: string; weekdays?: number }, done: boolean) => {
+      const icon = itemIconKey(row.label, icons[row.id]);
+      return { id: row.id, label: row.label, done, icon, hue: itemIconHue(icon), weekdays: row.weekdays ?? 127 };
+    };
+    publishWidgetDay({ id: today.projectId, title: widgetTitle, start: today.startDate, end: addDays(today.startDate, today.totalDays - 1), date: today.date,
+      href: recordHref(today.projectId), items: today.items.map(row => cell(row, row.done)), schedule: (today.schedule ?? today.items).map(row => cell(row, false)) });
+  }, [today, icons, widgetTitle]);
+  // Taps made on the widget are saved here, with this page's session, when the app opens or comes back.
+  useEffect(() => {
+    const run = () => { void flushWidgetChecks().then(saved => { if (saved > 0) { notifyThirtyDaysChanged(); window.dispatchEvent(new Event("yongju-private-refresh")); } }); };
+    run();
+    const onShow = () => { if (document.visibilityState === "visible") run(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
 
   const momentum = useHomeMomentum();
   const setMomentum = momentum?.set;
@@ -387,6 +442,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   const leaveTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const down = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if(event.pointerType === "touch")return;
     g.current=null;
     suppressNoteClick.current=0;
     const active=document.activeElement;
@@ -405,23 +461,50 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     // Follows the finger; at the very first or last page it gives way only a little.
     if (s.lock === "x") setDrag(canStep(dx < 0 ? 1 : -1) ? dx : dx * 0.25);
   };
-  const up = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const s = g.current; g.current = null;
-    if (!s || s.lock !== "x") { setDrag(0); return; }
+  const finishSwipe = (dx:number,elapsed:number) => {
     suppressNoteClick.current=performance.now()+500;
-    const dx = event.clientX - s.x, speed = Math.abs(dx) / Math.max(1, event.timeStamp - s.t);
-    const dir: 1 | -1 = dx < 0 ? 1 : -1;
-    if ((Math.abs(dx) > 56 || (Math.abs(dx) > 20 && speed > 0.35)) && canStep(dir)) {
-      if (reduceMotion()) { setDrag(0); step(dir); return; }
-      setLeaving(dir);
-      window.clearTimeout(leaveTimer.current);
-      leaveTimer.current = window.setTimeout(() => { setDrag(0); setLeaving(null); step(dir); }, 150);
-    } else setDrag(0);
+    const speed=Math.abs(dx)/Math.max(1,elapsed),dir:1|-1=dx<0?1:-1;
+    if((Math.abs(dx)>56||(Math.abs(dx)>20&&speed>.35))&&canStep(dir)){
+      if(reduceMotion()){setDrag(0);step(dir);return;}
+      setLeaving(dir);window.clearTimeout(leaveTimer.current);
+      leaveTimer.current=window.setTimeout(()=>{setDrag(0);setLeaving(null);step(dir);},180);
+    }else setDrag(0);
   };
+  const up = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const s=g.current;g.current=null;if(!s||s.lock!=="x"){setDrag(0);return;}
+    finishSwipe(event.clientX-s.x,event.timeStamp-s.t);
+  };
+  const swipeActions=useRef({canStep,finishSwipe,leaving});swipeActions.current={canStep,finishSwipe,leaving};
+  // Native non-passive touch ownership survives iOS pointercancel on an idle textarea.
+  // Only a deliberate horizontal drag is claimed; vertical scrolling and focused editing stay native.
+  const swipeStage=useCallback((stage:HTMLDivElement|null)=>{
+    if(!stage)return;
+    let touch:{x:number;y:number;t:number;lock:"x"|"y"|null}|null=null;
+    const start=(e:TouchEvent)=>{
+      touch=null;suppressNoteClick.current=0;
+      if(e.touches.length!==1||swipeActions.current.leaving)return;
+      const field=(e.target as Element).closest('input,textarea,[contenteditable=true]');
+      if(field&&(!field.matches('textarea')||(!((field as HTMLTextAreaElement).readOnly)&&document.activeElement===field)))return;
+      const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:performance.now(),lock:null};
+    };
+    const move=(e:TouchEvent)=>{
+      if(!touch||e.touches.length!==1)return;
+      const p=e.touches[0],dx=p.clientX-touch.x,dy=p.clientY-touch.y;
+      if(!touch.lock&&(Math.abs(dx)>8||Math.abs(dy)>8)){touch.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';if(touch.lock==='x')setEnter(null);}
+      if(touch.lock!=='x')return;
+      if(e.cancelable)e.preventDefault();
+      suppressNoteClick.current=performance.now()+500;
+      setDrag(swipeActions.current.canStep(dx<0?1:-1)?dx:dx*.25);
+    };
+    const end=(e:TouchEvent)=>{const s=touch;touch=null;if(!s||s.lock!=='x'||e.changedTouches.length!==1){setDrag(0);return;}if(e.cancelable)e.preventDefault();swipeActions.current.finishSwipe(e.changedTouches[0].clientX-s.x,performance.now()-s.t);};
+    const cancel=()=>{touch=null;setDrag(0);};
+    stage.addEventListener('touchstart',start,{passive:true});stage.addEventListener('touchmove',move,{passive:false});stage.addEventListener('touchend',end,{passive:false});stage.addEventListener('touchcancel',cancel,{passive:true});
+    return()=>{stage.removeEventListener('touchstart',start);stage.removeEventListener('touchmove',move);stage.removeEventListener('touchend',end);stage.removeEventListener('touchcancel',cancel);};
+  },[]);
 
   if (failed) return <section className="v2-home-sec v2-home-todo" aria-labelledby="todo-h"><div className="v2-home-sec-head"><h2 id="todo-h" className="v2-section-label v2-sec-title">{t("To do", "오늘 지킨 일")}</h2></div><p className="v2-home-todo-hint" role="alert">할 일을 불러오지 못했어요. <button type="button" className="v2-link-btn" onClick={() => { setFailed(false); void load(); }}>다시 시도</button></p></section>;
   if (!today && !settled) return <TodoWait />;
-  if (!today || today.items.length === 0 || !viewDate) { if (settled) { try { localStorage.removeItem(HEIGHT_KEY); } catch { /* optional */ } } return null; }
+  if (!today || (today.items.length === 0 && !switcher) || !viewDate) { if (settled) { try { localStorage.removeItem(HEIGHT_KEY); } catch { /* optional */ } } return null; }
   const shown = data;
   const items = shown?.items ?? [];
   const done = items.filter(item => item.done).length;
@@ -438,7 +521,7 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
   // The title opens the 30 Days project (2026-11-24, user: "tapping 오늘 지킨 일 should go straight to its project").
   // Each day has its own colour (user request 2026-11-18): today teal, yesterday amber, earlier days slate.
   const dayKind = isToday ? "today" : viewDate === addDays(today.today, -1) ? "yesterday" : "past";
-  return <section ref={card} className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
+  return <section ref={card} data-motion-skip={initialData ? "" : undefined} data-project-enter={projectEntering || undefined} className="v2-home-sec v2-home-todo" aria-labelledby="todo-h" data-past={!isToday || undefined} data-day={dayKind}>
     <div className="v2-home-sec-head">
       <h2 id="todo-h" className="v2-section-label v2-sec-title"><span className="v2-sec-glyph v2-home-todo-glyph" aria-hidden="true"><ListChecks size={16} weight="duotone" /></span>
         <IntentLink href={recordHref(today.projectId,viewDate!==today.today?viewDate:undefined)} className="v2-home-todo-title-link"><span aria-live="polite">{dayTitle(viewDate, today.today, en)}</span></IntentLink>{shown && items.length > 0 && <span className="v2-home-todo-count v2-num" aria-label={en ? `${done} of ${items.length} done` : `${items.length}개 중 ${done}개 완료`}><b>{done}</b>/{items.length}</span>}</h2>
@@ -455,11 +538,11 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
     {/* Title above, content in the card — the same as 오늘 일정 and 프로젝트 below (2026-11-29, user). */}
     <div className="v2-home-todo-card">
     {/* Many challenges slide sideways (2026-11-26): the row scrolls on its own (no tab swipe) and keeps the chosen chip in view. */}
-    {switcher && <div ref={whichRow} className="v2-home-todo-which-row" data-no-swipe="" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index}
-      onClick={() => { if (i !== switcher.index) switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
+    {switcher && <div ref={whichRow} className="v2-home-todo-which-row" data-no-swipe="" role="tablist" aria-label={t("Challenges", "챌린지")}>{switcher.list.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === switcher.index} aria-busy={switcher.pendingId===c.id||undefined}
+      onClick={() => { if (i !== switcher.index || switcher.pendingId) void switcher.go(i, i > switcher.index ? 1 : -1); }}><span lang="ko">{c.title}</span></button>)}</div>}
     <span className="v2-home-todo-bar" aria-hidden="true"><i style={{ transform: `scaleX(${items.length ? done / items.length : 0})` }} /></span>
     {showCoach && <button type="button" className="v2-coach" onClick={endCoach}>{t("Tap to check today", "눌러서 오늘 체크해요")}</button>}
-    <div className="v2-home-todo-stage" data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
+    <div ref={swipeStage} className="v2-home-todo-stage" onClickCapture={event=>{if(performance.now()<suppressNoteClick.current){event.preventDefault();event.stopPropagation();}}} data-no-swipe="" role="group" tabIndex={0} aria-label={t("Habits and reflection", "할 일과 회고")} aria-keyshortcuts="ArrowLeft ArrowRight" onKeyDown={event => {
       if ((event.target as Element).closest("input,textarea:not([readonly]),[contenteditable=true]")) return;
       if (event.key === "ArrowRight" && canStep(1)) { event.preventDefault(); step(1); }
       else if (event.key === "ArrowLeft" && canStep(-1)) { event.preventDefault(); step(-1); }
