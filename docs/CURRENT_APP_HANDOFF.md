@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-23 진행 중 — iPhone 앱 셸 + 오늘 지킨 일 위젯 (미배포)
+
+- 소유자 요청: Home의 "오늘 지킨 일"을 같은 디자인의 홈 화면 위젯으로, 웹앱을 앱으로. 결정: iPhone 먼저, Capacitor 9로 기존 웹앱을 감싸고 위젯만 SwiftUI/WidgetKit(iOS 17+). 소스: `apps/ios-shell/` (README 참고). Xcode 빌드는 소유자 Mac에서; 이 Linux 세션에서는 Swift 미컴파일.
+- 웹 변경: `app/components/v2/native/widget-bridge.ts`, `home-todo.tsx`가 네이티브 셸 안에서만 카드 스냅샷을 위젯에 넘기고, 위젯 탭을 본인 세션으로 `PUT items/:id/checks/:date` 저장. 브라우저에서는 아무 동작 없음. 서버·인증·스키마 변경 없음. 테스트: `tests/ios-widget-bridge.browser.mjs`.
+- 차단: 개인판은 Google 로그인만 있고 Google은 내장 WebView 로그인을 막음. 앱 로그인 전달 계약 초안 `TASKS/2026-12-23-ios-native-sign-in.md` (Codex/인증 승인 필요).
+
 ## 2026-12-16 최신 — 시작 시간 변경 시 종료 +1시간
 
 - Shared Home/Calendar EventEditor now sets end exactly60 minutes after every valid start-time change for existing as well as new events. Fixes the `original` guard that left an old end behind during editing. End date follows the start day/next day across month/year boundaries and returns to the start day on daytime changes. Manual End remains editable until Start changes. Title-only/all-day/permission/explicit-save/etag/retry/unknown protections and API payloads remain unchanged; no UI/CSS redesign.

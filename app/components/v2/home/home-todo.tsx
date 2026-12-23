@@ -3,7 +3,8 @@ import {useHomeMomentum} from "./home-momentum";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CaretLeft, CaretRight, Check, ListChecks, NotePencil, Plus } from "@phosphor-icons/react/ssr";
-import { ItemIcon } from "../personal-os/item-icon";
+import { ItemIcon, itemIconHue, itemIconKey, useChosenIcons } from "../personal-os/item-icon";
+import { flushWidgetChecks, orderWidget, publishWidgetDay } from "../native/widget-bridge";
 import { addDays } from "@/lib/personal-os/model.mjs";
 import { challengeHref, challengesApi, isLegacyExperiment, thirtyDaysApi, type Challenge, type ThirtyDayItem } from "../personal-os/thirty-days-data";
 import { notifyThirtyDaysChanged } from "./thirty-days-home-card";
@@ -26,7 +27,7 @@ const coachSeen = () => { try { return localStorage.getItem(COACH) === "1"; } ca
 const markCoach = () => { try { localStorage.setItem(COACH, "1"); } catch { /* fine */ } };
 
 // Intended Korean (user request 2026-11-12): the 30 Days to-do on Home uses the same Korean as its record screen.
-type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean };
+type Data = { projectId: string; date: string; today: string; startDate: string; dayNumber: number; totalDays: number; items: ThirtyDayItem[]; reflection?: string; earlier?: Array<{ id: string; label: string }>; resting?: Array<{ id: string; label: string }>; usesSets?: boolean; schedule?: Array<{ id: string; label: string; weekdays: number }> };
 
 // Speed (user report 2026-11-12: 오늘 할 일 appeared noticeably late). Two reads in a row (active → day) used to start only
 // after Home's own reads had finished and Home had rendered. Now (1) home-deferred starts them with Home's first reads,
@@ -46,6 +47,8 @@ function toData(active: Active, day: DayView): Data | null {
     // Any item in 루틴 / 주말 / chosen days (2026-11-22): the date then says which set the day follows.
     usesSets: (day.listItems ?? []).some(item => item.weekdays !== 127),
     resting: (day.listItems ?? []).filter(item => !item.scheduled).map(item => ({ id: item.id, label: item.label })),
+    // The whole list with its days, so the iPhone widget can draw tomorrow before the app opens again.
+    schedule: (day.listItems ?? []).map(item => ({ id: item.id, label: item.label, weekdays: item.weekdays })),
     earlier: (day.history ?? []).filter(row => !(day.listItems ?? day.items).some(item => item.id === row.itemId)).map(row => ({ id: row.itemId, label: row.label })) };
 }
 /** Today's list for one challenge other than the original (Projects v2): its period from /today, then its day. */
@@ -154,6 +157,7 @@ export default function HomeTodos() {
         setDayLine(r.items.length ? lineFor({ date: r.date, dayNumber: main.dayNumber, totalDays: main.totalDays, done: r.items.filter(i => i.done).length, total: r.items.length, hour: kstHour(), yesterdayMissed: false }) : null);
       }
       setState(next); setListDone(true);
+      if (next) orderWidget(next.list.map(c => c.id));
       try { if (next) localStorage.setItem(LIST_CACHE, JSON.stringify(next)); else localStorage.removeItem(LIST_CACHE); } catch { /* optional */ }
     }, () => { if (alive) setListDone(true); });
     const timer = window.setTimeout(run, 0);
@@ -269,6 +273,27 @@ function HomeTodo({ challenge, date: challengeDate, switcher, landLast = false, 
         .finally(() => { inFlight.current.delete(date); });
     }
   }, [today, viewDate, days]);
+
+  // The iPhone app's Home Screen widget shows this card (native/widget-bridge.ts); nothing happens in a browser.
+  const icons = useChosenIcons();
+  const widgetTitle = challenge?.title ?? t("Daily project", "매일의 기록");
+  useEffect(() => {
+    if (!today || today.date !== today.today) return;
+    const cell = (row: { id: string; label: string; weekdays?: number }, done: boolean) => {
+      const icon = itemIconKey(row.label, icons[row.id]);
+      return { id: row.id, label: row.label, done, icon, hue: itemIconHue(icon), weekdays: row.weekdays ?? 127 };
+    };
+    publishWidgetDay({ id: today.projectId, title: widgetTitle, start: today.startDate, end: addDays(today.startDate, today.totalDays - 1), date: today.date,
+      href: recordHref(today.projectId), items: today.items.map(row => cell(row, row.done)), schedule: (today.schedule ?? today.items).map(row => cell(row, false)) });
+  }, [today, icons, widgetTitle]);
+  // Taps made on the widget are saved here, with this page's session, when the app opens or comes back.
+  useEffect(() => {
+    const run = () => { void flushWidgetChecks().then(saved => { if (saved > 0) { notifyThirtyDaysChanged(); window.dispatchEvent(new Event("yongju-private-refresh")); } }); };
+    run();
+    const onShow = () => { if (document.visibilityState === "visible") run(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
 
   const momentum = useHomeMomentum();
   const setMomentum = momentum?.set;
