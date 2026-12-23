@@ -25,6 +25,7 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		9E6C061741D69785C732A916 /* NativeAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB012A864B15B6F34F3447A /* NativeAuthPlugin.swift */; };
 		AC5AEBB6F37244F8299BDE83 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E27D82C02CFDF3E3EF005A7 /* SwiftUI.framework */; };
 		AD973512EDC09613291A1C6D /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 987608F6D206C22A8902C3DB /* Icons.xcassets */; };
 		CFB3DFB037EE94708076241E /* TodaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07E0F79F7CBFD4302C67D62 /* TodaySnapshot.swift */; };
@@ -63,6 +64,7 @@
 		0E27D82C02CFDF3E3EF005A7 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		12A100C39040A2A4BFC4BF17 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		278A43F0BE833637D65D10AC /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		2AB012A864B15B6F34F3447A /* NativeAuthPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeAuthPlugin.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		3227CCC2D84C5663D1CC98A2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		34E0AAEFFF78BD78B630736B /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetBridgePlugin.swift; sourceTree = "<group>"; };
@@ -169,6 +171,7 @@
 				87BE047F22A81802899471F6 /* AppBridgeViewController.swift */,
 				34E0AAEFFF78BD78B630736B /* WidgetBridgePlugin.swift */,
 				278A43F0BE833637D65D10AC /* App.entitlements */,
+				2AB012A864B15B6F34F3447A /* NativeAuthPlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -308,6 +311,7 @@
 				6C41A885D1C03EA42D7F7B68 /* AppBridgeViewController.swift in Sources */,
 				646BC8EEDDC1496144DA0716 /* WidgetBridgePlugin.swift in Sources */,
 				CFB3DFB037EE94708076241E /* TodaySnapshot.swift in Sources */,
+				9E6C061741D69785C732A916 /* NativeAuthPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
