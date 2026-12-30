@@ -37,7 +37,13 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
     source.calendars().then((data:{items:Target[]})=>{if(!alive)return;setTargets({items:data.items,loading:false,error:false,selection:true});setCalendarId(cur=>!original&&cur==="primary"&&!data.items.some(c=>c.id===cur)?data.items.find(c=>c.canCreate)?.id??"":cur);},()=>{if(alive)setTargets({items:[],loading:false,error:true,selection:true});});
     return()=>{alive=false;};
   },[original,permission.canSelectCalendar,source,targetRetry]);
-  const targetAllowed=permission.canSelectCalendar?targets.selection&&!targets.loading&&!targets.error&&targets.items.some(c=>c.id===calendarId&&c.canCreate):calendarId==="primary"||calendarId==="local"; // "local": an event kept in the app (2026-11-28)
+  // An edited event stays in its own calendar, and the server checks that calendar on every save. So editing waits for
+  // nothing and is blocked only when the list has come back saying this calendar is read-only (2026-12-30, owner:
+  // "일정 수정이 안되는데" — a slow or failed calendar list used to leave Save dead). A new event still needs a target.
+  const listed=targets.selection&&!targets.loading&&!targets.error?targets.items.find(c=>c.id===calendarId):undefined;
+  const readOnly=Boolean(original&&permission.canSelectCalendar&&listed&&!listed.canCreate);
+  const targetAllowed=original?(permission.canSelectCalendar?!readOnly:calendarId==="primary"||calendarId==="local")
+    :permission.canSelectCalendar?Boolean(listed?.canCreate):calendarId==="primary"||calendarId==="local"; // "local": an event kept in the app (2026-11-28)
   const [ids,setIds] = useState(() => ({ opId: crypto.randomUUID(), eventId: original?.eventId ?? newEventId() }));
   const [state, setState] = useState<{ phase: "idle" | "saving" | "unknown" | "verifying"; message?: string; error?: boolean }>({ phase: "idle" });
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
@@ -116,7 +122,7 @@ export default function EventEditor({ editor, source, onSaved, onClose, closeOnS
       {/* 2026-11-22 (user): no Calendar (account e-mail) field, Location or Notes. New events go to the default writable
           calendar chosen above; editing keeps the event's calendar, location and notes unchanged (they stay in the form). */}
       {!original&&permission.canSelectCalendar&&(targets.error||(!targets.loading&&!targetAllowed))&&<p role="alert" className="v2-meta">{targets.error?<>{t("Couldn’t load calendar permissions.", "캘린더 권한을 불러오지 못했어요.")} <button type="button" className="v2-link-btn" disabled={locked} onClick={()=>{setTargets(t=>({...t,loading:true,error:false}));setTargetRetry(n=>n+1);}}>{t("Try again", "다시 시도")}</button></>:t("No writable Google calendar.", "쓸 수 있는 Google 캘린더가 없어요.")}</p>}
-      {original&&permission.canSelectCalendar&&!targetAllowed&&<p role="status" className="v2-meta">{targets.loading?t("Checking calendar permission…", "캘린더 권한 확인 중…"):targets.error?t("Couldn’t verify calendar access. Close and reopen the editor to retry.", "캘린더 권한을 확인하지 못했어요. 닫고 다시 열어 주세요."):t("This calendar is read-only or no longer available.", "읽기 전용이거나 더 이상 쓸 수 없는 캘린더예요.")}</p>}
+      {readOnly&&<p role="status" className="v2-meta">{t("This calendar is read-only.", "읽기 전용 캘린더예요.")}</p>}
       {/* All day sits on the Title label row instead of taking a row of its own (user request 2026-11-22). */}
       <div className="v2-label">
         <span className="v2-ev-labelrow"><label htmlFor={titleId}>{t("Title", "제목")}</label>

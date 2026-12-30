@@ -3,6 +3,12 @@
 이 문서는 이전 대화 전체를 읽지 않아도 현재 앱 코드와 사용자 결정을 파악하기 위한 시작점이다. 문서의 기록보다 **원격 배포 브랜치와 해당 Actions의 실제 활성화 결과**를 먼저 확인한다.
 
 
+## 2026-12-30 — 일정 수정 실패 수정 (미배포)
+
+- 원인 1 (서버): `lib/calendar/api.mjs`가 기존 Google 일정 ID를 `^[a-v0-9]{5,1024}$`(Google이 직접 만든 일정 형식)만 받아, iPhone 캘린더 앱(CalDAV, `_6tln…`)·Outlook 초대(대문자)·가져오기(긴 ID)로 생긴 일정의 수정·삭제가 `invalid_contract` → "요청을 마치지 못했어요"로 실패. 기존 일정은 `[A-Za-z0-9_@.=-]{1,1024}`(경로에는 항상 인코딩)로 받고, 새로 만드는 일정 ID는 기존 형식 유지.
+- 원인 2 (화면): 수정 폼이 캘린더 목록(`GET /api/calendar/calendars`, 계정 확인 포함)을 받을 때까지 저장을 막고, 실패하면 계속 막음. 수정은 원래 캘린더에 그대로 저장되고 서버가 매번 확인하므로, 목록이 "읽기 전용"이라고 답한 경우에만 막음. 새 일정은 그대로.
+- 테스트: `tests/calendar-foreign-event-id.test.mjs`, `tests/calendar-edit-foreign.browser.mjs`(390 터치, 캘린더 시트·홈 메뉴, 느린 목록). 기존 calendar-edit·home-calendar-actions·dock-after-save·ui-polish-audit 통과.
+
 ## 2026-12-23 진행 중 — iPhone 앱 셸 + 오늘 지킨 일 위젯 (미배포)
 
 - 소유자 요청: Home의 "오늘 지킨 일"을 같은 디자인의 홈 화면 위젯으로, 웹앱을 앱으로. 결정: iPhone 먼저, Capacitor 9로 기존 웹앱을 감싸고 위젯만 SwiftUI/WidgetKit(iOS 17+). 소스: `apps/ios-shell/` (README 참고). Xcode 빌드는 소유자 Mac에서; 이 Linux 세션에서는 Swift 미컴파일.
